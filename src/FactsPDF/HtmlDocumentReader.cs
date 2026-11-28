@@ -985,6 +985,9 @@ internal static class HtmlDocumentReader
                 }
                 else if (name == "details" && attribute == "open") detailsOpen = true;
                 else if (ElementAttribute(source, attribute, token.Offset)) { }
+                // A custom attribute (one neither HTML nor SVG defines) and the global attributes that only affect
+                // interaction, editing or accessibility print nothing; they are kept for attribute selectors.
+                else if (HtmlAttributeNames.Ignored(attribute)) { }
                 else throw new FactsPdfException("FPDF1103", $"Attribute '{attribute}' is not supported.", token.Offset);
             }
             if (name == "a")
