@@ -72,6 +72,8 @@ internal sealed class PdfImageWriter
                 SvgPainter.Append(content, vector, placed, options, ref alpha);
                 continue;
             }
+            // An inline box's paint travels as a decoration with no image of its own.
+            if (placed.Image is null) continue;
             var (imageX, imageTop, imageWidth, imageHeight) = (placed.X, placed.Top, placed.Width, placed.Height);
             content.Append("q ");
             if (placed.Placement is { } placement)

@@ -10,7 +10,7 @@ internal static class HtmlDocumentReader
     // caption child turns into the user-agent centre (see ReadTree).
     private readonly record struct Frame(string Name, TextStyle Style, BoxStyle BoxStyle, BlockNode? Box,
         int SourceOffset = -1, int ChildStart = 0, bool AlignStart = true, bool FlexItem = false, object? After = null,
-        string? Source = null);
+        string? Source = null, InlineBox? Inline = null);
 
     // The text and computed style of an inline ::before or ::after box.
     private sealed record GeneratedText(string Text, TextStyle Style);
@@ -87,7 +87,7 @@ internal static class HtmlDocumentReader
     // (x-card) is an HTMLElement the user-agent sheet gives no style, so it is an inline span too.
     internal static bool InlineTag(string name) => name is "span" or "b" or "strong" or "i" or "em"
         or "small" or "big" or "u" or "s" or "del" or "ins" or "a" or "code" or "kbd" or "samp" or "var" or "cite" or "dfn"
-        or "time" or "data" or "abbr" or "q" or "bdi" or "label" or "output" or "map" or "picture" or "bdo" or "object" or "slot"
+        or "time" or "data" or "abbr" or "q" or "bdi" or "label" or "output" or "map" or "picture" or "bdo" or "object" or "slot" or "sub" or "sup" or "mark"
         || IsCustomElement(name);
 
     /// <summary>A valid custom element name (HTML Standard): a lower-case ASCII letter first, a hyphen
@@ -513,6 +513,9 @@ internal static class HtmlDocumentReader
                 }
                 text = pseudo.Content[1..];
             }
+            if (!pseudo.Block && InlineBox.HasBoxFeatures(pseudo.Box))
+                throw new FactsPdfException("FPDF1201",
+                    "Padding, borders, margins, a background or vertical-align on an inline ::before or ::after box are not supported.", pseudo.Offset);
             if (!pseudo.Block) return pseudo.Result = new GeneratedText(text, pseudo.Style);
             var node = new BlockNode("div", pseudo.Style, pseudo.Box, pseudo.Offset);
             if (text.Length > 0)
@@ -671,6 +674,36 @@ internal static class HtmlDocumentReader
             return new ImageNode(null, style, box, offset, null, graphic);
         }
 
+        // The start or end of an inline element's box (see InlineBox) in the open paragraph. An element
+        // that holds nothing and has no horizontal edge takes no part in layout, so its start is dropped
+        // again (and the paragraph it opened with it).
+        void AddInlineBoxEdge(InlineBox box, bool start)
+        {
+            if (start)
+            {
+                if (current is null)
+                {
+                    current = FlatCell() && table!.Cell is { } cell
+                        ? new Paragraph(cell.Style, cell.SourceOffset)
+                        : new Paragraph(stack[^1].Style, stack[^1].SourceOffset);
+                    anonymous = true;
+                    box.OpenedParagraph = true;
+                }
+                current.Runs.Add(new InlineBoxRun(box, true, box.Style));
+                return;
+            }
+            if (current is null) return;
+            var runs = current.Runs.Count;
+            if (runs > 0 && !box.HasHorizontalEdge && current.Runs[runs - 1] is InlineBoxRun { IsStart: true } last
+                && ReferenceEquals(last.Box, box))
+            {
+                current.Runs.RemoveLast();
+                if (box.OpenedParagraph && runs == 1) { current = null; anonymous = false; currentPadding = null; }
+                return;
+            }
+            current.Runs.Add(new InlineBoxRun(box, false, box.Style));
+        }
+
         for (var t = 0; t < tokens.Count; t++)
         {
             var token = tokens[t];
@@ -761,6 +794,7 @@ internal static class HtmlDocumentReader
                 if (ParagraphTag(name) || Container(name)) Flush();
                 AfterBox();
                 if (name == "q") Add(Quote(stack, open: false, options), stack[^1].Style);
+                if (stack[^1].Inline is { } endingBox) AddInlineBoxEdge(endingBox, false);
                 if (stack[^1].FlexItem) Flush();
                 if (name == "details")
                 {
@@ -1223,9 +1257,15 @@ internal static class HtmlDocumentReader
             // item: close the anonymous paragraph before and after the inline element.
             var flexItem = InlineTag(name) && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
             if (flexItem) Flush();
+            if (flexItem && InlineBox.HasBoxFeatures(boxStyle))
+                throw new FactsPdfException("FPDF1201",
+                    "Padding, borders, margins, a background or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
+            var elementBox = InlineTag(name) && !flexItem && InlineBox.Needed(boxStyle, style, parent)
+                ? new InlineBox(boxStyle, style, parent, token.Offset) : null;
             stack.Add(new(name, style, boxStyle, box, token.Offset, children.Count, alignStart, flexItem, after,
-                name != source ? source : null));
+                name != source ? source : null, elementBox));
             if (box is not null && table?.Cell is not null) cellBlocks++;
+            if (elementBox is not null) AddInlineBoxEdge(elementBox, true);
             if (name == "q") Add(Quote(stack, open: true, options), style);
             if (name == "details") detailsStates.Add(new DetailsState { Open = detailsOpen });
             if (firstSummary)
