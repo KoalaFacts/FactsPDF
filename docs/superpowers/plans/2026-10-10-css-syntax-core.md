@@ -51,7 +51,7 @@ No new project/package or assembly in this increment. Add to existing `src/Facts
 | `src/FactsPDF/Css/CssSelector.cs` | Selector matching stays unchanged; replace only parser entry with a small adapter |
 | `src/FactsPDF/Css/CssStylesheets.cs` | One syntax parsing path for style blocks/attributes; preserve index, cascade, budgets and order |
 | `src/FactsPDF/Css/CssDeclarations.cs` | Apply known properties; consume new declaration component lists; preserve CSS-wide keywords |
-| `src/FactsPDF/Css/CssTokens.cs` | Delete only after all renderer paths migrate; no hidden second production parser |
+| The legacy `CssTokens` tokenizer | Delete only after all renderer paths migrate; no hidden second production parser (removed with the Selectors Level 4 work) |
 | `src/FactsPDF/HtmlTokens.cs` | Add narrow attribute-origin metadata (not a new HTML parser) for mapped inline-style source spans |
 | `src/FactsPDF/Api.cs` | Add the two exact syntax-limit options |
 | `tests/FactsPDF.Tests/CssSyntax/*Tests.cs` | Independent core tests |

@@ -306,11 +306,8 @@ to right, so it isolates nothing (`BdiElementTests.cs`). `label`, `output`, `map
 inline text the same way; `form`, `details`, `summary` and `fieldset` are blocks, and
 `slot` is `display:contents` (see "More HTML elements" in
 [feature notes](feature-notes.md#more-html-elements-printed-as-chrome-prints-them-source-only)).
-`mark`, `sub` and `sup` still fail `FPDF1102`; `big` is inline text with `font-size:larger`.
-
-to right, so it isolates nothing (`BdiElementTests.cs`). `mark`, `sub` and `sup` are
-inline boxes with the user-agent sheet's styles (see Inline boxes below); `big` is inline
-text with `font-size:larger`.
+`mark`, `sub` and `sup` are inline boxes with the user-agent sheet's styles (see Inline
+boxes below); `big` is inline text with `font-size:larger`.
 
 ### Inline boxes
 
