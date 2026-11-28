@@ -266,11 +266,11 @@ function overflowChanged(base: RunResult, head: RunResult): boolean {
     !formerOverflowFailure.test(head.stderr.replace(/\r\n/g, '\n'));
 }
 
-/** Whether the base refused a CSS declaration (FPDF1201 or FPDF1202) that the head renders. */
+/** Whether the base refused a box declaration (FPDF1201 or FPDF1202 about a height, width, length, font size, margin,
+ * padding or spacing) that the head renders. */
 function refusalLifted(base: RunResult, head: RunResult): boolean {
-  return base.exitCode === 3 && base.pdf === null && /^FPDF120[12]: /m.test(base.stderr.replace(/
-/g, '
-')) &&
+  return base.exitCode === 3 && base.pdf === null
+    && /^FPDF120[12]: .*(height|width|length|font-size|margin|padding|spacing|ex|ch|lh)\b/im.test(base.stderr.replace(/\r\n/g, '\n')) &&
     head.exitCode === 0 && head.pdf !== null && head.pdf.subarray(0, 5).toString('latin1') === '%PDF-';
 }
 

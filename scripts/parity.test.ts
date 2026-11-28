@@ -307,13 +307,9 @@ test('block-box-model explains rendered differences and lifted box refusals of e
   const after = ok('%PDF-1.7 font-size large is 13.5pt');
   assert.ok(kinds(before, after).includes('block-box-model'));
   assert.deepEqual(kinds(before, after, true), [], 'a new example is not an existing one');
-  assert.ok(!kinds(before, { ...after, stderr: 'warning
-' }).includes('block-box-model'), 'changed diagnostics are not a layout difference');
-  const refused = { exitCode: 3, stderr: "FPDF1201: Height limits apply only to scoped report panels or direct images.
-Location: line 3, column 1.
-", pdf: null };
+  assert.ok(!kinds(before, { ...after, stderr: 'warning\n' }).includes('block-box-model'), 'changed diagnostics are not a layout difference');
+  const refused = { exitCode: 3, stderr: "FPDF1201: Height limits apply only to scoped report panels or direct images.\nLocation: line 3, column 1.\n", pdf: null };
   assert.ok(kinds(refused, after).includes('block-box-model'), 'a box declaration the head now renders');
   assert.ok(!kinds(after, refused).includes('block-box-model'), 'a new refusal is not a box model change');
-  assert.ok(!kinds({ ...refused, stderr: 'FPDF1302: Line height exceeds the usable page height.
-' }, after).includes('block-box-model'));
+  assert.ok(!kinds({ ...refused, stderr: 'FPDF1302: Line height exceeds the usable page height.\n' }, after).includes('block-box-model'));
 });
