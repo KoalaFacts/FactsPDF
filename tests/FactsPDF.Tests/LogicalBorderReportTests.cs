@@ -158,7 +158,7 @@ public sealed class LogicalBorderReportTests
     public void InvalidUnmatchedRuleStillFailsAndInapplicableInlineBorderIsRejected()
     {
         Reject("<style>.unused{border-inline:1pt double red}</style><p>SAFE</p>", "FPDF1202");
-        Reject("<p>Before <span style='border-inline:2pt solid red'>After</span></p>", "FPDF1201");
+        Reject("<p>Before <span style='border-inline:2pt solid red;border-radius:2pt'>After</span></p>", "FPDF1201");
     }
 
     [Test]

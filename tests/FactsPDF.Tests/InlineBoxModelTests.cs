@@ -100,10 +100,10 @@ public sealed class InlineBoxModelTests
     [Test]
     public void ALoweredBoxGrowsTheLineBelowItsBaseline()
     {
-        var plain = Layout("<p>A</p><p>C</p>")[0].Runs;
-        var lowered = Layout("<p>A<sub>B</sub></p><p>C</p>")[0].Runs;
-        var plainStep = plain.Single(r => r.Text == "A").Baseline - plain.Single(r => r.Text == "C").Baseline;
-        var loweredStep = lowered.Single(r => r.Text == "A").Baseline - lowered.Single(r => r.Text == "C").Baseline;
+        var plain = Layout("<p>A</p><p>W</p>")[0].Runs;
+        var lowered = Layout("<p>A<sub>B</sub></p><p>W</p>")[0].Runs;
+        var plainStep = plain.Single(r => r.Text == "A").Baseline - plain.Single(r => r.Text == "W").Baseline;
+        var loweredStep = lowered.Single(r => r.Text == "A").Baseline - lowered.Single(r => r.Text == "W").Baseline;
         // The sub's font box (2px descent) sits 3.65625px lower: 5.65625px below the baseline against the strut's 3px.
         Assert.That(loweredStep - plainStep, Is.EqualTo((2 + 3.65625 - 3) / PixelsPerPoint).Within(0.001));
     }

@@ -2753,7 +2753,7 @@ internal static class CssSyntaxAdapter
                     paragraph: true, inline: false, offset);
         }
         else if (name is ("text-indent" or "letter-spacing" or "word-spacing")
-            && token.EndsWith("em", StringComparison.Ordinal))
+            && (token.EndsWith("em", StringComparison.Ordinal) || CssBoxValues.UsesFontMetricUnit(token)))
         {
             // Check syntax even for an unmatched selector, but resolve the
             // final font and bounded glyph advance only for the CSS winner.

@@ -37,7 +37,9 @@ public sealed class CliTaggedPdfTests
         var result = Render("-", "-", "--untagged");
         Assert.That(result.Exit, Is.Zero, result.Stderr);
         var text = Encoding.Latin1.GetString(result.Pdf);
-        Assert.That(text, Does.Not.Contain("StructTreeRoot").And.Not.Contain("BDC").And.Not.Contain("/Info"));
+        Assert.That(text, Does.Not.Contain("StructTreeRoot").And.Not.Contain("BDC"));
+        // The title element is the PDF Title whether or not the PDF is tagged.
+        Assert.That(text, Does.Contain("/Title"));
         using var expected = new MemoryStream();
         PdfConverter.Convert(Page, expected, new PdfOptions { Tagged = false });
         Assert.That(result.Pdf, Is.EqualTo(expected.ToArray()));

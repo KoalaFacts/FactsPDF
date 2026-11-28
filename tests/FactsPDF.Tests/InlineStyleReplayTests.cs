@@ -47,11 +47,11 @@ public sealed class InlineStyleReplayTests
     [Test]
     public void AReplayedDeclarationFailsAtItsOwnElementsOffset()
     {
-        const string html = "<p style=\"margin-top:1pt\">a<span style=\"margin-top:1pt\">b</span></p>";
+        const string html = "<p style=\"break-inside:avoid\">a<span style=\"break-inside:avoid\">b</span></p>";
         var error = Assert.Throws<FactsPdfException>(() => Pdf.Write().ToBytes(html))!;
         Assert.That(error.Code, Is.EqualTo("FPDF1201"));
         // The value of the span's declaration, not the paragraph's (the first compile's) offset.
-        Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf("1pt", html.IndexOf("<span", StringComparison.Ordinal), StringComparison.Ordinal)));
+        Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf("avoid", html.IndexOf("<span", StringComparison.Ordinal), StringComparison.Ordinal)));
     }
 
     [Test]

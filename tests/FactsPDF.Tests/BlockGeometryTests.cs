@@ -130,9 +130,9 @@ public sealed class BlockGeometryTests
     [Test]
     public void UnsupportedInlineAndHtmlBoxPropertiesFailExplicitly()
     {
-        Fails("<div><span style='width:10pt'>A</span></div>", "FPDF1201");
+        Fails("<div><span style='outline:1pt solid red'>A</span></div>", "FPDF1201");
         Fails("<html style='padding:1pt'><body><p>A</p></body></html>", "FPDF1201");
-        Fails("<style>span{padding:1pt}</style><span>A</span>", "FPDF1201");
+        Fails("<style>span{outline:1pt solid red}</style><span>A</span>", "FPDF1201");
         var painted = Box(HtmlDocumentReader.ReadTree(
             Reset + "<div style='border:1pt solid red'>A</div>", Page, default).Children.Single());
         Assert.That(painted.BoxStyle.BorderTop.EffectiveWidth, Is.EqualTo(1),

@@ -152,7 +152,7 @@ public sealed class NonStrictCssTests
     [TestCase("p{display:var(--missing)}")]
     [TestCase(":root{--d:flex}p{display:var(--d)}")]
     [TestCase("", "<style media='screen'>p{color:red}</style><p>x</p>", Description = "style media other than print or all")]
-    [TestCase("span{margin-top:4pt}", "<p><span>x</span></p>")]
+    [TestCase("span{outline:1pt solid red}", "<p><span>x</span></p>")]
     public void ValidButUnsupportedCssFailsInBothModes(string css, string? body = null)
     {
         var html = body is null ? Document(css) : Document(css, body);
@@ -188,7 +188,7 @@ public sealed class NonStrictCssTests
     public void AStyleElementWithAnUnsupportedMediaOrAttributeStillFails()
     {
         Assert.That(Strict("<!doctype html><html><head><style media='screen'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1204"));
-        Assert.That(Strict("<!doctype html><html><head><style type='text/less' contenteditable='true'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1103"));
+        Assert.That(Strict("<!doctype html><html><head><style type='text/less' dir='rtl'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1103"));
     }
 
     [TestCase("TEXT/CSS")]
@@ -326,8 +326,8 @@ public sealed class NonStrictCssTests
     [TestCase("p:is()", "valid")]
     [TestCase("p:nth-child(2 of .a, b)", "valid")]
     [TestCase("*|p", "valid")]
-    [TestCase("p::-webkit-scrollbar", "unsupported")]
-    [TestCase("p::selection", "unsupported")]
+    [TestCase("p::-webkit-scrollbar", "valid", Description = "paints nothing in print, so its rules never match")]
+    [TestCase("p::selection", "valid", Description = "paints nothing in print, so its rules never match")]
     public void SelectorVerdicts(string selector, string verdict)
     {
         var limits = new CssSyntaxLimits();

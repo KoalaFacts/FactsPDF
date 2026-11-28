@@ -110,8 +110,8 @@ public sealed class DetailsSummaryFieldsetTests
     [TestCase("<details><summary style='list-style-type:disc'>S</summary></details>", "FPDF1201")]
     [TestCase("<details><summary style='list-style-position:outside'>S</summary></details>", "FPDF1201")]
     [TestCase("<style>details::before{content:'x'}</style><details><summary>S</summary></details>", "FPDF1201")]
-    [TestCase("<details><summary>S</summary></details>x<details><summary foo=1>S</summary></details>", "FPDF1103")]
-    [TestCase("<details foo><summary>S</summary></details>", "FPDF1103")]
+    [TestCase("<details><summary>S</summary></details>x<details><summary dir=rtl>S</summary></details>", "FPDF1103")]
+    [TestCase("<details dir=rtl><summary>S</summary></details>", "FPDF1103")]
     public void AMarkerOrAttributeThatIsNotSupportedFails(string html, string code)
         => Assert.That(Fails(html).Code, Is.EqualTo(code));
 

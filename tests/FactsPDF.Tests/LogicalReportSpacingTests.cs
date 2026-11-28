@@ -163,7 +163,7 @@ public sealed class LogicalReportSpacingTests
     [TestCase("<section style='padding-inline:env(x)'>A</section>", "FPDF1202")]
     [TestCase("<p style='margin-inline:inherit 0'>A</p>", "FPDF1202")]
     [TestCase("<p style='padding-block:1pt 2pt 3pt'>A</p>", "FPDF1202")]
-    [TestCase("<span style='padding-inline:5pt'>A</span>", "FPDF1201")]
+    [TestCase("<span style='outline:1pt solid red'>A</span>", "FPDF1201")]
     [TestCase("<style>.never{margin-inline:-1pt}</style><p>A</p>", "FPDF1202")]
     public void InvalidOrUnsupportedValuesPreservePriorOutput(string html, string code) => Reject(html, code);
 

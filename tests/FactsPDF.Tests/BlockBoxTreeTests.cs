@@ -91,8 +91,10 @@ public sealed class BlockBoxTreeTests
         Assert.That(div.Style.FontSize, Is.EqualTo(14), "The retained block has the proper parent style.");
         Assert.That(leaf.Style.FontSize, Is.EqualTo(20),
             "The existing text renderer retains the first inline style until block-aware layout is implemented.");
-        Assert.That(leaf.Runs[0].Style.FontSize, Is.EqualTo(20));
-        Assert.That(leaf.Runs[1].Style.FontSize, Is.EqualTo(14));
+        // The span with its own font size is an inline box: its edges are runs of their own, so read the text runs.
+        var texts = Enumerable.Range(0, leaf.Runs.Count).Select(i => leaf.Runs[i]).Where(run => run is not InlineBoxRun).ToArray();
+        Assert.That(texts[0].Style.FontSize, Is.EqualTo(20));
+        Assert.That(texts[1].Style.FontSize, Is.EqualTo(14));
     }
 
     [Test]

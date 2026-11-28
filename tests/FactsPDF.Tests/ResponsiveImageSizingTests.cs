@@ -131,7 +131,7 @@ public sealed class ResponsiveImageSizingTests
     [TestCase("<img src=chart style='box-sizing:border-box;max-width:5pt;padding:5pt'>", "FPDF1302")]
     [TestCase("<style>.never{max-width:6rex}</style><img src=chart>", "FPDF1202")]
     [TestCase("<table><tr><td style='max-width:120pt'>A</td></tr></table>", "FPDF1201")]
-    [TestCase("<span style='box-sizing:border-box;max-width:5pt'>A</span>", "FPDF1201")]
+    [TestCase("<span style='outline:1pt solid red;box-sizing:border-box'>A</span>", "FPDF1201")]
     public void UnsupportedOrUnplaceableValuesPreserveOriginalOutput(string html, string code)
         => Reject(html, code);
 

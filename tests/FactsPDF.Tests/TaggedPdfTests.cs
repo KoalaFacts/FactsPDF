@@ -342,7 +342,9 @@ public sealed partial class TaggedPdfTests
     {
         var pdf = new PdfObjects(Untagged.ToBytes(Html("<h1>AB</h1><p>WiB</p>")));
         Assert.That(pdf.Text, Does.Not.Contain("StructTreeRoot").And.Not.Contain("MarkInfo").And.Not.Contain("BDC")
-            .And.Not.Contain("/Metadata").And.Not.Contain("/Info "));
+            .And.Not.Contain("/Metadata"));
+        // The title element is the PDF Title whether or not the PDF is tagged.
+        Assert.That(pdf.Text, Does.Contain("/Title"));
     }
 
     [Test]

@@ -102,7 +102,7 @@ public sealed class FontRelativeBorderWidthTests
 
     [Test]
     public void UnsupportedElementCannotAcquireBorderByRelativeWidth()
-        => Reject("<p>Before<span style='border:0.1em solid red'>After</span></p>", "FPDF1201");
+        => Reject("<p>Before<span style='border:0.1em solid red;border-radius:2pt'>After</span></p>", "FPDF1201");
 
     [Test]
     public void UnstyledDocumentPreservesDefaultPdfBytes()

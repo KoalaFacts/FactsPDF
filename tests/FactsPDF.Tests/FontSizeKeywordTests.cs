@@ -96,7 +96,7 @@ public sealed class FontSizeKeywordTests
             Is.EqualTo(Pdf(prefix + explicitRows + suffix, typeOptions)));
     }
 
-    [TestCase("xxx-large")]
+    [TestCase("xxxx-large")]
     [TestCase("math")]
     [TestCase("largerr")]
     [TestCase("env(x)")]
@@ -107,7 +107,7 @@ public sealed class FontSizeKeywordTests
     public void RelativeOverflowAndUnmatchedBadRulesFailWithoutDataLoss()
     {
         Reject("<section style='font-size:140pt'><p style='font-size:larger'>Overflow</p></section>");
-        Reject("<style>.unused{font-size:xxx-large}</style><p>Visible</p>");
+        Reject("<style>.unused{font-size:xxxx-large}</style><p>Visible</p>");
     }
 
     private static string ReadExample(string name)

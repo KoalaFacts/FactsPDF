@@ -139,7 +139,7 @@ public sealed class ReportPanelVerticalMarginTests
     [TestCase("<article style='margin-top:-1pt'>A</article>", "FPDF1202")]
     [TestCase("<article style='margin-top:env(x)'>A</article>", "FPDF1202")]
     [TestCase("<div style='margin:15000pt 0'>A</div>", "FPDF1202")]
-    [TestCase("<span style='margin-top:4pt'>A</span>", "FPDF1201")]
+    [TestCase("<span style='outline:1pt solid red'>A</span>", "FPDF1201")]
     [TestCase("<ul style='margin-top:4%'><li>A</li></ul>", "FPDF1201")]
     [TestCase("<table style='margin-top:4%'><colgroup><col style='width:100pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
     public void UnsupportedValuesAndElementsFailWithoutDamagingDestination(string html, string code)

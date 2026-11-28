@@ -152,7 +152,7 @@ public sealed class ReportPanelMarginTests
 
     [TestCase("<table style='margin-left:5pt'><colgroup><col style='width:100pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
     [TestCase("<ol style='margin-top:5%'><li>A</li></ol>", "FPDF1201")]
-    [TestCase("<span style='margin-left:2pt'>A</span>", "FPDF1201")]
+    [TestCase("<span style='outline:1pt solid red'>A</span>", "FPDF1201")]
     [TestCase("<div style='margin-left:-2pt'>A</div>", "FPDF1202")]
     [TestCase("<div style='margin-left:env(x)'>A</div>", "FPDF1202")]
     public void InvalidOrOutOfScopePanelMarginsPreserveOriginalDestination(string html, string code)

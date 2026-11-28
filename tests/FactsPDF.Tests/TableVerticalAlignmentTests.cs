@@ -148,9 +148,10 @@ public sealed class TableVerticalAlignmentTests
     public void UnsupportedCellAlignmentsRemainStrictAndOutputPreserving(string css, string code)
         => Reject(TwoCells(css), code);
 
-    [TestCase("<span style='vertical-align:middle'>TEXT</span>")]
-    public void InlineTextNeverAcceptsVerticalAlign(string html)
-        => Reject(html, "FPDF1201");
+    // Inline text is an inline box that vertical-align shifts (InlineBoxModelTests).
+    [Test]
+    public void InlineTextTakesVerticalAlign()
+        => Assert.DoesNotThrow(() => FactsPDF.Pdf.Write().ToBytes("<span style='vertical-align:middle'>TEXT</span>"));
 
     // On a block box vertical-align applies to nothing (Chrome 158 prints the page unchanged), so a valid
     // value is accepted and dropped.
@@ -176,7 +177,7 @@ public sealed class TableVerticalAlignmentTests
 
     [Test]
     public void UnmatchedInvalidCssRuleStillRejectsAndProtectsDestination()
-        => Reject("<style>.never{vertical-align:sub}</style>" + TwoCells(), "FPDF1202");
+        => Reject("<style>.never{vertical-align:foo}</style>" + TwoCells(), "FPDF1202");
 
 
     [Test]

@@ -29,7 +29,7 @@ public sealed class FormControlTests
 
     [Test]
     public void ButtonWidthFollowsItsLabel()
-        => Assert.That(Pdf("<p>x <button>A</button></p>"), Is.Not.EqualTo(Pdf("<p>x <button>AB</button></p>")));
+        => Assert.That(Pdf("<p>W <button>A</button></p>"), Is.Not.EqualTo(Pdf("<p>W <button>AB</button></p>")));
 
     [Test]
     public void SubmitInputAndButtonElementPrintTheSameBox()

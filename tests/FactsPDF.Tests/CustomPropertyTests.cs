@@ -225,9 +225,9 @@ public sealed class CustomPropertyTests
         Assert.That(error.Message, Does.Contain("after var() substitution").And.Contain("color: 12pt"));
         Fails(Document(":root{--x:4pt}p{padding:var(--x)px}"), "FPDF1202");
         Fails(Document(":root{--x:4pt 4pt 4pt 4pt 4pt}.panel{padding:var(--x)}"), "FPDF1202");
-        // The applicability rules of the substituted property still apply (padding on inline text).
-        Assert.That(Fails(Document(":root{--x:4pt}span{padding:var(--x)}"), "FPDF1201").Message,
-            Does.Contain("block elements"));
+        // The applicability rules of the substituted property still apply (an outline on inline text).
+        Assert.That(Fails(Document(":root{--x:4pt}span{outline:var(--x) solid red}"), "FPDF1201").Message,
+            Does.Contain("Outlines apply only"));
     }
 
     [Test]

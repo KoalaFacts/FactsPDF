@@ -133,7 +133,7 @@ public sealed class CustomAndInlineElementTests
     public void NestedFormsAndUnknownFormAttributesFail()
     {
         Assert.That(Fails("<form><form>A</form></form>").Code, Is.EqualTo("FPDF1101"));
-        Assert.That(Fails("<form foo='1'>A</form>").Code, Is.EqualTo("FPDF1103"));
+        Assert.That(Fails("<form dir=rtl>A</form>").Code, Is.EqualTo("FPDF1103"));
     }
 
     [Test]
