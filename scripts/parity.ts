@@ -56,6 +56,10 @@
 // values wrap and hang as in CSS Text, and overflowing text, boxes and images overflow instead of failing with
 // FPDF1302 (content wider than the page prints scaled down). Both CLIs render and the PDF bytes differ, or the
 // base failed FPDF1302 for an overflow the head now renders, or both fail and the head's failure is no longer an overflow one.
+// tagged-pdf — an example renders a different PDF on both sides (both exit 0, same diagnostics): the head PDF is Tagged
+// PDF (a StructTreeRoot, MarkInfo, marked content, document language and title) and the base PDF is not, and the text
+// shown by the two is the same string of glyph codes in the same order, so only the tagging, the metadata and the
+// page's marked-content operators changed. Every example changes, so a tagging change declares this kind.
 // Existing examples otherwise retain strict byte-for-byte parity.
 //
 // --work is a parent folder outside the repository (default: the system temp
@@ -94,7 +98,7 @@ const kindsOf = (difference: Difference): ExpectedKind[] =>
   difference.kinds ?? (difference.kind === null ? [] : [difference.kind]);
 
 export const expectedKinds = ['location-added', 'new-example-rendered', 'th-default-centred', 'orphans-widows-initial-2',
-  'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking'] as const;
+  'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf'] as const;
 export type ExpectedKind = (typeof expectedKinds)[number];
 
 function expectedKind(value: string): ExpectedKind {
@@ -264,6 +268,30 @@ function decoratedOverflow(rendered: RunResult, failed: RunResult): boolean {
     decoratedFailure.test(failed.stderr.replace(/\r\n/g, '\n'));
 }
 
+/** The glyph codes every text-showing operator of every page shows, in order, whatever the BT/ET and marked-content shape. */
+export function shownText(pdf: Buffer): string {
+  const shown: string[] = [];
+  for (const block of pdf.toString('latin1').matchAll(/\bBT\b(.*?)\bET\b/gs)) {
+    for (const hex of block[1].matchAll(/<([0-9A-Fa-f]+)>/g)) {
+      shown.push(hex[1].toUpperCase());
+    }
+  }
+  return shown.join('');
+}
+
+/** Whether head is the Tagged PDF of what base wrote untagged: same exit code and diagnostics, same text shown. */
+export function onlyTagged(base: RunResult, head: RunResult): boolean {
+  if (base.exitCode !== 0 || head.exitCode !== 0 || base.pdf === null || head.pdf === null ||
+      head.pdf.subarray(0, 5).toString('latin1') !== '%PDF-' || base.pdf.equals(head.pdf) ||
+      withoutWrote(base.stderr) !== withoutWrote(head.stderr)) {
+    return false;
+  }
+  const baseText = base.pdf.toString('latin1');
+  const headText = head.pdf.toString('latin1');
+  return !baseText.includes('/StructTreeRoot') && headText.includes('/StructTreeRoot') && headText.includes('/MarkInfo') &&
+    shownText(base.pdf) === shownText(head.pdf);
+}
+
 /** The known kind of an intended change two differing runs show, or null when it is no known kind. */
 export function classifyDifference(base: RunResult, head: RunResult, newExample = false, hasTh = false,
   hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false): ExpectedKind | null {
@@ -282,6 +310,7 @@ export function classifyDifferences(base: RunResult, head: RunResult, newExample
       !base.pdf.includes('/Title <') && head.pdf.includes('/Title <')) {
     kinds.push('title-written');
   }
+  if (!newExample && onlyTagged(base, head)) kinds.push('tagged-pdf');
   if (hasTh && !newExample && base.exitCode === 0 && head.exitCode === 0 && base.pdf !== null && head.pdf !== null &&
       head.pdf.subarray(0, 5).toString('latin1') === '%PDF-') {
     kinds.push('th-default-centred');
