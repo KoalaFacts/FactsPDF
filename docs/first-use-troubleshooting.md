@@ -62,9 +62,12 @@ treat possession of the font as an embedding grant.** Even if the permission bit
 allow embedding, the separate font licence still controls what you may do.
 Conversion exits 3 and preserves an existing output file when this error occurs.
 
-## FPDF1507: a requested font style has no explicit chain
+## FPDF1507: styled text has no font chain to draw it from
 
-Provide the role named by the diagnostic:
+Bold and italic text without its own chain is synthesized from the regular
+chain, as Chrome fakes a missing face. This error means there is no regular
+chain either: the built-in font has no bold or italic. Supply at least a
+regular font, or the role named by the diagnostic:
 
 | Text role | CLI option | .NET option |
 | --- | --- | --- |
@@ -73,21 +76,16 @@ Provide the role named by the diagnostic:
 | Italic | `--font-italic` | `WithFonts(f => f.Italic(…))` |
 | Bold and italic | `--font-bold-italic` | `WithFonts(f => f.BoldItalic(…))` |
 
-For normal Chinese text and a bold heading, provide both normal and bold fonts:
+For normal Chinese text and a real (not synthesized) bold heading, provide both normal and bold fonts:
 
 ```sh
 dotnet run --project src/FactsPDF.Cli -c Release -- input.html output.pdf --font /path/to/Chinese-Regular.ttf --font-bold /path/to/Chinese-Bold.ttf
 ```
 
-Do not relabel a normal font as proof of a real bold or italic face. FactsPDF
-does not synthesize these styles. The complete command may declare at most
-eight font paths across all roles. See [font styles](font-styles.md).
-
-When the diagnostic names a `font-family`, the text matched a registered or
-`@font-face` family that has no face of the requested weight or style, where
-Chrome would synthesize one. Register the family's real bold or italic face
-(`--font-face path`, or another `@font-face` rule with `font-weight:bold` or
-`font-style:italic`). See [font families](font-styles.md#font-families-and-font-face).
+A real bold or italic face always replaces the synthesized one, and CSS
+`font-synthesis:none` prints the regular face instead. The complete command may
+declare at most eight font paths across all roles. See
+[synthesized styles](font-styles.md#synthesized-bold-and-italic).
 
 ## FPDF1508: an @font-face source is not bound
 
