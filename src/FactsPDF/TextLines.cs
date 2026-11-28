@@ -95,6 +95,11 @@ internal static class TextLines
                     images.Add(new PlacedImage(node.Image, x + geometry.Left, outerTop + geometry.Top,
                         geometry.Width, geometry.Height, node.Vector, placed.LinkUri, node.SourceOffset, decoration,
                         node.Placement));
+                // A form control's text lines (label, value, placeholder) are ordinary text runs on top of its vector box.
+                if (node.Texts is { } controlTexts)
+                    foreach (var controlText in controlTexts)
+                        AppendLine(new Line(controlText.Glyphs, controlText.Width, 0, 0, 0), x + geometry.Left + controlText.X,
+                            topOrigin - (outerTop + geometry.Top + controlText.Baseline), target, charge, cancellation, node.SourceOffset);
                 x += first.Width;
                 start++;
                 continue;
@@ -733,7 +738,8 @@ internal static class TextLines
                     InlineAlignKind.Middle => (height + XHeight(glyph.Style, glyph.SourceOffset)) / 2,
                     InlineAlignKind.TextTop => FontBox(glyph.Style, glyph.SourceOffset).Ascent,
                     InlineAlignKind.TextBottom => height - FontBox(glyph.Style, glyph.SourceOffset).Descent,
-                    _ => height,
+                    // A form control aligns its own text baseline, not its bottom edge, to the line's baseline.
+                    _ => image.Baseline ?? height,
                 };
                 if (align.Kind is InlineAlignKind.Top or InlineAlignKind.Bottom) deferred = true;
                 else
@@ -776,6 +782,16 @@ internal static class TextLines
             var fonts = FontRoles.Chain(options, FontRoles.Role(style), sourceOffset);
             return style.FontSize * (fonts.Count == 0 ? 0.426 : fonts[0].XHeight1000 / 1000);
         }
+    }
+
+    /// <summary>Resolves <paramref name="text"/> to glyphs in <paramref name="style"/> exactly as paragraph text is,
+    /// so a form control's label or value prints with the supplied font chain.</summary>
+    internal static List<Glyph> ShapeText(string text, TextStyle style, int sourceOffset, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved)
+    {
+        var glyphs = new List<Glyph>(text.Length);
+        foreach (var rune in text.EnumerateRunes()) glyphs.Add(Resolve(rune.Value, style, sourceOffset, options, resolved));
+        return glyphs;
     }
 
     private static Glyph Resolve(int scalar, TextStyle style, int sourceOffset, PdfOptions options,
