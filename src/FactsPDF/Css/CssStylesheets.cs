@@ -1870,6 +1870,10 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 "background-clip:content-box on a rounded box requires equal padding on all four sides.",
                 winners[(int)CssProperty.BackgroundClip]?.Declaration.Offset ?? elementOffset);
+        if (!userAgentTextStyle && parent.Decoration != TextDecoration.None)
+            DecorationPropagation.Resolve(ref style, ref styleOwned, parent, DecorationPropagation.DeclaredLines(
+                winners[(int)CssProperty.TextDecoration] is { } decorationWinner ? decorationWinner.Declaration.Value : null,
+                winners[(int)CssProperty.TextDecoration]?.Declaration.Offset ?? elementOffset, parent), elementOffset);
         if (userAgentTextOnly && !userAgentTextStyle && styleOwned && userAgentTextStyles.Count < MaxUserAgentTextStyles)
             userAgentTextStyles[userAgentTextKey] = style;
         if (box.HasRoundedCorners && box.Outline.EffectiveWidth > 0)
