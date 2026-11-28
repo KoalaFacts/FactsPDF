@@ -139,14 +139,12 @@ public sealed class NonStrictCssTests
     [TestCase("p{background:url(x.png)}")]
     [TestCase("div{display:var(--missing, initial)}", "<div>x</div>")]
     [TestCase("p:hover{color:red}")]
-    [TestCase("p + p{color:red}")]
     [TestCase("p::first-line{color:red}")]
     [TestCase("@font-face{font-family:x}")]
     [TestCase("@page:first{margin:0}")]
     [TestCase("@import url(x.css);")]
     [TestCase("@media screen{p{color:red}}")]
     [TestCase("@media print{color:red}")]
-    [TestCase("p{a{color:red}}")]
     [TestCase("p{display:var(--missing)}")]
     [TestCase(":root{--d:flex}p{display:var(--d)}")]
     [TestCase("", "<style media='screen'>p{color:red}</style><p>x</p>", Description = "style media other than print or all")]
@@ -186,7 +184,7 @@ public sealed class NonStrictCssTests
     public void AStyleElementWithAnUnsupportedMediaOrAttributeStillFails()
     {
         Assert.That(Strict("<!doctype html><html><head><style media='screen'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1204"));
-        Assert.That(Strict("<!doctype html><html><head><style type='text/less' onload='x'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1103"));
+        Assert.That(Strict("<!doctype html><html><head><style type='text/less' contenteditable='true'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1103"));
     }
 
     [TestCase("TEXT/CSS")]

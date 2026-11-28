@@ -49,7 +49,7 @@ public sealed class TabSizeTests
     [TestCase("tab-size:auto")]
     [TestCase("tab-size:4 4")]
     [TestCase("tab-size:'4'")]
-    [TestCase("tab-size:calc(4)")]
+    [TestCase("tab-size:env(x)")]
     [TestCase("-moz-tab-size:wide")]
     public void OtherValuesFailWithoutOutput(string declaration)
     {
@@ -69,13 +69,6 @@ public sealed class TabSizeTests
         const string html = "<p style='-moz-tab-size:-4'>A</p>";
         var error = Assert.Throws<FactsPdfException>(() => Pdf(html));
         Assert.That(error!.SourceOffset, Is.EqualTo(html.IndexOf("-4", StringComparison.Ordinal)));
-    }
-
-    [Test]
-    public void PreservedTabsStillFailWhateverTheTabSize()
-    {
-        var error = Assert.Throws<FactsPdfException>(() => Pdf("<p style='white-space:pre;tab-size:4'>A\tB</p>"));
-        Assert.That(error!.Code, Is.EqualTo("FPDF1305"));
     }
 
     [TestCase("-o-tab-size:4")]

@@ -12,13 +12,16 @@ internal readonly record struct InlineStyle(CssDeclaration[]? Declarations, int 
 /// <summary>Per-conversion compiled rules. No static mutable cache, network access or public DOM dependency.</summary>
 internal sealed class CssStylesheets
 {
-    private sealed record Rule(CssSelector Selector, CssDeclaration[] Declarations);
-    private readonly record struct Winner(CssDeclaration Declaration, bool Inline, CssSpecificity Specificity, bool UserAgent = false)
+    private sealed record Rule(CssSelector Selector, CssDeclaration[] Declarations, Layer? Layer = null);
+    // Layer: where the declaration's cascade layer sorts (see LayerOrder), compared after importance and
+    // the style attribute and before specificity, as the cascade orders them.
+    private readonly record struct Winner(CssDeclaration Declaration, bool Inline, CssSpecificity Specificity, int Layer = 0, bool UserAgent = false)
     {
         internal bool Beats(Winner other)
         {
             var c = Declaration.Important.CompareTo(other.Declaration.Important); if (c != 0) return c > 0;
             c = Inline.CompareTo(other.Inline); if (c != 0) return c > 0;
+            c = Layer.CompareTo(other.Layer); if (c != 0) return c > 0;
             c = Specificity.CompareTo(other.Specificity); return c != 0 ? c > 0 : Declaration.Order >= other.Declaration.Order;
         }
     }
@@ -36,10 +39,23 @@ internal sealed class CssStylesheets
     private readonly List<CssDeclaration.Slot> inlineSlots = [];
     // Allocate for every accepted CSS property; new bounded components must
     // not index past the last legacy enum member in Native AOT or managed builds.
-    private readonly Winner?[] winners = new Winner?[(int)CssProperty.JustifySelf + 1];
+    // The cascade tables are pooled per thread like the token list: they are taken by a sheet and returned when the
+    // document has been read (ReturnPooled), so a conversion allocates them only the first time.
+    private readonly Winner?[] winners;
+    [ThreadStatic] private static Winner?[]? pooledWinners, pooledUserAgentWinners;
+    [ThreadStatic] private static CssStylesheets? lastCreated;
+
+    /// <summary>Returns the calling thread's most recent sheet's cascade tables to the pool; call once its document is read.</summary>
+    internal static void ReturnPooled()
+    {
+        if (lastCreated is not { } sheet) return;
+        lastCreated = null;
+        Array.Clear(sheet.winners); Array.Clear(sheet.userAgentWinners);
+        pooledWinners = sheet.winners; pooledUserAgentWinners = sheet.userAgentWinners;
+    }
     // The user-agent declarations that won for the element being computed (see UserAgentStyleSheet),
     // merged into winners for every property no author declaration (or a revert) decided.
-    private readonly Winner?[] userAgentWinners = new Winner?[UserAgentStyleSheet.Properties.Length];
+    private readonly Winner?[] userAgentWinners;
     // Matching the user-agent rules is no author work: it never charges the conversion's CSS budgets.
     private readonly CssBudget userAgentBudget;
     // Text styles computed from nothing but user-agent declarations on a shared parent style, by parent,
@@ -67,11 +83,27 @@ internal sealed class CssStylesheets
     private sealed record ComputedBox(string Element, BoxStyle ParentBox, double RootFontSize, double FontSize,
         Rgb Color, ListMarkerKind? ListTypeHint, CssDeclaration[] Writes, bool UserAgentVerticalAlign, BoxStyle Box);
     private readonly CssBudget budget;
+    private readonly PdfOptions options;
     private readonly CssSyntaxLimits syntaxLimits;
+    // What the element being computed gives em, rem and font-size percentages in math functions.
+    // State only math, animations, layers and revert-layer need, allocated on first use.
+    private sealed class Extras
+    {
+        internal double MathParentFontSize, MathElementFontSize, MathRootFontSize;
+        internal (double Width, double Height)? Viewport;
+        internal Dictionary<string, List<(Layer? Layer, CssAtRuleNode Rule)>>? KeyframesByName;
+        internal Dictionary<(string Name, int Offset), CssDeclaration[]>? KeyframeStates;
+        internal List<Winner>? Offered;
+        internal Layer? LayerRoot;
+        // The animation longhands' cascade winners, apart from the main table, which they would only enlarge.
+        internal readonly Winner?[] Animation = new Winner?[(int)CssProperty.AnimationTimingFunction - (int)CssProperty.AnimationName + 1];
+    }
+    private Extras? extras;
+    private Extras X => extras ??= new();
     // Whether a selector reads sibling positions or emptiness, and the script and template elements
     // collection dropped (each with the token index it preceded), which still count as siblings.
     private bool usesStructure;
-    private List<(int Token, string Name)>? dropped;
+    private List<(int Token, string Name, HtmlToken Source)>? dropped;
 
     /// <summary>The text of the document's first title element, normalised as <c>document.title</c>
     /// is, or null when the page has no title element or its title is blank.</summary>
@@ -96,16 +128,19 @@ internal sealed class CssStylesheets
     // Custom property and var() declarations an element matched, kept until every other declaration
     // has been offered: custom properties cascade by name, then each var() declaration is compiled
     // against the element's computed custom properties and offered at its own cascade position.
-    private readonly record struct Deferral(CssDeclaration Shared, int Order, int Offset, bool Inline, CssSpecificity Specificity)
+    private readonly record struct Deferral(CssDeclaration Shared, int Order, int Offset, bool Inline, CssSpecificity Specificity, int Layer = 0)
     {
         internal bool Beats(Deferral other)
         {
             var c = Shared.Important.CompareTo(other.Shared.Important); if (c != 0) return c > 0;
             c = Inline.CompareTo(other.Inline); if (c != 0) return c > 0;
+            c = Layer.CompareTo(other.Layer); if (c != 0) return c > 0;
             c = Specificity.CompareTo(other.Specificity); return c != 0 ? c > 0 : Order >= other.Order;
         }
     }
     private readonly List<Deferral> customDeclarations = [], pendingDeclarations = [];
+    // Every declaration offered to the element being computed, kept only when a stylesheet uses revert-layer.
+    private List<Winner> offered => X.Offered ??= [];
     // The computed custom properties of each element on the current ancestor path, by depth.
     private readonly List<CssCustomEnvironment> environments = [];
     private readonly List<CssDeclaration.Slot> substitutionSlots = [];
@@ -118,10 +153,18 @@ internal sealed class CssStylesheets
     /// <summary>The compiled <c>@page</c> rules, or null when the stylesheets have none.</summary>
     internal CssPageRules? PageRules { get; private set; }
 
+    /// <summary>Whether any declaration sets a counter or prints one, so the reader tracks counters.</summary>
+    internal bool UsesCounters => budget.UsesCounters;
+
     private CssStylesheets(PdfOptions options, CancellationToken token)
     {
         if (options.MaxCssCharacters < 1 || options.MaxCssSelectors < 1 || options.MaxCssDeclarations < 1 || options.MaxCssMatchOperations < 1 || options.MaxCssCustomProperties < 1)
             throw new ArgumentOutOfRangeException(nameof(options), "CSS budgets must be positive.");
+        this.options = options;
+        winners = pooledWinners ?? new Winner?[(int)CssProperty.TextOverflow + 1];
+        userAgentWinners = pooledUserAgentWinners ?? new Winner?[UserAgentStyleSheet.Properties.Length];
+        pooledWinners = pooledUserAgentWinners = null;
+        lastCreated = this;
         budget = new(options, token);
         userAgentBudget = new(UserAgentStyleSheet.Unlimited, token);
         syntaxLimits = new(options.MaxCssCharacters, options.MaxCssSyntaxNodes, options.MaxCssSyntaxDepth, Cancellation: token);
@@ -143,7 +186,7 @@ internal sealed class CssStylesheets
         // A template's contents are inert (HTML: a document fragment that is never rendered), so
         // its tokens, style elements and style attributes are counted against the element limit
         // and then dropped before any pass sees them; the page renders as if it were absent.
-        var templates = 0; var templateOffset = -1; var insideTitle = false; var insideScript = false; var insideColgroup = false;
+        var templates = 0; var templateOffset = -1; var insideTitle = false; string? insideScript = null; var insideColgroup = false;
         // The document's title is its first title element in tree order (also one in body, which
         // is dropped here like script because it is never rendered); only that element's text counts.
         var metaSchemes = new List<HtmlMeta.Scheme>();
@@ -170,7 +213,7 @@ internal sealed class CssStylesheets
                 {
                     templateOffset = item.Offset;
                     shape.Dropped(tokens, "template");
-                    (sheet.dropped ??= []).Add((tokens.Count, "template"));
+                    (sheet.dropped ??= []).Add((tokens.Count, "template", item));
                 }
                 continue;
             }
@@ -183,21 +226,25 @@ internal sealed class CssStylesheets
             // FactsPDF runs no scripts, and a script element is never rendered (display:none in the
             // HTML user-agent sheet), so it is counted against the element limit and dropped with
             // its attributes; the tokenizer has already skipped its data (R5cj).
-            if (item.Kind is HtmlTokenKind.Start or HtmlTokenKind.End && item.Value == "script")
+            // A noscript element is dropped the same way: with scripting enabled (as when a browser
+            // prints a page) its content is raw text and the user-agent sheet gives it
+            // display:none !important, so no author rule shows it.
+            if (item.Kind is HtmlTokenKind.Start or HtmlTokenKind.End && item.Value is "script" or "noscript")
             {
+                var raw = item.Value;
                 if (item.Kind == HtmlTokenKind.End)
                 {
-                    if (!insideScript) throw new FactsPdfException("FPDF1101", "Unexpected end tag 'script'.", item.Offset);
-                    insideScript = false;
+                    if (insideScript != raw) throw new FactsPdfException("FPDF1101", $"Unexpected end tag '{raw}'.", item.Offset);
+                    insideScript = null;
                     continue;
                 }
                 if (++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", item.Offset);
                 // In a colgroup, HTML closes the column group before a script, so the following col
                 // would start a new column group; dropping the script would shift the columns.
-                if (insideColgroup) throw new FactsPdfException("FPDF1101", "script cannot be inside colgroup.", item.Offset);
-                insideScript = true;
-                shape.Dropped(tokens, "script");
-                (sheet.dropped ??= []).Add((tokens.Count, "script"));
+                if (insideColgroup) throw new FactsPdfException("FPDF1101", $"{raw} cannot be inside colgroup.", item.Offset);
+                insideScript = raw;
+                shape.Dropped(tokens, raw);
+                (sheet.dropped ??= []).Add((tokens.Count, raw, item));
                 continue;
             }
             // A title inside svg is the svg's own element, not the document title.
@@ -231,7 +278,7 @@ internal sealed class CssStylesheets
                         if (CouldShowElement(inBodyMeta.InlineDeclarations))
                             throw new FactsPdfException("FPDF1103", "A meta in body with a display other than none would take space, which is not supported.", item.Offset);
                     }
-                    (sheet.dropped ??= []).Add((tokens.Count, "meta"));
+                    (sheet.dropped ??= []).Add((tokens.Count, "meta", item));
                     continue;
                 }
             }
@@ -249,7 +296,7 @@ internal sealed class CssStylesheets
                         throw new FactsPdfException("FPDF1103", "A title in body with a display other than none would print its text, which is not supported.", item.Offset);
                 }
                 captureTitle = !titleSeen; titleSeen = true; droppedTitle = true;
-                (sheet.dropped ??= []).Add((tokens.Count, "title"));
+                (sheet.dropped ??= []).Add((tokens.Count, "title", item));
                 continue;
             }
             var kept = shape.Add(tokens, item);
@@ -304,6 +351,7 @@ internal sealed class CssStylesheets
         sheet.metaDark = metaSchemes.Find(scheme => scheme is HtmlMeta.Scheme.Light or HtmlMeta.Scheme.Dark) == HtmlMeta.Scheme.Dark;
         if (templates > 0) throw new FactsPdfException("FPDF1101", "template element is not closed.", templateOffset);
         shape.Finish(tokens);
+        sheet.FinalizeLayers();
         return sheet;
     }
     /// <summary>
@@ -402,6 +450,7 @@ internal sealed class CssStylesheets
             }
             // dir="ltr" is accepted on every element, as in the document reader (R5ci).
             else if (!(name is "id" or "class" or "lang" or "title" || name.StartsWith("data-", StringComparison.Ordinal)
+                || name.Length > 2 && name.StartsWith("on", StringComparison.Ordinal)
                 || name == "dir" && value.Equals("ltr", StringComparison.OrdinalIgnoreCase)))
                 throw new FactsPdfException("FPDF1103", $"Attribute '{name}' is not supported on style.", token.Offset);
         }
@@ -493,90 +542,354 @@ internal sealed class CssStylesheets
         return !expectSelector;
     }
 
-    private void ParseRules(IReadOnlyList<CssRuleNode> rules)
+    // A cascade layer: a name (empty for an anonymous layer) under its parent, with the layers declared
+    // inside it in order of first appearance. Rank is the position of the layer's own declarations in
+    // the final order (set by FinalizeLayers): a layer's sublayers rank below its own declarations and
+    // every layer ranks below the unlayered declarations.
+    private sealed class Layer(string name, Layer? parent)
     {
-        foreach (var rule in rules)
+        internal string Name { get; } = name;
+        internal Layer? Parent { get; } = parent;
+        internal List<Layer> Children { get; } = [];
+        internal int Rank { get; set; }
+    }
+
+    private Layer layerRoot => X.LayerRoot ??= new("", null);
+    // The valid @keyframes rules by name (the last of a name wins), and the declarations of their 0% and
+    // 100% keyframes compiled when an animation first shows one.
+    private Dictionary<string, List<(Layer? Layer, CssAtRuleNode Rule)>> keyframes => X.KeyframesByName ??= new(StringComparer.Ordinal);
+    private Dictionary<(string Name, int Offset), CssDeclaration[]> keyframeStates => X.KeyframeStates ??= [];
+    private bool HasKeyframes => extras?.KeyframesByName is { Count: > 0 };
+    private int layerCount;
+
+    private Layer LayerAt(Layer? scope, string name)
+    {
+        var parent = scope ?? layerRoot;
+        foreach (var child in parent.Children)
+            if (child.Name.Length > 0 && string.Equals(child.Name, name, StringComparison.Ordinal)) return child;
+        var created = new Layer(name, parent);
+        parent.Children.Add(created);
+        return created;
+    }
+
+    private Layer AnonymousLayer(Layer? scope)
+    {
+        var parent = scope ?? layerRoot;
+        var created = new Layer("", parent);
+        parent.Children.Add(created);
+        return created;
+    }
+
+    // Layers rank in post order: the sublayers of a layer come before its own declarations, and
+    // the layers of one level in the order they first appeared.
+    private void FinalizeLayers()
+    {
+        if (extras?.LayerRoot is null) return;
+        var next = 0;
+        void Visit(Layer layer)
+        {
+            foreach (var child in layer.Children) Visit(child);
+            layer.Rank = next++;
+        }
+        foreach (var layer in layerRoot.Children) Visit(layer);
+        layerCount = next;
+    }
+
+    // Where a declaration of a layer sorts: normal declarations of a later layer win, and the unlayered
+    // ones win over every layer; important declarations reverse that, so the earliest layer wins and an
+    // unlayered important declaration loses to every layered one.
+    private int LayerOrder(Layer? layer, bool important) => layer is null
+        ? important ? int.MinValue : int.MaxValue
+        : important ? layerCount - layer.Rank : layer.Rank;
+
+    // A layer name: identifiers joined by dots, with no white space (CSS Cascade 5, <layer-name>).
+    private static bool TryLayerName(CssSyntaxComponent[] prelude, ref int at, out string[] segments)
+    {
+        var parts = new List<string>();
+        while (true)
+        {
+            if (at >= prelude.Length || prelude[at] is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } ident }) { segments = []; return false; }
+            parts.Add(ident.Value);
+            at++;
+            if (at + 1 < prelude.Length && prelude[at] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Delim, Value: "." } }
+                && prelude[at + 1] is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Ident }) { at++; continue; }
+            segments = [.. parts];
+            return true;
+        }
+    }
+
+    // Handles @layer: a statement names layers (creating them in order), a block puts its rules in
+    // one layer, and a block without a name opens an anonymous layer. Returns false for a malformed
+    // rule, which a browser drops whole.
+    private bool TryLayerRule(CssAtRuleNode at, Layer? scope, out List<Layer> statement, out Layer? block)
+    {
+        statement = [];
+        block = null;
+        var prelude = at.Prelude.Where(x => x is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }).ToArray();
+        var i = 0;
+        if (at.Contents is null)
+        {
+            // @layer a, b.c;
+            while (true)
+            {
+                if (!TryLayerName(prelude, ref i, out var segments)) return false;
+                var layer = scope;
+                foreach (var segment in segments) layer = LayerAt(layer, segment);
+                statement.Add(layer!);
+                if (i == prelude.Length) return true;
+                if (prelude[i] is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Comma }) return false;
+                i++;
+            }
+        }
+        if (prelude.Length == 0) { block = AnonymousLayer(scope); return true; }
+        if (!TryLayerName(prelude, ref i, out var name) || i != prelude.Length) return false;
+        var target = scope;
+        foreach (var segment in name) target = LayerAt(target, segment);
+        block = target;
+        return true;
+    }
+
+    private void RegisterKeyframes(CssAtRuleNode at, Layer? layer)
+    {
+        var name = at.Prelude.First(x => x is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) as CssTokenComponent;
+        var key = name!.Token.Value;
+        if (!keyframes.TryGetValue(key, out var rules)) keyframes.Add(key, rules = []);
+        rules.Add((layer, at));
+    }
+
+    // The keyframes rule of a name that wins the cascade: those of a later layer (the unlayered ones last)
+    // win, and among rules of one layer the last written.
+    private CssAtRuleNode Keyframes(string name)
+    {
+        (Layer? Layer, CssAtRuleNode Rule) best = default!;
+        var order = int.MinValue;
+        foreach (var candidate in keyframes[name])
+        {
+            var candidateOrder = LayerOrder(candidate.Layer, false);
+            if (candidateOrder >= order) { best = candidate; order = candidateOrder; }
+        }
+        return best.Rule!;
+    }
+
+    // The offsets a keyframe selector names: from and to are 0% and 100%.
+    private static List<double> KeyframeOffsets(IReadOnlyList<CssSyntaxComponent> prelude)
+    {
+        var offsets = new List<double>();
+        foreach (var item in prelude)
+        {
+            if (item is not CssTokenComponent { Token: var token }) continue;
+            if (token.Kind == CssSyntaxTokenKind.Ident) offsets.Add(token.Value.Equals("from", StringComparison.OrdinalIgnoreCase) ? 0 : 100);
+            else if (token.Kind == CssSyntaxTokenKind.Percentage
+                && double.TryParse(token.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var percent))
+                offsets.Add(percent);
+        }
+        return offsets;
+    }
+
+    // The declarations of the keyframes at one offset (0 or 100), in the order they are written, as the
+    // animations origin lays them over the cascade. !important declarations in a keyframe are invalid, and
+    // the animation and transition properties are not animated. A value that is the identity transform
+    // changes nothing and is skipped; any other value the renderer cannot honour fails like the same
+    // declaration in a style rule.
+    private CssDeclaration[] KeyframeState(string name, int offset, string element)
+    {
+        if (keyframeStates.TryGetValue((name, offset), out var cached)) return cached;
+        var nodes = new List<CssDeclarationNode>();
+        foreach (var content in Keyframes(name).Contents!)
+        {
+            if (content is not CssQualifiedRuleNode rule || !KeyframeOffsets(rule.Prelude).Contains(offset)) continue;
+            foreach (var item in rule.Contents)
+            {
+                if (item is not CssDeclarationNode declaration || declaration.Important) continue;
+                var property = declaration.Name.ToLowerInvariant();
+                if (property.StartsWith("animation", StringComparison.Ordinal) || property.StartsWith("-webkit-animation", StringComparison.Ordinal)
+                    || property.StartsWith("transition", StringComparison.Ordinal) || property.StartsWith("-webkit-transition", StringComparison.Ordinal)
+                    || CssTransforms.IsIdentity(property, declaration.Values)) continue;
+                nodes.Add(declaration);
+            }
+        }
+        CssDeclaration[] compiled;
+        try { compiled = CssSyntaxAdapter.CompileKnownDeclarations(nodes, budget, hostElement: element, fixedOrder: 1, recover: false); }
+        catch (FactsPdfException error) when (error.Code != "FPDF1205")
+        {
+            var reason = error.Message.StartsWith(error.Code + ": ", StringComparison.Ordinal) ? error.Message[(error.Code.Length + 2)..] : error.Message;
+            throw new FactsPdfException(error.Code, $"@keyframes {name} at {(offset == 0 ? "from" : "to")}, shown by the animation at print time: {reason}", error.SourceOffset);
+        }
+        if (compiled.Any(d => d.Property is CssProperty.Pending or CssProperty.Custom))
+            throw new FactsPdfException("FPDF1202", $"@keyframes {name} uses var() or math in a keyframe the animation shows; write the value out.", Keyframes(name).Span.Start);
+        keyframeStates[(name, offset)] = compiled;
+        return compiled;
+    }
+
+    // The keyframe declarations the element's animations show at time zero, in animation order (a later
+    // animation overrides an earlier one for the same property).
+    private List<CssDeclaration>? AnimationState(string element)
+    {
+        string Value(CssProperty property, string initial)
+        {
+            if (X.Animation[(int)property - (int)CssProperty.AnimationName] is not { } winner) return initial;
+            var value = winner.Declaration.Value;
+            if (value is "initial" or "unset" or "revert" or "revert-layer") return initial;
+            if (value == "inherit")
+                throw new FactsPdfException("FPDF1202", "inherit for an animation property is not supported: animations apply to the element itself.", winner.Declaration.Offset);
+            return value;
+        }
+        var names = CssAnimations.Split(Value(CssProperty.AnimationName, "none"));
+        var durations = CssAnimations.Split(Value(CssProperty.AnimationDuration, "0s"));
+        var delays = CssAnimations.Split(Value(CssProperty.AnimationDelay, "0s"));
+        var counts = CssAnimations.Split(Value(CssProperty.AnimationIterationCount, "1"));
+        var directions = CssAnimations.Split(Value(CssProperty.AnimationDirection, "normal"));
+        var fills = CssAnimations.Split(Value(CssProperty.AnimationFillMode, "none"));
+        var easings = CssAnimations.Split(Value(CssProperty.AnimationTimingFunction, "ease"));
+        List<CssDeclaration>? result = null;
+        for (var i = 0; i < names.Length; i++)
+        {
+            var name = names[i];
+            if (name == "none" || !keyframes.ContainsKey(name)) continue;
+            var outcome = CssAnimations.StateAtZero(CssAnimations.Layer(durations, i), CssAnimations.Layer(delays, i), CssAnimations.Layer(counts, i),
+                CssAnimations.Layer(directions, i), CssAnimations.Layer(fills, i), CssAnimations.Layer(easings, i));
+            if (outcome == CssAnimations.Outcome.None) continue;
+            if (outcome == CssAnimations.Outcome.Interpolated)
+                throw new FactsPdfException("FPDF1202",
+                    $"The animation {name} would print a state between its keyframes (a delay or iteration count that ends inside an iteration, or a step easing that jumps at the start): only the first and last keyframe states are supported.",
+                    Keyframes(name).Span.Start);
+            (result ??= []).AddRange(KeyframeState(name, outcome == CssAnimations.Outcome.From ? 0 : 100, element));
+        }
+        return result;
+    }
+
+    private void ParseRules(IReadOnlyList<CssRuleNode> rules)
+        => ParseBlock(rules, parents: null, layer: null);
+
+    // The rules of a stylesheet or of a conditional group rule (parents null), or the contents of a style
+    // rule or of a group rule nested in one (parents: the selectors of the enclosing style rule, which the
+    // declarations in the block apply to and the nested rules extend). Declarations a style rule holds
+    // after a nested rule apply at their own position in the cascade, as the Nesting specification says.
+    private void ParseBlock(IReadOnlyList<CssSyntaxContent> contents, CssSelector[]? parents, Layer? layer)
+    {
+        List<CssDeclarationNode>? declarations = null;
+        foreach (var item in contents)
         {
             budget.Token.ThrowIfCancellationRequested();
-            if (rule is CssAtRuleNode at)
+            if (item is CssDeclarationNode declaration)
             {
-                // Keyframes only drive on-screen animations; a written PDF page shows none of them,
-                // so a well-formed @keyframes block is validated and dropped.
-                if (at.Name.Equals("keyframes", StringComparison.OrdinalIgnoreCase)
-                    || at.Name.Equals("-webkit-keyframes", StringComparison.OrdinalIgnoreCase))
-                {
-                    // A malformed @keyframes rule (or keyframe) is dropped by a browser; every
-                    // keyframe is dropped here anyway, so the page is the same either way.
-                    try { ValidateKeyframes(at); }
-                    catch (FactsPdfException error) when (budget.Warnings is { } warnings) { warnings.Add(error); }
-                    continue;
-                }
-                // An unknown at-rule, and @media without a block, are invalid: a browser drops
-                // the whole at-rule (to its semicolon or with its block).
-                if (budget.Warnings is { } dropped && (CssSpecValidity.UnknownAtRule(at.Name)
-                    || at.Name.Equals("media", StringComparison.OrdinalIgnoreCase) && at.Contents is null))
-                {
-                    dropped.Add("FPDF1204", "Only block-form @media print/all is supported.", rule.Span.Start);
-                    continue;
-                }
-                // Paged-media page context: size, margins and the six top/bottom margin boxes.
-                if (at.Name.Equals("page", StringComparison.OrdinalIgnoreCase))
-                {
-                    (PageRules ??= new()).Add(at, budget);
-                    continue;
-                }
-                // Bounded print-only conditionals: no device queries, nesting,
-                // imports or ignored rules. Reuse the exact same selector,
-                // declaration, cascade and resource budgets as top-level CSS.
-                if (!at.Name.Equals("media", StringComparison.OrdinalIgnoreCase) || at.Contents is null)
-                    throw new FactsPdfException("FPDF1204", "Only block-form @media print/all is supported.", rule.Span.Start);
-                var prelude = at.Prelude
-                    .Where(x => x is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace })
-                    .ToArray();
-                if (prelude.Length != 1 || prelude[0] is not CssTokenComponent
-                    { Token.Kind: CssSyntaxTokenKind.Ident } medium ||
-                    !(medium.Token.Value.Equals("print", StringComparison.OrdinalIgnoreCase)
-                      || medium.Token.Value.Equals("all", StringComparison.OrdinalIgnoreCase)))
-                    throw new FactsPdfException("FPDF1204", "Only a single print or all media type is supported.", rule.Span.Start);
-                var contents = WithoutUnknownAtRules(at.Contents, "Nested media, other at-rules and loose declarations are unsupported.", "FPDF1204", rule.Span.Start);
-                // A print stylesheet may carry @keyframes, which ParseRules validates and drops, and
-                // @page, which it compiles like a top-level one.
-                if (contents.Any(x => x is not CssQualifiedRuleNode && !(x is CssAtRuleNode nested
-                        && (nested.Name.Equals("keyframes", StringComparison.OrdinalIgnoreCase)
-                            || nested.Name.Equals("-webkit-keyframes", StringComparison.OrdinalIgnoreCase)
-                            || nested.Name.Equals("page", StringComparison.OrdinalIgnoreCase)))))
+                if (parents is null)
                     throw new FactsPdfException("FPDF1204",
-                        "Nested media, other at-rules and loose declarations are unsupported.", rule.Span.Start);
-                ParseRules(contents.Cast<CssRuleNode>().ToArray());
+                        "Nested media, other at-rules and loose declarations are unsupported.", item.Span.Start);
+                (declarations ??= []).Add(declaration);
                 continue;
             }
-            if (rule is not CssQualifiedRuleNode qualified)
-                throw new FactsPdfException("FPDF1203", "Unsupported CSS rule syntax.", rule.Span.Start);
-            CssSelector[] selectors;
-            try { selectors = CssSyntaxAdapter.CompileSelectors(qualified.Prelude, budget, rule.Span.Start); }
-            // An invalid selector list makes a browser drop the whole style rule, declarations included.
-            catch (FactsPdfException error) when (budget.Warnings is { } warnings && error.Code == "FPDF1203"
-                && CssSpecValidity.InvalidSelectorList(qualified.Prelude))
+            if (declarations is { Count: > 0 }) { AddStyleRule(parents!, declarations, layer); declarations = null; }
+            if (item is CssAtRuleNode at) ParseAtRule(at, parents, layer);
+            else if (item is CssQualifiedRuleNode qualified) ParseStyleRule(qualified, parents, layer);
+            else throw new FactsPdfException("FPDF1203", "Unsupported CSS rule syntax.", item.Span.Start);
+        }
+        if (declarations is { Count: > 0 }) AddStyleRule(parents!, declarations, layer);
+    }
+
+    private void ParseAtRule(CssAtRuleNode at, CssSelector[]? parents, Layer? layer)
+    {
+        var nested = parents is not null;
+        // Keyframes only drive on-screen animations; a written PDF page shows none of them,
+        // so a well-formed @keyframes block is validated and dropped.
+        if (at.Name.Equals("keyframes", StringComparison.OrdinalIgnoreCase)
+            || at.Name.Equals("-webkit-keyframes", StringComparison.OrdinalIgnoreCase))
+        {
+            // A malformed @keyframes rule (or keyframe) is dropped by a browser; every
+            // keyframe is dropped here anyway, so the page is the same either way.
+            try { ValidateKeyframes(at); RegisterKeyframes(at, layer); }
+            catch (FactsPdfException error) when (budget.Warnings is { } warnings) { warnings.Add(error); }
+            return;
+        }
+        // An unknown at-rule, and @media without a block, are invalid: a browser drops
+        // the whole at-rule (to its semicolon or with its block).
+        if (budget.Warnings is { } dropped && (CssSpecValidity.UnknownAtRule(at.Name)
+            || at.Name.Equals("media", StringComparison.OrdinalIgnoreCase) && at.Contents is null))
+        {
+            dropped.Add(nested ? "FPDF1203" : "FPDF1204", nested ? "Nested CSS rules are not supported by the PDF renderer." : "Only block-form @media print/all is supported.", at.Span.Start);
+            return;
+        }
+        // Paged-media page context: size, margins and the six top/bottom margin boxes.
+        if (at.Name.Equals("page", StringComparison.OrdinalIgnoreCase) && !nested)
+        {
+            (PageRules ??= new()).Add(at, budget);
+            return;
+        }
+        if (at.Name.Equals("layer", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!TryLayerRule(at, layer, out _, out var inner))
             {
-                warnings.Add(error);
-                continue;
+                var error = new FactsPdfException("FPDF1204", "@layer takes a layer name (identifiers joined by dots), a comma-separated list of names, or a block.", at.Span.Start);
+                if (budget.Warnings is { } warnings) { warnings.Add(error); return; }
+                throw error;
             }
-            var ruleContents = WithoutUnknownAtRules(qualified.Contents, "Nested CSS rules are not supported by the PDF renderer.", "FPDF1203", rule.Span.Start);
-            if (ruleContents.Any(x => x is not CssDeclarationNode))
-                throw new FactsPdfException("FPDF1203", "Nested CSS rules are not supported by the PDF renderer.", rule.Span.Start);
-            var declarations = CssSyntaxAdapter.CompileKnownDeclarations(
-                ruleContents.OfType<CssDeclarationNode>().ToArray(), budget, hostSelectors: selectors);
-            foreach (var selector in selectors)
-            {
-                usesStructure |= selector.UsesStructure;
-                if (selector.PseudoElement != CssPseudoElement.None) HasPseudoRules = true;
-                var entry = new Rule(selector, declarations);
-                var last = selector.Rightmost;
-                if (last.Ids.Length > 0) Add(ids, last.Ids[0], entry);
-                else if (last.Classes.Length > 0) Add(classes, last.Classes[0], entry);
-                else if (last.Type is not null) Add(types, last.Type, entry);
-                else universal.Add(entry);
-            }
+            if (inner is not null) ParseBlock(at.Contents!, parents, inner);
+            return;
+        }
+        // Bounded print-only conditionals: no device queries, imports or ignored rules. They reuse the
+        // exact same selector, declaration, cascade and resource budgets as top-level CSS, and nest in
+        // one another and in style rules.
+        if (!at.Name.Equals("media", StringComparison.OrdinalIgnoreCase) || at.Contents is null)
+        {
+            if (nested)
+                throw new FactsPdfException("FPDF1203", "Nested CSS rules are not supported by the PDF renderer.", at.Span.Start);
+            throw new FactsPdfException("FPDF1204", "Only block-form @media print/all is supported.", at.Span.Start);
+        }
+        var prelude = at.Prelude
+            .Where(x => x is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace })
+            .ToArray();
+        if (prelude.Length != 1 || prelude[0] is not CssTokenComponent
+            { Token.Kind: CssSyntaxTokenKind.Ident } medium ||
+            !(medium.Token.Value.Equals("print", StringComparison.OrdinalIgnoreCase)
+              || medium.Token.Value.Equals("all", StringComparison.OrdinalIgnoreCase)))
+            throw new FactsPdfException("FPDF1204", "Only a single print or all media type is supported.", at.Span.Start);
+        var contents = WithoutUnknownAtRules(at.Contents, "Nested media, other at-rules and loose declarations are unsupported.", "FPDF1204", at.Span.Start);
+        // A print stylesheet may carry @keyframes, which is validated and dropped, @page, which compiles
+        // like a top-level one, and nested @media and @layer.
+        if (!nested && contents.Any(x => x is not CssQualifiedRuleNode && !(x is CssAtRuleNode inner
+                && (inner.Name.Equals("keyframes", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("-webkit-keyframes", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("page", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("media", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("layer", StringComparison.OrdinalIgnoreCase)))))
+            throw new FactsPdfException("FPDF1204",
+                "Nested media, other at-rules and loose declarations are unsupported.", at.Span.Start);
+        ParseBlock(contents, parents, layer);
+    }
+
+    private void ParseStyleRule(CssQualifiedRuleNode rule, CssSelector[]? parents, Layer? layer)
+    {
+        CssSelector[] selectors;
+        try { selectors = CssSyntaxAdapter.CompileSelectors(rule.Prelude, budget, rule.Span.Start, nested: parents is not null); }
+        // An invalid selector list makes a browser drop the whole style rule, declarations included.
+        catch (FactsPdfException error) when (budget.Warnings is { } warnings && error.Code == "FPDF1203"
+            && CssSpecValidity.InvalidSelectorList(rule.Prelude))
+        {
+            warnings.Add(error);
+            return;
+        }
+        // Relative to the enclosing style rule (or, outside one, to the root element, as :scope is).
+        if (parents is not null || selectors.Any(s => s.NestingCount > 0))
+            selectors = CssSelector.ResolveNesting(selectors, parents ?? [CssSelector.RootParent], budget, rule.Span.Start);
+        var contents = WithoutUnknownAtRules(rule.Contents, "Nested CSS rules are not supported by the PDF renderer.", "FPDF1203", rule.Span.Start);
+        if (budget.Warnings is null && contents.Any(x => x is CssAtRuleNode nested && CssSpecValidity.UnknownAtRule(nested.Name)))
+            throw new FactsPdfException("FPDF1203", "Nested CSS rules are not supported by the PDF renderer.", rule.Span.Start);
+        ParseBlock(contents, selectors, layer);
+    }
+
+    private void AddStyleRule(CssSelector[] selectors, List<CssDeclarationNode> nodes, Layer? layer)
+    {
+        var declarations = CssSyntaxAdapter.CompileKnownDeclarations(nodes, budget, hostSelectors: selectors);
+        foreach (var selector in selectors)
+        {
+            usesStructure |= selector.UsesStructure;
+            if (selector.PseudoElement != CssPseudoElement.None) HasPseudoRules = true;
+            var entry = new Rule(selector, declarations, layer);
+            var last = selector.Rightmost;
+            if (last.Ids.Length > 0) Add(ids, last.Ids[0], entry);
+            else if (last.Classes.Length > 0) Add(classes, last.Classes[0], entry);
+            else if (last.Type is not null) Add(types, last.Type, entry);
+            else universal.Add(entry);
         }
     }
 
@@ -618,6 +931,43 @@ internal sealed class CssStylesheets
     internal bool HasPseudoRules { get; private set; }
 
     /// <summary>
+    /// The winning author <c>display</c> value of the element last on the path (rules and its style
+    /// attribute), or null when no declaration sets it. Read before the element is computed, by an
+    /// element whose kind of box depends on it: a custom element is inline unless CSS makes it a block.
+    /// </summary>
+    internal string? AuthorDisplay(IReadOnlyList<CssElement> path, InlineStyle inlineDeclarations)
+    {
+        Winner? display = null;
+        var element = path[^1];
+        void Scan(List<Rule> rules)
+        {
+            foreach (var rule in rules)
+            {
+                budget.Work(rule.Selector.Offset);
+                if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
+                foreach (var declaration in rule.Declarations)
+                {
+                    if (declaration.Property != CssProperty.Display) continue;
+                    var candidate = new Winner(declaration, false, rule.Selector.Specificity);
+                    if (display is not { } old || candidate.Beats(old)) display = candidate;
+                }
+            }
+        }
+        Scan(universal);
+        if (types.TryGetValue(element.Name, out var typeRules)) Scan(typeRules);
+        if (element.Id is not null && ids.TryGetValue(element.Id, out var idRules)) Scan(idRules);
+        foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Scan(classRules);
+        if (inlineDeclarations.Declarations is { } inline)
+            foreach (var declaration in inline)
+            {
+                if (declaration.Property != CssProperty.Display) continue;
+                var candidate = new Winner(declaration, true, default);
+                if (display is not { } old || candidate.Beats(old)) display = candidate;
+            }
+        return display?.Declaration.Value;
+    }
+
+    /// <summary>
     /// The winning display and content values of an element's ::before or ::after, read before the
     /// pseudo-element is computed: they decide whether a box is generated and of which kind.
     /// </summary>
@@ -637,7 +987,7 @@ internal sealed class CssStylesheets
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
                 foreach (var declaration in rule.Declarations)
                 {
-                    var candidate = new Winner(declaration, false, rule.Selector.Specificity);
+                    var candidate = new Winner(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
                     if (declaration.Property == CssProperty.Display)
                     { if (display is not { } old || candidate.Beats(old)) display = candidate; }
                     else if (declaration.Property == CssProperty.Content)
@@ -676,18 +1026,29 @@ internal sealed class CssStylesheets
                     { if (content is not { } old || kept.Beats(old)) content = kept; }
                 }
         }
-        return (display?.Declaration.Value, content?.Declaration.Value);
+        // all:initial and all:unset give the pseudo-element display:inline; revert gives its user-agent value
+        // (inline too); inherit would take the originating element's display, which is not tracked here.
+        var displayValue = display?.Declaration is { Name: "all" } fromAll
+            ? fromAll.Value is "initial" or "unset" or "revert" or "revert-layer" ? "inline" : "inherit"
+            : display?.Declaration.Value;
+        return (displayValue, content?.Declaration.Value);
     }
 
     internal (TextStyle Text, BoxStyle Box) Compute(TextStyle defaults, bool defaultsOwned, TextStyle parent, TextStyle initial,
         double rootFontSize, BoxStyle parentBox, IReadOnlyList<CssElement> path,
         bool paragraph, bool block, int elementOffset, InlineStyle inlineDeclarations, bool allowStyling = true, bool hidden = false,
-        ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null)
+        ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null,
+        string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null)
     {
-        Array.Clear(winners); Array.Clear(userAgentWinners); var element = path[^1];
+        Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) Array.Clear(extras.Animation); var element = path[^1];
+        if (budget.UsesRevertLayer) offered.Clear();
         // A pseudo-element is matched through its originating element but validated and computed
-        // as the box it generates: an inline span or a block div.
+        // as the box it generates: an inline span or a block div. An element that lays out like
+        // another (form, details and summary like a div, canvas and iframe like an svg) is
+        // validated as that element; uaName is the one that keeps its own user-agent defaults
+        // (a fieldset's border, a summary's marker, an iframe's inset border).
         var subject = pseudoName ?? element.Name;
+        var uaSubject = uaName ?? subject;
         customDeclarations.Clear(); pendingDeclarations.Clear();
         var cellParagraph = subject == "p" && AnyElement(path, e => e.Name is "td" or "th") && !InCellList(path);
         // Cell boxes inherit real first-line indent into anonymous text and flat paragraphs.
@@ -699,27 +1060,83 @@ internal sealed class CssStylesheets
         var reportTextFlowHost = subject is ("html" or "body" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
             && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
                 or "td" or "th" or "thead" or "tbody" or "tfoot");
-        void Offer(CssDeclaration declaration, bool isInline, CssSpecificity specificity)
+        void Offer(CssDeclaration declaration, bool isInline, CssSpecificity specificity, int layer)
         {
             budget.Work(declaration.Offset);
             if (declaration.Property is CssProperty.Custom or CssProperty.Pending)
             {
                 (declaration.Property == CssProperty.Custom ? customDeclarations : pendingDeclarations)
-                    .Add(new(declaration.Shared, declaration.Order, declaration.Offset, isInline, specificity));
+                    .Add(new(declaration.Shared, declaration.Order, declaration.Offset, isInline, specificity, layer));
+                return;
+            }
+            if (declaration.Property >= CssProperty.AnimationName)
+            {
+                var slot = (int)declaration.Property - (int)CssProperty.AnimationName;
+                var animated = new Winner(declaration, isInline, specificity, layer);
+                if (budget.UsesRevertLayer) offered.Add(animated);
+                if (X.Animation[slot] is not { } known || animated.Beats(known)) X.Animation[slot] = animated;
                 return;
             }
             // revert and revert-layer roll the author origin back: the winner is discarded after the
             // cascade, so nothing the element would apply needs checking here.
             if (declaration.Value is "revert" or "revert-layer")
             {
-                var reverting = new Winner(declaration, isInline, specificity); var current = winners[(int)declaration.Property];
+                var reverting = new Winner(declaration, isInline, specificity, layer); var current = winners[(int)declaration.Property];
+                if (budget.UsesRevertLayer) offered.Add(reverting);
                 if (!current.HasValue || reverting.Beats(current.Value)) winners[(int)declaration.Property] = reverting;
                 return;
+            }
+            // all:initial|inherit|unset gives display its initial value (inline) or the parent's. The report
+            // renderer lays out inline text and replaced elements inline and report panels as blocks, so
+            // the keyword is accepted where it leaves the element's display as it is and fails where it
+            // would turn a block into inline text or the other way round.
+            if (declaration.Name == "all" && declaration.Property == CssProperty.Display)
+            {
+                var effective = declaration.Value switch
+                {
+                    "initial" or "unset" => "inline",
+                    _ => path.Count > 1 && parentBox.Flex.Display == BoxDisplay.Block && !parentBox.DisplayNone
+                        && (HtmlDocumentReader.Container(path[^2].Name) || HtmlDocumentReader.ParagraphTag(path[^2].Name)) ? "block"
+                        : path.Count > 1 && HtmlDocumentReader.InlineTag(path[^2].Name) ? "inline" : null
+                };
+                var blockHost = (HtmlDocumentReader.Container(subject) || HtmlDocumentReader.ParagraphTag(subject))
+                    && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot");
+                if (HtmlDocumentReader.InlineTag(subject) && effective == "inline") return;
+                if (!(effective == "inline" && subject is "img" or "svg" || effective == "block" && (blockHost || subject is "img" or "svg")))
+                    throw new FactsPdfException("FPDF1201",
+                        $"all:{declaration.Value} would change the display of this element to {effective ?? "the parent's"}, which the report renderer cannot lay out; all supports revert and revert-layer everywhere, and initial, inherit and unset on inline text and on blocks that inherit block display.",
+                        declaration.Offset);
+                declaration = CssDeclaration.Create(CssProperty.Display, "display", effective!, declaration.Important, declaration.Order, declaration.Offset);
+            }
+            else if (declaration.Name == "all" && declaration.Value is not ("revert" or "revert-layer")
+                && AllChangesNothing(declaration, subject, parent, parentBox))
+                return;
+            // object-fit and object-position fit an img's pixels into its content box. Every element
+            // records them, since a child may inherit them, but only an img has replaced content to
+            // place (an inline svg ignores them as well).
+            if (declaration.Property is CssProperty.ObjectFit or CssProperty.ObjectPosition or CssProperty.TableLayout
+                or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet)
+            {
+                var fitCandidate = new Winner(declaration, isInline, specificity); var fitOld = winners[(int)declaration.Property];
+                if (!fitOld.HasValue || fitCandidate.Beats(fitOld.Value)) winners[(int)declaration.Property] = fitCandidate;
+                return;
+            }
+            // background-clip moves the edge the background colour is painted to on a report panel,
+            // paragraph or heading outside lists and tables. Elsewhere the colour is painted to the border
+            // box, which is the initial value; any other clip there would be silently ignored.
+            if (declaration.Property == CssProperty.BackgroundClip && !ClipHost(subject, path))
+            {
+                // Inline text, br and column boxes paint no background here, so no clip changes anything.
+                if (declaration.Value is "border-box" or "initial" or "unset" or "inherit"
+                    || HtmlDocumentReader.InlineTag(subject) || subject is "br" or "col" or "colgroup") return;
+                throw new FactsPdfException("FPDF1201",
+                    "background-clip padding-box and content-box are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only border-box.",
+                    declaration.Offset);
             }
             // content generates boxes only for ::before and ::after; on an element it changes
             // nothing (as in a browser), so the validated value is dropped there.
             if (declaration.Property == CssProperty.Content && pseudo == CssPseudoElement.None) return;
-            if (TablePartDisplay(declaration) && element.Name is not ("img" or "svg")) return;
+            if (TablePartDisplay(declaration) && subject is not ("img" or "svg")) return;
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
             // its baseline and blocks ignore vertical-align, so resets such as
             // *{vertical-align:baseline} are validated and dropped, even on void elements.
@@ -766,7 +1183,7 @@ internal sealed class CssStylesheets
             // resource contracts; their display declarations fail explicitly.
             // An img or svg is an inline replaced box by default and a block box with display:block;
             // inline-block lays a replaced element out exactly like inline. display:none fails.
-            if (declaration.Property == CssProperty.Display && element.Name is "img" or "svg")
+            if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
             {
                 if (declaration.Value is not ("block" or "inline" or "inline-block"))
                     throw new FactsPdfException("FPDF1201",
@@ -852,7 +1269,7 @@ internal sealed class CssStylesheets
                         "break-inside is not supported inside table cells.", declaration.Offset);
             }
             if ((declaration.Property is CssProperty.ListStyleType or CssProperty.ListStylePosition) &&
-                subject is not ("ol" or "ul" or "menu" or "li"))
+                subject is not ("ol" or "ul" or "menu" or "li") && uaSubject != "summary")
             {
                 // list-style is inherited, so on a block container it reaches the lists below it (an ul or
                 // ol keeps its own user-agent type; the position is inherited). Elements that cannot
@@ -867,7 +1284,7 @@ internal sealed class CssStylesheets
             if (declaration.Property == CssProperty.VerticalAlign
                 && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption"))
                 return;
-            if (declaration.Property == CssProperty.VerticalAlign && element.Name is not ("img" or "svg"))
+            if (declaration.Property == CssProperty.VerticalAlign && subject is not ("img" or "svg"))
             {
                 if (subject is not ("td" or "th"))
                     throw new FactsPdfException("FPDF1201",
@@ -1018,10 +1435,9 @@ internal sealed class CssStylesheets
                     "Report-panel page breaks support auto/page, not avoid.", declaration.Offset);
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
-                or CssProperty.BreakAfter or CssProperty.WhiteSpace or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TextIndent)
-                && !(reportTextFlowHost && declaration.Property is (CssProperty.WhiteSpace
-                    or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TextIndent))
-                && !(cellTextIndentHost && declaration.Property is (CssProperty.WhiteSpace or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TextIndent)))
+                or CssProperty.BreakAfter or CssProperty.TextIndent)
+                && !(reportTextFlowHost && declaration.Property is CssProperty.TextIndent)
+                && !(cellTextIndentHost && declaration.Property is CssProperty.TextIndent))
                 throw new FactsPdfException("FPDF1201", $"CSS property '{declaration.Name}' is only supported on paragraphs/headings or scoped report panels.", declaration.Offset);
             // box-sizing changes nothing on <html> (no width or height is accepted there) or on
             // non-replaced inline text (CSS Box Sizing: width and height do not apply), so the
@@ -1045,6 +1461,9 @@ internal sealed class CssStylesheets
             // A row or row group background paints under its cells (TableMarkup gives it to
             // every cell without its own background); their other box properties still fail.
             if (!block && CssDeclarations.IsBoxProperty(declaration.Property)
+                // overflow and text-overflow do nothing on an inline box, as in a browser; table parts need their own geometry.
+                && !(declaration.Property is CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow
+                    && subject is not ("table" or "thead" or "tbody" or "tfoot" or "tr" or "td" or "th" or "caption" or "col" or "colgroup"))
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
@@ -1055,7 +1474,14 @@ internal sealed class CssStylesheets
                 && !(parent.CollapseBorders && subject is "tr" or "thead" or "tbody" or "tfoot"
                     && declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor))
                 throw new FactsPdfException("FPDF1201", $"CSS box property '{declaration.Name}' is only supported on block elements.", declaration.Offset);
-            var candidate = new Winner(declaration, isInline, specificity); var old = winners[(int)declaration.Property];
+            // A hidden or collapsed table part would still paint its cells' backgrounds and borders here, and a
+            // collapsed row or column must leave the table layout; neither is implemented.
+            if (declaration.Property == CssProperty.Visibility && declaration.Value is "hidden" or "collapse"
+                && subject is "tr" or "td" or "th" or "thead" or "tbody" or "tfoot" or "col" or "colgroup" or "caption")
+                throw new FactsPdfException("FPDF1201",
+                    $"visibility:{declaration.Value} is not supported on table parts; hide the whole table or its content instead.", declaration.Offset);
+            var candidate = new Winner(declaration, isInline, specificity, layer); var old = winners[(int)declaration.Property];
+            if (budget.UsesRevertLayer) offered.Add(candidate);
             if (!old.HasValue || candidate.Beats(old.Value)) winners[(int)declaration.Property] = candidate;
         }
         void Match(List<Rule> rules)
@@ -1064,9 +1490,13 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
-                foreach (var declaration in rule.Declarations) Offer(declaration, false, rule.Selector.Specificity);
+                foreach (var declaration in rule.Declarations) Offer(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
             }
         }
+        // The width and height attributes are presentational hints: author-level declarations of
+        // specificity zero that precede every rule, so any author declaration wins.
+        if (widthHint is not null) Offer(widthHint, false, default, LayerOrder(null, false));
+        if (heightHint is not null) Offer(heightHint, false, default, LayerOrder(null, false));
         // The user-agent sheet is the lowest origin: its winners are kept apart and only fill in the
         // properties no author declaration decides. A pseudo-element generates no user-agent style here.
         ulong userAgentMatched = 0;
@@ -1090,13 +1520,13 @@ internal sealed class CssStylesheets
         foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Match(classRules);
         if (pseudo == CssPseudoElement.None && inlineDeclarations.Declarations is { } inline)
         {
-            if (inlineDeclarations.FirstOrder == 0) foreach (var d in inline) Offer(d, true, default);
+            if (inlineDeclarations.FirstOrder == 0) foreach (var d in inline) Offer(d, true, default, LayerOrder(null, d.Important));
             else
                 for (var i = 0; i < inline.Length; i++)
                 {
                     if (i == inlineSlots.Count) inlineSlots.Add(new CssDeclaration.Slot());
                     var d = inline[i];
-                    Offer(inlineSlots[i].Retarget(d, inlineDeclarations.FirstOrder + i, d.Offset + inlineDeclarations.OffsetShift), true, default);
+                    Offer(inlineSlots[i].Retarget(d, inlineDeclarations.FirstOrder + i, d.Offset + inlineDeclarations.OffsetShift), true, default, LayerOrder(null, d.Important));
                 }
         }
         if (budget.UsesVariables)
@@ -1110,21 +1540,65 @@ internal sealed class CssStylesheets
             while (environments.Count < depth) environments.Add(CssCustomEnvironment.Empty);
             environments.Add(environment);
             var used = 0;
-            foreach (var pending in pendingDeclarations)
-                foreach (var substituted in Substitute(pending, environment, element.Name))
+            // font-size first: em and a percentage in its math refer to the parent's size, and every other
+            // math value refers to this element's final font-size, known once its font-size declaration won.
+            X.MathParentFontSize = parent.FontSize; X.MathRootFontSize = rootFontSize;
+            X.MathElementFontSize = parent.FontSize;
+            for (var pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) X.MathElementFontSize = ElementFontSize();
+                foreach (var pending in pendingDeclarations)
                 {
-                    if (used == substitutionSlots.Count) substitutionSlots.Add(new CssDeclaration.Slot());
-                    Offer(substitutionSlots[used++].Retarget(substituted, pending.Order, pending.Offset), pending.Inline, pending.Specificity);
+                    if ((pending.Shared.Name == "font-size") != (pass == 0)) continue;
+                    foreach (var substituted in Substitute(pending, environment, element.Name))
+                    {
+                        if (used == substitutionSlots.Count) substitutionSlots.Add(new CssDeclaration.Slot());
+                        Offer(substitutionSlots[used++].Retarget(substituted, pending.Order, pending.Offset), pending.Inline, pending.Specificity, pending.Layer);
+                    }
                 }
+            }
+        }
+
+        // The best declaration of the same property and importance in a layer below the rolling one (the
+        // style attribute sorts with the unlayered declarations), or none.
+        Winner? RollBack(Winner rolling)
+        {
+            Winner? best = null;
+            foreach (var candidate in offered)
+            {
+                if (candidate.Declaration.Property != rolling.Declaration.Property || candidate.Inline
+                    || candidate.Declaration.Important != rolling.Declaration.Important
+                    || candidate.Layer >= rolling.Layer) continue;
+                if (best is not { } old || candidate.Beats(old)) best = candidate;
+            }
+            return best;
+        }
+
+        // Animations show their time-zero keyframe state: declarations of the animations origin, above every
+        // normal declaration and below !important ones.
+        if (HasKeyframes && extras?.Animation[0] is not null && AnimationState(element.Name) is { } shown)
+            foreach (var declaration in shown) Offer(declaration, true, new CssSpecificity(int.MaxValue, 0, 0), int.MaxValue);
+
+        // The element's computed font size from the font-size declaration that won so far.
+        double ElementFontSize()
+        {
+            Winner? size = winners[(int)CssProperty.FontSize];
+            // With no author font-size the user-agent one applies (a heading's 2em, small, big).
+            if (size is null && UserAgentStyleSheet.Properties.Contains(CssProperty.FontSize))
+                size = userAgentWinners[UserAgentStyleSheet.Slot(CssProperty.FontSize)];
+            if (size is not { } chosen || chosen.Declaration.Value is "revert" or "revert-layer")
+                return defaults.FontSize;
+            return CssDeclarations.Apply(defaults with { }, parent, initial, chosen.Declaration, paragraph, rootFontSize).FontSize;
         }
         // A winning revert computes the property as if the author origin declared nothing for it: the
         // user-agent defaults below apply, or inheritance. Chrome 158 also discards the presentational
         // hints (the list type attribute, the hidden attribute's display:none) for such a property.
-        // With no cascade layers, revert-layer rolls back to the unlayered author styles below the
-        // declaration, where Chrome keeps those hints, so it only drops the winner.
+        // revert-layer rolls back to the declarations of the layers below the declaration's own, where
+        // Chrome keeps those hints, so it only replaces the winner.
         var displayReverted = false;
         for (var index = 0; index < winners.Length; index++)
         {
+            while (winners[index] is { Declaration.Value: "revert-layer" } rolling) winners[index] = RollBack(rolling);
             if (winners[index] is not { Declaration.Value: "revert" or "revert-layer" } reverted) continue;
             winners[index] = null;
             if (reverted.Declaration.Value == "revert-layer") continue;
@@ -1155,7 +1629,8 @@ internal sealed class CssStylesheets
         // Other elements propagate the inherited marker type, including li and nested panels. Copy
         // the box only when a marker setting actually differs. The HTML type attribute is a
         // presentational hint: it replaces the user-agent default and loses to every author declaration.
-        var markerKind = listTypeHint ?? parentBox.MarkerKind;
+        // A details' first summary starts with the disclosure triangle (list-style: inside disclosure-closed).
+        var markerKind = listTypeHint ?? (uaSubject == "summary" ? ListMarkerKind.Disclosure : parentBox.MarkerKind);
         // All of this element's declarations are applied to one private copy, made on the first
         // change; shared boxes (Initial, the parent's) are never assigned (see BoxStyle).
         var owned = false;
@@ -1164,10 +1639,12 @@ internal sealed class CssStylesheets
             if (!owned) { box = box with { }; owned = true; }
             return box;
         }
-        if (box.MarkerKind != markerKind || box.MarkerInside != parentBox.MarkerInside)
+        // A summary's marker is inside (list-style: inside disclosure-closed).
+        var markerInside = uaSubject == "summary" || parentBox.MarkerInside;
+        if (box.MarkerKind != markerKind || box.MarkerInside != markerInside)
         {
             Own().MarkerKind = markerKind;
-            box.MarkerInside = parentBox.MarkerInside;
+            box.MarkerInside = markerInside;
         }
         // An element whose box declarations, parent box, element name, root font size and computed
         // font size and colour match an earlier element's computes the same box, so it shares that
@@ -1194,7 +1671,7 @@ internal sealed class CssStylesheets
         {
             if (winners[index] is not { } winner) continue;
             var declaration = winner.Declaration;
-            if (declaration.Property == CssProperty.Content) continue;
+            if (declaration.Property == CssProperty.Content || declaration.Property >= CssProperty.AnimationName) continue;
             if (userAgentTextStyle && !WritesBox(subject, declaration.Property)) continue;
             if (WritesBox(subject, declaration.Property))
             {
@@ -1202,8 +1679,8 @@ internal sealed class CssStylesheets
                 if (!boxChecked)
                 {
                     boxChecked = true;
-                    boxKey = BoxKey(subject, parentBox, rootFontSize, style.FontSize, style.Color, listTypeHint, index);
-                    if (computedBoxes.TryGetValue(boxKey, out var computed) && SameBoxInputs(computed, subject,
+                    boxKey = BoxKey(uaSubject, subject, parentBox, rootFontSize, style.FontSize, style.Color, listTypeHint, index);
+                    if (computedBoxes.TryGetValue(boxKey, out var computed) && SameBoxInputs(computed, uaSubject, subject,
                         parentBox, rootFontSize, style.FontSize, style.Color, listTypeHint, index))
                     {
                         box = computed.Box;
@@ -1212,7 +1689,7 @@ internal sealed class CssStylesheets
                     }
                 }
             }
-            if (declaration.Property == CssProperty.Display && element.Name is "img" or "svg")
+            if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
                 Own().DisplayBlock = declaration.Value == "block";
             else if (declaration.Property == CssProperty.Display)
             {
@@ -1235,7 +1712,7 @@ internal sealed class CssStylesheets
                     "inside" => true,
                     _ => throw new InvalidOperationException("Unvalidated list marker position.")
                 };
-            else if (declaration.Property == CssProperty.VerticalAlign && element.Name is "img" or "svg")
+            else if (declaration.Property == CssProperty.VerticalAlign && subject is "img" or "svg")
                 Own().InlineAlign = declaration.Value is "inherit" ? parentBox.InlineAlign
                     : declaration.Value is "initial" or "unset" ? default
                     : InlineVerticalAlign.TryParse(declaration.Value, out var inlineAlign, style.FontSize, rootFontSize)
@@ -1272,6 +1749,19 @@ internal sealed class CssStylesheets
                     "inherit" => parentBox.AvoidBreakInside,
                     _ => throw new InvalidOperationException("Unvalidated break-inside.")
                 };
+            else if (declaration.Property == CssProperty.BackgroundClip)
+            {
+                // The background shorthand resets the clip on every element that sets one: skip the
+                // private box copy when nothing changes.
+                var clip = declaration.Value switch
+                {
+                    "inherit" => parentBox.BackgroundClip,
+                    "padding-box" => BackgroundClip.PaddingBox,
+                    "content-box" => BackgroundClip.ContentBox,
+                    _ => BackgroundClip.BorderBox
+                };
+                if (box.BackgroundClip != clip) Own().BackgroundClip = clip;
+            }
             else if (CssDeclarations.IsBoxProperty(declaration.Property))
                 CssDeclarations.ApplyBox(Own(), parentBox, declaration, rootFontSize, style.FontSize,
                     style.Color);
@@ -1310,11 +1800,22 @@ internal sealed class CssStylesheets
                         : parent;
                 if (!styleOwned) { style = style with { }; styleOwned = true; }
                 CssDeclarations.Apply(style, inheritedParent, initial, declaration,
-                    paragraph || winner.UserAgent || reportTextFlowHost && declaration.Property is (CssProperty.WhiteSpace
-                        or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TextIndent)
-                        || cellTextIndentHost && declaration.Property is (CssProperty.WhiteSpace or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TextIndent), computedRoot);
+                    paragraph || winner.UserAgent || reportTextFlowHost && declaration.Property is CssProperty.TextIndent
+                        || cellTextIndentHost && declaration.Property is CssProperty.TextIndent, computedRoot);
             }
         }
+        if (box.BackgroundClip == BackgroundClip.ContentBox && (box.PaddingTop.IsPercent || box.PaddingRight.IsPercent
+                || box.PaddingBottom.IsPercent || box.PaddingLeft.IsPercent))
+            throw new FactsPdfException("FPDF1201",
+                "background-clip:content-box with a percentage padding is not supported.",
+                winners[(int)CssProperty.BackgroundClip]?.Declaration.Offset ?? elementOffset);
+        // A rounded content box shrinks every corner radius by the padding on both axes; that is a
+        // circle only when the four paddings agree.
+        if (box.BackgroundClip == BackgroundClip.ContentBox && box.HasRoundedCorners
+            && (box.PaddingTop != box.PaddingRight || box.PaddingTop != box.PaddingBottom || box.PaddingTop != box.PaddingLeft))
+            throw new FactsPdfException("FPDF1201",
+                "background-clip:content-box on a rounded box requires equal padding on all four sides.",
+                winners[(int)CssProperty.BackgroundClip]?.Declaration.Offset ?? elementOffset);
         if (userAgentTextOnly && !userAgentTextStyle && styleOwned && userAgentTextStyles.Count < MaxUserAgentTextStyles)
             userAgentTextStyles[userAgentTextKey] = style;
         if (box.HasRoundedCorners && box.Outline.EffectiveWidth > 0)
@@ -1354,6 +1855,29 @@ internal sealed class CssStylesheets
         if (boxChecked && !boxShared && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
                 listTypeHint, BoxWrites(subject), winners[(int)CssProperty.VerticalAlign] is { UserAgent: true }, box);
+        // The fieldset's border is the sheet's 2px #f0f0f0 as a groove (two bands, the outer one darker,
+        // as Chrome paints ThreeDFace), and the iframe's is its inset: the sheet gives the two tones as
+        // border colours, which only fit black text and the sheet's own colours.
+        if (uaSubject == "fieldset")
+        {
+            BorderEdge Groove(BorderEdge edge, CssProperty style) => winners[(int)style] is { UserAgent: true } && edge.Pattern == BorderPattern.Solid
+                ? edge with { Pattern = BorderPattern.Groove } : edge;
+            box = box with
+            {
+                BorderTop = Groove(box.BorderTop, CssProperty.BorderTopStyle), BorderRight = Groove(box.BorderRight, CssProperty.BorderRightStyle),
+                BorderBottom = Groove(box.BorderBottom, CssProperty.BorderBottomStyle), BorderLeft = Groove(box.BorderLeft, CssProperty.BorderLeftStyle)
+            };
+            if (box.HasRoundedCorners && box.BorderTop.Pattern == BorderPattern.Groove)
+                throw new FactsPdfException("FPDF1201",
+                    "Rounded report boxes require an equally thick, single-colour solid border on all four sides.", elementOffset);
+        }
+        else if (uaSubject == "iframe-borderless" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true })
+            box = box with { BorderTop = BorderEdge.Initial, BorderRight = BorderEdge.Initial, BorderBottom = BorderEdge.Initial, BorderLeft = BorderEdge.Initial };
+        else if (uaSubject == "iframe" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true } && box.BorderTop.EffectiveWidth > 0
+            && (style.Color != new Rgb(0, 0, 0) || winners[(int)CssProperty.BorderTopColor] is { UserAgent: false }))
+            throw new FactsPdfException("FPDF1201",
+                "An iframe's default inset border is drawn only with black text and no border-color; set border-style or border:none to draw it another way.",
+                elementOffset);
         // The HTML hidden attribute is the user-agent rule [hidden]{display:none}, below every author
         // declaration, so an author display:block still shows the element. Applied after the box cache
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
@@ -1365,6 +1889,108 @@ internal sealed class CssStylesheets
     // html{display:flex} only centres a body narrower than the page in a browser window; the
     // layout accepts it where the body fills the page width, where every flex container property
     // places nothing (one item, no free space, the line as tall as the item).
+    private static bool ReportPanel(string subject) =>
+        subject is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
+            or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd";
+
+    // all:initial|inherit|unset names every property, including those that do nothing on this element.
+    // Returns true when the keyword leaves the element exactly as it is without the declaration, so the
+    // property's own applicability checks need not run: the property does not show on this element
+    // (list markers on anything but a list, box properties of inline text) or its value is already what
+    // the keyword gives (an inherited property on inline text that unset or inherit keeps inheriting,
+    // initial where the parent holds the initial value). It fails where the keyword would change what
+    // the element shows and the renderer cannot (an inherited indent, the parent's padding or border on
+    // inline text), and returns false for properties the cascade applies on the element as usual.
+    private static bool AllChangesNothing(CssDeclaration declaration, string subject, TextStyle parent, BoxStyle parentBox)
+    {
+        var property = declaration.Property;
+        var value = declaration.Value;
+        // A list marker shows only on a list item, and a list item lies directly in a list.
+        if (property is CssProperty.ListStyleType or CssProperty.ListStylePosition
+            && subject is not ("ol" or "ul" or "menu" or "li")) return true;
+        // Height limits apply to report panels and images only; elsewhere even auto and none are rejected.
+        // initial and unset give those, and inherit gives the parent's limit, which must then be none.
+        if (property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight
+            && !(subject is "img" or "svg" || property != CssProperty.MaxHeight && ReportPanel(subject)))
+        {
+            var inherited = property switch
+            {
+                CssProperty.Height => parentBox.Height, CssProperty.MinHeight => parentBox.MinHeight, _ => parentBox.MaxHeight
+            };
+            if (value == "inherit" && inherited is not null)
+                throw new FactsPdfException("FPDF1201", $"all:inherit would copy the parent's {declaration.Name} limit to an element that takes none.", declaration.Offset);
+            return true;
+        }
+        // Outlines paint on report panels only; a parent's outline copied by inherit would show nowhere else.
+        if (property is CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
+            && !ReportPanel(subject))
+        {
+            if (value == "inherit" && parentBox.Outline.EffectiveWidth > 0)
+                throw new FactsPdfException("FPDF1201", "all:inherit would copy the parent's outline to an element that cannot paint one.", declaration.Offset);
+            return true;
+        }
+        // vertical-align places table cell content and inline images; it does nothing on a block or text.
+        if (property == CssProperty.VerticalAlign && subject is not ("td" or "th" or "img" or "svg")
+            && !HtmlDocumentReader.InlineTag(subject)) return true;
+        if (!HtmlDocumentReader.InlineTag(subject)) return false;
+        switch (property)
+        {
+            case CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.Color
+                or CssProperty.LineHeight or CssProperty.TextDecoration or CssProperty.TextDecorationColor
+                or CssProperty.TextDecorationStyle or CssProperty.TextDecorationThickness
+                or CssProperty.TextUnderlineOffset or CssProperty.TextTransform or CssProperty.LetterSpacing
+                or CssProperty.WordSpacing or CssProperty.Hyphens or CssProperty.Visibility:
+                return false;
+            case CssProperty.TextAlign or CssProperty.TextAlignLast or CssProperty.TextIndent or CssProperty.WhiteSpaceCollapse
+                or CssProperty.TextWrapMode or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.Orphans or CssProperty.Widows
+                or CssProperty.BorderCollapse:
+            {
+                // Inherited text flow of the block the text sits in: the span keeps inheriting it.
+                if (value is "unset" or "inherit") return true;
+                var initial = property switch
+                {
+                    CssProperty.TextAlign => parent.Alignment == TextAlignment.Left,
+                    CssProperty.TextAlignLast => parent.LastLineAlignment is null,
+                    CssProperty.TextIndent => parent.FirstLineIndent.Value == 0,
+                    CssProperty.WhiteSpaceCollapse => !parent.PreserveLineBreaks && !parent.PreserveSpaces && !parent.BreakSpaces,
+                    CssProperty.TextWrapMode => !parent.NoWrap,
+                    CssProperty.TabSize => parent.TabSize == 8,
+                    CssProperty.LineBreak => parent.LineBreak == LineBreakStrictness.Normal,
+                    CssProperty.OverflowWrap => !parent.BreakWords && !parent.BreakAnywhere,
+                    CssProperty.WordBreak => !parent.BreakAll && !parent.BreakWordsByWordBreak && !parent.KeepAll,
+                    CssProperty.Orphans => parent.Orphans == 0,
+                    CssProperty.Widows => parent.Widows == 0,
+                    _ => !parent.CollapseBorders
+                };
+                if (initial) return true;
+                throw new FactsPdfException("FPDF1201",
+                    $"all:initial on inline text would reset the text flow it inherits ({declaration.Name} resets it here), which the report renderer cannot apply to a span.",
+                    declaration.Offset);
+            }
+            default:
+                // Every other property is not inherited, so inline text starts at its initial value, which
+                // initial and unset give. inherit would copy the parent's padding, border, margin sides,
+                // background or outline onto the text, which the renderer cannot draw.
+                if (value != "inherit") return true;
+                if (parentBox.HasLayoutPaint || parentBox.Outline.EffectiveWidth > 0 || parentBox.HasItems
+                    || parentBox.PaddingLeft.Value != 0 || parentBox.PaddingRight.Value != 0
+                    || parentBox.PaddingTop.Value != 0 || parentBox.PaddingBottom.Value != 0
+                    || parentBox.MarginLeft.Value != 0 || parentBox.MarginRight.Value != 0)
+                    throw new FactsPdfException("FPDF1201",
+                        "all:inherit would copy the parent's box properties (padding, borders, margins, background, outline or flex item properties) onto inline text, which the report renderer cannot draw.",
+                        declaration.Offset);
+                return true;
+        }
+    }
+
+    // Elements whose background colour is painted by the report panel and paragraph box painter, which
+    // clips it to the padding or content box.
+    private static bool ClipHost(string subject, IReadOnlyList<CssElement> path) =>
+        subject is ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
+            or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
+        && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
+            or "td" or "th" or "thead" or "tbody" or "tfoot");
+
     private static bool RootFlexNoOp(CssDeclaration declaration) =>
         declaration.Property is CssProperty.JustifyContent or CssProperty.AlignItems or CssProperty.FlexDirection
             or CssProperty.FlexWrap or CssProperty.ColumnGap or CssProperty.RowGap;
@@ -1403,6 +2029,7 @@ internal sealed class CssStylesheets
         var name = payload.Node.Name;
         var values = new List<CssSyntaxComponent>();
         var shape = new CssSubstitution();
+        var cacheable = true;
         if (!CssVariables.Substitute(payload.Node.Values, values, ref shape, pending.Offset, 1, budget, syntaxLimits,
                 (string reference, out CssVariableValue value) => environment.TryGet(reference, budget, pending.Offset, out value), out var missing))
         {
@@ -1410,6 +2037,13 @@ internal sealed class CssStylesheets
                 $"var({missing}) in '{name}' has no value and no fallback: the custom property is not defined on this element or its ancestors, is initial, is part of a reference cycle or failed its own substitution.",
                 pending.Offset);
             return budget.Warnings is null ? throw error : Unset(pending, payload, element, key, error);
+        }
+        // Math functions and viewport lengths resolve against this element's font sizes and the page
+        // area, so a declaration holding one is compiled for every element (never shared by environment).
+        if (CssMath.Contains(values))
+        {
+            cacheable = false;
+            values = CssMath.Resolve(values, MathContext(name), name);
         }
         // A substituted CSS-wide keyword applies as that keyword (Chrome 158), so it compiles like the
         // literal declaration below.
@@ -1430,8 +2064,31 @@ internal sealed class CssStylesheets
                 throw substituted;
             return Unset(pending, payload, element, key, substituted);
         }
-        Cache(key, compiled, null, shape.Nodes);
+        if (cacheable) Cache(key, compiled, null, shape.Nodes);
         return compiled;
+    }
+
+    private CssMathContext MathContext(string property)
+    {
+        var (width, height) = Viewport();
+        return property switch
+        {
+            "font-size" => new(X.MathParentFontSize, X.MathRootFontSize, width, height, X.MathParentFontSize),
+            "line-height" => new(X.MathElementFontSize, X.MathRootFontSize, width, height, X.MathElementFontSize),
+            _ => new(X.MathElementFontSize, X.MathRootFontSize, width, height, null)
+        };
+    }
+
+    // The page area (page size less margins) that vw, vh, vmin and vmax are percentages of in print,
+    // as Chrome resolves them against the @page size and margins.
+    private (double Width, double Height) Viewport()
+    {
+        if (X.Viewport is { } known) return known;
+        var page = PageRules is { } rules
+            ? rules.Apply(options, new TextStyle(X.MathRootFontSize, 1.2, new Rgb(0, 0, 0), TextAlignment.Left))
+            : options;
+        var sides = page.SideMargins ?? new PageMargins(page.Margin, page.Margin, page.Margin, page.Margin);
+        return (X.Viewport = (page.PageWidth - sides.Left - sides.Right, page.PageHeight - sides.Top - sides.Bottom)).Value;
     }
 
     private void Cache((CssDeclaration, CssCustomEnvironment, string?) key, CssDeclaration[] compiled, FactsPdfException? warning, long nodes)
@@ -1495,7 +2152,7 @@ internal sealed class CssStylesheets
             foreach (var rule in rules)
             {
                 budget.Work(rule.Selector.Offset);
-                if (!rule.Selector.Matches(path, budget)) continue;
+                if (!rule.Selector.Matches(path, budget, Positions)) continue;
                 foreach (var declaration in rule.Declarations) Note(declaration, declaration.Offset);
             }
         }
@@ -1596,7 +2253,7 @@ internal sealed class CssStylesheets
         if ((host, value) is ("thead", "table-header-group") or ("tbody" or "tfoot", "table-row-group")
             or ("tr", "table-row") or ("td" or "th", "table-cell") or ("caption", "table-caption")
             // An img or svg is an inline replaced box already, and inline-block lays it out the same.
-            or ("img" or "svg", "inline" or "inline-block"))
+            or ("img" or "svg" or "canvas" or "video" or "iframe", "inline" or "inline-block"))
             return null;
         return (host, value) is ("tfoot", "table-footer-group")
             ? "tfoot rows render once after the body rows (table-row-group); a repeating table-footer-group is not supported."
@@ -1654,7 +2311,7 @@ internal sealed class CssStylesheets
                 or "ul" or "ol" or "menu" or "li" or "table" or "body")
             && property is (CssProperty.MarginTop or CssProperty.MarginBottom);
 
-    private int BoxKey(string element, BoxStyle parentBox, double rootFontSize, double fontSize, Rgb color,
+    private int BoxKey(string element, string subject, BoxStyle parentBox, double rootFontSize, double fontSize, Rgb color,
         ListMarkerKind? listTypeHint, int first)
     {
         var hash = new HashCode();
@@ -1665,7 +2322,7 @@ internal sealed class CssStylesheets
         hash.Add(fontSize);
         hash.Add(color);
         for (var index = first; index < winners.Length; index++)
-            if (winners[index] is { } winner && WritesBox(element, winner.Declaration.Property))
+            if (winners[index] is { } winner && WritesBox(subject, winner.Declaration.Property))
             {
                 hash.Add(winner.Declaration.Property);
                 hash.Add(winner.Declaration.Value);
@@ -1674,7 +2331,7 @@ internal sealed class CssStylesheets
         return hash.ToHashCode();
     }
 
-    private bool SameBoxInputs(ComputedBox computed, string element, BoxStyle parentBox, double rootFontSize,
+    private bool SameBoxInputs(ComputedBox computed, string element, string subject, BoxStyle parentBox, double rootFontSize,
         double fontSize, Rgb color, ListMarkerKind? listTypeHint, int first)
     {
         if (!string.Equals(computed.Element, element, StringComparison.Ordinal) || !ReferenceEquals(computed.ParentBox, parentBox)
@@ -1684,7 +2341,7 @@ internal sealed class CssStylesheets
         var writes = computed.Writes; var count = 0;
         for (var index = first; index < winners.Length; index++)
         {
-            if (winners[index] is not { } winner || !WritesBox(element, winner.Declaration.Property)) continue;
+            if (winners[index] is not { } winner || !WritesBox(subject, winner.Declaration.Property)) continue;
             if (count == writes.Length || writes[count].Property != winner.Declaration.Property
                 || !string.Equals(writes[count].Value, winner.Declaration.Value, StringComparison.Ordinal)) return false;
             count++;

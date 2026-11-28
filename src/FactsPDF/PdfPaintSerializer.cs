@@ -14,10 +14,12 @@ internal static class PdfPaintSerializer
     private static readonly TextDecoration[] DecorationOrder =
         [TextDecoration.Underline, TextDecoration.LineThrough, TextDecoration.Overline];
     internal static void AppendDiscs(StringBuilder output, IReadOnlyList<PlacedDisc> discs,
-        int maxOutputBytes, CancellationToken cancellation, ref PdfAlphaStates alpha)
+        int maxOutputBytes, CancellationToken cancellation, ref PdfAlphaStates alpha, PdfClipping? clipping = null)
     {
+        var discIndex = 0;
         foreach (var disc in discs)
         {
+            clipping?.Enter(output, discIndex++);
             cancellation.ThrowIfCancellationRequested();
             var x = disc.X; var y = disc.Y; var r = disc.Radius;
             if (!double.IsFinite(x + y + r) || r <= 0)
@@ -53,6 +55,7 @@ internal static class PdfPaintSerializer
             if (output.Length > maxOutputBytes)
                 throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.", disc.SourceOffset);
         }
+        clipping?.Finish(output);
     }
 
     // Decorations follow the already wrapped, font-resolved glyph advances.
@@ -117,10 +120,13 @@ internal static class PdfPaintSerializer
     }
 
     internal static void Append(StringBuilder output, IReadOnlyList<PaintedBox> boxes,
-        double pageHeight, int maxOutputBytes, CancellationToken cancellation, ref PdfAlphaStates alpha)
+        double pageHeight, int maxOutputBytes, CancellationToken cancellation, ref PdfAlphaStates alpha,
+        IReadOnlyList<ClipRegion>? clips = null)
     {
+        var chain = clips is { Count: > 0 } ? new List<int>() : null;
         foreach (var box in boxes.OrderBy(x => x.Order))
         {
+            if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, box.Clip, pageHeight);
             cancellation.ThrowIfCancellationRequested();
             var s = box.Style;
             var x = box.X;
@@ -135,7 +141,14 @@ internal static class PdfPaintSerializer
                 continue;
             }
             if (s.BackgroundColor.HasValue)
-                Rect(output, s.BackgroundColor.Value, x, y, width, height, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
+            {
+                var (fillLeft, fillTop, fillRight, fillBottom) = ClipInsets(box);
+                var fillWidth = width - fillLeft - fillRight;
+                var fillHeight = height - fillTop - fillBottom;
+                if (fillWidth > 0 && fillHeight > 0)
+                    Rect(output, s.BackgroundColor.Value, x + fillLeft, y + fillTop, fillWidth, fillHeight, pageHeight,
+                        maxOutputBytes, box.SourceOffset, ref alpha);
+            }
 
             // Slice does not repeat horizontal borders on intermediate pages.
             // Short first/last fragments clip the border to their own bounds;
@@ -146,7 +159,7 @@ internal static class PdfPaintSerializer
             var left = s.BorderLeft.EffectiveWidth;
             if (top > 0)
                 Border(output, s.BorderTop, box.TextColor, x, y, width, top,
-                    horizontal: true, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
+                    horizontal: true, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha, leading: true);
             if (bottom > 0)
                 Border(output, s.BorderBottom, box.TextColor, x, y + height - bottom, width, bottom,
                     horizontal: true, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
@@ -154,12 +167,13 @@ internal static class PdfPaintSerializer
             var middleHeight = Math.Max(0, height - top - bottom);
             if (left > 0)
                 Border(output, s.BorderLeft, box.TextColor, x, middleTop, left, middleHeight,
-                    horizontal: false, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
+                    horizontal: false, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha, leading: true);
             if (right > 0)
                 Border(output, s.BorderRight, box.TextColor, x + width - right, middleTop, right, middleHeight,
                     horizontal: false, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
             AppendOutline(output, box, pageHeight, maxOutputBytes, ref alpha);
         }
+        if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, 0, pageHeight);
     }
 
 
@@ -238,6 +252,27 @@ internal static class PdfPaintSerializer
             throw new FactsPdfException("FPDF1401", "PDF outline content exceeds MaxOutputBytes.", box.SourceOffset);
     }
 
+    // The distances from the border box to the edge the background colour is clipped to
+    // (background-clip). The top and bottom borders and paddings belong to the first and last page
+    // fragment only, as everywhere else in a sliced box.
+    private static (double Left, double Top, double Right, double Bottom) ClipInsets(PaintedBox box)
+    {
+        var style = box.Style;
+        if (style.BackgroundClip == BackgroundClip.BorderBox) return default;
+        var left = style.BorderLeft.EffectiveWidth;
+        var right = style.BorderRight.EffectiveWidth;
+        var top = box.TopBorderHeight;
+        var bottom = box.BottomBorderHeight;
+        if (style.BackgroundClip == BackgroundClip.ContentBox)
+        {
+            left += style.PaddingLeft.Value;
+            right += style.PaddingRight.Value;
+            if (box.IsFirstFragment) top += style.PaddingTop.Value;
+            if (box.IsLastFragment) bottom += style.PaddingBottom.Value;
+        }
+        return (left, top, right, bottom);
+    }
+
     // Four physical corners paint one closed outer background and one even-odd
     // border ring. On continued boxes the top two radii belong only to the
     // first fragment; the bottom two belong only to the final fragment.
@@ -277,8 +312,33 @@ internal static class PdfPaintSerializer
         {
             alpha.BeginPaint(output, bg).AppendInvariant(bg.R, Number).Append(' ').AppendInvariant(bg.G, Number).Append(' ')
                 .AppendInvariant(bg.B, Number).Append(" rg ");
-            RoundedPath(output, x, y, w, h, tl, tr, br, bl);
-            output.Append("f Q\n");
+            var filled = true;
+            if (style.BackgroundClip == BackgroundClip.BorderBox)
+                RoundedPath(output, x, y, w, h, tl, tr, br, bl);
+            else
+            {
+                // The clip edge is inset by the border (and the padding for the content box) and its
+                // corner radii shrink by the same distance, never below zero.
+                var (insetLeft, insetTop, insetRight, insetBottom) = ClipInsets(box);
+                var clipWidth = w - insetLeft - insetRight;
+                var clipHeight = h - insetTop - insetBottom;
+                filled = clipWidth > 0 && clipHeight > 0;
+                if (filled)
+                {
+                    double ctl, ctr, cbr, cbl;
+                    if (uniform)
+                    {
+                        var clamp = Math.Min(clipWidth / 2, clipHeight / (top && bottom ? 2 : 1));
+                        ctl = ctr = top ? Math.Min(Math.Max(0, tl - insetLeft), clamp) : 0;
+                        cbr = cbl = bottom ? Math.Min(Math.Max(0, bl - insetLeft), clamp) : 0;
+                    }
+                    else
+                        (ctl, ctr, cbr, cbl) = FitCorners(Math.Max(0, tl - insetLeft), Math.Max(0, tr - insetLeft),
+                            Math.Max(0, br - insetLeft), Math.Max(0, bl - insetLeft), clipWidth, clipHeight);
+                    RoundedPath(output, x + insetLeft, y + insetBottom, clipWidth, clipHeight, ctl, ctr, cbr, cbl);
+                }
+            }
+            output.Append(filled ? "f Q\n" : "Q\n");
             if (output.Length > maxOutputBytes)
                 throw new FactsPdfException("FPDF1401", "PDF rounded background exceeds MaxOutputBytes.", box.SourceOffset);
         }
@@ -380,7 +440,7 @@ internal static class PdfPaintSerializer
     // side patterns restart on each retained page fragment (no CSS slice clone).
     private static void Border(StringBuilder output, BorderEdge edge, Rgb textColor,
         double x, double top, double width, double height, bool horizontal,
-        double pageHeight, int maxOutputBytes, int sourceOffset, ref PdfAlphaStates alpha)
+        double pageHeight, int maxOutputBytes, int sourceOffset, ref PdfAlphaStates alpha, bool leading = false)
     {
         if (width <= 0 || height <= 0 || edge.EffectiveWidth <= 0 || edge.Transparent) return;
         var color = edge.Color ?? textColor;
@@ -388,6 +448,12 @@ internal static class PdfPaintSerializer
         if (edge.Pattern == BorderPattern.Solid)
         {
             Rect(output, color, x, top, width, height, pageHeight, maxOutputBytes, sourceOffset, ref alpha);
+            return;
+        }
+        if (edge.Pattern == BorderPattern.Groove)
+        {
+            ThreeDimensionalBorder(output, color, leading, x, top, width, height, horizontal,
+                pageHeight, maxOutputBytes, sourceOffset, ref alpha);
             return;
         }
         var stroke = horizontal ? height : width;
@@ -427,6 +493,34 @@ internal static class PdfPaintSerializer
             .AppendInvariant(x2, Number).Append(' ').AppendInvariant(y2, Number).Append(" l S Q\n");
         if (output.Length > maxOutputBytes)
             throw new FactsPdfException("FPDF1401", "PDF patterned border exceeds MaxOutputBytes.", sourceOffset);
+    }
+
+    // A groove border as Chrome paints it: each edge is two bands of the border colour and its darker
+    // shade (Chrome's Color::Dark, every channel scaled by (v - 0.33) / v for v the largest channel),
+    // dark outside and plain inside on the top and left, the reverse on the bottom and right.
+    private static void ThreeDimensionalBorder(StringBuilder output, Rgb color, bool leading,
+        double x, double top, double width, double height, bool horizontal, double pageHeight, int maxOutputBytes,
+        int sourceOffset, ref PdfAlphaStates alpha)
+    {
+        var dark = Darker(color);
+        var outer = leading ? dark : color;
+        var inner = leading ? color : dark;
+        var halfWidth = horizontal ? width : width / 2;
+        var halfHeight = horizontal ? height / 2 : height;
+        var first = leading ? outer : inner;
+        var second = leading ? inner : outer;
+        Rect(output, first, x, top, halfWidth, halfHeight, pageHeight, maxOutputBytes, sourceOffset, ref alpha);
+        Rect(output, second, horizontal ? x : x + halfWidth, horizontal ? top + halfHeight : top, halfWidth, halfHeight,
+            pageHeight, maxOutputBytes, sourceOffset, ref alpha);
+    }
+
+    private static Rgb Darker(Rgb color)
+    {
+        var v = Math.Max(color.R, Math.Max(color.G, color.B));
+        if (v <= 0) return color;
+        var multiplier = Math.Max(0, (v - 0.33) / v);
+        double Scale(double channel) => Math.Floor(channel * multiplier * 255.99998) / 255;
+        return new Rgb(Scale(color.R), Scale(color.G), Scale(color.B), color.A);
     }
 
     private static void Rect(StringBuilder output, Rgb color, double x, double top,

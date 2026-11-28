@@ -101,7 +101,7 @@ public sealed class AttributeNameTests
         Assert.That(ex.Code, Is.EqualTo("FPDF1103"));
     }
 
-    [TestCase("onclick=x")]
+    [TestCase("contenteditable=true")]
     [TestCase("tabindex=0")]
     [TestCase("data-a\"b=1")]
     public void OtherAttributesStillFailExplicitly(string attribute)

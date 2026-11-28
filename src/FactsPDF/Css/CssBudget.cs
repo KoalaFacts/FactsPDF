@@ -11,6 +11,10 @@ internal sealed class CssBudget(PdfOptions options, CancellationToken token)
     /// <summary>The colour scheme the root element's last <c>color-scheme</c> declaration resolves to in print
     /// (true: dark), or null when none was declared.</summary>
     internal bool? RootDark { get; set; }
+    /// <summary>Whether a stylesheet or style attribute sets a counter property or uses counter() or counters().</summary>
+    internal bool UsesCounters { get; set; }
+    /// <summary>Whether any compiled declaration is revert-layer, which the cascade resolves against the other declarations offered.</summary>
+    internal bool UsesRevertLayer { get; set; }
     internal void Characters(int count, int offset)
     { token.ThrowIfCancellationRequested(); characters += count; Check(characters <= options.MaxCssCharacters, "CSS character budget exceeded.", offset); }
     internal void Selector(int offset)

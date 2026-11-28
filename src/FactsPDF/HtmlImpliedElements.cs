@@ -36,7 +36,7 @@ internal sealed class HtmlImpliedElements
     /// <summary>Whether the body has started, so a metadata element now stays where it is.</summary>
     internal bool InBody => mode == Mode.InBody;
 
-    private static bool HeadContent(string name) => name is "style" or "script" or "template" or "title" or "meta" or "link" or "base";
+    private static bool HeadContent(string name) => name is "style" or "script" or "noscript" or "template" or "title" or "meta" or "link" or "base";
 
     /// <summary>Appends <paramref name="token"/> to <paramref name="tokens"/>, after the html, head
     /// and body tags it implies, and returns true; returns false for a tag the HTML parser ignores

@@ -98,7 +98,7 @@ public sealed class TableStructureTests
     public void SeventeenthColumnFailsAtItsStart()
         => Fails("<table><colgroup>" + string.Concat(Enumerable.Repeat("<col style='width:10pt'>", 17)) + "</colgroup></table>", "FPDF1101");
 
-    [TestCase("rowspan='1'")][TestCase("width='10'")]
+    [TestCase("rowspan='1'")][TestCase("height='10'")]
     public void CellAttributesDoNotSilentlyExpandTheSubset(string attribute)
         => Fails(One.Replace("<td>", "<td " + attribute + ">"), "FPDF1103");
 
@@ -106,8 +106,7 @@ public sealed class TableStructureTests
     [TestCase("colgroup", "width:100pt")][TestCase("tbody", "padding:2pt")]
     [TestCase("tr", "outline:1pt solid red")][TestCase("td", "min-width:100pt")]
     [TestCase("td", "margin-top:1pt")][TestCase("td", "break-before:page")]
-    [TestCase("table", "margin-left:1pt")][TestCase("table", "table-layout:fixed")]
-    [TestCase("table", "table-layout:auto")]
+    [TestCase("table", "margin-left:1pt")]
     public void TableCssApplicabilityRejectsMatchedDeclarations(string selector, string declaration)
         => Fails($"<style>{selector}{{{declaration}}}</style>" + One, "FPDF1201");
 

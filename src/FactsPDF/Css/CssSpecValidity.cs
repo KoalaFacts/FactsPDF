@@ -34,6 +34,8 @@ internal static class CssSpecValidity
         if (CssVariables.IsCustomPropertyName(writtenName)) return false;
         if (!CssKnownProperties.Contains(writtenName.ToLowerInvariant())) return true;
         if (CssVariables.ContainsVar(values)) return false;
+        // A math function or viewport length is invalid only when its expression is (see CssMath).
+        if (CssMath.Contains(values)) return CssMath.ProvenInvalid(values);
         var terms = new List<Term>();
         if (!Terms(values, terms)) return false;
         if (terms.Count == 0) return true;
@@ -819,6 +821,18 @@ internal static class CssSpecValidity
         ["hanging-punctuation"] = "none | [first | force-end | allow-end | last]{1,3}",
         ["background-attachment"] = "[scroll | fixed | local]#",
         ["background-origin"] = "[border-box | padding-box | content-box]#",
+        ["hyphens"] = "none | manual | auto",
+        ["table-layout"] = "auto | fixed",
+        ["all"] = "initial | inherit | unset | revert | revert-layer",
+        ["counter-reset"] = "none | [<custom-ident> <integer>?]+",
+        ["counter-increment"] = "none | [<custom-ident> <integer>?]+",
+        ["counter-set"] = "none | [<custom-ident> <integer>?]+",
+        ["object-fit"] = "fill | contain | cover | none | scale-down",
+        ["object-position"] = "[left | center | right | top | bottom | <length-percentage>] | [left | center | right | <length-percentage>] [top | center | bottom | <length-percentage>] | [center | [left | right] <length-percentage>?] && [center | [top | bottom] <length-percentage>?]",
+        ["background-clip"] = "[border-box | padding-box | content-box | text | border-area | -webkit-text]#",
+        ["background-repeat"] = "[repeat-x | repeat-y | [repeat | space | round | no-repeat]{1,2}]#",
+        ["background-size"] = "[cover | contain | [<length-percentage [0,]> | auto]{1,2}]#",
+        ["background-position"] = "[[left | center | right | top | bottom | <length-percentage>] | [left | center | right | <length-percentage>] [top | center | bottom | <length-percentage>] | [center | [left | right] <length-percentage>?] && [center | [top | bottom] <length-percentage>?]]#",
         ["top"] = Inset, ["right"] = Inset, ["bottom"] = Inset, ["left"] = Inset,
         ["inset-block-start"] = Inset, ["inset-block-end"] = Inset, ["inset-inline-start"] = Inset, ["inset-inline-end"] = Inset,
         ["inset"] = $"[{Inset}]{{1,4}}", ["inset-block"] = $"[{Inset}]{{1,2}}", ["inset-inline"] = $"[{Inset}]{{1,2}}",
