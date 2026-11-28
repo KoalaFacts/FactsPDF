@@ -17,7 +17,7 @@ internal static class PdfConverter
             cancellationToken.ThrowIfCancellationRequested();
             output.Write(data.Slice(offset, Math.Min(16_384, length - offset)));
         }
-        return new(pageCount, length);
+        return new(pageCount, length) { PdfUa = pdf.PdfUa };
     }
 
     // Returns the complete PDF in a pooled buffer; read it with WrittenSpan/WrittenMemory, then dispose it.
@@ -39,6 +39,22 @@ internal static class PdfConverter
             throw new FactsPdfException("FPDF1001", "HTML and page text exceed MaxInputCharacters.");
 
         var document = HtmlDocumentReader.ReadTree(html, options, cancellationToken);
+        try { return Render(document, options, cancellationToken, out pageCount); }
+        finally { document.Structure?.Release(); }
+    }
+
+    private static PdfBuffer Render(DocumentRoot document, PdfOptions options, CancellationToken cancellationToken, out int pageCount)
+    {
+        // The page's title element is the PDF Title, as in a browser's print output, unless the
+        // caller set one explicitly.
+        if (options.Title is null && document.Title is not null) options = options with { Title = document.Title };
+        if (document.Structure is { } structure)
+        {
+            if (structure.FiguresWithoutAlt > 0)
+                options.CssWarnings?.Add("FPDF1105", structure.FiguresWithoutAlt == 1
+                    ? "An img or svg has no alt text, so its Figure has no description (use alt=\"\" for decoration); the PDF is not PDF/UA."
+                    : $"{structure.FiguresWithoutAlt} img or svg elements have no alt text, so their Figures have no description (use alt=\"\" for decoration); the PDF is not PDF/UA.", -1);
+        }
         // CSS @page sets the page geometry and margin boxes before any layout reads them.
         if (document.PageRules is { } pageRules)
         {
@@ -46,6 +62,10 @@ internal static class PdfConverter
             if (Problem(options) is { } problem)
                 throw new FactsPdfException("FPDF1202", "@page produces invalid page options: " + problem.Message);
         }
+        // Page furniture is drawn in fixed black text, which Chrome would draw in the dark scheme's CanvasText.
+        if (document.Dark && (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null
+            || options.FooterText is not null || document.PageRules?.HasMarginBoxes == true))
+            throw new FactsPdfException("FPDF1206", "A dark color-scheme cannot be combined with page numbers, header or footer text, page furniture or @page margin boxes.");
         var pages = TextLayout.Layout(document, options, cancellationToken);
         // Content that spills past the right edge of the page area is not clipped by a browser: it prints the
         // page scaled down. Chrome lays the document out again on a page as much wider as the overflow (at
@@ -68,7 +88,9 @@ internal static class PdfConverter
         }
         // The root background is the canvas: Chrome prints it over each whole sheet, margins
         // included. Opaque white paints nothing visible on paper, so it adds no command.
-        if (document.CanvasColor is { IsInvisible: false } canvas && canvas != new Rgb(1, 1, 1))
+        // On the dark scheme the canvas is #121212 unless the root paints its own (even white).
+        Rgb? paintedCanvas = document.CanvasColor is { IsInvisible: false } own ? own : document.Dark ? new Rgb(18 / 255d, 18 / 255d, 18 / 255d) : null;
+        if (paintedCanvas is { } canvas && (document.Dark || canvas != new Rgb(1, 1, 1)))
         {
             var sheet = BoxStyle.Initial with { BackgroundColor = canvas };
             foreach (var page in pages)

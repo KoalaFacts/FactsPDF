@@ -9,7 +9,7 @@ namespace FactsPDF.Tests;
 [TestFixture]
 public sealed class QuoteElementTests
 {
-    private static readonly PdfOptions BuiltIn = new() { PageWidth = 260, PageHeight = 300, Margin = 12 };
+    private static readonly PdfOptions BuiltIn = new() { Tagged = false, PageWidth = 260, PageHeight = 300, Margin = 12 };
 
     private static readonly PdfOptions Supplied = BuiltIn with
     {
@@ -58,7 +58,7 @@ public sealed class QuoteElementTests
     [TestCase("<q><p>Block</p></q>", "FPDF1101")]
     [TestCase("<p><q>Open</p>", "FPDF1101")]
     [TestCase("<q href='x'>A</q>", "FPDF1103")]
-    [TestCase("<mark>A</mark>", "FPDF1102")]
+    [TestCase("<ruby>A</ruby>", "FPDF1102")]
     public void UnsupportedUsesStillFail(string html, string code)
     {
         using var output = new MemoryStream();

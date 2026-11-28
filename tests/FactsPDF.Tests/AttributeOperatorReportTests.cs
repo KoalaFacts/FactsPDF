@@ -7,10 +7,10 @@ namespace FactsPDF.Tests;
 public sealed class AttributeOperatorReportTests
 {
     private static byte[] Pdf(string html, PdfOptions? options = null)
-        => TableLayoutTests.Pdf(html, options ?? new PdfOptions());
+        => TableLayoutTests.Pdf(html, options ?? new PdfOptions { Tagged = false });
 
     private static List<LayoutPage> Layout(string html, PdfOptions? options = null)
-        => TableLayoutTests.Layout(html, options ?? new PdfOptions());
+        => TableLayoutTests.Layout(html, options ?? new PdfOptions { Tagged = false });
 
     [TestCase("p[data-code^=INV-]", "INV-007", "XINV-007")]
     [TestCase("p[data-code$=\"-PAID\"]", "INV-PAID", "PAID-INV")]
@@ -24,8 +24,6 @@ public sealed class AttributeOperatorReportTests
     [TestCase("p[data-code*=\"x-4\" i]", "INV-X-42", "INV-42")]
     [TestCase("p[data-code~=priority i]", "normal PRIORITY urgent", "priorities")]
     [TestCase("p[lang|=en i]", "EN-au", "english")]
-    [TestCase("p[data-code=paid s]", "paid", "PAID")]
-    [TestCase("p[data-code=\"paid\"s]", "paid", "PAID")]
     [TestCase("p[data-code=paid i]", "PAID", "PENDING")]
     [TestCase("p[data-code^=INV-]", "INV-007", "inv-007")]
     public void AttributeOperatorMatchesRealPdfInkAndRejectsNonmatch(string selector, string match, string miss)
@@ -50,13 +48,11 @@ public sealed class AttributeOperatorReportTests
         const string actual = "<style>" +
             "p[data-tags~=urgent]{color:red}" +
             "p[data-tags*=\"PRIORITY\" i]{background:#ffeecc}" +
-            "p[data-tags~=urgent s]{border-left:2pt solid red}" +
             "p[title=\"é\" i]{padding-left:3pt}" +
             "</style>" +
             "<p data-tags='info&#9;urgent&#10;PRIORITY' title='É'>CHECK</p>" +
             "<p data-tags='urgently'>OTHER</p>";
-        const string control = "<p style='color:red;background:#ffeecc;" +
-            "border-left:2pt solid red'>CHECK</p><p>OTHER</p>";
+        const string control = "<p style='color:red;background:#ffeecc'>CHECK</p><p>OTHER</p>";
         Assert.That(Pdf(actual), Is.EqualTo(Pdf(control)));
     }
 
@@ -75,7 +71,7 @@ public sealed class AttributeOperatorReportTests
         output.Position = 3;
         var saved = output.ToArray();
         var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(
-            html, output, new PdfOptions { MaxCssMatchOperations = 1_000 }));
+            html, output, new PdfOptions { Tagged = false, MaxCssMatchOperations = 1_000 }));
         Assert.That(ex!.Code, Is.EqualTo("FPDF1205"));
         Assert.That(output.ToArray(), Is.EqualTo(saved));
         Assert.That(output.Position, Is.EqualTo(3));
@@ -100,7 +96,7 @@ public sealed class AttributeOperatorReportTests
         output.Position = 3;
         var saved = output.ToArray();
         var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(
-            html, output, new PdfOptions { MaxCssMatchOperations = 700 }));
+            html, output, new PdfOptions { Tagged = false, MaxCssMatchOperations = 700 }));
         Assert.That(ex!.Code, Is.EqualTo("FPDF1205"));
         Assert.That(output.ToArray(), Is.EqualTo(saved));
         Assert.That(output.Position, Is.EqualTo(3));
@@ -125,7 +121,7 @@ public sealed class AttributeOperatorReportTests
     [Test]
     public void FortyFourEntryReportChangesActualMultiPageTextAndBorderGeometry()
     {
-        var options = new PdfOptions { PageWidth = 300, PageHeight = 190, Margin = 12 };
+        var options = new PdfOptions { Tagged = false, PageWidth = 300, PageHeight = 190, Margin = 12 };
         var actual = new StringBuilder("<style>" +
             "article[data-kind|=invoice]{padding:4pt;background:#f5f5ff}" +
             "article[data-kind|=invoice] p[data-state^=overdue i]{" +
@@ -169,8 +165,7 @@ public sealed class AttributeOperatorReportTests
     [Test]
     public void SubstringAttributeSelectorSizesExplicitImage()
     {
-        var options = new PdfOptions
-        {
+        var options = new PdfOptions { Tagged = false,
             Images = new Dictionary<string, PdfImage>
             {
                 ["chart"] = PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420"))
@@ -186,7 +181,7 @@ public sealed class AttributeOperatorReportTests
     [Test]
     public void CaseInsensitiveSelectorCanStyleSearchableTrueTypeGlyphs()
     {
-        var options = new PdfOptions { Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
+        var options = new PdfOptions { Tagged = false, Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
         const string actual = "<style>p[lang|=zh i]{color:red}</style><p lang=ZH-Hans>中文</p>";
         const string oracle = "<p style='color:red'>中文</p>";
         Assert.That(Pdf(actual, options), Is.EqualTo(Pdf(oracle, options)));
@@ -195,14 +190,12 @@ public sealed class AttributeOperatorReportTests
 
     [TestCase("p[data-state^ =overdue]")]
     [TestCase("p[data-state * =due]")]
-    [TestCase("p[data-state^=\"\"]")]
-    [TestCase("p[data-state~=\"\"]")]
     [TestCase("p[data-state$=due q]")]
     [TestCase("p[data-state$=\"due\"q]")]
     [TestCase("p[data-state*=due i s]")]
+    [TestCase("p[data-state=overdue s]", Description = "Chrome 158 knows only the i flag")]
     [TestCase("p[data-state*=due ii]")]
     [TestCase("p[data-state!=due]")]
-    [TestCase("p[unknown|=en]")]
     [TestCase("p[data-state=\"[\" \"i\"]")]
     public void InvalidAttributeOperatorsAndFlagsDoNotReplacePdfOrMoveOutput(string selector)
     {

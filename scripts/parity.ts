@@ -40,6 +40,9 @@
 // parent and first or last child, empty blocks), padding and borders keep them apart,
 // margins adjoining an unforced page break are truncated, and a painted parent
 // excludes the margin that collapses out through its edge.
+// title-written — an existing example with a title element renders a PDF that
+// differs only by gaining the document information /Title (the page's title element is the PDF
+// Title, as in a browser): both exit 0, with the same diagnostics, and only the head PDF holds /Title.
 // ua-stylesheet — an existing example renders a different PDF on both sides (or a decorated
 // bottom edge now (no longer) fits): every element takes Chrome's user-agent defaults (the body
 // margin, 1em paragraph, heading and block margins, heading sizes, list padding, cell padding,
@@ -53,6 +56,14 @@
 // values wrap and hang as in CSS Text, and overflowing text, boxes and images overflow instead of failing with
 // FPDF1302 (content wider than the page prints scaled down). Both CLIs render and the PDF bytes differ, or the
 // base failed FPDF1302 for an overflow the head now renders, or both fail and the head's failure is no longer an overflow one.
+// tagged-pdf — an example renders a different PDF on both sides (both exit 0, same diagnostics): the head PDF is Tagged
+// PDF (a StructTreeRoot, MarkInfo, marked content, document language and title) and the base PDF is not, and the text
+// shown by the two is the same string of glyph codes in the same order, so only the tagging, the metadata and the
+// page's marked-content operators changed. Every example changes, so a tagging change declares this kind.
+// block-box-model — an existing example's box sizes, lengths, font-size keywords or html/body box now print as Chrome
+// does: font-size keywords use Chrome's size table, ex/ch/lh/rlh lengths resolve, box sizes apply to every block, and
+// the body background paints the page canvas. Both CLIs render and the PDF bytes differ, or the base refused
+// a box declaration (FPDF1201/FPDF1202) that the head now renders.
 // Existing examples otherwise retain strict byte-for-byte parity.
 //
 // --work is a parent folder outside the repository (default: the system temp
@@ -91,7 +102,7 @@ const kindsOf = (difference: Difference): ExpectedKind[] =>
   difference.kinds ?? (difference.kind === null ? [] : [difference.kind]);
 
 export const expectedKinds = ['location-added', 'new-example-rendered', 'th-default-centred', 'orphans-widows-initial-2',
-  'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'overflow-and-line-breaking'] as const;
+  'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf', 'block-box-model'] as const;
 export type ExpectedKind = (typeof expectedKinds)[number];
 
 function expectedKind(value: string): ExpectedKind {
@@ -255,16 +266,48 @@ function overflowChanged(base: RunResult, head: RunResult): boolean {
     !formerOverflowFailure.test(head.stderr.replace(/\r\n/g, '\n'));
 }
 
+/** Whether the base refused a box declaration (FPDF1201 or FPDF1202 about a height, width, length, font size, margin,
+ * padding or spacing) that the head renders. */
+function refusalLifted(base: RunResult, head: RunResult): boolean {
+  return base.exitCode === 3 && base.pdf === null
+    && /^FPDF120[12]: .*(height|width|length|font-size|margin|padding|spacing|ex|ch|lh)\b/im.test(base.stderr.replace(/\r\n/g, '\n')) &&
+    head.exitCode === 0 && head.pdf !== null && head.pdf.subarray(0, 5).toString('latin1') === '%PDF-';
+}
+
 /** Whether one side renders and the other fails only at a decorated box's bottom edge. */
 function decoratedOverflow(rendered: RunResult, failed: RunResult): boolean {
   return rendered.exitCode === 0 && rendered.pdf !== null && failed.exitCode === 3 && failed.pdf === null &&
     decoratedFailure.test(failed.stderr.replace(/\r\n/g, '\n'));
 }
 
+/** The glyph codes every text-showing operator of every page shows, in order, whatever the BT/ET and marked-content shape. */
+export function shownText(pdf: Buffer): string {
+  const shown: string[] = [];
+  for (const block of pdf.toString('latin1').matchAll(/\bBT\b(.*?)\bET\b/gs)) {
+    for (const hex of block[1].matchAll(/<([0-9A-Fa-f]+)>/g)) {
+      shown.push(hex[1].toUpperCase());
+    }
+  }
+  return shown.join('');
+}
+
+/** Whether head is the Tagged PDF of what base wrote untagged: same exit code and diagnostics, same text shown. */
+export function onlyTagged(base: RunResult, head: RunResult): boolean {
+  if (base.exitCode !== 0 || head.exitCode !== 0 || base.pdf === null || head.pdf === null ||
+      head.pdf.subarray(0, 5).toString('latin1') !== '%PDF-' || base.pdf.equals(head.pdf) ||
+      withoutWrote(base.stderr) !== withoutWrote(head.stderr)) {
+    return false;
+  }
+  const baseText = base.pdf.toString('latin1');
+  const headText = head.pdf.toString('latin1');
+  return !baseText.includes('/StructTreeRoot') && headText.includes('/StructTreeRoot') && headText.includes('/MarkInfo') &&
+    shownText(base.pdf) === shownText(head.pdf);
+}
+
 /** The known kind of an intended change two differing runs show, or null when it is no known kind. */
 export function classifyDifference(base: RunResult, head: RunResult, newExample = false, hasTh = false,
-  hasReplaced = false, hasList = false, hasBlock = false): ExpectedKind | null {
-  return classifyDifferences(base, head, newExample, hasTh, hasReplaced, hasList, hasBlock)[0] ?? null;
+  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false): ExpectedKind | null {
+  return classifyDifferences(base, head, newExample, hasTh, hasReplaced, hasList, hasBlock, hasTitle)[0] ?? null;
 }
 
 /**
@@ -273,8 +316,13 @@ export function classifyDifference(base: RunResult, head: RunResult, newExample 
  * later change declares on its own (a page with both a th and a div stays th-default-centred).
  */
 export function classifyDifferences(base: RunResult, head: RunResult, newExample = false, hasTh = false,
-  hasReplaced = false, hasList = false, hasBlock = false): ExpectedKind[] {
+  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false): ExpectedKind[] {
   const kinds: ExpectedKind[] = [];
+  if (hasTitle && !newExample && rendersDifferently(base, head) && base.pdf !== null && head.pdf !== null &&
+      !base.pdf.includes('/Title <') && head.pdf.includes('/Title <')) {
+    kinds.push('title-written');
+  }
+  if (!newExample && onlyTagged(base, head)) kinds.push('tagged-pdf');
   if (hasTh && !newExample && base.exitCode === 0 && head.exitCode === 0 && base.pdf !== null && head.pdf !== null &&
       head.pdf.subarray(0, 5).toString('latin1') === '%PDF-') {
     kinds.push('th-default-centred');
@@ -300,6 +348,7 @@ export function classifyDifferences(base: RunResult, head: RunResult, newExample
   }
   if (!newExample && boldChainFailure(base, head)) kinds.push('ua-stylesheet');
   if (!newExample && (rendered || overflowChanged(base, head))) kinds.push('overflow-and-line-breaking');
+  if (!newExample && (rendered || refusalLifted(base, head))) kinds.push('block-box-model');
   if (kinds.length > 0 || base.exitCode !== head.exitCode || base.exitCode === 0 || base.pdf !== null || head.pdf !== null) {
     return kinds;
   }
@@ -447,7 +496,8 @@ export async function checkParity(repo: string, options: ParityOptions): Promise
         const source = readFileSync(input, 'utf8');
         const kinds = classifyDifferences(base, head, isNewExample, /<th[\s>]/i.test(source), /<(img|svg)[\s>]/i.test(source),
           /<(ul|ol|menu)[\s>]/i.test(source),
-          /<(div|section|article|header|footer|main|nav|aside|blockquote|figure|figcaption|address|dl|dt|dd|li|hr|table)[\s>]/i.test(source));
+          /<(div|section|article|header|footer|main|nav|aside|blockquote|figure|figcaption|address|dl|dt|dd|li|hr|table)[\s>]/i.test(source),
+          /<title[\s>]/i.test(source));
         const kind = kinds[0] ?? null;
         if (isNewExample && kind === null) {
           // A new fixture is not silently exempt from parity: report why

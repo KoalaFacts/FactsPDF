@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { classifyDifference, classifyDifferences, compareRuns, type Difference, exitCodeOf, failures, optionSets, parseArguments, type RunResult, trailerKinds, workParent } from './parity.ts';
+import { classifyDifference, classifyDifferences, compareRuns, type Difference, exitCodeOf, failures, optionSets, parseArguments, type RunResult, shownText, trailerKinds, workParent } from './parity.ts';
 
 const pdf = (text: string) => Buffer.from(text, 'latin1');
 const ok = (bytes: string): RunResult => ({ exitCode: 0, stderr: '', pdf: pdf(bytes) });
@@ -177,6 +177,19 @@ test('block-margin-collapse explains rendered differences of existing examples w
   assert.deepEqual(kinds({ ...failed, stderr: 'FPDF1302: Line height exceeds the usable page height.\n' }, before), []);
 });
 
+test('title-written explains a PDF that only gained the document title', () => {
+  const before = ok('%PDF-1.7 a');
+  const after = ok('%PDF-1.7 a /Title <FEFF0054>');
+  const kinds = (b: RunResult, a: RunResult, newExample = false, hasTitle = true) =>
+    classifyDifferences(b, a, newExample, false, false, false, false, hasTitle);
+  assert.equal(kinds(before, after)[0], 'title-written');
+  assert.ok(!kinds(before, after, false, false).includes('title-written'), 'an example without a title element is never this kind');
+  assert.ok(!kinds(before, after, true).includes('title-written'), 'a new example is not an existing one');
+  assert.ok(!kinds(after, before).includes('title-written'), 'losing a title is not this kind');
+  assert.ok(!kinds(before, ok('%PDF-1.7 b')).includes('title-written'), 'a difference without a new /Title is not this kind');
+  assert.ok(!kinds(before, { ...after, stderr: 'warning\n' }).includes('title-written'), 'changed diagnostics are not this kind');
+});
+
 test('overflow-and-line-breaking explains new line breaks and overflow that no longer fails', () => {
   const kinds = (b: RunResult, a: RunResult, newExample = false) => classifyDifferences(b, a, newExample, false, false, false, false);
   const before = ok('%PDF-1.7 broke after the word');
@@ -196,11 +209,30 @@ test('overflow-and-line-breaking explains new line breaks and overflow that no l
   assert.ok(!kinds(before, wide).includes('overflow-and-line-breaking'), 'a new failure is not an overflow change');
 });
 
+test('tagged-pdf explains a PDF that only gained structure, marked content and metadata', () => {
+  const untagged = ok('%PDF-1.7 1 0 obj << /Type /Catalog >> endobj BT /F1 12 Tf <0041> Tj ET BT /F1 12 Tf [<0042> -80 <0043>] TJ ET');
+  const tagged = ok('%PDF-1.7 1 0 obj << /Type /Catalog /MarkInfo << /Marked true >> /StructTreeRoot 9 0 R >> endobj ' +
+    '/P <</MCID 0>> BDC BT /F1 12 Tf <0041> Tj ET /P <</MCID 1>> BDC EMC BT /F1 12 Tf [<0042> -80 <0043>] TJ ET EMC');
+  const kinds = (b: RunResult, a: RunResult, newExample = false) => classifyDifferences(b, a, newExample, false, false, false, false);
+  assert.ok(kinds(untagged, tagged).includes('tagged-pdf'));
+  assert.deepEqual(failures([{ example: 'x.html', set: 'defaults', reason: 'bytes', kind: 'tagged-pdf', kinds: kinds(untagged, tagged) }], ['tagged-pdf']),
+    { unexpected: [], unobserved: [] });
+  assert.ok(!kinds(untagged, tagged, true).includes('tagged-pdf'), 'a new example is not an existing one');
+  assert.ok(!kinds(tagged, tagged).includes('tagged-pdf'), 'identical PDFs are no difference');
+  assert.ok(!kinds(tagged, ok(tagged.pdf!.toString('latin1') + ' more')).includes('tagged-pdf'), 'a base that is already tagged');
+  assert.ok(!kinds(untagged, ok('%PDF-1.7 /StructTreeRoot /MarkInfo BT <0041> Tj ET')).includes('tagged-pdf'), 'other text shown');
+  assert.ok(!kinds(untagged, ok('%PDF-1.7 BT <0041> Tj ET <0042><0043>')).includes('tagged-pdf'), 'no structure');
+  assert.ok(!kinds(untagged, { ...tagged, stderr: 'warning\n' }).includes('tagged-pdf'), 'changed diagnostics');
+  assert.ok(!kinds(untagged, { ...tagged, exitCode: 3 }).includes('tagged-pdf'), 'a new failure');
+  assert.ok(!kinds(untagged, { exitCode: 0, stderr: '', pdf: null }).includes('tagged-pdf'), 'no PDF');
+  assert.equal(shownText(Buffer.from('BT <00aa> Tj ET <1234> BT [<0B> 5 <0c>] TJ ET', 'latin1')), '00AA0B0C');
+});
+
 test('ua-stylesheet explains rendered differences and moved decorated bottom edges of existing examples', () => {
   const before = ok('%PDF-1.7 old defaults');
   const after = ok('%PDF-1.7 chrome defaults');
   const kinds = (b: RunResult, a: RunResult, newExample = false) => classifyDifferences(b, a, newExample, false, false, false, false);
-  assert.deepEqual(kinds(before, after), ['orphans-widows-initial-2', 'ua-stylesheet', 'overflow-and-line-breaking']);
+  assert.deepEqual(kinds(before, after), ['orphans-widows-initial-2', 'ua-stylesheet', 'overflow-and-line-breaking', 'block-box-model']);
   assert.deepEqual(kinds(before, after, true), [], 'a new example is not an existing one');
   assert.ok(!kinds(before, { ...after, stderr: 'warning\n' }).includes('ua-stylesheet'), 'changed diagnostics are not a layout difference');
   assert.ok(!kinds(before, { ...after, exitCode: 3, pdf: null }).includes('ua-stylesheet'), 'a new failure is not a layout difference');
@@ -267,4 +299,17 @@ test('a changed rendered page is the declared orphans/widows initial-value kind'
   const moved: Difference = { example: 'a.html', set: 'defaults', reason: 'PDF bytes differ', kind: 'orphans-widows-initial-2' };
   assert.deepEqual(failures([moved], []), { unexpected: [moved], unobserved: [] });
   assert.deepEqual(failures([moved], ['orphans-widows-initial-2']), { unexpected: [], unobserved: [] });
+});
+
+test('block-box-model explains rendered differences and lifted box refusals of existing examples', () => {
+  const kinds = (b: RunResult, a: RunResult, newExample = false) => classifyDifferences(b, a, newExample, false, false, false, false);
+  const before = ok('%PDF-1.7 font-size large was 14.4pt');
+  const after = ok('%PDF-1.7 font-size large is 13.5pt');
+  assert.ok(kinds(before, after).includes('block-box-model'));
+  assert.deepEqual(kinds(before, after, true), [], 'a new example is not an existing one');
+  assert.ok(!kinds(before, { ...after, stderr: 'warning\n' }).includes('block-box-model'), 'changed diagnostics are not a layout difference');
+  const refused = { exitCode: 3, stderr: "FPDF1201: Height limits apply only to scoped report panels or direct images.\nLocation: line 3, column 1.\n", pdf: null };
+  assert.ok(kinds(refused, after).includes('block-box-model'), 'a box declaration the head now renders');
+  assert.ok(!kinds(after, refused).includes('block-box-model'), 'a new refusal is not a box model change');
+  assert.ok(!kinds({ ...refused, stderr: 'FPDF1302: Line height exceeds the usable page height.\n' }, after).includes('block-box-model'));
 });

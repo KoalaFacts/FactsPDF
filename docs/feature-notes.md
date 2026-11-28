@@ -166,13 +166,22 @@ Design-token stylesheets declare colours, font sizes and spacing once as custom 
 
 `revert` and `revert-layer` work on every property in both modes: the element renders as if the author had declared nothing for that property, so the renderer's user-agent defaults or inheritance apply, and the presentational hint of that property is discarded as in Chrome (`ol{list-style-type:revert}` ignores `type="a"`). A `var()` fallback or substitution that yields one CSS-wide keyword applies as that keyword (`color: var(--x, inherit)`, `var(--x, revert)`), and a custom property set to `revert` or to a substituted `inherit` takes its parent's value ([cascade](css-stylesheets.md#cascade-and-inheritance), `RevertKeywordTests.cs`, `CustomPropertyTests.cs`).
 
+### Font-relative lengths: ex, ch, lh and rlh
+
+Box lengths (`width`, `min-`/`max-width`, `height`, padding, margins, border widths where em is accepted) and the text lengths `text-indent`, `letter-spacing` and `word-spacing` accept `ex`, `ch`, `lh` and `rlh` wherever `em` and `rem` are accepted. `ex` is the x-height of the element's first font (OS/2 `sxHeight`, as Chrome reads it), `ch` the advance of "0" in that font (half an em when the font has no "0"), `lh` the element's computed line height and `rlh` the line height of `html`; the built-in font uses Courier's metrics. An element whose declarations use these units is computed on its own, never from the shared computed-box cache. `rex`, `rch`, `cap`, `ic` and the other font-relative units still fail FPDF1202. Tests: `FontMetricLengthUnitsTests`.
+
+### Font-size keywords and spacing ranges
+
+`font-size` keywords use Chrome's size table for a 16px medium: `xx-small` 6.75pt, `x-small` 7.5pt, `small` 9.75pt, `medium` 12pt, `large` 13.5pt, `x-large` 18pt, `xx-large` 24pt, `xxx-large` (and `-webkit-xxx-large`) 36pt; `larger` and `smaller` scale the parent by 1.2. The earlier CSS 2 factors (7.2pt to 14.4pt) were not what Chrome prints. `letter-spacing` and `word-spacing` take nonnegative lengths up to 1000pt (a safety bound, previously 24pt); negative, percentage and `calc()` spacing stay refused. Parity kind `block-box-model`.
+
 ### Sibling combinators, nesting, layers, math and viewport units
 
-`+` and `~` select by element siblings (`SiblingCombinatorTests.cs`); style rules nest with `&`, relative selectors and nested `@media print`/`@layer` (`CssNestingTests.cs`); `@layer` orders the cascade with `!important` reversal and `revert-layer` (`CascadeLayerTests.cs`); `calc()`, `min()`, `max()`, `clamp()` and `vw vh vmin vmax` resolve against the element and the page area (`CssMathTests.cs`). The `width` and `height` attributes of `img`, and the `width` attribute of `table`, `td`, `th`, `col` and `colgroup`, are presentational hints below every author declaration (`HtmlDimensionAttributeTests.cs`); `on*` attributes are accepted and ignored and `<div/>` opens a div like `<div>` (`HtmlSyntaxLeniencyTests.cs`); `padding:auto` and percentage border widths are invalid CSS (`InvalidPaddingAndBorderWidthTests.cs`). Details in [css-stylesheets.md](css-stylesheets.md).
+`+` and `~` select by element siblings (`SiblingCombinatorTests.cs`); style rules nest with `&`, relative selectors and nested `@media print`/`@layer` (`CssNestingTests.cs`); `@layer` orders the cascade with `!important` reversal and `revert-layer` (`CascadeLayerTests.cs`); `calc()`, `min()`, `max()`, `clamp()` and `vw vh vmin vmax` resolve against the element and the page area (`CssMathTests.cs`). The `width` and `height` attributes of `img`, and the `width` attribute of `table`, `td`, `th`, `col` and `colgroup`, are presentational hints below every author declaration (`HtmlDimensionAttributeTests.cs`); `on*` attributes are accepted and ignored and `<div/>` opens a div like `<div>` (`HtmlSyntaxLeniencyTests.cs`); `padding:auto` and percentage border widths are invalid CSS (`InvalidPaddingAndBorderWidthTests.cs`). Selectors Level 4 match as Chrome 158 does: `:is()`, `:where()`, `:has()`, complex `:not()`, `:nth-child(... of S)`, `:lang()`, `:dir()`, `:link`, the never-matching print states (`:hover`, `:focus`, `:visited`, `:target`, ...), namespaces and `@namespace`, escaped identifiers, any attribute name, a nesting selector anywhere, and conditional group rules read as rule lists (`SelectorMatchingTests.cs`, [contract](css-stylesheets.md#selectors-level-4)). Details in [css-stylesheets.md](css-stylesheets.md).
 
 ### Strict and non-strict CSS
 
-Strict mode stays the default: every CSS construct FactsPDF does not render exactly fails with its `FPDF` code. Non-strict mode (`Pdf.Write().WithStrict(false)`, CLI `--strict false` or `--strict=false`) drops CSS that is invalid per the CSS specifications exactly as a browser drops it, so a stylesheet written for browsers with a typo or a stray vendor prefix still renders: an unknown property (`colr:red`, `-moz-transform`) or at-rule (`@frobnicate`), a value its property cannot take (`color:bogus`, `padding:-4pt`, five `margin` values), an invalid selector list (the whole rule), CSS Syntax errors (bad strings, stray braces) and `var()` declarations invalid at computed-value time (which compute as `unset`). Each is reported as a `PdfWarning` with the code, message and location strict mode throws (`WithWarnings(handler)`; the CLI prints `warning FPDF1201: … Location: line 4, column 6.` and exits 0), in source order and bounded by `MaxCssWarnings`. A `style` element with a non-CSS `type` (`text/less`, `text/css; charset=utf-8`) is not a stylesheet in browsers, so non-strict mode ignores the whole element with a warning. Valid CSS FactsPDF does not implement (`position:absolute`, `:hover`, `@font-face`, `display:flex`) still fails in both modes, and declarations written directly inside `@media` keep failing because Chrome drops the following rule with them, and so does every limit. The page renders byte-identical to the same page with the dropped CSS removed. Invalidity is decided by superset grammars, Chrome's property list and the specifications' selector and at-rule names, checked against Chrome 158 (no vector the grammars reject is accepted by Chrome); what cannot be proven invalid fails as in strict mode ([contract](css-stylesheets.md#strict-and-non-strict-css), `NonStrictCssTests.cs`).
+Strict mode stays the default: every CSS construct FactsPDF does not render exactly fails with its `FPDF` code. Non-strict mode (`Pdf.Write().WithStrict(false)`, CLI `--strict false` or `--strict=false`) drops CSS that is invalid per the CSS specifications exactly as a browser drops it, so a stylesheet written for browsers with a typo or a stray vendor prefix still renders: an unknown property (`colr:red`, `-moz-transform`) or at-rule (`@frobnicate`), a value its property cannot take (`color:bogus`, `padding:-4pt`, five `margin` values), an invalid selector list (the whole rule), CSS Syntax errors (bad strings, stray braces) and `var()` declarations invalid at computed-value time (which compute as `unset`). Each is reported as a `PdfWarning` with the code, message and location strict mode throws (`WithWarnings(handler)`; the CLI prints `warning FPDF1201: … Location: line 4, column 6.` and exits 0), in source order and bounded by `MaxCssWarnings`. Valid CSS FactsPDF does not implement (`position:absolute`, `:hover`, `@font-face`, `display:flex`) still fails in both modes, and declarations written directly inside `@media` keep failing because Chrome drops the following rule with them, and so does every limit. The page renders byte-identical to the same page with the dropped CSS removed. Invalidity is decided by superset grammars, Chrome's property list and the specifications' selector and at-rule names, checked against Chrome 158 (no vector the grammars reject is accepted by Chrome); what cannot be proven invalid fails as in strict mode ([contract](css-stylesheets.md#strict-and-non-strict-css), `NonStrictCssTests.cs`).
+Strict mode stays the default: every CSS construct FactsPDF does not render exactly fails with its `FPDF` code. Non-strict mode (`Pdf.Write().WithStrict(false)`, CLI `--strict false` or `--strict=false`) drops CSS that is invalid per the CSS specifications exactly as a browser drops it, so a stylesheet written for browsers with a typo or a stray vendor prefix still renders: an unknown property (`colr:red`, `-moz-transform`) or at-rule (`@frobnicate`), a value its property cannot take (`color:bogus`, `padding:-4pt`, five `margin` values), an invalid selector list (the whole rule), CSS Syntax errors (bad strings, stray braces) and `var()` declarations invalid at computed-value time (which compute as `unset`). Each is reported as a `PdfWarning` with the code, message and location strict mode throws (`WithWarnings(handler)`; the CLI prints `warning FPDF1201: … Location: line 4, column 6.` and exits 0), in source order and bounded by `MaxCssWarnings`. A `style` element with a non-CSS `type` (`text/less`, `text/css; charset=utf-8`) is not a stylesheet in browsers, so non-strict mode ignores the whole element with a warning. Valid CSS FactsPDF does not implement (`position:absolute`, `@font-face`, `display:flex`) still fails in both modes, and every limit; declarations written directly inside `@media` are dropped together with the rule after them, as Chrome drops them. The page renders byte-identical to the same page with the dropped CSS removed. Invalidity is decided by superset grammars, Chrome's property list and the specifications' selector and at-rule names, checked against Chrome 158 (no vector the grammars reject is accepted by Chrome); what cannot be proven invalid fails as in strict mode ([contract](css-stylesheets.md#strict-and-non-strict-css), `NonStrictCssTests.cs`).
 
 ### Print-only stylesheet rules for business reports (source-only)
 
@@ -581,23 +590,45 @@ style; normal text without a supplied font gets the ASCII `"` and `'`
 (`QuoteElementTests.cs`). `<bdi>` renders like `<span>`; FactsPDF lays out every
 run left to right, so it isolates nothing (`BdiElementTests.cs`).
 
+### Inline boxes: padding, borders, background, margins and vertical-align on inline text
+
+Inline elements are laid out as inline boxes: horizontal padding, borders and margins take room
+in the line, the background and borders paint around the text on each line the element spans
+(no border where it continues), vertical padding and borders never change the line height, and
+`vertical-align` (`sub`, `super`, lengths, percentages, `middle`, `text-top`, `text-bottom`,
+`top`, `bottom`) shifts the text and grows the line box as Chrome does. `sub`, `sup` and `mark`
+are supported with the user-agent sheet's styles. Source-only: the layout is covered by
+`InlineBoxModelTests.cs`; Chrome comparisons run in the integration pass. Width and height on an
+inline box are ignored; `border-radius`, `outline` and flex-item children with these properties
+still fail `FPDF1201`.
+
 The HTML `dir="ltr"` attribute (any ASCII case) is accepted on every element and changes nothing:
 it names the only direction FactsPDF lays out, so the PDF is byte-identical to the page without it.
 Email and document builders put it on `html`, `body`, tables and paragraphs. `dir="rtl"`,
 `dir="auto"` and an empty `dir` still fail `FPDF1103`, and `[dir]` attribute selectors still fail
 `FPDF1203` (`DirLtrAttributeTests.cs`).
 
-`<template>` and everything inside it are dropped, as HTML treats template contents as an inert
+An attribute name is any run of characters HTML allows (not white space, controls, quotes, `<`, `>`, `/` or `=`; only ASCII letters are lower-cased), so `data-*` attributes with dots or non-ASCII letters (`data-a.b`, `data-café`) tokenize and are ignored like any `data-*`, and `title`, `id`, `class`, `lang` and `data-*` are accepted on every supported element (`AttributeNameTests.cs`). A repeated attribute keeps its first value, as the HTML parser does (the repeated `style` is ignored). A `title` attribute prints nothing: Chrome draws no tooltip and no text for it in a PDF, and `abbr[title]` keeps its dotted underline.
+
+, as HTML treats template contents as an inert
 fragment that never renders: the PDF is byte-identical to the page without the element, in the
 head, in containers, lists and tables, and nested. Style elements and style attributes inside it
 are not compiled, and elements FactsPDF does not otherwise support may appear there. The contents
-must still tokenize: an invalid character reference in an attribute fails as it would elsewhere. The end tag is required (`FPDF1101`), a template inside `title`
-fails `FPDF1101`, the contents still count toward `MaxElements` (`FPDF1002`), and a
+must still tokenize: an invalid character reference in an attribute fails as it would elsewhere. The end tag is required (`FPDF1101`), the contents still count
+toward `MaxElements` (`FPDF1002`), and a
 declarative shadow root (`shadowrootmode`), which browsers do render, fails `FPDF1103`
 (`TemplateElementTests.cs`).
 
 `<script>` is dropped with its data and attributes, since FactsPDF runs no scripts and HTML never
 renders the element: the PDF is byte-identical to the page without it, in the head, containers,
+paragraphs, lists and tables. Script data ends where a browser's tokenizer ends it: at the first
+`</script` followed by a delimiter (a self-closing slash on `script` is ignored), except that after
+`<!--` a `<script` starts the double-escaped state in which `</script>` only leaves that state and
+`-->` returns to plain data, so markup and styles inside it never apply and `src` is never loaded
+(Chrome 158 prints the same pages for every escaped form in `ScriptElementTests.cs`). Its
+attributes must still tokenize. The end tag is required (`FPDF1101`), a script inside `colgroup`
+(where HTML would close the column group and shift the columns) fails `FPDF1101`, and scripts count
+toward `MaxElements` (`FPDF1002`). `noscript` is still unsupported.
 paragraphs, lists and tables. Script data ends at the first `</script` followed by a delimiter, as
 in browsers (which also ignore a self-closing slash on `script`), so markup and styles inside it
 never apply and `src` is never loaded; its attributes must still tokenize. The end tag is required
@@ -606,6 +637,21 @@ shift the columns) fails `FPDF1101`, scripts count toward `MaxElements` (`FPDF10
 followed by `<script` (the double-escaped form, where a browser would not end the element at
 `</script>`) fails `FPDF1101` instead of guessing (`ScriptElementTests.cs`). `noscript` is dropped the
 same way (see the next section).
+
+### Form controls: button and text fields (source only)
+
+`button`, `input` and `input type=hidden` print as Chrome's native controls instead of failing `FPDF1102`.
+A control is an atomic inline box: a vector rounded rectangle (inset 0.5px, radius 2px) filled and stroked
+1px #767676, with the label, value or placeholder as ordinary text on top, sitting on the text baseline.
+Chrome's metrics (probed with DejaVu faces): a push button is 16px wider than its text, a text field's
+content box is `size * avg + (max - avg)` wide (`size` 20 by default, an invalid value falls back to 20), and both are 6px taller than one
+`line-height:normal` line. Button fill is #efefef, text-field fill white with a 0.75-alpha stroke, a placeholder #757575.
+Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), submit, reset, button, hidden,
+with `value`, `placeholder`, `size`, `name` and the other attributes that change nothing on paper. Fails explicitly:
+other input types (`FPDF1103`), elements inside a button (`FPDF1101`), disabled and readonly, an empty button label,
+author width, height, padding, margin, border, background or display on a control (`FPDF1201`), a value wider than
+the field (`FPDF1302`), no supplied font (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
+`select`, `textarea`, `meter` and `progress` still fail `FPDF1102` (`FormControlTests.cs`).
 
 ### More HTML elements, printed as Chrome prints them (source only)
 
@@ -679,13 +725,44 @@ defaults: author `border-style: inset` and `groove` still fail `FPDF1202`
 `ReplacedBoxElementTests.cs`, `DetailsSummaryFieldsetTests.cs`, and the Chrome probes in
 `tests/fixtures/ua-defaults`).
 
-`<meta>` in the head accepts `charset=utf-8` and named metadata: `name` or `property` with
-`content` (viewport, description, author, generator, Open Graph `og:*`). A static render never
-reads it, so the PDF is byte-identical to the page without it, and it does not change the PDF
-title or document information. `name=color-scheme` and `supported-color-schemes` fail
-`FPDF1103`, since they change the canvas and text colours a browser paints; `http-equiv`,
-`itemprop` and `style` fail `FPDF1103`, and a meta outside the head fails `FPDF1101`
-(`MetaNameContentTests.cs`).
+`<title>` is the PDF Title: the first title element of the page (in the head, or one the parser
+leaves in the body; an svg `title` is the graphic's own element) gives `/Title` the text Chrome
+writes for `document.title` (character references decoded, control characters read as spaces, runs
+of spaces collapsed, white space stripped), unless the caller sets `Title` (`WithMetadata`,
+`--title`). A page with no title text writes no `/Title`; Chrome then writes the source file name,
+which FactsPDF never sees. The text is RCDATA, so markup inside it is literal text and `</title`
+ends it; an unclosed title fails `FPDF1101`. The title is never printed on the page
+(`TitleElementTests.cs`).
+
+`<meta>` is accepted in the head and in the body, where a browser also keeps it and renders none of
+it: `charset` and `http-equiv=content-type` naming UTF-8 (any WHATWG label), and every other
+`name`, `property`, `content`, `http-equiv` or `itemprop` that a static render never reads
+(viewport, description, author, generator, Open Graph `og:*`, `X-UA-Compatible`, microdata), so the
+PDF is byte-identical to the page without it. `name=color-scheme` follows Chrome's print
+resolution (the content is the CSS `color-scheme` grammar; the name matches ASCII
+case-insensitively and is not trimmed): every value that allows light, is `normal` or is invalid
+prints exactly like the page without it, and a value that names `dark` and not `light` prints on the
+dark scheme (below); the first valid meta wins, as in Chrome. A charset other than UTF-8,
+`http-equiv=refresh` and an enforced `Content-Security-Policy` (which can block the page's own styles)
+fail `FPDF1103` (`MetaNameContentTests.cs`).
+
+**Dark colour scheme.** A root `color-scheme` that resolves to dark (`html{color-scheme:dark}`,
+`:root{...}`, the html `style` attribute, or the first valid meta; the root declaration beats the meta, and
+print prefers light so `light dark` stays light) prints as Chrome does: a #121212 canvas over each sheet
+unless the root paints its own, the default text colour CanvasText (white, also what `color:initial` and
+a default border take) and links in LinkText `#9e9eff`; author colours are untouched. It was silently
+dropped before. A dark scheme on any other element (`body`, `div`, `html.x`, a selector list holding
+one), `var()` in `color-scheme` and a dark scheme combined with page numbers, header or footer text, page
+furniture or `@page` margin boxes (fixed black text) fail explicitly (`FPDF1202`, `FPDF1206`)
+(`DarkColorSchemeTests.cs`; twelve Chrome 158 probes print alike).
+
+A `style` attribute is accepted on every element FactsPDF accepts, including the display:none metadata
+elements of head (`head`, `title`, `meta`, `link`, `base`): its declarations are validated like any
+others and change nothing, as nothing of head prints; only a `display` that would show `head` (or a body
+`title` or `meta`) fails `FPDF1103`. A `br` takes any style and breaks the line exactly like a plain one
+(Chrome 158: font, line-height, margin, padding, border, alignment, `display:block` change nothing);
+`display:none` on a `br`, inline or from a stylesheet, removes the break
+(`HeadAndVoidElementStyleTests.cs`).
 
 `<link>` in the head is accepted when every `rel` type only names a related resource or a
 connection hint: `icon` (and `shortcut`, `apple-touch-icon`, `mask-icon`), `manifest`,
@@ -1601,8 +1678,8 @@ For example:
 </blockquote>
 ```
 
-This is a bounded quote **layout** feature, not citation metadata, Tagged PDF
-or browser-complete `blockquote` semantics. `cite` attributes, nesting inside
+This is a bounded quote **layout** feature, not citation metadata
+or browser-complete `blockquote` semantics (the [tagged PDF](tagged-pdf.md) writes a `BlockQuote` structure element). `cite` attributes, nesting inside
 lists/tables/inline elements, negative vertical margins (and percentage vertical margins on paragraphs),
 CSS `height`, arbitrary/per-corner rounded geometry and arbitrary HTML are
 unsupported and explicitly rejected. The quote is source-only: it does not
@@ -1805,12 +1882,30 @@ printer bleed, an automatic paper fit or a released CLI. See
 `CliPageMarginTests.cs` and the real Linux/Windows Native AOT
 `verify_native_feature_paths.py` Poppler/qpdf geometry and text gates.
 
+### Tagged PDF and PDF/UA-1
+
+Every PDF is a Tagged PDF by default (`WithTaggedPdf(false)` and CLI `--untagged` write the untagged PDF of earlier
+releases, byte for byte). The HTML elements become a structure tree (`Document`, `Div`, `Sect`, `Art`, `Aside`,
+`BlockQuote`, `P`, `H1`–`H6`, `L`/`LI`/`Lbl`/`LBody`, `Table`/`THead`/`TBody`/`TFoot`/`TR`/`TH`/`TD` with `Scope` and
+`ColSpan`, `Caption`, `Link` with an object reference to its annotation, `Quote`, `Code`, `Strong`/`Em` through the
+`RoleMap`, and `Figure` with `Alt`), every text run, list marker and image is marked content of its element, backgrounds,
+borders, text decorations, decorative images (`alt=""`) and page furniture are artifacts, and the document language
+(`<html lang>`) and title (`--title`, else the `<title>` element) are written with `DisplayDocTitle` and XMP. A document
+with a document language and title, every font embedded, alt text on every figure and well-nested headings identifies
+itself as PDF/UA-1 (`PdfWriteResult.PdfUa`) and passes veraPDF's PDF/UA-1 profile. The mapping, the claim rules and the
+differences from Chrome are in the [Tagged PDF contract](tagged-pdf.md); `scripts/verify_tagged_pdf.py` and the
+`FactsPDF tagged PDF evidence` workflow run veraPDF over the examples. Tagging adds the structure objects to the output
+(about 135 bytes per paragraph) and no allocation beyond them: structure and marked-content tables are pooled arrays.
+
 ### Optional searchable PDF document properties (source-only)
 
 For invoices and inspection reports, set real PDF document information using
 `--title`, `--author`, `--subject` and `--keywords`, or the matching
 `WithMetadata(m => …)` writer settings. This is **PDF Info metadata**, not text
-printed on the page, extracted from HTML or a CSS feature:
+printed on the page or a CSS feature (only the `<title>` default below comes from the HTML):
+printed on the page or a CSS feature. A [tagged PDF](tagged-pdf.md) (the default) takes
+its title from the `title` element when `--title` is not given; the other fields are
+never extracted from HTML:
 
 ```sh
 dotnet run --project src/FactsPDF.Cli -- examples/first-document.html report.pdf --title "Facilities inspection — 澳新" --author "Koala Facts" --subject "Quarterly status" --keywords "inspection, report"
@@ -1827,7 +1922,7 @@ never put confidential data or credentials in them.**
 Source NUnit verifies exact API/CLI PDF bytes, the two serialization
 paths, PNG, text pages, bounded errors and recovery; Linux/Windows Native
 AOT checks additionally use Poppler `pdfinfo`, qpdf and original body
-geometry. Not XMP, HTML `<title>` inference, PDF/UA tagging, an updated
+geometry. Without a `Title` field the page's `<title>` is the PDF Title (see the `<title>` note above). Not XMP, PDF/UA tagging, an updated
 private candidate, a public release or customer rights.
 
 ### Print-ready report section page boundaries (source-only)

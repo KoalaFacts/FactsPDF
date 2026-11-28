@@ -150,14 +150,14 @@ internal static class CssDeclarations
                 }
             }
             if (property is CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.TextIndent
-                && declaration.Value.EndsWith("em", StringComparison.Ordinal))
+                && (declaration.Value.EndsWith("em", StringComparison.Ordinal) || CssBoxValues.UsesFontMetricUnit(declaration.Value)))
             {
                 // Compute the winner after font-size; inherit fixed-point metrics.
                 var value = CssBoxValues.Length(declaration.Value, declaration.Offset,
                     rootFontSize, allowRem: true, elementFontSize: style.FontSize, allowEm: true).Value;
-                if (property is CssProperty.LetterSpacing or CssProperty.WordSpacing && value > 24)
+                if (property is CssProperty.LetterSpacing or CssProperty.WordSpacing && value > 1000)
                     throw new FactsPdfException("FPDF1202",
-                        "Computed letter/word spacing must be from 0pt to 24pt.", declaration.Offset);
+                        "Computed letter/word spacing must be from 0pt to 1000pt.", declaration.Offset);
                 switch (property)
                 {
                     case CssProperty.LetterSpacing: style.LetterSpacing = value; break;
@@ -168,7 +168,7 @@ internal static class CssDeclarations
                 return style;
             }
             if ((property is CssProperty.MarginTop or CssProperty.MarginBottom)
-                && declaration.Value.EndsWith("em", StringComparison.Ordinal))
+                && (declaration.Value.EndsWith("em", StringComparison.Ordinal) || CssBoxValues.UsesFontMetricUnit(declaration.Value)))
             {
                 // Compute only the winning margin: rem from the root,
                 // em from this element's final font-size, both as points.
@@ -224,7 +224,17 @@ internal static class CssDeclarations
                 style.UnderlineOffset = offset.Value;
                 return style;
             }
-            return InlineCss.Apply(style, declaration.Name, declaration.Value, paragraph, inline: false, declaration.Offset);
+            // color: currentcolor computes as inherit: the parent's colour, not the element's own
+            // user-agent colour (an a element's link blue) that the style holds before the cascade.
+            if (property == CssProperty.Color && declaration.Value == "currentcolor")
+            {
+                style.Color = parent.Color;
+                return style;
+            }
+            InlineCss.Apply(style, declaration.Name, declaration.Value, paragraph, inline: false, declaration.Offset);
+            // A decoration propagates: a descendant's value adds to the ancestors' lines and never removes them.
+            if (property == CssProperty.TextDecoration) style.Decoration |= parent.Decoration;
+            return style;
         }
         var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.BorderCollapse
             or CssProperty.Orphans or CssProperty.Widows;
@@ -241,7 +251,7 @@ internal static class CssDeclarations
             case CssProperty.BorderCollapse: style.CollapseBorders = source.CollapseBorders; break;
             case CssProperty.Orphans: style.Orphans = source.Orphans; break;
             case CssProperty.Widows: style.Widows = source.Widows; break;
-            case CssProperty.TextDecoration: style.Decoration = source.Decoration; break;
+            case CssProperty.TextDecoration: style.Decoration = source.Decoration | parent.Decoration; break;
             case CssProperty.TextDecorationColor: style.DecorationColor = source.DecorationColor; break;
             case CssProperty.TextDecorationStyle: style.DecorationPattern = source.DecorationPattern; break;
             case CssProperty.TextDecorationThickness: style.DecorationThickness = source.DecorationThickness; break;

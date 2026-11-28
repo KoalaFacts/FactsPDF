@@ -108,9 +108,9 @@ internal static class HtmlTokens
                     if (html[i] == '/' && i + 1 < html.Length && html[i + 1] == '>')
                     { selfClosing = true; i++; break; }
                     var attrStart = i;
-                    while (i < html.Length && NameCharacter(html[i])) i++;
+                    while (i < html.Length && AttributeNameCharacter(html[i])) i++;
                     if (i == attrStart) throw Invalid("Malformed attribute.", i);
-                    var attribute = LowerName(html, attrStart, i);
+                    var attribute = LowerAttributeName(html, attrStart, i);
                     SkipSpace(html, ref i);
                     var value = "";
                     var rawValueStart = attrStart;
@@ -148,12 +148,20 @@ internal static class HtmlTokens
                         var decoded = value;
                         int[]? offsets = null;
                         if (hasReferences) (decoded, offsets) = DecodeWithOriginOffsets(value, rawValueStart);
-                        if (!AddAttribute(scratch, attribute, decoded)) throw Invalid("Duplicate attribute.", attrStart);
-                        styleValueOffset = rawValueStart;
-                        styleOriginOffsets = offsets;
+                        // A repeated attribute is a parse error the HTML parser recovers from by keeping
+                        // the first, so a repeated style attribute leaves the first one's offsets.
+                        if (AddAttribute(scratch, attribute, decoded))
+                        {
+                            styleValueOffset = rawValueStart;
+                            styleOriginOffsets = offsets;
+                        }
                     }
-                    else if (!AddAttribute(scratch, attribute, Decode(value, attrStart)))
-                        throw Invalid("Duplicate attribute.", attrStart);
+                    else
+                    {
+                        // The value of a repeated attribute is still decoded, so an invalid character
+                        // reference in it fails as it would elsewhere.
+                        _ = AddAttribute(scratch, attribute, Decode(value, attrStart));
+                    }
                     SkipSpace(html, ref i);
                 }
                 if (i >= html.Length || html[i] != '>') throw Invalid("Unterminated start tag.", start);
@@ -164,6 +172,7 @@ internal static class HtmlTokens
             {
                 ReleaseAttributeScratch(scratch);
             }
+            var rcdataTitle = name == "title" && foreign == 0; // a title inside svg is an svg element, not RCDATA
             // The HTML parser ignores the slash of a start tag that is neither void nor foreign
             // content: <div/> opens a div, which a later end tag closes.
             if (selfClosing && foreign == 0 && name != "svg" && !VoidName(name)) selfClosing = false;
@@ -209,31 +218,80 @@ internal static class HtmlTokens
                 }
                 i = end;
             }
-            else if (name == "script")
+            else if (rcdataTitle)
             {
-                // Script data ends at the first "</script" followed by a delimiter, as in browsers,
-                // which also ignore a self-closing slash on script. FactsPDF runs no scripts, so the
-                // data is skipped and never becomes a token. "<!--" followed by "<script" would put
-                // a browser in the double-escaped state, where "</script>" does not end the element;
-                // that case fails instead of guessing where the element ends.
+                // RCDATA: markup inside title is literal text (character references still decode,
+                // in the collecting pass), and the element ends at the first "</title" followed by
+                // a delimiter. The self-closing slash is ignored, as in browsers.
                 var end = i;
                 while (true)
                 {
                     cancellation.ThrowIfCancellationRequested();
-                    end = html.IndexOf("</script", end, StringComparison.OrdinalIgnoreCase);
-                    if (end < 0) throw Invalid("Unclosed script element.", start);
-                    var after = end + 8;
+                    end = html.IndexOf("</title", end, StringComparison.OrdinalIgnoreCase);
+                    if (end < 0) throw Invalid("Unclosed title element.", start);
+                    var after = end + 7;
                     if (after < html.Length && (Space(html[after]) || html[after] is '>' or '/')) break;
                     end = after;
                 }
-                var data = html.AsSpan(i, end - i);
-                var comment = data.IndexOf("<!--", StringComparison.Ordinal);
-                if (comment >= 0 && data[comment..].Contains("<script", StringComparison.OrdinalIgnoreCase))
-                    throw Invalid("A nested '<script' after '<!--' inside script data is not supported.", i + comment);
+                if (end > i) yield return new(HtmlTokenKind.Text, html[i..end], false, i);
                 i = end;
+            }
+            else if (name == "script")
+            {
+                // FactsPDF runs no scripts, so the data is skipped and never becomes a token. The
+                // data ends where a browser's tokenizer ends it, which ignores a self-closing slash
+                // on script and follows the escaped and double-escaped states.
+                i = ScriptDataEnd(html, i, start, cancellation);
             }
         }
     }
+
+    // The offset of the "</script" that ends the script data starting at `from`, following the
+    // HTML tokenizer's script data states: "<!--" enters the escaped state, where a "<script"
+    // (the double-escaped state) hides the next "</script" from the end-tag check, and "-->"
+    // returns to the plain state. A "</script" in the double-escaped state only leaves it.
+    private static int ScriptDataEnd(string html, int from, int elementStart, CancellationToken cancellation)
+    {
+        const int Plain = 0, Escaped = 1, DoubleEscaped = 2;
+        var state = Plain; var dashes = 0;
+        for (var i = from; i < html.Length;)
+        {
+            if ((i & 0xFFF) == 0) cancellation.ThrowIfCancellationRequested();
+            var ch = html[i];
+            if (ch == '<')
+            {
+                dashes = 0;
+                if (state == Plain && html.AsSpan(i).StartsWith("<!--", StringComparison.Ordinal))
+                {
+                    state = Escaped; dashes = 2; i += 4;
+                }
+                else if (TagNameAt(html, i + 2, "script") && html[i + 1] == '/')
+                {
+                    if (state != DoubleEscaped) return i;
+                    state = Escaped; i += 8;
+                }
+                else if (state == Escaped && TagNameAt(html, i + 1, "script"))
+                {
+                    state = DoubleEscaped; i += 7;
+                }
+                else i++;
+            }
+            else
+            {
+                if (ch == '-') dashes++;
+                else if (ch == '>' && dashes >= 2 && state != Plain) { state = Plain; dashes = 0; }
+                else dashes = 0;
+                i++;
+            }
+        }
+        throw Invalid("Unclosed script element.", elementStart);
+    }
+
+    // Whether `name` starts at `at` (ASCII case-insensitively) and is followed by a tag delimiter.
+    private static bool TagNameAt(string html, int at, string name)
+        => at + name.Length < html.Length
+            && string.Compare(html, at, name, 0, name.Length, StringComparison.OrdinalIgnoreCase) == 0
+            && (Space(html[at + name.Length]) || html[at + name.Length] is '>' or '/');
 
     /// <summary>Decode one style attribute while retaining original HTML boundaries for CSS diagnostics.</summary>
     private static (string Decoded, int[] OriginalOffsets) DecodeWithOriginOffsets(string raw, int rawStart)
@@ -317,10 +375,19 @@ internal static class HtmlTokens
     {
         var hex = name.Length > 1 && name[1] is 'x' or 'X';
         var number = name[(hex ? 2 : 1)..];
-        return int.TryParse(number, hex ? NumberStyles.AllowHexSpecifier : NumberStyles.None,
-            CultureInfo.InvariantCulture, out var scalar) && scalar > 0 && Rune.IsValid(scalar)
-            ? new Rune(scalar) : null;
+        if (!int.TryParse(number, hex ? NumberStyles.AllowHexSpecifier : NumberStyles.None,
+                CultureInfo.InvariantCulture, out var scalar) || scalar <= 0 || !Rune.IsValid(scalar)) return null;
+        // A reference to a C1 control reads as the windows-1252 character at that code (&#x85; is an
+        // ellipsis), the way the HTML parser decodes it.
+        if (scalar is >= 0x80 and <= 0x9F) scalar = Windows1252[scalar - 0x80];
+        return new Rune(scalar);
     }
+
+    private static readonly int[] Windows1252 =
+    [
+        0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008D, 0x017D, 0x008F,
+        0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178
+    ];
 
     private const int MaxPooledAttributes = 1_024;
     [ThreadStatic] private static List<KeyValuePair<string, string>>? attributeScratch;
@@ -369,13 +436,38 @@ internal static class HtmlTokens
         "a", "abbr", "address", "article", "aside", "b", "base", "bdi", "blockquote", "body", "br", "caption", "cite", "code", "col", "colgroup", "data", "dd", "del", "dfn", "div",
         "dl", "dt", "em", "figcaption", "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "head", "header", "hgroup", "hr", "html", "i", "img",
         "ins", "kbd", "li", "link", "main", "menu", "meta", "nav", "noscript", "ol", "p", "pre", "q", "s", "samp", "script", "search", "section", "small", "span", "strong",
-        "style", "sub", "sup", "table", "tbody", "td", "template", "tfoot", "th", "thead", "time", "title", "tr", "u", "ul", "var",
+        "style", "sub", "sup", "mark", "table", "tbody", "td", "template", "tfoot", "th", "thead", "time", "title", "tr", "u", "ul", "var",
         "alt", "charset", "class", "colspan", "content", "datetime", "dir", "height", "hidden", "href", "id", "lang", "name", "reversed",
         "property", "rel", "rowspan", "src", "start", "target", "type", "value", "width",
     ]);
 
+    // HTML lower-cases the ASCII letters of a name and nothing else.
     private static string LowerName(string html, int start, int end) =>
-        KnownNames.TryGetValue(html.AsSpan(start, end - start), out var known) ? known : html[start..end].ToLowerInvariant();
+        KnownNames.TryGetValue(html.AsSpan(start, end - start), out var known) ? known : LowerAscii(html.AsSpan(start, end - start));
+
+    private static string LowerAscii(ReadOnlySpan<char> text)
+    {
+        if (text.IndexOfAnyInRange('A', 'Z') < 0) return text.ToString();
+        return string.Create(text.Length, text.ToString(), static (buffer, source) =>
+        {
+            for (var i = 0; i < source.Length; i++) buffer[i] = source[i] is >= 'A' and <= 'Z' ? (char)(source[i] + 32) : source[i];
+        });
+    }
+
+    // An attribute name is any run of characters except white space, controls, quotes, "<", ">", "/" and "="
+    // (HTML), so data-* names such as data-a.b or data-café are names too. Tag names stay ASCII.
+    // HTML lower-cases only ASCII letters in an attribute name.
+    private static string LowerAttributeName(string html, int start, int end)
+    {
+        if (KnownNames.TryGetValue(html.AsSpan(start, end - start), out var known)) return known;
+        var name = html[start..end];
+        foreach (var ch in name)
+            if (char.IsAsciiLetterUpper(ch)) return string.Create(name.Length, name, static (span, source) =>
+            {
+                for (var i = 0; i < span.Length; i++) span[i] = char.IsAsciiLetterUpper(source[i]) ? (char)(source[i] | 0x20) : source[i];
+            });
+        return name;
+    }
 
     public static bool Space(char ch) => ch is ' ' or '\t' or '\r' or '\n' or '\f';
 
@@ -388,6 +480,11 @@ internal static class HtmlTokens
         return true;
     }
     private static bool NameCharacter(char ch) => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_' or ':';
+
+    // An attribute name is any run of characters but white space, '/', '>', '=', quotes, '<' and controls, so
+    // an attribute of any name (data-x, aria-label, xlink:href, a.b, non-ASCII names) is kept for attribute selectors.
+    private static bool AttributeNameCharacter(char ch)
+        => !(Space(ch) || ch is '/' or '>' or '=' or '"' or '\'' or '<' || char.IsControl(ch));
     private static void SkipSpace(string html, ref int i) { while (i < html.Length && Space(html[i])) i++; }
     private static FactsPdfException Invalid(string message, int offset) => new("FPDF1101", message, offset);
 }

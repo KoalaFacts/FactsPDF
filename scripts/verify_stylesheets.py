@@ -16,6 +16,10 @@ import xml.etree.ElementTree as ET
 
 
 def run(*args):
+    # The checks here compare equivalent documents (a blockquote with its div oracle, a stylesheet with inline
+    # styles) byte for byte, so the CLI writes the untagged PDF; scripts/verify_tagged_pdf.py covers the tagged one.
+    if len(args) > 2 and Path(str(args[0])).name.startswith('FactsPDF.Cli') and not str(args[1]).startswith('-') and '--untagged' not in args:
+        args = (*args, '--untagged')
     result = subprocess.run([str(arg) for arg in args], capture_output=True, timeout=120)
     if result.returncode:
         raise RuntimeError(f'{args[0]} exited {result.returncode}: ' + result.stderr.decode('utf-8', errors='replace'))
@@ -614,7 +618,7 @@ def main():
                 raise AssertionError('Native rem PDF lost searchable text: ' + phrase)
         bad, destination = temp / 'invalid.html', temp / 'preserved.pdf'
         for declaration in ('font-size:0rem', 'font-size:1000rem',
-                            'line-height:0.001rem', 'line-height:2000rem', 'width:1ex'):
+                            'line-height:0.001rem', 'line-height:2000rem', 'width:1rex'):
             bad.write_text("<html style='font-size:15pt'><body><p style='" +
                            declaration + "'>Invalid</p></body></html>", encoding='utf-8')
             destination.write_bytes(b'keep-existing')
@@ -652,7 +656,7 @@ def main():
         for declaration, error in (
             ('width:20000rem', b'FPDF1202'),
             ('padding:-1rem', b'FPDF1202'),
-            ('margin-left:1ex', b'FPDF1202')
+            ('margin-left:1rex', b'FPDF1202')
         ):
             bad.write_text("<p style='" + declaration + "'>Protected report</p>", encoding='utf-8')
             destination.write_bytes(b'keep-existing')
@@ -687,7 +691,7 @@ def main():
                 raise AssertionError('Native rem margin report lost text: ' + phrase)
         bad, dest = temp / 'bad.html', temp / 'existing.pdf'
         for declaration, code in (('margin:-1rem', b'FPDF1202'),
-                                  ('margin-left:1ex', b'FPDF1202')):
+                                  ('margin-left:1rex', b'FPDF1202')):
             bad.write_text("<p style='" + declaration + "'>Keep existing</p>", encoding='utf-8')
             dest.write_bytes(b'keep-existing')
             failure = subprocess.run([str(exe), str(bad), str(dest), '--overwrite'],
@@ -757,7 +761,7 @@ def main():
             if phrase not in content:
                 raise AssertionError('Native relative text spacing report lost text: ' + phrase)
         bad, destination = temp / 'invalid.html', temp / 'existing.pdf'
-        for declaration, code in (('letter-spacing:3em', b'FPDF1202'),
+        for declaration, code in (('letter-spacing:-0.1em', b'FPDF1202'),
                                   ('word-spacing:-0.1rem', b'FPDF1202'),
                                   ('word-spacing:10%', b'FPDF1202')):
             bad.write_text("<html style='font-size:14pt'><body><p style='" +
@@ -1175,7 +1179,7 @@ def main():
             ("<section style='padding-inline-end:env(x)'>A</section>", b'FPDF1202'),
             ("<section style='margin-inline-start:1e-999pt'>A</section>", b'FPDF1202'),
             ("<section style='padding-inline-start:1e-999px'>A</section>", b'FPDF1202'),
-            ("<span style='padding-block-end:2pt'>A</span>", b'FPDF1201')
+            ("<span style='outline:1pt solid red'>A</span>", b'FPDF1201')
         ):
             bad.write_text(html, encoding='utf-8')
             existing.write_bytes(b'original-logical-longhand-report')

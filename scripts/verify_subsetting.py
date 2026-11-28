@@ -108,7 +108,8 @@ def main():
     expected = ''.join(parsed.parts); output = Path('artifacts/subsetting'); output.mkdir(parents=True, exist_ok=True)
     files = {mode: output / ('subset-document.pdf' if mode == 'subset' else 'full-document.pdf') for mode in ('full', 'subset')}
     def cli(mode):
-        args = [exe, html, files[mode], '--overwrite']
+        # Untagged, like the measurement harness's engine adapter, so the two outputs stay byte-identical.
+        args = [exe, html, files[mode], '--overwrite', '--untagged']
         for font in fonts: args += ['--font', font]
         if mode == 'subset': args += ['--subset-fonts']
         return args

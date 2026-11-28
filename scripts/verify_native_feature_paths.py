@@ -33,6 +33,10 @@ def validate_row_fixture(path):
 
 
 def run(*args, cwd=None, exit_code=0):
+    # Most checks compare equivalent documents (a feature with its hand-written oracle) byte for byte, so the CLI
+    # writes the untagged PDF; scripts/verify_tagged_pdf.py covers the tagged one.
+    if len(args) > 2 and Path(str(args[0])).name.startswith('FactsPDF.Cli') and not str(args[1]).startswith('-') and '--untagged' not in args:
+        args = (*args, '--untagged')
     process = subprocess.run([str(arg) for arg in args], cwd=cwd, capture_output=True, timeout=120)
     assert process.returncode == exit_code, (args, process.returncode,
                                              process.stderr.decode('utf-8', 'replace'))
@@ -447,7 +451,7 @@ def verify_native_list_markers(executable, root, output, work):
                      'nativePdf': True, 'nativePdfTextPositions': True})
     for name, html, code in [
         ('unknown-type', '<ol style="list-style-type:diamond"><li>A</li></ol>', 'FPDF1202'),
-        ('invalid-element', '<p style="list-style-type:upper-roman">A</p>', 'FPDF1201')
+        ('invalid-element', '<table><tr><td style="list-style-type:upper-roman">A</td></tr></table>', 'FPDF1201')
     ]:
         bad = output / f'list-marker-{name}.html'
         dest = output / f'list-marker-{name}.pdf'
@@ -1130,7 +1134,7 @@ def verify_native_fixed_height(executable, output, work):
     retained = output / 'fixed-height-preserved.pdf'
     for html, code in (
         ('<section style="height:30%">Invalid</section>', b'FPDF1202'),
-        ('<p style="height:40pt">Invalid</p>', b'FPDF1201'),
+        ('<p style="max-height:40pt">Invalid</p>', b'FPDF1201'),
     ):
         invalid.write_text(html, encoding='utf-8')
         retained.write_bytes(b'previous customer PDF')

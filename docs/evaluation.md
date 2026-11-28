@@ -200,11 +200,11 @@ distribution remain separate.
 
 ## Bounded font-size keywords for printable business reports (source-only)
 
-For existing report text and inline spans, `font-size` accepts seven absolute
-keywords: `xx-small` = 7.2pt, `x-small` = 9pt, `small` = 10pt,
-`medium` = 12pt, `large` = 14.4pt, `x-large` = 18pt, and
-`xx-large` = 24pt. `smaller` and `larger` multiply the **computed
-parent** size by 5/6 and 6/5, after normal CSS specificity and
+For existing report text and inline spans, `font-size` accepts the absolute
+keywords of Chrome's size table for a 16px medium: `xx-small` = 6.75pt, `x-small` = 7.5pt,
+`small` = 9.75pt, `medium` = 12pt, `large` = 13.5pt, `x-large` = 18pt,
+`xx-large` = 24pt and `xxx-large` = 36pt. `smaller` and `larger` divide and multiply the **computed
+parent** size by 1.2, after normal CSS specificity and
 `!important`. This deliberate 12pt reference is not complete browser
 font sizing.
 

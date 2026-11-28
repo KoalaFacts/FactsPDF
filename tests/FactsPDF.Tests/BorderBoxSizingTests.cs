@@ -117,8 +117,8 @@ public sealed class BorderBoxSizingTests
     [TestCase("<style>.never{box-sizing:border-box content-box}</style><p>Unmatched invalid</p>", "FPDF1202")]
     [TestCase("<span style='box-sizing:padding-box'>Inline</span>", "FPDF1202")]
     [TestCase("<html style='box-sizing:auto'><body><p>Root</p></body></html>", "FPDF1202")]
-    [TestCase("<p>A <span style='width:10pt'>Inline</span></p>", "FPDF1201")]
-    [TestCase("<p>A <b style='padding:2pt;box-sizing:border-box'>Inline</b></p>", "FPDF1201")]
+    [TestCase("<p>A <span style='outline:1pt solid red'>Inline</span></p>", "FPDF1201")]
+    [TestCase("<p>A <span style='outline:1pt solid red;box-sizing:border-box'>Inline</span></p>", "FPDF1201")]
     [TestCase("<img src='logo' style='box-sizing:padding-box'>", "FPDF1202")]
     [TestCase("<table style='box-sizing:padding-box'>", "FPDF1202")]
     [TestCase("<table style='box-sizing:border-box;width:10pt;padding:6pt'><colgroup><col style='width:1pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1302")]
@@ -147,10 +147,6 @@ public sealed class BorderBoxSizingTests
         const string declared = "<html style='box-sizing:border-box'><body><section style='" + Panel + "'>Ref <small style='box-sizing:border-box'>small</small> <span style='box-sizing:content-box'>span</span></section></body></html>";
         Assert.That(Pdf(declared), Is.EqualTo(Pdf(plain)));
     }
-
-    [Test]
-    public void StylingALineBreakOtherwiseStillFails()
-        => FailClosed("<style>*{box-sizing:border-box;color:red}</style><p>A<br>B</p>", "FPDF1103");
 
     private static string Table(string tableStyle, string colWidth, string css = "") =>
         $"<html><head><style>{css}</style></head><body><table style='{tableStyle}'><colgroup><col style='width:{colWidth}'></colgroup>" +

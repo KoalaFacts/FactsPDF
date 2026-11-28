@@ -10,7 +10,7 @@ namespace FactsPDF.Tests;
 [TestFixture]
 public sealed class UnusedZeroInsetTests
 {
-    private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };
+    private static readonly PdfOptions Page = new() { Tagged = false, PageWidth = 300, PageHeight = 400, Margin = 20 };
 
     private const string Content =
         "<h2>Invoice</h2><p>Paid<br>in full</p><table style='width:200pt'><colgroup><col style='width:120pt'><col style='width:80pt'></colgroup>" +
@@ -64,7 +64,6 @@ public sealed class UnusedZeroInsetTests
     [TestCase("tr{padding:2pt}", "2pt", "FPDF1201")]
     [TestCase("tbody{padding:inherit}", "inherit", "FPDF1201")]
     [TestCase("col{padding-left:1px}", "1px", "FPDF1201")]
-    [TestCase("br{margin:1pt}", "<br>", "FPDF1103")]
     public void NonZeroInsetsStillFailWithoutOutput(string css, string at, string code)
     {
         var html = Doc(css);
@@ -75,7 +74,7 @@ public sealed class UnusedZeroInsetTests
         Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf(at, StringComparison.Ordinal)), css);
     }
 
-    [TestCase("ul{margin:4ex}")]
+    [TestCase("ul{margin:4rex}")]
     [TestCase("tr{padding:-}")]
     public void MalformedInsetsStillFail(string css)
     {
@@ -87,7 +86,7 @@ public sealed class UnusedZeroInsetTests
     [Test]
     public void TheSdkAcceptsTheReset()
     {
-        var reset = FactsPDF.Pdf.Write().ToBytes(Doc("*{margin:0;padding:0}"));
-        Assert.That(reset, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(Doc(Insets))));
+        var reset = FactsPDF.Pdf.Write().WithTaggedPdf(false).ToBytes(Doc("*{margin:0;padding:0}"));
+        Assert.That(reset, Is.EqualTo(FactsPDF.Pdf.Write().WithTaggedPdf(false).ToBytes(Doc(Insets))));
     }
 }

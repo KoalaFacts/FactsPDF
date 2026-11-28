@@ -186,7 +186,7 @@ public sealed class LogicalReportLonghandTests
         // Body has a real margin in the user-agent sheet, so its logical margin is accepted like any panel's.
         Assert.That(Render("<body style='margin-inline-start:4pt'><p>A</p></body>"),
             Is.EqualTo(Render("<body style='margin-left:4pt'><p>A</p></body>")));
-        Reject("<span style='padding-block-end:2pt'>A</span>", "FPDF1201");
+        Reject("<span style='outline:1pt solid red'>A</span>", "FPDF1201");
         
     }
 

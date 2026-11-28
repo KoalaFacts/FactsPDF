@@ -13,7 +13,7 @@ internal static class TextDecorationCommands
         System.Numerics.BitOperations.PopCount((uint)decoration);
 }
 internal enum TextDecorationPattern { Solid, Dashed, Dotted }
-internal enum InlineAlignKind : byte { Baseline, Middle, Top, Bottom, TextTop, TextBottom, Shift }
+internal enum InlineAlignKind : byte { Baseline, Middle, Top, Bottom, TextTop, TextBottom, Shift, Sub, Super }
 // An atomic inline's vertical-align. Shift raises the box's bottom above the baseline by an
 // absolute length in points (negative lowers it), or by a percentage of the line-height.
 internal readonly record struct InlineVerticalAlign(InlineAlignKind Kind, double Shift = 0, bool IsPercent = false)
@@ -29,9 +29,11 @@ internal readonly record struct InlineVerticalAlign(InlineAlignKind Kind, double
             "bottom" => new(InlineAlignKind.Bottom),
             "text-top" => new(InlineAlignKind.TextTop),
             "text-bottom" => new(InlineAlignKind.TextBottom),
+            "sub" => new(InlineAlignKind.Sub),
+            "super" => new(InlineAlignKind.Super),
             _ => default,
         };
-        if (value is "baseline" or "middle" or "top" or "bottom" or "text-top" or "text-bottom") return true;
+        if (value is "baseline" or "middle" or "top" or "bottom" or "text-top" or "text-bottom" or "sub" or "super") return true;
         var negative = value.StartsWith('-');
         var magnitude = negative || value.StartsWith('+') ? value[1..] : value;
         if (magnitude.Length == 0 || magnitude[0] is '-' or '+'
@@ -170,6 +172,11 @@ internal record TextRun(string Text, TextStyle Style, bool IsBreak = false, int 
 // and inherits; the image's own box style is on Image.
 internal sealed record InlineImageRun(ImageNode Image, TextStyle Style)
     : TextRun("", Style, false, Image.SourceOffset);
+// The start or end of an inline element's box (see InlineBox): its padding, border and margin take
+// room in the line, its background and borders are painted around the text it holds, and its
+// vertical-align shifts the text. Style is the box's own text style.
+internal sealed record InlineBoxRun(InlineBox Box, bool IsStart, TextStyle Style)
+    : TextRun("", Style, false, Box.SourceOffset);
 internal sealed record Paragraph(TextStyle Style, int SourceOffset = -1) : BlockChild
 {
     private const uint AnonymousBit = 0x8000_0000;
@@ -252,6 +259,15 @@ internal struct TextRunList : IReadOnlyList<TextRun>
         }
     }
 
+    /// <summary>Removes the last run, which must exist.</summary>
+    internal void RemoveLast()
+    {
+        if (count == 0) throw new InvalidOperationException("The run list is empty.");
+        if (items is TextRun[] array) array[count - 1] = null!;
+        else items = null;
+        count--;
+    }
+
     internal readonly bool HasBreak()
     {
         for (var i = 0; i < count; i++)
@@ -277,13 +293,34 @@ internal record PlacedText(string Text, double X, double Baseline, TextStyle Sty
 {
     // -1: plain runs keep no offset, so they stay 64 bytes; see LocatedText.
     internal virtual int SourceOffset => -1;
+    // Which element's content the run is, for Tagged PDF: the start offset of the innermost element holding
+    // its first glyph, RunOwner.Unowned, RunOwner.Artifact (page furniture) or a list marker (RunOwner.Marker).
+    // Only OwnedText and LocatedText store it, so an untagged plain run stays 64 bytes.
+    internal virtual int Owner => RunOwner.Unowned;
+}
+// A run of a tagged document: the owner packs into the padding a plain run's object has no use for.
+internal sealed record OwnedText(string Text, double X, double Baseline, TextStyle Style, PdfFont? Font, double Width,
+    int OwnerValue) : PlacedText(Text, X, Baseline, Style, Font, Width)
+{
+    internal override int Owner => OwnerValue;
+}
+
+// How a placed run names the element that owns it. Non-negative values are element start offsets.
+internal static class RunOwner
+{
+    internal const int Unowned = -1;
+    internal const int Artifact = -2;
+    internal static int Marker(int itemOffset) => -(itemOffset + 3);
+    internal static bool IsMarker(int owner) => owner <= -3;
+    internal static int MarkerItem(int owner) => -owner - 3;
 }
 // A decorated or linked run keeps its paragraph's source offset for the paint-stage
 // failures only such runs can raise; `with` copies keep the derived type and offset.
 internal sealed record LocatedText(string Text, double X, double Baseline, TextStyle Style, PdfFont? Font, double Width,
-    int Offset) : PlacedText(Text, X, Baseline, Style, Font, Width)
+    int Offset, int OwnerValue = RunOwner.Unowned) : PlacedText(Text, X, Baseline, Style, Font, Width)
 {
     internal override int SourceOffset => Offset;
+    internal override int Owner => OwnerValue;
 }
 // SourceOffset is the list item's; it packs beside Kind, so a disc stays 56 bytes.
 internal sealed record PlacedDisc(double X, double Y, double Radius, Rgb Color, ListMarkerKind Kind = ListMarkerKind.Disc,
@@ -295,7 +332,7 @@ internal sealed record PlacedImage(PdfImage? Image, double X, double Top, double
     SvgGraphic? Vector = null, string? LinkUri = null, int SourceOffset = -1, PaintedBox? Decoration = null,
     ObjectPlacement? Placement = null)
 {
-    internal int CommandCount => Vector?.CommandCount ?? 1;
+    internal int CommandCount => Vector?.CommandCount ?? (Image is null ? 0 : 1);
 }
 /// <summary>
 /// A rectangle (the padding box of an overflow:hidden, clip, scroll or auto box, in top-origin page points)
@@ -315,16 +352,24 @@ internal sealed class LayoutPage
     private static readonly List<ClipRegion> NoClips = [];
     public List<ClipRegion> Clips => clips ?? NoClips;
     internal List<ClipRegion> WritableClips => clips ??= [];
+    /// <summary>The document's element structure, shared by every page; null for an untagged document.</summary>
+    internal DocumentStructure? Structure { get; set; }
     public List<PlacedText> Runs { get; } = [];
     public List<PaintedBox> PaintBoxes { get; } = [];
     public List<PlacedDisc> Discs { get; } = [];
     public List<PlacedImage> Images { get; } = [];
 }
 
+// OmitLeftEdge and OmitRightEdge: a fragment of an inline box that continues from an earlier line or
+// onto a later one (box-decoration-break:slice) has no left or right border there.
 internal sealed record PaintedBox(double X, double Top, double Width, double Height,
     BoxStyle Style, Rgb TextColor, int Order,
-    bool IsFirstFragment = true, bool IsLastFragment = true, int SourceOffset = -1, int Clip = 0)
+    bool IsFirstFragment = true, bool IsLastFragment = true, int SourceOffset = -1, int Clip = 0,
+    bool OmitLeftEdge = false, bool OmitRightEdge = false)
 {
+    internal double LeftBorderWidth => OmitLeftEdge ? 0 : Style.BorderLeft.EffectiveWidth;
+    internal double RightBorderWidth => OmitRightEdge ? 0 : Style.BorderRight.EffectiveWidth;
+
     // A page fragment can be shorter than its specified border. Use the same
     // clipped geometry for serialization and display-command accounting.
     internal double TopBorderHeight => IsFirstFragment
@@ -335,12 +380,12 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
     // Counts the optional outline as a single PDF stroke command.
     // Exactly the nonzero rectangles emitted by PdfPaintSerializer.Rect.
     // An empty background or vertical edge of a zero-height box costs 0.
-    public int CommandCount => CountCommands(Width, Height, Style, IsFirstFragment, IsLastFragment);
+    public int CommandCount => CountCommands(Width, Height, Style, IsFirstFragment, IsLastFragment, OmitLeftEdge, OmitRightEdge);
 
     // The same count for a box that has not been allocated, so a caller can charge a
     // paint-free box and skip creating it.
     internal static int CountCommands(double width, double height, BoxStyle style,
-        bool isFirstFragment = true, bool isLastFragment = true)
+        bool isFirstFragment = true, bool isLastFragment = true, bool omitLeftEdge = false, bool omitRightEdge = false)
     {
         if (style.HasRoundedCorners)
             return width > 0 && height > 0
@@ -356,8 +401,8 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
         return outline + (width > 0 && height > 0 && style.BackgroundColor.HasValue ? 1 : 0)
             + (width > 0 && top > 0 && !style.BorderTop.Transparent ? Edge(style.BorderTop) : 0)
             + (width > 0 && bottom > 0 && !style.BorderBottom.Transparent ? Edge(style.BorderBottom) : 0)
-            + (middleHeight > 0 && style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? Edge(style.BorderLeft) : 0)
-            + (middleHeight > 0 && style.BorderRight.EffectiveWidth > 0 && !style.BorderRight.Transparent ? Edge(style.BorderRight) : 0);
+            + (middleHeight > 0 && !omitLeftEdge && style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? Edge(style.BorderLeft) : 0)
+            + (middleHeight > 0 && !omitRightEdge && style.BorderRight.EffectiveWidth > 0 && !style.BorderRight.Transparent ? Edge(style.BorderRight) : 0);
     }
 }
 
@@ -706,9 +751,13 @@ internal record BlockChildList : BlockChild, IReadOnlyList<BlockChild>
     }
 }
 
+// A line of text a form control prints inside its box: the resolved glyphs, their total advance
+// and the position of the line's start and baseline from the control's border box top-left, in points.
+internal sealed record ControlText(List<TextLines.Glyph> Glyphs, double Width, double X, double Baseline);
+
 // A replaced element: a bound raster image, or an inline svg read into vector shapes (Vector).
 internal sealed record ImageNode(PdfImage? Image, TextStyle Style, BoxStyle BoxStyle,
-    int SourceOffset, string? Alt, SvgGraphic? Vector = null) : BlockChild
+    int SourceOffset, string? Alt, SvgGraphic? Vector = null, ControlText[]? Texts = null, double? Baseline = null) : BlockChild
 {
     // The intrinsic aspect ratio's terms: the pixel size, or the svg's viewBox size.
     internal double RatioWidth => Vector?.RatioWidth ?? Image!.PixelWidth;
@@ -723,9 +772,15 @@ internal sealed record ImageNode(PdfImage? Image, TextStyle Style, BoxStyle BoxS
 internal sealed class DocumentRoot
 {
     public BlockChildList Children { get; } = new();
+    /// <summary>The element structure Tagged PDF output is built from; null when tagging is off.</summary>
+    internal DocumentStructure? Structure { get; set; }
     public bool HasLists { get; set; }
     /// <summary>The compiled <c>@page</c> rules, or null when the stylesheets have none.</summary>
     public CssPageRules? PageRules { get; set; }
+    /// <summary>The first title element's text as a browser reports it (<c>document.title</c>), or null.</summary>
+    public string? Title { get; set; }
+    /// <summary>Whether the document prints on the dark colour scheme (a #121212 canvas unless the root paints its own).</summary>
+    public bool Dark { get; set; }
     /// <summary>The html element's computed text style, which the page context inherits; null without an html element.</summary>
     public TextStyle? RootStyle { get; set; }
     /// <summary>The html element's background-color, which a browser prints over each whole sheet; null without one.</summary>

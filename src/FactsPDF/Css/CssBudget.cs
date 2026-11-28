@@ -3,11 +3,18 @@ namespace FactsPDF;
 internal sealed class CssBudget(PdfOptions options, CancellationToken token)
 {
     private long characters, selectors, declarations, work;
+    private Dictionary<(int Pseudo, int Node), bool>? pseudoResults;
+    /// <summary>Answers of pseudo-classes that search the document tree (:has(), "of S"), by pseudo-class and element,
+    /// so descendant selectors do not repeat a search for every element below an ancestor.</summary>
+    internal Dictionary<(int Pseudo, int Node), bool> PseudoResults => pseudoResults ??= [];
     internal CancellationToken Token => token;
     /// <summary>The non-strict conversion's warnings; null in strict mode, where every rejected construct fails.</summary>
     internal CssWarnings? Warnings => options.CssWarnings;
     /// <summary>Whether any compiled declaration is a custom property or holds var().</summary>
     internal bool UsesVariables { get; set; }
+    /// <summary>The colour scheme the root element's last <c>color-scheme</c> declaration resolves to in print
+    /// (true: dark), or null when none was declared.</summary>
+    internal bool? RootDark { get; set; }
     /// <summary>Whether a stylesheet or style attribute sets a counter property or uses counter() or counters().</summary>
     internal bool UsesCounters { get; set; }
     /// <summary>Whether any compiled declaration is revert-layer, which the cascade resolves against the other declarations offered.</summary>

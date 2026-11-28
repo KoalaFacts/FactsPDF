@@ -10,7 +10,7 @@ internal static class HtmlDocumentReader
     // caption child turns into the user-agent centre (see ReadTree).
     private readonly record struct Frame(string Name, TextStyle Style, BoxStyle BoxStyle, BlockNode? Box,
         int SourceOffset = -1, int ChildStart = 0, bool AlignStart = true, bool FlexItem = false, object? After = null,
-        string? Source = null);
+        string? Source = null, InlineBox? Inline = null);
 
     // The text and computed style of an inline ::before or ::after box.
     private sealed record GeneratedText(string Text, TextStyle Style);
@@ -67,7 +67,7 @@ internal static class HtmlDocumentReader
     private static string? SubjectAlias(string name) => name switch
     {
         "form" or "details" or "summary" or "fieldset" or "datalist" or "dialog" or "audio" => "div",
-        "canvas" or "video" or "iframe" => "svg",
+        "canvas" or "video" or "iframe" or "input" or "button" => "svg",
         _ => null
     };
     private static bool BoxTag(string name) => name is "img" or "svg" or "hr" or "table" or "col" or "td" or "th" or "caption"
@@ -87,7 +87,7 @@ internal static class HtmlDocumentReader
     // (x-card) is an HTMLElement the user-agent sheet gives no style, so it is an inline span too.
     internal static bool InlineTag(string name) => name is "span" or "b" or "strong" or "i" or "em"
         or "small" or "big" or "u" or "s" or "del" or "ins" or "a" or "code" or "kbd" or "samp" or "var" or "cite" or "dfn"
-        or "time" or "data" or "abbr" or "q" or "bdi" or "label" or "output" or "map" or "picture" or "bdo" or "object" or "slot"
+        or "time" or "data" or "abbr" or "q" or "bdi" or "label" or "output" or "map" or "picture" or "bdo" or "object" or "slot" or "sub" or "sup" or "mark"
         || IsCustomElement(name);
 
     /// <summary>A valid custom element name (HTML Standard): a lower-case ASCII letter first, a hyphen
@@ -164,6 +164,7 @@ internal static class HtmlDocumentReader
             case "details": return attribute == "name";
             case "slot": return attribute == "name";
             case "fieldset": return attribute is "disabled" or "form" or "name";
+            case "input" or "button": return FormControls.Attribute(name, attribute);
             case "datalist": return false;
             case "dialog":
                 if (attribute == "open")
@@ -211,7 +212,7 @@ internal static class HtmlDocumentReader
             if (stopped || token.Kind is not (HtmlTokenKind.Start or HtmlTokenKind.End)) return;
             var name = token.Value;
             if (name is "meta" or "link" or "base" or "br" || VoidInlineTag(name)) return; // the reader skips them before its depth check
-            if (name is "style" or "img" or "hr" or "col")
+            if (name is "style" or "img" or "hr" or "col" or "input")
             {
                 // Checked by the reader like any element, but never pushed.
                 if (token.Kind == HtmlTokenKind.Start) Check(token);
@@ -339,7 +340,8 @@ internal static class HtmlDocumentReader
         // The tokens are read once, here, and walked again below.
         var sheets = CssStylesheets.Collect(html, options, tokens, cancellation);
         sheets.TrackPositions(tokens, cancellation);
-        var root = new TextStyle(options.FontSize, TextStyle.NormalLineHeight, new Rgb(0, 0, 0), TextAlignment.Left);
+        // CanvasText: black, or white on the dark scheme.
+        var root = new TextStyle(options.FontSize, TextStyle.NormalLineHeight, sheets.Dark ? new Rgb(1, 1, 1) : new Rgb(0, 0, 0), TextAlignment.Left);
         var sharedDefaults = new SharedDefaults();
         // The last shared th/caption default and its centred copy (see the user-agent centring below).
         TextStyle? centredSource = null, centredStyle = null;
@@ -348,7 +350,7 @@ internal static class HtmlDocumentReader
         // CSS counters, tracked only when a stylesheet sets or prints one.
         var counterScopes = sheets.UsesCounters ? new CounterScopes() : null;
         var path = new List<CssElement>(); // Actual elements only; the synthetic document root is not selectable.
-        var result = new DocumentRoot { PageRules = sheets.PageRules };
+        var result = new DocumentRoot { PageRules = sheets.PageRules, Title = sheets.DocumentTitle, Dark = sheets.Dark };
         Paragraph? current = null;
         // The box of the open cell paragraph when it has padding; cell paragraphs have no other box.
         BoxStyle? currentPadding = null;
@@ -361,6 +363,7 @@ internal static class HtmlDocumentReader
         var anonymous = false;
         var elements = 0; var insideStyle = false; var baseSeen = false;
         SvgDocument? svg = null;
+        var controlGlyphs = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
         // html, head and body frames the HTML parser implied (HtmlImpliedElements): they are part of
         // the tree selectors see, but no element or depth limit counts them.
         var impliedOpen = 0; var impliedHead = false;
@@ -457,7 +460,7 @@ internal static class HtmlDocumentReader
         object? Generate(CssPseudoElement pseudo, string name, TextStyle style, BoxStyle box, int offset)
         {
             // A replaced image generates no ::before or ::after box in a browser.
-            if (name == "img" || ReplacedTag(name)) return null;
+            if (name is "img" or "input" || ReplacedTag(name)) return null;
             var (display, content) = sheets.PseudoKeys(path, pseudo);
             if (content is null || content[0] is not ('"' or CounterContent.Marker) || display == "none") return null;
             var block = box.HasItems || display is "block" or "flex";
@@ -510,6 +513,9 @@ internal static class HtmlDocumentReader
                 }
                 text = pseudo.Content[1..];
             }
+            if (!pseudo.Block && InlineBox.HasBoxFeatures(pseudo.Box))
+                throw new FactsPdfException("FPDF1201",
+                    "Padding, borders, margins, a background or vertical-align on an inline ::before or ::after box are not supported.", pseudo.Offset);
             if (!pseudo.Block) return pseudo.Result = new GeneratedText(text, pseudo.Style);
             var node = new BlockNode("div", pseudo.Style, pseudo.Box, pseudo.Offset);
             if (text.Length > 0)
@@ -668,6 +674,36 @@ internal static class HtmlDocumentReader
             return new ImageNode(null, style, box, offset, null, graphic);
         }
 
+        // The start or end of an inline element's box (see InlineBox) in the open paragraph. An element
+        // that holds nothing and has no horizontal edge takes no part in layout, so its start is dropped
+        // again (and the paragraph it opened with it).
+        void AddInlineBoxEdge(InlineBox box, bool start)
+        {
+            if (start)
+            {
+                if (current is null)
+                {
+                    current = FlatCell() && table!.Cell is { } cell
+                        ? new Paragraph(cell.Style, cell.SourceOffset)
+                        : new Paragraph(stack[^1].Style, stack[^1].SourceOffset);
+                    anonymous = true;
+                    box.OpenedParagraph = true;
+                }
+                current.Runs.Add(new InlineBoxRun(box, true, box.Style));
+                return;
+            }
+            if (current is null) return;
+            var runs = current.Runs.Count;
+            if (runs > 0 && !box.HasHorizontalEdge && current.Runs[runs - 1] is InlineBoxRun { IsStart: true } last
+                && ReferenceEquals(last.Box, box))
+            {
+                current.Runs.RemoveLast();
+                if (box.OpenedParagraph && runs == 1) { current = null; anonymous = false; currentPadding = null; }
+                return;
+            }
+            current.Runs.Add(new InlineBoxRun(box, false, box.Style));
+        }
+
         for (var t = 0; t < tokens.Count; t++)
         {
             var token = tokens[t];
@@ -736,7 +772,7 @@ internal static class HtmlDocumentReader
                 insideStyle = true; continue;
             }
             if (!(ParagraphTag(name) || Container(name) || InlineTag(name) || TableMarkup.IsTag(name)
-                || VoidInlineTag(name) || ReplacedTag(name) || HiddenTag(name)
+                || VoidInlineTag(name) || ReplacedTag(name) || HiddenTag(name) || FormControls.Tag(name)
                 || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base"))
                 throw new FactsPdfException("FPDF1102", $"Element '{name}' is not supported in this development slice.", token.Offset);
             if (token.Kind == HtmlTokenKind.End)
@@ -758,6 +794,7 @@ internal static class HtmlDocumentReader
                 if (ParagraphTag(name) || Container(name)) Flush();
                 AfterBox();
                 if (name == "q") Add(Quote(stack, open: false, options), stack[^1].Style);
+                if (stack[^1].Inline is { } endingBox) AddInlineBoxEdge(endingBox, false);
                 if (stack[^1].FlexItem) Flush();
                 if (name == "details")
                 {
@@ -782,7 +819,7 @@ internal static class HtmlDocumentReader
                 foreach (var (attribute, value) in token.Attributes!)
                     if (attribute == "rel") LinkRelations(value, token.Offset);
             // An svg is foreign content, where a self-closing tag closes the element.
-            if (token.SelfClosing && !VoidInlineTag(name) && name is not ("img" or "svg" or "hr" or "br" or "meta" or "link" or "base" or "col"))
+            if (token.SelfClosing && !VoidInlineTag(name) && name is not ("img" or "svg" or "hr" or "br" or "meta" or "link" or "base" or "col" or "input"))
                 throw new FactsPdfException("FPDF1101", "Non-void HTML tags cannot be XML-self-closed in this subset.", token.Offset);
             if (name == "table" && table is not null)
                 CheckNestedTable(table, outerTables?.Count ?? 0, cellBlocks, stack[^1].Name, token.Offset);
@@ -885,9 +922,12 @@ internal static class HtmlDocumentReader
             {
                 if (attribute == "style")
                 {
-                    if (name is "head" or "title" or "meta" or "link" or "base" or "br")
-                        throw new FactsPdfException("FPDF1103", "Styling this metadata/void element is not supported.", token.Offset);
-                    // Declarations were parsed once during source collection.
+                    // Declarations were parsed once during source collection (and validated there). The
+                    // metadata elements of head are display:none, so what a style attribute declares on
+                    // them changes nothing, except a display that would show head itself.
+                    if (name == "head" && CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))
+                        throw new FactsPdfException("FPDF1103", "A head with a display other than none would print its content, which is not supported.", token.Offset);
+
                 }
                 else if (attribute == "href" && name == "a")
                 {
@@ -926,17 +966,10 @@ internal static class HtmlDocumentReader
                 // A presentational hint below every author declaration (see CssStylesheets.Compute).
                 else if (attribute == "type" && name is "ol" or "ul" or "li")
                     listTypeHint = ListMarkerTypes.TypeAttribute(name, value, token.Offset);
-                else if (name == "meta" && attribute == "charset" && value.Equals("utf-8", StringComparison.OrdinalIgnoreCase)) { }
-                // Named and Open Graph metadata (viewport, description, author, generator, og:title)
-                // is document metadata a static page render never reads. color-scheme is the one
-                // standard name that changes the rendered canvas and text colours, so it still fails.
-                else if (name == "meta" && attribute is "name" or "property" or "content")
-                {
-                    // Trimmed, so a padded name fails rather than guessing whether a browser trims it.
-                    if (attribute == "name" && (value.AsSpan().Trim().Equals("color-scheme", StringComparison.OrdinalIgnoreCase)
-                        || value.AsSpan().Trim().Equals("supported-color-schemes", StringComparison.OrdinalIgnoreCase)))
-                        throw new FactsPdfException("FPDF1103", "meta color-scheme is not supported.", token.Offset);
-                }
+                // meta's own attributes were judged when the tags were collected (HtmlMeta): a UTF-8
+                // charset, any other name, property, content, http-equiv or itemprop that a static
+                // render never reads, and a color-scheme that resolves to light.
+                else if (name == "meta" && attribute is "charset" or "name" or "property" or "content" or "http-equiv" or "itemprop" or "media") { }
                 // A link that only names a related resource (icon, canonical, alternate, preconnect,
                 // manifest) is never fetched or painted by a static render. A stylesheet link would
                 // change the render, and external resources are never loaded, so it fails FPDF1204 like @import.
@@ -988,6 +1021,9 @@ internal static class HtmlDocumentReader
                 }
                 else if (name == "details" && attribute == "open") detailsOpen = true;
                 else if (ElementAttribute(source, attribute, token.Offset)) { }
+                // A custom attribute (one neither HTML nor SVG defines) and the global attributes that only affect
+                // interaction, editing or accessibility print nothing; they are kept for attribute selectors.
+                else if (HtmlAttributeNames.Ignored(attribute)) { }
                 else throw new FactsPdfException("FPDF1103", $"Attribute '{attribute}' is not supported.", token.Offset);
             }
             if (name == "a")
@@ -1047,7 +1083,7 @@ internal static class HtmlDocumentReader
             path.Add(CssElement.From(token, t));
             if (name is not ("head" or "title"))
                 (style, boxStyle) = sheets.Compute(style, styleOwned, parent, root, rootFontSize, parentBox, path,
-                    ParagraphTag(name), BoxTag(name) || HiddenTag(name),
+                    ParagraphTag(name), BoxTag(name) || HiddenTag(name) || FormControls.Tag(name),
                     token.Offset, (token as StyledHtmlToken)?.InlineDeclarations ?? default, allowStyling: name != "br",
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
                     pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : null);
@@ -1088,10 +1124,19 @@ internal static class HtmlDocumentReader
             {
                 rootFontSize = style.FontSize;
                 result.RootStyle = style;
+                sheets.ComputedRoot = style;
                 result.CanvasColor = boxStyle.BackgroundColor;
                 if (boxStyle.IsFlexContainer) result.FlexRootOffset = Math.Max(token.Offset, 0);
             }
-            if (name == "br") { path.RemoveAt(path.Count - 1); Add("", parent, true); continue; }
+            // CSS Backgrounds 3, section 2.11.2: when the root element has no background the body's
+            // background paints the canvas, and the body box itself paints none.
+            var paintedBodyBox = boxStyle;
+            if (name == "body" && result.CanvasColor is null && boxStyle.BackgroundColor is { } bodyBackground)
+            {
+                result.CanvasColor = bodyBackground;
+                paintedBodyBox = boxStyle with { BackgroundColor = null, BackgroundUsesCurrentColor = false };
+            }
+            if (name == "br") { path.RemoveAt(path.Count - 1); if (!boxStyle.DisplayNone) Add("", parent, true); continue; }
             if (stack.Count - impliedOpen > options.MaxDepth) throw new FactsPdfException("FPDF1003", "Nesting limit exceeded.", token.Offset);
             object? before = null, after = null;
             if (sheets.HasPseudoRules && name is not ("head" or "title"))
@@ -1126,6 +1171,33 @@ internal static class HtmlDocumentReader
                 if (name == "col") { path.RemoveAt(path.Count - 1); continue; }
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: after));
                 if (Realize(before) is GeneratedText cellText) Add(cellText.Text, cellText.Style);
+                continue;
+            }
+            if (FormControls.Tag(name))
+            {
+                if ((table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true })
+                    throw new FactsPdfException("FPDF1201", "A form control as a flex or grid item is not supported yet.", token.Offset);
+                string? label = null;
+                if (name == "button")
+                {
+                    // The label is the button's text; elements inside a button are not supported.
+                    var labelBuilder = new System.Text.StringBuilder();
+                    var closed = false;
+                    for (var i = t + 1; i < tokens.Count && !closed; i++)
+                    {
+                        var inner = tokens[i];
+                        if (inner.Kind == HtmlTokenKind.Text) labelBuilder.Append(HtmlTokens.Decode(inner.Value, inner.Offset));
+                        else if (inner.Kind == HtmlTokenKind.End && inner.Value == "button") { t = i; closed = true; }
+                        else throw new FactsPdfException("FPDF1101", "A button holds only text; elements inside a button are not supported yet.", inner.Offset);
+                    }
+                    if (!closed) throw new FactsPdfException("FPDF1101", "Unclosed element 'button'.", token.Offset);
+                    label = string.Join(' ', labelBuilder.ToString().Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries));
+                }
+                svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
+                var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs);
+                path.RemoveAt(path.Count - 1);
+                if (control is null) continue;
+                AddReplaced(control, name, token.Offset);
                 continue;
             }
             if (name == "img")
@@ -1171,9 +1243,9 @@ internal static class HtmlDocumentReader
             // width) adds no box, so a page without body tags keeps its read tree; a styled one paints
             // and lays out like an explicit body.
             if (BoxTag(name) && (table?.Cell is null || cellBlocks > 0 || ListTag(name))
-                && !(implied && boxStyle with { BorderBoxSizing = false } == BoxStyle.Initial))
+                && !(implied && paintedBodyBox with { BorderBoxSizing = false } == BoxStyle.Initial))
             {
-                box = new BlockNode(name is "form" or "details" or "summary" or "fieldset" ? "div" : name, style, boxStyle, token.Offset)
+                box = new BlockNode(name is "form" or "details" or "summary" or "fieldset" ? "div" : name, style, paintedBodyBox, token.Offset)
                 {
                     ListStart = listStart, ListValue = listValue, ListReversed = listReversed
                 };
@@ -1185,9 +1257,15 @@ internal static class HtmlDocumentReader
             // item: close the anonymous paragraph before and after the inline element.
             var flexItem = InlineTag(name) && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
             if (flexItem) Flush();
+            if (flexItem && InlineBox.HasBoxFeatures(boxStyle))
+                throw new FactsPdfException("FPDF1201",
+                    "Padding, borders, margins, a background or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
+            var elementBox = InlineTag(name) && !flexItem && InlineBox.Needed(boxStyle, style, parent)
+                ? new InlineBox(boxStyle, style, parent, token.Offset) : null;
             stack.Add(new(name, style, boxStyle, box, token.Offset, children.Count, alignStart, flexItem, after,
-                name != source ? source : null));
+                name != source ? source : null, elementBox));
             if (box is not null && table?.Cell is not null) cellBlocks++;
+            if (elementBox is not null) AddInlineBoxEdge(elementBox, true);
             if (name == "q") Add(Quote(stack, open: true, options), style);
             if (name == "details") detailsStates.Add(new DetailsState { Open = detailsOpen });
             if (firstSummary)
@@ -1225,6 +1303,7 @@ internal static class HtmlDocumentReader
         Flush();
         svg?.Resolve(tokens);
         result.Children.TakeChildren(children, 0);
+        if (options.Tagged) result.Structure = DocumentStructure.Build(tokens, cancellation);
         return result;
     }
     /// <summary>

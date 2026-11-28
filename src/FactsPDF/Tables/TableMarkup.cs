@@ -44,7 +44,7 @@ internal sealed class TableMarkup(TableNode node)
             return;
         }
         var valid = Cell is not null
-            ? name is "p" or "img" or "svg" or "canvas" or "video" or "iframe"
+            ? name is "p" or "img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button"
                 ? parent is "td" or "th"
                 : HtmlDocumentReader.InlineTag(name) || name == "br" || HtmlDocumentReader.VoidInlineTag(name) || HtmlDocumentReader.ListTag(name) && parent is "td" or "th"
             : parent switch

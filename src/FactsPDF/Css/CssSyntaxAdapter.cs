@@ -127,6 +127,8 @@ internal static class CssSyntaxAdapter
                 // A supported property whose value holds var() can be checked only after substitution,
                 // for each element it applies to (CSS Custom Properties: valid at parse time when the
                 // var() syntax is). It keeps one cascade order for every declaration it expands into.
+                if (name == "color-scheme" && CssVariables.ContainsVar(node.Values))
+                    throw new FactsPdfException("FPDF1202", "var() in color-scheme is not supported: the scheme decides the canvas before any element is computed.", node.Span.Start);
                 if (CssVariables.ContainsVar(node.Values))
                 {
                     CssVariables.ValidateReferences(node.Values);
@@ -160,6 +162,7 @@ internal static class CssSyntaxAdapter
                 if (IsInteractionOnly(name))
                 {
                     ValidateInteractionOnly(name, node);
+                    if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
                     // An animation shows its time-zero keyframe state, so its longhands cascade (CssAnimations).
                     if (CssAnimations.IsCarried(name))
                         foreach (var (target, longhand, value) in CssAnimations.Expand(node, name))
@@ -1634,6 +1637,26 @@ internal static class CssSyntaxAdapter
             System.Globalization.CultureInfo.InvariantCulture, out var size)
         && double.IsFinite(size) && size >= 0;
 
+    // A color-scheme that resolves to dark repaints the canvas and the default text colours in Chrome's
+    // print, so it is honoured on the root element (html or :root rules, or the html style attribute),
+    // where it decides the document's scheme (the last declaration wins), and fails everywhere else, where
+    // the colours it would change inside the page cannot be followed.
+    private static void NoteColorScheme(CssDeclarationNode node, CssBudget budget, CssSelector[]? hostSelectors, string? hostElement)
+    {
+        var words = new List<string>();
+        foreach (var value in node.Values)
+            if (value is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word }) words.Add(word.Value);
+        var dark = HtmlMeta.ResolvesToDark(string.Join(' ', words));
+        var root = hostElement is not null
+            ? hostElement.Equals("html", StringComparison.OrdinalIgnoreCase)
+            : hostSelectors is { Length: > 0 } && Array.TrueForAll(hostSelectors, selector => selector.IsRootOnly);
+        if (root) budget.RootDark = dark;
+        else if (dark)
+            throw new FactsPdfException("FPDF1202",
+                "A dark color-scheme is supported only on html or :root (it repaints the canvas and default colours); Chrome's colours inside the page cannot be followed.",
+                node.Span.Start);
+    }
+
     // color-scheme: normal, or one or more scheme names (light, dark or custom identifiers)
     // with at most one "only" at the start or end; normal, only and CSS-wide keywords cannot
     // be scheme names.
@@ -2730,7 +2753,7 @@ internal static class CssSyntaxAdapter
                     paragraph: true, inline: false, offset);
         }
         else if (name is ("text-indent" or "letter-spacing" or "word-spacing")
-            && token.EndsWith("em", StringComparison.Ordinal))
+            && (token.EndsWith("em", StringComparison.Ordinal) || CssBoxValues.UsesFontMetricUnit(token)))
         {
             // Check syntax even for an unmatched selector, but resolve the
             // final font and bounded glyph advance only for the CSS winner.
@@ -2917,90 +2940,7 @@ internal static class CssSyntaxAdapter
             : error;
 
     internal static CssSelector[] CompileSelectors(
-        IReadOnlyList<CssSyntaxComponent> prelude, CssBudget budget, int offset, bool nested = false)
-    {
-        var tokens = new List<CssToken>();
-        var space = SelectorTokens(prelude, budget, tokens);
-        tokens.Add(new(CssTokenKind.Symbol, "{", space, offset));
-        var i = 0;
-        var selectors = new List<CssSelector> { CssSelector.Parse(tokens, ref i, budget, nested) };
-        while (tokens[i].Is(","))
-        {
-            i++;
-            selectors.Add(CssSelector.Parse(tokens, ref i, budget, nested));
-        }
-        if (!tokens[i].Is("{"))
-            throw new FactsPdfException("FPDF1203", "Invalid CSS selector list.", tokens[i].Offset);
-        return selectors.ToArray();
-    }
-
-    /// <summary>Appends the selector tokens of <paramref name="components"/> and returns whether
-    /// whitespace followed the last one. A function keeps its arguments unparsed.</summary>
-    internal static bool SelectorTokens(
-        IReadOnlyList<CssSyntaxComponent> components, CssBudget budget, List<CssToken> tokens)
-    {
-        var space = false;
-        foreach (var item in components)
-        {
-            budget.Token.ThrowIfCancellationRequested();
-            if (item is CssBlockComponent { Opening: CssSyntaxTokenKind.OpenSquare } square)
-            {
-                // CSS Syntax groups square brackets into a simple block.
-                // Flatten only atomic attribute terms, preserving decoded strings.
-                tokens.Add(new(CssTokenKind.Symbol, "[", space, square.Span.Start));
-                var insideSpace = false;
-                foreach (var component in square.Values)
-                {
-                    if (component is not CssTokenComponent value)
-                        throw new FactsPdfException("FPDF1203",
-                            "Nested attribute selector components are unsupported.", component.Span.Start);
-                    var attributeToken = value.Token;
-                    if (attributeToken.Kind == CssSyntaxTokenKind.Whitespace) { insideSpace = true; continue; }
-                    var attributeKind = attributeToken.Kind switch
-                    {
-                        CssSyntaxTokenKind.Ident => CssTokenKind.Identifier,
-                        CssSyntaxTokenKind.String => CssTokenKind.String,
-                        CssSyntaxTokenKind.Delim => CssTokenKind.Symbol,
-                        _ => throw new FactsPdfException("FPDF1203",
-                            "Unsupported attribute selector token.", attributeToken.Span.Start)
-                    };
-                    tokens.Add(new(attributeKind, attributeToken.Kind is CssSyntaxTokenKind.Ident or CssSyntaxTokenKind.String
-                        ? attributeToken.Value : attributeToken.Raw, insideSpace, attributeToken.Span.Start));
-                    insideSpace = false;
-                }
-                tokens.Add(new(CssTokenKind.Symbol, "]", false,
-                    square.Span.Start + square.Span.Length - 1));
-                space = false;
-                continue;
-            }
-            if (item is CssFunctionComponent function)
-            {
-                tokens.Add(new(CssTokenKind.Function, function.Name, space, function.Span.Start, function.Values));
-                space = false;
-                continue;
-            }
-            if (item is not CssTokenComponent entry)
-                throw new FactsPdfException("FPDF1203", "Selector blocks and nested components are not supported.", item.Span.Start);
-            var t = entry.Token;
-            if (t.Kind == CssSyntaxTokenKind.Whitespace) { space = true; continue; }
-            var kind = t.Kind switch
-            {
-                CssSyntaxTokenKind.Ident => CssTokenKind.Identifier,
-                CssSyntaxTokenKind.Hash => CssTokenKind.Hash,
-                CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Dimension or CssSyntaxTokenKind.Percentage
-                    => CssTokenKind.Number,
-                CssSyntaxTokenKind.String => CssTokenKind.String,
-                _ => CssTokenKind.Symbol
-            };
-            var text = t.Kind switch
-            {
-                CssSyntaxTokenKind.Hash => "#" + t.Value,
-                CssSyntaxTokenKind.Ident => t.Value,
-                _ => t.Raw
-            };
-            tokens.Add(new(kind, text, space, t.Span.Start));
-            space = false;
-        }
-        return space;
-    }
+        IReadOnlyList<CssSyntaxComponent> prelude, CssBudget budget, int offset, bool nested = false,
+        CssNamespaces? namespaces = null)
+        => CssSelectorParser.Compile(prelude, budget, offset, nested, namespaces);
 }

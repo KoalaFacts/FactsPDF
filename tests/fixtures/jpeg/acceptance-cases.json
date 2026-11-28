@@ -188,8 +188,8 @@
       ]
     },
     {
-      "id": "D1-duplicate-src",
-      "html": "<style>body{margin:0}</style><img src=\"chart\" src=\"chart\">",
+      "id": "D1-malformed-attribute",
+      "html": "<style>body{margin:0}</style><img src=\"chart\" x\"y=1>",
       "resources": {
         "chart": "rgb-420.jpg"
       },
@@ -202,7 +202,7 @@
       ],
       "expect": {
         "code": "FPDF1101",
-        "source_offset": 46,
+        "source_offset": 47,
         "source_token": "src",
         "output_unchanged": true
       }
