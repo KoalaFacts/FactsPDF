@@ -183,7 +183,7 @@ internal sealed class CssStylesheets
         // Sized once instead of doubling past the pooled capacity (each doubling copies every
         // reference so far). Within the element limit, so an input that fails it early pays for
         // no more slots than it may hold. Up to four more hold the html, head and body tags the HTML
-        // parser implies (HtmlImpliedElements).
+        // parser implies (HtmlImpliedElements); a page that omits end tags grows the list as usual.
         tokens.EnsureCapacity((int)Math.Min(EstimateTokens(html), 3L * options.MaxElements + 2) + 4);
         // A template's contents are inert (HTML: a document fragment that is never rendered), so
         // its tokens, style elements and style attributes are counted against the element limit
@@ -192,7 +192,7 @@ internal sealed class CssStylesheets
         // The document's title is its first title element in tree order (also one in body, which
         // is dropped here like script because it is never rendered); only that element's text counts.
         var metaSchemes = new List<HtmlMeta.Scheme>();
-        var titleSeen = false; var captureTitle = false; var droppedTitle = false; var svgDepth = 0;
+        var titleSeen = false; var captureTitle = false; var svgDepth = 0;
         // A style element whose type is not CSS is not a stylesheet: non-strict mode ignores its text.
         var ignoredStyle = false;
         var shape = new HtmlImpliedElements();
@@ -255,66 +255,32 @@ internal sealed class CssStylesheets
                 if (item.Kind == HtmlTokenKind.Start && !item.SelfClosing) svgDepth++;
                 else if (item.Kind == HtmlTokenKind.End && svgDepth > 0) svgDepth--;
             }
-            if (droppedTitle)
-            {
-                if (item.Kind == HtmlTokenKind.Text)
-                {
-                    if (captureTitle) sheet.DocumentTitle = PdfDocumentMetadata.NormalizeHtmlTitle(HtmlTokens.Decode(item.Value, item.Offset));
-                    continue;
-                }
-                if (item.Kind == HtmlTokenKind.End && item.Value == "title") { droppedTitle = false; captureTitle = false; continue; }
-            }
-            // meta is judged once, in head or body (a browser accepts it in both and renders neither).
+            // meta is judged once, in head or body (a browser accepts it in both and renders neither); the reader
+            // keeps metadata in body where the parser leaves it and fails an author display that would show it.
             if (item.Kind == HtmlTokenKind.Start && item.Value == "meta" && svgDepth == 0)
             {
                 var declared = HtmlMeta.Validate(item);
                 if (declared != HtmlMeta.Scheme.None) metaSchemes.Add(declared);
-                if (shape.InBody)
-                {
-                    if (++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", item.Offset);
-                    if (item is StyledHtmlToken inBodyMeta)
-                    {
-                        var css = inBodyMeta.Attributes!["style"];
-                        sheet.budget.Characters(css.Length, item.Offset);
-                        inBodyMeta.InlineDeclarations = sheet.CompileStyleAttribute(css, item.Value, item.StyleValueOffset, item.StyleOriginOffsets);
-                        if (CouldShowElement(inBodyMeta.InlineDeclarations))
-                            throw new FactsPdfException("FPDF1103", "A meta in body with a display other than none would take space, which is not supported.", item.Offset);
-                    }
-                    (sheet.dropped ??= []).Add((tokens.Count, "meta", item));
-                    continue;
-                }
             }
-            // A title in body is metadata the parser leaves in place (display:none): it counts as a
-            // sibling but is dropped with its text, and its style attribute is still validated.
-            if (item.Kind == HtmlTokenKind.Start && item.Value == "title" && svgDepth == 0 && shape.InBody)
-            {
-                if (++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", item.Offset);
-                if (item is StyledHtmlToken inBodyTitle)
-                {
-                    var css = inBodyTitle.Attributes!["style"];
-                    sheet.budget.Characters(css.Length, item.Offset);
-                    inBodyTitle.InlineDeclarations = sheet.CompileStyleAttribute(css, item.Value, item.StyleValueOffset, item.StyleOriginOffsets);
-                    if (CouldShowElement(inBodyTitle.InlineDeclarations))
-                        throw new FactsPdfException("FPDF1103", "A title in body with a display other than none would print its text, which is not supported.", item.Offset);
-                }
-                captureTitle = !titleSeen; titleSeen = true; droppedTitle = true;
-                (sheet.dropped ??= []).Add((tokens.Count, "title", item));
-                continue;
-            }
+            var appended = tokens.Count;
             var kept = shape.Add(tokens, item);
+            // The end tags written out (the omitted ones the parser implies, then the token itself)
+            // close elements in the early depth check as they do in the reader. The parser holds an
+            // explicit </head> back until body content starts, but the early depth check closes head
+            // there: it may only under-count the reader's depth, never exceed it.
+            for (var k = appended; k < tokens.Count; k++)
+                if (tokens[k] is { Kind: HtmlTokenKind.End } closing and not ImpliedHtmlToken) depth.Read(closing);
+            if (!kept && item.Kind == HtmlTokenKind.End && item.Value == "head") depth.Read(item);
             if (item.Kind is HtmlTokenKind.Start or HtmlTokenKind.End && item.Value == "title" && svgDepth == 0)
             {
-                insideTitle = item.Kind == HtmlTokenKind.Start;
+                insideTitle = item.Kind == HtmlTokenKind.Start && !item.SelfClosing;
                 if (item.Kind == HtmlTokenKind.Start) { captureTitle = !titleSeen; titleSeen = true; }
                 else captureTitle = false;
             }
             else if (item.Kind == HtmlTokenKind.Text && insideTitle && captureTitle)
-                sheet.DocumentTitle = PdfDocumentMetadata.NormalizeHtmlTitle(HtmlTokens.Decode(item.Value, item.Offset));
+                sheet.DocumentTitle = PdfDocumentMetadata.NormalizeHtmlTitle(HtmlTokens.Decode(item.Value));
             else if (item.Kind is HtmlTokenKind.Start or HtmlTokenKind.End && item.Value is "colgroup" or "thead" or "tbody" or "tfoot" or "tr" or "table")
                 insideColgroup = item.Kind == HtmlTokenKind.Start && !item.SelfClosing && item.Value == "colgroup";
-            // The parser holds an explicit </head> back until body content starts, but the early depth
-            // check closes head there: it may only under-count the reader's depth, never exceed it.
-            if (item.Kind == HtmlTokenKind.End && (kept || item.Value == "head")) depth.Read(item);
             if (item.Kind == HtmlTokenKind.End && item.Value == "style") ignoredStyle = false;
             if (item.Kind == HtmlTokenKind.StyleText && ignoredStyle) ignoredStyle = false;
             else if (item.Kind == HtmlTokenKind.StyleText)
@@ -352,7 +318,7 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1103", "An invalid meta color-scheme next to a dark one is not supported.", 0);
         sheet.metaDark = metaSchemes.Find(scheme => scheme is HtmlMeta.Scheme.Light or HtmlMeta.Scheme.Dark) == HtmlMeta.Scheme.Dark;
         if (templates > 0) throw new FactsPdfException("FPDF1101", "template element is not closed.", templateOffset);
-        shape.Finish(tokens);
+        shape.Finish(tokens, html.Length);
         sheet.FinalizeLayers();
         return sheet;
     }
@@ -451,7 +417,7 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1204", "Only empty/all/print style media are supported.", token.Offset);
             }
             // dir="ltr" is accepted on every element, as in the document reader (R5ci).
-            else if (!(name is "id" or "class" or "lang" or "title" || HtmlAttributeNames.Ignored(name)
+            else if (!(name is "id" or "class" or "lang" or "title" || HtmlAttributeNames.Ignored(name) || HtmlGlobalAttributes.NoEffect(name)
                 || name == "dir" && value.Equals("ltr", StringComparison.OrdinalIgnoreCase)))
                 throw new FactsPdfException("FPDF1103", $"Attribute '{name}' is not supported on style.", token.Offset);
         }
