@@ -761,7 +761,7 @@ def main():
             if phrase not in content:
                 raise AssertionError('Native relative text spacing report lost text: ' + phrase)
         bad, destination = temp / 'invalid.html', temp / 'existing.pdf'
-        for declaration, code in (('letter-spacing:3em', b'FPDF1202'),
+        for declaration, code in (('letter-spacing:-0.1em', b'FPDF1202'),
                                   ('word-spacing:-0.1rem', b'FPDF1202'),
                                   ('word-spacing:10%', b'FPDF1202')):
             bad.write_text("<html style='font-size:14pt'><body><p style='" +
@@ -1179,7 +1179,7 @@ def main():
             ("<section style='padding-inline-end:env(x)'>A</section>", b'FPDF1202'),
             ("<section style='margin-inline-start:1e-999pt'>A</section>", b'FPDF1202'),
             ("<section style='padding-inline-start:1e-999px'>A</section>", b'FPDF1202'),
-            ("<span style='padding-block-end:2pt'>A</span>", b'FPDF1201')
+            ("<span style='outline:1pt solid red'>A</span>", b'FPDF1201')
         ):
             bad.write_text(html, encoding='utf-8')
             existing.write_bytes(b'original-logical-longhand-report')

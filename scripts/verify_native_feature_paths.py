@@ -1134,7 +1134,7 @@ def verify_native_fixed_height(executable, output, work):
     retained = output / 'fixed-height-preserved.pdf'
     for html, code in (
         ('<section style="height:30%">Invalid</section>', b'FPDF1202'),
-        ('<p style="height:40pt">Invalid</p>', b'FPDF1201'),
+        ('<p style="max-height:40pt">Invalid</p>', b'FPDF1201'),
     ):
         invalid.write_text(html, encoding='utf-8')
         retained.write_bytes(b'previous customer PDF')
