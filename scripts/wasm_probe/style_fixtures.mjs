@@ -45,7 +45,7 @@ for (const item of styleCases) item.phraseRoles = phraseRoles[item.name];
 export const styleErrorCases = [
   { name: 'styles-missing-bold', html: '<p><b>A</b></p>', roles: [], code: 'FPDF1507' },
   { name: 'styles-missing-italic', html: '<p><i>A</i></p>', roles: ['bold'], code: 'FPDF1507' },
-  { name: 'styles-missing-both', html: '<p><b><i>A</i></b></p>', roles: ['bold', 'italic'], code: 'FPDF1507' },
+  { name: 'styles-missing-both', html: '<p><b><i>A</i></b></p>', roles: [], code: 'FPDF1507' },
   { name: 'styles-missing-glyph', html: '<p><i>中</i></p>', roles: ['normal', 'italic'], latinOnly: true, code: 'FPDF1504' },
   { name: 'styles-no-normal', html: '<p>中</p>', roles: ['italic'], code: 'FPDF1301' },
   { name: 'styles-unsupported', html: '<style>.absent{font-style:oblique -10deg}</style><p>A</p>', roles: [], code: 'FPDF1202' },

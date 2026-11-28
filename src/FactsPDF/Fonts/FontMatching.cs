@@ -120,17 +120,17 @@ internal static class FontMatcher
     }
 
     /// <summary>
-    /// The style Chrome would synthesize to draw the matched face at the requested weight and
-    /// style ("bold", "italic" or "bold and italic"), or null when the face is drawn as it is. Blink
-    /// emboldens a web font when the request is at least 600 and the face's heaviest weight is
-    /// under 600, and an installed font also when the request exceeds its weight by more than 200;
-    /// it slants an upright face for italic and oblique requests.
+    /// The styles Chrome synthesizes to draw the matched face at the requested weight and style.
+    /// Blink emboldens a web font (CSSSegmentedFontFace) when the request is at least 600 and the
+    /// face's heaviest weight is under 600, and an installed font (FontCache) also when the request
+    /// exceeds its weight by more than 200; it slants an upright face for italic and oblique
+    /// requests. font-synthesis-weight/-style:none forbid each (the face then prints as it is).
     /// </summary>
-    internal static string? Synthesis(FontFaceCandidate face, float weight, FontSlant slant)
+    internal static (bool Bold, bool Italic) Synthesis(FontFaceCandidate face, float weight, FontSlant slant)
     {
         var bold = weight >= 600 && face.MaxWeight < 600 || !face.WebFont && weight > face.MaxWeight + 200;
         var italic = slant != FontSlant.Normal && face.Slant == FontSlant.Normal;
-        return bold && italic ? "bold and italic" : bold ? "bold" : italic ? "italic" : null;
+        return (bold, italic);
     }
 }
 
@@ -146,7 +146,7 @@ internal sealed class FontFamilyList
 {
     private readonly IReadOnlyList<FontFaceCandidate>[] families;
     private readonly string[] names;
-    private readonly Dictionary<(float Weight, FontSlant Slant, float Stretch), PdfFont[]> chains = [];
+    private readonly Dictionary<(float Weight, FontSlant Slant, float Stretch, byte Synthesis), PdfFont[]> chains = [];
 
     internal FontFamilyList(IReadOnlyList<FontFaceCandidate>[] families, string[] names, bool genericMonospaceOnly)
     {
@@ -160,26 +160,26 @@ internal sealed class FontFamilyList
     internal string Names => string.Join(", ", names);
 
     /// <summary>
-    /// The fallback chain for one weight, style and stretch: the face each family matches, then the
-    /// explicit default chain of the role. A face Chrome would have to synthesize fails FPDF1507.
+    /// The fallback chain for one weight, style, stretch and font-synthesis: the face each family
+    /// matches (drawn with Chrome's fake bold or italic where the face lacks them and font-synthesis
+    /// allows it), then the role's default chain.
     /// </summary>
-    internal IReadOnlyList<PdfFont> Chain(float weight, FontSlant slant, float stretch, IReadOnlyList<PdfFont> defaults, int sourceOffset)
+    internal IReadOnlyList<PdfFont> Chain(FontRole role, IReadOnlyList<PdfFont> defaults)
     {
-        if (chains.TryGetValue((weight, slant, stretch), out var cached)) return cached;
+        var key = (role.Weight, role.Slant, role.Stretch, role.Synthesis);
+        if (chains.TryGetValue(key, out var cached)) return cached;
         var chain = new List<PdfFont>(families.Length + defaults.Count);
         for (var i = 0; i < families.Length; i++)
         {
-            var face = FontMatcher.Match(families[i], weight, slant, stretch);
+            var face = FontMatcher.Match(families[i], role.Weight, role.Slant, role.Stretch);
             if (face.Font is not { } font) continue;
-            if (FontMatcher.Synthesis(face, weight, slant) is { } synthesized)
-                throw new FactsPdfException("FPDF1507",
-                    $"font-family '{names[i]}' has no face for weight {weight:0.###} {(slant == FontSlant.Normal ? "upright" : "italic/oblique")} text: Chrome would synthesize {synthesized}, which FactsPDF never does. Register a real {synthesized} face of this family.",
-                    sourceOffset);
+            var (bold, italic) = FontMatcher.Synthesis(face, role.Weight, role.Slant);
+            font = font.Synthetic(bold && role.AllowsSyntheticBold, italic && role.AllowsSyntheticItalic);
             if (!chain.Contains(font)) chain.Add(font);
         }
         foreach (var font in defaults) if (!chain.Contains(font)) chain.Add(font);
         var result = chain.ToArray();
-        chains[(weight, slant, stretch)] = result;
+        chains[key] = result;
         return result;
     }
 }

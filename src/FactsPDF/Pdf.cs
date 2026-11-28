@@ -320,7 +320,8 @@ public enum PdfUnit
 
 /// <summary>Configures font fallback chains for <see cref="PdfWriter.WithFonts"/>.</summary>
 /// <remarks>Without fonts, only ASCII text in built-in Courier is available. Each style has its own ordered
-/// fallback chain; styles are never synthesised from another chain.</remarks>
+/// fallback chain. A style whose chain is empty is synthesized from the nearest supplied chain as Chrome fakes a missing
+/// face (bold by stroking the outline, italic by a quarter skew), unless CSS font-synthesis forbids it.</remarks>
 public sealed class PdfFontSetup
 {
     internal PdfFontSetup(PdfOptions options) => Options = options;
@@ -345,7 +346,7 @@ public sealed class PdfFontSetup
 
     /// <summary>Registers faces under the family names in their name tables (typographic family and family), so CSS
     /// <c>font-family</c> selects them by name with the CSS font matching algorithm (weight, style and width come from
-    /// each face's OS/2 table). Registered families are never synthesized: a missing bold or italic face fails FPDF1507.</summary>
+    /// each face's OS/2 table). A missing bold or italic face is synthesized from the matched face as Chrome does it, unless CSS font-synthesis forbids it.</summary>
     /// <param name="fonts">Faces of one or more families; at most 32 registered faces in total.</param>
     public PdfFontSetup Faces(params PdfFont[] fonts)
     {

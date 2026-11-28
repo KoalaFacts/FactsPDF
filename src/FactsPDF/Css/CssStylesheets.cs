@@ -158,7 +158,7 @@ internal sealed class CssStylesheets
         if (options.MaxCssCharacters < 1 || options.MaxCssSelectors < 1 || options.MaxCssDeclarations < 1 || options.MaxCssMatchOperations < 1 || options.MaxCssCustomProperties < 1)
             throw new ArgumentOutOfRangeException(nameof(options), "CSS budgets must be positive.");
         this.options = options;
-        winners = pooledWinners ?? new Winner?[(int)CssProperty.FontFamily + 1];
+        winners = pooledWinners ?? new Winner?[(int)CssProperty.FontSynthesisStyle + 1];
         userAgentWinners = pooledUserAgentWinners ?? new Winner?[UserAgentStyleSheet.Properties.Length];
         pooledWinners = pooledUserAgentWinners = null;
         lastCreated = this;

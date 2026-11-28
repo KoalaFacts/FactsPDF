@@ -54,8 +54,8 @@ public sealed class PageFurnitureReviewRegressionTests
             PageFurniture = WithBand(footer, firstPage, new() { Template = "B", Bold = true })
         };
         Fails(options, "FPDF1401");
-        // One more command allows the actual missing-role diagnostic instead.
-        Fails(options with { MaxDisplayCommands = 4 }, "FPDF1507");
+        // One more command reaches font resolution: with no regular chain to synthesize the bold from, it fails.
+        Fails(options with { MaxDisplayCommands = 4, Fonts = [] }, "FPDF1507");
     }
 
     [TestCase(false)]

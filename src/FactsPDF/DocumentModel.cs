@@ -116,6 +116,10 @@ internal sealed record TextStyle
     public float Stretch { get; set; } = 100;
     /// <summary>The resolved font-family list, or null when no entry names a family this conversion has (the default chains apply).</summary>
     public FontFamilyList? Families { get; set; }
+    /// <summary>font-synthesis as font matching reads it: bit 1 forbids a synthesized bold (weight none), bit 2 a synthesized italic (style none).</summary>
+    public byte FontSynthesis { get; set; }
+    internal bool AllowsSyntheticBold => (FontSynthesis & 1) == 0;
+    internal bool AllowsSyntheticItalic => (FontSynthesis & 2) == 0;
     /// <summary>Whether the weight selects the bold default chain (above 500); setting it writes 700 or 400.</summary>
     public bool Bold { get => Weight > 500; set => Weight = value ? 700 : 400; }
     /// <summary>Whether the style is italic or oblique; setting it writes italic or normal.</summary>
@@ -124,14 +128,14 @@ internal sealed record TextStyle
     /// <summary>
     /// Whether glyphs in these styles, drawn with the same font, paint identically and so share one
     /// placed run: the styles are equal, or differ only in the font matching inputs (weight, style,
-    /// stretch, family), which have already chosen the font. Weights 600 and 800 both drawn with the
+    /// stretch, family, font-synthesis), which have already chosen the font. Weights 600 and 800 both drawn with the
     /// bold chain stay one run, as they did when the style held only a bold flag.
     /// </summary>
     internal static bool PaintsAlike(TextStyle a, TextStyle b)
     {
         if (a == b) return true;
-        if (a.Weight == b.Weight && a.Slant == b.Slant && a.Stretch == b.Stretch && ReferenceEquals(a.Families, b.Families)) return false;
-        return (a with { Weight = b.Weight, Slant = b.Slant, Stretch = b.Stretch, Families = b.Families }) == b;
+        if (a.Weight == b.Weight && a.Slant == b.Slant && a.Stretch == b.Stretch && ReferenceEquals(a.Families, b.Families) && a.FontSynthesis == b.FontSynthesis) return false;
+        return (a with { Weight = b.Weight, Slant = b.Slant, Stretch = b.Stretch, Families = b.Families, FontSynthesis = b.FontSynthesis }) == b;
     }
     public bool KeepWithNext { get; set; }
     public TextDecoration Decoration { get; set; }

@@ -31,13 +31,16 @@ public sealed class FontFaceRuleTests
             Is.EqualTo(new[] { Web, WebBold, WebItalic, WebBold }));
 
     [Test]
-    public void ARegularOnlyWebFamilyFailsWhereChromeWouldSynthesize()
+    public void ARegularOnlyWebFamilyIsSynthesizedByChromesWebFontRule()
     {
         const string css = "<style>@font-face{font-family:Web;src:url(fonts/web.woff2)}p{font-family:Web}</style>";
-        Assert.That(Fails(Writer(), css + "<p><b>A</b></p>", "FPDF1507").Message, Does.Contain("synthesize bold"));
-        Fails(Writer(), css + "<p><i>A</i></p>", "FPDF1507");
+        var bold = Fonts(Writer(), css + "<p><b>A</b></p>")[0];
+        Assert.That((bold.Program, bold.SyntheticBold, bold.SyntheticItalic), Is.EqualTo((Web, true, false)));
+        var italic = Fonts(Writer(), css + "<p><i>A</i></p>")[0];
+        Assert.That((italic.Program, italic.SyntheticBold, italic.SyntheticItalic), Is.EqualTo((Web, false, true)));
         // The web-font rule is "600 or heavier against a face under 600": 550 draws the face as it is.
         Assert.That(Fonts(Writer(), css + "<p style='font-weight:550'>A</p>")[0], Is.SameAs(Web));
+        Assert.That(Fonts(Writer(), css + "<p style='font-synthesis:none'><b><i>A</i></b></p>")[0], Is.SameAs(Web));
     }
 
     [Test]

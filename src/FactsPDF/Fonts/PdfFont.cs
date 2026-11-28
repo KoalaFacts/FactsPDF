@@ -51,7 +51,67 @@ public sealed class PdfFont
     internal double YMax1000 { get; }
     internal double ItalicAngle { get; }
 
+    // A synthetic view (Chrome's fake bold and fake italic) shares the program, metrics and advances
+    // of the font it was made from; only how its glyphs are painted differs (see Synthetic).
+    private readonly PdfFont? program;
+    private PdfFont?[]? views;
+    /// <summary>The font whose program is embedded for this font: itself, or the font a synthetic view was made from.</summary>
+    internal PdfFont Program => program ?? this;
+    /// <summary>Glyphs are emboldened as Chrome fakes a bold face: outlines stroked as well as filled (see <see cref="FakeBoldStrokeWidth"/>).</summary>
+    internal bool SyntheticBold { get; }
+    /// <summary>Glyphs are slanted as Chrome fakes an italic face: a horizontal skew of one quarter, advances unchanged.</summary>
+    internal bool SyntheticItalic { get; }
+
+    /// <summary>
+    /// This font drawn with Chrome's synthesized bold and/or italic. One shared instance per program
+    /// and combination, so equal requests coalesce into runs and share one embedded font.
+    /// </summary>
+    internal PdfFont Synthetic(bool bold, bool italic)
+    {
+        if (program is not null) return program.Synthetic(bold || SyntheticBold, italic || SyntheticItalic);
+        if (!bold && !italic) return this;
+        var index = (bold ? 1 : 0) | (italic ? 2 : 0);
+        var cache = Volatile.Read(ref views) ?? Interlocked.CompareExchange(ref views, new PdfFont?[4], null) ?? views!;
+        return Volatile.Read(ref cache[index]) ?? Interlocked.CompareExchange(ref cache[index], new PdfFont(this, bold, italic), null) ?? cache[index]!;
+    }
+
+    /// <summary>
+    /// The stroke width (in points) Skia gives a fake bold glyph at a font size in points: the text size
+    /// in CSS pixels times SkScalerContext's kStdFakeBoldInterpKeys/Values ratio, 1/24 at 9px or less,
+    /// 1/32 at 36px or more and linear in between. Stroked with the fill, the outline grows by half the
+    /// width on each side.
+    /// </summary>
+    internal static double FakeBoldStrokeWidth(double fontSize)
+    {
+        var pixels = fontSize / 0.75;
+        var ratio = pixels <= 9 ? 1d / 24 : pixels >= 36 ? 1d / 32 : 1d / 24 + (pixels - 9) / 27 * (1d / 32 - 1d / 24);
+        return pixels * ratio * 0.75;
+    }
+
+    /// <summary>The horizontal skew of Chrome's fake italic (Skia setSkewX(-1/4) in y-down space): x grows by a quarter of y.</summary>
+    internal const double FakeItalicSkew = 0.25;
+
+    private PdfFont(PdfFont original, bool bold, bool italic)
+    {
+        program = original; SyntheticBold = bold; SyntheticItalic = italic;
+        data = original.data; cmap = original.cmap; advances = original.advances; scale = original.scale;
+        PostScriptName = original.PostScriptName; FamilyName = original.FamilyName;
+        LegacyFamilyName = original.LegacyFamilyName; FullName = original.FullName;
+        Weight = original.Weight; Stretch = original.Stretch; Slant = original.Slant;
+        Directory = original.Directory;
+        Ascent1000 = original.Ascent1000; Descent1000 = original.Descent1000; LineGap1000 = original.LineGap1000;
+        CapHeight1000 = original.CapHeight1000; XHeight1000 = original.XHeight1000;
+        XMin1000 = original.XMin1000; YMin1000 = original.YMin1000; XMax1000 = original.XMax1000; YMax1000 = original.YMax1000;
+        ItalicAngle = original.ItalicAngle;
+    }
+
     internal ReadOnlySpan<byte> CompressedData(CancellationToken cancellation)
+    {
+        if (program is not null) return program.CompressedData(cancellation);
+        return CompressProgram(cancellation);
+    }
+
+    private ReadOnlySpan<byte> CompressProgram(CancellationToken cancellation)
     {
         var cached = Volatile.Read(ref compressedData);
         if (cached is not null) return cached;

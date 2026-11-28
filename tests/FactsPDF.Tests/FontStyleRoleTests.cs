@@ -99,19 +99,58 @@ public sealed class FontStyleRoleTests
             Is.EqualTo(Pdf("<p><b>A</b><i>A</i></p>", options)));
     }
 
-    [TestCase("b", "bold")]
-    [TestCase("i", "italic")]
-    [TestCase("b><i", "bold-italic")]
-    public void MissingRoleCannotBorrowNormalOrAnotherRole(string tag, string role)
+    // The four chains act as one family: a missing styled chain is synthesized, as Chrome fakes a
+    // missing face, from the nearest supplied chain (style narrows before weight), and only a
+    // conversion with no chain to start from (the built-in Courier) still fails FPDF1507.
+    [TestCase("b", true, false)]
+    [TestCase("i", false, true)]
+    [TestCase("b><i", true, true)]
+    public void AMissingRoleIsSynthesizedFromTheRegularChain(string tag, bool bold, bool italic)
     {
         var options = new PdfOptions { Fonts = [Font()] };
         var html = tag == "b><i" ? "<p><b><i>A</i></b></p>" : $"<p><{tag}>A</{tag}></p>";
-        var error = Fails(html, options, "FPDF1507");
-        Assert.That(error.Message, Does.Contain(role));
+        var run = Layout(html, options)[0].Runs.Single();
+        Assert.That(run.Font!.Program, Is.SameAs(options.Fonts[0]));
+        Assert.That((run.Font.SyntheticBold, run.Font.SyntheticItalic), Is.EqualTo((bold, italic)));
+        Assert.That(run.Font.Width1000(2), Is.EqualTo(options.Fonts[0].Width1000(2)), "Synthesis keeps the advances.");
+        var error = Fails(html, new PdfOptions(), "FPDF1507");
         Assert.That(error.SourceOffset, Is.EqualTo(tag == "b><i" ? 6 : 3));
-        if (role == "bold-italic")
-            Fails(html, options with { BoldFonts = [Font()], ItalicFonts = [Font()] }, "FPDF1507");
+        // Bold-italic prefers the italic chain (made bold) over the bold chain (made italic).
+        var both = options with { BoldFonts = [Font(300)], ItalicFonts = [Font(500)] };
+        if (tag == "b><i")
+        {
+            var styled = Layout(html, both)[0].Runs.Single().Font!;
+            Assert.That((styled.Program, styled.SyntheticBold, styled.SyntheticItalic), Is.EqualTo((both.ItalicFonts[0], true, false)));
+        }
     }
+
+    [Test]
+    public void FontSynthesisNoneDrawsTheFaceAsItIs()
+    {
+        var options = new PdfOptions { Fonts = [Font()] };
+        Assert.That(Layout("<p style='font-synthesis:none'><b>A</b><i>A</i></p>", options)[0].Runs.Select(r => r.Font),
+            Is.All.SameAs(options.Fonts[0]));
+        var weightOnly = Layout("<p style='font-synthesis:weight'><b><i>A</i></b></p>", options)[0].Runs.Single().Font!;
+        Assert.That((weightOnly.SyntheticBold, weightOnly.SyntheticItalic), Is.EqualTo((true, false)));
+        var styleOff = Layout("<p style='font-synthesis-style:none'><b><i>A</i></b></p>", options)[0].Runs.Single().Font!;
+        Assert.That((styleOff.SyntheticBold, styleOff.SyntheticItalic), Is.EqualTo((true, false)));
+    }
+
+    // Chrome's fake bold strokes the outline with the fill (render mode 2) at Skia's width, its fake
+    // italic skews the text matrix by a quarter; both draw from the one embedded regular program.
+    [Test]
+    public void SynthesizedStylesPaintLikeChromeAndEmbedOneProgram()
+    {
+        var options = new PdfOptions { Fonts = [Font()] };
+        var pdf = Encoding.Latin1.GetString(Pdf("<p>A<b>A</b><i>A</i></p>", options));
+        Assert.That(System.Text.RegularExpressions.Regex.Count(pdf, "/Subtype /Type0"), Is.EqualTo(1));
+        Assert.That(pdf, Does.Contain("0 0 0 RG 0.5 w 2 Tr 1 0 0 1 "), "12pt is 16px: 16/24 px, 0.5pt.");
+        Assert.That(pdf, Does.Contain(" rg 1 0 0.25 1 "));
+        Assert.That(PdfFont.FakeBoldStrokeWidth(6.75), Is.EqualTo(0.375).Within(1e-9), "9px: 1/24.");
+        Assert.That(PdfFont.FakeBoldStrokeWidth(27), Is.EqualTo(0.84375).Within(1e-9), "36px: 1/32.");
+        Assert.That(PdfFont.FakeBoldStrokeWidth(15), Is.EqualTo(20 * (1d / 24 + 11d / 27 * (1d / 32 - 1d / 24)) * 0.75).Within(1e-9), "20px interpolates.");
+    }
+
 
     [TestCase("b")][TestCase("i")][TestCase("b><i")]
     public void EachRoleHasAnIndependentOrderedGlyphFallback(string tag)
@@ -316,7 +355,7 @@ public sealed class FontStyleRoleTests
         Parallel.For(0, 16, i => {
             var options = i % 2 == 0 ? a : b;
             Assert.That(Pdf(html, options), Is.EqualTo(i % 2 == 0 ? first : second));
-            Fails("<p><b><i>A</i></b></p>", options with { BoldItalicFonts = [] }, "FPDF1507");
+            Fails("<p><b><i>A</i></b></p>", options with { Fonts = [], BoldFonts = [], ItalicFonts = [], BoldItalicFonts = [] }, "FPDF1507");
             Assert.That(Pdf(html, options), Is.EqualTo(i % 2 == 0 ? first : second));
         });
     }

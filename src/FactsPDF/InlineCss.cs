@@ -59,6 +59,15 @@ internal static class InlineCss
                     _ => throw Invalid("font-style requires normal, italic or oblique with an optional angle from 0deg to 90deg.", offset)
                 };
                 break;
+            case "font-synthesis-weight" or "font-synthesis-style":
+                var bit = name == "font-synthesis-weight" ? 1 : 2;
+                style.FontSynthesis = value switch
+                {
+                    "auto" => (byte)(style.FontSynthesis & ~bit),
+                    "none" => (byte)(style.FontSynthesis | bit),
+                    _ => throw Invalid($"{name} requires auto or none.", offset)
+                };
+                break;
             case "font-stretch":
                 if (!value.EndsWith('%')) throw Invalid("font-stretch requires a keyword or a non-negative percentage.", offset);
                 var stretch = Number(value[..^1], offset);

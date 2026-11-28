@@ -7,10 +7,11 @@ internal enum FontRoleKind { Normal, Bold, Italic, BoldItalic }
 
 /// <summary>
 /// What selects a text style's font chain: its resolved font-family list (null when no entry names a
-/// family this conversion has, so only the default chains apply) and its weight, style and stretch.
-/// Equal roles share glyph resolution caches.
+/// family this conversion has, so only the default chains apply), its weight, style and stretch, and
+/// which synthesized styles font-synthesis allows (bit 1 forbids bold, bit 2 italic). Equal roles
+/// share glyph resolution caches.
 /// </summary>
-internal readonly record struct FontRole(FontFamilyList? Families, float Weight, FontSlant Slant, float Stretch)
+internal readonly record struct FontRole(FontFamilyList? Families, float Weight, FontSlant Slant, float Stretch, byte Synthesis = 0)
 {
     /// <summary>The default chain role: CSS matching against faces of weight 400 and 700 picks bold above 500, and italic for italic or oblique.</summary>
     internal FontRoleKind Kind => (Weight > 500, Slant != FontSlant.Normal) switch
@@ -23,6 +24,8 @@ internal readonly record struct FontRole(FontFamilyList? Families, float Weight,
 
     /// <summary>Plain normal text in the default chain (whose diagnostics keep their original wording).</summary>
     internal bool IsPlainNormal => Families is null && Kind == FontRoleKind.Normal;
+    internal bool AllowsSyntheticBold => (Synthesis & 1) == 0;
+    internal bool AllowsSyntheticItalic => (Synthesis & 2) == 0;
 }
 
 internal static class FontRoles
@@ -34,8 +37,8 @@ internal static class FontRoles
         // Without a resolved family only the default chains apply: canonical weights keep one
         // cache entry per chain, as before font-family resolution existed.
         if (style.Families is null)
-            return new(null, style.Weight > 500 ? 700 : 400, style.Slant == FontSlant.Normal ? FontSlant.Normal : FontSlant.Italic, 100);
-        return new(style.Families, style.Weight, style.Slant, style.Stretch);
+            return new(null, style.Weight > 500 ? 700 : 400, style.Slant == FontSlant.Normal ? FontSlant.Normal : FontSlant.Italic, 100, style.FontSynthesis);
+        return new(style.Families, style.Weight, style.Slant, style.Stretch, style.FontSynthesis);
     }
 
     internal static string Name(FontRole role) => role.Kind switch
@@ -49,17 +52,48 @@ internal static class FontRoles
 
     internal static IReadOnlyList<PdfFont> Chain(PdfOptions options, FontRole role, int sourceOffset)
     {
+        var fonts = DefaultChain(options, role);
+        if (role.Families is { } families)
+            fonts = families.Chain(role, fonts);
+        if (role.Kind != FontRoleKind.Normal && fonts.Count == 0)
+            throw new FactsPdfException("FPDF1507",
+                $"Supply an explicit font chain for {Name(role)} text.", sourceOffset);
+        return fonts;
+    }
+
+    /// <summary>
+    /// The explicit default chain of a role. The four chains act as one family whose faces are
+    /// regular (400), bold (700), italic and bold-italic: when the requested chain is empty, CSS font
+    /// matching picks the nearest supplied chain (style narrows before weight) and Chrome synthesizes
+    /// the missing bold and/or italic from it, unless font-synthesis forbids it, when the face prints
+    /// as it is. Empty only when there is no chain to start from (the built-in Courier fallback has
+    /// no bold or italic and is never synthesized).
+    /// </summary>
+    internal static IReadOnlyList<PdfFont> DefaultChain(PdfOptions options, FontRole role)
+    {
         var kind = role.Kind;
-        var fonts = kind switch
+        var direct = kind switch
         {
             FontRoleKind.Bold => options.BoldFonts, FontRoleKind.Italic => options.ItalicFonts,
             FontRoleKind.BoldItalic => options.BoldItalicFonts, _ => options.Fonts
         };
-        if (role.Families is { } families)
-            fonts = families.Chain(role.Weight, role.Slant, role.Stretch, fonts, sourceOffset);
-        if (kind != FontRoleKind.Normal && fonts.Count == 0)
-            throw new FactsPdfException("FPDF1507", $"Supply an explicit font chain for {Name(role)} text.", sourceOffset);
-        return fonts;
+        if (kind == FontRoleKind.Normal || direct.Count > 0) return direct;
+        (IReadOnlyList<PdfFont> Source, bool Bold, bool Italic) pick = kind switch
+        {
+            FontRoleKind.Bold => (options.Fonts, true, false),
+            FontRoleKind.Italic => (options.Fonts, false, true),
+            _ => options.ItalicFonts.Count > 0 ? (options.ItalicFonts, true, false)
+                : options.BoldFonts.Count > 0 ? (options.BoldFonts, false, true)
+                : (options.Fonts, true, true),
+        };
+        if (pick.Source.Count == 0) return pick.Source;
+        var bold = pick.Bold && role.AllowsSyntheticBold; var italic = pick.Italic && role.AllowsSyntheticItalic;
+        if (!bold && !italic) return pick.Source;
+        var cache = options.SyntheticChains;
+        if (cache is not null && cache.TryGetValue((kind, role.Synthesis), out var known)) return known;
+        var chain = pick.Source.Select(font => font.Synthetic(bold, italic)).ToArray();
+        cache?.TryAdd((kind, role.Synthesis), chain);
+        return chain;
     }
 
     /// <summary>The bytes of every distinct font the caller supplied (chains, registered faces and font resources).</summary>
@@ -125,6 +159,7 @@ internal static class FontRoles
         {
             Fonts = snapshots[0], BoldFonts = snapshots[1], ItalicFonts = snapshots[2], BoldItalicFonts = snapshots[3],
             FontFaces = faces,
+            SyntheticChains = new(),
             FontResources = resources.Count == 0 ? FontResourceDefaults.Empty : new ReadOnlyDictionary<string, PdfFont>(resources),
             GenericFamilies = options.GenericFamilies.Count == 0 ? FontResourceDefaults.NoGenerics
                 : new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(options.GenericFamilies, StringComparer.Ordinal)),

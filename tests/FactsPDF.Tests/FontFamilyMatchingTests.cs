@@ -5,8 +5,8 @@ namespace FactsPDF.Tests;
 /// <summary>
 /// CSS font-family against caller-registered families: name matching (ASCII case-insensitive,
 /// quoted or not), generic family mapping, the CSS Fonts 4 matching order for stretch, style and
-/// weight, the explicit default chains as the final fallback, and FPDF1507 wherever Chrome would
-/// synthesize a bold or italic face.
+/// weight, the explicit default chains as the final fallback, and Chrome's synthesized bold and
+/// italic wherever the matched face lacks them (unless font-synthesis forbids it).
 /// </summary>
 [TestFixture]
 public sealed class FontFamilyMatchingTests
@@ -87,24 +87,35 @@ public sealed class FontFamilyMatchingTests
     }
 
     [Test]
-    public void AFamilyWithoutABoldFaceFailsInsteadOfSynthesizing()
+    public void AFamilyWithoutABoldFaceIsSynthesizedAndARealBoldFaceWins()
     {
+        // Only the regular face: Chrome fakes bold from it (and so does FactsPDF), not from the default bold chain.
         var writer = Pdf.Write().WithFonts(f => f.Regular(Regular).Bold(Bold).Family("Plain", Brand));
-        Assert.That(Fails(writer, "<p style='font-family:Plain'><b>A</b></p>", "FPDF1507").Message, Does.Contain("synthesize bold"));
-        Fails(writer, "<h1 style='font-family:Plain'>A</h1>", "FPDF1507");
-        Fails(writer, "<p style='font-family:Plain;font-weight:600'>A</p>", "FPDF1507");
-        // Over-correction guard: a slightly heavier request is drawn with the regular face, as Chrome draws it.
+        foreach (var html in new[] { "<p style='font-family:Plain'><b>A</b></p>", "<h1 style='font-family:Plain'>A</h1>",
+                     "<p style='font-family:Plain;font-weight:600'>A</p>" })
+        {
+            var font = Fonts(writer, html)[0];
+            Assert.That((font.Program, font.SyntheticBold, font.SyntheticItalic), Is.EqualTo((Brand, true, false)), html);
+        }
+        // Boundary: a slightly heavier request is drawn with the regular face, as Chrome draws it.
         Assert.That(Fonts(writer, "<p style='font-family:Plain;font-weight:500'>A</p>")[0], Is.SameAs(Brand));
+        // Over-correction guard: with a real bold face registered, it is used and nothing is synthesized.
+        Assert.That(Fonts(Writer(), "<p style=\"font-family:'Report Sans'\"><b>A</b></p>")[0], Is.SameAs(BrandBold));
+        // font-synthesis:none prints the regular face as it is.
+        Assert.That(Fonts(writer, "<p style='font-family:Plain;font-synthesis:none'><b>A</b></p>")[0], Is.SameAs(Brand));
+        Assert.That(Fonts(writer, "<p style='font-family:Plain;font-synthesis:style'><b>A</b></p>")[0], Is.SameAs(Brand));
     }
 
     [Test]
-    public void ItalicAndObliqueUseTheItalicFaceAndAnUprightFamilyFails()
+    public void ItalicAndObliqueUseTheItalicFaceAndAnUprightFamilyIsSlanted()
     {
         Assert.That(Fonts(Writer(), "<p style=\"font-family:'Report Sans'\"><i>A</i><span style='font-style:oblique'>A</span>"
             + "<span style='font-style:oblique 20deg'>A</span><span style='font-style:oblique 0deg'>A</span></p>"),
             Is.EqualTo(new[] { BrandItalic, BrandItalic, BrandItalic, Brand }));
         var upright = Pdf.Write().WithFonts(f => f.Regular(Regular).Italic(Italic).Family("Plain", Brand));
-        Assert.That(Fails(upright, "<p style='font-family:Plain'><em>A</em></p>", "FPDF1507").Message, Does.Contain("synthesize italic"));
+        var slanted = Fonts(upright, "<p style='font-family:Plain'><em>A</em></p>")[0];
+        Assert.That((slanted.Program, slanted.SyntheticBold, slanted.SyntheticItalic), Is.EqualTo((Brand, false, true)));
+        Assert.That(Fonts(upright, "<p style='font-family:Plain;font-synthesis-style:none'><em>A</em></p>")[0], Is.SameAs(Brand));
     }
 
     // Stretch narrows first: a condensed bold face wins a condensed request even at weight 400

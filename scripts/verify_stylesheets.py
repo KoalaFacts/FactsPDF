@@ -996,7 +996,7 @@ def main():
             ("<p style='font-weight:1001'>Invalid</p>", b'FPDF1202', True),
             ("<style>.unused{font-weight:0}</style><p>Invalid</p>", b'FPDF1202', True),
             ("<p style='font-weight:bolder lighter'>Invalid</p>", b'FPDF1202', True),
-            ("<p style='font-weight:600'>Missing bold chain</p>", b'FPDF1507', False)
+            ("<style>@font-face{font-family:W;src:url(w.woff2)}</style><p style='font-family:W;font-weight:600'>Unbound font</p>", b'FPDF1508', False)
         ):
             bad.write_text(html, encoding='utf-8')
             destination.write_bytes(b'previous-report')
@@ -1043,7 +1043,7 @@ def main():
             raise AssertionError('Relative-weight report lost its summary')
         bad, protected = temp / 'bad.html', temp / 'protected.pdf'
         for html, code, with_bold in (
-            ("<p style='font-weight:bolder'>Cannot fallback</p>", b'FPDF1507', False),
+            ("<style>@font-face{font-family:W;src:url(w.woff2)}</style><p style='font-family:W;font-weight:bolder'>Unbound font</p>", b'FPDF1508', False),
             ("<style>.unused{font-weight:semi-bold}</style><p>Invalid</p>", b'FPDF1202', True),
             ("<p style='font-weight:1001'>Invalid</p>", b'FPDF1202', True)
         ):

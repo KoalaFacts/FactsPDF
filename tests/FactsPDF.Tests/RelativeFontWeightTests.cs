@@ -111,9 +111,10 @@ public sealed class RelativeFontWeightTests
     public void MissingBoldRoleAndUnmatchedInvalidDeclarationPreserveDestination()
     {
         var options = new PdfOptions { Fonts = [Font(220)] };
-        Reject("<p style='font-weight:bolder'>AB</p>", options, "FPDF1507");
+        Reject("<p style='font-weight:bolder'>AB</p>", new PdfOptions(), "FPDF1507");
+        Assert.That(System.Text.Encoding.Latin1.GetString(Render("<p style='font-weight:bolder'>AB</p>", options)), Does.Contain(" 2 Tr "), "A missing bold chain is synthesized from the regular one.");
         Reject("<style>.unused{font-weight:semi-bold}</style><p>AB</p>", options, "FPDF1202");
-        Reject("<p style='font-weight:650'>AB</p>", options, "FPDF1202");
+        Reject("<p style='font-weight:1001'>AB</p>", options, "FPDF1202");
         Reject("<p style='font-weight:bolder lighter'>AB</p>", options, "FPDF1202");
         Assert.That(Render("<p style='font-weight:lighter'>AB</p>", options),
             Is.EqualTo(Render("<p style='font-weight:normal'>AB</p>", options)));

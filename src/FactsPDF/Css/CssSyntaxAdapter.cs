@@ -226,6 +226,19 @@ internal static class CssSyntaxAdapter
                 // The font matching properties (CSS Fonts 4): font-family keeps its list in the
                 // canonical form FontFamilyNames reads; font-style, font-stretch and font-weight keep
                 // one normalised value. Each is resolved against the conversion's fonts per element.
+                // font-synthesis (CSS Fonts 4) says whether Chrome may fake a bold or italic face:
+                // the shorthand lowers to its weight and style longhands (auto or none each).
+                if (name is "font-synthesis" or "font-synthesis-weight" or "font-synthesis-style")
+                {
+                    var (weightValue, styleValue, synthesisOffset) = SynthesisValues(name, node);
+                    var synthesisOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(synthesisOffset);
+                    if (weightValue == "revert-layer" || styleValue == "revert-layer") budget.UsesRevertLayer = true;
+                    if (weightValue is not null)
+                        output.Add(CssDeclaration.Create(CssProperty.FontSynthesisWeight, "font-synthesis-weight", weightValue, node.Important, synthesisOrder, synthesisOffset));
+                    if (styleValue is not null)
+                        output.Add(CssDeclaration.Create(CssProperty.FontSynthesisStyle, "font-synthesis-style", styleValue, node.Important, synthesisOrder, synthesisOffset));
+                    continue;
+                }
                 if (name is "font-family" or "font-style" or "font-stretch" or "font-weight")
                 {
                     var (fontValue, fontOffset) = FontMatchingValue(name, node);
@@ -965,6 +978,33 @@ internal static class CssSyntaxAdapter
     // normal, italic or oblique (oblique 0deg is upright; negative angles are unsupported).
     // font-stretch: a percentage ("75%"). font-weight: normal, bold, bolder, lighter or a number
     // from 1 to 1000. CSS-wide keywords pass through.
+    // font-synthesis: none | [weight || style || small-caps || position]; the longhands: auto | none.
+    // Returns the weight and style longhand values (null when the declaration does not set one).
+    // small-caps and position are accepted: no small-caps or super/subscript face is ever synthesized.
+    private static (string? Weight, string? Style, int Offset) SynthesisValues(string name, CssDeclarationNode node)
+    {
+        var words = new List<string>();
+        var offset = node.Span.Start;
+        foreach (var component in node.Values)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (words.Count == 0) offset = component.Span.Start;
+            words.Add(component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word } ? word.Value.ToLowerInvariant() : "");
+        }
+        if (words.Count == 1 && Wide(words[0]))
+            return name switch { "font-synthesis-weight" => (words[0], null, offset), "font-synthesis-style" => (null, words[0], offset), _ => (words[0], words[0], offset) };
+        if (name != "font-synthesis")
+        {
+            if (words.Count == 1 && words[0] is "auto" or "none")
+                return name == "font-synthesis-weight" ? (words[0], null, offset) : (null, words[0], offset);
+            throw new FactsPdfException("FPDF1202", $"{name} requires auto or none.", offset);
+        }
+        if (words.Count == 1 && words[0] == "none") return ("none", "none", offset);
+        if (words.Count is >= 1 and <= 4 && words.All(w => w is "weight" or "style" or "small-caps" or "position") && words.Distinct().Count() == words.Count)
+            return (words.Contains("weight") ? "auto" : "none", words.Contains("style") ? "auto" : "none", offset);
+        throw new FactsPdfException("FPDF1202", "font-synthesis requires none or one or more of weight, style, small-caps and position.", offset);
+    }
+
     private static (string Value, int Offset) FontMatchingValue(string name, CssDeclarationNode node)
     {
         var values = new List<CssSyntaxComponent>(node.Values.Count);
@@ -1249,7 +1289,7 @@ internal static class CssSyntaxAdapter
     // model are never anything but their initial value, which is what all would give them.
     private static readonly string[] AllProperties =
     [
-        "font-size", "font-weight", "font-style", "font-stretch", "font-family", "color", "line-height", "text-align", "text-align-last",
+        "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "color", "line-height", "text-align", "text-align-last",
         "border-collapse", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "flex-grow", "flex-shrink", "flex-basis",
@@ -1343,9 +1383,8 @@ internal static class CssSyntaxAdapter
             or "-webkit-user-drag" or "-webkit-touch-callout" or "-ms-overflow-style"
             // Aural rendering only (CSS Speech); icon-font stylesheets write speak:none or never.
             or "speak"
-            // Hints the renderer already satisfies: it synthesizes no bold or italic face and
-            // never breaks an underline around descenders (see the keyword arms).
-            or "font-synthesis" or "font-synthesis-weight" or "font-synthesis-style"
+            // Hints the renderer already satisfies: it synthesizes no small-caps or super/subscript
+            // face and never breaks an underline around descenders (see the keyword arms).
             or "font-synthesis-small-caps" or "font-synthesis-position"
             or "text-decoration-skip-ink" or "text-decoration-skip"
             or "font-kerning"
@@ -1427,16 +1466,12 @@ internal static class CssSyntaxAdapter
         // not spoken by the renderer.
         "speak" => term is "auto" or "never" or "always" or "none" or "normal" or "spell-out",
         // Only the values the renderer already honours: skip-ink auto leaves ink skipping to the
-        // renderer (which does none) and none forbids it; font-synthesis:none forbids synthesized
-        // faces, and none are made. text-decoration-skip-ink:all and the synthesis keywords that
-        // ask for faux faces still fail.
+        // renderer (which does none) and none forbids it. text-decoration-skip-ink:all still fails.
         "text-decoration-skip-ink" => term is "auto" or "none",
-        "font-synthesis" => term == "none",
-        // The longhands of font-synthesis (CSS Fonts 4): none forbids one kind of synthesized
-        // face, and no bold, italic, small-caps or super/subscript face is ever synthesized;
-        // auto asks for synthesis and still fails, as for the shorthand.
-        "font-synthesis-weight" or "font-synthesis-style" or "font-synthesis-small-caps"
-            or "font-synthesis-position" => term == "none",
+        // font-synthesis-small-caps and -position (CSS Fonts 4): none forbids a synthesized
+        // small-caps or super/subscript face, and none is ever made; auto asks for one and fails.
+        // font-synthesis, -weight and -style are real properties (FontMatchingValue).
+        "font-synthesis-small-caps" or "font-synthesis-position" => term == "none",
         // No glyph pair is ever kerned (no kern or GPOS data is read), so auto (the renderer's
         // choice) and none (never kern) are already honoured; normal asks for kerning and fails.
         "font-kerning" => term is "auto" or "none",
@@ -2052,6 +2087,7 @@ internal static class CssSyntaxAdapter
         "font-size" => CssProperty.FontSize, "color" => CssProperty.Color,
         "font-weight" => CssProperty.FontWeight, "font-style" => CssProperty.FontStyle,
         "font-stretch" => CssProperty.FontStretch, "font-family" => CssProperty.FontFamily,
+        "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
         "text-align-last" => CssProperty.TextAlignLast,
         "border-collapse" => CssProperty.BorderCollapse,
