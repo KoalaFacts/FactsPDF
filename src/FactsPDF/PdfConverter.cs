@@ -68,6 +68,13 @@ internal static class PdfConverter
             || options.FooterText is not null || document.PageRules?.HasMarginBoxes == true))
             throw new FactsPdfException("FPDF1206", "A dark color-scheme cannot be combined with page numbers, header or footer text, page furniture or @page margin boxes.");
         var pages = TextLayout.Layout(document, options, cancellationToken);
+        // Opacity and transforms are written as transparency-group forms, whose content is not tagged yet:
+        // such a document is written untagged, with a warning, rather than with a broken structure tree.
+        if (options.Tagged && document.Structure is not null && pages.Exists(page => page.Effects.Count > 0))
+        {
+            options.CssWarnings?.Add("FPDF1106", "Opacity or a transform is written untagged: Tagged PDF with paint effects is not supported yet.", -1);
+            options = options with { Tagged = false };
+        }
         // Content that spills past the right edge of the page area is not clipped by a browser: it prints the
         // page scaled down. Chrome lays the document out again on a page as much wider as the overflow (at
         // most 1.5 times), and prints that page at the original size.
@@ -99,7 +106,7 @@ internal static class PdfConverter
         {
             var sheet = BoxStyle.Initial with { BackgroundColor = canvas };
             foreach (var page in pages)
-                page.PaintBoxes.Insert(0, new PaintedBox(0, 0, options.PageWidth, options.PageHeight, sheet, canvas, int.MinValue));
+                page.InsertBackdrop(new PaintedBox(0, 0, options.PageWidth, options.PageHeight, sheet, canvas, int.MinValue));
         }
         long displayCommands = 0;
         foreach (var page in pages)

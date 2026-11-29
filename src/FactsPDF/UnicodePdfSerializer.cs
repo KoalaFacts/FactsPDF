@@ -69,6 +69,11 @@ internal static class UnicodePdfSerializer
             var firstPage = courierId + (hasCourier ? 1 : 0);
             var firstImage = firstPage + 2 * pages.Count;
             var links = new PdfLinkAnnotations(pages, o, firstImage + images.ObjectCount, cancellation, plan);
+            // Opacity below 1 and transforms (PdfEffects); created only for pages that use them.
+            var effects = pages.Exists(p => p.Effects.Count > 0) ? new PdfEffects(pages, firstImage + images.ObjectCount + links.Count) : null;
+            List<int>? pageForms = null;
+            if (plan is not null && effects is not null)
+                throw new InvalidOperationException("Tagged PDF and paint effects cannot share the structure object range.");
             plan?.Finish(firstImage + images.ObjectCount + links.Count);
             if (plan is null) Obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
             else
@@ -147,78 +152,91 @@ internal static class UnicodePdfSerializer
                 cancellation.ThrowIfCancellationRequested(); content.Clear(); alpha.Clear();
                 marks?.Reset();
                 if (o.PrintShrink != 1) content.Append("q ").AppendInvariant(1 / o.PrintShrink, "0.#######").Append(" 0 0 ").AppendInvariant(1 / o.PrintShrink, "0.#######").Append(" 0 0 cm\n");
-                if (pages[i].PaintBoxes.Count > 0) marks?.Artifact(content);
-                PdfPaintSerializer.Append(content, pages[i].PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, pages[i].Clips);
-                var discClipping = pages[i].Clips.Count == 0 ? null : new PdfClipping(pages[i], PdfClipping.Kind.Discs, o.PageHeight);
-                if (plan is null) PdfPaintSerializer.AppendDiscs(content, pages[i].Discs, o.MaxOutputBytes, cancellation, ref alpha, discClipping);
-                else
+                if (effects is null || pages[i].Effects.Count == 0)
                 {
-                    for (var d = 0; d < pages[i].Discs.Count; d++)
+                    if (pages[i].PaintBoxes.Count > 0) marks?.Artifact(content);
+                    PdfPaintSerializer.Append(content, pages[i].PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, pages[i].Clips);
+                    var discClipping = pages[i].Clips.Count == 0 ? null : new PdfClipping(pages[i], PdfClipping.Kind.Discs, o.PageHeight);
+                    if (plan is null) PdfPaintSerializer.AppendDiscs(content, pages[i].Discs, o.MaxOutputBytes, cancellation, ref alpha, discClipping);
+                    else
                     {
-                        cancellation.ThrowIfCancellationRequested();
-                        discClipping?.Enter(content, d);
-                        var discMcid = plan.DiscMcid(i, d);
-                        if (discMcid >= 0) marks!.Content(content, discMcid, plan.DiscTag(i, d)); else marks!.Artifact(content);
-                        PdfPaintSerializer.AppendDisc(content, pages[i].Discs[d], o.MaxOutputBytes, ref alpha);
+                        for (var d = 0; d < pages[i].Discs.Count; d++)
+                        {
+                            cancellation.ThrowIfCancellationRequested();
+                            discClipping?.Enter(content, d);
+                            var discMcid = plan.DiscMcid(i, d);
+                            if (discMcid >= 0) marks!.Content(content, discMcid, plan.DiscTag(i, d)); else marks!.Artifact(content);
+                            PdfPaintSerializer.AppendDisc(content, pages[i].Discs[d], o.MaxOutputBytes, ref alpha);
+                        }
+                        discClipping?.Finish(content);
                     }
-                    discClipping?.Finish(content);
-                }
-                images.Append(content, pages[i], o, cancellation, ref alpha, plan, marks, i);
-                // Tc survives BT/ET in PDF text state. Track transitions,
-                // including back to zero, without touching legacy byte output.
-                var previousTracking = 0d;
-                var runClipping = pages[i].Clips.Count == 0 ? null : new PdfClipping(pages[i], PdfClipping.Kind.Runs, o.PageHeight);
-                for (var runIndex = 0; runIndex < pages[i].Runs.Count; runIndex++)
-                {
-                    var run = pages[i].Runs[runIndex];
-                    runClipping?.Enter(content, runIndex);
-                    var use = run.Font is null ? null : byFont[run.Font]; var color = run.Style.Color;
-                    if (color.IsInvisible)
+                    images.Append(content, pages[i], o, cancellation, ref alpha, plan, marks, i);
+                    // Tc survives BT/ET in PDF text state. Track transitions,
+                    // including back to zero, without touching legacy byte output.
+                    var previousTracking = 0d;
+                    var runClipping = pages[i].Clips.Count == 0 ? null : new PdfClipping(pages[i], PdfClipping.Kind.Runs, o.PageHeight);
+                    for (var runIndex = 0; runIndex < pages[i].Runs.Count; runIndex++)
                     {
+                        var run = pages[i].Runs[runIndex];
+                        runClipping?.Enter(content, runIndex);
+                        var use = run.Font is null ? null : byFont[run.Font]; var color = run.Style.Color;
+                        if (color.IsInvisible)
+                        {
+                            if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
+                            PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
+                            continue;
+                        }
+                        if (marks is not null)
+                        {
+                            var runMcid = plan!.RunMcid(i, runIndex);
+                            if (runMcid >= 0) marks.Content(content, runMcid, plan.RunTag(i, runIndex));
+                            else marks.Artifact(content, pagination: run.Owner == RunOwner.Artifact);
+                        }
+                        // A translucent run selects its alpha inside q/Q, which also restores Tc.
+                        var translucent = color.A < 1;
+                        var tracked = previousTracking != run.Style.LetterSpacing;
+                        if (!translucent) previousTracking = run.Style.LetterSpacing;
+                        if (translucent) alpha.BeginPaint(content, color);
+                        content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
+                        if (tracked) content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
+                        content
+                            .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
+                            .Append(" rg 1 0 0 1 ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
+                        var spaced = run.Style.WordSpacing != 0 && run.Text.Contains(' ');
+                        content.Append(spaced ? "[<" : "<");
+                        foreach (var rune in run.Text.EnumerateRunes())
+                        {
+                            if (use is null) content.AppendHex(rune.Value, 2);
+                            else content.AppendHex(use.Codes[rune.Value], 4);
+                            if (spaced && rune.Value == 32)
+                                content.Append("> ").AppendInvariant(-run.Style.WordSpacing * 1000 / run.Style.FontSize, Number).Append(" <");
+                        }
+                        content.Append(spaced ? ">] TJ ET\n" : "> Tj ET\n");
+                        if (translucent) content.Append("Q\n");
                         if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
                         PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
-                        continue;
+                        if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
                     }
-                    if (marks is not null)
-                    {
-                        var runMcid = plan!.RunMcid(i, runIndex);
-                        if (runMcid >= 0) marks.Content(content, runMcid, plan.RunTag(i, runIndex));
-                        else marks.Artifact(content, pagination: run.Owner == RunOwner.Artifact);
-                    }
-                    // A translucent run selects its alpha inside q/Q, which also restores Tc.
-                    var translucent = color.A < 1;
-                    var tracked = previousTracking != run.Style.LetterSpacing;
-                    if (!translucent) previousTracking = run.Style.LetterSpacing;
-                    if (translucent) alpha.BeginPaint(content, color);
-                    content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
-                    if (tracked) content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
-                    content
-                        .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
-                        .Append(" rg 1 0 0 1 ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
-                    var spaced = run.Style.WordSpacing != 0 && run.Text.Contains(' ');
-                    content.Append(spaced ? "[<" : "<");
-                    foreach (var rune in run.Text.EnumerateRunes())
-                    {
-                        if (use is null) content.AppendHex(rune.Value, 2);
-                        else content.AppendHex(use.Codes[rune.Value], 4);
-                        if (spaced && rune.Value == 32)
-                            content.Append("> ").AppendInvariant(-run.Style.WordSpacing * 1000 / run.Style.FontSize, Number).Append(" <");
-                    }
-                    content.Append(spaced ? ">] TJ ET\n" : "> Tj ET\n");
-                    if (translucent) content.Append("Q\n");
-                    if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
-                    PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
-                    if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
+                    runClipping?.Finish(content);
+                }
+                else
+                {
+                    (pageForms ??= []).Clear();
+                    effects.Append(content, pages[i], i, o, Writer(images, byFont, o, cancellation), ref alpha, pageForms);
                 }
                 marks?.Close(content);
                 var pageId = firstPage + 2 * i;
-                runClipping?.Finish(content);
                 if (o.PrintShrink != 1) content.Append("Q\n");
                 page.Clear().Append(pageId).Append(" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ").AppendInvariant(o.PageWidth / o.PrintShrink, Number).Append(' ')
-                    .AppendInvariant(o.PageHeight / o.PrintShrink, Number).Append("] /Resources << /Font << ").Append(resources).Append(" >>");
-                images.AppendResources(page, pages[i], firstImage, o.MaxOutputBytes, cancellation);
+                    .AppendInvariant(o.PageHeight / o.PrintShrink, Number).Append("] /Resources ");
+                var resourcesStart = page.Length;
+                page.Append("<< /Font << ").Append(resources).Append(" >>");
+                var forms = effects is not null && pages[i].Effects.Count > 0 ? pageForms : null;
+                images.AppendResources(page, pages[i], firstImage, o.MaxOutputBytes, cancellation, forms);
                 alpha.AppendResources(page);
-                page.Append(" >> /Contents ").Append(pageId + 1).Append(" 0 R");
+                page.Append(" >>");
+                if (forms is { Count: > 0 }) effects!.SetResources(i, page.ToString(resourcesStart, page.Length - resourcesStart));
+                page.Append(" /Contents ").Append(pageId + 1).Append(" 0 R");
                 plan?.AppendPageEntries(page, i, links.HasAnnotations(i));
                 links.AppendPageEntry(page, i);
                 page.Append(" >>\nendobj\n");
@@ -249,6 +267,7 @@ internal static class UnicodePdfSerializer
                 plan.WriteObjects(output, ref offsets, page, firstPage, cancellation);
                 output.PdfUa = plan.PdfUa;
             }
+            effects?.WriteObjects(output, ref offsets, o, cancellation);
             int? infoId = null;
             var info = PdfDocumentMetadata.BuildInfo(o);
             if (info is not null)
@@ -269,6 +288,59 @@ internal static class UnicodePdfSerializer
             ReusableBuilders.ReturnContent(content); ReusableBuilders.ReturnObjects(page);
         }
     }
+
+    // One view of a page (PdfEffects): boxes, list markers, images and runs. Returns the Tc it leaves set.
+    private static double Layer(StringBuilder content, LayoutPage view, PdfImageWriter images, Dictionary<PdfFont, FontUse> byFont,
+        PdfOptions o, CancellationToken cancellation, ref PdfAlphaStates alpha)
+    {
+        PdfPaintSerializer.Append(content, view.PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, view.Clips);
+        PdfPaintSerializer.AppendDiscs(content, view.Discs, o.MaxOutputBytes, cancellation, ref alpha,
+            view.Clips.Count == 0 ? null : new PdfClipping(view, PdfClipping.Kind.Discs, o.PageHeight));
+        images.Append(content, view, o, cancellation, ref alpha);
+        // Tc survives BT/ET in PDF text state. Track transitions,
+        // including back to zero, without touching legacy byte output.
+        var previousTracking = 0d;
+        var runClipping = view.Clips.Count == 0 ? null : new PdfClipping(view, PdfClipping.Kind.Runs, o.PageHeight);
+        var runIndex = 0;
+        foreach (var run in view.Runs)
+        {
+            runClipping?.Enter(content, runIndex++);
+            var use = run.Font is null ? null : byFont[run.Font]; var color = run.Style.Color;
+            if (color.IsInvisible)
+            {
+                PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
+                continue;
+            }
+            // A translucent run selects its alpha inside q/Q, which also restores Tc.
+            var translucent = color.A < 1;
+            var tracked = previousTracking != run.Style.LetterSpacing;
+            if (!translucent) previousTracking = run.Style.LetterSpacing;
+            if (translucent) alpha.BeginPaint(content, color);
+            content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
+            if (tracked) content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
+            content
+                .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
+                .Append(" rg 1 0 0 1 ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
+            var spaced = run.Style.WordSpacing != 0 && run.Text.Contains(' ');
+            content.Append(spaced ? "[<" : "<");
+            foreach (var rune in run.Text.EnumerateRunes())
+            {
+                if (use is null) content.AppendHex(rune.Value, 2);
+                else content.AppendHex(use.Codes[rune.Value], 4);
+                if (spaced && rune.Value == 32)
+                    content.Append("> ").AppendInvariant(-run.Style.WordSpacing * 1000 / run.Style.FontSize, Number).Append(" <");
+            }
+            content.Append(spaced ? ">] TJ ET\n" : "> Tj ET\n");
+            if (translucent) content.Append("Q\n");
+            PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
+            if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
+        }
+        runClipping?.Finish(content);
+        return previousTracking;
+    }
+
+    private static PdfLayerWriter Writer(PdfImageWriter images, Dictionary<PdfFont, FontUse> byFont, PdfOptions o, CancellationToken cancellation) =>
+        (StringBuilder content, LayoutPage view, ref PdfAlphaStates alpha) => Layer(content, view, images, byFont, o, cancellation, ref alpha);
 
     // Appends the ToUnicode CMap: each code and the UTF-16BE hex of its scalar (a surrogate pair
     // for a supplementary-plane scalar), upper-case as Convert.ToHexString wrote them, with no

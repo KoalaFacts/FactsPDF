@@ -344,7 +344,7 @@ Base defaults: 1,000,000 UTF-16 input units; 50,000 elements; depth 128; 1,000 p
 | Codes | Meaning |
 | --- | --- |
 | FPDF1001-1003 | Input/element/depth limit |
-| FPDF1101-1105 | HTML structure/element/attribute error (FPDF1104, the old character reference error, is retired), or (a warning in non-strict mode, FPDF1105) an img or svg without alt text in a tagged PDF |
+| FPDF1101-1106 | HTML structure/element/attribute error (FPDF1104, the old character reference error, is retired), or a Tagged PDF warning: an img or svg without alt text (FPDF1105), or opacity or a transform that makes the PDF untagged (FPDF1106) |
 | FPDF1201-1206 | CSS property/value/syntax/source/budget error, or a CSS `@page` value that conflicts with an explicit writer page option |
 | FPDF1301-1306 | Text/font availability, layout/page limit, invalid UTF-16, unsupported text processing or invalid page furniture template |
 | FPDF1401 | Output-byte or display-command limit |
