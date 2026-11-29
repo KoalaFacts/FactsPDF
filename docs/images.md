@@ -57,7 +57,7 @@ zoom and adds no image object. No resource binding is needed.
 **Placement and size.** The svg is a replaced box placed like `img` (see
 [Inline images in line boxes](#inline-images-in-line-boxes)): by default an
 atomic inline on its paragraph's line, with `display:block` a block box. Its `width` and `height`
-attributes (numbers or `px`; `width` may be a percentage) are presentational
+attributes (numbers, `px` or another absolute CSS unit: `pt`, `pc`, `in`, `cm`, `mm`, `q`; `width` may be a percentage) are presentational
 hints: they set the CSS width and height unless author CSS does, so
 `style="width:162pt"` replaces the width and keeps the attribute height, and
 `max-width` shrinks only the width, as in Chrome. With a `viewBox`, a missing
@@ -117,7 +117,7 @@ above renders whole, as it does in Chrome.
 patterns, `mask`, `filter`, `marker`, `symbol`, a nested `svg`, a `style`
 inside an svg) fails `FPDF1102`. `FPDF1103`: `opacity` over overlapping
 paints or over a shape that both fills and strokes (see Transparency),
-malformed opacity values, `stroke-dasharray`, `url()` paint, percentage or unit lengths inside the svg,
+malformed opacity values, `stroke-dasharray`, `url()` paint, percentage or relative-unit (`em`, `ex`, viewport) lengths inside the svg,
 a percentage height, a `clipPath` with more than one shape or
 `objectBoundingBox` units, `transform` or `clip-path` on the svg element
 itself, unknown attributes, and malformed path data (a browser renders the

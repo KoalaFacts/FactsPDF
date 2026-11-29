@@ -43,7 +43,12 @@ public sealed class MetaNameContentTests
     }
 
     [TestCase("<head><meta http-equiv=Content-Security-Policy content=\"default-src 'none'\"></head><p>A</p>", "FPDF1103")]
-    [TestCase("<head><meta http-equiv=refresh content=5></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=refresh content=0></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=refresh content='0; url=https://example.com/next'></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=refresh content='.5'></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=Content-Security-Policy content=\"script-src 'none'; style-src 'self'\"></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=Content-Security-Policy content=\"IMG-SRC data:\"></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=Content-Security-Policy content=\"base-uri 'none'\"></head><p>A</p>", "FPDF1103")]
     [TestCase("<head><meta http-equiv=content-language content=fr></head><p>A</p>", "FPDF1103")]
     [TestCase("<head><meta http-equiv=content-type content='text/html; charset=shift_jis'></head><p>A</p>", "FPDF1103")]
     [TestCase("<head><meta charset=shift_jis name=viewport content=x></head><p>A</p>", "FPDF1103")]
@@ -82,6 +87,14 @@ public sealed class MetaNameContentTests
     [TestCase("<meta http-equiv=content-type content='text/html; charset=utf-8'>")]
     [TestCase("<meta http-equiv=Content-Security-Policy-Report-Only content=\"default-src 'none'\">")]
     [TestCase("<meta charset=UTF8>")]
+    // A refresh with a delay fires after the page is printed, and one whose content does not start with
+    // a delay is ignored by a browser; a policy for scripts, frames or connections governs nothing printed.
+    [TestCase("<meta http-equiv=refresh content=5>")]
+    [TestCase("<meta http-equiv=REFRESH content='30; url=https://example.com/next'>")]
+    [TestCase("<meta http-equiv=refresh content='text/html'>")]
+    [TestCase("<meta http-equiv=Content-Security-Policy content=\"script-src 'none'; connect-src 'self'; frame-src 'none'\">")]
+    [TestCase("<meta http-equiv=Content-Security-Policy content=\"upgrade-insecure-requests; object-src 'none'; form-action 'self'\">")]
+    [TestCase("<meta http-equiv=Content-Security-Policy content=\"\">")]
     public void LightOrIrrelevantMetaRendersAsIfAbsent(string meta)
     {
         var with = Pdf("<!doctype html><html><head>" + meta + "<title>T</title></head>" + Body);
@@ -104,14 +117,14 @@ public sealed class MetaNameContentTests
     public void MetaInBodyIsStillJudged()
     {
         var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(
-            "<p>A</p><meta http-equiv=refresh content=5>", new MemoryStream(), Page))!;
+            "<p>A</p><meta http-equiv=refresh content=0>", new MemoryStream(), Page))!;
         Assert.That(ex.Code, Is.EqualTo("FPDF1103"));
     }
 
     [Test]
     public void FailureReportsTheMetaOffset()
     {
-        const string html = "<head><title>T</title><meta http-equiv=refresh content=5></head><p>A</p>";
+        const string html = "<head><title>T</title><meta http-equiv=refresh content=0></head><p>A</p>";
         var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, new MemoryStream(), Page))!;
         Assert.That(ex.SourceOffset, Is.EqualTo(html.IndexOf("<meta", StringComparison.Ordinal)));
     }

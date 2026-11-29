@@ -163,7 +163,7 @@ public sealed class ConversionTests
     [TestCase("<p style='font-size:banana'>A</p>", "FPDF1202")]
     [TestCase("<p style='font-size:-1pt'>A</p>", "FPDF1202")]
     [TestCase("<p style='font-size:NaNpt'>A</p>", "FPDF1202")]
-    [TestCase("<p style='line-height:0'>A</p>", "FPDF1202")]
+    [TestCase("<p style='line-height:-1'>A</p>", "FPDF1202")]
     [TestCase("<p style='color:potato'>A</p>", "FPDF1202")]
     [TestCase("<p>\u4e2d\u6587</p>", "FPDF1301")]
     // The parser would close the b at </div> and reopen it after the div (adoption agency).

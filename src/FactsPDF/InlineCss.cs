@@ -77,8 +77,8 @@ internal static class InlineCss
             case "font-size":
                 var keywordSize = KeywordFontSize(value, style.FontSize);
                 var size = keywordSize ?? Length(value, offset);
-                if (size is < 1 or > 144) throw Invalid("font-size must be between 1pt and 144pt.", offset);
-                style.FontSize = size;
+                style.FontSize = ComputedFontSize(size,
+                    keywordSize is null || value is ("smaller" or "larger") && style.FontSizeAbsolute, offset);
                 // An absolute length marks the size absolute (Blink's FontDescription::IsAbsoluteSize);
                 // an absolute-size keyword clears it; smaller and larger keep the inherited kind.
                 if (keywordSize is null) style.FontSizeAbsolute = true;
@@ -128,15 +128,15 @@ internal static class InlineCss
                 if (relativeScale.HasValue || physical)
                 {
                     var computed = physical ? Length(value, offset) : style.FontSize * relativeScale!.Value;
-                    // Protect page progression and conversion budgets from
-                    // zero/tiny or unbounded line boxes.
-                    if (!double.IsFinite(computed) || computed is < 0.1 or > 1440)
-                        throw Invalid("Computed line-height must be between 0.1pt and 1440pt.", offset);
+                    // Any non-negative length, zero included, as in Chrome; a line box taller than the
+                    // page fails at layout (FPDF1302).
+                    if (!double.IsFinite(computed) || computed < 0)
+                        throw Invalid("line-height must not be negative.", offset);
                     style.AbsoluteLineHeight = computed;
                     break;
                 }
                 var factor = Number(value, offset);
-                if (factor is < 1 or > 10) throw Invalid("Unitless line-height must be from 1 to 10.", offset);
+                if (factor < 0) throw Invalid("A unitless line-height must not be negative.", offset);
                 style.LineHeight = factor;
                 style.AbsoluteLineHeight = null;
                 break;
@@ -149,10 +149,11 @@ internal static class InlineCss
                 style.LetterSpacing = tracking;
                 break;
             case "word-spacing":
-                // Only collapsed U+0020 space glyphs receive a fixed extra advance.
+                // Only collapsed U+0020 space glyphs receive a fixed extra advance. Any length, negative
+                // included, as in Chrome: a negative gap narrows (or overlaps) the words it separates.
                 var wordGap = value == "normal" ? 0 : Length(value, offset);
-                if (!double.IsFinite(wordGap) || wordGap is < 0 or > 1000)
-                    throw Invalid("word-spacing must be from 0pt to 1000pt.", offset);
+                if (!double.IsFinite(wordGap))
+                    throw Invalid("word-spacing must be a finite length.", offset);
                 style.WordSpacing = wordGap;
                 break;
             case "text-transform":
@@ -334,12 +335,32 @@ internal static class InlineCss
         _ => null
     };
 
+    /// <summary>The largest computed font size: Chrome clamps every computed size to 10000px
+    /// (Blink's maximum allowed font size), which is 7500pt.</summary>
+    internal const double MaxFontSize = 7500;
+
+    /// <summary>
+    /// A computed font size as Chrome computes it: any positive size, clamped to <see cref="MaxFontSize"/>.
+    /// A negative size is invalid CSS. Zero (text laid out with no size and no painted glyphs) and a
+    /// relative size (percentage, em, rem, smaller, or a length inherited as relative) that computes below
+    /// 1pt, where Chrome's minimum logical font size takes part, are not modelled and fail FPDF1202.
+    /// </summary>
+    internal static double ComputedFontSize(double size, bool absolute, int offset)
+    {
+        if (double.IsNaN(size) || size < 0) throw Invalid("font-size must not be negative.", offset);
+        if (size == 0)
+            throw Invalid("font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled).", offset);
+        if (!absolute && size < 1)
+            throw Invalid("A relative font-size that computes below 1pt is not supported (Chrome's minimum logical font size is not modelled); use an absolute length.", offset);
+        return Math.Min(size, MaxFontSize);
+    }
+
     // Unmatched rules are validated without assuming a synthetic computed root.
-    internal static double? RootRelativeScale(string value, int offset, double maxFactor)
+    internal static double? RootRelativeScale(string value, int offset, double maxFactor, bool allowZero = false)
     {
         if (!value.EndsWith("rem", StringComparison.Ordinal)) return null;
         var factor = Number(value[..^3], offset);
-        if (factor <= 0 || factor > maxFactor)
+        if (factor < 0 || factor == 0 && !allowZero || factor > maxFactor)
             throw Invalid("Root-relative rem requires a bounded positive finite multiplier.", offset);
         return factor;
     }
@@ -360,10 +381,8 @@ internal static class InlineCss
             !double.IsFinite(number) || number <= 0)
             throw Invalid("Relative font-size requires a positive finite percentage or em length.", offset);
         var scale = percent ? number / 100 : number;
-        // The minimum supported parent font size is 1pt; a larger factor can
-        // never yield an allowed computed size even on the smallest parent.
-        if (!double.IsFinite(scale) || scale > 144)
-            throw Invalid("Relative font-size exceeds the supported 1–144pt computed range.", offset);
+        if (!double.IsFinite(scale))
+            throw Invalid("Relative font-size requires a positive finite percentage or em length.", offset);
         return scale;
     }
 
@@ -377,8 +396,8 @@ internal static class InlineCss
         if (!percent && !em) return null;
         var number = Number(percent ? value[..^1] : value[..^2], offset);
         var multiple = percent ? number / 100 : number;
-        if (multiple <= 0 || multiple > 10)
-            throw Invalid("Percentage/em line-height must be positive and at most 10 times the font-size.", offset);
+        if (multiple < 0)
+            throw Invalid("A percentage or em line-height must not be negative.", offset);
         return multiple;
     }
 

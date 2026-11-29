@@ -43,6 +43,8 @@ public sealed class TransitionTests
     [TestCase("transition-behavior:allow-discrete, normal")]
     [TestCase("-webkit-transition:opacity .15s linear")]
     [TestCase("-webkit-transition-duration:.3s")]
+    [TestCase("transition:opacity .3s linear(0, 0.25 75%, 1)")]
+    [TestCase("transition-timing-function:linear(0, 25% 0.5 50%, 1), ease")]
     public void AcceptedValuesRenderLikeThePageWithoutThem(string declarations)
     {
         Assert.That(Pdf(Report(declarations)), Is.EqualTo(Pdf(Report(""))));
@@ -59,7 +61,9 @@ public sealed class TransitionTests
     [TestCase("transition:opacity cubic-bezier(2, 0, 1, 1)", "transition supports only none")]
     [TestCase("transition:opacity steps(0)", "transition supports only none")]
     [TestCase("transition:opacity steps(1, jump-none)", "transition supports only none")]
-    [TestCase("transition:opacity linear(0, 1)", "transition supports only none")]
+    [TestCase("transition:opacity linear(1)", "transition supports only none")]
+    [TestCase("transition:opacity linear(0, 50%, 1)", "transition supports only none")]
+    [TestCase("transition:opacity linear(0, 1 2)", "transition supports only none")]
     [TestCase("transition:opacity, inherit", "transition supports only none")]
     [TestCase("transition-property:none, opacity", "transition-property supports only none or a comma-separated list of property names")]
     [TestCase("transition-property:revert, opacity", "transition-property supports only none")]

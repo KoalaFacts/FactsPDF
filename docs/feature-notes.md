@@ -202,7 +202,15 @@ Box lengths (`width`, `min-`/`max-width`, `height`, padding, margins, border wid
 
 ### Font-size keywords and spacing ranges
 
-`font-size` keywords use Chrome's size table for a 16px medium: `xx-small` 6.75pt, `x-small` 7.5pt, `small` 9.75pt, `medium` 12pt, `large` 13.5pt, `x-large` 18pt, `xx-large` 24pt, `xxx-large` (and `-webkit-xxx-large`) 36pt; `larger` and `smaller` scale the parent by 1.2. The earlier CSS 2 factors (7.2pt to 14.4pt) were not what Chrome prints. `letter-spacing` and `word-spacing` take nonnegative lengths up to 1000pt (a safety bound, previously 24pt); negative, percentage and `calc()` spacing stay refused. Parity kind `block-box-model`.
+`font-size` keywords use Chrome's size table for a 16px medium: `xx-small` 6.75pt, `x-small` 7.5pt, `small` 9.75pt, `medium` 12pt, `large` 13.5pt, `x-large` 18pt, `xx-large` 24pt, `xxx-large` (and `-webkit-xxx-large`) 36pt; `larger` and `smaller` scale the parent by 1.2. The earlier CSS 2 factors (7.2pt to 14.4pt) were not what Chrome prints. `letter-spacing` takes nonnegative lengths up to 1000pt (a safety bound, previously 24pt); negative and percentage letter spacing stay refused. Parity kind `block-box-model`.
+
+### Font size, line height and word spacing ranges as in Chrome
+
+`font-size` takes any positive size: the 1–144pt bound is gone, an absolute size may be below 1pt, and the computed size is clamped to Chrome's maximum of 10000px (7500pt); a line taller than the page fails at layout (`FPDF1302`) like any other oversized line. `font-size:0` and a relative size that computes below 1pt (where Chrome's minimum logical font size takes part) still fail `FPDF1202`. `line-height` takes any non-negative value, zero and multipliers above 10 included, plus `ex`, `ch`, `lh` (the parent's line height, as CSS Values 4 defines it inside `line-height`) and `rlh`. `word-spacing` takes negative lengths (em, rem, ex, ch and calc() too) and has no upper bound; percentages are invalid in Chrome and fail. An `ex`, `ch`, `lh` or `rlh` term now resolves against the font wherever it stands in a multi-term value (`object-position:2ex 0`, `transform-origin:1ch 3pt`); before, only a final term did. Tests: `FontSizeRangeTests`, `LineHeightUnitsTests`, `WordSpacingTests`, `ObjectFitTests`, `TransformOriginTests`.
+
+### Viewport units in the font shorthand, print units in the CLI and SVG lengths
+
+The `font` shorthand resolves viewport units for its size and line height like the longhands (`font:5vw/2vw serif`); math functions inside it still fail `FPDF1202`. The CLI options `--margin`, `--page-width` and `--page-height` accept `pc` and `q` with the other print units. SVG length attributes (`width`, `height`, `x`, `r`, `stroke-width` ...) accept the absolute CSS units `pt`, `pc`, `in`, `cm`, `mm` and `q` besides user units and `px`; `em`, `ex`, viewport units and percentages on shape geometry there still fail `FPDF1103`, and viewport units in `@page` descriptors fail `FPDF1202`. `transition` and `transition-timing-function` (and the animation easing) accept `linear()` with two or more stops. Tests: `CssMathTests`, `CliPageMarginTests`, `InlineSvgTests`, `TransitionTests`.
 
 ### Sibling combinators, nesting, layers, math and viewport units
 
@@ -331,7 +339,11 @@ distribution remain separate.
 
 ### Modern colour functions
 
-`lab()`, `lch()`, `oklab()`, `oklch()` and `color(srgb | srgb-linear | display-p3 | a98-rgb | prophoto-rgb | rec2020 | xyz | xyz-d50 | xyz-d65)` convert to sRGB as Chrome writes them into its PDF (XYZ with Bradford adaptation, channel-wise clipping to the sRGB gamut), with alpha (`ModernColorTests.cs`).
+`lab()`, `lch()`, `oklab()`, `oklch()` and `color(srgb | srgb-linear | display-p3 | a98-rgb | prophoto-rgb | rec2020 | xyz | xyz-d50 | xyz-d65)` convert to sRGB as Chrome writes them into its PDF (XYZ with Bradford adaptation, channel-wise clipping to the sRGB gamut), with alpha (`ModernColorTests.cs`). They work in SVG `fill`, `stroke` and `color` attributes as well, and their channels may be calc()/min()/max()/clamp() of numbers and percentages.
+
+### The full rgb(), hsl() and hwb() channel grammar
+
+`rgb()`/`rgba()` and `hsl()`/`hsla()` read every channel form Chrome reads: the legacy comma form (rgb channels all numbers or all percentages, hsl saturation and lightness percentages) and the modern space form, where numbers and percentages mix freely, `none` is a missing channel or alpha (painted as zero) and hsl saturation and lightness may be plain numbers. Fractional channels round half up to a byte; out-of-range channels clamp (rgb to 0-255 or 0-100%, saturation and lightness to 0-100%); any finite hue is reduced modulo 360 degrees; calc(), min(), max() and clamp() of numbers and percentages fold into a channel or the alpha. `hwb()` is new: whiteness and blackness adding up to 100% or more give the grey w / (w + b), otherwise the pure hue scaled by 1 - w - b and lifted by w. The same forms reach SVG paint attributes and the validated UI colour properties (`caret-color` ...). Relative colour syntax (`from`), `color-mix()`, `light-dark()`, system colours and angles inside a math function fail `FPDF1202`; `rgb(1%,2,3)` (mixed legacy channels), `none` in the legacy form and a comma-separated `hwb()` are invalid in Chrome too. Tests: `CssColorChannelTests`.
 
 ### Opaque `rgb()` and `rgba(…,1)` colours (source-only)
 
@@ -797,9 +809,15 @@ PDF is byte-identical to the page without it. `name=color-scheme` follows Chrome
 resolution (the content is the CSS `color-scheme` grammar; the name matches ASCII
 case-insensitively and is not trimmed): every value that allows light, is `normal` or is invalid
 prints exactly like the page without it, and a value that names `dark` and not `light` prints on the
-dark scheme (below); the first valid meta wins, as in Chrome. A charset other than UTF-8,
-`http-equiv=refresh` and an enforced `Content-Security-Policy` (which can block the page's own styles)
-fail `FPDF1103` (`MetaNameContentTests.cs`).
+dark scheme (below); the first valid meta wins, as in Chrome. `http-equiv=refresh` with a delay of a
+second or more (`content=5`, `content='30; url=...'`) fires only after the page is printed and one whose
+content does not start with a delay is ignored by a browser, so both change nothing; a zero delay
+(`content=0`, `content='.5'`) navigates away before printing and fails `FPDF1103`. An enforced
+`Content-Security-Policy` changes nothing when its directives govern only what a static render never
+loads (`script-src`, `connect-src`, `frame-src`, `object-src`, `form-action`, `upgrade-insecure-requests`,
+unknown names ...); one with `default-src`, `style-src` (and `-elem`/`-attr`), `img-src`, `font-src` or
+`base-uri` can block the page's own styles, images, fonts or base URL and fails `FPDF1103`, as does a
+charset FactsPDF does not decode (`MetaNameContentTests.cs`).
 
 **Dark colour scheme.** A root `color-scheme` that resolves to dark (`html{color-scheme:dark}`,
 `:root{...}`, the html `style` attribute, or the first valid meta; the root declaration beats the meta, and
@@ -929,8 +947,8 @@ uses the documented fixed 7.2/9/10/12/14.4/18/24pt scale.
 `smaller` and `larger` compute from the parent font at 5/6 and 6/5.
 This works through existing cascade, `!important`, inherited text and
 actual PDF glyphs, wrapping and pagination, not merely CSS parsing.
-Unsupported values and computed sizes outside 1–144pt reject with
-`FPDF1202` and protect the previous PDF. The `font` shorthand expands into
+Unsupported values, zero and relative sizes computing below 1pt reject with
+`FPDF1202` and protect the previous PDF (see [the ranges](#font-size-line-height-and-word-spacing-ranges-as-in-chrome)). The `font` shorthand expands into
 these longhands (see [the font shorthand](#the-font-shorthand)); no
 browser system-font selection is implied.
 
@@ -994,7 +1012,7 @@ Controlled report prose can opt into `text-align:justify` to distribute the meas
 
 ### Bounded `word-spacing` (source-only)
 
-Controlled report prose can opt into `word-spacing:0.01in` (equivalent to `0.72pt`) at collapsed word spaces. This changes actual PDF word positions, line wrapping, alignment and pagination; the `normal`/zero path preserves legacy PDF bytes. The renderer uses PDF `TJ` displacement for Courier and embedded CID TrueType, not byte-specific `Tw`. Only nonnegative print lengths up to 24pt are supported. See [word-spacing boundaries](css-stylesheets.md#current-source-bounded-word-spacing).
+Controlled report prose can opt into `word-spacing:0.01in` (equivalent to `0.72pt`) at collapsed word spaces. This changes actual PDF word positions, line wrapping, alignment and pagination; the `normal`/zero path preserves legacy PDF bytes. The renderer uses PDF `TJ` displacement for Courier and embedded CID TrueType, not byte-specific `Tw`. Any length is supported, negative included, as in Chrome (see [the ranges](#font-size-line-height-and-word-spacing-ranges-as-in-chrome)). See [word-spacing boundaries](css-stylesheets.md#current-source-bounded-word-spacing).
 
 ### Current-source LTR text alignment for report labels
 

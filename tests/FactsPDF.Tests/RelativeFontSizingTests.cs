@@ -78,8 +78,6 @@ public sealed class RelativeFontSizingTests
     [TestCase("-10%")]
     [TestCase("0em")]
     [TestCase("-1em")]
-    [TestCase("15000%")]
-    [TestCase("200em")]
     [TestCase("0rem")]
     [TestCase("1ex")]
     [TestCase("env(x)")]
@@ -91,10 +89,19 @@ public sealed class RelativeFontSizingTests
     public void InvalidUnmatchedRuleStillFailsClosed()
         => Reject("<style>#missing{font-size:-5em}</style><p>Protected</p>");
 
-    [TestCase("body{font-size:144pt}p{font-size:125%}")]
-    [TestCase("body{font-size:1pt}p{font-size:50%}")]
-    public void ComputedSizeOutsideOneTo144PointsFailsWithoutOutput(string css)
+    // A relative size computing below 1pt from a relative parent is not modelled (Chrome's minimum
+    // logical font size takes part there); any other positive size is accepted, as in Chrome.
+    [TestCase("body{font-size:5%}")]
+    [TestCase("body{font-size:50%}p{font-size:10%}")]
+    public void RelativeSizeBelowOnePointFailsWithoutOutput(string css)
         => Reject("<style>" + css + "</style><body><p>Protected</p></body>");
+
+    [Test]
+    public void LargeAndSmallAbsoluteBasedSizesAreComputedLikeChrome()
+    {
+        Assert.That(Read("body{font-size:144pt}p{font-size:125%}", "<p>Large</p>")[0].Style.FontSize, Is.EqualTo(180));
+        Assert.That(Read("body{font-size:1pt}p{font-size:50%}", "<p>Small</p>")[0].Style.FontSize, Is.EqualTo(0.5));
+    }
 
     [Test]
     public void UnstyledAndExistingAbsoluteDocumentStayByteStable()
