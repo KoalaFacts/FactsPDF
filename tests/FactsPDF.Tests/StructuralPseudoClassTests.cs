@@ -226,11 +226,12 @@ public sealed class StructuralPseudoClassTests
             Is.EqualTo(new[] { Black, Red }));
         Assert.That(Runs("<style>div > p:only-child{color:#f00}</style><div><body><p>A</p></body></div>"), Is.EqualTo(new[] { Red }));
         Assert.That(Runs("<style>div > p:only-child{color:#f00}</style><div><html><head><p>A</p></head></html></div>"), Is.EqualTo(new[] { Red }));
+        Assert.That(Runs("<style>p:first-child{color:#f00}p:last-child{color:#00f}</style><p>A</p><head id=h></head><p>B</p>"),
+            Is.EqualTo(new[] { Red, Blue }));
     }
 
     [TestCase("<p>A</p><body class=x><p>B</p></body>")]
     [TestCase("<html><head></head><body><div><html lang=en><p>A</p></html></div></body></html>")]
-    [TestCase("<p>A</p><head id=h></head>")]
     public void IgnoredDocumentTagsWithAttributesFail(string html)
         => Fails("<style>p:first-child{color:red}</style>" + html, "FPDF1101");
 

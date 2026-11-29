@@ -121,6 +121,9 @@ internal static class CssSyntaxAdapter
                 // var() syntax is). It keeps one cascade order for every declaration it expands into.
                 if (name == "color-scheme" && CssVariables.ContainsVar(node.Values))
                     throw new FactsPdfException("FPDF1202", "var() in color-scheme is not supported: the scheme decides the canvas before any element is computed.", node.Span.Start);
+                // A var() value is noted as if it were a colour or none: what it resolves to is known only per element.
+                if (name is "appearance" or "accent-color" && CssVariables.ContainsVar(node.Values))
+                    NoteFormLook(name, node, budget, hostSelectors, hostElement);
                 if (CssVariables.ContainsVar(node.Values))
                 {
                     CssVariables.ValidateReferences(node.Values);
@@ -155,6 +158,7 @@ internal static class CssSyntaxAdapter
                 {
                     ValidateInteractionOnly(name, node);
                     if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
+                    if (name is "appearance" or "accent-color") NoteFormLook(name, node, budget, hostSelectors, hostElement);
                     // quotes picks the marks q elements and open-quote/close-quote content insert: it cascades.
                     if (name == "quotes")
                     {
@@ -178,9 +182,12 @@ internal static class CssSyntaxAdapter
                 // those are known, like a var() declaration. The expression is checked now.
                 if (CssMath.Contains(node.Values))
                 {
-                    if (name == "font")
+                    // A viewport length is the same number of points for the size and the line height, so
+                    // the shorthand resolves it like any longhand; a math function would need the parent's
+                    // font for the size and the element's own for the line height.
+                    if (name == "font" && node.Values.Any(CssMath.IsMathFunction))
                         throw new FactsPdfException("FPDF1202",
-                            "Math functions and viewport lengths are not supported inside the font shorthand; write font-size and line-height separately.", node.Span.Start);
+                            "Math functions are not supported inside the font shorthand; write font-size and line-height separately.", node.Span.Start);
                     _ = CssMath.Resolve(node.Values, new(12, 12, 600, 800, name is "font-size" or "line-height" ? 12 : null), name);
                     budget.UsesVariables = true;
                     output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
@@ -1880,6 +1887,40 @@ internal static class CssSyntaxAdapter
                 node.Span.Start);
     }
 
+    // appearance:none or base replaces a form control's native look with its CSS boxes, and accent-color recolours a
+    // checked checkbox or radio button or a progress bar's value; neither changes any other box, so both are validated
+    // and dropped, and the first declaration that could reach a control is noted for FormControls to fail on. appearance
+    // is not inherited, so a rule counts only when its subject can be a drawn control (input, button, select, textarea,
+    // meter, progress); accent-color is inherited, so
+    // any rule counts. A rule whose subject never matches (a never-matching pseudo-class or pseudo-element such as
+    // ::-webkit-search-decoration) counts for neither. The other appearance keywords behave like auto.
+    private static void NoteFormLook(string name, CssDeclarationNode node, CssBudget budget, CssSelector[]? hostSelectors, string? hostElement)
+    {
+        var accent = name == "accent-color";
+        if (accent ? budget.AccentColorOffset >= 0 : budget.AppearanceOffset >= 0) return;
+        string? keyword = null;
+        var count = 0;
+        foreach (var value in node.Values)
+        {
+            if (value is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            count++;
+            keyword = value is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word } ? word.Value.ToLowerInvariant() : null;
+        }
+        if (count == 1 && keyword is not null && (accent
+                ? keyword is "auto" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"
+                : keyword is not ("none" or "base")))
+            return;
+        bool Reaches(CssSelector selector) => (accent || selector.PseudoElement == CssPseudoElement.None)
+            && !Array.Exists(selector.Rightmost.PseudoClasses, pseudo => pseudo.Kind == CssPseudoKind.Never)
+            && (accent || selector.Rightmost.Type is not { } type || type == "*" || FormControls.Tag(type));
+        var reaches = hostElement is not null
+            ? accent || FormControls.Tag(hostElement.ToLowerInvariant())
+            : hostSelectors is null || Array.Exists(hostSelectors, Reaches);
+        if (!reaches) return;
+        if (accent) budget.AccentColorOffset = node.Span.Start;
+        else budget.AppearanceOffset = node.Span.Start;
+    }
+
     // color-scheme: normal, or one or more scheme names (light, dark or custom identifiers)
     // with at most one "only" at the start or end; normal, only and CSS-wide keywords cannot
     // be scheme names.
@@ -1904,8 +1945,8 @@ internal static class CssSyntaxAdapter
     }
 
     // Exactly `count` colours: a named colour, transparent, currentColor, #rgb, #rgba, #rrggbb,
-    // #rrggbbaa or an rgb()/rgba()/hsl()/hsla() function of numbers, percentages, angles, commas
-    // and "/". Alpha is allowed because the colour is validated and dropped, never painted.
+    // #rrggbbaa or any colour function the color property accepts (see CanonicalColor). Alpha is
+    // allowed because the colour is validated and dropped, never painted.
     private static bool UiColours(CssDeclarationNode node, int count)
     {
         var colours = 0;
@@ -1932,23 +1973,16 @@ internal static class CssSyntaxAdapter
                 if (!char.IsAsciiHexDigit(token.Value[i])) return false;
             return true;
         }
-        if (component is not CssFunctionComponent function
-            || function.Name.ToLowerInvariant() is not ("rgb" or "rgba" or "hsl" or "hsla")) return false;
-        var channels = 0;
-        for (var i = 0; i < function.Values.Count; i++)
+        if (component is not CssFunctionComponent) return false;
+        // A colour function is valid exactly when the color property would accept it.
+        try
         {
-            if (function.Values[i] is not CssTokenComponent { Token: var item }) return false;
-            switch (item.Kind)
-            {
-                case CssSyntaxTokenKind.Whitespace or CssSyntaxTokenKind.Comma: break;
-                case CssSyntaxTokenKind.Delim when item.Value == "/": break;
-                case CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Percentage or CssSyntaxTokenKind.Dimension:
-                    channels++;
-                    break;
-                default: return false;
-            }
+            return CanonicalColor(component) is CssTokenComponent;
         }
-        return channels is 3 or 4;
+        catch (FactsPdfException error) when (error.Code == "FPDF1202")
+        {
+            return false;
+        }
     }
 
     private static bool ScrollbarGutterBothEdges(CssDeclarationNode node)
@@ -2150,6 +2184,7 @@ internal static class CssSyntaxAdapter
     // cubic-bezier(x1, y1, x2, y2) with x1 and x2 in [0, 1], or steps(n[, position]) with n >= 1.
     private static bool EasingFunction(CssFunctionComponent function)
     {
+        if (function.Name.Equals("linear", StringComparison.OrdinalIgnoreCase)) return LinearEasing(function);
         var steps = function.Name.Equals("steps", StringComparison.OrdinalIgnoreCase);
         if (!steps && !function.Name.Equals("cubic-bezier", StringComparison.OrdinalIgnoreCase)) return false;
         CssSyntaxToken first = default, second = default;
@@ -2181,6 +2216,36 @@ internal static class CssSyntaxAdapter
         var position = second.Kind == CssSyntaxTokenKind.Ident ? second.Value.ToLowerInvariant() : "";
         return position is "jump-start" or "jump-end" or "jump-both" or "start" or "end"
             || (position == "jump-none" && stepCount >= 2);
+    }
+
+    // CSS Easing 2 linear(): two or more comma-separated stops, each one finite number with up to two
+    // percentages in either order (linear(0, 0.25 75%, 1)).
+    private static bool LinearEasing(CssFunctionComponent function)
+    {
+        int stops = 0, numbers = 0, percentages = 0;
+        var empty = true;
+        for (var i = 0; i <= function.Values.Count; i++)
+        {
+            var component = i < function.Values.Count ? function.Values[i] : null;
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (component is null or CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Comma })
+            {
+                if (empty || numbers != 1) return false;
+                stops++;
+                if (component is null) break;
+                numbers = percentages = 0;
+                empty = true;
+                continue;
+            }
+            if (component is not CssTokenComponent { Token: var token }
+                || token.Kind is not (CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Percentage)
+                || !double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value))
+                return false;
+            empty = false;
+            if (token.Kind == CssSyntaxTokenKind.Number ? ++numbers > 1 : ++percentages > 2) return false;
+        }
+        return stops >= 2;
     }
 
     private static bool Time(CssSyntaxToken token, bool nonNegative) =>
@@ -2377,70 +2442,95 @@ internal static class CssSyntaxAdapter
         _ => throw new FactsPdfException("FPDF1201", $"CSS property '{name}' is not supported.", offset)
     };
 
-    // The AST retains CSS functions rather than accepting arbitrary raw text.
-    // Fail closed on unsupported units, arithmetic and nested functions: only bounded
-    // rgb()/hsl() colours (with optional alpha) can be painted as PDF RGB.
+    // rgb()/rgba(), hsl()/hsla() and hwb() (CSS Color 4) lowered to the hex colour Chrome paints:
+    // #rrggbb, or #rrggbbaa when translucent. Both legacy forms (comma-separated, channels of one
+    // type, no none) and modern forms (space-separated, numbers and percentages mixed freely, none
+    // for a missing channel, optional "/ alpha") are read; hwb() has only the modern form. Channels
+    // clamp to their range as Chrome clamps them (rgb 0-255 or 0-100%, saturation, lightness,
+    // whiteness and blackness 0-100%) and round half up to a byte; any finite hue is reduced modulo
+    // 360 degrees. calc(), min(), max() and clamp() of numbers and percentages fold into a channel.
+    // Relative colour syntax (from), color-mix(), light-dark() and other functions fail FPDF1202.
     private static CssSyntaxComponent CanonicalColor(CssSyntaxComponent component)
     {
         if (component is not CssFunctionComponent function) return component;
         var name = function.Name.ToLowerInvariant();
         if (name is "lab" or "lch" or "oklab" or "oklch" or "color") return ModernColor(name, function);
-        if (name is not ("rgb" or "rgba" or "hsl" or "hsla"))
+        if (name is not ("rgb" or "rgba" or "hsl" or "hsla" or "hwb"))
             throw new FactsPdfException("FPDF1202",
-                "Only rgb()/rgba(), hsl()/hsla(), lab(), lch(), oklab(), oklch() and color() colour functions are supported.", function.Span.Start);
+                "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+                function.Span.Start);
 
-        var tokens = new List<CssSyntaxToken>();
-        var spaced = new List<bool>();
-        var whitespace = false;
-        foreach (var entry in function.Values)
-        {
-            if (entry is not CssTokenComponent item)
-                throw new FactsPdfException("FPDF1202", "Nested colour functions are unsupported.", entry.Span.Start);
-            if (item.Token.Kind == CssSyntaxTokenKind.Whitespace)
-            {
-                whitespace = true;
-                continue;
-            }
-            tokens.Add(item.Token);
-            spaced.Add(whitespace);
-            whitespace = false;
-        }
+        var tokens = ColorChannelTokens(function);
+        if (tokens.Count > 0 && tokens[0] is { Kind: CssSyntaxTokenKind.Ident } first
+            && first.Value.Equals("from", StringComparison.OrdinalIgnoreCase))
+            throw new FactsPdfException("FPDF1202", "Relative colour syntax (from) is not supported.", first.Span.Start);
 
-        // CSS Color 4 makes rgba()/hsla() aliases of rgb()/hsl(). Both accept the
-        // legacy comma form (three channels, optional comma alpha) and the modern
-        // space form (three space-separated channels, optional "/ alpha"). Alpha
-        // is clamped to [0, 1] and painted with PDF constant alpha.
-        var commaForm = tokens.Count is 5 or 7;
+        // The legacy comma form: three channels and an optional alpha, separated by commas. The modern
+        // form: three channels and an optional "/ alpha", without commas.
+        var commaForm = name != "hwb" && tokens.Count is 5 or 7;
         if (commaForm)
             for (var i = 1; i < tokens.Count; i += 2)
                 commaForm &= tokens[i].Kind == CssSyntaxTokenKind.Comma;
-        var spaceForm = !commaForm && tokens.Count is 3 or 5 && spaced[1] && spaced[2] &&
-            (tokens.Count == 3 || tokens[3] is { Kind: CssSyntaxTokenKind.Delim, Value: "/" });
+        var spaceForm = !commaForm && (tokens.Count == 3
+            || tokens.Count == 5 && tokens[3] is { Kind: CssSyntaxTokenKind.Delim, Value: "/" });
+        if (spaceForm)
+            foreach (var token in tokens)
+                spaceForm &= token.Kind != CssSyntaxTokenKind.Comma;
         if (!commaForm && !spaceForm)
-            throw new FactsPdfException("FPDF1202", name is "hsl" or "hsla"
-                    ? "hsl() needs hue and two percentages, comma- or space-separated, with optional alpha."
-                    : "rgb() needs three same-unit channels, comma- or space-separated, with optional alpha.",
+            throw new FactsPdfException("FPDF1202", name switch
+                {
+                    "hsl" or "hsla" => "hsl() needs a hue, a saturation and a lightness, comma- or space-separated, with optional alpha.",
+                    "hwb" => "hwb() needs a hue, a whiteness and a blackness, space-separated, with an optional / alpha.",
+                    _ => "rgb() needs three channels, comma- or space-separated, with optional alpha."
+                },
                 function.Span.Start);
         CssSyntaxToken Channel(int index) => tokens[commaForm ? 2 * index : index];
-        var alphaByte = tokens.Count > 3 + (commaForm ? 2 : 0) ? AlphaByte(tokens[^1]) : 255;
-        // A translucent colour lowers to #rrggbbaa; an opaque one keeps the exact #rrggbb token.
-        CssTokenComponent Lowered(string hex)
+        static bool IsNone(CssSyntaxToken token) => token.Kind == CssSyntaxTokenKind.Ident
+            && token.Value.Equals("none", StringComparison.OrdinalIgnoreCase);
+        var alphaByte = 255;
+        if (tokens.Count > 3 + (commaForm ? 2 : 0))
         {
+            var alpha = tokens[^1];
+            // none is a missing alpha, which paints as zero; the legacy form has no none.
+            alphaByte = spaceForm && IsNone(alpha) ? 0 : AlphaByte(alpha);
+        }
+        // A translucent colour lowers to #rrggbbaa; an opaque one keeps the exact #rrggbb token.
+        CssTokenComponent Lowered(decimal red, decimal green, decimal blue)
+        {
+            var hex = $"{ColorByte(red):x2}{ColorByte(green):x2}{ColorByte(blue):x2}";
             if (alphaByte != 255) hex += alphaByte.ToString("x2", System.Globalization.CultureInfo.InvariantCulture);
             return new CssTokenComponent(new CssSyntaxToken(CssSyntaxTokenKind.Hash, hex, "#" + hex, function.Span));
         }
 
-        // Independently authored HSL report colours share the existing RGB
-        // PDF paint path. The bounded subset accepts numbers or deg hue in
-        // [-3600,3600] and saturation/lightness percentages. No colour-space or
-        // blending fallback.
-        if (name is "hsl" or "hsla")
+        if (name is "rgb" or "rgba")
         {
-            var hueToken = Channel(0);
-            // Degrees per unit (CSS Values <angle>); a plain number is degrees.
-            var degreesPerUnit = hueToken.Kind == CssSyntaxTokenKind.Number ? 1m
-                : hueToken.Kind != CssSyntaxTokenKind.Dimension ? 0m
-                : hueToken.Unit?.ToLowerInvariant() switch
+            // The legacy form takes three numbers or three percentages; the modern form mixes them freely.
+            var percentage = Channel(0).Kind == CssSyntaxTokenKind.Percentage;
+            Span<decimal> channels = stackalloc decimal[3];
+            for (var i = 0; i < channels.Length; i++)
+            {
+                var token = Channel(i);
+                if (spaceForm && IsNone(token)) continue;
+                if (token.Kind is not (CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Percentage)
+                    || commaForm && (token.Kind == CssSyntaxTokenKind.Percentage) != percentage)
+                    throw new FactsPdfException("FPDF1202", commaForm
+                            ? "Comma-separated rgb() channels must be all numbers or all percentages."
+                            : "rgb() channels are numbers, percentages or none.",
+                        token.Span.Start);
+                channels[i] = token.Kind == CssSyntaxTokenKind.Percentage
+                    ? Math.Clamp(ColorNumber(token), 0m, 100m) * 255m / 100m
+                    : Math.Clamp(ColorNumber(token), 0m, 255m);
+            }
+            return Lowered(channels[0], channels[1], channels[2]);
+        }
+
+        // HSL and HWB share the hue. A plain number is degrees.
+        decimal Hue(CssSyntaxToken token)
+        {
+            if (spaceForm && IsNone(token)) return 0m;
+            var degreesPerUnit = token.Kind == CssSyntaxTokenKind.Number ? 1m
+                : token.Kind != CssSyntaxTokenKind.Dimension ? 0m
+                : token.Unit?.ToLowerInvariant() switch
                 {
                     "deg" => 1m,
                     "grad" => 0.9m,
@@ -2450,37 +2540,46 @@ internal static class CssSyntaxAdapter
                 };
             if (degreesPerUnit == 0m)
                 throw new FactsPdfException("FPDF1202",
-                    "HSL hue must be a number or an angle in deg, grad, rad or turn.", hueToken.Span.Start);
-            // Use decimal throughout HSL channel calculation. Binary double
-            // cancellation at 5% / 95% turns exact .5 byte midpoints into
-            // 25.499999... and silently changes the promised 8-bit PDF ink.
-            if (!decimal.TryParse(hueToken.Value,
-                    System.Globalization.NumberStyles.Float,
-                    System.Globalization.CultureInfo.InvariantCulture, out var hue) ||
-                Math.Abs(hue) > 3600m / degreesPerUnit ||
-                (hue *= degreesPerUnit) is < -3600m or > 3600m)
-                throw new FactsPdfException("FPDF1202",
-                    "HSL hue must be finite and between -3600 and 3600 degrees.", hueToken.Span.Start);
-            decimal Percent(int index)
-            {
-                var channel = Channel(index);
-                if (channel.Kind != CssSyntaxTokenKind.Percentage ||
-                    !decimal.TryParse(channel.Value, System.Globalization.NumberStyles.Float,
-                        System.Globalization.CultureInfo.InvariantCulture, out var value) ||
-                    value is < 0m or > 100m)
-                    throw new FactsPdfException("FPDF1202",
-                        "HSL saturation and lightness must be percentages from 0% to 100%.",
-                        channel.Span.Start);
-                return value / 100m;
-            }
-            var saturation = Percent(1);
-            var lightness = Percent(2);
-            var normalizedHue = ((hue % 360m) + 360m) % 360m;
+                    $"The {name}() hue must be a number or an angle in deg, grad, rad or turn.", token.Span.Start);
+            // Exact decimal arithmetic for ordinary hues keeps the byte midpoints of the earlier
+            // bounded path; a hue beyond ten turns is reduced modulo 360 in binary first.
+            if (decimal.TryParse(token.Value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var exact)
+                && Math.Abs(exact) <= 3600m / degreesPerUnit && Math.Abs(exact * degreesPerUnit) <= 3600m)
+                return exact * degreesPerUnit;
+            if (!double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var wide)
+                || !double.IsFinite(wide *= (double)degreesPerUnit))
+                throw new FactsPdfException("FPDF1202", $"The {name}() hue must be finite.", token.Span.Start);
+            return (decimal)(wide % 360d);
+        }
+        // Saturation, lightness, whiteness and blackness: percentages (numbers too in the modern
+        // form, 50 meaning 50%), clamped to 0-100% and returned as a fraction. Chrome does not clamp an
+        // hsl() saturation above 100% (hsl(15 150% 50%) prints as #ff2000, not #ff4000): only the
+        // resulting channels are clamped, in ColorByte.
+        decimal Percent(int index, bool unboundedAbove = false)
+        {
+            var token = Channel(index);
+            if (spaceForm && IsNone(token)) return 0m;
+            if (token.Kind != CssSyntaxTokenKind.Percentage && !(spaceForm && token.Kind == CssSyntaxTokenKind.Number))
+                throw new FactsPdfException("FPDF1202", commaForm
+                        ? "Comma-separated hsl() saturation and lightness must be percentages."
+                        : $"{name}() channels after the hue are percentages, numbers or none.",
+                    token.Span.Start);
+            var percent = ColorNumber(token);
+            return (unboundedAbove ? Math.Max(percent, 0m) : Math.Clamp(percent, 0m, 100m)) / 100m;
+        }
+        var hue = Hue(Channel(0));
+        var normalizedHue = ((hue % 360m) + 360m) % 360m;
+        // The fully saturated, half-lightness colour of a hue (CSS Color 4 hslToRgb), scaled into
+        // [low, low + span] per channel. Decimal arithmetic keeps exact .5 byte midpoints exact.
+        (decimal R, decimal G, decimal B) Hsl(decimal saturation, decimal lightness)
+        {
             var chroma = (1m - Math.Abs(2m * lightness - 1m)) * saturation;
             var sector = normalizedHue / 60m;
             var x = chroma * (1m - Math.Abs(sector % 2m - 1m));
             var m = lightness - chroma / 2m;
-            (decimal red, decimal green, decimal blue) = sector switch
+            var (red, green, blue) = sector switch
             {
                 < 1m => (chroma, x, 0m),
                 < 2m => (x, chroma, 0m),
@@ -2489,38 +2588,63 @@ internal static class CssSyntaxAdapter
                 < 5m => (x, 0m, chroma),
                 _ => (chroma, 0m, x)
             };
-            static byte Byte(decimal channel) =>
-                (byte)decimal.Round(channel * 255m, 0, MidpointRounding.AwayFromZero);
-            return Lowered($"{Byte(red + m):x2}{Byte(green + m):x2}{Byte(blue + m):x2}");
+            return (red + m, green + m, blue + m);
         }
-
-        // Accept uniform percent-channel RGB in controlled print colours.
-        // Preserve integer-channel behaviour, but never mix number and percent
-        // syntax; decimal rounding gives deterministic exact byte midpoints.
-        var channels = new byte[3];
-        var percentage = Channel(0).Kind == CssSyntaxTokenKind.Percentage;
-        for (var i = 0; i < channels.Length; i++)
+        if (name is "hsl" or "hsla")
         {
-            var token = Channel(i);
-            if (percentage)
-            {
-                if (token.Kind != CssSyntaxTokenKind.Percentage ||
-                    !decimal.TryParse(token.Value, System.Globalization.NumberStyles.Float,
-                        System.Globalization.CultureInfo.InvariantCulture, out var value) ||
-                    value is < 0m or > 100m)
-                    throw new FactsPdfException("FPDF1202",
-                        "RGB percentage channels must be uniformly from 0% to 100%.", token.Span.Start);
-                channels[i] = (byte)decimal.Round(value * 255m / 100m, 0,
-                    MidpointRounding.AwayFromZero);
-            }
-            else if (token.Kind != CssSyntaxTokenKind.Number || !token.IsInteger ||
-                !byte.TryParse(token.Value, System.Globalization.NumberStyles.None,
-                    System.Globalization.CultureInfo.InvariantCulture, out channels[i]))
-                throw new FactsPdfException("FPDF1202",
-                    "RGB channels must be all integers 0–255 or all percentages 0–100%.", token.Span.Start);
+            var (red, green, blue) = Hsl(Percent(1, unboundedAbove: true), Percent(2));
+            return Lowered(red * 255m, green * 255m, blue * 255m);
         }
-        return Lowered($"{channels[0]:x2}{channels[1]:x2}{channels[2]:x2}");
+        // hwb(): whiteness and blackness that add up to 100% or more give the grey w / (w + b);
+        // otherwise the pure hue is scaled by (1 - w - b) and lifted by w.
+        var whiteness = Percent(1);
+        var blackness = Percent(2);
+        if (whiteness + blackness >= 1m)
+        {
+            var grey = whiteness / (whiteness + blackness) * 255m;
+            return Lowered(grey, grey, grey);
+        }
+        var (pureRed, pureGreen, pureBlue) = Hsl(1m, 0.5m);
+        var scale = 1m - whiteness - blackness;
+        return Lowered((pureRed * scale + whiteness) * 255m, (pureGreen * scale + whiteness) * 255m,
+            (pureBlue * scale + whiteness) * 255m);
     }
+
+    // The non-whitespace tokens of a colour function, with each calc(), min(), max() or clamp() of
+    // numbers and percentages folded into the one number or percentage token it resolves to. A math
+    // result of another type (a length) stays a token the channel then rejects; any other nested
+    // function fails.
+    private static List<CssSyntaxToken> ColorChannelTokens(CssFunctionComponent function)
+    {
+        var tokens = new List<CssSyntaxToken>();
+        foreach (var entry in function.Values)
+        {
+            var item = entry;
+            if (CssMath.IsMathFunction(item))
+                item = CssMath.Resolve([item], new CssMathContext(0, 0, 0, 0, null), "opacity")[0];
+            if (item is not CssTokenComponent token)
+                throw new FactsPdfException("FPDF1202", "Nested colour functions are unsupported.", entry.Span.Start);
+            if (token.Token.Kind != CssSyntaxTokenKind.Whitespace) tokens.Add(token.Token);
+        }
+        return tokens;
+    }
+
+    // A colour channel number, exact in decimal; a magnitude decimal cannot hold saturates (every
+    // channel clamps to a small range) and an underflow is zero.
+    private static decimal ColorNumber(CssSyntaxToken token)
+    {
+        if (decimal.TryParse(token.Value, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var exact))
+            return exact;
+        if (!double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var wide) || double.IsNaN(wide))
+            throw new FactsPdfException("FPDF1202", "A colour channel must be a finite number.", token.Span.Start);
+        return wide > 1 ? decimal.MaxValue : wide < -1 ? decimal.MinValue : 0m;
+    }
+
+    // A channel in 0-255 rounded half up to a byte, as Chrome stores a legacy sRGB colour.
+    private static byte ColorByte(decimal channel)
+        => (byte)decimal.Round(Math.Clamp(channel, 0m, 255m), 0, MidpointRounding.AwayFromZero);
 
     // lab(), lch(), oklab(), oklch() and color() (CSS Color 4): space-separated channels with an optional
     // "/ alpha", converted to sRGB as Chrome paints them (CssModernColors) and lowered to #rrggbb[aa]. The
@@ -2528,13 +2652,7 @@ internal static class CssSyntaxAdapter
     // dashed colour spaces need CSS Color 5 and @color-profile and fail.
     private static CssTokenComponent ModernColor(string name, CssFunctionComponent function)
     {
-        var tokens = new List<CssSyntaxToken>();
-        foreach (var entry in function.Values)
-        {
-            if (entry is not CssTokenComponent item)
-                throw new FactsPdfException("FPDF1202", "Nested colour functions are unsupported.", entry.Span.Start);
-            if (item.Token.Kind != CssSyntaxTokenKind.Whitespace) tokens.Add(item.Token);
-        }
+        var tokens = ColorChannelTokens(function);
         var at = 0;
         CssModernColors.Space space = default;
         if (name == "color")
@@ -3036,7 +3154,7 @@ internal static class CssSyntaxAdapter
             // Parse relative syntax even for a rule that does not match any
             // element. Actual parent-relative resolution happens after cascade.
             if (!InlineCss.KeywordFontSize(token, ValidationStyle.FontSize).HasValue
-                && !InlineCss.RootRelativeScale(token, offset, 144).HasValue
+                && !InlineCss.RootRelativeScale(token, offset, double.MaxValue).HasValue
                 && !InlineCss.RelativeFontSizeScale(token, offset).HasValue)
                 _ = InlineCss.Apply(ValidationStyle with { }, name, token,
                     paragraph: true, inline: false, offset);
@@ -3046,7 +3164,9 @@ internal static class CssSyntaxAdapter
             // A valid relative value may fit a computed 30pt element but not
             // the static 12pt validation style. Defer computed-height bounds
             // to the winning declaration, as for relative font-size.
-            if (!InlineCss.RootRelativeScale(token, offset, 1440).HasValue
+            if (CssBoxValues.UsesFontMetricUnit(token))
+                _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            else if (!InlineCss.RootRelativeScale(token, offset, double.MaxValue, allowZero: true).HasValue
                 && !InlineCss.RelativeLineHeightScale(token, offset).HasValue)
                 _ = InlineCss.Apply(ValidationStyle with { }, name, token,
                     paragraph: true, inline: false, offset);
@@ -3056,7 +3176,9 @@ internal static class CssSyntaxAdapter
         {
             // Check syntax even for an unmatched selector, but resolve the
             // final font and bounded glyph advance only for the CSS winner.
-            _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            // word-spacing may be negative; the magnitude is checked.
+            _ = CssBoxValues.Length(name == "word-spacing" && token.StartsWith('-') ? token[1..] : token,
+                offset, allowRem: true, allowEm: true);
         }
         else if (name == "text-decoration-thickness")
         {

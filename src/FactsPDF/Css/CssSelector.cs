@@ -107,11 +107,12 @@ internal readonly record struct CssAttributeMatch(
 // :first-child is :nth-child(1), :last-of-type is :nth-last-of-type(1), and so on. Never is a pseudo-class a
 // printed page can never satisfy (:hover, :focus, :visited, :target, :host and the other user-action, dynamic
 // and shadow tree pseudo-classes); Always is one every element satisfies (:defined, :dir(ltr): every run is
-// laid out left to right).
+// laid out left to right). FormState is a form-control state pseudo-class (:checked, :enabled, :disabled, :default,
+// :placeholder-shown, :required, :optional, :valid, :invalid, :indeterminate), named in its Text.
 internal enum CssPseudoKind : byte
 {
     NthChild, NthLastChild, NthOfType, NthLastOfType, OnlyChild, OnlyOfType, Empty, Not, Root,
-    Is, Where, Has, Lang, Never, Always, Link, ReadOnly, ReadWrite
+    Is, Where, Has, Lang, Never, Always, Link, ReadOnly, ReadWrite, FormState
 }
 
 /// <summary>A pseudo-class. The nth kinds match the positions A×n+B for n ≥ 0 (among the siblings that match

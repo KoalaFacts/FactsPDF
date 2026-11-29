@@ -155,4 +155,15 @@ public sealed partial class ObjectFitTests
     {
         Assert.That(Failure($"<img src='logo' style='{css}'>").Code, Is.EqualTo("FPDF1202"));
     }
+    // Viewport units are percentages of the page area (300pt less two 20pt margins), and an ex or ch term
+    // resolves against the element's font wherever it stands in the value, not only as the last term.
+    [Test]
+    public void ViewportAndFontRelativeTermsPlaceTheContent()
+    {
+        Expect("object-fit:none;object-position:10vw 0", 26, 0, 60, 30);
+        Assert.That(Placed("object-fit:none;font-size:10pt;object-position:2ex 0"),
+            Is.EqualTo(Placed("object-fit:none;font-size:10pt;object-position:2ex 0ex")));
+        Assert.That(Placed("object-fit:none;font-size:10pt;object-position:1ch 0"),
+            Is.EqualTo(Placed("object-fit:none;font-size:10pt;object-position:1ch 0ch")));
+    }
 }

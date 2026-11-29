@@ -169,7 +169,10 @@ Pages read with the tree the HTML parser builds (`HtmlTreeBuilderTests.cs`,
   cells, rows and row groups closed by the next table part, implied `tbody`,
   `tr` and `colgroup`, and every element still open at the end of the input.
   Stray end tags (`</div>` with nothing to close, `</img>`) are ignored as the
-  parser ignores them. Where the parser would reopen a formatting element in the
+  parser ignores them; `</p>` without an open `p` inserts an empty paragraph and
+  `</br>` is a `br`, as in Chrome. A nested `form` start tag (while the parser's
+  form element pointer is set) and a repeated `head` start tag are ignored with
+  their attributes. Where the parser would reopen a formatting element in the
   next block (`<p><b>A<div>`) or move content in front of a table, the page
   still fails `FPDF1101`.
 - All 2,231 named character references, legacy names without a semicolon,
@@ -201,7 +204,15 @@ Box lengths (`width`, `min-`/`max-width`, `height`, padding, margins, border wid
 
 ### Font-size keywords and spacing ranges
 
-`font-size` keywords use Chrome's size table for a 16px medium: `xx-small` 6.75pt, `x-small` 7.5pt, `small` 9.75pt, `medium` 12pt, `large` 13.5pt, `x-large` 18pt, `xx-large` 24pt, `xxx-large` (and `-webkit-xxx-large`) 36pt; `larger` and `smaller` scale the parent by 1.2. The earlier CSS 2 factors (7.2pt to 14.4pt) were not what Chrome prints. `letter-spacing` and `word-spacing` take nonnegative lengths up to 1000pt (a safety bound, previously 24pt); negative, percentage and `calc()` spacing stay refused. Parity kind `block-box-model`.
+`font-size` keywords use Chrome's size table for a 16px medium: `xx-small` 6.75pt, `x-small` 7.5pt, `small` 9.75pt, `medium` 12pt, `large` 13.5pt, `x-large` 18pt, `xx-large` 24pt, `xxx-large` (and `-webkit-xxx-large`) 36pt; `larger` and `smaller` scale the parent by 1.2. The earlier CSS 2 factors (7.2pt to 14.4pt) were not what Chrome prints. `letter-spacing` takes nonnegative lengths up to 1000pt (a safety bound, previously 24pt); negative and percentage letter spacing stay refused. Parity kind `block-box-model`.
+
+### Font size, line height and word spacing ranges as in Chrome
+
+`font-size` takes any positive size: the 1–144pt bound is gone, an absolute size may be below 1pt, and the computed size is clamped to Chrome's maximum of 10000px (7500pt); a line taller than the page fails at layout (`FPDF1302`) like any other oversized line. `font-size:0` still fails `FPDF1202`; a relative size below 1pt paints at its computed size, as Chrome applies no minimum font size when it prints. `line-height` takes any non-negative value, zero and multipliers above 10 included, plus `ex`, `ch`, `lh` (the parent's line height, as CSS Values 4 defines it inside `line-height`) and `rlh`. `word-spacing` takes negative lengths (em, rem, ex, ch and calc() too) and has no upper bound; percentages are invalid in Chrome and fail. An `ex`, `ch`, `lh` or `rlh` term now resolves against the font wherever it stands in a multi-term value (`object-position:2ex 0`, `transform-origin:1ch 3pt`); before, only a final term did. Tests: `FontSizeRangeTests`, `LineHeightUnitsTests`, `WordSpacingTests`, `ObjectFitTests`, `TransformOriginTests`.
+
+### Viewport units in the font shorthand, print units in the CLI and SVG lengths
+
+The `font` shorthand resolves viewport units for its size and line height like the longhands (`font:5vw/2vw serif`); math functions inside it still fail `FPDF1202`. The CLI options `--margin`, `--page-width` and `--page-height` accept `pc` and `q` with the other print units. SVG length attributes (`width`, `height`, `x`, `r`, `stroke-width` ...) accept the absolute CSS units `pt`, `pc`, `in`, `cm`, `mm` and `q` besides user units and `px`; `em`, `ex`, viewport units and percentages on shape geometry there still fail `FPDF1103`, and viewport units in `@page` descriptors fail `FPDF1202`. `transition` and `transition-timing-function` (and the animation easing) accept `linear()` with two or more stops. Tests: `CssMathTests`, `CliPageMarginTests`, `InlineSvgTests`, `TransitionTests`.
 
 ### Sibling combinators, nesting, layers, math and viewport units
 
@@ -214,7 +225,26 @@ Strict mode stays the default: every CSS construct FactsPDF does not render exac
 
 ### Print media queries, @supports and external stylesheets
 
-Stylesheets written for the web now print the way Chrome prints them. `@media` (and the `media` attribute of `style` and stylesheet `link` elements) is evaluated as Chrome evaluates it when printing: `print` and `all` match and `screen` does not, `not`/`only`/`and`/`or` combine conditions, and `width`, `height`, `aspect-ratio` (with `min-`/`max-` and the range syntax `(400px <= width < 700px)`) and `orientation` read the page area, while `color`, `monochrome`, `color-index` and `grid` take a colour page's fixed values. A responsive `@media (max-width:600px)` block therefore applies on an A4 page exactly when Chrome applies it, and a `@media screen` block is skipped instead of failing. `@supports` answers as Chrome's grammar does (true for a declaration FactsPDF compiles, false for one the specifications prove invalid). `<link rel="stylesheet">` and `@import` (with `layer`, `supports()` and media) apply stylesheets the caller supplies by their exact href with `WithStylesheet(href, css)` or `--stylesheet href=path`; nothing is ever downloaded. Media features whose print value is not modelled (`hover`, `resolution`, `prefers-*` …), undecidable `@supports` tests, `@container`, stylesheets that were not supplied and import cycles fail `FPDF1204` ([media queries](css-stylesheets.md#media-queries-supports-and-container), [external stylesheets](css-stylesheets.md#external-stylesheets-and-import), `MediaQueryTests.cs`, `SupportsRuleTests.cs`, `ExternalStylesheetTests.cs`).
+Stylesheets written for the web now print the way Chrome prints them. `@media` (and the `media` attribute of `style` and stylesheet `link` elements) is evaluated as Chrome evaluates it when printing: `print` and `all` match and `screen` does not, `not`/`only`/`and`/`or` combine conditions, and `width`, `height`, `aspect-ratio` (with `min-`/`max-` and the range syntax `(400px <= width < 700px)`) and `orientation` read the page area, while `color`, `monochrome`, `color-index` and `grid` take a colour page's fixed values. A responsive `@media (max-width:600px)` block therefore applies on an A4 page exactly when Chrome applies it, and a `@media screen` block is skipped instead of failing. `@supports` answers as Chrome's grammar does (true for a declaration FactsPDF compiles, false for one the specifications prove invalid). `<link rel="stylesheet">` and `@import` (with `layer`, `supports()` and media) apply stylesheets the caller supplies by their exact href with `WithStylesheet(href, css)` or `--stylesheet href=path`; nothing is ever downloaded. An `@container` size query never holds, since no element is a size container (`container-type` is always `normal`), and its block is dropped as Chrome drops it. Media features whose print value is not modelled (`hover`, `resolution`, `prefers-*` …), undecidable `@supports` tests, `@container` style and scroll-state queries, stylesheets that were not supplied and import cycles fail `FPDF1204` ([media queries](css-stylesheets.md#media-queries-supports-and-container), [external stylesheets](css-stylesheets.md#external-stylesheets-and-import), `MediaQueryTests.cs`, `SupportsRuleTests.cs`, `ExternalStylesheetTests.cs`).
+
+### Media features with @page, constant print features, picture sources and in-document links
+
+Four gaps between FactsPDF and Chrome's print output are closed. Media queries that read the page
+area (`width`, `height`, `aspect-ratio`, `orientation`) now work beside an `@page` size or margin:
+the stylesheets are read again against the page area the `@page` rules leave, as Chrome's print
+viewport is; a page size that depends on those queries, and `em` page margins on a non-initial root
+font size, fail `FPDF1204`. The discrete features Chrome reports as constants when it prints are
+modelled: `scripting: enabled`, `update: none`, `prefers-color-scheme: light`, `no-preference` for
+`prefers-reduced-motion`, `prefers-contrast` and `prefers-reduced-transparency`, and
+`forced-colors: none` ([media queries](css-stylesheets.md#media-queries-supports-and-container),
+`MediaQueryTests.cs`). An `img` or `picture` draws the image Chrome selects when that needs no
+device pixel ratio (one `srcset` candidate without a descriptor or with `1x`, PNG/JPEG source
+types), and `usemap` is accepted as the no-op it is on paper ([srcset, picture and image
+maps](images.md#srcset-picture-and-image-maps), `PictureSourceTests.cs`); before, a `source`
+Chrome would draw was ignored. In-document `#name` links jump to named destinations at the target
+block ([in-document links](css-stylesheets.md#scoped-inline-hyperlink-styling-source-only),
+`FragmentLinkTests.cs`). A `style` element inside a paragraph or inline element now applies like
+any other (`StylesheetTests.cs`).
 
 ### Print-only stylesheet rules for business reports (source-only)
 
@@ -330,7 +360,11 @@ distribution remain separate.
 
 ### Modern colour functions
 
-`lab()`, `lch()`, `oklab()`, `oklch()` and `color(srgb | srgb-linear | display-p3 | a98-rgb | prophoto-rgb | rec2020 | xyz | xyz-d50 | xyz-d65)` convert to sRGB as Chrome writes them into its PDF (XYZ with Bradford adaptation, channel-wise clipping to the sRGB gamut), with alpha (`ModernColorTests.cs`).
+`lab()`, `lch()`, `oklab()`, `oklch()` and `color(srgb | srgb-linear | display-p3 | a98-rgb | prophoto-rgb | rec2020 | xyz | xyz-d50 | xyz-d65)` convert to sRGB as Chrome writes them into its PDF (XYZ with Bradford adaptation, channel-wise clipping to the sRGB gamut), with alpha (`ModernColorTests.cs`). They work in SVG `fill`, `stroke` and `color` attributes as well, and their channels may be calc()/min()/max()/clamp() of numbers and percentages.
+
+### The full rgb(), hsl() and hwb() channel grammar
+
+`rgb()`/`rgba()` and `hsl()`/`hsla()` read every channel form Chrome reads: the legacy comma form (rgb channels all numbers or all percentages, hsl saturation and lightness percentages) and the modern space form, where numbers and percentages mix freely, `none` is a missing channel or alpha (painted as zero) and hsl saturation and lightness may be plain numbers. Fractional channels round half up to a byte; out-of-range channels clamp (rgb to 0-255 or 0-100%, saturation and lightness to 0-100%); any finite hue is reduced modulo 360 degrees; calc(), min(), max() and clamp() of numbers and percentages fold into a channel or the alpha. `hwb()` is new: whiteness and blackness adding up to 100% or more give the grey w / (w + b), otherwise the pure hue scaled by 1 - w - b and lifted by w. The same forms reach SVG paint attributes and the validated UI colour properties (`caret-color` ...). Relative colour syntax (`from`), `color-mix()`, `light-dark()`, system colours and angles inside a math function fail `FPDF1202`; `rgb(1%,2,3)` (mixed legacy channels), `none` in the legacy form and a comma-separated `hwb()` are invalid in Chrome too. Tests: `CssColorChannelTests`.
 
 ### Opaque `rgb()` and `rgba(…,1)` colours (source-only)
 
@@ -559,7 +593,7 @@ No new installable preview, human reference approval or customer grant is implie
 
 ### Font families, generic families and @font-face
 
-CSS `font-family` now selects real faces. Register faces with `Faces` (by the family names in their name tables) or `Family` (by a name you choose), map `serif`, `sans-serif`, `monospace` and the other generic families to them with `Generic`, and bind the fonts an `@font-face` `src: url(...)` names with `WithFontResource` (CLI `--font-face`, `--font-family`, `--font-generic`, `--font-resource`). Within a family the CSS Fonts 4 matching algorithm picks the face by stretch, style and weight, so `font-weight` accepts any number from 1 to 1000 with the nine-step lookup, `bolder`/`lighter` follow the CSS table, `font-style: oblique` and `font-stretch` work, and the `font` shorthand sets all of them. `@font-face` takes `url()` resources, base64 `data:` URLs and `local()`, honours `format()` hints and weight, style and stretch ranges, and loads a face only when text uses it. Fonts load from TTF, WOFF, WOFF2 and TrueType collections. Where a family (or the default chains) lacks the bold or italic face a page asks for, FactsPDF synthesizes it as Chrome does: bold strokes the outline with the fill (PDF text render mode 2) at Skia's fake-bold width, italic skews the text matrix by a quarter, the text stays searchable and `font-synthesis` can forbid either. An unbound `@font-face` source fails `FPDF1508`, and `unicode-range`, metric overrides, CFF-outline, variable and color fonts fail explicitly ([font families and @font-face](font-styles.md#font-families-and-font-face), `FontFamilyMatchingTests`, `FontFaceRuleTests`, `FontContainerTests`).
+CSS `font-family` now selects real faces. Register faces with `Faces` (by the family names in their name tables) or `Family` (by a name you choose), map `serif`, `sans-serif`, `monospace` and the other generic families to them with `Generic`, and bind the fonts an `@font-face` `src: url(...)` names with `WithFontResource` (CLI `--font-face`, `--font-family`, `--font-generic`, `--font-resource`). Within a family the CSS Fonts 4 matching algorithm picks the face by stretch, style and weight, so `font-weight` accepts any number from 1 to 1000 with the nine-step lookup, `bolder`/`lighter` follow the CSS table, `font-style: oblique` and `font-stretch` work, and the `font` shorthand sets all of them. `@font-face` takes `url()` resources, base64 `data:` URLs and `local()`, honours `format()` hints and weight, style and stretch ranges, and loads a face only when text uses it. Fonts load from TTF, WOFF, WOFF2 and TrueType collections. Where a family (or the default chains) lacks the bold or italic face a page asks for, FactsPDF synthesizes it as Chrome does: bold strokes the outline with the fill (PDF text render mode 2) at Skia's fake-bold width, italic skews the text matrix by a quarter, the text stays searchable and `font-synthesis` can forbid either. An unbound `@font-face` source fails `FPDF1508`, and `unicode-range`, metric overrides, CFF2-outline and color fonts fail explicitly ([font families and @font-face](font-styles.md#font-families-and-font-face), `FontFamilyMatchingTests`, `FontFaceRuleTests`, `FontContainerTests`).
 
 ### Combined underline, overline and strike-through in actual PDFs (source-only)
 
@@ -709,7 +743,7 @@ followed by `<script` (the double-escaped form, where a browser would not end th
 `</script>`) fails `FPDF1101` instead of guessing (`ScriptElementTests.cs`). `noscript` is dropped the
 same way (see the next section).
 
-### Form controls: button and text fields (source only)
+### Form controls: button, text fields, checkboxes, radio buttons, select, textarea, meter and progress (source only)
 
 `button`, `input` and `input type=hidden` print as Chrome's native controls instead of failing `FPDF1102`.
 A control is an atomic inline box: a vector rounded rectangle (inset 0.5px, radius 2px) filled and stroked
@@ -718,11 +752,59 @@ Chrome's metrics (probed with DejaVu faces): a push button is 16px wider than it
 content box is `size * avg + (max - avg)` wide (`size` 20 by default, an invalid value falls back to 20), and both are 6px taller than one
 `line-height:normal` line. Button fill is #efefef, text-field fill white with a 0.75-alpha stroke, a placeholder #757575.
 Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), submit, reset, button, hidden,
-with `value`, `placeholder`, `size`, `name` and the other attributes that change nothing on paper. Fails explicitly:
-other input types (`FPDF1103`), elements inside a button (`FPDF1101`), disabled and readonly, an empty button label,
-author width, height, padding, margin, border, background or display on a control (`FPDF1201`), a value wider than
-the field (`FPDF1302`), no supplied font (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
-`select`, `textarea`, `meter` and `progress` still fail `FPDF1102` (`FormControlTests.cs`).
+checkbox and radio, with `value`, `placeholder`, `size`, `name`, `checked`, `readonly` (a read-only field paints like an
+editable one) and the other attributes that change nothing on paper. Fails explicitly:
+other input types (`FPDF1103`), elements inside a button (`FPDF1101`), disabled, a control inside a `fieldset disabled`
+and two checked radio buttons with one name (`FPDF1103`), an empty button label,
+author width, height, padding, margin, border, background or display on a control, `appearance:none`/`base` that can reach
+a control, `accent-color` with a checked checkbox or radio button, and any control on a dark `color-scheme` page (`FPDF1201`),
+a value wider than the field (`FPDF1302`), no supplied font for a control with text (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
+`selectedcontent`, `legend`, `option`/`optgroup` outside a `select` or `datalist` and `ruby`/`rt`/`rp` still fail
+`FPDF1102`, each with a message naming what Chrome paints (`FormControlTests.cs`).
+
+Checkboxes and radio buttons are Chrome's 13px native parts (NativeThemeBase `PaintCheckbox` and `PaintRadio`) drawn as
+vector paths, not glyphs, inside the user-agent margins (checkbox `3px 3px 3px 4px`, radio `3px 3px 0 5px`), with the
+bottom of the part on the text baseline. Unchecked: a white background inset 0.2px under a 1px #767676 stroke inset 0.5px,
+radius 2px for the checkbox and a circle for the radio. A checked checkbox fills the background with the accent #0075ff,
+drops the border and strokes a white check mark (from 20%/50% down to 40%/70%, up to 80%/20% of the part, 2.08px wide);
+a checked radio button strokes its border in the accent and fills an accent dot inset 20%. A `vertical-align` length or
+percentage now raises a control's own baseline (its text baseline, or the bottom of a checkbox part) rather than its
+bottom edge. The form-state pseudo-classes follow the markup (`:checked`, `:enabled`, `:disabled`, `:read-write`,
+`:placeholder-shown`, `:default` on checkable controls); those that need validation or other controls fail `FPDF1203`
+where they could match (`FormStateSelectorTests.cs`).
+
+A closed (drop-down) `select`, `textarea`, `meter` and `progress` print as Chrome 158 printed them in the C18 reference
+pack (headless `--print-to-pdf`, the DejaVu Sans file the tests use); the paths are drawn in CSS px inside each control's
+box with Chrome's coordinates relative to the control's origin (`SelectTextareaGaugeTests.cs`):
+
+- **select** (13.3333px like the other controls): `ceil(widest option) + 22` px wide (1px border, 4px start padding,
+  Chrome's 16px arrow box) and one `line-height:normal` line plus 4px tall; a white rounded rectangle (inset 0.5px,
+  radius 2px) stroked as a hairline (line width 0) in #767676 at 0.75 alpha, and a 2px chevron in the text colour from
+  `(W-13, floor(H/2)-2)` 4px down and up again, 8px wide. The shown option is the last one with `selected`, otherwise
+  the first that is not disabled; its label (the `label` attribute or the collapsed text) starts 5px in on the select's
+  baseline. Fails: `multiple` or `size` above 1 (a list box, whose scrollbar arrows Chrome draws with a system font),
+  `disabled`, no option or only disabled ones, `optgroup` and `hr` inside (`FPDF1103`), text or elements other than
+  options with text (`FPDF1101`), option fonts, letter or word spacing or `text-transform` (they change Chrome's width;
+  a universal `font-family` is accepted) and the usual author box styling and `line-height` (`FPDF1201`).
+- **textarea** (13.3333px, `font-family:monospace` from the user-agent sheet, which like `pre` keeps the supplied font):
+  `cols * avg` (ceiled to 1/64px) plus the 15px scrollbar gutter, plus 1px border and 2px padding a side, by `rows`
+  lines (20 and 2 by default); painted like the select with Chrome's resize grip (two black and two white hairline
+  diagonals at 0.45 alpha, 3px from the bottom-right corner). The text keeps its spaces and line breaks (the newline
+  right after the start tag is dropped; `textarea` is RCDATA, so markup inside is text); text starts 3px in and the box's
+  baseline is its first line's; an empty textarea shows its `placeholder` in #757575. Fails: more lines than `rows`
+  (a scrollbar) and a line wider than `cols` (it would wrap) (`FPDF1302`), tabs, `disabled` and `cols`/`rows` above 1000
+  (`FPDF1103`), author box styling (`FPDF1201`), `:placeholder-shown` on a textarea with a placeholder (`FPDF1203`).
+- **meter** and **progress**, at the measured 16px font size: 5em and 10em by 1em boxes aligned by the user-agent
+  `vertical-align:-0.2em`, each with an 8px bar centred in it. meter: an #efefef track (radius 4px), a 1px #767676 ring at
+  77/255 alpha around the inner track inset 1px (radius 3px) and the value bar `floor(ratio * 78)` px wide, clipped to the
+  inner track: #107c10 in the optimum region, #ffb900 suboptimal, #d83b01 even less good, by `low`, `high` and `optimum`
+  (HTML's number rules and clamping). progress: the #efefef track, the accent #0075ff value `floor(ratio * 160)` px wide
+  clipped to it and a 1px #767676 border at 128/255 alpha inset 0.5px (radius 3.5px); without `value` it prints Chrome's
+  first indeterminate frame, a 32px accent pill 4px in. Their children are fallback content and are not rendered. Fails:
+  another font size (Chrome's bar height there is not measured yet), author box styling, `accent-color` with a progress
+  bar and the dark scheme (`FPDF1201`), `:indeterminate` on a progress bar (`FPDF1203`). Chrome snaps the value bar's end
+  to a whole pixel of the page, so where a control starts at another sub-pixel offset than the measured one the bar can
+  differ by up to 1px.
 
 ### More HTML elements, printed as Chrome prints them (source only)
 
@@ -751,7 +833,8 @@ script or a player would change fails explicitly instead of printing something e
   `FPDF1201` (a `display:contents` element has no box to paint), as does a slot directly in a flex or
   grid container.
 - **`form`** is a block like `div` (no margin); its submission attributes change nothing and a nested
-  `form` fails `FPDF1101` (the HTML parser ignores the inner start tag).
+  `form` start tag is ignored with its attributes, as the HTML parser ignores it (its content stays in
+  the outer form, and the first `</form>` closes the outer form).
 - **`wbr`** is a soft wrap opportunity with no glyph: the line breaker reads it as U+200B (also
   accepted literally) and may wrap after it, so `AAAA<wbr>BBBB` wraps where a long word cannot fit and
   stays on one line otherwise. Inside `white-space:nowrap` or `pre` text it fails `FPDF1201` (Chrome still
@@ -769,8 +852,12 @@ script or a player would change fails explicitly instead of printing something e
   with `open`, 1.059em wide on the baseline, in the summary's text colour; `list-style:none` removes
   it, other marker types and `list-style-position:outside` fail `FPDF1201`). A closed details prints its
   summary only; an open one prints the rest after it, and a second `summary` is a plain block. The
-  summary must be the first child: text or elements before it, and a details without one (which prints
-  a localized default label), fail `FPDF1101`; `details::before`/`::after` fail `FPDF1201`.
+  first `summary` child is shown first wherever it is written (text and elements before it are content
+  after it, and text on both sides joins); a details without a `summary` child shows the default
+  summary of its user-agent shadow tree, Chrome's en-US label "Details" after the marker, which author
+  rules never match and which inherits from the details. `details::before` precedes the summary and
+  `details::after` follows the content block; both show while the details is closed. `::details-content`
+  (the content box's own styles) fails `FPDF1203`.
 - **`fieldset`** (margins, padding and border colour come from the user-agent sheet, `UserAgentStyleSheet.cs`; the groove bands are drawn by the paint code) is a block with a 2px `groove` border in `ThreeDFace` (#f0f0f0, outer band darker),
   2px side margins and `0.35em 0.75em 0.625em` padding of the fieldset's own font size; author borders
   and padding replace them. Its `legend` is not supported (`FPDF1102`): a legend is drawn over the top
@@ -814,9 +901,15 @@ PDF is byte-identical to the page without it. `name=color-scheme` follows Chrome
 resolution (the content is the CSS `color-scheme` grammar; the name matches ASCII
 case-insensitively and is not trimmed): every value that allows light, is `normal` or is invalid
 prints exactly like the page without it, and a value that names `dark` and not `light` prints on the
-dark scheme (below); the first valid meta wins, as in Chrome. A charset other than UTF-8,
-`http-equiv=refresh` and an enforced `Content-Security-Policy` (which can block the page's own styles)
-fail `FPDF1103` (`MetaNameContentTests.cs`).
+dark scheme (below); the first valid meta wins, as in Chrome. `http-equiv=refresh` with a delay of a
+second or more (`content=5`, `content='30; url=...'`) fires only after the page is printed and one whose
+content does not start with a delay is ignored by a browser, so both change nothing; a zero delay
+(`content=0`, `content='.5'`) navigates away before printing and fails `FPDF1103`. An enforced
+`Content-Security-Policy` changes nothing when its directives govern only what a static render never
+loads (`script-src`, `connect-src`, `frame-src`, `object-src`, `form-action`, `upgrade-insecure-requests`,
+unknown names ...); one with `default-src`, `style-src` (and `-elem`/`-attr`), `img-src`, `font-src` or
+`base-uri` can block the page's own styles, images, fonts or base URL and fails `FPDF1103`, as does a
+charset FactsPDF does not decode (`MetaNameContentTests.cs`).
 
 **Dark colour scheme.** A root `color-scheme` that resolves to dark (`html{color-scheme:dark}`,
 `:root{...}`, the html `style` attribute, or the first valid meta; the root declaration beats the meta, and
@@ -946,8 +1039,8 @@ uses the documented fixed 7.2/9/10/12/14.4/18/24pt scale.
 `smaller` and `larger` compute from the parent font at 5/6 and 6/5.
 This works through existing cascade, `!important`, inherited text and
 actual PDF glyphs, wrapping and pagination, not merely CSS parsing.
-Unsupported values and computed sizes outside 1–144pt reject with
-`FPDF1202` and protect the previous PDF. The `font` shorthand expands into
+Unsupported values and zero reject with
+`FPDF1202` (a relative size below 1pt paints at its computed size, as in Chrome) and protect the previous PDF (see [the ranges](#font-size-line-height-and-word-spacing-ranges-as-in-chrome)). The `font` shorthand expands into
 these longhands (see [the font shorthand](#the-font-shorthand)); no
 browser system-font selection is implied.
 
@@ -1011,7 +1104,7 @@ Controlled report prose can opt into `text-align:justify` to distribute the meas
 
 ### Bounded `word-spacing` (source-only)
 
-Controlled report prose can opt into `word-spacing:0.01in` (equivalent to `0.72pt`) at collapsed word spaces. This changes actual PDF word positions, line wrapping, alignment and pagination; the `normal`/zero path preserves legacy PDF bytes. The renderer uses PDF `TJ` displacement for Courier and embedded CID TrueType, not byte-specific `Tw`. Only nonnegative print lengths up to 24pt are supported. See [word-spacing boundaries](css-stylesheets.md#current-source-bounded-word-spacing).
+Controlled report prose can opt into `word-spacing:0.01in` (equivalent to `0.72pt`) at collapsed word spaces. This changes actual PDF word positions, line wrapping, alignment and pagination; the `normal`/zero path preserves legacy PDF bytes. The renderer uses PDF `TJ` displacement for Courier and embedded CID TrueType, not byte-specific `Tw`. Any length is supported, negative included, as in Chrome (see [the ranges](#font-size-line-height-and-word-spacing-ranges-as-in-chrome)). See [word-spacing boundaries](css-stylesheets.md#current-source-bounded-word-spacing).
 
 ### Current-source LTR text alignment for report labels
 
@@ -1031,14 +1124,23 @@ with its [physical alignment oracle](../examples/report-logical-text-align-oracl
 and the [exact CSS contract](css-stylesheets.md#current-source-ltr-text-align-startend).
 This is current source only, not an updated package or distribution grant.
 
+### Monospace text size, CFF fonts and variable fonts
+
+Code samples print at Chrome's size: once `monospace` is mapped to a registered family, `pre`, `code`, `kbd`, `samp` and any element whose family list is exactly `monospace` take Chrome's 13px monospace default (13px medium, 14px large, 26px `code` in a 32px heading, back to 16px for a serif span inside `pre`), where they used to fail `FPDF1202` unless their size was absolute. OpenType fonts with CFF outlines (`.otf`, plain or CID-keyed, also as WOFF/WOFF2 or in a collection) now load, measure and print like TrueType fonts and embed whole as `FontFile3`. Variable TrueType fonts print their default instance wherever Chrome draws it; text Chrome would draw at another `wght`, `wdth`, `slnt`/`ital` or `opsz` value fails `FPDF1502` ([font families and @font-face](font-styles.md#font-families-and-font-face), `FontFamilyMatchingTests`, `CffAndVariableFontTests`).
+
+This is current source only, not an updated package or distribution grant.
+
+### Unicode text-transform
+
+`text-transform` now converts all Unicode letters as Chrome does: full case mappings with their expansions (`straße` prints `STRASSE`), Greek final sigma, the Turkish and Azerbaijani dotted and dotless i for `lang=tr`/`az`, and `capitalize` at Unicode word starts (`don't` prints `Don't`). Mappings that would need combining marks and Greek-language accent removal fail `FPDF1305` ([text-transform contract](css-stylesheets.md#current-source-ascii-report-text-transform), `TextTransformTests`).
+
 ### Current-source ASCII capitalized report labels
 
 `text-transform:capitalize` now formats English service-register labels as
 actual PDF glyphs before font selection, wrapping and pagination. Only the
 first lowercase ASCII letter in each ASCII letters/digits token is capitalized;
 punctuation starts another token while styled inline spans do not. Mixed-case
-remainder stays unchanged. Non-ASCII cased Unicode text fails explicitly
-rather than being silently transformed. See the
+remainder stays unchanged. (Superseded: see [Unicode text-transform](#unicode-text-transform).) See the
 [54-entry report](../examples/report-capitalized-register.html),
 [independently authored literal-case PDF oracle](../examples/report-capitalized-register-oracle.html)
 and [bounded CSS contract](css-stylesheets.md#current-source-ascii-report-text-transform).
@@ -1796,9 +1898,11 @@ fragments) resolve against it as Chrome resolves them; a relative base, which wo
 against the unknown document URL, does not (`BaseElementTests.cs`). Absolute `http` and `https`
 URLs, fragments included, are accepted when written exactly as Chrome serializes them
 (`http://example.com/a#b`, not `http://Example.com` or `http://example.com:80/`), so the PDF
-holds the same URI Chrome writes (`LinkTargetAndDataImageTests.cs`). `download`, in-document
-`#fragment` links without a base (Chrome writes them as GoTo destinations at the element) and
-full HTML anchor semantics are not implemented. Links are external PDF actions, not embedded
+holds the same URI Chrome writes (`LinkTargetAndDataImageTests.cs`). In-document links
+(`#name`, or the base URL with a fragment) jump to a named destination at the top-left corner of
+the target block's border box, as Chrome writes them; see
+[in-document links](css-stylesheets.md#scoped-inline-hyperlink-styling-source-only)
+(`FragmentLinkTests.cs`). `download` and full HTML anchor semantics are not implemented. Links are external PDF actions, not embedded
 content or a claim that target addresses are trusted.
 
 [Business order sample](../examples/report-clickable-orders.html),

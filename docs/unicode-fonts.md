@@ -29,7 +29,7 @@ This illustrates the current .NET binding, not a language-specific product ident
 
 ## Implemented subset
 
-- Static TrueType sfnt fonts with `glyf` outlines, Unicode cmap 4 or 12, real horizontal advances, and vertical font metrics. A supported full-repertoire cmap 12 is preferred over cmap 4.
+- sfnt fonts with TrueType `glyf` or CFF outlines (a variable TrueType font at its default instance), Unicode cmap 4 or 12, real horizontal advances, and vertical font metrics. A supported full-repertoire cmap 12 is preferred over cmap 4.
 - Unicode scalar handling including supplementary-plane Han characters when the supplied font has the glyph. Unpaired UTF-16 surrogates are errors, not replacements.
 - Horizontal Han and a documented simple character-range subset, including basic Latin, Greek and Cyrillic. Simple precomposed characters are supported; combining marks, variation sequences, bidi controls and scripts requiring shaping are rejected explicitly. This is not a complete Unicode script-support matrix.
 - Ordered explicit fallback per scalar. No automatic system font lookup, network access or silent missing-glyph replacement.
@@ -46,7 +46,7 @@ The loader structurally checks sfnt table ranges, overlap, versions/lengths, met
 Embedding flags are checked conservatively. Installable/editable embedding is supported; no-subsetting flags result in full embedding. Restricted, bitmap-only and preview-only fonts are rejected. Preview-and-print requires read-only document handling that this increment does not implement. Actual copyright/license permission is the caller's responsibility; a flag is not a legal clearance.
 
 Collections (TTC/OTC), CFF/CFF2, WOFF/WOFF2, variable/color fonts, CSS `font-family` matching (a well-formed `font-family` list is accepted and falls back to the supplied chain) / `@font-face`, system font discovery, synthetic bold/italic, kerning, GSUB/GPOS, and RTL are not implemented here; tagged PDF is written for every font path (see [tagged PDF](tagged-pdf.md)). Existing HTML and CSS limitations remain; see [the first-renderer guide](development.md).
-TrueType collections, WOFF and WOFF2 load like plain fonts, and CSS `font-family` and `@font-face` select registered faces ([font families](font-styles.md#font-families-and-font-face)). Bold and italic are synthesized where a face is missing ([synthesized styles](font-styles.md#synthesized-bold-and-italic)). CFF/CFF2 outlines, variable and color fonts, system font discovery, kerning, GSUB/GPOS, RTL and tagged PDF are not implemented. Existing HTML and CSS limitations remain; see [the first-renderer guide](development.md).
+TrueType collections, WOFF and WOFF2 load like plain fonts, and CSS `font-family` and `@font-face` select registered faces ([font families](font-styles.md#font-families-and-font-face)). Bold and italic are synthesized where a face is missing ([synthesized styles](font-styles.md#synthesized-bold-and-italic)). OpenType CFF outlines (embedded whole as FontFile3) and variable TrueType fonts at their default instance load too ([CFF and variable fonts](font-styles.md#font-families-and-font-face)); CFF2 outlines, color fonts, other variable instances, system font discovery, kerning, GSUB/GPOS, RTL and tagged PDF are not implemented. Existing HTML and CSS limitations remain; see [the first-renderer guide](development.md).
 
 ## Diagnostics
 

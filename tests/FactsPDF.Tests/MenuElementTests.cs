@@ -38,7 +38,6 @@ public sealed class MenuElementTests
     }
 
     [TestCase("<menu>Loose text</menu>")]
-    [TestCase("<p><span><menu><li>A</li></menu></span></p>")]
     [TestCase("<menu href='x'><li>A</li></menu>")]
     public void FailsLikeUl(string html)
     {

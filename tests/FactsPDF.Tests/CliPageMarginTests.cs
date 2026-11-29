@@ -28,6 +28,8 @@ public sealed class CliPageMarginTests
     [TestCase("0.75in", "letter", true, 54d)]
     [TestCase("10mm", "a4", false, 10d * (72d / 25.4d))]
     [TestCase("2cm", "letter", true, 2d * (72d / 2.54d))]
+    [TestCase("3pc", "a4", false, 36d)]
+    [TestCase("40Q", "letter", false, 40d * (72d / 25.4d / 4d))]
     public void PhysicalMarginAndPaperSettingsProduceTrueMultipagePdf(
         string margin, string paper, bool landscape, double points)
     {
@@ -93,6 +95,8 @@ public sealed class CliPageMarginTests
             ["--margin", "20%"],
             ["--margin", "calc(12mm)"],
             ["--margin", "1em"],
+            ["--margin", "q"],
+            ["--margin", "-1pc"],
             ["--margin", "300pt"],
             ["--margin", "15mm", "--margin", "20mm"]
         ];

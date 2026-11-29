@@ -98,23 +98,23 @@ public sealed class FontContainerTests
     }
 
     [Test]
-    public void CffOutlinesStayUnsupported()
+    public void AnOttoFlavorWithoutCffOutlinesIsInvalid()
     {
+        // CFF outlines are supported (CffAndVariableFontTests); the OTTO flavor over glyf outlines is malformed.
         var data = Plain(); Encoding.ASCII.GetBytes("OTTO").CopyTo(data, 0);
         var error = Assert.Throws<FactsPdfException>(() => PdfFont.FromBytes(data))!;
-        Assert.That(error.Code, Is.EqualTo("FPDF1502"));
+        Assert.That(error.Code, Is.EqualTo("FPDF1501"));
         Assert.That(error.Message, Does.Contain("CFF"));
     }
 
     [Test]
-    public void VariableFontsStayUnsupported()
+    public void AMalformedFvarIsInvalid()
     {
+        // Variable fonts print their default instance (CffAndVariableFontTests); a broken fvar fails.
         var data = Plain(); var record = 12 + 16 * Array.FindIndex(Enumerable.Range(0, 10).ToArray(),
             i => Encoding.ASCII.GetString(data, 12 + 16 * i, 4) == "post");
         Encoding.ASCII.GetBytes("fvar").CopyTo(data, record);
-        var error = Assert.Throws<FactsPdfException>(() => PdfFont.FromBytes(data))!;
-        Assert.That(error.Code, Is.EqualTo("FPDF1502"));
-        Assert.That(error.Message, Does.Contain("Variable"));
+        Assert.That(Assert.Throws<FactsPdfException>(() => PdfFont.FromBytes(data))!.Code, Is.EqualTo("FPDF1501"));
     }
 
     [TestCase("wOFF")]

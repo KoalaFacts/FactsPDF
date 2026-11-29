@@ -44,11 +44,8 @@ public sealed class TablePlacementTests
     }
 
     [Test]
-    public void TheEndTagOfTheParagraphTheTableClosedWouldMakeAnEmptyParagraphAndFails()
-    {
-        var error = Fails("<p>Intro" + Table + "After</p>", "FPDF1101");
-        Assert.That(error.Message, Does.Contain("</p>"));
-    }
+    public void TheEndTagOfTheParagraphTheTableClosedMakesAnEmptyParagraph()
+        => Assert.That(Pdf("<p>Intro" + Table + "After</p>"), Is.EqualTo(Pdf("<p>Intro</p>" + Table + "After<p></p>")));
 
     [Test]
     public void TextBeforeAndAfterATableInABlockFormsItsOwnLines()

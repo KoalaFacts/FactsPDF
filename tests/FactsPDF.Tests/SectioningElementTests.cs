@@ -56,10 +56,8 @@ public sealed class SectioningElementTests
         Assert.That(Pdf(source), Is.EqualTo(Pdf(oracle)));
     }
 
-    [TestCase("<p><span><header>A</header></span></p>", "FPDF1101")]
     [TestCase("<footer><b>A</footer>B", "FPDF1101")]
     [TestCase("<nav href='x'>A</nav>", "FPDF1103")]
-    [TestCase("<p><span><hgroup>A</hgroup></span></p>", "FPDF1101")]
     [TestCase("<search><s>A</search>B", "FPDF1101")]
     [TestCase("<hgroup href='x'>A</hgroup>", "FPDF1103")]
     [TestCase("<ruby>A</ruby>", "FPDF1102")]

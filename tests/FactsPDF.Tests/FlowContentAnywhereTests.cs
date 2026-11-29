@@ -273,7 +273,6 @@ public sealed class FlowContentAnywhereTests
     [TestCase("<h2>A<hr>B</h2>")]
     [TestCase("<pre>A<hr>B</pre>")]
     [TestCase("<div><span>A<hr>B</span></div>")]
-    [TestCase("<table><tr><td><p>A<hr>B</p></td></tr></table>")]
     public void ARuleInsideAnInlineOrParagraphBoxStillFails(string html)
         => Reject(html, "FPDF1101");
 

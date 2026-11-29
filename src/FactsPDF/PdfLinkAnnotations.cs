@@ -2,20 +2,33 @@ using System.Text;
 
 namespace FactsPDF;
 
-/// <summary>Page-local PDF URI link annotations over actually measured text runs.</summary>
+/// <summary>Page-local PDF link annotations over actually measured text runs: URI actions for external
+/// links, named destinations (<c>/Dest /name</c>, listed in the catalog's <c>/Dests</c>) for in-document
+/// links, as Chrome writes both.</summary>
 internal sealed class PdfLinkAnnotations
 {
     // Contents is the alternate description Tagged PDF links carry; StructParent is -1 when untagged.
+    // Named: Uri is a named destination, not a URI.
     private sealed record Link(int Id, double Left, double Bottom, double Right, double Top, string Uri,
-        string? Contents = null, int StructParent = -1);
+        string? Contents = null, int StructParent = -1, bool Named = false);
     private readonly List<Link> entries = [];
     private readonly List<int>[] pageIds;
+    private readonly PdfOptions options;
+    private readonly LinkTargets? targets;
+    // The named destinations the links use, in first-use order: name, page and top-left corner (layout points).
+    private readonly List<(string Name, int Page, double X, double Top)> destinations = [];
+    private readonly HashSet<string> destinationNames = new(StringComparer.Ordinal);
 
     internal int Count => entries.Count;
+
+    /// <summary>Whether a link jumps to a named destination, so the catalog lists <c>/Dests</c>.</summary>
+    internal bool HasDestinations => destinations.Count > 0;
 
     internal PdfLinkAnnotations(IReadOnlyList<LayoutPage> pages, PdfOptions options, int firstId,
         CancellationToken cancellation, TagPlan? plan = null)
     {
+        this.options = options;
+        targets = pages.Count > 0 ? pages[0].LinkTargets : null;
         pageIds = new List<int>[pages.Count];
         for (var page = 0; page < pages.Count; page++)
         {
@@ -26,6 +39,8 @@ internal sealed class PdfLinkAnnotations
                 var run = pages[page].Runs[runIndex];
                 cancellation.ThrowIfCancellationRequested();
                 if (run.Style.LinkUri is not { } uri || run.Width <= 0) continue;
+                var named = uri[0] == FragmentMarker;
+                if (named && Destination(uri, run.SourceOffset) is null) continue;
                 var left = Math.Max(0, run.X);
                 var right = Math.Min(options.PageWidth, run.X + run.Width);
                 // Courier keeps the existing accessible text hitbox. For
@@ -50,7 +65,8 @@ internal sealed class PdfLinkAnnotations
                         "Linked text must have a visible bounded PDF annotation rectangle.", run.SourceOffset);
                 var id = checked(firstId + entries.Count);
                 var key = plan?.AddLinkTarget(plan.LinkNodeOfRun(page, runIndex), id, page, plan.LinkMcidOfRun(page, runIndex)) ?? -1;
-                entries.Add(new(id, left / options.PrintShrink, bottom / options.PrintShrink, right / options.PrintShrink, top / options.PrintShrink, uri, plan is null ? null : run.Text, key));
+                entries.Add(new(id, left / options.PrintShrink, bottom / options.PrintShrink, right / options.PrintShrink, top / options.PrintShrink,
+                    named ? uri[1..] : uri, plan is null ? null : run.Text, key, named));
                 pageIds[page].Add(id);
             }
             // An inline image inside a link is clickable over its box, as Chrome's link
@@ -60,6 +76,8 @@ internal sealed class PdfLinkAnnotations
                 var image = pages[page].Images[imageIndex];
                 cancellation.ThrowIfCancellationRequested();
                 if (image.LinkUri is not { } uri) continue;
+                var named = uri[0] == FragmentMarker;
+                if (named && Destination(uri, image.SourceOffset) is null) continue;
                 var left = Math.Max(0, image.X);
                 var right = Math.Min(options.PageWidth, image.X + image.Width);
                 var bottom = Math.Max(0, options.PageHeight - image.Top - image.Height);
@@ -71,9 +89,60 @@ internal sealed class PdfLinkAnnotations
                 var id = checked(firstId + entries.Count);
                 var key = plan?.AddLinkTarget(plan.LinkNodeOfImage(page, imageIndex), id, page, plan.LinkMcidOfImage(page, imageIndex)) ?? -1;
                 var alt = plan?.Structure.Alt(plan.Structure.Find(image.SourceOffset));
-                entries.Add(new(id, left / options.PrintShrink, bottom / options.PrintShrink, right / options.PrintShrink, top / options.PrintShrink, uri, plan is null ? null : string.IsNullOrWhiteSpace(alt) ? uri : alt.Trim(), key));
+                entries.Add(new(id, left / options.PrintShrink, bottom / options.PrintShrink, right / options.PrintShrink, top / options.PrintShrink,
+                    named ? uri[1..] : uri, plan is null ? null : string.IsNullOrWhiteSpace(alt) ? uri : alt.Trim(), key, named));
                 pageIds[page].Add(id);
             }
+        }
+    }
+
+    // The named destination of an in-document link ("#name"), registered on first use; null when no element
+    // has the name (Chrome writes no annotation then: Blink's FindAnchor finds nothing). A target layout
+    // placed no border box for (an inline, table-part, flex or grid item or box-less element) fails FPDF1103;
+    // non-strict mode warns and writes no annotation.
+    private string? Destination(string uri, int offset)
+    {
+        var name = uri[1..];
+        if (targets is null || !targets.TryTarget(name, out var target)) return null;
+        if (!targets.TryPosition(target, out var position))
+        {
+            var error = new FactsPdfException("FPDF1103",
+                $"The target of the in-document link '#{name}' must be a block box in normal flow; inline, table-part, flex or grid item and box-less targets are not supported.", offset);
+            if (options.CssWarnings is not { } warnings) throw error;
+            warnings.Add(error);
+            return null;
+        }
+        if (destinationNames.Add(name)) destinations.Add((name, position.Page, position.X, position.Top));
+        return name;
+    }
+
+    /// <summary>Appends the catalog's <c>/Dests</c> entry: each named destination as
+    /// <c>[page /XYZ left top 0]</c>, Chrome's form (keep the zoom). Nothing when no link uses one.</summary>
+    /// <param name="catalog">The catalog dictionary being written.</param>
+    /// <param name="firstPage">The object number of the first page; page n is <c>firstPage + 2n</c>.</param>
+    internal void AppendCatalogEntries(StringBuilder catalog, int firstPage)
+    {
+        if (destinations.Count == 0) return;
+        catalog.Append(" /Dests <<");
+        foreach (var (name, page, x, top) in destinations)
+        {
+            AppendName(catalog.Append(' '), name);
+            catalog.Append(" [").Append(firstPage + 2 * page).Append(" 0 R /XYZ ")
+                .AppendInvariant(x / options.PrintShrink, Number).Append(' ')
+                .AppendInvariant((options.PageHeight - top) / options.PrintShrink, Number).Append(" 0]");
+        }
+        catalog.Append(" >>");
+    }
+
+    // A PDF name object: '#' and characters outside the regular set (delimiters, white space, non-printing)
+    // are written as #xx. Destination names hold printable ASCII only (see Fragment).
+    private static void AppendName(StringBuilder output, string name)
+    {
+        output.Append('/');
+        foreach (var c in name)
+        {
+            if (c is > ' ' and < (char)127 and not ('#' or '(' or ')' or '<' or '>' or '[' or ']' or '{' or '}' or '/' or '%')) output.Append(c);
+            else output.Append('#').AppendHex(c, 2);
         }
     }
 
@@ -101,12 +170,17 @@ internal sealed class PdfLinkAnnotations
         output.Append(id).Append(" 0 obj\n<< /Type /Annot /Subtype /Link /Rect [")
             .AppendInvariant(a.Left, Number).Append(' ').AppendInvariant(a.Bottom, Number).Append(' ')
             .AppendInvariant(a.Right, Number).Append(' ').AppendInvariant(a.Top, Number)
-            .Append("] /Border [0 0 0] /A << /S /URI /URI <");
-        // An ASCII URI is emitted as a PDF hex string, never interpolated as
-        // literal PDF syntax (parentheses, backslashes and ampersands are safe).
-        // ValidateUri admits only printable ASCII, so each char is one byte.
-        foreach (var c in a.Uri) output.AppendHex(c, 2);
-        output.Append("> >>");
+            .Append("] /Border [0 0 0]");
+        if (a.Named) AppendName(output.Append(" /Dest "), a.Uri);
+        else
+        {
+            output.Append(" /A << /S /URI /URI <");
+            // An ASCII URI is emitted as a PDF hex string, never interpolated as
+            // literal PDF syntax (parentheses, backslashes and ampersands are safe).
+            // ValidateUri admits only printable ASCII, so each char is one byte.
+            foreach (var c in a.Uri) output.AppendHex(c, 2);
+            output.Append("> >>");
+        }
         if (a.Contents is not null) TagPlan.AppendText(output.Append(" /Contents "), a.Contents);
         if (a.StructParent >= 0) TagPlan.AppendStructParent(output, a.StructParent);
         output.Append(" >>\nendobj\n");
@@ -125,18 +199,51 @@ internal sealed class PdfLinkAnnotations
         }
     }
 
+    /// <summary>The first character of an in-document link target ("#name"): no URI ValidateUri returns
+    /// starts with it, so it marks a named destination.</summary>
+    internal const char FragmentMarker = '#';
+
     /// <summary>The link target Chrome writes for an <c>a href</c>: an absolute HTTPS URL or mailto address as
     /// written (the original subset), an absolute HTTP or HTTPS URL (fragments allowed) already in the serialized
-    /// form Chrome writes, or a relative reference resolved against the base element's absolute URL.</summary>
+    /// form Chrome writes, or a relative reference resolved against the base element's absolute URL. A
+    /// fragment-only reference, and any reference that resolves to the base URL with a fragment, is an
+    /// in-document link, returned as "#name" (Blink: a URL equal to the document's base URL but for its
+    /// fragment links to the anchor the fragment names).</summary>
     internal static string ValidateUri(string input, int offset, Uri? baseUri = null)
     {
+        if (input.Length > 0 && input[0] == FragmentMarker) return Fragment(input.AsSpan(1), offset);
         try { return ValidateOriginal(input, offset); }
         catch (FactsPdfException)
         {
-            if (Serialized(input) is { } absolute) return absolute;
-            if (baseUri is not null && Resolve(input, baseUri) is { } resolved) return resolved;
+            if (Serialized(input) is { } absolute) return SameDocument(absolute, baseUri, offset) ?? absolute;
+            if (baseUri is not null && Resolve(input, baseUri) is { } resolved) return SameDocument(resolved, baseUri, offset) ?? resolved;
             throw;
         }
+    }
+
+    // An absolute URL that equals the base URL but for its fragment points into the document itself.
+    private static string? SameDocument(string absolute, Uri? baseUri, int offset)
+    {
+        var hash = absolute.IndexOf('#');
+        if (baseUri is null || hash < 0) return null;
+        var document = baseUri.AbsoluteUri;
+        var documentHash = document.IndexOf('#');
+        if (documentHash >= 0) document = document[..documentHash];
+        return absolute.AsSpan(0, hash).SequenceEqual(document.AsSpan()) ? Fragment(absolute.AsSpan(hash + 1), offset) : null;
+    }
+
+    // The fragment of an in-document link, which must name the target exactly: printable ASCII from the URL
+    // characters that need no escape (no percent escapes, which Blink would also try decoded, and no '#').
+    // An empty fragment names nothing, so the link writes no annotation, as in Chrome.
+    private static string Fragment(ReadOnlySpan<char> name, int offset)
+    {
+        if (name.Length > 2048) throw Invalid(offset);
+        foreach (var c in name)
+            if (!(char.IsAsciiLetterOrDigit(c) || c is '-' or '.' or '_' or '~' or ':' or '/' or '?' or '@'
+                or '!' or '$' or '&' or '(' or ')' or '*' or '+' or ',' or ';' or '='))
+                throw new FactsPdfException("FPDF1103",
+                    "An in-document link fragment must be ASCII letters, digits or - . _ ~ : / ? @ ! $ & ( ) * + , ; = (no percent escapes, spaces or '#').", offset);
+        return FragmentMarker + name.ToString();
     }
 
     /// <summary>The URL relative link hrefs resolve against: the base href when it is an absolute HTTP or
@@ -258,7 +365,7 @@ internal sealed class PdfLinkAnnotations
     }
 
     private static FactsPdfException Invalid(int offset) => new("FPDF1103",
-        "Link href requires an absolute ASCII HTTPS URL or one mailto address, an absolute HTTP(S) URL written as Chrome serializes it, or a relative reference with an absolute HTTP(S) base href (max 2048 chars); in-document #fragment links are not supported.", offset);
+        "Link href requires an absolute ASCII HTTPS URL or one mailto address, an absolute HTTP(S) URL written as Chrome serializes it, or a relative reference with an absolute HTTP(S) base href, or an in-document #fragment (max 2048 chars).", offset);
 
     private const string Number = "0.######";
 }

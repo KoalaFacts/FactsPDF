@@ -21,10 +21,14 @@ internal sealed record ImpliedHtmlToken(HtmlTokenKind Kind, string Value) : Html
 /// group, caption or column group by the next table part or the table's end; a tbody is implied
 /// before a tr or cell directly in a table, a tr before a cell directly in a row group and a colgroup
 /// before a col directly in a table.</item>
-/// <item>An end tag with no open element of its name in scope is ignored, as the parser ignores it
-/// (except &lt;/p&gt;, where the parser inserts an empty paragraph, and &lt;/br&gt;, which it reads as a
-/// br: both still reach the reader, which rejects them). At the end of the input every open element
-/// is closed.</item>
+/// <item>An end tag with no open element of its name in scope is ignored, as the parser ignores it,
+/// except &lt;/p&gt;, where the parser inserts an empty paragraph (written out as &lt;p&gt;&lt;/p&gt;),
+/// and &lt;/br&gt;, which it reads as a br start tag without attributes. At the end of the input every
+/// open element is closed.</item>
+/// <item>A form start tag while the parser's form element pointer is set (from the last form start
+/// tag until the next &lt;/form&gt;, even when that form was closed by another end tag) is ignored,
+/// attributes included, so a nested form's content stays in the outer form.</item>
+/// <item>A head start tag after the head is ignored, attributes included.</item>
 /// </list>
 /// The parser closes a formatting element (a, b, code, em, i, s, small, strong, u, ...) implicitly
 /// only to reopen it in the next block (the list of active formatting elements and the adoption
@@ -61,6 +65,10 @@ internal sealed class HtmlImpliedElements
     }
     // Open svg elements: inside them tags are foreign content, nested exactly as written.
     private int foreign;
+    // The parser's form element pointer: NoForm when it is null, PoppedForm while it points at a form
+    // that another end tag has already closed, else the form's index in the open list.
+    private const int NoForm = -1, PoppedForm = -2;
+    private int formPointer = NoForm;
 
     /// <summary>Whether the body has started, so a metadata element now stays where it is.</summary>
     internal bool InBody => mode == Mode.InBody;
@@ -128,10 +136,10 @@ internal sealed class HtmlImpliedElements
             case HtmlTokenKind.End when token.Value is "body" or "html":
                 StartBody(tokens);
                 return false;
-            // The parser reads </br> as a br once body starts; the reader rejects it.
+            // The parser reads </br> as a br start tag without attributes once body starts.
             case HtmlTokenKind.End when token.Value == "br":
                 StartBody(tokens);
-                tokens.Add(token);
+                tokens.Add(LineBreak(token));
                 return true;
             default:
                 // Before body content no other element is open, so the parser ignores any other end tag.
@@ -153,6 +161,7 @@ internal sealed class HtmlImpliedElements
         if (mode != Mode.InBody) StartBody(tokens);
         if (open.Count > 0) Close(tokens, 0, null, end);
         foreign = 0;
+        formPointer = NoForm;
         if (open.Capacity <= MaxPooledOpen) pooledOpen = open;
     }
 
@@ -198,12 +207,15 @@ internal sealed class HtmlImpliedElements
             Push(tokens, token);
             return;
         }
+        // A form start tag while the form element pointer is set is ignored, attributes and all.
+        if (name == "form" && formPointer != NoForm) return;
         if (name == "li") CloseListItem(tokens, offset, static item => item == "li");
         else if (name is "dd" or "dt") CloseListItem(tokens, offset, static item => item is "dd" or "dt");
         if (ClosesParagraph(name)) CloseParagraph(tokens, offset);
         // A heading start tag closes a heading that is the current node.
         if (Heading(name) && open.Count > 0 && Heading(open[^1].Name)) Close(tokens, open.Count - 1, null, offset);
         Push(tokens, token);
+        if (name == "form" && !token.SelfClosing) formPointer = open.Count - 1;
     }
 
     private void Push(List<HtmlToken> tokens, HtmlToken token)
@@ -323,20 +335,29 @@ internal sealed class HtmlImpliedElements
         {
             case "p":
                 index = InScope("p", ButtonScope);
-                // Without an open p the parser inserts an empty one; the reader rejects the tag.
-                if (index < 0) { tokens.Add(token); return true; }
+                // Without an open p the parser inserts an empty one (no attributes) and closes it.
+                if (index < 0)
+                {
+                    tokens.Add(new HtmlToken(HtmlTokenKind.Start, "p", false, token.Offset));
+                    tokens.Add(token);
+                    return true;
+                }
                 break;
             case "br":
-                tokens.Add(token);
+                tokens.Add(LineBreak(token));
                 return true;
             case "li":
                 index = InScope("li", ListItemScope);
                 break;
             case "form":
-                // The parser removes the form from wherever it is in the stack; only a form that the
-                // omitted end tags (p, li, dd, dt) leave as the current node closes the same way here.
-                index = InScope("form", DefaultScope);
-                if (index < 0) return false;
+                // The end tag acts on the form the pointer names, and clears the pointer: ignored when
+                // there is none or that form is no longer open in scope. The parser removes the form
+                // from wherever it is in the stack; only a form that the omitted end tags (p, li, dd,
+                // dt) leave as the current node closes the same way here.
+                var pointer = formPointer;
+                formPointer = NoForm;
+                if (pointer < 0 || InScope("form", DefaultScope) != pointer) return false;
+                index = pointer;
                 var top = open.Count - 1;
                 while (top > index && ImpliedEnd(open[top].Name)) top--;
                 if (top != index) { tokens.Add(token); return true; }
@@ -412,6 +433,8 @@ internal sealed class HtmlImpliedElements
             if (name == "svg" && foreign > 0) foreign--;
         }
         open.RemoveRange(index, open.Count - index);
+        // The pointer keeps naming a form that is closed some other way, until its own end tag.
+        if (formPointer >= index) formPointer = PoppedForm;
     }
 
     // The nearest open element of the name in the given scope, or -1.
@@ -471,7 +494,7 @@ internal sealed class HtmlImpliedElements
         or "ul" or "wbr" or "xmp" || Heading(name);
 
     // Elements that never take an end tag (HTML void elements).
-    private static bool Void(string name) => name is "area" or "base" or "br" or "col" or "embed" or "hr" or "img" or "input"
+    internal static bool Void(string name) => name is "area" or "base" or "br" or "col" or "embed" or "hr" or "img" or "input"
         or "link" or "meta" or "param" or "source" or "track" or "wbr" or "keygen" or "basefont" or "bgsound" or "frame";
 
     private void OpenHead(List<HtmlToken> tokens)
@@ -494,9 +517,13 @@ internal sealed class HtmlImpliedElements
         mode = Mode.InBody;
     }
 
+    // The br start tag (no attributes) the parser reads an end tag br as.
+    private static HtmlToken LineBreak(HtmlToken end) => new(HtmlTokenKind.Start, "br", false, end.Offset);
+
     private static void Ignore(HtmlToken token)
     {
-        if (token.Attributes is { Count: > 0 })
+        // A repeated head start tag is ignored with its attributes; html and body would merge theirs.
+        if (token.Value != "head" && token.Attributes is { Count: > 0 })
             throw new FactsPdfException("FPDF1101",
                 $"A repeated or misplaced {token.Value} start tag with attributes is not supported: the HTML parser would merge them into the existing {token.Value} element.",
                 token.Offset);

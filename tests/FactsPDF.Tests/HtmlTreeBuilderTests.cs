@@ -86,8 +86,7 @@ public sealed class HtmlTreeBuilderTests
 
     // Over-correction guard: where the parser would close a formatting element and reopen it in
     // the next block (adoption agency, active formatting elements), the tags stay as written and the
-    // reader rejects them; so does content the parser would move in front of a table, and an end
-    // tag p without an open p (the parser inserts an empty paragraph).
+    // reader rejects them; so does content the parser would move in front of a table.
     [TestCase("<p><b>A<div>B</div>")]
     [TestCase("<ul><li><b>A<li>B</ul>")]
     [TestCase("<div><i>A</div>B")]
@@ -95,10 +94,22 @@ public sealed class HtmlTreeBuilderTests
     [TestCase("<div><span><b>A</span></div>")]
     [TestCase("<table><tr><td>A</td></tr><p>B</p></table>")]
     [TestCase("<table>x<tr><td>A</td></tr></table>")]
-    [TestCase("<p>A</p></p>")]
-    [TestCase("<p>A</br></p>")]
     public void MisnestingTheParserWouldRepairDifferentlyStillFails(string html)
         => Assert.That(Fails(html).Code, Is.EqualTo("FPDF1101"));
+
+    // An end tag p without an open p inserts an empty paragraph (its margins collapse with its
+    // neighbours'); an end tag br is a br start tag without attributes.
+    [TestCase("<p>A</p></p><p>B</p>", "<p>A</p><p></p><p>B</p>")]
+    [TestCase("<div>A</p>B</div>", "<div>A<p></p>B</div>")]
+    [TestCase("<p>A</br>B</p>", "<p>A<br>B</p>")]
+    [TestCase("</br><p>A</p>", "<br><p>A</p>")]
+    public void EndTagsTheParserReadsAsStartTagsInsertTheirElement(string html, string written)
+        => Assert.That(Render(html), Is.EqualTo(Render(written)));
+
+    [Test]
+    public void TheInsertedParagraphIsAnElementForSelectors()
+        => Assert.That(Render("<style>p + p{color:#c00}</style><div></p><p>A</p></div>"),
+            Is.EqualTo(Render("<style>.r{color:#c00}</style><div><p></p><p class=r>A</p></div>")));
 
     // In body the parser inserts metadata where it is written; the user-agent sheet hides it.
     // An empty comment keeps the text in two runs, as the element between them does.

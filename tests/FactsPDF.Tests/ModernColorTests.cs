@@ -93,7 +93,6 @@ public sealed class ModernColorTests
     [TestCase("color(from red srgb r g b)")]
     [TestCase("color(--brand 1 0 0)")]
     [TestCase("color(display-p4 1 0 0)")]
-    [TestCase("lab(calc(1) 0 0)")]
     public void InvalidOrUnsupportedFormsFailExplicitly(string modern)
     {
         var ex = Assert.Throws<FactsPdfException>(() => Pdf(Doc(modern)))!;

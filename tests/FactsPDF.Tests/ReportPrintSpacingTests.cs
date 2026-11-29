@@ -205,8 +205,8 @@ public sealed class ReportPrintSpacingTests
     [TestCase("padding-left:-1q")]
     [TestCase("width:1201pc")]
     [TestCase("padding:60000q")]
-    [TestCase("font-size:13pc")]
-    [TestCase("line-height:200pc")]
+    [TestCase("font-size:-1pc")]
+    [TestCase("line-height:-1pc")]
     [TestCase("letter-spacing:-1pc")]
     [TestCase("border-width:4q 3pt 2q 1pc 5q")]
     [TestCase("margin:1pc env(x)")]
@@ -229,7 +229,6 @@ public sealed class ReportPrintSpacingTests
     [TestCase("width:1rex")]
     [TestCase("padding:1rex")]
     [TestCase("border-width:3%")]
-    [TestCase("font-size:300mm")]
     [TestCase("padding:5100mm")]
     public void UnsupportedValuesRejectWithNoDestinationMutation(string css)
         => Reject(css);

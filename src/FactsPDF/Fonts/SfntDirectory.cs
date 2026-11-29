@@ -3,7 +3,7 @@ using System.Text;
 
 namespace FactsPDF;
 
-/// <summary>Bounds-checked sfnt table directory, not an outline-program sanitizer.</summary>
+/// <summary>Bounds-checked sfnt table directory, not an outline-program sanitizer (see <see cref="CffOutlines"/> for CFF).</summary>
 internal sealed class SfntDirectory
 {
     private readonly byte[] data;
@@ -13,10 +13,10 @@ internal sealed class SfntDirectory
     {
         this.data = data;
         Need(data.Length >= 12, "Truncated sfnt header.");
-        if (U32(data, 0) == FontContainer.OpenTypeCffTag)
-            throw new FactsPdfException("FPDF1502", "OpenType fonts with CFF outlines (OTTO) are not supported; supply a font with TrueType (glyf) outlines.");
-        if (U32(data, 0) != FontContainer.TrueTypeTag)
-            throw new FactsPdfException("FPDF1502", "Only TrueType-outline sfnt fonts (plain, in a collection, WOFF or WOFF2) are supported.");
+        var flavor = U32(data, 0);
+        if (flavor is not (FontContainer.TrueTypeTag or FontContainer.OpenTypeCffTag))
+            throw new FactsPdfException("FPDF1502", "Only sfnt fonts with TrueType (glyf) or CFF outlines (plain, in a collection, WOFF or WOFF2) are supported.");
+        IsCff = flavor == FontContainer.OpenTypeCffTag;
         var count = U16(data, 4);
         Need(count is > 0 and <= 256 && 12L + 16L * count <= data.Length, "Invalid sfnt directory.");
         var ranges = new List<(int Start, int End)>();
@@ -31,11 +31,20 @@ internal sealed class SfntDirectory
         }
         ranges.Sort((a, b) => a.Start.CompareTo(b.Start));
         for (var i = 1; i < ranges.Count; i++) Need(ranges[i - 1].End <= ranges[i].Start, "Overlapping sfnt tables.");
-        if (tables.ContainsKey("fvar") || tables.ContainsKey("gvar"))
-            throw new FactsPdfException("FPDF1502", "Variable fonts (fvar/gvar) are not supported; supply a static instance of the font.");
-        foreach (var tag in new[] { "CFF ", "CFF2", "COLR", "CBDT", "sbix", "SVG " })
-            if (tables.ContainsKey(tag)) throw new FactsPdfException("FPDF1502", "CFF outlines and color fonts are not supported; supply a TrueType-outline font.");
+        if (tables.ContainsKey("CFF2"))
+            throw new FactsPdfException("FPDF1502", "Variable CFF2 outlines are not supported; supply a static instance of the font, or one with TrueType or CFF outlines.");
+        // The flavor names the outline format: an OpenType CFF font (OTTO) carries a CFF table and no
+        // glyf; a TrueType font the reverse.
+        Need(IsCff ? tables.ContainsKey("CFF ") && !tables.ContainsKey("glyf") : !tables.ContainsKey("CFF "),
+            IsCff ? "An OpenType CFF font (OTTO) needs a CFF table and no glyf table." : "A TrueType font cannot carry a CFF table.");
+        // A variable TrueType font prints its default instance (see PdfFont.Axes); gvar needs its fvar.
+        Need(tables.ContainsKey("fvar") || !tables.ContainsKey("gvar"), "A gvar table needs an fvar table.");
+        foreach (var tag in new[] { "COLR", "CBDT", "sbix", "SVG " })
+            if (tables.ContainsKey(tag)) throw new FactsPdfException("FPDF1502", "Color fonts (COLR, CBDT, sbix, SVG) are not supported; supply a font with monochrome outlines.");
     }
+
+    /// <summary>Whether the font has CFF outlines (an OpenType font with the OTTO flavor) rather than TrueType ones.</summary>
+    internal bool IsCff { get; }
 
     internal ReadOnlySpan<byte> Table(string tag, int minimum)
     {
@@ -49,6 +58,6 @@ internal sealed class SfntDirectory
     internal static short S16(ReadOnlySpan<byte> bytes, int at) => unchecked((short)U16(bytes, at));
     internal static uint U32(ReadOnlySpan<byte> bytes, int at)
     { Need(at >= 0 && (long)at + 4 <= bytes.Length, "Truncated 32-bit font field."); return BinaryPrimitives.ReadUInt32BigEndian(bytes.Slice(at, 4)); }
-    internal static void Need(bool condition, string message)
+    internal static void Need([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool condition, string message)
     { if (!condition) throw new FactsPdfException("FPDF1501", message); }
 }
