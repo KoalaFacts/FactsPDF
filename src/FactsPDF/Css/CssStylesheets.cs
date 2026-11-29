@@ -2262,12 +2262,49 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 "An iframe's default inset border is drawn only with black text and no border-color; set border-style or border:none to draw it another way.",
                 elementOffset);
+        // Double, groove, ridge, inset and outset sides are painted as mitred bands (BorderBands); a
+        // rounded box with them already failed above.
+        if (BorderBands.Applies(box))
+        {
+            CheckBandedSide(box.BorderTop, style.Color, CssProperty.BorderTopStyle, CssProperty.BorderTopWidth, CssProperty.BorderTopColor, elementOffset);
+            CheckBandedSide(box.BorderRight, style.Color, CssProperty.BorderRightStyle, CssProperty.BorderRightWidth, CssProperty.BorderRightColor, elementOffset);
+            CheckBandedSide(box.BorderBottom, style.Color, CssProperty.BorderBottomStyle, CssProperty.BorderBottomWidth, CssProperty.BorderBottomColor, elementOffset);
+            CheckBandedSide(box.BorderLeft, style.Color, CssProperty.BorderLeftStyle, CssProperty.BorderLeftWidth, CssProperty.BorderLeftColor, elementOffset);
+        }
         // The HTML hidden attribute is the user-agent rule [hidden]{display:none}, below every author
         // declaration, so an author display:block still shows the element. Applied after the box cache
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
         if (hidden && !displayReverted && winners[(int)CssProperty.Display] is null && !box.DisplayNone)
             box = box with { DisplayNone = true };
         return (style, box);
+    }
+
+    // One side of a box with a banded side. Every side then paints as mitred bands, which a dashed or
+    // dotted stroke cannot join. A double, groove or ridge splits its width in whole CSS pixels as
+    // Chrome does after snapping the width, which this engine does not do, so its width must be whole
+    // pixels; a groove, ridge, inset or outset needs a colour whose two Chrome shades are measured.
+    // The fieldset's user-agent groove keeps the colour and width an author gives it.
+    private void CheckBandedSide(BorderEdge edge, Rgb ink, CssProperty styleProperty, CssProperty widthProperty,
+        CssProperty colorProperty, int elementOffset)
+    {
+        if (edge.EffectiveWidth <= 0) return;
+        var styleWinner = winners[(int)styleProperty];
+        var at = styleWinner?.Declaration.Offset ?? elementOffset;
+        if (edge.Pattern is BorderPattern.Dashed or BorderPattern.Dotted)
+            throw new FactsPdfException("FPDF1201",
+                "A dashed or dotted border side cannot share a box with a double, groove, ridge, inset or outset side.", at);
+        if (!edge.Banded || styleWinner is { UserAgent: true }) return;
+        if (edge.Pattern is BorderPattern.Double or BorderPattern.Groove or BorderPattern.Ridge
+            && !BorderBands.IsWholePixels(edge.EffectiveWidth))
+            throw new FactsPdfException("FPDF1202",
+                "A double, groove or ridge border must be a whole number of CSS pixels wide (3px is 2.25pt); Chrome snaps other widths first.",
+                winners[(int)widthProperty]?.Declaration.Offset ?? at);
+        var color = edge.Color ?? ink;
+        if (edge.Pattern is not BorderPattern.Double && !edge.Transparent && !color.IsInvisible
+            && !BorderBands.HasVerifiedShades(color))
+            throw new FactsPdfException("FPDF1202",
+                "A groove, ridge, inset or outset border is supported in black, gray (#808080) or a light colour with every channel at least #ee, whose Chrome shades are verified.",
+                winners[(int)colorProperty]?.Declaration.Offset ?? at);
     }
 
     // html{display:flex} only centres a body narrower than the page in a browser window; the

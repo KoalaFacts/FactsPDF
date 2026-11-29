@@ -588,7 +588,7 @@ internal static class CssDeclarations
                 CssProperty.OutlineStyle => edge with
                 {
                     Solid = wide ? outlineInherited.Solid : value != "none",
-                    Pattern = wide ? outlineInherited.Pattern : CssPaintValues.BorderStyle(value, declaration.Offset)
+                    Pattern = wide ? outlineInherited.Pattern : CssPaintValues.OutlineStyle(value, declaration.Offset)
                 },
                 CssProperty.OutlineColor => edge with { Color = wide ? outlineInherited.Color
                     : CssPaintValues.BorderColor(value, declaration.Offset) },

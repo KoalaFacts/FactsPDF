@@ -244,12 +244,15 @@ public sealed class ReportPatternedBorderTests
     [Test]
     public void UnsupportedStylesResourcesAndCommandLimitsRetainOriginalOutput()
     {
-        FailsAndRetains("<div style='border:2pt double blue'>X</div>", "FPDF1202");
+        // Two-tone styles in a colour whose Chrome shades are not verified, and a double or groove
+        // that is not a whole number of pixels wide, still fail.
+        FailsAndRetains("<div style='border:3px ridge blue'>X</div>", "FPDF1202");
         foreach (var side in new[] { "top", "right", "bottom", "left" })
-            FailsAndRetains("<div style='border-" + side + ":2pt double blue'>X</div>", "FPDF1202");
-        FailsAndRetains("<div style='border-style:groove'>X</div>", "FPDF1202");
+            FailsAndRetains("<div style='border-" + side + ":3px groove blue'>X</div>", "FPDF1202");
+        FailsAndRetains("<div style='border-style:groove;color:blue'>X</div>", "FPDF1202");
+        FailsAndRetains("<div style='border:2pt double black'>X</div>", "FPDF1202");
         FailsAndRetains("<div style='border:2pt dashed dotted'>X</div>", "FPDF1202");
-        FailsAndRetains("<span style='border:2pt double blue'>X</span>", "FPDF1202");
+        FailsAndRetains("<span style='border:3px inset blue'>X</span>", "FPDF1202");
         
         FailsAndRetains("<div style='border:2pt dashed red'>X</div>", "FPDF1401",
             Page with { MaxDisplayCommands = 2 });

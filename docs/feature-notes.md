@@ -507,6 +507,23 @@ bytes. This is **not** arbitrary/multi-corner rounded or double borders or full 
 See the [76-record real report](../examples/report-patterned-borders.html),
 [scope and failure contract](css-stylesheets.md#current-source-bounded-patterned-report-borders),
 and [Native AOT geometry/recovery evidence](../scripts/verify_native_feature_paths.py).
+
+### Double, groove, ridge, inset and outset borders
+
+`border-style` (and the side, logical and shorthand forms) accepts `double`, `groove`, `ridge`,
+`inset` and `outset` on every element whose borders FactsPDF paints, inline boxes, list items and
+separated table cells included. A box with such a side paints every side as a filled polygon
+mitred at the corners, as Chrome does: `double` is two stripes of round(width / 3) whole pixels
+(solid below 3px), `groove` and `ridge` two halves with the outer one (width + 1) / 2 pixels,
+`inset` and `outset` one band dark on the top and left or on the bottom and right. The shades are
+the colour and Blink's `Color::Dark()`; black and gray print as `#eeeeee` and `#9a9a9a`.
+A two-tone style in another colour than black, gray or a light colour (every channel at least
+`#ee`) fails `FPDF1202` until Chrome's shades for it are measured; a `double`, `groove` or
+`ridge` that is not a whole number of pixels wide fails `FPDF1202` (Chrome snaps it first);
+mixing with a dashed or dotted side, `border-radius` and collapsed tables fail `FPDF1201`;
+outlines stay solid, dashed and dotted (`outline-style:auto` fails `FPDF1202`). See
+[the contract](css-stylesheets.md#double-groove-ridge-inset-and-outset-borders) and
+`BorderBandTests.cs`.
 No public binary or customer distribution rights follow from this source change.
 
 ### Independent CSS corner-radius longhands (source-only)
@@ -774,8 +791,9 @@ script or a player would change fails explicitly instead of printing something e
   text and grows the line box and the ruby's width to fit it, which needs inline layout with
   per-segment ascent and width that the line breaker does not have.
 
-The two-tone borders (`inset` for the iframe, `groove` for the fieldset) can only come from those
-defaults: author `border-style: inset` and `groove` still fail `FPDF1202`
+The iframe's `inset` still comes only from those defaults; the fieldset's `groove` is drawn by the
+same mitred bands as an author `border-style: groove` (see the double, groove, ridge, inset and
+outset borders note)
 (`CustomAndInlineElementTests.cs`, `WordBreakElementTests.cs`, `HiddenElementTests.cs`,
 `ReplacedBoxElementTests.cs`, `DetailsSummaryFieldsetTests.cs`, and the Chrome probes in
 `tests/fixtures/ua-defaults`).

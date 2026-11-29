@@ -262,8 +262,8 @@ container's edge and the markers hang to its left, where earlier versions kept a
 Known differences from Chrome, each with its reason in
 `tests/fixtures/ua-defaults/known-differences.json` ([development](development.md#user-agent-defaults-against-chrome)):
 tables have no `border-spacing` geometry (Chrome's 2px between and around cells; zero is accepted),
-`hr` paints its inset border as flat edges of the two shades (author `border-style:inset`
-fails `FPDF1202`), `tfoot` is the last rows of the row group, `monospace` has no face of its own unless the caller maps it
+`hr` paints its inset border as flat edges of the two shades (an author `border-style:inset`
+draws [mitred bands](#double-groove-ridge-inset-and-outset-borders)), `tfoot` is the last rows of the row group, `monospace` has no face of its own unless the caller maps it
 (`code`, `kbd`, `samp` and `pre` carry the user-agent `font-family:monospace`, which falls back to the supplied default chain; mapped, it needs an absolute font size, see the font-family row), and `mark`, `sub` and `sup` are not supported.
 
 ## Bounded semantic inline marks for business reports
@@ -1111,8 +1111,9 @@ are not estimates. At page boundaries vertical strokes restart their pattern;
 top/bottom strokes appear only on first/last decorated fragments. There is
 no global dash continuity across pages or CSS background clipping.
 
-Only the supported patterns are painted. `double`, `hidden`, `groove`,
-`ridge`, `inset`, `outset`, arbitrary `border-image`,
+Only the supported patterns are painted. `hidden` is `none`; `double`,
+`groove`, `ridge`, `inset` and `outset` are
+[painted as mitred bands](#double-groove-ridge-inset-and-outset-borders). Arbitrary `border-image`,
 `border-radius` with dashed/dotted/asymmetric borders, invalid mixed shorthand terms and out-of-scope elements
 fail with existing `FPDF1201/1202`; impossible widths with `FPDF1302`,
 display-command limits with `FPDF1401`. Sub-millipoint patterned strokes
@@ -1127,6 +1128,52 @@ in `scripts/verify_native_feature_paths.py`; source NUnit cases separately
 check cascade, all sides, exact solid byte preservation, cross-page borders,
 resource limits and invalid values. That is scoped engineering evidence,
 **not** human page approval, release, or full CSS Borders conformance.
+
+## Double, groove, ridge, inset and outset borders
+
+`border-style`, its side longhands, the LTR logical style longhands and every `border` shorthand
+accept `double`, `groove`, `ridge`, `inset` and `outset` on every element whose borders are already
+painted: report panels, paragraphs and headings, inline boxes, list items, images and table cells
+in the separated border model. They print as Chrome prints them (Blink's box border painter,
+`BorderBands.cs`):
+
+- A box with such a side paints **every side** as a filled polygon between the outer and the inner
+  border edge, **mitred** along the diagonals from the outer to the inner corners (a solid side of
+  the same box too), so adjacent sides of different colours or shades meet on a diagonal as in
+  Chrome. Each band meets the adjacent side at the same fraction of that side's width, so the bands
+  of all four sides join into rings.
+- `double` is two stripes of the border colour, each round(width / 3) whole CSS pixels, at the
+  outer and at the inner edge (3px: 1px stripes and a 1px gap; 4px: 1px stripes, a 2px gap; 5px:
+  2px stripes, a 1px gap). Narrower than 3px it is solid, as in Blink.
+- `groove` and `ridge` are two halves, the outer one (width + 1) / 2 whole pixels: a groove paints
+  its outer half as `inset` and its inner half as `outset`, a ridge the reverse.
+- `inset` paints the top and left sides in the dark shade and the bottom and right sides in the
+  lit shade; `outset` the reverse.
+- The lit shade is the border colour and the dark shade its Blink `Color::Dark()` (every channel
+  scaled by (v - 0.33) / v, v the largest channel). Black and gray (`#808080`) print as `#eeeeee`
+  and `#9a9a9a`, as the iframe's and the hr's inset borders measured against Chrome.
+- A page fragment that continues a box has no top or bottom side and an inline box fragment that
+  continues on another line no left or right side; the sides beside them end square there.
+- The bands are artifacts in Tagged PDF, like every border, and each band is one display command.
+
+Still failing:
+
+- a `groove`, `ridge`, `inset` or `outset` side whose colour is not black, gray or an opaque light
+  colour with every channel at least `#ee` fails `FPDF1202`: Chrome substitutes `#eeeeee` for black
+  and gray but paints `#f0f0f0` with its own shade, and where it switches, and what it does with a
+  chromatic colour, is not measured yet (the fieldset's user-agent groove keeps any author colour,
+  as before);
+- a `double`, `groove` or `ridge` side that is not a whole number of CSS pixels wide (`2pt`,
+  `1pt`) fails `FPDF1202`: Chrome snaps such widths to whole pixels before splitting them, which
+  this engine does not do; `inset` and `outset` take any width;
+- a `dashed` or `dotted` side in the same box as one of these styles fails `FPDF1201`;
+- with `border-radius` they fail `FPDF1201` (rounded borders stay four equal solid sides);
+- in a `border-collapse:collapse` table they fail `FPDF1201`;
+- outlines stay `solid`, `dashed` and `dotted`: `outline-style` `double`, `groove`, `ridge`,
+  `inset`, `outset` and `auto` (Chrome's focus ring) fail `FPDF1202`.
+
+Pinned by `BorderBandTests.cs`; the fieldset's groove is now drawn by the same code
+(`DetailsSummaryFieldsetTests.cs`).
 
 ## Current-source inherited report text flow
 

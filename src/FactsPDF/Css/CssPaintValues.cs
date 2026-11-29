@@ -48,18 +48,39 @@ internal static class CssPaintValues
     internal static Rgb? EdgeColor(string value, int offset)
         => value == "transparent" ? null : BorderColor(value, offset);
 
-    // A border edge (not an outline) also accepts hidden. Without collapsing
-    // table borders, hidden is exactly none: the edge has no width or paint.
-    internal static BorderPattern EdgeStyle(string value, int offset)
-        => value == "hidden" ? BorderPattern.Solid : BorderStyle(value, offset);
+    // A border edge takes every CSS line style. Without collapsing table borders, hidden is exactly
+    // none: the edge has no width or paint. double, groove, ridge, inset and outset are painted as
+    // mitred bands (BorderBands); where they cannot be, the computed box fails (CssStylesheets).
+    internal static BorderPattern EdgeStyle(string value, int offset) => value switch
+    {
+        "solid" or "none" or "hidden" => BorderPattern.Solid,
+        "dashed" => BorderPattern.Dashed,
+        "dotted" => BorderPattern.Dotted,
+        "double" => BorderPattern.Double,
+        "groove" => BorderPattern.Groove,
+        "ridge" => BorderPattern.Ridge,
+        "inset" => BorderPattern.Inset,
+        "outset" => BorderPattern.Outset,
+        _ => throw new FactsPdfException("FPDF1202",
+            "border-style takes none, hidden, solid, dashed, dotted, double, groove, ridge, inset or outset.", offset)
+    };
 
-    internal static BorderPattern BorderStyle(string value, int offset) => value switch
+    // Whether a keyword is a border line style (the border shorthands tell it from a width or colour).
+    internal static bool IsEdgeStyle(string value) => value is "none" or "hidden" or "solid" or "dashed" or "dotted"
+        or "double" or "groove" or "ridge" or "inset" or "outset";
+
+    // An outline paints solid, dashed and dotted lines only.
+    internal static BorderPattern OutlineStyle(string value, int offset) => value switch
     {
         "solid" or "none" => BorderPattern.Solid,
         "dashed" => BorderPattern.Dashed,
         "dotted" => BorderPattern.Dotted,
+        "auto" => throw new FactsPdfException("FPDF1202",
+            "outline-style:auto (a focus ring) is not supported; use solid, dashed or dotted.", offset),
+        "double" or "groove" or "ridge" or "inset" or "outset" => throw new FactsPdfException("FPDF1202",
+            "Outlines are painted only solid, dashed or dotted; double, groove, ridge, inset and outset outlines are not supported.", offset),
         _ => throw new FactsPdfException("FPDF1202",
-            "Only solid, none, dashed and dotted border styles are supported.", offset)
+            "Only solid, none, dashed and dotted outline styles are supported.", offset)
     };
 
     internal static bool TryBorderWidth(string value, out double width, bool allowRelative = false,
