@@ -67,6 +67,8 @@ public sealed class CliCustomPaperTests
     [TestCase("508cm")]
     [TestCase("200in")]
     [TestCase("14400pt")]
+    [TestCase("1200pc")]
+    [TestCase("20320q")]
     public void InclusiveMaximumPaperWidthHasIdenticalPdfInEveryUnit(string width)
     {
         const string html = "<p>A</p><p style='break-before:page'>B</p>";
@@ -83,6 +85,8 @@ public sealed class CliCustomPaperTests
     [TestCase("1in")]
     [TestCase("96px")]
     [TestCase("72pt")]
+    [TestCase("6pc")]
+    [TestCase("101.6q")]
     public void InclusiveMinimumPaperWidthConvertsExactly(string width)
     {
         const string html = "<p>A</p>";

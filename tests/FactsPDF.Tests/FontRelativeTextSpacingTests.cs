@@ -135,8 +135,7 @@ public sealed class FontRelativeTextSpacingTests
 
     [TestCase("letter-spacing:-0.1em", "FPDF1202")]
     [TestCase("letter-spacing:100em", "FPDF1202")]
-    [TestCase("word-spacing:100rem", "FPDF1202")]
-    [TestCase("word-spacing:-0.1rem", "FPDF1202")]
+    [TestCase("word-spacing:--0.1rem", "FPDF1202")]
     [TestCase("word-spacing:10%", "FPDF1202")]
     [TestCase("text-indent:-0.2em", "FPDF1202")]
     [TestCase("text-indent:env(x)", "FPDF1202")]
@@ -147,7 +146,7 @@ public sealed class FontRelativeTextSpacingTests
     [Test]
     public void UnmatchedInvalidRulesAndUnsupportedIndentElementsFail()
     {
-        Rejected("<style>.missing{word-spacing:-1em}</style><p>Unchanged</p>", "FPDF1202");
+        Rejected("<style>.missing{word-spacing:-1foo}</style><p>Unchanged</p>", "FPDF1202");
         Rejected("<ul style='text-indent:0.1rem'><li>Unchanged</li></ul>", "FPDF1201");
         Rejected("<p><span style='text-indent:0.1em'>Unchanged</span></p>", "FPDF1201");
         Rejected("<table><colgroup style='text-indent:0.2em'><col style='width:90pt'>" +

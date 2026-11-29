@@ -111,10 +111,9 @@ public sealed class WordSpacingTests
         Assert.That(pdf, Does.Not.Contain(" Tw "));
     }
 
-    [TestCase("word-spacing:-1pt")]
-    [TestCase("word-spacing:1000.01pt")]
-    [TestCase("word-spacing:-1em")]
     [TestCase("word-spacing:12%")]
+    [TestCase("word-spacing:-12%")]
+    [TestCase("word-spacing:--1em")]
     [TestCase("word-spacing:env(x)")]
     [TestCase("word-spacing:2pt 3pt")]
     public void UnsupportedValuesRejectAndKeepDestination(string css)
@@ -122,5 +121,33 @@ public sealed class WordSpacingTests
 
     [Test]
     public void UnmatchedBadStylesheetStillRejected()
-        => Reject("<style>.missing{word-spacing:-1pt}</style><p>Actual report</p>", "FPDF1202");
+        => Reject("<style>.missing{word-spacing:-1pc 2pt}</style><p>Actual report</p>", "FPDF1202");
+
+    // Chrome accepts any word-spacing length, negative and above 1000pt included: a negative gap narrows
+    // each U+0020 advance (the PDF TJ adjustment is positive), em and rem resolve with their sign.
+    [Test]
+    public void NegativeAndLargeWordSpacingChangeTheSpaceAdvance()
+    {
+        var normal = Layout("<p>AB AB</p>").Single().Runs.Single();
+        var narrowed = Layout("<p style='word-spacing:-1pt'>AB AB</p>").Single().Runs.Single();
+        Assert.That(narrowed.Width - normal.Width, Is.EqualTo(-1).Within(0.001));
+        var pdf = Encoding.Latin1.GetString(Pdf("<p style='word-spacing:-1pt'>AB AB</p>"));
+        Assert.That(pdf, Does.Contain("83.333"));
+        Assert.That(Pdf("<p style='font-size:12pt;word-spacing:-0.5em'>AB AB</p>"),
+            Is.EqualTo(Pdf("<p style='font-size:12pt;word-spacing:-6pt'>AB AB</p>")));
+        Assert.That(Pdf("<style>p{word-spacing:calc(-1pt - 2pt)}</style><p>AB AB</p>"),
+            Is.EqualTo(Pdf("<p style='word-spacing:-3pt'>AB AB</p>")));
+        Assert.That(() => Pdf("<p style='word-spacing:1001pt'>AB AB</p>",
+            new PdfOptions { PageWidth = 3000, PageHeight = 240, Margin = 20 }), Throws.Nothing);
+    }
+
+    // A word spacing far below the words' widths overlaps them as in Chrome (a run's advance may be
+    // negative); layout terminates with finite geometry.
+    [Test, CancelAfter(20_000)]
+    public void ExtremeNegativeWordSpacingKeepsWordsOnTheLine()
+    {
+        var page = Layout("<p style='word-spacing:-10000pt'>" + string.Join(' ', Enumerable.Repeat("word", 200)) + "</p>").Single();
+        Assert.That(page.Runs, Is.Not.Empty);
+        Assert.That(page.Runs.All(run => double.IsFinite(run.X) && double.IsFinite(run.Width) && double.IsFinite(run.Baseline)), Is.True);
+    }
 }

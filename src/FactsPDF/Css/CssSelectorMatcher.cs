@@ -341,8 +341,9 @@ internal static class CssSelectorMatcher
             case CssPseudoKind.Has: return MatchesHas(pseudo, node, tree);
             case CssPseudoKind.Lang: return CssElementState.Language(pseudo.Text!, node, tree);
             case CssPseudoKind.Link: return CssElementState.Link(element, node, tree);
-            case CssPseudoKind.ReadOnly: return !IsSvg(element, node, tree) && !CssElementState.Editable(node, tree);
-            case CssPseudoKind.ReadWrite: return !IsSvg(element, node, tree) && CssElementState.Editable(node, tree);
+            case CssPseudoKind.ReadOnly: return !IsSvg(element, node, tree) && !CssElementState.ReadWrite(element, node, tree);
+            case CssPseudoKind.ReadWrite: return !IsSvg(element, node, tree) && CssElementState.ReadWrite(element, node, tree);
+            case CssPseudoKind.FormState: return !IsSvg(element, node, tree) && CssElementState.FormState(pseudo.Text!, element, node, tree);
         }
         var positions = tree.Required;
         if (pseudo.Selectors is not null && pseudo.Kind is CssPseudoKind.NthChild or CssPseudoKind.NthLastChild)

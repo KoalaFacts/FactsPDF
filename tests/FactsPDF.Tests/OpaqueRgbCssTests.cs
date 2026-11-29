@@ -119,20 +119,21 @@ public sealed class OpaqueRgbCssTests
         Assert.That(Pdf(rgb), Is.EqualTo(Pdf(hex)));
     }
 
-    [TestCase("background:rgb(256,1,2)")]
-    [TestCase("background:rgb(-1,1,2)")]
-    [TestCase("background:rgb(1.5,2,3)")]
     [TestCase("background:rgb(1%,2,3%)")]
     [TestCase("background:rgb(1,2%,3%)")]
-    [TestCase("background:rgb(100.01%,2%,3%)")]
-    [TestCase("background:rgb(-0.01%,2%,3%)")]
     [TestCase("background:rgb(1% 2%, 3%)")]
     [TestCase("background:rgb(1,2)")]
     [TestCase("background:rgb(1 2, 3)")]
     [TestCase("background:rgba(1,2,3,none)")]
     [TestCase("background:rgba(1,2,3,0.5pt)")]
     [TestCase("background:rgb(1 2 3 / )")]
-    [TestCase("background:rgb(calc(1),2,3)")]
+    [TestCase("background:rgb(none,2,3)")]
+    [TestCase("background:rgb(1 2 3, 4)")]
+    [TestCase("background:rgb(1px 2 3)")]
+    [TestCase("background:rgb(calc(1pt) 2 3)")]
+    [TestCase("background:rgb(calc(1% + 1) 2 3)")]
+    [TestCase("background:rgb(from red r g b)")]
+    [TestCase("background:color-mix(in srgb, red, blue)")]
     [TestCase("background:linear-gradient(red,blue)")]
     public void UnsupportedFunctionsAndMalformedAlphaFailBeforeReplacingOutput(string css) => Reject(css);
 
@@ -195,8 +196,6 @@ public sealed class OpaqueRgbCssTests
         Assert.That(output.ToArray(), Is.EqualTo(Pdf(report, new())));
         Reject("background:rgba(0%,50%,100%,none)");
         Reject("background:rgb(10% 20% 30% / 1deg)");
-        Reject("background:rgb(calc(10%) 20% 30%)");
-        Reject("background:rgb(1e99999% 20% 30%)");
     }
 
     private static string ReadReport(string name)

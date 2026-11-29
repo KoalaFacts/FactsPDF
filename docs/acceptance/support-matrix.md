@@ -247,8 +247,8 @@ font sizing.
 
 The values change actual PDF text metrics, wrapping, line placement and
 page breaks. Existing `inherit/initial/unset`, supported element scopes and
-source-order cascade remain intact. Unsupported keywords, `calc()` and
-relative results outside 1–144pt reject with `FPDF1202`, preserving
+source-order cascade remain intact. Unsupported keywords and relative
+results below 1pt reject with `FPDF1202`, preserving
 existing PDF bytes and output position. This is neither font family
 matching, an arbitrary `font` shorthand nor general CSS Fonts support.
 
@@ -278,7 +278,7 @@ shorthands/longhands (including LTR logical sides), width/height constraints
 and painted border/corner geometry as equivalent physical lengths. Existing
 per-property applicability, box sizing, cascade, `!important`, inheritance,
 fragmentation, resource limits and error codes are unchanged. For example,
-`font-size:13pc` exceeds 144pt and `padding:-1q` rejects `FPDF1202`,
+`font-size:-1pc` and `padding:-1q` reject `FPDF1202`,
 preserving any existing PDF output.
 
 This does **not** support unknown CSS properties/elements, `calc()`,

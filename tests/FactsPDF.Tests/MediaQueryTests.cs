@@ -116,10 +116,12 @@ public sealed class MediaQueryTests
     [TestCase("(pointer:fine)")]
     [TestCase("(any-hover)")]
     [TestCase("(resolution:1dppx)")]
-    [TestCase("(prefers-color-scheme:light)")]
-    [TestCase("(prefers-reduced-motion)")]
-    [TestCase("(scripting:enabled)")]
-    [TestCase("(update:none)")]
+    [TestCase("(prefers-reduced-data:reduce)")]
+    [TestCase("(color-gamut:srgb)")]
+    [TestCase("(scripting:maybe)")]
+    [TestCase("(prefers-color-scheme:light dark)")]
+    [TestCase("(min-scripting:enabled)")]
+    [TestCase("(update > none)")]
     [TestCase("(device-width:100px)")]
     [TestCase("(color:8)")]
     [TestCase("(min-color:1)")]
@@ -161,17 +163,72 @@ public sealed class MediaQueryTests
         Assert.That(warnings!.Items.Select(x => x.Code), Is.EqualTo(new[] { "FPDF1204" }), media);
     }
 
-    [Test]
-    public void PageAreaFeaturesCannotBeCombinedWithAnAtPageSizeOrMargin()
+    // The discrete features Chrome reports as constants when it prints with no user preference: scripting is
+    // enabled, a printed page does not update, the colour scheme is light, nothing is reduced, no forced colours.
+    [TestCase("(scripting:enabled)", true)]
+    [TestCase("(scripting:none)", false)]
+    [TestCase("(scripting:initial-only)", false)]
+    [TestCase("(scripting)", true)]
+    [TestCase("(update:none)", true)]
+    [TestCase("(update:fast)", false)]
+    [TestCase("(update)", false)]
+    [TestCase("(prefers-color-scheme:light)", true)]
+    [TestCase("(prefers-color-scheme:DARK)", false)]
+    [TestCase("(prefers-color-scheme)", true)]
+    [TestCase("(prefers-reduced-motion:no-preference)", true)]
+    [TestCase("(prefers-reduced-motion:reduce)", false)]
+    [TestCase("(prefers-reduced-motion)", false)]
+    [TestCase("(prefers-contrast:no-preference)", true)]
+    [TestCase("(prefers-contrast:more)", false)]
+    [TestCase("(prefers-contrast)", false)]
+    [TestCase("(prefers-reduced-transparency:reduce)", false)]
+    [TestCase("(prefers-reduced-transparency:no-preference)", true)]
+    [TestCase("(forced-colors:none)", true)]
+    [TestCase("(forced-colors:active)", false)]
+    [TestCase("(forced-colors)", false)]
+    [TestCase("not (prefers-color-scheme:dark)", true)]
+    [TestCase("print and (scripting:enabled) and (update:none)", true)]
+    public void ConstantPrintFeaturesMatchChromeWithoutUserPreferences(string media, bool applied) => Applies(media, applied);
+
+    // Chrome's print viewport is the page area the @page size and margins leave, the area vw and vh use: the
+    // stylesheets are read again against it. Here @page makes the page area 200pt x 300pt (portrait).
+    [TestCase("(orientation:portrait)", true)]
+    [TestCase("(width:200pt)", true)]
+    [TestCase("(min-width:201pt)", false)]
+    [TestCase("(max-height:300pt) and (min-height:300pt)", true)]
+    [TestCase("(aspect-ratio:2/3)", true)]
+    public void PageAreaFeaturesReadTheAreaAnAtPageSizeAndMarginLeave(string media, bool applied)
     {
-        Assert.That(Assert.Throws<FactsPdfException>(() => Pdf("<style>@page{size:400pt 300pt}@media (min-width:1px){p{color:red}}</style>" + Body))!.Code,
-            Is.EqualTo("FPDF1204"));
-        Assert.That(Assert.Throws<FactsPdfException>(() => Pdf("<style>@media (orientation:landscape){p{color:red}}@page{margin:10pt}</style>" + Body))!.Code,
-            Is.EqualTo("FPDF1204"));
-        // Over-correction: a media type or a fixed feature never reads the page area.
-        Assert.That(Pdf("<style>@page{size:310pt 195pt;margin:18pt}@media print and (color){p{color:red}}</style>" + Body),
-            Is.EqualTo(Pdf("<style>@page{size:310pt 195pt;margin:18pt}p{color:red}</style>" + Body)));
+        const string page = "@page{size:240pt 340pt;margin:20pt}";
+        Assert.That(Pdf("<style>" + page + "@media " + media + "{p{color:red}}</style>" + Body),
+            Is.EqualTo(Pdf("<style>" + page + (applied ? "p{color:red}" : "") + "</style>" + Body)), media);
     }
+
+    // The order of the rules does not matter: a query before the @page rule reads the same area.
+    [Test]
+    public void AnAtPageRuleAfterTheQueryStillDecidesThePageArea()
+        => Assert.That(Pdf("<style>@media (orientation:landscape){p{color:red}}@page{margin:10pt 100pt}</style>" + Body),
+            Is.EqualTo(Pdf("<style>@page{margin:10pt 100pt}</style>" + Body)));
+
+    // A page size that depends on the queries reading it is a cycle Chrome's answer to is not modelled.
+    [Test]
+    public void AnAtPageSizeThatDependsOnAPageAreaQueryFails()
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(
+                "<style>@media (orientation:landscape){@page{size:200pt 400pt}}</style>" + Body))!.Code,
+            Is.EqualTo("FPDF1204"));
+
+    // em margins resolve against the root font size, which the queries cannot know yet: a mismatch fails.
+    [Test]
+    public void AnAtPageMarginInEmOnALargerRootFontFails()
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(
+                "<style>html{font-size:20pt}@page{margin:2em}@media (min-width:1px){p{color:red}}</style>" + Body))!.Code,
+            Is.EqualTo("FPDF1204"));
+
+    // Over-correction: a media type or a fixed feature never reads the page area.
+    [Test]
+    public void AFixedFeatureBesideAnAtPageRuleNeedsNoPageArea()
+        => Assert.That(Pdf("<style>@page{size:310pt 195pt;margin:18pt}@media print and (color){p{color:red}}</style>" + Body),
+            Is.EqualTo(Pdf("<style>@page{size:310pt 195pt;margin:18pt}p{color:red}</style>" + Body)));
 
     [Test]
     public void PageAreaFeaturesFailWhenContentWiderThanThePagePrintsScaledDown()

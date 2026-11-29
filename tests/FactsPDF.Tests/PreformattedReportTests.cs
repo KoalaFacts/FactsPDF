@@ -40,8 +40,8 @@ public sealed class PreformattedReportTests
     {
         const string body = "AB   BA\r\n  WA\nAB  ";
         const string element = "<pre>" + body + "</pre>";
-        const string explicitPre = "<p style='white-space:pre'>" + body + "</p>";
-        const string priorMode = "<p style='white-space:pre-wrap'>" + body + "</p>";
+        const string explicitPre = "<p style='font-size:9.75pt;white-space:pre'>" + body + "</p>";
+        const string priorMode = "<p style='font-size:9.75pt;white-space:pre-wrap'>" + body + "</p>";
         Assert.That(Pdf(element), Is.EqualTo(Pdf(explicitPre)));
         Assert.That(Pdf(element), Is.EqualTo(Pdf(priorMode)));
         var lines = Layout(element).SelectMany(page => page.Runs).GroupBy(run => run.Baseline)
@@ -60,8 +60,8 @@ public sealed class PreformattedReportTests
         Assert.That(text.Select(x => x.Text), Is.EqualTo(new[] { "AB  ", "  WA" }));
         var many = Layout("<pre>AB   BA</pre>").SelectMany(p => p.Runs).Single();
         var one = Layout("<pre>AB BA</pre>").SelectMany(p => p.Runs).Single();
-        Assert.That(many.Width - one.Width, Is.EqualTo(14.4).Within(0.0001),
-            "Two extra Courier spaces at 12pt must advance 14.4pt.");
+        Assert.That(many.Width - one.Width, Is.EqualTo(11.7).Within(0.0001),
+            "Two extra Courier spaces at Chrome's 13px (9.75pt) monospace size must advance 11.7pt.");
     }
 
     [Test]
@@ -70,7 +70,7 @@ public sealed class PreformattedReportTests
         var text = string.Concat(Enumerable.Range(1, 72).Select(i =>
             "R" + i.ToString("000", CultureInfo.InvariantCulture) + "   OK\n")) + "FINAL";
         var html = "<pre>" + text + "</pre>";
-        var oracle = "<p style='white-space:pre-wrap'>" + text + "</p>";
+        var oracle = "<p style='font-size:9.75pt;white-space:pre-wrap'>" + text + "</p>";
         var pages = Layout(html);
         Assert.That(pages.Count, Is.GreaterThan(2));
         Assert.That(Pdf(html), Is.EqualTo(Pdf(oracle)));
@@ -96,7 +96,7 @@ public sealed class PreformattedReportTests
             Is.EqualTo(new[] { true, false, false, false, false }));
         Assert.That(paragraphs.Select(p => p.Style.PreserveLineBreaks),
             Is.EqualTo(new[] { true, false, false, false, false }));
-        Assert.That(Pdf("<pre style='white-space:normal'>AB</pre>"), Is.EqualTo(Pdf("<p>AB</p>")));
+        Assert.That(Pdf("<pre style='white-space:normal'>AB</pre>"), Is.EqualTo(Pdf("<p style='font-size:9.75pt'>AB</p>")));
     }
 
 
@@ -104,7 +104,7 @@ public sealed class PreformattedReportTests
     public void PreUsesActualParagraphMarginAndPositionEvenBetweenOtherReportBlocks()
     {
         const string html = "<div><p>AB</p><pre>AB  WA\nBA</pre><p>WA</p></div>";
-        const string control = "<div><p>AB</p><p style='white-space:pre'>AB  WA\nBA</p><p>WA</p></div>";
+        const string control = "<div><p>AB</p><p style='font-size:9.75pt;white-space:pre'>AB  WA\nBA</p><p>WA</p></div>";
         Assert.That(Pdf(html), Is.EqualTo(Pdf(control)),
             "A pre block must have exactly the same outside margin and baseline positioning as a paragraph.");
         var actual = Layout(html).SelectMany(page => page.Runs).ToArray();
@@ -121,7 +121,7 @@ public sealed class PreformattedReportTests
         const string html = "<pre>AB  WA\n  BA</pre>";
         var bytes = Pdf(html, options);
         Assert.That(Encoding.Latin1.GetString(bytes), Does.Contain("/FontFile2"));
-        Assert.That(bytes, Is.EqualTo(Pdf("<p style='white-space:pre-wrap'>AB  WA\n  BA</p>", options)));
+        Assert.That(bytes, Is.EqualTo(Pdf("<p style='font-size:9.75pt;white-space:pre-wrap'>AB  WA\n  BA</p>", options)));
         Reject("<pre>AB  C</pre>", "FPDF1504", options);
         using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
         using var stdout = new MemoryStream();

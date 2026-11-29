@@ -107,6 +107,10 @@ internal sealed class CssStylesheets
     private bool usesStructure;
     private List<(int Token, string Name, HtmlToken Source)>? dropped;
 
+    /// <summary>The script, template and noscript elements collection dropped, each with the token index it
+    /// preceded: they are in the DOM (an in-document link can name one) but never get a box.</summary>
+    internal IReadOnlyList<(int Token, string Name, HtmlToken Source)>? Dropped => dropped;
+
     /// <summary>The text of the document's first title element, normalised as <c>document.title</c>
     /// is, or null when the page has no title element or its title is blank.</summary>
     internal string? DocumentTitle { get; private set; }
@@ -116,6 +120,12 @@ internal sealed class CssStylesheets
     /// <summary>Whether the document prints on Chrome's dark scheme: the root element's color-scheme
     /// (stylesheet or style attribute) if declared, else the first valid meta color-scheme.</summary>
     internal bool Dark => budget.RootDark ?? metaDark;
+
+    /// <summary>Where an appearance:none or base declaration that could reach a form control was written, or -1.</summary>
+    internal int AppearanceOffset => budget.AppearanceOffset;
+
+    /// <summary>Where an accent-color declaration other than auto was written, or -1.</summary>
+    internal int AccentColorOffset => budget.AccentColorOffset;
 
     /// <summary>The document's element positions, built by <see cref="TrackPositions"/> only when a
     /// selector needs them.</summary>
@@ -185,8 +195,14 @@ internal sealed class CssStylesheets
     /// the page again. The list is complete only when this method returns.
     /// </summary>
     internal static CssStylesheets Collect(string html, PdfOptions options, List<HtmlToken> tokens, CancellationToken token)
+        => Collect(html, options, tokens, null, token);
+
+    // mediaArea: the page area media queries read, when an @page size or margin found by a first pass
+    // changes it (see the end of this method); null reads the writer's page area.
+    private static CssStylesheets Collect(string html, PdfOptions options, List<HtmlToken> tokens,
+        (double Width, double Height)? mediaArea, CancellationToken token)
     {
-        var sheet = new CssStylesheets(options, token); var elements = 0;
+        var sheet = new CssStylesheets(options, token) { mediaAreaOverride = mediaArea }; var elements = 0;
         var depth = new HtmlDocumentReader.OpenElements(options.MaxDepth);
         // Sized once instead of doubling past the pooled capacity (each doubling copies every
         // reference so far). Within the element limit, so an input that fails it early pays for
@@ -332,12 +348,26 @@ internal sealed class CssStylesheets
         sheet.metaDark = metaSchemes.Find(scheme => scheme is HtmlMeta.Scheme.Light or HtmlMeta.Scheme.Dark) == HtmlMeta.Scheme.Dark;
         if (templates > 0) throw new FactsPdfException("FPDF1101", "template element is not closed.", templateOffset);
         shape.Finish(tokens, html.Length);
-        // Chrome evaluates page-area media features against the page area @page leaves; the
-        // evaluator reads the writer's page, so the two must not disagree.
-        if (sheet.pageAreaMediaOffset >= 0 && sheet.PageRules is { ChangesPageArea: true })
-            throw new FactsPdfException("FPDF1204",
-                "Media features that read the page area (width, height, aspect-ratio, orientation) are not supported together with an @page size or margin; set the page with the writer options instead.",
-                sheet.pageAreaMediaOffset);
+        // Chrome evaluates page-area media features against the page area the @page size and margins leave
+        // (the viewport vw and vh also resolve against). A first pass reads the writer's page; when its
+        // @page rules change the area, the stylesheets are collected again against that area. The area the
+        // second pass's @page rules leave must be the one its queries read: otherwise the page size depends
+        // on the queries that read it, which fails.
+        if (sheet.pageAreaMediaOffset >= 0)
+        {
+            var area = sheet.PageRules is { ChangesPageArea: true } rules ? PageArea(rules.Apply(options, null)) : PageArea(options);
+            if (mediaArea is null && sheet.PageRules is { ChangesPageArea: true })
+            {
+                ReturnPooled();
+                tokens.Clear();
+                return Collect(html, options, tokens, area, token);
+            }
+            if (mediaArea is { } used && !SameArea(used, area))
+                throw new FactsPdfException("FPDF1204",
+                    "The @page size or margins depend on media queries that read the page area (width, height, aspect-ratio, orientation); Chrome's result for such a cycle is not modelled.",
+                    sheet.pageAreaMediaOffset);
+            sheet.MediaAreaUsed = area;
+        }
         sheet.FinalizeLayers();
         return sheet;
     }
@@ -840,6 +870,13 @@ internal sealed class CssStylesheets
             if (inner is not null) ParseBlock(at.Contents!, parents, inner);
             return;
         }
+        // @container: no element is ever a size container (container-type is always normal), so a size
+        // query finds no query container and never holds, for any element, as in Chrome.
+        if (at.Name.Equals("container", StringComparison.OrdinalIgnoreCase) && at.Contents is not null)
+        {
+            ContainerRule(at, nested);
+            return;
+        }
         // Conditional group rules: @media evaluated as Chrome evaluates it when printing, and @supports
         // against Chrome's grammar (see CssMediaQueries and CssSupports). A block whose condition does
         // not hold is ignored whole, as a browser ignores it; a matching block reuses the exact same
@@ -848,7 +885,7 @@ internal sealed class CssStylesheets
         if (!(isMedia || isSupports) || at.Contents is null)
         {
             var reason = at.Name.Equals("container", StringComparison.OrdinalIgnoreCase)
-                ? "@container queries need size containment, which is not supported."
+                ? "An @container rule needs a block."
                 : at.Name.Equals("import", StringComparison.OrdinalIgnoreCase)
                     ? "@import is supported only at the top of a stylesheet, before every other rule."
                     : null;
@@ -860,7 +897,7 @@ internal sealed class CssStylesheets
         if (!matches) return;
         var contents = WithoutUnknownAtRules(at.Contents, "Nested media, other at-rules and loose declarations are unsupported.", "FPDF1204", at.Span.Start);
         // A conditional block may carry @keyframes, which is validated and dropped, @page, which compiles
-        // like a top-level one, and nested @media, @supports and @layer.
+        // like a top-level one, and nested @media, @supports, @container and @layer.
         if (!nested && contents.Any(x => x is not CssQualifiedRuleNode && !(x is CssAtRuleNode inner
                 && (inner.Name.Equals("keyframes", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("-webkit-keyframes", StringComparison.OrdinalIgnoreCase)
@@ -868,10 +905,104 @@ internal sealed class CssStylesheets
                     || inner.Name.Equals("font-face", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("media", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("supports", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("container", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("layer", StringComparison.OrdinalIgnoreCase)))))
             throw new FactsPdfException("FPDF1204",
                 "Nested media, other at-rules and loose declarations are unsupported.", at.Span.Start);
         ParseBlock(contents, parents, layer);
+    }
+
+    // An @container block. Every element's container-type is normal: it is a style container but no
+    // size container, so a size query (width, height, inline-size, block-size, aspect-ratio,
+    // orientation, with or without a container name) finds no query container and never holds; the
+    // block is validated and dropped, as Chrome applies none of it. A style() query reads the custom
+    // properties of the nearest ancestor and a scroll-state() query a scroller's state, neither of
+    // which is evaluated, so either fails; so does a block that declares cascade layers, keyframes or
+    // other at-rules whose effect would not depend on the query (layer order, animation names).
+    private void ContainerRule(CssAtRuleNode at, bool nested)
+    {
+        var code = nested ? "FPDF1203" : "FPDF1204";
+        if (ContainerQueryFunction(at.Prelude) is { } function)
+            throw new FactsPdfException(code, $"@container {function}() queries are not supported; only size queries, which never match because no element is a size container.", at.Span.Start);
+        if (!ContainerPrelude(at.Prelude))
+        {
+            // A malformed prelude makes a browser drop the whole rule.
+            var malformed = new FactsPdfException(code, "Malformed @container prelude: expected an optional container name and a container condition.", at.Span.Start);
+            if (budget.Warnings is not { } warnings) throw malformed;
+            warnings.Add(malformed);
+            return;
+        }
+        if (ContainerContentsUnsupported(at.Contents!) is { } inner)
+            throw new FactsPdfException(code, $"@{inner} inside @container is not supported.", at.Span.Start);
+    }
+
+    // The name of a style() or scroll-state() function anywhere in a container prelude, or null.
+    private static string? ContainerQueryFunction(IReadOnlyList<CssSyntaxComponent> components)
+    {
+        foreach (var component in components)
+        {
+            if (component is CssFunctionComponent function)
+            {
+                if (function.Name.Equals("style", StringComparison.OrdinalIgnoreCase)) return "style";
+                if (function.Name.Equals("scroll-state", StringComparison.OrdinalIgnoreCase)) return "scroll-state";
+                if (ContainerQueryFunction(function.Values) is { } found) return found;
+            }
+            else if (component is CssBlockComponent block && ContainerQueryFunction(block.Values) is { } found) return found;
+        }
+        return null;
+    }
+
+    // The @container prelude grammar: an optional container name (an identifier other than none, and,
+    // or and not), then a condition: [not] query, or queries joined by only and or only or, where a
+    // query is a parenthesized block or a function.
+    private static bool ContainerPrelude(IReadOnlyList<CssSyntaxComponent> prelude)
+    {
+        var items = WithoutWhitespace(prelude);
+        var i = 0;
+        static bool Ident(CssSyntaxComponent item, string? lower = null) => item is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Ident } token
+            && (lower is null || token.Token.Value.Equals(lower, StringComparison.OrdinalIgnoreCase));
+        static bool Query(CssSyntaxComponent item) => item is CssBlockComponent { Opening: CssSyntaxTokenKind.OpenParen } or CssFunctionComponent;
+        if (i < items.Length && Ident(items[i]) && !Ident(items[i], "not") && !Ident(items[i], "and") && !Ident(items[i], "or"))
+        {
+            if (Ident(items[i], "none")) return false;
+            i++;
+        }
+        if (i == items.Length) return false;
+        if (Ident(items[i], "not")) return i + 2 == items.Length && Query(items[i + 1]);
+        if (!Query(items[i++])) return false;
+        string? joiner = null;
+        while (i < items.Length)
+        {
+            if (!(Ident(items[i], "and") || Ident(items[i], "or"))) return false;
+            var word = ((CssTokenComponent)items[i]).Token.Value.ToLowerInvariant();
+            if (joiner is not null && joiner != word) return false;
+            joiner = word;
+            if (++i == items.Length || !Query(items[i++])) return false;
+        }
+        return true;
+    }
+
+    // The first at-rule in an @container block (or the blocks nested in it) other than @media,
+    // @supports and @container, or null.
+    private static string? ContainerContentsUnsupported(IReadOnlyList<CssSyntaxContent> contents)
+    {
+        foreach (var item in contents)
+        {
+            switch (item)
+            {
+                case CssAtRuleNode inner when inner.Name.Equals("media", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("supports", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("container", StringComparison.OrdinalIgnoreCase):
+                    if (inner.Contents is not null && ContainerContentsUnsupported(inner.Contents) is { } deeper) return deeper;
+                    break;
+                case CssAtRuleNode other:
+                    return other.Name;
+                case CssQualifiedRuleNode rule:
+                    if (ContainerContentsUnsupported(rule.Contents) is { } nestedRule) return nestedRule;
+                    break;
+            }
+        }
+        return null;
     }
 
     // ---- Media queries, @supports, @import and stylesheet links ----
@@ -884,8 +1015,20 @@ internal sealed class CssStylesheets
 
     private static readonly char[] HtmlSpace = [' ', '\t', '\n', '\f', '\r'];
 
-    // The page area the writer's options leave, which Chrome's print viewport is (see Viewport()).
-    private (double Width, double Height) MediaPageArea() => (options.ContentWidth, options.ContentHeight);
+    // The page area media queries read: the one the @page rules leave when a first pass found that they
+    // change it (see Collect), else the writer's, which Chrome's print viewport is (see Viewport()).
+    private (double Width, double Height) MediaPageArea() => mediaAreaOverride ?? PageArea(options);
+    private (double Width, double Height)? mediaAreaOverride;
+
+    /// <summary>The page area (points) the media queries read when one read it, else null: the page that
+    /// layout prints on must leave the same area.</summary>
+    internal (double Width, double Height)? MediaAreaUsed { get; private set; }
+
+    private static (double Width, double Height) PageArea(PdfOptions page) => (page.ContentWidth, page.ContentHeight);
+
+    /// <summary>Whether two page areas agree within the page geometry tolerance.</summary>
+    internal static bool SameArea((double Width, double Height) a, (double Width, double Height) b)
+        => Math.Abs(a.Width - b.Width) <= 0.001 && Math.Abs(a.Height - b.Height) <= 0.001;
 
     // Whether a media query list matches when printing. A malformed query is "not all": strict mode
     // fails, non-strict mode warns and lets the other queries decide.
@@ -1288,6 +1431,44 @@ internal sealed class CssStylesheets
     }
 
     /// <summary>
+    /// The offset of the first author declaration on the option last on the path that changes how wide Chrome
+    /// measures its label when it sizes a closed select (font size, weight, style or stretch, letter-spacing,
+    /// word-spacing, text-transform, and a font-family other than a universal rule's, which reaches the select
+    /// too), or -1 when there is none.
+    /// </summary>
+    internal int OptionTextOffset(IReadOnlyList<CssElement> path, InlineStyle inlineDeclarations)
+    {
+        var element = path[^1];
+        var found = -1;
+        static bool Measured(CssProperty property) => property is CssProperty.FontFamily or CssProperty.FontSize
+            or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.LetterSpacing
+            or CssProperty.WordSpacing or CssProperty.TextTransform;
+        void Scan(List<Rule> rules, bool universalRules)
+        {
+            foreach (var rule in rules)
+            {
+                if (found >= 0) return;
+                budget.Work(rule.Selector.Offset);
+                if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
+                foreach (var declaration in rule.Declarations)
+                    if (Measured(declaration.Property) && !(universalRules && declaration.Property == CssProperty.FontFamily))
+                    {
+                        found = declaration.Offset;
+                        return;
+                    }
+            }
+        }
+        Scan(universal, true);
+        if (types.TryGetValue(element.Name, out var typeRules)) Scan(typeRules, false);
+        if (element.Id is not null && ids.TryGetValue(element.Id, out var idRules)) Scan(idRules, false);
+        foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Scan(classRules, false);
+        if (found < 0 && inlineDeclarations.Declarations is { } inline)
+            foreach (var declaration in inline)
+                if (Measured(declaration.Property)) return declaration.Offset + inlineDeclarations.OffsetShift;
+        return found;
+    }
+
+    /// <summary>
     /// The winning display and content values of an element's ::before or ::after, read before the
     /// pseudo-element is computed: they decide whether a box is generated and of which kind.
     /// </summary>
@@ -1358,7 +1539,7 @@ internal sealed class CssStylesheets
         double rootFontSize, BoxStyle parentBox, IReadOnlyList<CssElement> path,
         bool paragraph, bool block, int elementOffset, InlineStyle inlineDeclarations, bool allowStyling = true, bool hidden = false,
         ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null,
-        string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null)
+        string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true)
     {
         Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) Array.Clear(extras.Animation); var element = path[^1];
         if (budget.UsesRevertLayer) offered.Clear();
@@ -1519,6 +1700,23 @@ internal sealed class CssStylesheets
             // and dropped. Inline text has no box here, so a zero margin or padding and a transparent
             // background (normalize.css a{background-color:transparent}, *{margin:0;padding:0}) are
             // dropped there too. Any value that would move or paint the content still fails below.
+            // A checkbox or radio button sits inside Chrome's user-agent margins (3px 3px 3px 4px), which the
+            // drawn control applies itself: an author margin, zero included (*{margin:0}), would move it.
+            if (element.Name == "input" && declaration.Property is CssProperty.MarginTop or CssProperty.MarginRight
+                    or CssProperty.MarginBottom or CssProperty.MarginLeft
+                && element.Attributes.GetValueOrDefault("type")?.ToLowerInvariant() is "checkbox" or "radio"
+                && declaration.Value is not ("revert" or "revert-layer"))
+                throw new FactsPdfException("FPDF1201",
+                    "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces.",
+                    declaration.Offset);
+            // (Controls are validated as svg boxes, so the element's own name decides.) Every drawn control has Chrome's own padding (a textarea 2px, a text field 1px 2px, a button
+            // 1px 6px, a select 1px 4px): an author padding, zero included, would reshape it.
+            if (FormControls.Tag(element.Name) && declaration.Property is CssProperty.PaddingTop or CssProperty.PaddingRight
+                    or CssProperty.PaddingBottom or CssProperty.PaddingLeft
+                && declaration.Value is not ("revert" or "revert-layer"))
+                throw new FactsPdfException("FPDF1201",
+                    "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces.",
+                    declaration.Offset);
             if (inlineBox && InlineNoEffect(declaration.Property)) return;
             if (RootZeroInset(subject, declaration) || InlineZeroBox(subject, declaration)
                 || TablePartMargin(subject, declaration) || UnusedZeroInset(subject, declaration))
@@ -1892,11 +2090,16 @@ internal sealed class CssStylesheets
                     if (!current.HasValue || candidate.Beats(current.Value)) userAgentWinners[slot] = candidate;
                 }
             }
-        Match(universal);
-        if (types.TryGetValue(element.Name, out var typeRules)) Match(typeRules);
-        if (element.Id is not null && ids.TryGetValue(element.Id, out var idRules)) Match(idRules);
-        foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Match(classRules);
-        if (pseudo == CssPseudoElement.None && inlineDeclarations.Declarations is { } inline)
+        // An element of a user-agent shadow tree (a details' default summary) takes no author rule:
+        // author style reaches it only through inheritance.
+        if (authorRules)
+        {
+            Match(universal);
+            if (types.TryGetValue(element.Name, out var typeRules)) Match(typeRules);
+            if (element.Id is not null && ids.TryGetValue(element.Id, out var idRules)) Match(idRules);
+            foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Match(classRules);
+        }
+        if (authorRules && pseudo == CssPseudoElement.None && inlineDeclarations.Declarations is { } inline)
         {
             if (inlineDeclarations.FirstOrder == 0) foreach (var d in inline) Offer(d, true, default, LayerOrder(null, d.Important));
             else
@@ -2035,7 +2238,7 @@ internal sealed class CssStylesheets
         var metricUnits = false;
         for (var index = 0; index < winners.Length && !metricUnits; index++)
             metricUnits = winners[index] is { } metric && metric.Declaration.Property < CssProperty.Custom
-                && CssBoxValues.UsesFontMetricUnit(metric.Declaration.Value);
+                && CssBoxValues.HasFontMetricTerm(metric.Declaration.Value);
         var boxChecked = metricUnits; var boxShared = false; var boxKey = 0;
         // An element whose text declarations all come from the user-agent sheet, on a shared parent
         // style, computes the same text style as an earlier sibling of its name: it shares that style
@@ -2053,12 +2256,19 @@ internal sealed class CssStylesheets
         }
         for (var index = 0; index < winners.Length; index++)
         {
+            // font-family is resolved right after font-size, before line-height and every length that
+            // reads the element's font size: Chrome may resize the text when its family becomes, or
+            // stops being, exactly the generic monospace.
+            if (index == (int)CssProperty.FontSize + 1 && !userAgentTextStyle)
+                style = ResolveFontFamily(style, ref styleOwned, parent, initial,
+                    winners[(int)CssProperty.FontFamily], paragraph, elementOffset);
             if (winners[index] is not { } winner) continue;
             var declaration = winner.Declaration;
-            if (declaration.Property == CssProperty.Content || declaration.Property >= CssProperty.AnimationName) continue;
+            if (declaration.Property is CssProperty.Content or CssProperty.FontFamily || declaration.Property >= CssProperty.AnimationName) continue;
             if (userAgentTextStyle && !WritesBox(subject, declaration.Property)) continue;
             CssBoxValues.Metrics = metricUnits && declaration.Property != CssProperty.FontSize
-                ? FontMetricScales(style, initial, elementOffset) : null;
+                ? FontMetricScales(style, initial, elementOffset,
+                    declaration.Property == CssProperty.LineHeight ? parent : style) : null;
             if (WritesBox(subject, declaration.Property))
             {
                 if (boxShared) continue;
@@ -2159,16 +2369,6 @@ internal sealed class CssStylesheets
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
                     rootFontSize, style.FontSize);
-            else if (declaration.Property == CssProperty.FontFamily && declaration.Value is not ("inherit" or "initial" or "unset"))
-            {
-                // Resolved against the registered families, generic mappings and @font-face rules.
-                var families = Fonts.List(declaration.Value);
-                if (!ReferenceEquals(families, style.Families))
-                {
-                    if (!styleOwned) { style = style with { }; styleOwned = true; }
-                    style.Families = families;
-                }
-            }
             else
             {
                 // html font-size:rem refers to the initial size; other rem
@@ -2203,14 +2403,6 @@ internal sealed class CssStylesheets
                         || cellTextIndentHost && declaration.Property is CssProperty.TextIndent, computedRoot);
             }
         }
-        // Text whose family list is exactly the generic monospace (the user-agent pre, code, kbd and
-        // samp) gets a font size from Chrome's 13px monospace default whenever its size is not an
-        // absolute length (Blink's FontBuilder::CheckForGenericFamilyChange). FactsPDF does not
-        // rescale sizes, so once monospace is mapped to a registered family that case fails.
-        if (styleOwned && style.Families is { IsGenericMonospaceOnly: true } && !style.FontSizeAbsolute)
-            throw new FactsPdfException("FPDF1202",
-                "font-family: monospace alone resolves to the registered monospace family, and Chrome then sizes keyword and relative font sizes from its 13px monospace default, which FactsPDF does not implement: give the element an absolute font-size (pt or px) or write font-family: monospace, monospace.",
-                winners[(int)CssProperty.FontFamily] is { UserAgent: false } family ? family.Declaration.Offset : elementOffset);
         if (box.BackgroundClip == BackgroundClip.ContentBox && (box.PaddingTop.IsPercent || box.PaddingRight.IsPercent
                 || box.PaddingBottom.IsPercent || box.PaddingLeft.IsPercent))
             throw new FactsPdfException("FPDF1201",
@@ -2229,6 +2421,14 @@ internal sealed class CssStylesheets
                 winners[(int)CssProperty.TextDecoration]?.Declaration.Offset ?? elementOffset, parent), elementOffset);
         if (userAgentTextOnly && !userAgentTextStyle && styleOwned && userAgentTextStyles.Count < MaxUserAgentTextStyles)
             userAgentTextStyles[userAgentTextKey] = style;
+        // text-transform follows the case rules of the element's language (its lang, else the nearest
+        // ancestor's). Applied after the shared user-agent styles, whose siblings may differ in lang, and
+        // only to text that transforms, so other styles are unchanged.
+        if (style.Transform != TextTransform.None)
+        {
+            var caseLanguage = UnicodeCaseMapping.LanguageOf(ElementLanguage(path));
+            if (caseLanguage != style.CaseLanguage) { style = style with { CaseLanguage = caseLanguage }; styleOwned = true; }
+        }
         // A shadow of a rounded box follows the corner curves grown by the spread; not drawn.
         if (box.HasRoundedCorners && box.Effects.Shadows is not null)
             throw new FactsPdfException("FPDF1201",
@@ -2352,6 +2552,71 @@ internal sealed class CssStylesheets
     private static bool ReportPanel(string subject) =>
         subject is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
             or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd";
+
+    /// <summary>
+    /// Applies the element's font-family winner (resolved against the registered families, generic
+    /// mappings and @font-face rules), then Chrome's monospace font size rule. Blink keeps a 13px
+    /// default for fixed-pitch text beside the 16px proportional one: a font size that is not an
+    /// absolute length, on text whose family list is exactly the generic monospace, takes its keyword
+    /// from the 13px row of the keyword table (FontBuilder::UpdateSpecifiedSize), and when the family
+    /// becomes or stops being exactly monospace a size without a keyword is scaled by 13/16 or 16/13
+    /// (FontBuilder::CheckForGenericFamilyChange). <c>monospace, monospace</c> is not exactly the
+    /// generic, so it keeps the proportional size, as in browsers.
+    /// </summary>
+    /// <remarks>
+    /// The rule follows the family list whether or not monospace is mapped to a registered family: an
+    /// unmapped monospace draws from the default chains at Chrome's monospace size, as Chrome sizes its
+    /// own monospace face. Chrome's table is for its 16px medium; with another configured
+    /// base size there is no Chrome equivalent, and a size the rule would change fails.
+    /// </remarks>
+    private TextStyle ResolveFontFamily(TextStyle style, ref bool styleOwned, TextStyle parent, TextStyle initial,
+        Winner? family, bool paragraph, int elementOffset)
+    {
+        if (family is { } winner)
+        {
+            var declaration = winner.Declaration;
+            if (declaration.Value is "inherit" or "initial" or "unset")
+            {
+                if (!styleOwned) { style = style with { }; styleOwned = true; }
+                CssDeclarations.Apply(style, parent, initial, declaration, paragraph || winner.UserAgent, initial.FontSize);
+            }
+            else
+            {
+                var families = Fonts.List(declaration.Value);
+                if (!ReferenceEquals(families, style.Families))
+                {
+                    if (!styleOwned) { style = style with { }; styleOwned = true; }
+                    style.Families = families;
+                }
+            }
+        }
+        var monospace = style.Families is { IsGenericMonospaceOnly: true };
+        var parentMonospace = parent.Families is { IsGenericMonospaceOnly: true };
+        if (style.FontSizeAbsolute || !monospace && !parentMonospace) return style;
+        var size = style.SizeKeyword != FontSizeKeyword.None ? InlineCss.KeywordPoints(style.SizeKeyword, monospace)
+            : monospace == parentMonospace ? style.FontSize
+            : monospace ? style.FontSize * ChromeMonospaceMedium / ChromeMedium
+            : style.FontSize * ChromeMedium / ChromeMonospaceMedium;
+        if (size == style.FontSize) return style;
+        if (initial.FontSize != ChromeMedium)
+            throw new FactsPdfException("FPDF1202",
+                "font-family: monospace alone takes Chrome's 13px monospace default size, which is defined against its 16px (12pt) medium, and the conversion configures another base font size: give the element an absolute font-size (pt or px) or write font-family: monospace, monospace.",
+                family is { UserAgent: false } authored ? authored.Declaration.Offset : elementOffset);
+        if (!styleOwned) { style = style with { }; styleOwned = true; }
+        style.FontSize = size;
+        return style;
+    }
+
+    // The lang of the innermost element of the path that sets one, or null.
+    private static string? ElementLanguage(IReadOnlyList<CssElement> path)
+    {
+        for (var d = path.Count - 1; d >= 0; d--)
+            if (path[d].Attributes.TryGetValue("lang", out var language)) return language;
+        return null;
+    }
+
+    // Chrome's default proportional (16px) and fixed-pitch (13px) medium font sizes, in points.
+    private const double ChromeMedium = 12, ChromeMonospaceMedium = 9.75;
 
     // all:initial|inherit|unset names every property, including those that do nothing on this element.
     // Returns true when the keyword leaves the element exactly as it is without the declaration, so the
@@ -2833,16 +3098,17 @@ internal sealed class CssStylesheets
             && property is (CssProperty.MarginTop or CssProperty.MarginBottom);
 
     // Points per ex, ch, lh and rlh as Chrome computes them: the x-height (OS/2 sxHeight) and the advance of
-    // "0" of the element's first font, the element's line height (the parent's for line-height itself, which
-    // the property switch below resolves) and the root's. The built-in font has Courier's metrics.
-    private CssBoxValues.FontMetricScales FontMetricScales(TextStyle style, TextStyle root, int offset)
+    // "0" of the element's first font, the line height of lineHeightSource (the element's own, or its parent's
+    // inside line-height itself, as CSS Values 4 defines lh there) and the root's. The built-in font has
+    // Courier's metrics.
+    private CssBoxValues.FontMetricScales FontMetricScales(TextStyle style, TextStyle root, int offset, TextStyle lineHeightSource)
     {
         var fonts = FontRoles.Chain(options, FontRoles.Role(style), offset);
         var font = fonts.Count == 0 ? null : fonts[0];
         var zero = font is null ? (ushort)0 : font.GlyphFor('0');
         return new(style.FontSize * (font is null ? 0.426 : font.XHeight1000 / 1000),
             style.FontSize * (font is null ? 0.6 : zero == 0 ? 0.5 : font.Width1000(zero) / 1000),
-            LineHeightOf(style), LineHeightOf(ComputedRoot ?? root));
+            LineHeightOf(lineHeightSource), LineHeightOf(ComputedRoot ?? root));
 
         double LineHeightOf(TextStyle target)
         {
