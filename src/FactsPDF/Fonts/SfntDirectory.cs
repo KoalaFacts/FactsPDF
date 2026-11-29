@@ -58,6 +58,6 @@ internal sealed class SfntDirectory
     internal static short S16(ReadOnlySpan<byte> bytes, int at) => unchecked((short)U16(bytes, at));
     internal static uint U32(ReadOnlySpan<byte> bytes, int at)
     { Need(at >= 0 && (long)at + 4 <= bytes.Length, "Truncated 32-bit font field."); return BinaryPrimitives.ReadUInt32BigEndian(bytes.Slice(at, 4)); }
-    internal static void Need(bool condition, string message)
+    internal static void Need([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool condition, string message)
     { if (!condition) throw new FactsPdfException("FPDF1501", message); }
 }

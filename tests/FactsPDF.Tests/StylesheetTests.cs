@@ -186,7 +186,7 @@ public sealed class StylesheetTests
     [TestCase("<p>A <style>p{color:red}</style>B</p>", "<style>p{color:red}</style><p>A B</p>")]
     [TestCase("<p>A<style>b{color:red}</style>B</p>", "<style>b{color:red}</style><p>AB</p>")]
     [TestCase("<p>A <span>B <style>span{color:red}</style></span> C</p>", "<style>span{color:red}</style><p>A <span>B </span> C</p>")]
-    [TestCase("<h2>T<style>h2{font-size:10pt}</style></h2>", "<style>h2{font-size:10pt}</style><h2>T</h2>")]
+    [TestCase("<p>T<style>p{font-size:10pt}</style></p>", "<style>p{font-size:10pt}</style><p>T</p>")]
     public void StyleInsideParagraphsAndInlineElementsApplies(string html, string expected)
         => Assert.That(Pdf(html), Is.EqualTo(Pdf(expected)));
     [Test]

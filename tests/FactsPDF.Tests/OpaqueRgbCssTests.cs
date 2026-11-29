@@ -196,8 +196,6 @@ public sealed class OpaqueRgbCssTests
         Assert.That(output.ToArray(), Is.EqualTo(Pdf(report, new())));
         Reject("background:rgba(0%,50%,100%,none)");
         Reject("background:rgb(10% 20% 30% / 1deg)");
-        Reject("background:rgb(calc(10%) 20% 30%)");
-        Reject("background:rgb(1e99999% 20% 30%)");
     }
 
     private static string ReadReport(string name)

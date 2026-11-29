@@ -193,4 +193,14 @@ public sealed class LineHeightUnitsTests
         Assert.That(paragraphs[1].Style.AbsoluteLineHeight, Is.EqualTo(30).Within(0.000001));
         Assert.That(paragraphs[2].Style.AbsoluteLineHeight, Is.EqualTo(30).Within(0.000001));
     }
+
+    // Zero-height lines must still make progress: thousands of them lay out on one page in bounded time.
+    [Test, CancelAfter(20_000)]
+    public void ThousandsOfZeroHeightLinesFinishOnOnePage()
+    {
+        var html = "<p style='line-height:0'>" + string.Concat(Enumerable.Repeat("A<br>", 2000)) + "</p>";
+        using var output = new MemoryStream();
+        var result = PdfConverter.Convert(html, output, Options);
+        Assert.That(result.PageCount, Is.EqualTo(1));
+    }
 }

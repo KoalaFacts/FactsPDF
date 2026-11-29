@@ -2495,8 +2495,10 @@ internal static class CssSyntaxAdapter
             return (decimal)(wide % 360d);
         }
         // Saturation, lightness, whiteness and blackness: percentages (numbers too in the modern
-        // form, 50 meaning 50%), clamped to 0-100% and returned as a fraction.
-        decimal Percent(int index)
+        // form, 50 meaning 50%), clamped to 0-100% and returned as a fraction. Chrome does not clamp an
+        // hsl() saturation above 100% (hsl(15 150% 50%) prints as #ff2000, not #ff4000): only the
+        // resulting channels are clamped, in ColorByte.
+        decimal Percent(int index, bool unboundedAbove = false)
         {
             var token = Channel(index);
             if (spaceForm && IsNone(token)) return 0m;
@@ -2505,7 +2507,8 @@ internal static class CssSyntaxAdapter
                         ? "Comma-separated hsl() saturation and lightness must be percentages."
                         : $"{name}() channels after the hue are percentages, numbers or none.",
                     token.Span.Start);
-            return Math.Clamp(ColorNumber(token), 0m, 100m) / 100m;
+            var percent = ColorNumber(token);
+            return (unboundedAbove ? Math.Max(percent, 0m) : Math.Clamp(percent, 0m, 100m)) / 100m;
         }
         var hue = Hue(Channel(0));
         var normalizedHue = ((hue % 360m) + 360m) % 360m;
@@ -2530,7 +2533,7 @@ internal static class CssSyntaxAdapter
         }
         if (name is "hsl" or "hsla")
         {
-            var (red, green, blue) = Hsl(Percent(1), Percent(2));
+            var (red, green, blue) = Hsl(Percent(1, unboundedAbove: true), Percent(2));
             return Lowered(red * 255m, green * 255m, blue * 255m);
         }
         // hwb(): whiteness and blackness that add up to 100% or more give the grey w / (w + b);

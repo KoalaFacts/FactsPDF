@@ -53,7 +53,7 @@ internal static class FontFixture
         }
         // extraScalars gives more characters (case mapping inputs and outputs) the 600-unit outline.
         if (extraScalars is not null)
-            foreach (var scalar in extraScalars) map.TryAdd(scalar, 2);
+            foreach (var scalar in extraScalars) map.TryAdd(scalar, (ushort)2);
         // A Microsoft symbol font (platform 3, encoding 0) keys its Latin-range characters by U+F000 + code.
         if (symbol)
         {

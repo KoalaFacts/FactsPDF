@@ -48,7 +48,7 @@ public sealed class CssColorChannelTests
     [TestCase("hsl(120 none 50%)", "#808080")]
     [TestCase("hsl(12,50%,101%)", "#ffffff")]
     [TestCase("hsl(12,-1%,50%)", "#808080")]
-    [TestCase("hsl(15 150% 50%)", "hsl(15 100% 50%)")]
+    [TestCase("hsl(15 150% 50%)", "#ff2000")] // Chrome clamps the channels, not a saturation above 100%
     [TestCase("hsl(3601,50%,50%)", "hsl(1,50%,50%)")]
     [TestCase("hsl(-3601,50%,50%)", "hsl(359,50%,50%)")]
     [TestCase("hsl(4001grad 60% 40%)", "#a32b29")]

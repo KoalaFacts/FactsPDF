@@ -12,8 +12,8 @@ namespace FactsPDF.Tests;
 [TestFixture]
 public sealed class FontSizeRangeTests
 {
-    private static readonly PdfOptions Page = new() { PageWidth = 1000, PageHeight = 1000, Margin = 20 };
-    private static readonly PdfOptions Huge = new() { PageWidth = 14_400, PageHeight = 14_400, Margin = 0 };
+    private static readonly PdfOptions Page = new() { PageWidth = 1000, PageHeight = 1000, Margin = 20, Tagged = false };
+    private static readonly PdfOptions Huge = new() { PageWidth = 14_400, PageHeight = 14_400, Margin = 0, Tagged = false };
 
     private static string Render(string html, PdfOptions? options = null)
     {
@@ -50,6 +50,13 @@ public sealed class FontSizeRangeTests
             Is.EqualTo(pdf));
     }
 
+    // Chrome applies no minimum font size in print: 0.1em of 10pt prints at 1pt (measured), so a relative
+    // size below 1pt paints at its computed size like an absolute one.
+    [TestCase("5%")][TestCase("0.05em")][TestCase("0.05rem")]
+    public void RelativeSizesBelow1ptPaintAtTheirComputedSize(string size)
+        => Assert.That(Render($"<p style='font-size:{size}'>Fine print</p>"),
+            Is.EqualTo(Render("<p style='font-size:0.6pt'>Fine print</p>")));
+
     // Chrome clamps the computed size to 10000px; a child em of the clamped size is clamped again.
     [Test]
     public void ComputedSizesClampTo10000px()
@@ -67,9 +74,6 @@ public sealed class FontSizeRangeTests
     [TestCase("<p style='font-size:0'>A</p>")]
     [TestCase("<p style='font-size:0pt'>A</p>")]
     [TestCase("<p style='font-size:-1pt'>A</p>")]
-    [TestCase("<p style='font-size:5%'>A</p>")]
-    [TestCase("<p style='font-size:0.05em'>A</p>")]
-    [TestCase("<p style='font-size:0.05rem'>A</p>")]
-    public void ZeroNegativeAndTinyRelativeSizesFailExplicitly(string html)
+    public void ZeroAndNegativeSizesFailExplicitly(string html)
         => Assert.That(Code(html), Is.EqualTo("FPDF1202"));
 }

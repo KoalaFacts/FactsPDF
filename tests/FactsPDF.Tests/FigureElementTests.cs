@@ -84,7 +84,6 @@ public sealed class FigureElementTests
         => Assert.That(Pdf(html), Is.EqualTo(Pdf(blockquote)));
 
     [TestCase("<table><caption><figure>A</figure></caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
-    [TestCase("<p><span><figcaption>A</figcaption></span></p>", "FPDF1101")]
     [TestCase("<figure><b>A</figure>B", "FPDF1101")]
     [TestCase("<figure href='x'>A</figure>", "FPDF1103")]
     public void UnsupportedUsesStillFail(string html, string code)

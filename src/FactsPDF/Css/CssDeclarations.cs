@@ -123,7 +123,7 @@ internal static class CssDeclarations
                     // smaller and larger scale the parent's size and keep its kind; the absolute
                     // keywords (medium ...) are keyword sizes.
                     style.FontSizeAbsolute = declaration.Value is "smaller" or "larger" && parent.FontSizeAbsolute;
-                    style.FontSize = InlineCss.ComputedFontSize(keyword.Value, style.FontSizeAbsolute, declaration.Offset);
+                    style.FontSize = InlineCss.ComputedFontSize(keyword.Value, declaration.Offset);
                     style.SizeKeyword = InlineCss.FontSizeKeywordOf(declaration.Value);
                     return style;
                 }
@@ -131,7 +131,7 @@ internal static class CssDeclarations
                 if (rem.HasValue)
                 {
                     style.FontSizeAbsolute = parent.FontSizeAbsolute;
-                    style.FontSize = InlineCss.ComputedFontSize(rootFontSize * rem.Value, style.FontSizeAbsolute, declaration.Offset);
+                    style.FontSize = InlineCss.ComputedFontSize(rootFontSize * rem.Value, declaration.Offset);
                     style.SizeKeyword = FontSizeKeyword.None;
                     return style;
                 }
@@ -141,7 +141,7 @@ internal static class CssDeclarations
                     // Relative to the actual computed parent, never the UA
                     // heading size multiplier or a previous losing declaration.
                     style.FontSizeAbsolute = parent.FontSizeAbsolute;
-                    style.FontSize = InlineCss.ComputedFontSize(parent.FontSize * relative.Value, style.FontSizeAbsolute, declaration.Offset);
+                    style.FontSize = InlineCss.ComputedFontSize(parent.FontSize * relative.Value, declaration.Offset);
                     style.SizeKeyword = FontSizeKeyword.None;
                     return style;
                 }

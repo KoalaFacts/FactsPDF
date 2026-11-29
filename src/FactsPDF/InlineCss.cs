@@ -77,8 +77,7 @@ internal static class InlineCss
             case "font-size":
                 var keywordSize = KeywordFontSize(value, style.FontSize);
                 var size = keywordSize ?? Length(value, offset);
-                style.FontSize = ComputedFontSize(size,
-                    keywordSize is null || value is ("smaller" or "larger") && style.FontSizeAbsolute, offset);
+                style.FontSize = ComputedFontSize(size, offset);
                 // An absolute length marks the size absolute (Blink's FontDescription::IsAbsoluteSize);
                 // an absolute-size keyword clears it; smaller and larger keep the inherited kind.
                 if (keywordSize is null) style.FontSizeAbsolute = true;
@@ -342,17 +341,15 @@ internal static class InlineCss
 
     /// <summary>
     /// A computed font size as Chrome computes it: any positive size, clamped to <see cref="MaxFontSize"/>.
-    /// A negative size is invalid CSS. Zero (text laid out with no size and no painted glyphs) and a
-    /// relative size (percentage, em, rem, smaller, or a length inherited as relative) that computes below
-    /// 1pt, where Chrome's minimum logical font size takes part, are not modelled and fail FPDF1202.
+    /// A negative size is invalid CSS. Zero (text laid out with no size and no painted glyphs) is not
+    /// modelled and fails FPDF1202. Chrome applies no minimum font size when it prints: 0.1em of 10pt
+    /// prints at 1pt.
     /// </summary>
-    internal static double ComputedFontSize(double size, bool absolute, int offset)
+    internal static double ComputedFontSize(double size, int offset)
     {
         if (double.IsNaN(size) || size < 0) throw Invalid("font-size must not be negative.", offset);
         if (size == 0)
             throw Invalid("font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled).", offset);
-        if (!absolute && size < 1)
-            throw Invalid("A relative font-size that computes below 1pt is not supported (Chrome's minimum logical font size is not modelled); use an absolute length.", offset);
         return Math.Min(size, MaxFontSize);
     }
 

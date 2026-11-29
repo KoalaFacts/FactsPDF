@@ -189,12 +189,12 @@ internal sealed class CssStylesheets
     /// the page again. The list is complete only when this method returns.
     /// </summary>
     internal static CssStylesheets Collect(string html, PdfOptions options, List<HtmlToken> tokens, CancellationToken token)
-        => Collect(html, options, tokens, token, null);
+        => Collect(html, options, tokens, null, token);
 
     // mediaArea: the page area media queries read, when an @page size or margin found by a first pass
     // changes it (see the end of this method); null reads the writer's page area.
-    private static CssStylesheets Collect(string html, PdfOptions options, List<HtmlToken> tokens, CancellationToken token,
-        (double Width, double Height)? mediaArea)
+    private static CssStylesheets Collect(string html, PdfOptions options, List<HtmlToken> tokens,
+        (double Width, double Height)? mediaArea, CancellationToken token)
     {
         var sheet = new CssStylesheets(options, token) { mediaAreaOverride = mediaArea }; var elements = 0;
         var depth = new HtmlDocumentReader.OpenElements(options.MaxDepth);
@@ -354,7 +354,7 @@ internal sealed class CssStylesheets
             {
                 ReturnPooled();
                 tokens.Clear();
-                return Collect(html, options, tokens, token, area);
+                return Collect(html, options, tokens, area, token);
             }
             if (mediaArea is { } used && !SameArea(used, area))
                 throw new FactsPdfException("FPDF1204",

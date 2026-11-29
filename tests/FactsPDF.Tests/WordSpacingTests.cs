@@ -140,4 +140,14 @@ public sealed class WordSpacingTests
         Assert.That(() => Pdf("<p style='word-spacing:1001pt'>AB AB</p>",
             new PdfOptions { PageWidth = 3000, PageHeight = 240, Margin = 20 }), Throws.Nothing);
     }
+
+    // A word spacing far below the words' widths overlaps them as in Chrome (a run's advance may be
+    // negative); layout terminates with finite geometry.
+    [Test, CancelAfter(20_000)]
+    public void ExtremeNegativeWordSpacingKeepsWordsOnTheLine()
+    {
+        var page = Layout("<p style='word-spacing:-10000pt'>" + string.Join(' ', Enumerable.Repeat("word", 200)) + "</p>").Single();
+        Assert.That(page.Runs, Is.Not.Empty);
+        Assert.That(page.Runs.All(run => double.IsFinite(run.X) && double.IsFinite(run.Width) && double.IsFinite(run.Baseline)), Is.True);
+    }
 }

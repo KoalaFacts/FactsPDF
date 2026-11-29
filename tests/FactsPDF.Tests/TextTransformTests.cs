@@ -255,7 +255,7 @@ public sealed class TextTransformTests
     public void TheNearestLangDecidesTheCaseRules()
     {
         PrintsAs("<div lang='tr'><p style='text-transform:uppercase'>i<span lang='en'>i</span></p></div>",
-            "<p>\u0130I</p>");
+            "<div lang='tr'><p>\u0130<span lang='en'>I</span></p></div>");
         // A user-agent-only sibling with another lang does not reuse the first sibling's rules.
         PrintsAs("<p style='text-transform:uppercase'><b lang='tr'>i</b><b>i</b></p>",
             "<p><b>\u0130</b><b>I</b></p>");

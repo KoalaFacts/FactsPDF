@@ -40,8 +40,8 @@ internal sealed class CffOutlines
         if (top.ContainsKey(1230))
         {
             // A CID-keyed font: per-glyph Private DICTs through FDSelect, glyphs named by CID in the charset.
-            Need(top.TryGetValue(1236, out var fdArrayAt) && fdArrayAt.Length == 1 && top.TryGetValue(1237, out var fdSelectAt) && fdSelectAt.Length == 1,
-                "A CID-keyed CFF font needs FDArray and FDSelect.");
+            Need(top.TryGetValue(1236, out var fdArrayAt) && fdArrayAt.Length == 1, "A CID-keyed CFF font needs FDArray and FDSelect.");
+            Need(top.TryGetValue(1237, out var fdSelectAt) && fdSelectAt.Length == 1, "A CID-keyed CFF font needs FDArray and FDSelect.");
             var fdArray = ReadIndex(Offset(fdArrayAt[0]));
             Need(fdArray.Count is > 0 and <= 256, "Invalid CFF FDArray.");
             localSubrs = new Index[fdArray.Count];
