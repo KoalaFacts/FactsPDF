@@ -522,7 +522,9 @@ def main():
         invalid = temp / 'invalid.html'
         for content, code in (
             ("<p style='text-transform:full-width'>Wrong form</p>", b'FPDF1202'),
-            ("<p style='text-transform:uppercase'>caf\\u00e9</p>".replace('\\u00e9', '\u00e9'), b'FPDF1305')
+            # U+01F0 uppercases to J with a combining caron, which needs mark positioning (FPDF1305);
+            # precomposed letters such as e-acute uppercase like Chrome.
+            ("<p style='text-transform:uppercase'>\u01f0</p>", b'FPDF1305')
         ):
             invalid.write_text(content, encoding='utf-8')
             destination.write_bytes(b'keep-existing')
@@ -555,7 +557,6 @@ def main():
         invalid = temp / 'invalid.html'
         for content, code in (
             ("<p style='text-transform:full-width'>Bad</p>", b'FPDF1202'),
-            ("<p style='text-transform:capitalize'>caf\u00e9</p>", b'FPDF1305'),
         ):
             invalid.write_text(content, encoding='utf-8')
             destination.write_bytes(b'keep-existing')
@@ -1089,7 +1090,7 @@ def main():
         bad = temp / 'bad.html'
         destination = temp / 'existing.pdf'
         for html, code in (
-            ("<p>Invalid<hr></p>", b'FPDF1101'),
+            ("<pre>Invalid<hr></pre>", b'FPDF1101'),
             ("<hr style='margin-top:-2pt'>", b'FPDF1202'),
             ("<hr style='text-align:center'>", b'FPDF1201')
         ):
@@ -1383,7 +1384,8 @@ def main():
         if any(p < 0 for p in positions) or len(set(positions)) != 40 or positions != sorted(positions):
             raise AssertionError('Font-size keyword report lost/reordered visible service entries')
         bad = temp / 'invalid.html'
-        bad.write_text("<section style='font-size:5%'><p style='font-size:larger'>Protected</p></section>",
+        # An unknown keyword fails (a relative size below 1pt now paints at its size, as in Chrome).
+        bad.write_text("<section style='font-size:xxxx-large'><p style='font-size:larger'>Protected</p></section>",
                        encoding='utf-8')
         actual_pdf.write_bytes(b'original-approved-report')
         fail = subprocess.run([str(exe), str(bad), str(actual_pdf), '--overwrite'],

@@ -6,7 +6,7 @@ const data = JSON.parse(read('../data/compatibility.json'));
 const han = /[\u3400-\u9fff]/u;
 // Audit commits of the batch 3 (#411 merge) and batch 4 (#413) rows in the 2026-11-29 batch 3 and 4 snapshot.
 const BATCH3 = '9c72911ab0ee2a49c31a95a2600e0a0e4b142156';
-const BATCH4 = '60f49a670a0350606a7eb71294233eb36b3e1d62';
+const BATCH4 = '1be69735fbde4ece9c1f999cc48f625706686f00';
 async function localisation() {
   assert.ok(existsSync(new URL('../src/localisation.mjs', import.meta.url)), 'English audit localisation must be implemented, not only a language button');
   const module = await import('../src/localisation.mjs');

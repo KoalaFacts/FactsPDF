@@ -457,7 +457,7 @@ the third batch (#411, merge commit `9c72911ab0ee2a49c31a95a2600e0a0e4b142156`: 
 ridge, inset and outset borders, the flexbox algorithm for every direction and wrap value,
 `position:relative` with offsets and `z-index`, and flow content in list items and table cells)
 and the fourth batch (#413, audited at the integration head
-`60f49a670a0350606a7eb71294233eb36b3e1d62` until the merge commit replaces it: the Chrome colour
+`1be69735fbde4ece9c1f999cc48f625706686f00` until the merge commit replaces it: the Chrome colour
 channel grammar and value ranges, cascade, selector and tree-builder residue, in-document links
 and print media constants, the 13px monospace size, CFF and variable fonts, Unicode
 `text-transform`, and the form controls). 125 stable-ID rows change; the other 293 keep their
@@ -486,7 +486,7 @@ items and cells, the 13px monospace size), `area` (`usemap`), `source` (candidat
 partial 299, none 30, unknown 3, n/a 2 to full 89, partial 299, none 25, unknown 3, n/a 2 (418
 records; (full + partial) / applicable 388 / 416, (full + 0.5 partial) / applicable 57.3%, from
 56.1%); the `FPDF1102` search now finds 14 records. Current dataset SHA-256:
-`feefda805665afd761715f2281f8796fe246e6e1b91353f18a45feed623d5654`; English layer
+`1455b35625ffd596423ed1ef9f7fcf6cecf42015df053439ec4029891a07727b`; English layer
 `site/src/audit-english-compat-site-batch34.mjs`, ordered source-text SHA-256
 `560c97036470fe838ca666b1b04aa4ade1db2ce3f3f6a266d0c5aa1d3b981b43` (1,061 strings, 197 new or
 rewritten). The entries below describe the state at their own dates.

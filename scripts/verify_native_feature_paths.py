@@ -701,7 +701,8 @@ def verify_native_preformatted_audit(executable, output, work):
         assert len(match) == 1, ('Missing PDF bbox spacing word', path, words)
         return match[0][1]
     delta = second_word_x(gap_pdf) - second_word_x(single_pdf)
-    assert 13.5 < delta < 15.5, ('Literal U+0020 glyph advances missing in PDF', delta)
+    # Two extra Courier spaces at Chrome's 13px (9.75pt) monospace size of pre: 2 * 0.6 * 9.75 = 11.7pt.
+    assert 10.7 < delta < 12.7, ('Literal U+0020 glyph advances missing in PDF', delta)
 
     invalid = output / 'preformatted-tab.html'
     invalid.write_text('<pre><marquee>AB</marquee></pre>', encoding='utf-8')

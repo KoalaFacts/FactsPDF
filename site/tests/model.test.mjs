@@ -7,7 +7,7 @@ import { validateDataset, filterFeatures, counts, safeUrl, parseRoute, routeHash
 const dataset = JSON.parse(readFileSync(new URL('../data/compatibility.json', import.meta.url), 'utf8'));
 // Audit commits of the batch 3 (#411 merge) and batch 4 (#413) rows in the 2026-11-29 batch 3 and 4 snapshot.
 const BATCH3 = '9c72911ab0ee2a49c31a95a2600e0a0e4b142156';
-const BATCH4 = '60f49a670a0350606a7eb71294233eb36b3e1d62';
+const BATCH4 = '1be69735fbde4ece9c1f999cc48f625706686f00';
 // Partial records a spacing search finds after the 2026-11-29 audit (the increments name both properties).
 // Since batch 4 the pt/px and print-unit rows name the letter-spacing and word-spacing ranges.
 const LETTER_SPACING_PARTIAL = ['css.letter-spacing', 'value.length.absolute', 'value.length.ptpx', 'value.length.relative'];
@@ -64,8 +64,8 @@ test('418 stable records retain provenance with scoped preview capability update
   assert.match(decor.scope,/underline.*line-through/);
   assert.match(decor.scope,/overline.*text-decoration-color/);
   assert.match(decor.limitations,/double\/wavy/);
-  assert.equal(dataset.commit, '60f49a670a0350606a7eb71294233eb36b3e1d62');
-  assert.match(dataset.commit_url, /60f49a670a0350606a7eb71294233eb36b3e1d62/);
+  assert.equal(dataset.commit, '1be69735fbde4ece9c1f999cc48f625706686f00');
+  assert.match(dataset.commit_url, /1be69735fbde4ece9c1f999cc48f625706686f00/);
   for (const id of ['css.line-height','value.lineheight.other']) {
     const line=dataset.features.find(f=>f.id===id);
     assert.equal(line.status,id==='css.line-height' ? 'partial' : 'full');
@@ -869,7 +869,7 @@ test('bound image sizing appears without losing all 418 records or image transpa
 
 test('bound image height changes actual PDF geometry without changing stable audit scope', () => {
   assert.equal(dataset.dataset_version, 'audit-2026-11-29.compat-site-batch34');
-  assert.equal(dataset.commit, '60f49a670a0350606a7eb71294233eb36b3e1d62');
+  assert.equal(dataset.commit, '1be69735fbde4ece9c1f999cc48f625706686f00');
   for (const id of ['html.img','pdf.images','css.height','css.box-sizing']) {
     const f=dataset.features.find(x=>x.id===id);
     assert.equal(f.status,'partial',id);
