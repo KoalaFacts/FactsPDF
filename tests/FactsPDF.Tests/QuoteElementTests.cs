@@ -72,7 +72,7 @@ public sealed class QuoteElementTests
 
     [TestCase("<p lang='fr'><q>fr</q></p>", "FPDF1103")]
     [TestCase("<style>p::before{content:open-quote}</style><p lang='de'>de</p>", "FPDF1103")]
-    [TestCase("<q><p>Block</p></q>", "FPDF1101")]
+    [TestCase("<h2><q><p>Block</p></q></h2>", "FPDF1101")]
     [TestCase("<p><q><em>Open</p>B", "FPDF1101")]
     [TestCase("<q href='x'>A</q>", "FPDF1103")]
     [TestCase("<ruby>A</ruby>", "FPDF1102")]

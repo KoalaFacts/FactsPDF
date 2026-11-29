@@ -119,7 +119,7 @@ internal static class TextLayout
         // An inline image taller than every line-height is the element to change.
         if (line.Atoms is { } atoms)
             foreach (var atom in atoms)
-                if (atom.Geometry.OuterHeight > tallest) { tallest = atom.Geometry.OuterHeight; offset = atom.Node.SourceOffset; }
+                if (atom.Geometry.OuterHeight > tallest) { tallest = atom.Geometry.OuterHeight; offset = atom.SourceOffset; }
         return offset;
     }
 
@@ -189,7 +189,7 @@ internal static class TextLayout
         Action<int, int> ensureDisplayCommands = EnsureDisplayCommands;
         void PlaceLine(Line line, double x, double baseline, int sourceOffset = -1, RunKind kind = RunKind.Content)
             => AppendLine(line, x, baseline, pages[^1].Runs, chargeDisplayCommands, cancellation, sourceOffset,
-                pages[^1].Images, o.PageHeight, kind);
+                pages[^1].Images, o.PageHeight, kind, pages[^1].Discs);
         var bottom = o.PageHeight - o.MarginBottom;
         // The page limit names the element whose content needed the extra page.
         void NewPage(int sourceOffset, bool forced = false)

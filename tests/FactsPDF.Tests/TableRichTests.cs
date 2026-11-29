@@ -91,8 +91,7 @@ public sealed class TableRichTests
     [TestCase("<p>A</p><p style='margin-top:20pt;margin-bottom:7pt'></p><p>B</p>", 62)]
     public void EmptyParagraphMarginsFoldWithoutPhantomLines(string content, double height)
         => Assert.That(TableLayoutTests.NLayout(Rich(content).Replace("<td>Z</td>", "<td></td>")).Single().PaintBoxes.Single().Height, Is.EqualTo(height));
-    [TestCase("<span><p>A</p></span>")]
-    [TestCase("<p><img src='logo' style='display:block'></p>")][TestCase("<span><img src='logo' style='display:block'></span>")]
+    [TestCase("<p><img src='logo' style='display:block'></p>")]
     public void ParentRulesRejectWithoutOrdinaryParagraphRepair(string content)
         => TableStructureTests.Fails(Rich(content), "FPDF1101", TableImageTests.Options());
     [TestCase("width:auto")][TestCase("padding:5%")][TestCase("border:inherit")]

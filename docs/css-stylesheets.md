@@ -353,6 +353,57 @@ pixel. A shifted box makes the line box taller above or below, like Chrome's lin
 computation. `sub` and `sup` get `vertical-align` and a `smaller` font size, and `mark` a yellow
 background with black text, from the user-agent sheet, so author CSS overrides them.
 
+### Inline-block, inline-flex and inline-grid
+
+`display:inline-block`, `inline-flex` and `inline-grid` on an inline element (`span`, `a`, `b`,
+`label`, ...), a custom element or a report panel (`div`, `section`, `article`, `header`,
+`footer`, `main`, `nav`, `aside`, `hgroup`, `search`, `blockquote`, `figure`, `figcaption`,
+`address`) make an atomic inline box (`InlineBlockTests.cs`). Its content is one block formatting
+context laid out by the ordinary block, flex or grid layout, and the whole box sits in its line like
+an inline image:
+
+- An automatic width is shrink-to-fit: the max-content width, but no wider than the containing
+  block less the box's margins, borders and padding, and never narrower than the min-content
+  width. `width`, `min-width`, `max-width`, `height`, `box-sizing`, padding, borders and all four
+  margins apply; vertical margins grow the line box.
+- An inline-block's baseline is its last line box's; without one (an empty box) its bottom margin
+  edge stands on the baseline. An inline-flex or inline-grid box takes its first item's or row's
+  baseline. `vertical-align` takes every value it takes on an image, and `sub`/`super` shift the
+  box as they shift text.
+- The box breaks lines like one character: the text around it wraps before or after it, and a box
+  wider than the line stands on a line of its own and overflows.
+- Margins inside the box never collapse through its edges, the decorations of the text around it
+  do not reach its content (one declared inside it does), and its backgrounds and borders paint in
+  line order, above the backgrounds of the inline boxes that hold it.
+- As the child of a flex or grid container the element is a blockified item instead.
+
+Still failing: `overflow` other than `visible` on the box (Chrome clips its content and moves the
+baseline to the bottom margin edge) and opacity, transforms or relative positioning on or inside it
+(`FPDF1201`); percentage heights and vertical margins (`FPDF1201`); percentage widths, padding or
+margins where the line is measured for its content size, as in automatic table layout (`FPDF1302`);
+a box taller than the page (`FPDF1302`); a list inside a box in a table cell, and a box in a table
+caption or a page margin box (`FPDF1201`); `inline-flex` and `inline-grid` inside tables
+(`FPDF1201`); these values on paragraphs, headings, lists, list items and table parts, or reached
+through `var()` (`FPDF1202`). The display is read before the element's content, so a value that
+only `all` or cascade layers would give fails `FPDF1201`.
+
+### Blocks inside inline elements
+
+A block (a panel, a paragraph, a heading, a list, a rule, a table, an image with `display:block`, or
+an inline element with `display:block`, `flex` or `grid`) inside an inline element splits it
+(CSS 2.1 section 9.2.1.1; `BlockInInlineTests.cs`). The lines before the block end with the inline
+box open, so its last fragment there has no right edge; the lines after it carry the box on with no
+left edge, as at a line wrap. The block itself is outside the inline box: the inline's background
+and borders never paint behind it, but its text inherits the inline's style, link and decorations.
+
+A part before or after the block that holds nothing makes a line box only when its edge takes room
+(a left or right margin, border or padding), as in Chrome; otherwise it adds no line, and the
+block's vertical margins collapse through it with the margins around the inline element.
+
+Still failing: a block inside a paragraph, heading or `pre` (`FPDF1101`), inside an inline child of a
+flex or grid container (`FPDF1101`) and inside a relatively positioned inline element (`FPDF1201`).
+Link annotations cover the linked text runs; Chrome also adds the block's border box.
+
 The [44-change source](../examples/report-inline-changes.html)
 and [independent explicit CSS control](../examples/report-inline-changes-oracle.html)
 are checked by `SemanticInlineReportTests.cs` and the real Native AOT
@@ -1552,9 +1603,10 @@ report content. A rule too tall for a fresh page fails `FPDF1302`
 without altering any existing target PDF. Its painting is charged against
 display command limits and preserves containing panel fragments.
 
-`hr` is rejected inside headings, `pre`, inline elements, a `p` of a flat
-table cell and a `caption` (it would split that box, block-in-inline is not
-implemented; `FPDF1101`), as are explicit `</hr>` closing tags; unrecognised
+`hr` is rejected inside headings, `pre`, a `p` of a flat table cell and a
+`caption` (it would split that box; `FPDF1101`); inside an inline element it
+splits the element ([blocks inside inline elements](#blocks-inside-inline-elements)).
+Explicit `</hr>` closing tags are rejected too; unrecognised
 attributes fail `FPDF1103`. A marked list item whose only content is a rule
 fails `FPDF1201` (Chrome sets the marker beside the rule). Text-only
 declarations such as `text-align`, `font-weight` or `line-height` reject with

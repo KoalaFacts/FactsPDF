@@ -816,8 +816,9 @@ script or a player would change fails explicitly instead of printing something e
   reserved name) are `HTMLElement`s with no user-agent style, so they lay out as inline spans, take
   any attribute (and attribute selectors, `x-card[variant=big]`), and become a block like `div` when
   author CSS sets `display:block`, `flex` or `grid` (a stylesheet rule or a `style` attribute),
-  or disappear with their subtree for `display:none`. `display:inline-block` and a block custom
-  element inside a paragraph still fail (`FPDF1201`, `FPDF1101`). A name without a hyphen is an
+  or disappear with their subtree for `display:none`; `display:inline-block`, `inline-flex` and
+  `inline-grid` make it an atomic inline box. A block custom element inside a paragraph still
+  fails (`FPDF1101`). A name without a hyphen is an
   unknown element and still fails `FPDF1102` (`CustomAndInlineElementTests.cs`).
 - **`label`, `output`, `map`, `picture` and `bdo`** are inline like `span` (`for`, `form`, `name` change
   nothing); `bdo` takes `dir="ltr"` only, since every run is laid out left to right (`dir="rtl"` needs the
@@ -1702,8 +1703,9 @@ accepted anywhere.
 does, takes `height` and `min-height` for its content box and gets Chrome's `margin-inline:auto`, so
 a rule with a `width` is centred.
 
-Still failing: a block inside an inline element or a paragraph (block-in-inline splitting, `FPDF1101`),
-an `hr` in a heading, `pre` or inline element (`FPDF1101`), block content in a `caption`
+Still failing: a block inside a paragraph, heading or `pre` (`FPDF1101`; a block inside an inline
+element splits it, see [inline formatting](#inline-block-and-blocks-inside-inline-elements)),
+an `hr` in a heading or `pre` (`FPDF1101`), block content in a `caption`
 (`FPDF1101`), a table row whose block cell must split across pages (`FPDF1302`, the row moves whole
 when it fits), a marked list item whose only content is a rule (`FPDF1201`), `display:none` on table
 rows, row groups, cells, captions, columns, `html` and `body` (`FPDF1201`) and `hidden` there
@@ -2411,3 +2413,19 @@ about 2 % on DejaVu Sans ("Facilities" at 12pt: 51.43pt in Chrome, 52.53pt befor
 Evidence: the Chrome 158 reference pack for wave C5 (DejaVu Sans), pinned by
 [`KerningTests`](../tests/FactsPDF.Tests/KerningTests.cs) with a synthetic font that copies DejaVu Sans's advances and
 pairs; parity kind `text-kerning`.
+
+### Inline-block and blocks inside inline elements
+
+`display:inline-block`, `inline-flex` and `inline-grid` on inline elements, custom elements and report
+panels make atomic inline boxes: the content is laid out as one block formatting context at a
+shrink-to-fit width and the box sits in its line like an image, on its last line box's baseline (an
+inline-flex or inline-grid box on its first), with `vertical-align`, vertical margins, padding, borders
+and backgrounds. A block inside an inline element splits it as CSS 2.1 section 9.2.1.1 describes: the
+part before the block keeps the left edge, the part after it the right edge, an empty part makes a
+line only when its edge takes room, and the block inherits the inline's text style, link and
+decorations; `display:block`, `flex` and `grid` on inline elements (`span`, `a`, ...) make them blocks
+the same way. Measured against Chrome 158 (wave C6 reference pack) and pinned by `InlineBlockTests`
+and `BlockInInlineTests`. Still failing: clipping (`overflow`) and effects inside an inline-block, a
+block inside a paragraph, heading or `pre`, inside a flex item that is an inline element, or inside a
+relatively positioned inline element. Details: [inline-block](css-stylesheets.md#inline-block-inline-flex-and-inline-grid),
+[blocks inside inline elements](css-stylesheets.md#blocks-inside-inline-elements).

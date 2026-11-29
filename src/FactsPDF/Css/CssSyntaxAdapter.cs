@@ -1009,6 +1009,8 @@ internal static class CssSyntaxAdapter
                     var displayError = valueTokens[0].Token.Kind != CssSyntaxTokenKind.Ident
                         ? "Report display supports only block, flex, grid and none."
                         : token is "none" or "block" or "flex" or "grid" or "revert" or "revert-layer" ? null
+                        : token is "inline-block" or "inline-flex" or "inline-grid"
+                            ? CssStylesheets.InlineLevelDisplayError(token, hostSelectors, hostElement)
                         : CssStylesheets.TablePartDisplayError(token, hostSelectors, hostElement);
                     if (displayError is not null)
                         throw new FactsPdfException("FPDF1202", displayError, tokenOffset);

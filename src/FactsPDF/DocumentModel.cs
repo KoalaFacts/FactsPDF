@@ -236,8 +236,22 @@ internal sealed record InlineImageRun(ImageNode Image, TextStyle Style)
 // The start or end of an inline element's box (see InlineBox): its padding, border and margin take
 // room in the line, its background and borders are painted around the text it holds, and its
 // vertical-align shifts the text. Style is the box's own text style.
-internal sealed record InlineBoxRun(InlineBox Box, bool IsStart, TextStyle Style)
+// Continuation: the start of a box that a block inside it split (CSS 2.1 section 9.2.1.1). It carries
+// on the box after the block, so it has no start edge (margin, border and padding) of its own and
+// paints no left border, like a fragment that continues from an earlier line.
+internal sealed record InlineBoxRun(InlineBox Box, bool IsStart, TextStyle Style, bool Continuation = false)
     : TextRun("", Style, false, Box.SourceOffset);
+// An atomic inline-level block (display:inline-block, inline-flex or inline-grid): Node is the block
+// box its content is read into, laid out as one block formatting context at its shrink-to-fit width
+// (InlineBlocks) and placed in its paragraph's line boxes like an inline image. Style is the parent
+// inline's style, whose baseline and link the box aligns to.
+internal sealed record InlineBlockRun(BlockNode Node, TextStyle Style)
+    : TextRun("", Style, false, Node.SourceOffset)
+{
+    // The last layout and the intrinsic widths, reused by the several passes line breaking makes.
+    internal InlineBlocks.Laid? Laid;
+    internal (double Min, double Max)? Intrinsic;
+}
 internal sealed record Paragraph(TextStyle Style, int SourceOffset = -1) : BlockChild
 {
     private const uint AnonymousBit = 0x8000_0000;
