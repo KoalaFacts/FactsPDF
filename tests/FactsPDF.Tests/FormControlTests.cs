@@ -195,12 +195,9 @@ public sealed class FormControlTests
         Assert.That(Pdf("<fieldset disabled><p><input type=hidden></p></fieldset>"), Is.Not.Empty, "a hidden input paints nothing");
     }
 
-    [TestCase("<select><option>A</option></select>", "select is not supported yet")]
-    [TestCase("<textarea>A</textarea>", "textarea is not supported yet")]
-    [TestCase("<meter value=0.5></meter>", "meter is not supported yet")]
-    [TestCase("<progress value=1 max=2></progress>", "progress is not supported yet")]
     [TestCase("<ruby>A<rt>a</rt></ruby>", "ruby is not supported yet")]
-    public void OtherControlsAndRubyFailWithAPreciseReason(string html, string message)
+    [TestCase("<option>A</option>", "option is supported only inside a select")]
+    public void RubyAndAStandAloneOptionFailWithAPreciseReason(string html, string message)
     {
         var failure = Fails($"<p>{html}</p>");
         Assert.That(failure.Code, Is.EqualTo("FPDF1102"));

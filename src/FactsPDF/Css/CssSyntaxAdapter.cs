@@ -1775,9 +1775,10 @@ internal static class CssSyntaxAdapter
     }
 
     // appearance:none or base replaces a form control's native look with its CSS boxes, and accent-color recolours a
-    // checked checkbox or radio button; neither changes any other box, so both are validated and dropped, and the
-    // first declaration that could reach a control is noted for FormControls to fail on. appearance is not
-    // inherited, so a rule counts only when its subject can be an input or button; accent-color is inherited, so
+    // checked checkbox or radio button or a progress bar's value; neither changes any other box, so both are validated
+    // and dropped, and the first declaration that could reach a control is noted for FormControls to fail on. appearance
+    // is not inherited, so a rule counts only when its subject can be a drawn control (input, button, select, textarea,
+    // meter, progress); accent-color is inherited, so
     // any rule counts. A rule whose subject never matches (a never-matching pseudo-class or pseudo-element such as
     // ::-webkit-search-decoration) counts for neither. The other appearance keywords behave like auto.
     private static void NoteFormLook(string name, CssDeclarationNode node, CssBudget budget, CssSelector[]? hostSelectors, string? hostElement)
@@ -1798,9 +1799,9 @@ internal static class CssSyntaxAdapter
             return;
         bool Reaches(CssSelector selector) => (accent || selector.PseudoElement == CssPseudoElement.None)
             && !Array.Exists(selector.Rightmost.PseudoClasses, pseudo => pseudo.Kind == CssPseudoKind.Never)
-            && (accent || selector.Rightmost.Type is null or "*" or "input" or "button");
+            && (accent || selector.Rightmost.Type is not { } type || type == "*" || FormControls.Tag(type));
         var reaches = hostElement is not null
-            ? accent || hostElement.Equals("input", StringComparison.OrdinalIgnoreCase) || hostElement.Equals("button", StringComparison.OrdinalIgnoreCase)
+            ? accent || FormControls.Tag(hostElement.ToLowerInvariant())
             : hostSelectors is null || Array.Exists(hostSelectors, Reaches);
         if (!reaches) return;
         if (accent) budget.AccentColorOffset = node.Span.Start;

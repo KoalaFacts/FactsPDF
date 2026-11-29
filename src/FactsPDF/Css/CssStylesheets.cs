@@ -1294,6 +1294,44 @@ internal sealed class CssStylesheets
     }
 
     /// <summary>
+    /// The offset of the first author declaration on the option last on the path that changes how wide Chrome
+    /// measures its label when it sizes a closed select (font size, weight, style or stretch, letter-spacing,
+    /// word-spacing, text-transform, and a font-family other than a universal rule's, which reaches the select
+    /// too), or -1 when there is none.
+    /// </summary>
+    internal int OptionTextOffset(IReadOnlyList<CssElement> path, InlineStyle inlineDeclarations)
+    {
+        var element = path[^1];
+        var found = -1;
+        static bool Measured(CssProperty property) => property is CssProperty.FontFamily or CssProperty.FontSize
+            or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.LetterSpacing
+            or CssProperty.WordSpacing or CssProperty.TextTransform;
+        void Scan(List<Rule> rules, bool universalRules)
+        {
+            foreach (var rule in rules)
+            {
+                if (found >= 0) return;
+                budget.Work(rule.Selector.Offset);
+                if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
+                foreach (var declaration in rule.Declarations)
+                    if (Measured(declaration.Property) && !(universalRules && declaration.Property == CssProperty.FontFamily))
+                    {
+                        found = declaration.Offset;
+                        return;
+                    }
+            }
+        }
+        Scan(universal, true);
+        if (types.TryGetValue(element.Name, out var typeRules)) Scan(typeRules, false);
+        if (element.Id is not null && ids.TryGetValue(element.Id, out var idRules)) Scan(idRules, false);
+        foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Scan(classRules, false);
+        if (found < 0 && inlineDeclarations.Declarations is { } inline)
+            foreach (var declaration in inline)
+                if (Measured(declaration.Property)) return declaration.Offset + inlineDeclarations.OffsetShift;
+        return found;
+    }
+
+    /// <summary>
     /// The winning display and content values of an element's ::before or ::after, read before the
     /// pseudo-element is computed: they decide whether a box is generated and of which kind.
     /// </summary>

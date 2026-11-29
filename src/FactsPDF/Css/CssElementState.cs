@@ -82,6 +82,9 @@ internal static class CssElementState
             case "disabled": return Disableable(tag) && Disabled(element, node, tree);
             // A placeholder shows in an empty text-like field whose placeholder has a character other than a line break.
             case "placeholder-shown":
+                // A textarea shows its placeholder when it has no text, which is its content rather than an attribute.
+                if (tag == "textarea" && element.Attributes.ContainsKey("placeholder"))
+                    throw Unsupported(":placeholder-shown on a textarea with a placeholder is not supported.", tree);
                 return tag == "input" && InputType(element) is "text" or "search" or "url" or "tel" or "email" or "password" or "number"
                     && element.Attributes.GetValueOrDefault("value") is null or ""
                     && element.Attributes.GetValueOrDefault("placeholder") is { } placeholder
