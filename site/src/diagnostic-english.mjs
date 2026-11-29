@@ -36,5 +36,13 @@ export const diagnosticEnglish = Object.freeze({
   'FPDF1202（其他属性不接受的取值）': 'FPDF1202 (values the other property does not accept)',
   'FPDF1201 / FPDF1202（属性自身不支持的取值）': 'FPDF1201 / FPDF1202 (values the property itself does not support)',
   'FPDF1105（非严格模式警告）': 'FPDF1105 (warning in non-strict mode)',
-  'FPDF1xxx（渲染失败时输出保持不变）': 'FPDF1xxx (output stays unchanged when rendering fails)'
+  'FPDF1xxx（渲染失败时输出保持不变）': 'FPDF1xxx (output stays unchanged when rendering fails)',
+  'FPDF1202（取值）/ FPDF1302（行高于页面）/ FPDF1201（元素适用性）': 'FPDF1202 (value) / FPDF1302 (line taller than the page) / FPDF1201 (element applicability)',
+  'FPDF1202（取值）/ FPDF1201（页边距框）/ FPDF1302（行盒高于页面）': 'FPDF1202 (value) / FPDF1201 (page-margin box) / FPDF1302 (line box taller than the page)',
+  'FPDF1202（取值）/ FPDF1201（元素适用性）；组合 FPDF1201': 'FPDF1202 (value) / FPDF1201 (element applicability); combinations FPDF1201',
+  'FPDF1202（取值、颜色、宽度）/ FPDF1201（元素适用性、组合）': 'FPDF1202 (value, colour, width) / FPDF1201 (element applicability, combinations)',
+  'FPDF1202（无效值）/ FPDF1201（页边距框）': 'FPDF1202 (invalid value) / FPDF1201 (page-margin box)',
+  'FPDF1202 / FPDF1103（SVG 非绝对单位）': 'FPDF1202 / FPDF1103 (SVG non-absolute units)',
+  'FPDF1202（未知颜色名）': 'FPDF1202 (unknown colour name)',
+  'FPDF1202（无效值）/ FPDF1302（行盒高于页面）': 'FPDF1202 (invalid value) / FPDF1302 (line box taller than the page)'
 });
