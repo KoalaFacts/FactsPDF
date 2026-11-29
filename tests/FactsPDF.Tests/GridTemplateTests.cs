@@ -1,3 +1,4 @@
+using System.Text;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -240,5 +241,38 @@ public sealed class GridTemplateTests
         Assert.That(pages[0].Runs.Count(run => run.Text == "A"), Is.EqualTo(4));
         Assert.That(pages[0].PaintBoxes.Single().Height, Is.EqualTo(60).Within(1e-9));
         Assert.That(pages[1].PaintBoxes.Single().Height, Is.EqualTo(57.6).Within(1e-9));
+    }
+
+    private static void Fails(string html, string code, PdfOptions? options = null)
+    {
+        using var output = new MemoryStream();
+        output.Write("keep"u8);
+        var error = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(Neutral + html, output, options ?? Page));
+        Assert.That(error!.Code, Is.EqualTo(code), error.Message);
+        Assert.That(Encoding.ASCII.GetString(output.ToArray()), Is.EqualTo("keep"));
+    }
+
+    // Hostile placement and repetition values fail with an FPDF code before anything is allocated
+    // per track or cell.
+    [TestCase("<div style='display:grid'><div style='grid-column:span 10000000'>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid'><div style='grid-row:span 10000000'>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid'><div style='grid-row:-2147483648'>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid'><div style='grid-column:span 5000'>A</div></div>", "FPDF1302")]
+    [TestCase("<div style='display:grid;grid-auto-flow:column'><div style='grid-row:span 5000'>A</div></div>", "FPDF1302")]
+    public void HostilePlacementValuesFail(string html, string code) => Fails(html, code);
+
+    [Test]
+    public void AnAutoFillRepetitionThatWouldExceedTheTrackLimitFails()
+        // 1960pt of 1px (0.75pt) tracks is more than 1000 tracks.
+        => Fails("<div style='display:grid;grid-template-columns:repeat(auto-fill,1px)'><div>A</div></div>", "FPDF1302",
+            new PdfOptions { PageWidth = 2000, PageHeight = 500, Margin = 20 });
+
+    [Test]
+    public void AZeroSizeAutoFillRepetitionRepeatsOnce()
+    {
+        // §7.2.3.2: a repetition that takes no space repeats once, so B goes to the second row.
+        var pages = Layout("<div style='display:grid;grid-template-columns:repeat(auto-fill,0px)'>" + Items("A", "B") + "</div>",
+            new PdfOptions { PageWidth = 2000, PageHeight = 500, Margin = 20 });
+        Assert.That(Run(pages, "B").Baseline, Is.EqualTo(FirstBaseline - 14.4).Within(1e-9));
     }
 }

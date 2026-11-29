@@ -46,6 +46,9 @@ internal static partial class FlexLayout
         public required List<GridCell> Cells;
     }
 
+    // The most tracks the growing (flow) axis of a grid may have: one row per item of a long list.
+    private const int MaxGridMajor = 100_000;
+
     private static BoxStyle ChildBox(BlockChild child) => child switch
     {
         BlockNode node => node.BoxStyle,
@@ -57,7 +60,7 @@ internal static partial class FlexLayout
     // ---------------------------------------------------------------- placement
 
     // The repetitions of an automatic repeat() (§7.2.3.2) for a definite available size (null: one).
-    private static int AutoRepeatCount(GridTrackList list, double? available, double? minimum, double gap)
+    private static int AutoRepeatCount(GridTrackList list, double? available, double? minimum, double gap, int offset)
     {
         if (list.Repeat is not { } repeat) return 0;
         var basis = available ?? minimum;
@@ -70,19 +73,23 @@ internal static partial class FlexLayout
         var unit = repeat.Tracks.Sum(Fixed);
         var unitCount = repeat.Tracks.Length;
         double Total(int n) => other + n * unit + Math.Max(0, otherCount + n * unitCount - 1) * gap;
-        if (available is null)
-        {
-            // Only a minimum: the smallest count that fills it.
-            var n = 1;
-            while (Total(n) < size - Epsilon && n < MaxAutoRepeat && unit + unitCount * gap > Epsilon) n++;
-            return n;
-        }
-        var count = 1;
-        while (count < MaxAutoRepeat && Total(count + 1) <= size + Epsilon) count++;
+        // A repetition that takes no space repeats once (§7.2.3.2).
+        var step = unit + unitCount * gap;
+        if (step <= Epsilon) return 1;
+        // The count is computed, not searched, and must keep the grid within the track limit:
+        // truncating it would print fewer tracks than Chrome, so a larger count fails.
+        var limit = Math.Max(1, (CssGridValues.MaxTracks - otherCount) / unitCount);
+        // Total(n) = other + (otherCount - 1) * gap + n * step.
+        var fill = (size - other - (otherCount - 1) * gap) / step;
+        var count = available is null
+            ? Math.Max(1, (int)Math.Ceiling(Math.Min(fill, limit + 1d) - Epsilon))
+            : Math.Max(1, (int)Math.Floor(Math.Min(fill, limit + 1d) + Epsilon));
+        while (count > 1 && available is not null && Total(count) > size + Epsilon) count--;
+        if (count > limit)
+            throw new FactsPdfException("FPDF1302",
+                $"repeat(auto-fill) or repeat(auto-fit) would create more than {CssGridValues.MaxTracks} grid tracks.", offset);
         return count;
     }
-
-    private const int MaxAutoRepeat = 1000;
 
     // Line names of the explicit grid, with the implicit names of grid-template-areas.
     private static List<string>[] LineNames(string[][] template, int explicitTracks, GridAreas? areas, bool rows)
@@ -190,10 +197,10 @@ internal static partial class FlexLayout
         var areas = style.GridAreas;
 
         // The explicit grid.
-        var columnRepeat = style.GridColumns is { } columnList ? AutoRepeatCount(columnList, width, null, columnGap) : 0;
+        var columnRepeat = style.GridColumns is { } columnList ? AutoRepeatCount(columnList, width, null, columnGap, offset) : 0;
         var (templateColumns, columnNames, columnRepeatStart, columnRepeatTracks) = style.GridColumns is { } columnTemplate
             ? columnTemplate.Expand(columnRepeat) : (Array.Empty<GridTrackSize>(), new[] { Array.Empty<string>() }, 0, 0);
-        var rowRepeat = style.GridRows is { } rowList ? AutoRepeatCount(rowList, height ?? maxHeight, minHeight, rowGap) : 0;
+        var rowRepeat = style.GridRows is { } rowList ? AutoRepeatCount(rowList, height ?? maxHeight, minHeight, rowGap, offset) : 0;
         var (templateRows, rowNames, rowRepeatStart, rowRepeatTracks) = style.GridRows is { } rowTemplate
             ? rowTemplate.Expand(rowRepeat) : (Array.Empty<GridTrackSize>(), new[] { Array.Empty<string>() }, 0, 0);
         var explicitColumns = Math.Max(templateColumns.Length, areas?.Columns ?? 0);
@@ -244,30 +251,50 @@ internal static partial class FlexLayout
             var minorPlacement = column ? rowPlacements[i] : columnPlacements[i];
             if (!minorPlacement.Definite) minorCount = Math.Max(minorCount, minorPlacement.Span);
         }
-        var occupied = new HashSet<(int Major, int Minor)>();
+        // Occupied cells as minor-axis intervals per major track, so a large span costs one entry per track.
+        var occupied = new Dictionary<int, List<(int Start, int End)>>();
         var placedMajor = new int[cells.Count];
         var placedMinor = new int[cells.Count];
         var majorSpan = new int[cells.Count];
         var minorSpan = new int[cells.Count];
         var done = new bool[cells.Count];
+        void Bounds(int major, int minor, int majorLength, int minorLength)
+        {
+            if (major < 0 || minor < 0 || major + majorLength > MaxGridMajor || minor + minorLength > CssGridValues.MaxTracks * 4)
+                throw new FactsPdfException("FPDF1302", "The grid has more tracks than supported.", offset);
+        }
         bool Free(int major, int minor, int majorLength, int minorLength)
         {
+            Bounds(major, minor, majorLength, minorLength);
             for (var a = major; a < major + majorLength; a++)
-                for (var b = minor; b < minor + minorLength; b++)
-                    if (occupied.Contains((a, b))) return false;
+            {
+                if (!occupied.TryGetValue(a, out var intervals)) continue;
+                foreach (var (start, end) in intervals)
+                    if (start < minor + minorLength && minor < end) return false;
+            }
             return true;
         }
         void Occupy(int i, int major, int minor)
         {
+            Bounds(major, minor, majorSpan[i], minorSpan[i]);
             placedMajor[i] = major; placedMinor[i] = minor; done[i] = true;
             for (var a = major; a < major + majorSpan[i]; a++)
-                for (var b = minor; b < minor + minorSpan[i]; b++)
-                    occupied.Add((a, b));
+            {
+                if (!occupied.TryGetValue(a, out var intervals)) occupied[a] = intervals = [];
+                intervals.Add((minor, minor + minorSpan[i]));
+            }
         }
         for (var i = 0; i < cells.Count; i++)
         {
             majorSpan[i] = column ? columnPlacements[i].Span : rowPlacements[i].Span;
             minorSpan[i] = column ? rowPlacements[i].Span : columnPlacements[i].Span;
+            // Validated before anything is placed: no span may exceed the track limit.
+            if (majorSpan[i] > CssGridValues.MaxTracks || minorSpan[i] > CssGridValues.MaxTracks)
+                throw new FactsPdfException("FPDF1302", $"A grid item spans more than {CssGridValues.MaxTracks} tracks.", cells[i].Child switch
+                {
+                    BlockNode node => node.SourceOffset,
+                    _ => offset
+                });
         }
         // 1. Items with definite positions on both axes.
         for (var i = 0; i < cells.Count; i++)
@@ -341,7 +368,7 @@ internal static partial class FlexLayout
             rowCount = Math.Max(rowCount, row + cell.RowSpan);
             columnCount = Math.Max(columnCount, col + cell.ColumnSpan);
         }
-        if (rowCount > CssGridValues.MaxTracks * 4 || columnCount > CssGridValues.MaxTracks * 4)
+        if ((column ? columnCount : rowCount) > MaxGridMajor || (column ? rowCount : columnCount) > CssGridValues.MaxTracks * 4)
             throw new FactsPdfException("FPDF1302", "The grid has more tracks than supported.", offset);
         var rowStart = -minRow;
         var columnStart = -minColumn;

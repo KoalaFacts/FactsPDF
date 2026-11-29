@@ -496,8 +496,8 @@ internal static class CssGridValues
             var t = tokens[i];
             if (Keyword(t, "span") && !span && (i == from || i == to - 1)) span = true;
             else if (t.Kind == 'n' && number is null
-                && int.TryParse(t.Text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) && n != 0
-                && Math.Abs(n) <= 10_000)
+                && int.TryParse(t.Text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n)
+                && n is >= -10_000 and <= 10_000 and not 0)
                 number = n;
             else if (t.Kind == 'i' && name is null && !Keyword(t, "auto") && !Keyword(t, "span") && !IsWide(t.Text.ToLowerInvariant()))
                 name = t.Text;
