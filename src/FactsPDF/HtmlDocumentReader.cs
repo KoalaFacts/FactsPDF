@@ -966,6 +966,10 @@ internal static class HtmlDocumentReader
                     baseHrefOrTarget = true;
                 }
                 else if (name == "a" && attribute == "rel") AnchorRelations(value, token.Offset);
+                // br clear (left, right, all or both) is the presentational hint clear on the break: it moves
+                // the following line below earlier floats. float accepts only none, so no float exists and the
+                // break lays out as without it, as in Chrome; any other value maps to nothing in HTML.
+                else if (name == "br" && attribute == "clear") { }
                 else if (attribute == "colspan" && name is "td" or "th")
                     columnSpan = ParseColumnSpan(value, table!.Node.Columns.Count == 0 ? TableMarkup.MaxColumns : table.Node.Columns.Count,
                         token.Offset, cancellation);

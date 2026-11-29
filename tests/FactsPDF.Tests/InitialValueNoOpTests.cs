@@ -127,10 +127,9 @@ public sealed class InitialValueNoOpTests
     }
 
     [TestCase("position:absolute")]
-    [TestCase("position:relative")]
+    [TestCase("position:fixed")]
+    [TestCase("position:sticky")]
     [TestCase("float:left")]
-    [TestCase("clear:both")]
-    [TestCase("z-index:1")]
     [TestCase("opacity:0.5 0.5")]
     [TestCase("opacity:visible")]
     [TestCase("box-shadow:0 0 2pt #000")]
@@ -249,10 +248,6 @@ public sealed class InitialValueNoOpTests
     [TestCase("contain-intrinsic-block-size:auto none")]
     [TestCase("transform-box:fill-box")]
     [TestCase("transform-box:border-box")]
-    [TestCase("top:0")]
-    [TestCase("left:10px")]
-    [TestCase("inset:auto auto")]
-    [TestCase("inset-inline-start:5%")]
     [TestCase("border-image:url(a.png) 30 round")]
     [TestCase("border-image-source:linear-gradient(red, blue)")]
     [TestCase("background-attachment:fixed")]

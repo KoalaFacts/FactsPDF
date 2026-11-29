@@ -601,9 +601,11 @@ internal sealed record BoxStyle
     // The box edge the background colour is painted to (background-clip); not inherited.
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
-    private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters, PaintEffects Effects)
+    private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
+        PaintEffects Effects, BoxOffsets Offsets)
     {
-        internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None, PaintEffects.None);
+        internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
+            PaintEffects.None, BoxOffsets.Initial);
     }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
@@ -615,6 +617,16 @@ internal sealed record BoxStyle
     public bool FixedTableLayout { get => (rare ?? Rare.Default).FixedTable; set => rare = (rare ?? Rare.Default) with { FixedTable = value }; }
     // counter-reset, counter-increment and counter-set; not inherited.
     public CounterOps Counters { get => (rare ?? Rare.Default).Counters; set => rare = (rare ?? Rare.Default) with { Counters = value }; }
+    // position, the box offsets (top, right, bottom, left; null is auto) and z-index (null is auto);
+    // none is inherited. Only position:static and relative are computed: absolute, fixed and sticky
+    // fail when parsed.
+    private BoxOffsets Offsets { get => (rare ?? Rare.Default).Offsets; set => rare = (rare ?? Rare.Default) with { Offsets = value }; }
+    public bool RelativePosition { get => Offsets.Relative; set => Offsets = Offsets with { Relative = value }; }
+    public CssLength? InsetTop { get => Offsets.Top; set => Offsets = Offsets with { Top = value }; }
+    public CssLength? InsetRight { get => Offsets.Right; set => Offsets = Offsets with { Right = value }; }
+    public CssLength? InsetBottom { get => Offsets.Bottom; set => Offsets = Offsets with { Bottom = value }; }
+    public CssLength? InsetLeft { get => Offsets.Left; set => Offsets = Offsets with { Left = value }; }
+    public int? ZIndex { get => Offsets.ZIndex; set => Offsets = Offsets with { ZIndex = value }; }
     // Retain the currentColor token when background:inherit is authored on a
     // child: its actual ink resolves against the receiving element's colour.
     // The renderer still consumes only the final BackgroundColor RGB value.
@@ -650,6 +662,12 @@ internal sealed record BoxStyle
         BorderBottom.EffectiveWidth > 0 || BorderLeft.EffectiveWidth > 0;
     // A box shadow is ink like an outline: it never anchors layout.
     public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0 || Effects.Shadows is not null;
+}
+
+// The computed position (static or relative), box offsets and z-index of one box (see BoxStyle).
+internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Right, CssLength? Bottom, CssLength? Left, int? ZIndex)
+{
+    internal static readonly BoxOffsets Initial = new(false, null, null, null, null, null);
 }
 
 internal enum BoxDisplay { Block, Flex, Grid }
