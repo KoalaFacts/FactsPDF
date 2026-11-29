@@ -319,7 +319,6 @@ public sealed class FlexLayoutTests
     [TestCase("<div style='display:flex'><div style='flex:1 auto 2'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex'><div style='flex-grow:-1'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex'><div style='order:1.5'>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:flex;break-inside:avoid'><div>A</div></div>", "FPDF1201")]
     [TestCase("<style>.unused{flex-wrap:reverse}</style><p>A</p>", "FPDF1202")]
     public void UnsupportedFlexInputFailsWithoutOutput(string html, string code) => Fails(html, code);
 

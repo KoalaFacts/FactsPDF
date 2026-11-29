@@ -82,7 +82,8 @@ public sealed class ListStructureTests
     [TestCase("<ul><li value='4'>A</li></ul>")]
     public void UnsupportedListAttributesProtectOutput(string html) => Fails(html, "FPDF1103");
 
-    [TestCase("<ul><li style='break-before:page'>A</li></ul>")]
+    // List items take forced breaks since wave C15 (PagedMediaBreakTests); a span in one still cannot.
+    [TestCase("<ul><li><span style='break-before:page'>A</span></li></ul>")]
     public void ListsKeepContainerCssApplicability(string html) => Fails(html, "FPDF1201");
 
     [Test]

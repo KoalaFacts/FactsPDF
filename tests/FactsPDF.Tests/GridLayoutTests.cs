@@ -156,7 +156,6 @@ public sealed class GridLayoutTests
     [TestCase("<html style='display:grid'><body><p>A</p></body></html>", "FPDF1201")]
     [TestCase("<p style='display:grid'>A</p>", "FPDF1201")]
     [TestCase("<div style='display:grid;min-height:50pt'><div>A</div></div>", "FPDF1201")]
-    [TestCase("<div style='display:grid;break-inside:avoid'><div>A</div></div>", "FPDF1201")]
     [TestCase("<div style='display:grid;grid-template-columns:50pt 50pt 50pt 50pt 50pt 50pt'><div>A</div></div>", "FPDF1302")]
     [TestCase("<div style='display:grid'><div style='height:470pt'>A</div></div>", "FPDF1302")]
     public void UnsupportedGridInputFailsWithoutOutput(string html, string code) => Fails(html, code);

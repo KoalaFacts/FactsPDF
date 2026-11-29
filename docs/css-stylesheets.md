@@ -542,14 +542,27 @@ them silently:
 - Without page options the CLI sets none, so a template's `@page` decides; the
   writer's defaults (A4, 36pt) apply to whatever `@page` leaves unset.
 
-Page selectors (`:first`, `:left`, `:right`, `:blank`) and named pages fail
-`FPDF1204`, as do the corner and side margin boxes (`@top-left-corner`,
+Page selectors choose the margin boxes of a page, as in Chrome. Page 1 is a right page
+(left-to-right progression) and the pages then alternate, so page 1 takes `@page`, `:right`
+and `:first`, even-numbered pages `@page` and `:left`, and the other odd pages `@page` and
+`:right`. Each box cascades over the rules that match the page by `!important`, then
+specificity (`:first` above `:left` and `:right` above no selector, CSS Paged Media 3
+section 4.2), then source order, so `@page :first{@top-center{content:none}}` removes the
+header from the first page only. Chrome 158 prints no blank page for a `left`, `right`,
+`recto` or `verso` break (they break like `page`), so a `:blank` rule never matches a
+printed page: it is validated and ignored. A page selector rule may hold only margin
+boxes: `size` or a margin in `:first`, `:left` or `:right` would give pages different
+geometries and fails `FPDF1204`. A counter other than `page` and `pages` in a margin box
+prints `0`, as in Chrome (the page context has no element counters).
+
+Named pages (`@page name`, the `page` property), other page selectors (`:nth()`, a
+selector list, two pseudo-classes) fail `FPDF1204`, as do the corner and side margin boxes (`@top-left-corner`,
 `@left-middle` and the others), other at-rules or nested rules inside `@page`,
 and an `@page` size or margin together with media features that read the page area. An `@page` inside a non-matching `@media` (`@media screen`) is ignored with its block. Other properties in `@page` (`padding`,
 `bleed`, `marks`, logical margins) or in a margin box (`text-align`,
 `vertical-align`, `width`, borders) fail `FPDF1201`. Other `size` forms,
-percentage or `auto` margins, margins that leave no page area, `counter()` of
-any other counter or style, `counters()`, `attr()`, `string()` and other
+percentage or `auto` margins, margins that leave no page area, `counter()` in
+another style than decimal, `counters()`, `attr()`, `string()` and other
 content values fail `FPDF1202`. `CssPageRuleTests.cs` pins byte equality with
 the equivalent writer options and furniture, cascade, inheritance, geometry,
 precedence and every failure.
@@ -1618,11 +1631,16 @@ synthetic pages:
   and when taller than a page continues with its repeated header. A kept row
   keeps the behaviour in [Table rows](#table-rows).
 
-**Not supported:** `break-inside:avoid` on a flex or grid container (a flex
-or grid row is already kept whole), on inline elements, `tbody`, `tfoot`,
-`td`, `th` and other table parts, and anywhere inside a table cell, which
-break by cell lines (`FPDF1201`); other values such as `avoid-page` and
-`avoid-column` (`FPDF1202`). A kept box that cannot be placed even on a fresh
+A flex or grid container with `break-inside:avoid` moves whole like a panel
+(Chrome C15 pack `break-inside-flex`, `break-inside-grid`). On a `td` or `th` it
+keeps the whole row, exactly like the same declaration on the `tr` (Chrome moves
+the row: `break-inside-td`). `avoid-page` is `avoid` on paged media;
+`avoid-column` keeps nothing, because a report never has a multi-column
+container (`break-inside-avoid-page`, `break-inside-avoid-column`).
+
+**Not supported:** `break-inside:avoid` on inline elements, `tbody`, `tfoot`
+and anywhere inside a table cell, which break by cell lines (`FPDF1201`);
+`avoid-region` and other values (`FPDF1202`; Chrome rejects `avoid-region`). A kept box that cannot be placed even on a fresh
 page (a fixed `height` taller than the page, a row taller than the page that
 FactsPDF keeps whole) fails `FPDF1302`. A `break-after:avoid` heading before a
 kept box does not travel with it (Chrome moves the heading too); put the
@@ -1649,9 +1667,10 @@ declaration. A kept last row split only to carry the table's bottom
 padding/border fails `FPDF1302` at the row, because Chrome keeps it whole and
 paints that decoration past the page bottom. Rows without the declaration keep
 splitting as described in [tables](tables.md#long-descriptions-across-pages).
-`tbody`, `tfoot`, `td`, `th` and `table` still fail `FPDF1201`;
-`avoid-page`, `avoid-column` and other values fail `FPDF1202`
-(`TableRowBreakInsideTests.cs`).
+A `td` or `th` with `break-inside:avoid` keeps its row the same way. `tbody`,
+`tfoot` and `table` still fail `FPDF1201`; values other than `auto`, `avoid`,
+`avoid-page` (= `avoid`) and `avoid-column` (keeps nothing) fail `FPDF1202`
+(`TableRowBreakInsideTests.cs`, `PagedMediaBreakTests.cs`).
 
 ## Relative positioning
 
@@ -1769,8 +1788,8 @@ legacy declaration compete for the same physical break slot.
 .signoff { break-before: auto; }
 ```
 
-Not left/right/recto/verso, column boundaries, named pages or CSS Paged
-Media. `break-inside:avoid` is defined in [its own section](#break-inside-avoid). Unsupported values and
+See [Break values, lists, rows and avoid](#break-values-lists-rows-and-avoid) for the page-side
+values, list and row breaks and `avoid`. `break-inside:avoid` is defined in [its own section](#break-inside-avoid). Unsupported values and
 applicability reject with `FPDF1201/1202` before replacing a customer's
 PDF. Source `67566764419232585632d8ea6f2106aeeeff2f70` adds
 `SectionPageBreakTests.cs`, the
@@ -1780,6 +1799,48 @@ and a native qpdf/Poppler PDF geometry/page/text/failure witness.
 Real source implementation and a test route are not a new installable
 candidate, legal rights or human PDF approval. Check exact-head CI and
 independent review separately.
+
+## Break values, lists, rows and avoid
+
+Measured on the Chrome 158 C15 reference pack (headless `--print-to-pdf`):
+
+- **Page sides.** `left`, `right`, `recto` and `verso` (and the legacy
+  `page-break-before/after:left|right`) break exactly like `page`: Chrome 158
+  inserts no blank page to reach a page side (`break-right` prints two pages,
+  not three) and a side break on the first box breaks nothing. They only decide
+  which `@page :left`/`:right` rules apply, which follow the page number anyway.
+- **Column values.** `column` and `avoid-column` act only inside a multi-column
+  container, which a report never has, so they break and avoid nothing
+  (`break-column` prints one page). Chrome rejects `region`, `avoid-region`,
+  `all` and `always` on `break-before`/`break-after`; they fail `FPDF1202`
+  (`always` stays the legacy `page-break-*` synonym of `page`).
+- **Lists and rows.** `ul`, `ol`, `menu`, `li` and panels inside lists take
+  `break-before`/`break-after:page`; a list item starts the next page with its
+  marker. A `tr` takes them between rows: the fragment ends there and the next
+  page repeats the header; on the first body row the break is before the table
+  and on the last row after it (CSS Fragmentation 3 propagates a box's first and
+  last breaks to its parent's edges). Chrome ignores forced breaks on `td` and
+  `th`, so they are validated and dropped.
+- **avoid.** `break-before:avoid`, `break-after:avoid` and `avoid-page` work on
+  paragraphs, headings, panels, lists and list items outside tables. The
+  boundary includes the breaks of every box closing before it and every box
+  opening after it, so a last child's `break-after:avoid` reaches its parent's
+  end and a first child's `break-before:avoid` its parent's start. When the page
+  would break exactly there, FactsPDF breaks before the unit that precedes the
+  boundary instead, as Chrome takes the last earlier break that violates
+  nothing: a single-line block or a short paragraph moves to the next page with
+  what follows (`avoid-after-single`), only the last paragraph of a panel moves
+  (`avoid-after-panel`), and a chain of avoids moves together (`avoid-chain`).
+  A unit already at the top of its page stays, and the avoided break is taken
+  (`avoid-no-earlier`). A forced break wins over an avoid. When the unit before
+  the boundary would itself be broken by Chrome (a paragraph of `orphans` +
+  `widows` lines or more, a table, a flex or grid row, or content already split
+  across pages) the conversion fails `FPDF1302`. Headings with
+  `break-after:avoid` followed by a paragraph in the same container keep their
+  [bounded heading keep](heading-pagination.md); avoid on a `tr` fails
+  `FPDF1202`, and breaks on a paragraph in a table cell fail `FPDF1201`.
+
+Tests: `PagedMediaBreakTests.cs`.
 
 FactsPDF now accepts embedded CSS stylesheets in addition to inline styles. This is a bounded, strict implementation for controlled document templates, not full browser CSS. It does not add a new markup language or a browser dependency. The previous font, Unicode and optional subsetting paths are reused.
 
@@ -3541,7 +3602,10 @@ and `word-break:break-word` break a word only when no earlier opportunity fits.
 **Overflow.** A word, line, box or image wider than its box overflows it instead of failing `FPDF1302`; a line always holds at
 least one unbreakable unit. Content that spills past the right edge of the page area prints scaled down, as in Chrome: the
 document is laid out again on a page as much wider as the overflow (at most 1.5 times) and printed at the original size
-(`PdfOptions.PrintShrink`). Overflow beyond that is cut off by the page. Page headers, footers and numbers cannot be combined
+(`PdfOptions.PrintShrink`). The overflow is Chrome's layout overflow, so the border box of every block counts whether it
+paints or not (an unpainted `div` 350pt wide on a 260pt page area prints at 260/350, like a painted one); a margin does not
+(`width:240pt;margin-right:60pt` fits), and nothing inside a box that clips (`overflow:hidden`) or transforms counts beyond
+that box (measured on the Chrome 158 C15 reference pack, `shrink-*` cases). Overflow beyond that is cut off by the page. Page headers, footers and numbers cannot be combined
 with a scaled page (`FPDF1302`). Zero-width spaces, joiners, the word joiner and variation selectors advance nothing and paint
 nothing; a zero-sized image keeps an empty box and paints nothing; supplementary Han (planes 2 and 3), CJK compatibility forms and the enclosed and radical blocks are accepted.
 
