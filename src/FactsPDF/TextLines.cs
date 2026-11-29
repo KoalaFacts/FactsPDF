@@ -33,7 +33,13 @@ internal static class TextLines
     }
     // An inline image placed on a line: its geometry and the height of its outer box's top above
     // the line's baseline, in the line's glyph order.
-    internal readonly record struct InlineAtom(ImageNode Node, ImageLayout.Geometry Geometry, double Top, string? LinkUri);
+    // An inline-block's atom has no image node: Block holds its laid-out content and Geometry its margin box.
+    internal readonly record struct InlineAtom(ImageNode? Node, ImageLayout.Geometry Geometry, double Top, string? LinkUri,
+        InlineBlocks.Laid? Block = null)
+    {
+        internal int SourceOffset => Node?.SourceOffset ?? Block!.SourceOffset;
+        internal InlineVerticalAlign Align => Node?.BoxStyle.InlineAlign ?? Block!.Align;
+    }
     // Glyph and atom storage is borrowed until the next MoveNext. Each consumer copies
     // every placed text run before advancing; the iterator reuses its glyph storage.
     // One line's piece of an inline box: its baseline Shift above the line's baseline (negative lowers
@@ -45,6 +51,9 @@ internal static class TextLines
         internal InlineBox Box;
         internal double Shift, Ascent, Descent, MarginLeft, MarginRight, PaddingTop, PaddingBottom;
         internal bool Continued;
+        // The piece starts a box that a block split earlier in the paragraph flow (an InlineBoxRun
+        // continuation): like a continued piece it has no left margin, border or padding.
+        internal bool Continuation;
         internal double Relative, SubAscent, SubDescent;
         internal int Parent, Root;
         internal bool Deferred;
@@ -79,7 +88,8 @@ internal static class TextLines
     /// </summary>
     internal static void AppendLine(Line line, double x, double baseline, List<PlacedText> target,
         Action<int, int> charge, CancellationToken cancellation, int sourceOffset = -1,
-        List<PlacedImage>? images = null, double topOrigin = 0, RunKind kind = RunKind.Content)
+        List<PlacedImage>? images = null, double topOrigin = 0, RunKind kind = RunKind.Content,
+        List<PlacedDisc>? discs = null)
     {
         // Tagged PDF: a run ends where the structural owner of its glyphs changes, so every run belongs to
         // one structure element. Without a structure runs coalesce by style and font alone.
@@ -102,7 +112,7 @@ internal static class TextLines
             var fragment = line.Fragments![index];
             var box = fragment.Box;
             if (box.Style.Visibility != TextVisibility.Visible) return;
-            var omitLeft = fragment.Continued;
+            var omitLeft = fragment.Continued || fragment.Continuation;
             var boxLeft = omitLeft ? left : left + fragment.MarginLeft;
             var boxRight = continues ? right : right - fragment.MarginRight;
             var baselineY = baseline + fragment.Shift;
@@ -149,10 +159,18 @@ internal static class TextLines
                 x += hidden; start = stop;
                 continue;
             }
+            if (first.IsAtom && line.Atoms![atom].Block is { } block)
+            {
+                var placedBlock = line.Atoms[atom++];
+                InlineBlocks.Place(block, x, baseline + placedBlock.Top, topOrigin, target, images, discs, charge, cancellation);
+                x += first.Width;
+                start++;
+                continue;
+            }
             if (first.IsAtom)
             {
                 var placed = line.Atoms![atom++];
-                var node = placed.Node;
+                var node = placed.Node!;
                 if (node.Style.Visibility != TextVisibility.Visible) { x += first.Width; start++; continue; }
                 if (images is null) throw new InvalidOperationException("A line with inline images needs an image target.");
                 var geometry = placed.Geometry;
@@ -266,8 +284,10 @@ internal static class TextLines
         foreach (var run in paragraph.Runs)
         {
             cancellation.ThrowIfCancellationRequested();
-            if (run is InlineImageRun) return true;
-            if (run is InlineBoxRun { IsStart: true } boxRun && boxRun.Box.HasHorizontalEdge) return true;
+            if (run is InlineImageRun or InlineBlockRun) return true;
+            // A continuation start has no start edge; the end of a split box has only its end edge.
+            if (run is InlineBoxRun { IsStart: true, Continuation: false } boxRun && boxRun.Box.HasHorizontalEdge) return true;
+            if (run is InlineBoxRun { IsStart: false } endRun && endRun.Box.HasEndEdge) return true;
             if (run.IsBreak) continue;
             foreach (var character in run.Text)
             {
@@ -746,7 +766,11 @@ internal static class TextLines
                     EndSegment();
                 line += advance;
                 if (Hangs(glyph)) { hanging += advance; continue; }
-                segment += hanging + advance; hanging = 0;
+                // An inline-block of automatic width contributes its min-content outer width to the
+                // min-content size and its max-content outer width (the glyph's advance) to the max-content size.
+                var minAdvance = glyph.IsAtom && paragraph.Runs[glyph.AtomRun] is InlineBlockRun blockRun
+                    ? InlineBlocks.MinOuterWidth(blockRun, options, resolved, cancellation) : advance;
+                segment += hanging + minAdvance; hanging = 0;
                 // A preserved space is painted and can wrap on its own, so a line must hold one.
                 if (glyph.Scalar == 32) min = Math.Max(min, firstLineOfText && firstSegment ? advance + indent : advance);
             }
@@ -889,7 +913,10 @@ internal static class TextLines
             foreach (var glyph in current)
             {
                 if (glyph.Kind == GlyphKind.BoxStart)
-                    PushBox(((InlineBoxRun)paragraph.Runs[glyph.AtomRun]).Box, false);
+                {
+                    var startRun = (InlineBoxRun)paragraph.Runs[glyph.AtomRun];
+                    PushBox(startRun.Box, false, startRun.Continuation);
+                }
                 else if (glyph.Kind == GlyphKind.BoxEnd)
                 {
                     if (boxStack.Count > 0) boxStack.RemoveAt(boxStack.Count - 1);
@@ -950,7 +977,7 @@ internal static class TextLines
                 }
             }
 
-            void PushBox(InlineBox box, bool continued)
+            void PushBox(InlineBox box, bool continued, bool continuation = false)
             {
                 var parent = boxStack.Count > 0 ? boxStack[^1] : -1;
                 var deferred = box.Align.Kind is InlineAlignKind.Top or InlineAlignKind.Bottom;
@@ -961,7 +988,7 @@ internal static class TextLines
                 {
                     Box = box, Ascent = fontAscent, Descent = fontDescent, MarginLeft = edges.MarginLeft,
                     MarginRight = edges.MarginRight, PaddingTop = edges.PaddingTop, PaddingBottom = edges.PaddingBottom,
-                    Continued = continued, Parent = parent, Deferred = deferred,
+                    Continued = continued, Continuation = continuation, Parent = parent, Deferred = deferred,
                     Root = deferred ? index : parent >= 0 ? fragments[parent].Root : -1,
                     Relative = deferred ? 0 : (parent >= 0 ? fragments[parent].Relative : 0) + OwnShift(box),
                 });
@@ -1026,10 +1053,13 @@ internal static class TextLines
             {
                 if (!glyph.IsAtom) continue;
                 var raise = hasBoxes ? atomShifts[atomIndex++] : 0;
-                var image = ((InlineImageRun)paragraph.Runs[glyph.AtomRun]).Image;
-                var geometry = AtomGeometry(image, available);
+                var atomRun = paragraph.Runs[glyph.AtomRun];
+                var image = (atomRun as InlineImageRun)?.Image;
+                var block = atomRun is InlineBlockRun blockRun ? InlineBlocks.Layout(blockRun, available, options, resolved, cancellation) : null;
+                var geometry = image is not null ? AtomGeometry(image, available)
+                    : new ImageLayout.Geometry(0, 0, block!.OuterWidth, block.OuterHeight, block.OuterWidth, block.OuterHeight);
                 var height = geometry.OuterHeight;
-                var align = image.BoxStyle.InlineAlign;
+                var align = image?.BoxStyle.InlineAlign ?? block!.Align;
                 var top = align.Kind switch
                 {
                     InlineAlignKind.Shift => height + (align.IsPercent
@@ -1038,8 +1068,13 @@ internal static class TextLines
                     InlineAlignKind.Middle => (height + XHeight(glyph.Style, glyph.SourceOffset)) / 2,
                     InlineAlignKind.TextTop => FontBox(glyph.Style, glyph.SourceOffset).Ascent,
                     InlineAlignKind.TextBottom => height - FontBox(glyph.Style, glyph.SourceOffset).Descent,
-                    // A form control aligns its own text baseline, not its bottom edge, to the line's baseline.
-                    _ => image.Baseline ?? height,
+                    // sub and super lower or raise the box's baseline as they shift inline text (Blink's
+                    // parent font size / 5 or / 3 plus one pixel; measured on inline-blocks in Chrome 158).
+                    InlineAlignKind.Sub => (image is not null ? image.Baseline ?? height : block!.Baseline) - SubSuperShift(glyph.Style, 5),
+                    InlineAlignKind.Super => (image is not null ? image.Baseline ?? height : block!.Baseline) + SubSuperShift(glyph.Style, 3),
+                    // A form control aligns its own text baseline, not its bottom edge, to the line's baseline;
+                    // an inline-block its last line box's baseline (or its bottom margin edge, see InlineBlocks).
+                    _ => image is not null ? image.Baseline ?? height : block!.Baseline,
                 };
                 if (align.Kind is InlineAlignKind.Top or InlineAlignKind.Bottom) deferred = true;
                 else
@@ -1048,19 +1083,19 @@ internal static class TextLines
                     ascent = Math.Max(ascent, top);
                     descent = Math.Max(descent, height - top);
                 }
-                atoms.Add(new(image, geometry, top, glyph.Style.LinkUri));
+                atoms.Add(new(image, geometry, top, glyph.Style.LinkUri, block));
             }
             if (!deferred) return (ascent, descent);
             for (var i = 0; i < atoms.Count; i++)
             {
-                var kind = atoms[i].Node.BoxStyle.InlineAlign.Kind;
+                var kind = atoms[i].Align.Kind;
                 var height = atoms[i].Geometry.OuterHeight;
                 if (kind == InlineAlignKind.Top && height > ascent + descent) descent = height - ascent;
                 else if (kind == InlineAlignKind.Bottom && height > ascent + descent) ascent = height - descent;
             }
             for (var i = 0; i < atoms.Count; i++)
             {
-                var kind = atoms[i].Node.BoxStyle.InlineAlign.Kind;
+                var kind = atoms[i].Align.Kind;
                 if (kind == InlineAlignKind.Top) atoms[i] = atoms[i] with { Top = ascent };
                 else if (kind == InlineAlignKind.Bottom) atoms[i] = atoms[i] with { Top = atoms[i].Geometry.OuterHeight - descent };
             }
@@ -1197,7 +1232,8 @@ internal static class TextLines
                         // An inline box edge takes room but is no text: a collapsed space before it stays
                         // before it, and it neither ends a word nor starts the text after it.
                         var edges = boxRun.Box.Resolve(containingWidth);
-                        var edge = new Glyph(-(runIndex + 2), run.Style, null, boxRun.IsStart ? edges.Start : edges.End,
+                        var edge = new Glyph(-(runIndex + 2), run.Style, null,
+                            boxRun.IsStart ? (boxRun.Continuation ? 0 : edges.Start) : edges.End,
                             run.SourceOffset, boxRun.IsStart ? GlyphKind.BoxStart : GlyphKind.BoxEnd);
                         runIndex++;
                         if (pendingSpace.HasValue)
@@ -1210,14 +1246,16 @@ internal static class TextLines
                         Current = edge;
                         return true;
                     }
-                    if (run is InlineImageRun image)
+                    if (run is InlineImageRun or InlineBlockRun)
                     {
                         // An atomic inline: a collapsed space before it is kept, one after it
                         // collapses as after text, and it ends any ASCII word.
                         previousCarriageReturn = false;
                         insideAsciiWord = false;
-                        var glyph = new Glyph(-(runIndex + 2), run.Style, null,
-                            AtomGeometry(image.Image, containingWidth).OuterWidth, run.SourceOffset, GlyphKind.Atom);
+                        var outerWidth = run is InlineImageRun image
+                            ? AtomGeometry(image.Image, containingWidth).OuterWidth
+                            : InlineBlocks.OuterWidth((InlineBlockRun)run, containingWidth, options, resolved, cancellation);
+                        var glyph = new Glyph(-(runIndex + 2), run.Style, null, outerWidth, run.SourceOffset, GlyphKind.Atom);
                         runIndex++;
                         if (pendingSpace.HasValue)
                         {

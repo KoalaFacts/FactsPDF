@@ -152,7 +152,6 @@ public sealed class GridLayoutTests
     [TestCase("<div style='display:grid;grid-template-areas:\"a b\"'><div>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:grid;grid-auto-flow:column'><div>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:grid;justify-items:baseline'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:inline-grid'><div>A</div></div>", "FPDF1202")]
     [TestCase("<html style='display:grid'><body><p>A</p></body></html>", "FPDF1201")]
     [TestCase("<p style='display:grid'>A</p>", "FPDF1201")]
     [TestCase("<div style='display:grid;min-height:50pt'><div>A</div></div>", "FPDF1201")]

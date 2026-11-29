@@ -135,7 +135,6 @@ public sealed class PreformattedReportTests
 
     [TestCase("<pre>AB\vBA</pre>", "FPDF1305")]
     [TestCase("<pre style='white-space:pre-wrap nowrap'>AB</pre>", "FPDF1202")]
-    [TestCase("<div><span><pre>AB</pre></span></div>", "FPDF1101")]
     [TestCase("<table style='width:100pt'><caption><pre>AB</pre></caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
     [TestCase("<pre><p>AB</p></pre>", "FPDF1101")]
     [TestCase("<pre><b>AB</pre>C", "FPDF1101")]

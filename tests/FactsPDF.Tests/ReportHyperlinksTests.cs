@@ -209,7 +209,6 @@ public sealed class ReportHyperlinksTests
     [TestCase("<a href='mailto:alice@-example.com'>Invalid domain label</a>", "FPDF1103")]
     [TestCase("<a href='mailto:alice..bob@example.com'>Invalid local dots</a>", "FPDF1103")]
     [TestCase("<a href='https://example.com'><a href='https://example.com'>Nested</a></a>", "FPDF1101")]
-    [TestCase("<a href='https://example.com'><div>Block</div></a>", "FPDF1101")]
     public void UnsupportedLinksRejectAtomically(string html, string error)
         => Reject("<p>" + html + "</p>", error);
 

@@ -12,9 +12,22 @@ internal static class HtmlDocumentReader
     // nothing inside it reaches the tree, and the text around it joins as if it were absent.
     // Detached: a display:none table, read and validated into a node that is never placed; its After holds the
     // anonymous paragraph that was open before it and continues after it.
+    // Outer: set on an atomic inline box (inline-block, inline-flex, inline-grid), whose Box is placed in the
+    // paragraph around it as an InlineBlockRun: the state of that paragraph, restored when the box closes.
     private readonly record struct Frame(string Name, TextStyle Style, BoxStyle BoxStyle, BlockNode? Box,
         int SourceOffset = -1, int ChildStart = 0, bool AlignStart = true, bool FlexItem = false, object? After = null,
-        string? Source = null, InlineBox? Inline = null, bool Suppressed = false, bool Detached = false);
+        string? Source = null, InlineBox? Inline = null, bool Suppressed = false, bool Detached = false,
+        OuterParagraph? Outer = null);
+
+    // The paragraph an atomic inline box interrupts while its own content is read (see Frame.Outer).
+    private sealed class OuterParagraph(Paragraph? current, bool anonymous, BoxStyle? padding, bool trimLeading, TableCellText? lastCellText)
+    {
+        internal readonly Paragraph? Current = current;
+        internal readonly bool Anonymous = anonymous;
+        internal readonly BoxStyle? Padding = padding;
+        internal readonly bool TrimLeading = trimLeading;
+        internal readonly TableCellText? LastCellText = lastCellText;
+    }
 
     // The text and computed style of an inline ::before or ::after box.
     private sealed record GeneratedText(string Text, TextStyle Style);
@@ -45,6 +58,28 @@ internal static class HtmlDocumentReader
     internal static bool Container(string name) => name is "div" or "section" or "article" or "header" or "footer"
         or "main" or "nav" or "aside" or "hgroup" or "search" or "body" or "html" or "ol" or "ul" or "menu" or "li" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
         or "form" or "details" or "summary" or "fieldset";
+
+    private const string BlockInParagraph =
+        "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block.";
+
+    // Whether a paragraph holds a continuation start of an inline box a block split (see InlineBoxRun).
+    private static bool HasContinuation(Paragraph paragraph)
+    {
+        foreach (var run in paragraph.Runs)
+            if (run is InlineBoxRun { Continuation: true }) return true;
+        return false;
+    }
+
+    // The inline elements an author display can turn into a block box (block, flex, grid) or an atomic
+    // inline box (inline-block, inline-flex, inline-grid): every inline text element and custom element
+    // except those the reader gives content of their own (q's quotation marks, slot's display:contents,
+    // picture's source selection, object and map).
+    internal static bool InlineDisplayHost(string name) =>
+        (InlineTag(name) || IsCustomElement(name)) && name is not ("q" or "slot" or "picture" or "object" or "map");
+
+    // The report panels an author display can make atomic inline boxes (inline-block, inline-flex, inline-grid).
+    internal static bool PanelDisplayHost(string name) => name is "div" or "section" or "article" or "header" or "footer"
+        or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address";
 
     // The elements that, written directly in a td or th, make the cell's content a block tree laid out as
     // one block fragment (TableCellBlocks): lists and every flow block except p, which stays flat cell text.
@@ -401,6 +436,9 @@ internal static class HtmlDocumentReader
         var detailsStates = new List<DetailsState>();
         // Collapsible white space right after a summary marker is at the start of its line.
         var trimLeading = false;
+        // How many open inline boxes a block inside them has split with no inline content after the block
+        // yet (see InlineBox.Interrupted).
+        var interrupted = 0;
 
         // Where the innermost open block's children begin in the child stack (0 for the root).
         int ChildStart(int fromFrame)
@@ -412,6 +450,77 @@ internal static class HtmlDocumentReader
 
         // The current table cell holds flat text and images (no list box is open in it).
         bool FlatCell() => table?.Cell is not null && cellBlocks == 0;
+
+        // The frame whose box holds the open inline content: the nearest block box (an atomic inline box
+        // included), flat table cell or caption, or the root.
+        int ContainingFrame()
+        {
+            var k = stack.Count - 1;
+            while (k > 0 && stack[k].Box is null && stack[k].Name is not ("td" or "th" or "caption")) k--;
+            return k;
+        }
+
+        // A block box starts inside inline elements (CSS 2.1 section 9.2.1.1): the inline boxes are broken
+        // around it. The line boxes before it end with the boxes still open, so line layout closes them
+        // without their end edges, as at a line wrap; the content after the block carries them on with
+        // continuation starts (ResumeInlines). An anonymous paragraph that holds nothing but box starts
+        // without a horizontal edge or collapsible spaces makes no line box (CSS 2.1 section 9.4.2), so it
+        // is dropped and the block's margins collapse through it, as in Chrome. A block inside a paragraph,
+        // heading or pre, inside an inline child of a flex or grid container (a blockified item) or inside a
+        // relatively positioned inline element is not split here.
+        void SplitInlines(int offset)
+        {
+            if (suppressed > 0) return;
+            var k = ContainingFrame();
+            if (ParagraphTag(stack[k].Name))
+                throw new FactsPdfException("FPDF1101", BlockInParagraph, offset);
+            var split = false;
+            for (var i = k + 1; i < stack.Count; i++)
+            {
+                var frame = stack[i];
+                if (ParagraphTag(frame.Name))
+                    throw new FactsPdfException("FPDF1101", BlockInParagraph, offset);
+                if (frame.FlexItem)
+                    throw new FactsPdfException("FPDF1101",
+                        "A block inside an inline child of a flex or grid container (a blockified item that would hold anonymous blocks) is not supported.", offset);
+                if (frame.BoxStyle.RelativePosition)
+                    throw new FactsPdfException("FPDF1201",
+                        "position:relative on an inline element that contains a block is not supported: the offset would move the block too.", offset);
+                split = true;
+                if (frame.Inline is { Interrupted: false } box)
+                {
+                    box.Interrupted = true;
+                    interrupted++;
+                }
+            }
+            if (split && current is not null && !current.Runs.HasBreak() && !TextLines.HasTextContent(current, cancellation))
+            {
+                current = null;
+                anonymous = false;
+                currentPadding = null;
+            }
+        }
+
+        // Inline content follows a block that split the inline boxes around it: the boxes carry on in a new
+        // anonymous paragraph with continuation starts, outermost first, which take no start edge.
+        void ResumeInlines()
+        {
+            if (interrupted == 0) return;
+            for (var i = ContainingFrame() + 1; i < stack.Count; i++)
+            {
+                if (stack[i].Inline is not { Interrupted: true } box) continue;
+                box.Interrupted = false;
+                interrupted--;
+                if (current is null)
+                {
+                    current = FlatCell() && table!.Cell is { } cell
+                        ? new Paragraph(cell.Style, cell.SourceOffset)
+                        : new Paragraph(stack[^1].Style, stack[^1].SourceOffset);
+                    anonymous = true;
+                }
+                current.Runs.Add(new InlineBoxRun(box, true, box.Style, Continuation: true));
+            }
+        }
 
         void Flush()
         {
@@ -428,7 +537,10 @@ internal static class HtmlDocumentReader
                         lastCellText = anonymous ? text : null;
                     }
                 }
-                else
+                // The boxes a block split carry on into a paragraph that then got no content (only
+                // continuation starts and edges without width): it makes no line box.
+                else if (!(anonymous && HasContinuation(current) && !current.Runs.HasBreak()
+                    && !TextLines.HasTextContent(current, cancellation)))
                 {
                     current.IsAnonymous = anonymous;
                     children.Add(current);
@@ -481,8 +593,8 @@ internal static class HtmlDocumentReader
             {
                 closing.Box?.TakeChildren(children, closing.ChildStart);
                 // The outermost block (a list, panel, heading ...) of a cell becomes one content of the cell instead of a child of
-                // the block that holds the table.
-                if (closing.Box is not null && table?.Cell is { } listCell && cellBlocks == 1)
+                // the block that holds the table. An atomic inline box is in its paragraph instead.
+                if (closing.Box is not null && closing.Outer is null && table?.Cell is { } listCell && cellBlocks == 1)
                 {
                     if (!ReferenceEquals(children[^1], closing.Box))
                         throw new InvalidOperationException("Cell list is not the current child.");
@@ -492,6 +604,20 @@ internal static class HtmlDocumentReader
             }
             if (closing.Box is not null && table?.Cell is not null) cellBlocks--;
             if (closing.Suppressed) suppressed--;
+            if (closing.Inline is { Interrupted: true } split)
+            {
+                split.Interrupted = false;
+                interrupted--;
+            }
+            // The paragraph around an atomic inline box continues after it.
+            if (closing.Outer is { } outer)
+            {
+                current = outer.Current;
+                anonymous = outer.Anonymous;
+                currentPadding = outer.Padding;
+                trimLeading = outer.TrimLeading;
+                lastCellText = outer.LastCellText;
+            }
             stack.RemoveAt(stack.Count - 1);
             path.RemoveAt(path.Count - 1);
             counterScopes?.Close(stack.Count - 1);
@@ -619,6 +745,7 @@ internal static class HtmlDocumentReader
             // tab/control validation used by explicitly styled paragraphs.
             if (current is null && !lineBreak && HtmlTokens.AllSpace(text) &&
                 !style.PreserveSpaces && !style.PreserveLineBreaks) return;
+            ResumeInlines();
             if (current is null)
             {
                 // Preserve the existing text-layout paragraph style for a
@@ -646,10 +773,12 @@ internal static class HtmlDocumentReader
             if (node.BoxStyle.DisplayBlock
                 || (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.IsFlexContainer: true } or { BoxStyle.IsGridContainer: true })
             {
-                if (AnyFrame(stack, f => ParagraphTag(f.Name) || InlineTag(f.Name) || ListTag(f.Name) || f.Name == "li"))
+                if (AnyFrame(stack, f => ListTag(f.Name) || f.Name == "li"))
                     throw new FactsPdfException("FPDF1101", name == "svg"
-                        ? "An svg with display:block must be a standalone block outside paragraphs, inline elements and lists."
-                        : "An img with display:block must be a standalone block outside paragraphs, inline elements and lists.", offset);
+                        ? "An svg with display:block must be a standalone block outside lists."
+                        : "An img with display:block must be a standalone block outside lists.", offset);
+                // Inside inline elements the block splits them (CSS 2.1 section 9.2.1.1).
+                SplitInlines(offset);
                 Flush();
                 if (FlatCell() && table!.Cell is { } cell) cell.Contents.Add(new TableCellImage(node));
                 else children.Add(node);
@@ -665,6 +794,7 @@ internal static class HtmlDocumentReader
                     $"Margins, rounded corners and outlines on an inline {name} are not supported; use display:block.", offset);
             var parentStyle = stack[^1].Style;
             trimLeading = false;
+            ResumeInlines();
             if (current is null)
             {
                 current = FlatCell() && table!.Cell is { } cell
@@ -725,6 +855,23 @@ internal static class HtmlDocumentReader
             return new ImageNode(null, style, box, offset, null, graphic);
         }
 
+        // An inline-block, inline-flex or inline-grid box: an atomic inline in the current paragraph, aligned
+        // to (and linked by) its parent inline, whose own content is read into its block node.
+        void AddInlineBlock(BlockNode node, int offset)
+        {
+            var parentStyle = stack[^1].Style;
+            trimLeading = false;
+            ResumeInlines();
+            if (current is null)
+            {
+                current = FlatCell() && table!.Cell is { } cell
+                    ? new Paragraph(cell.Style, cell.SourceOffset)
+                    : new Paragraph(parentStyle, stack[^1].SourceOffset < 0 ? offset : stack[^1].SourceOffset);
+                anonymous = true;
+            }
+            current.Runs.Add(new InlineBlockRun(node, parentStyle.KeepWithNext ? parentStyle with { KeepWithNext = false } : parentStyle));
+        }
+
         // The start or end of an inline element's box (see InlineBox) in the open paragraph. An element
         // that holds nothing and has no horizontal edge takes no part in layout, so its start is dropped
         // again (and the paragraph it opened with it).
@@ -733,6 +880,7 @@ internal static class HtmlDocumentReader
             if (suppressed > 0) return;
             if (start)
             {
+                ResumeInlines();
                 if (current is null)
                 {
                     current = FlatCell() && table!.Cell is { } cell
@@ -743,6 +891,18 @@ internal static class HtmlDocumentReader
                 }
                 current.Runs.Add(new InlineBoxRun(box, true, box.Style));
                 return;
+            }
+            if (box.Interrupted)
+            {
+                // The element ends right after a block that split it: only an end edge that takes room
+                // makes a line box (Chrome 158, CSS 2.1 section 9.4.2); it carries the box on to show it.
+                if (!box.HasEndEdge)
+                {
+                    box.Interrupted = false;
+                    interrupted--;
+                    return;
+                }
+                ResumeInlines();
             }
             if (current is null) return;
             var runs = current.Runs.Count;
@@ -795,18 +955,45 @@ internal static class HtmlDocumentReader
             if (implied && token.Kind == HtmlTokenKind.Start) { impliedOpen++; impliedHead |= name == "head"; }
             else if (token.Kind == HtmlTokenKind.End && name == "head" && impliedHead) { impliedOpen--; impliedHead = false; }
             else if (implied && token.Kind == HtmlTokenKind.End && name is "tbody" or "tr" or "colgroup") impliedOpen--;
-            if (token.Kind == HtmlTokenKind.Start && IsCustomElement(name) && !token.SelfClosing)
+            // An inline element (a custom element too) whose author display is block, flex or grid is read as a
+            // div, which remembers the name it was written with. One whose display is inline-block,
+            // inline-flex or inline-grid, like a report panel with such a display, is an atomic inline box
+            // (atomic): a block box read into its own node and placed in the paragraph around it. As the child
+            // of a flex or grid container such an element is a blockified item (blockified) instead. The
+            // display is read ahead, from the rules and the style attribute; Compute checks that the cascade
+            // agrees (var(), all and cascade layers can change it).
+            var atomic = false;
+            var displayRead = false;
+            // The element as selectors see it, when the display was read ahead: built once for both reads.
+            CssElement? preRead = null;
+            var blockified = false;
+            if (token.Kind == HtmlTokenKind.Start && !token.SelfClosing && (IsCustomElement(name)
+                || (InlineDisplayHost(name) || PanelDisplayHost(name))
+                    && (sheets.HasDisplayRules || CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))))
             {
-                path.Add(CssElement.From(token, t));
-                var customDisplay = sheets.AuthorDisplay(path, (token as StyledHtmlToken)?.InlineDeclarations ?? default);
+                preRead = CssElement.From(token, t);
+                path.Add(preRead.Value);
+                var authorDisplay = sheets.AuthorDisplay(path, (token as StyledHtmlToken)?.InlineDeclarations ?? default);
                 path.RemoveAt(path.Count - 1);
-                if (customDisplay == "none")
+                if (authorDisplay == "none" && IsCustomElement(name))
                 {
                     // display:none removes the whole subtree, unread, as it does for datalist.
                     t = EndOfElement(tokens, t, name, null);
                     continue;
                 }
-                if (customDisplay is "block" or "flex" or "grid") name = "div";
+                var itemParent = (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
+                if (authorDisplay is "block" or "flex" or "grid" && !PanelDisplayHost(name))
+                {
+                    name = "div";
+                    displayRead = true;
+                }
+                else if (authorDisplay is "inline-block" or "inline-flex" or "inline-grid")
+                {
+                    if (!PanelDisplayHost(name)) name = "div";
+                    displayRead = true;
+                    blockified = itemParent;
+                    atomic = !itemParent;
+                }
             }
             if (name == "style")
             {
@@ -893,11 +1080,8 @@ internal static class HtmlDocumentReader
             // the parser would move it in front of the table (foster parenting), which is not reproduced.
             if (name != "table" && !(MetadataTag(name) && table?.Cell is not null))
                 table?.CheckChild(stack[^1].Name, name, token.Offset, cellBlocks > 0);
-            // A rule is a block: in a heading, a pre or an inline element (or a p of a flat table cell) it
-            // would split that box around itself, which is not implemented.
-            if (name == "hr" && AnyFrame(stack, f => ParagraphTag(f.Name) || InlineTag(f.Name)))
-                throw new FactsPdfException("FPDF1101",
-                    "hr cannot be placed inside a heading, pre or an inline element; a block inside an inline box is not supported.", token.Offset);
+            // A rule is a block: in a heading, a pre (or a p of a flat table cell) it would split that box
+            // around itself, which is not implemented; inline elements around it are split (SplitInlines).
             // A table start tag closes an open p (the HTML parser, standards mode); any other text
             // element still open around it would have to be split around the table, which only inline
             // elements in a block, list item or body can be (the text before it is its own line box).
@@ -910,10 +1094,11 @@ internal static class HtmlDocumentReader
                     "A table cannot be placed inside a heading, pre or an inline element of a paragraph; close the element before the table.", token.Offset);
             if (stack[^1].Name == "details" && detailsStates[^1] is { SummarySeen: false } && name != "summary")
                 throw new FactsPdfException("FPDF1101", "A details element must start with its summary element.", token.Offset);
-            // A slot is display:contents: it is no box, so a block inside it joins the block around the slot.
-            if ((ParagraphTag(name) || Container(name)) && AnyFrame(stack, f => ParagraphTag(f.Name) || InlineTag(f.Name) && f.Name != "slot"))
-                throw new FactsPdfException("FPDF1101",
-                    "Unsupported block/inline nesting: a block inside an inline element or a paragraph would split it into anonymous blocks (CSS 2.1 section 9.2.1.1), which is not implemented.", token.Offset);
+            // A block inside inline elements splits them into the line boxes before and after it (CSS 2.1
+            // section 9.2.1.1); inside a paragraph, heading or pre it fails (SplitInlines). A slot is
+            // display:contents: it is no box, so a block inside it joins the block around the slot.
+            if ((ParagraphTag(name) || Container(name) || name is "hr" or "table") && !atomic)
+                SplitInlines(token.Offset);
             if (ListTag(stack[^1].Name) && name != "li" && !MetadataTag(name) || name == "li" && !ListTag(stack[^1].Name))
                 throw new FactsPdfException("FPDF1101", "li must be a direct child of ol/ul, whose only element children are li.", token.Offset);
             if (ListTag(name) && CountFrames(stack, f => ListTag(f.Name)) >= 2)
@@ -942,6 +1127,10 @@ internal static class HtmlDocumentReader
             }
 
             var parent = stack[^1].Style;
+            // Text decorations do not propagate into an atomic inline box (CSS Text Decoration 3).
+            if (atomic && parent.Decoration != TextDecoration.None)
+                parent = parent with { Decoration = TextDecoration.None, DecorationColor = null, DecorationThickness = null,
+                    DecorationPattern = TextDecorationPattern.Solid };
             var parentBox = stack[^1].BoxStyle;
             var boxStyle = BoxStyle.Initial;
             var style = ElementDefaults(parent, sharedDefaults);
@@ -991,7 +1180,7 @@ internal static class HtmlDocumentReader
                         throw new FactsPdfException("FPDF1103", "A head with a display other than none would print its content, which is not supported.", token.Offset);
 
                 }
-                else if (attribute == "href" && name == "a")
+                else if (attribute == "href" && source == "a")
                 {
                     // Non-strict mode keeps the text as a link (blue, underlined) without an annotation
                     // when the target is not an absolute HTTPS or mailto URI.
@@ -1000,7 +1189,7 @@ internal static class HtmlDocumentReader
                 }
                 // A PDF link annotation always opens its URI outside the document, so the browsing
                 // context (target) and the hyperlink relations (noopener, nofollow, ...) change nothing.
-                else if (name == "a" && attribute == "target") AnchorTarget("a", value, token.Offset);
+                else if (source == "a" && attribute == "target") AnchorTarget("a", value, token.Offset);
                 // base sets the URL that relative link hrefs resolve against (when it is an absolute
                 // http or https URL) and the default link target, held to the a rule. Images and
                 // stylesheets are caller-supplied resources named by their exact text, never resolved.
@@ -1014,7 +1203,7 @@ internal static class HtmlDocumentReader
                     AnchorTarget("base", value, token.Offset);
                     baseHrefOrTarget = true;
                 }
-                else if (name == "a" && attribute == "rel") AnchorRelations(value, token.Offset);
+                else if (source == "a" && attribute == "rel") AnchorRelations(value, token.Offset);
                 // br clear (left, right, all or both) is the presentational hint clear on the break: it moves
                 // the following line below earlier floats. float accepts only none, so no float exists and the
                 // break lays out as without it, as in Chrome; any other value maps to nothing in HTML.
@@ -1098,10 +1287,10 @@ internal static class HtmlDocumentReader
                 else if (HtmlAttributeNames.Ignored(attribute)) { }
                 else throw new FactsPdfException("FPDF1103", $"Attribute '{attribute}' is not supported.", token.Offset);
             }
-            if (name == "a")
+            if (source == "a")
             {
                 if (!hrefGiven) throw new FactsPdfException("FPDF1103", "a requires a bounded HTTPS or mailto href.", token.Offset);
-                if (AnyFrame(stack, frame => frame.Name == "a"))
+                if (AnyFrame(stack, frame => (frame.Source ?? frame.Name) == "a"))
                     throw new FactsPdfException("FPDF1101", "Nested links are not supported.", token.Offset);
                 if (href is not null)
                 {
@@ -1158,13 +1347,20 @@ internal static class HtmlDocumentReader
                 children.Add(new BlockNode("div", voidStyle, voidBox, token.Offset));
                 continue;
             }
-            path.Add(CssElement.From(token, t));
+            path.Add(preRead ?? CssElement.From(token, t));
             if (name is not ("head" or "title"))
                 (style, boxStyle) = sheets.Compute(style, styleOwned, parent, root, rootFontSize, parentBox, path,
                     ParagraphTag(name), BoxTag(name) || HiddenTag(name) || FormControls.Tag(name),
                     token.Offset, (token as StyledHtmlToken)?.InlineDeclarations ?? default, allowStyling: name != "br",
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
-                    pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : null);
+                    pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : null,
+                    inlineLevel: atomic || blockified);
+            // The display read ahead must be the one the cascade computes.
+            if (displayRead && !(atomic || blockified
+                    ? sheets.LastDisplay is "inline-block" or "inline-flex" or "inline-grid"
+                    : sheets.LastDisplay is "block" or "flex" or "grid"))
+                throw new FactsPdfException("FPDF1201",
+                    $"The display of this {source} element depends on var(), all or cascade layers, which decide between an inline and a block box only after it is read; declare display directly.", token.Offset);
             if (style.FontSize is < 1 or > 144) throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
             if (name is not ("head" or "title")) ApplyCounters(name, boxStyle, listStart, listValue, listReversed, token.Offset);
             if (name == "slot")
@@ -1347,10 +1543,14 @@ internal static class HtmlDocumentReader
             // p opens a box, which makes the cell's content a block fragment.
             var boxed = BoxTag(name) && (table?.Cell is null || cellBlocks > 0 || CellBlockTag(name))
                 && !(implied && paintedBodyBox with { BorderBoxSizing = false } == BoxStyle.Initial);
+            // A block inside a display:none inline element (which has no box to remove) is removed with it.
+            if (suppressed > 0) boxed = false;
+            // A hidden atomic inline box is removed like a hidden block (see Pop).
+            if (atomic && (boxStyle.DisplayNone || !boxed)) atomic = false;
             // A display:none element without a box (inline text, a flat cell paragraph) is suppressed: it
             // adds nothing and does not end the paragraph around it.
             var frameSuppressed = !boxed && (boxStyle.DisplayNone || suppressed > 0);
-            if ((ParagraphTag(name) || Container(name)) && !frameSuppressed) Flush();
+            if ((ParagraphTag(name) || Container(name)) && !frameSuppressed && !atomic) Flush();
             // `html`, head/title metadata and spans remain structural
             // inheritance/style contexts, never painted block boxes.
             BlockNode? box = null;
@@ -1362,7 +1562,19 @@ internal static class HtmlDocumentReader
                 };
                 // A paragraph element holds at most its own paragraph (block children are rejected
                 // or close it first), which the child list keeps in its first slot without an array.
-                children.Add(box);
+                // An atomic inline box goes into the paragraph around it instead.
+                if (!atomic) children.Add(box);
+            }
+            OuterParagraph? outer = null;
+            if (atomic)
+            {
+                AddInlineBlock(box!, token.Offset);
+                outer = new OuterParagraph(current, anonymous, currentPadding, trimLeading, lastCellText);
+                current = null;
+                anonymous = false;
+                currentPadding = null;
+                trimLeading = false;
+                lastCellText = null;
             }
             // Each inline child of a flex or grid container, and each run of text between them, is its own
             // item: close the anonymous paragraph before and after the inline element.
@@ -1375,7 +1587,7 @@ internal static class HtmlDocumentReader
             var elementBox = !frameSuppressed && InlineTag(name) && !flexItem && InlineBox.Needed(boxStyle, style, parent)
                 ? new InlineBox(boxStyle, style, parent, token.Offset) : null;
             stack.Add(new(name, style, boxStyle, box, token.Offset, children.Count, alignStart, flexItem, after,
-                name != source ? source : null, elementBox, Suppressed: frameSuppressed));
+                name != source ? source : null, elementBox, Suppressed: frameSuppressed, Outer: outer));
             if (frameSuppressed) suppressed++;
             if (box is not null && table?.Cell is not null) cellBlocks++;
             if (elementBox is not null) AddInlineBoxEdge(elementBox, true);

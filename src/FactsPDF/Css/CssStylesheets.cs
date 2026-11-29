@@ -1204,6 +1204,13 @@ internal sealed class CssStylesheets
         {
             usesStructure |= selector.UsesStructure;
             if (selector.PseudoElement != CssPseudoElement.None) HasPseudoRules = true;
+            if (!HasDisplayRules)
+                foreach (var declaration in declarations)
+                    if (declaration.Property == CssProperty.Pending && declaration.Name.Equals("display", StringComparison.OrdinalIgnoreCase)
+                        || declaration.Property == CssProperty.Display && declaration.Value is "inline-block" or "inline-flex" or "inline-grid"
+                        || declaration.Property == CssProperty.Display && declaration.Value is "block" or "flex" or "grid"
+                            && (selector.Rightmost.Type is not { } type || HtmlDocumentReader.InlineDisplayHost(type.ToLowerInvariant())))
+                        HasDisplayRules = true;
             var entry = new Rule(selector, declarations, layer);
             var last = selector.Rightmost;
             if (last.Ids.Length > 0) Add(ids, last.Ids[0], entry);
@@ -1249,6 +1256,17 @@ internal sealed class CssStylesheets
 
     /// <summary>Whether any rule selects a ::before or ::after pseudo-element.</summary>
     internal bool HasPseudoRules { get; private set; }
+
+    /// <summary>
+    /// Whether a style rule declares a display that can turn an inline element into a block (block, flex or
+    /// grid on a selector that may match one) or any element into an atomic inline box (inline-block,
+    /// inline-flex, inline-grid), or a display through var(): only then does the reader read the display
+    /// of inline elements and report panels ahead (see <see cref="AuthorDisplay"/>).
+    /// </summary>
+    internal bool HasDisplayRules { get; private set; }
+
+    /// <summary>The display value that won the cascade of the element last computed, or null.</summary>
+    internal string? LastDisplay => winners[(int)CssProperty.Display]?.Declaration.Value;
 
     /// <summary>
     /// The winning author <c>display</c> value of the element last on the path (rules and its style
@@ -1358,7 +1376,7 @@ internal sealed class CssStylesheets
         double rootFontSize, BoxStyle parentBox, IReadOnlyList<CssElement> path,
         bool paragraph, bool block, int elementOffset, InlineStyle inlineDeclarations, bool allowStyling = true, bool hidden = false,
         ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null,
-        string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null)
+        string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool inlineLevel = false)
     {
         Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) Array.Clear(extras.Animation); var element = path[^1];
         if (budget.UsesRevertLayer) offered.Clear();
@@ -1561,6 +1579,19 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1201",
                         "display on img and svg supports block, inline, inline-block and none.", declaration.Offset);
             }
+            // The reader reads an element whose author display is inline-block, inline-flex or inline-grid
+            // as an atomic inline box (or, as a flex or grid item, as the blockified box): it is accepted
+            // where the reader made that decision (inlineLevel) and fails anywhere else.
+            else if (declaration.Property == CssProperty.Display && declaration.Value is "inline-block" or "inline-flex" or "inline-grid")
+            {
+                if (!inlineLevel)
+                    throw new FactsPdfException("FPDF1202",
+                        "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), declared by a style rule or attribute without var(); not on paragraphs, headings, lists, list items, table parts or this element.", declaration.Offset);
+                if (declaration.Value != "inline-block"
+                    && AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot") && !InCellList(path))
+                    throw new FactsPdfException("FPDF1201",
+                        "display:inline-flex and inline-grid are not supported inside tables, except on items of a list in a table cell.", declaration.Offset);
+            }
             else if (declaration.Property == CssProperty.Display && declaration.Value is "flex" or "grid")
             {
                 if (declaration.Value == "grid" && subject == "html")
@@ -1655,12 +1686,13 @@ internal sealed class CssStylesheets
                         "List marker properties are supported on lists, list items and block containers, not on table parts.", declaration.Offset);
             }
             // vertical-align applies only to inline-level and table-cell boxes; on a block box (a paragraph,
-            // heading, panel, list, table or rule) any valid value changes nothing, as in a browser.
-            if (declaration.Property == CssProperty.VerticalAlign
+            // heading, panel, list, table or rule) any valid value changes nothing, as in a browser. An
+            // inline-block, inline-flex or inline-grid box (inlineLevel) is inline-level and keeps it.
+            if (declaration.Property == CssProperty.VerticalAlign && !inlineLevel
                 && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption"))
                 return;
             if (declaration.Property == CssProperty.VerticalAlign && subject is not ("img" or "svg")
-                && !inlineBox)
+                && !inlineBox && !inlineLevel)
             {
                 if (subject is not ("td" or "th"))
                     throw new FactsPdfException("FPDF1201",
@@ -2083,7 +2115,12 @@ internal sealed class CssStylesheets
             else if (declaration.Property == CssProperty.Display)
             {
                 Own().DisplayNone = declaration.Value == "none";
-                var display = declaration.Value switch { "flex" => BoxDisplay.Flex, "grid" => BoxDisplay.Grid, _ => BoxDisplay.Block };
+                var display = declaration.Value switch
+                {
+                    "flex" or "inline-flex" => BoxDisplay.Flex,
+                    "grid" or "inline-grid" => BoxDisplay.Grid,
+                    _ => BoxDisplay.Block
+                };
                 if (box.Flex.Display != display) box.Flex = box.Flex with { Display = display };
             }
             else if (declaration.Property == CssProperty.ListStyleType)
@@ -2101,7 +2138,7 @@ internal sealed class CssStylesheets
                     "inside" => true,
                     _ => throw new InvalidOperationException("Unvalidated list marker position.")
                 };
-            else if (declaration.Property == CssProperty.VerticalAlign && (subject is "img" or "svg" || inlineBox))
+            else if (declaration.Property == CssProperty.VerticalAlign && (subject is "img" or "svg" || inlineBox || inlineLevel))
                 Own().InlineAlign = declaration.Value is "inherit" ? parentBox.InlineAlign
                     : declaration.Value is "initial" or "unset" ? default
                     : InlineVerticalAlign.TryParse(declaration.Value, out var inlineAlign, style.FontSize, rootFontSize)
@@ -2768,6 +2805,27 @@ internal sealed class CssStylesheets
 
     private const string UnsupportedDisplay = "Report display supports only block, flex, grid and none.";
 
+    // inline-block, inline-flex and inline-grid make an atomic inline box of an inline element, a custom
+    // element or a report panel (HtmlDocumentReader), and inline-block lays an img, svg or other replaced
+    // box out as inline does. A declaration whose host is known to be anything else (a style attribute, or
+    // a rule whose selector names another element as its subject) fails while parsing; one that reaches
+    // elements only through classes, ids or attributes is checked per element by the cascade.
+    internal static string? InlineLevelDisplayError(string value, CssSelector[]? selectors, string? element)
+    {
+        bool Host(string type)
+        {
+            var host = type.ToLowerInvariant();
+            return HtmlDocumentReader.InlineDisplayHost(host) || HtmlDocumentReader.PanelDisplayHost(host)
+                || value == "inline-block" && host is "img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button";
+        }
+        const string error = "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), and inline-block also on images and replaced elements; not on paragraphs, headings, lists, list items or table parts.";
+        if (element is not null) return Host(element) ? null : error;
+        if (selectors is null) return null;
+        foreach (var selector in selectors)
+            if (selector.Rightmost.Type is { } type && !Host(type)) return error;
+        return null;
+    }
+
     private static string? TablePartDisplayError(string value, string element)
     {
         var host = element.ToLowerInvariant();
@@ -2782,7 +2840,8 @@ internal sealed class CssStylesheets
     }
 
     private static bool TablePartDisplay(CssDeclaration declaration) =>
-        declaration.Property == CssProperty.Display && declaration.Value is not ("none" or "block" or "flex" or "grid");
+        declaration.Property == CssProperty.Display
+        && declaration.Value is not ("none" or "block" or "flex" or "grid" or "inline-block" or "inline-flex" or "inline-grid");
 
     // A zero margin is the initial value on table rows, row groups, columns, column groups and
     // cells (where CSS 2.1 section 8.3 margins do not apply at all), so *{margin:0} changes nothing

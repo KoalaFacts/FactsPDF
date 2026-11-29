@@ -312,7 +312,6 @@ public sealed class FlexLayoutTests
     [TestCase("<div style='display:flex;flex-wrap:wrap-reverse;align-items:last baseline'><div>A</div></div>", "FPDF1201")]
     [TestCase("<div style='display:flex;flex-wrap:wrap;align-content:baseline'><div>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex;flex-direction:sideways'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:inline-flex'><div>A</div></div>", "FPDF1202")]
     [TestCase("<p style='display:flex'>A</p>", "FPDF1201")]
     [TestCase("<div style='display:flex;justify-content:safe space-between'><div>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex;align-items:safe baseline'><div>A</div></div>", "FPDF1202")]

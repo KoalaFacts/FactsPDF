@@ -69,7 +69,7 @@ public sealed class TableImageTests
         Assert.That(page.Runs.Single().Baseline, Is.LessThan(841.89 - 48));
     }
 
-    [TestCase("span")][TestCase("p")]
+    [TestCase("p")]
     public void WrappedImageAndTextBothOrdersFailWithoutChangingOutput(string wrapper)
     {
         TableStructureTests.Fails(Cell($"<{wrapper}>A" + Img + $"</{wrapper}>"), "FPDF1101", Options());
@@ -79,7 +79,8 @@ public sealed class TableImageTests
     [Test]
     public void WrappedImageIsRejectedAndResourceDiagnosticsStayLocated()
     {
-        TableStructureTests.Fails(Cell("<span>" + Img + "</span>"), "FPDF1101", Options());
+        // Inside an inline element the block image splits it (CSS 2.1 section 9.2.1.1).
+        Assert.DoesNotThrow(() => TextLayout.Layout(HtmlDocumentReader.ReadTree(Cell("<span>A" + Img + "B</span>"), Options(), default), Options(), default));
         foreach (var (content, code) in new[] { ("<img src='missing'>", "FPDF1604"), ("<img src='/tmp/a.png'>", "FPDF1103"), ("<img>", "FPDF1103") })
         {
             var html = Cell(content); using var output = new MemoryStream();
