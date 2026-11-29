@@ -1468,6 +1468,35 @@ new private software, human reference approval, CI and customer rights are separ
 
 ## Tables and lists
 
+### Flow content in list items, descriptions and table cells; display:none everywhere; hr anywhere
+
+Any flow block (`div`, `section`, `article`, `aside`, `nav`, `main`, `header`, `footer`, `hgroup`,
+`search`, `figure`, `figcaption`, `blockquote`, `address`, `dl`/`dt`/`dd`, `h1`–`h6`, `pre`, `hr`,
+lists and tables) may stand inside a `li`, a `dd` and a `td` or `th`, nested as deep as the element
+and depth limits allow, and lays out with the ordinary block layout as Chrome prints it: margins
+collapse per CSS 2 among the blocks of an item or a cell, an outside list marker sits on the first
+line found inside the item (past a leading rule), and a cell is a formatting-context root whose
+height comes from its block content. Text and inline elements around a block in a cell form their
+own lines. A table may now stand inside the block content of a cell (a `div` or list item in a `td`).
+
+`display:none` and the `hidden` attribute remove every element with a box or inline content: blocks
+and paragraphs in lists and cells, `li`, lists, inline elements (`span`, `a`, `q`, ...), `br`, `img`,
+`svg`, form controls, `hr` and `table`. The text around a removed element joins as if it were absent,
+a hidden `li` is not numbered, and hidden content is still validated. `display:block` on a block is
+accepted anywhere.
+
+`hr` stands in list items, description lists and table cells, closes an open `p` as the HTML parser
+does, takes `height` and `min-height` for its content box and gets Chrome's `margin-inline:auto`, so
+a rule with a `width` is centred.
+
+Still failing: a block inside an inline element or a paragraph (block-in-inline splitting, `FPDF1101`),
+an `hr` in a heading, `pre` or inline element (`FPDF1101`), block content in a `caption`
+(`FPDF1101`), a table row whose block cell must split across pages (`FPDF1302`, the row moves whole
+when it fits), a marked list item whose only content is a rule (`FPDF1201`), `display:none` on table
+rows, row groups, cells, captions, columns, `html` and `body` (`FPDF1201`) and `hidden` there
+(`FPDF1103`). Pinned by `FlowContentAnywhereTests`. Details: [tables](tables.md#block-content-in-cells),
+[lists](lists.md), [display suppression](css-stylesheets.md#current-source-bounded-report-display-suppression).
+
 ### Menu lists
 
 `<menu>` renders exactly like `<ul>`: disc markers, the marker gutter, the
