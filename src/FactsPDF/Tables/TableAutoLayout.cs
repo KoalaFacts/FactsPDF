@@ -433,11 +433,11 @@ internal static class TableAutoLayout
             }
             if (content is TableCellBlock block)
             {
-                // A list's contribution includes its marker gutter, margins and padding; its items
+                // Block content (a list with its marker gutter, a panel, a heading, a rule) contributes its margins and padding; its items
                 // (flex rows too) are sized by the flex and block intrinsic sizes.
                 var (blockMin, blockMax) = FlexLayout.Intrinsic.Of(block.Node, options, resolved, cancellation);
                 if (double.IsNaN(blockMax))
-                    throw Geometry("A list in a table cell cannot be sized from its content.", block.Node.SourceOffset);
+                    throw Geometry("Block content in a table cell cannot be sized from its content.", block.Node.SourceOffset);
                 min = Math.Max(min, blockMin);
                 max = Math.Max(max, blockMax);
                 continue;

@@ -54,6 +54,14 @@ public sealed class DescriptionListElementTests
             Is.EqualTo(Pdf($"{oracle}<footer><div class=l id=x><div class=k>AB</div><div class=d>W</div></div></footer>")));
     }
 
+    // W9: a description list lays out in a list item and a table cell like divs with the same margins.
+    [TestCase("<ul><li><dl><dt>A</dt><dd>B</dd></dl></li></ul>",
+        "<style>.d{margin-left:30pt}</style><ul><li><div style='margin:12pt 0'><div>A</div><div class=d>B</div></div></li></ul>")]
+    [TestCase("<table><tr><td><dd>A</dd></td></tr></table>",
+        "<table><tr><td><div style='margin-left:30pt'>A</div></td></tr></table>")]
+    public void DescriptionListsInListsAndCellsLayOutLikeDivs(string html, string divs)
+        => Assert.That(Pdf(html), Is.EqualTo(Pdf(divs)));
+
     [Test]
     public void LongListsPaginateLikeDivs()
     {
@@ -63,8 +71,8 @@ public sealed class DescriptionListElementTests
             Is.EqualTo(Pdf($"<style>.l{{margin:12pt 0}}.d{{margin-left:30pt}}</style><div class=l>{div}</div>")));
     }
 
-    [TestCase("<ul><li><dl><dt>A</dt></dl></li></ul>", "FPDF1101")]
-    [TestCase("<table><tr><td><dd>A</dd></td></tr></table>", "FPDF1101")]
+    [TestCase("<table><caption><dl><dt>A</dt></dl></caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
+    [TestCase("<div><span><dl><dt>A</dt></dl></span></div>", "FPDF1101")]
     [TestCase("<p><span><dt>A</dt></span></p>", "FPDF1101")]
     [TestCase("<dl><dt><em>A</dl>B", "FPDF1101")]
     [TestCase("<dd href='x'>A</dd>", "FPDF1103")]

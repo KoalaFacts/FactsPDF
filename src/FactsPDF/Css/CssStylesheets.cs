@@ -1543,16 +1543,23 @@ internal sealed class CssStylesheets
                 return;
             }
             if (!allowStyling) throw new FactsPdfException("FPDF1103", "Styling this void element is not supported.", elementOffset);
-            // Only existing ordinary block-flow elements can be suppressed.
-            // Lists/tables/images/inline/metadata have different layout and
-            // resource contracts; their display declarations fail explicitly.
             // An img or svg is an inline replaced box by default and a block box with display:block;
-            // inline-block lays a replaced element out exactly like inline. display:none fails.
-            if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
+            // inline-block lays a replaced element out exactly like inline.
+            // display:none removes the element and its subtree wherever it has a box or inline content of
+            // its own: every block, list, list item, inline element, replaced element, rule and table, in
+            // lists and table cells too. html and body (a blank page), the table parts (whose removal would
+            // reshape the table grid) and svg content still fail.
+            if (declaration.Property == CssProperty.Display && declaration.Value == "none")
+            {
+                if (!DisplayNoneHost(subject))
+                    throw new FactsPdfException("FPDF1201",
+                        "display:none is supported on blocks, lists, list items, inline elements, images, rules and tables, not on html, body, table rows, row groups, cells, captions, columns or svg content.", declaration.Offset);
+            }
+            else if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
             {
                 if (declaration.Value is not ("block" or "inline" or "inline-block"))
                     throw new FactsPdfException("FPDF1201",
-                        "display on img and svg supports block, inline and inline-block.", declaration.Offset);
+                        "display on img and svg supports block, inline, inline-block and none.", declaration.Offset);
             }
             else if (declaration.Property == CssProperty.Display && declaration.Value is "flex" or "grid")
             {
@@ -1566,13 +1573,12 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1201",
                         "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
             }
+            // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
+            // or rule) changes nothing, wherever it stands.
             else if (declaration.Property == CssProperty.Display &&
-                (subject is not ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
-                    or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd") ||
-                 AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                    or "td" or "th" or "thead" or "tbody" or "tfoot")))
+                !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
-                    "display is supported only on ordinary report blocks outside lists and tables.", declaration.Offset);
+                    "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
             // Outlines use report-panel paint geometry only, never table,
             // list, image or inline formatting contexts.
             if (declaration.Property is (CssProperty.OutlineWidth or CssProperty.OutlineStyle
@@ -1616,9 +1622,12 @@ internal sealed class CssStylesheets
                         or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
                     && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
                         or "td" or "th" or "thead" or "tbody" or "tfoot");
-                if (!imageHeight && !panelHeight)
+                // A rule has no content, so height and min-height only size its empty content box (Chrome's
+                // hr is overflow:hidden), wherever the rule stands.
+                var ruleHeight = subject == "hr" && declaration.Property != CssProperty.MaxHeight;
+                if (!imageHeight && !panelHeight && !ruleHeight)
                     throw new FactsPdfException("FPDF1201",
-                        "Height limits apply only to scoped report panels or direct images (max-height: images only).", declaration.Offset);
+                        "Height limits apply only to scoped report panels, rules (not max-height) or direct images (max-height: images only).", declaration.Offset);
             }
             // break-inside:avoid moves a block box laid out by the page flow whole to the next page.
             // A table row and header group never split when they fit a fresh fragment, so tr and thead
@@ -1670,7 +1679,7 @@ internal sealed class CssStylesheets
             // can scale em lengths; colour supplies currentcolor borders.
             // Never pretend that text-only declarations rendered on a void rule.
             if (subject == "hr" &&
-                declaration.Property is not (CssProperty.FontSize or CssProperty.Color
+                declaration.Property is not (CssProperty.FontSize or CssProperty.Color or CssProperty.Display
                     or CssProperty.MarginTop or CssProperty.MarginBottom
                     or CssProperty.MarginLeft or CssProperty.MarginRight) &&
                 !CssDeclarations.IsBoxProperty(declaration.Property))
@@ -2067,7 +2076,10 @@ internal sealed class CssStylesheets
                 }
             }
             if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
+            {
                 Own().DisplayBlock = declaration.Value == "block";
+                box.DisplayNone = declaration.Value == "none";
+            }
             else if (declaration.Property == CssProperty.Display)
             {
                 Own().DisplayNone = declaration.Value == "none";
@@ -2327,6 +2339,12 @@ internal sealed class CssStylesheets
                 "A groove, ridge, inset or outset border is supported in black, gray (#808080) or a light colour with every channel at least #ee, whose Chrome shades are verified.",
                 winners[(int)colorProperty]?.Declaration.Offset ?? at);
     }
+    // The elements display:none removes (see Compute): everything with a box or inline content of its own
+    // but html and body; table parts and svg content are none of these names.
+    private static bool DisplayNoneHost(string subject) =>
+        (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || HtmlDocumentReader.InlineTag(subject)
+            || subject is "img" or "svg" or "hr" or "table")
+        && subject is not ("html" or "body");
 
     // html{display:flex} only centres a body narrower than the page in a browser window; the
     // layout accepts it where the body fills the page width, where every flex container property

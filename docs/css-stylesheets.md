@@ -232,7 +232,7 @@ Nothing about an element's default look lives anywhere else.
 | `blockquote`, `figure` | margin 1em above and below, 40px (30pt) left and right |
 | `dd` | margin-left 40px |
 | `ul`, `ol`, `menu` | margin 1em above and below (none when nested in a list), padding-left 40px (30pt); markers `disc` for `ul`/`menu`, `decimal` for `ol`, `circle` for a `ul`/`menu` nested in a list. The marker hangs outside the item, half an em left of its content; there is no extra gutter, so `ul{padding:0}` puts the text at the list's edge and the marker left of it |
-| `hr` | margin .5em above and below; a 1px border on all four sides painted as Chrome's inset shades (top and left `#9a9a9a`, bottom and right `#eee`), 1.5pt tall in all; `color:gray` |
+| `hr` | margin .5em above and below and `auto` left and right (a rule with a width is centred); a 1px border on all four sides painted as Chrome's inset shades (top and left `#9a9a9a`, bottom and right `#eee`), 1.5pt tall in all; `color:gray` |
 | `table` | `box-sizing:border-box`, `border-collapse:separate`, `text-indent:initial` (border-spacing 2px is not implemented) |
 | `td`, `th` | padding 1px; `vertical-align:middle`; `th` is also bold and centred |
 | `tr`, `thead`, `tbody`, `tfoot` | `vertical-align:middle` |
@@ -1485,11 +1485,14 @@ remain separate merge gates; this is source, not a public binary release.
 
 ## Current-source HTML horizontal report rules
 
-A standalone void `<hr>` or `<hr />` in an ordinary report box now
-produces a **visible PDF separator**: a 1px border on all four sides in Chrome's
+A void `<hr>` or `<hr />` in any block context (ordinary flow, a report
+panel, a list item, a `dd`, a table cell) produces a **visible PDF
+separator**: a 1px border on all four sides in Chrome's
 inset shades (1.5pt tall in all) over the containing content width, with .5em outside margins
-above and below. Its box is really painted and affects following text
+above and below and, as in Chrome's user-agent sheet, `auto` inline margins,
+so a rule with a `width` is centred. Its box is really painted and affects following text
 positioning. The rule creates no text runs, new font resource or remote load.
+An `hr` start tag closes an open `p`, as the HTML parser does.
 
 A controlled rule accepts the existing scoped box `width`, `min-width`,
 `max-width`, `box-sizing`, `padding`, `background` and solid
@@ -1498,23 +1501,28 @@ A controlled rule accepts the existing scoped box `width`, `min-width`,
 `pt/px/mm/cm/in/%/rem/em` or `auto`. Only `font-size` is accepted
 from typography, as a scale for rule-local `em` values. The existing
 selector/inline cascade, importance and `inherit/initial/unset` apply.
-The rule's actual height is vertical padding plus effective top/bottom
-solid border widths. `border-top:none` removes the top edge of the default
-ink and `border:0` all of it; no minimum synthetic content height is added.
+The rule's actual height is its `height` or `min-height` (its content box;
+the box is empty, as Chrome's `overflow:hidden` rule is) plus vertical
+padding and effective top/bottom solid border widths. `border-top:none`
+removes the top edge of the default ink and `border:0` all of it; without a
+height no synthetic content height is added. `display:none` and the `hidden`
+attribute remove the rule; `display:block` changes nothing.
 
 A separator moves as one box to a fresh page if it cannot fit after prior
 report content. A rule too tall for a fresh page fails `FPDF1302`
 without altering any existing target PDF. Its painting is charged against
 display command limits and preserves containing panel fragments.
 
-`hr` is rejected inside paragraphs/headings, spans, lists or tables
-(`FPDF1101`), as are explicit `</hr>` closing tags; unrecognised
-attributes fail `FPDF1103`. Text-only declarations such as
-`text-align`, `font-weight` or `line-height` reject with
-`FPDF1201`. Negative/percentage vertical margins, unsupported functions
-and unsupported dashed/rounded border combinations fail `FPDF1201/1202`. This does not
-implement `height`, pseudo-elements, `display`,
-complex rules, table/inline separators or general CSS conformance.
+`hr` is rejected inside headings, `pre`, inline elements, a `p` of a flat
+table cell and a `caption` (it would split that box, block-in-inline is not
+implemented; `FPDF1101`), as are explicit `</hr>` closing tags; unrecognised
+attributes fail `FPDF1103`. A marked list item whose only content is a rule
+fails `FPDF1201` (Chrome sets the marker beside the rule). Text-only
+declarations such as `text-align`, `font-weight` or `line-height` reject with
+`FPDF1201`, as does `max-height`. Negative/percentage vertical margins,
+unsupported functions and unsupported dashed/rounded border combinations fail
+`FPDF1201/1202`. This does not implement pseudo-elements, complex rules or
+general CSS conformance.
 
 The [44-entry report](../examples/report-horizontal-rules.html) and
 [independent painted-div oracle](../examples/report-horizontal-rules-oracle.html)
@@ -3359,13 +3367,20 @@ ordinary container element is validated and dropped. See
 
 ## Current-source bounded report display suppression
 
-This source-only print-report subset accepts `display:none` and
-`display:block` (single identifier each; `display:flex` is described in
-[flex containers](#current-source-flex-containers)) on ordinary `p`/`h1`–`h6`,
-`div`/`section`/`article` and `blockquote`, outside lists/tables.
-A winning `none` suppresses the entire parsed block subtree. `block`
-retains that element's existing block formatting. No other formatting
-context is implemented.
+This print-report subset accepts `display:none` on every element with a
+box or inline content of its own: paragraphs, headings, `pre`, report
+panels, `li`, `ul`/`ol`/`menu`, inline elements (`span`, `a`, `q`, `b` ...),
+`br`, `img`, `svg`, form controls, `hr` and `table`, in lists and table cells
+as well as in ordinary flow. `display:block` (single identifier;
+`display:flex` is described in
+[flex containers](#current-source-flex-containers)) is accepted
+on paragraphs, headings, `pre`, report panels and `hr` anywhere, where it
+changes nothing. A winning `none` suppresses the entire parsed subtree, and
+the text around a removed element joins as if it were absent (no paragraph
+boundary is left behind); a removed `li` is not numbered and a removed table
+leaves the paragraph around it to continue. The HTML `hidden` attribute is
+the user-agent rule `[hidden]{display:none}` on the same elements. No other
+formatting context is implemented.
 
 **CSS semantics:** Embedded `<style>` rules and inline declarations share
 the existing specificity, source-order and `!important` cascade. `display`
@@ -3376,9 +3391,10 @@ standard computed behavior would include unsupported inline formatting.
 Unknown `display` values (`inline`, `inline-flex`, `grid`, `contents`, etc.),
 multi-token values and functions also reject `FPDF1202`, including unmatched
 selectors. All applicable declarations are validated even if they lose the
-cascade. `html`/`body`, spans/emphasis, `img`, `hr`, all list/table
-structures and ordinary paragraphs/blocks *inside* lists or tables reject
-`FPDF1201` when they declare `display`.
+cascade. `display:none` on `html`/`body`, table rows, row groups, cells,
+captions, columns and svg content, and `display:block` on inline text,
+lists, list items and tables, reject `FPDF1201`; `hidden` on `html`, `body`,
+the table parts and `wbr` rejects `FPDF1103`.
 
 **Table parts:** report stylesheets often restate the table-part display
 values. Each table part accepts the one value that names what the table

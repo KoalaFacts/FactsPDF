@@ -214,13 +214,13 @@ public sealed class TableCellListTests
             Is.EqualTo(Pdf(Cell("<ul class='x'><li><span>Label</span><span>Value</span></li></ul>"))));
 
     [Test]
-    public void ListSupportIsLimitedToTheOutermostLevelOfOneCellNotTables()
+    public void TablePartsInACellListStillFail()
     {
-        // A table inside a list in a cell, or a table part in a list, stays an explicit failure.
+        // A table part directly in a list item of a cell stays an explicit failure (a whole table there is block content).
         foreach (var html in new[]
         {
-            "<table><tr><td><ul><li><table><tr><td>x</td></tr></table></li></ul></td></tr></table>",
             "<table><tr><td><ul><li><b><td>x</td></b></li></ul></td></tr></table>",
+            "<table><tr><td><div><tr><td>x</td></tr></div></td></tr></table>",
         })
         {
             using var output = new MemoryStream();

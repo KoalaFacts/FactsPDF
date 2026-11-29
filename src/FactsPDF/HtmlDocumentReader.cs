@@ -8,9 +8,13 @@ internal static class HtmlDocumentReader
     // After: the element's generated ::after content, a block box or inline text, added when it closes.
     // AlignStart: the element's computed text-align is its initial value, start, which a th or
     // caption child turns into the user-agent centre (see ReadTree).
+    // Suppressed: a display:none element without a box of its own (inline text, a flat cell paragraph):
+    // nothing inside it reaches the tree, and the text around it joins as if it were absent.
+    // Detached: a display:none table, read and validated into a node that is never placed; its After holds the
+    // anonymous paragraph that was open before it and continues after it.
     private readonly record struct Frame(string Name, TextStyle Style, BoxStyle BoxStyle, BlockNode? Box,
         int SourceOffset = -1, int ChildStart = 0, bool AlignStart = true, bool FlexItem = false, object? After = null,
-        string? Source = null, InlineBox? Inline = null);
+        string? Source = null, InlineBox? Inline = null, bool Suppressed = false, bool Detached = false);
 
     // The text and computed style of an inline ::before or ::after box.
     private sealed record GeneratedText(string Text, TextStyle Style);
@@ -41,6 +45,19 @@ internal static class HtmlDocumentReader
     internal static bool Container(string name) => name is "div" or "section" or "article" or "header" or "footer"
         or "main" or "nav" or "aside" or "hgroup" or "search" or "body" or "html" or "ol" or "ul" or "menu" or "li" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
         or "form" or "details" or "summary" or "fieldset";
+
+    // The elements that, written directly in a td or th, make the cell's content a block tree laid out as
+    // one block fragment (TableCellBlocks): lists and every flow block except p, which stays flat cell text.
+    // Shared with HtmlElementPositions and DocumentStructure, which imply end tags as the reader does.
+    internal static bool CellBlockTag(string name) => ListTag(name)
+        || name is not ("p" or "body" or "html" or "li") && (ParagraphTag(name) || Container(name));
+
+    // The elements the hidden attribute removes like display:none: everything with a box or inline content
+    // except html and body (a blank page) and the table parts, whose removal would reshape the table grid.
+    private static bool HideableElement(string name) =>
+        (ParagraphTag(name) || Container(name) || InlineTag(name) || ReplacedTag(name) || FormControls.Tag(name)
+            || name is "img" or "svg" or "hr" or "br" or "table")
+        && name is not ("html" or "body");
 
     // The elements a document reads that are void and draw nothing themselves: wbr (a soft wrap
     // opportunity), source, track and area (display:none in the user-agent sheet) and an embed with
@@ -220,8 +237,10 @@ internal static class HtmlDocumentReader
             if (name is "meta" or "link" or "base" or "br" || VoidInlineTag(name)) return; // the reader skips them before its depth check
             if (name is "style" or "img" or "hr" or "col" or "input")
             {
-                // Checked by the reader like any element, but never pushed.
-                if (token.Kind == HtmlTokenKind.Start) Check(token);
+                // Checked by the reader like any element, but never pushed. An hr closes an open p first.
+                if (token.Kind != HtmlTokenKind.Start) return;
+                if (name == "hr" && open.Count > 0 && open[^1] == "p") open.RemoveAt(open.Count - 1);
+                Check(token);
                 return;
             }
             if (name == "table" || !(ParagraphTag(name) || Container(name) || InlineTag(name)
@@ -352,11 +371,19 @@ internal static class HtmlDocumentReader
         // The box of the open cell paragraph when it has padding; cell paragraphs have no other box.
         BoxStyle? currentPadding = null;
         TableMarkup? table = null;
-        // The tables a nested table (a table directly in a cell of another) interrupts, innermost last.
-        Stack<TableMarkup>? outerTables = null;
-        // Open block boxes (a list and its items) inside the current table cell: their content is a
-        // block tree, kept whole as one cell content, while a flat cell holds text and images only.
+        // The tables a nested table (a table in a cell of another) interrupts, innermost last, with the
+        // block boxes that were open in the interrupted cell.
+        Stack<(TableMarkup Table, int CellBlocks)>? outerTables = null;
+        // Open block boxes (a list, a panel, a heading and what they hold) inside the current table cell:
+        // their content is a block tree, kept whole as one cell content, while a flat cell holds text and
+        // images only.
         var cellBlocks = 0;
+        // Open display:none frames without a box (see Frame.Suppressed): while any is open, no text, image
+        // or inline box edge is added.
+        var suppressed = 0;
+        // The last anonymous flat cell paragraph flushed into a cell, which a removed block box after it
+        // resumes (text around a display:none block joins as if the block were absent).
+        TableCellText? lastCellText = null;
         var anonymous = false;
         var elements = 0; var insideStyle = false; var baseSeen = false;
         // The base element's absolute http(s) URL, which relative link hrefs resolve against; null when
@@ -395,7 +422,11 @@ internal static class HtmlDocumentReader
                     // Formatting whitespace and empty inline wrappers are not
                     // anonymous flow items. Explicit p margins are retained.
                     if (!anonymous || current.Runs.HasBreak() || TextLines.HasTextContent(current, cancellation))
-                        cell.Contents.Add(currentPadding is null ? new TableCellText(current) : new PaddedTableCellText(current, currentPadding));
+                    {
+                        var text = currentPadding is null ? new TableCellText(current) : new PaddedTableCellText(current, currentPadding);
+                        cell.Contents.Add(text);
+                        lastCellText = anonymous ? text : null;
+                    }
                 }
                 else
                 {
@@ -426,18 +457,30 @@ internal static class HtmlDocumentReader
                 // flushed the preceding anonymous paragraph; resume it here
                 // so subsequent direct text/inline runs behave exactly as
                 // if the hidden block had never existed.
-                if (current is null && table is null && children.Count > siblingStart
+                // Inside a table only a block nested in a cell's block content has its siblings here;
+                // the outermost block of a flat cell resumes the cell's anonymous paragraph instead.
+                // (cellBlocks still counts the closing block.)
+                if (current is null && (table is null || cellBlocks > 1) && children.Count > siblingStart
                     && children[^1] is Paragraph { IsAnonymous: true } before)
                 {
                     children.RemoveAt(children.Count - 1);
                     current = before;
                     anonymous = true;
                 }
+                else if (current is null && cellBlocks == 1 && table?.Cell is { } hiddenCell && lastCellText is { } text
+                    && hiddenCell.Contents.Count > 0 && ReferenceEquals(hiddenCell.Contents[hiddenCell.Contents.Count - 1], text))
+                {
+                    hiddenCell.Contents.RemoveLast();
+                    current = text.Paragraph;
+                    currentPadding = null;
+                    anonymous = true;
+                    lastCellText = null;
+                }
             }
             else
             {
                 closing.Box?.TakeChildren(children, closing.ChildStart);
-                // The outermost list of a cell becomes one content of the cell instead of a child of
+                // The outermost block (a list, panel, heading ...) of a cell becomes one content of the cell instead of a child of
                 // the block that holds the table.
                 if (closing.Box is not null && table?.Cell is { } listCell && cellBlocks == 1)
                 {
@@ -448,14 +491,16 @@ internal static class HtmlDocumentReader
                 }
             }
             if (closing.Box is not null && table?.Cell is not null) cellBlocks--;
+            if (closing.Suppressed) suppressed--;
             stack.RemoveAt(stack.Count - 1);
             path.RemoveAt(path.Count - 1);
             counterScopes?.Close(stack.Count - 1);
         }
         // The open element's ::after: inline text joins its content, a block box is its last child.
         void AfterText() { if (Realize(stack[^1].After) is GeneratedText text) Add(text.Text, text.Style); }
-        void AfterBox() { if (Realize(stack[^1].After) is BlockNode box) children.Add(box); }
-        void Close() { AfterText(); Flush(); AfterBox(); Pop(); }
+        void AfterBox() { if (Realize(stack[^1].After) is BlockNode box && !stack[^1].Suppressed) children.Add(box); }
+        // A suppressed element added nothing and opened no paragraph, so the one around it stays open.
+        void Close() { AfterText(); if (!stack[^1].Suppressed) Flush(); AfterBox(); Pop(); }
         // Computes an element's ::before or ::after (the element is the last entry of path) and
         // returns the box it generates: a block box (in a flex container, or with display:block or
         // flex), inline text, or null when content is none or normal or display is none.
@@ -557,6 +602,7 @@ internal static class HtmlDocumentReader
         }
         void Add(string text, TextStyle style, bool lineBreak = false)
         {
+            if (suppressed > 0) return;
             if (trimLeading)
             {
                 if (lineBreak) trimLeading = false;
@@ -592,6 +638,9 @@ internal static class HtmlDocumentReader
         // sit inside a paragraph, inline element or list here.
         void AddReplaced(ImageNode node, string name, int offset)
         {
+            // display:none (or a hidden ancestor without a box) removes the replaced box; its resource and
+            // CSS were validated already.
+            if (suppressed > 0 || node.BoxStyle.DisplayNone) return;
             // A flex or grid item is blockified (CSS Display 3), so a replaced child of a flex or
             // grid container is a block box whatever its display.
             if (node.BoxStyle.DisplayBlock
@@ -681,6 +730,7 @@ internal static class HtmlDocumentReader
         // again (and the paragraph it opened with it).
         void AddInlineBoxEdge(InlineBox box, bool start)
         {
+            if (suppressed > 0) return;
             if (start)
             {
                 if (current is null)
@@ -787,11 +837,21 @@ internal static class HtmlDocumentReader
                 {
                     if (name is "td" or "th" or "caption") { AfterText(); Flush(); }
                     table!.End(name, token.Offset);
-                    if (name == "table") table = outerTables is { Count: > 0 } ? outerTables.Pop() : null;
+                    if (name == "table")
+                    {
+                        if (outerTables is { Count: > 0 }) (table, cellBlocks) = outerTables.Pop();
+                        else table = null;
+                        // A display:none table leaves the paragraph around it to continue.
+                        if (stack[^1].Detached && stack[^1].After is Paragraph resumed)
+                        {
+                            current = resumed;
+                            anonymous = true;
+                        }
+                    }
                     Pop(); continue;
                 }
                 AfterText();
-                if (ParagraphTag(name) || Container(name)) Flush();
+                if ((ParagraphTag(name) || Container(name)) && !stack[^1].Suppressed) Flush();
                 AfterBox();
                 if (name == "q") Add(Quote(stack, open: false, options), stack[^1].Style);
                 if (stack[^1].Inline is { } endingBox) AddInlineBoxEdge(endingBox, false);
@@ -826,30 +886,18 @@ internal static class HtmlDocumentReader
                 CheckNestedTable(table, outerTables?.Count ?? 0, cellBlocks, stack[^1].Name, token.Offset);
             if (TableMarkup.IsTag(name) && name != "table" && table is null)
                 throw new FactsPdfException("FPDF1101", "Table structural elements require their explicit table parents.", token.Offset);
-            // A preformatted report block is an explicitly closed, non-nested
-            // paragraph outside lists and tables. Use the ordinary paragraph
-            // renderer without inventing tab stops or a font-family.
-            if (name == "pre" && (table is not null ||
-                AnyFrame(stack, f => ListTag(f.Name) || f.Name == "li")))
-                throw new FactsPdfException("FPDF1101",
-                    "pre must be a standalone report block outside lists and tables.", token.Offset);
-            // Quoted report panels reuse ordinary block layout, but may not
-            // acquire unsupported list/table-cell nesting semantics.
-            // figure has the same user-agent margins as blockquote and the same limits.
-            // dl and dd carry user-agent margins too, so they share those limits.
-            if (name is "blockquote" or "figure" or "dl" or "dd" && (table is not null ||
-                AnyFrame(stack, f => ListTag(f.Name) || f.Name == "li")))
-                throw new FactsPdfException("FPDF1101", name + " must be outside lists and tables.", token.Offset);
-            // Standalone void report separator, never a table/list/inline child.
-            if (name == "hr" && (table is not null ||
-                AnyFrame(stack, f => ParagraphTag(f.Name) || InlineTag(f.Name) ||
-                    ListTag(f.Name) || f.Name == "li")))
-                throw new FactsPdfException("FPDF1101",
-                    "hr must be a standalone block outside paragraphs, lists and tables.", token.Offset);
+            // pre, blockquote, figure, dl, dt, dd and every other flow block lay out with the ordinary block
+            // layout wherever a block can stand: in a list item, a dd, or a td or th (where the cell's content
+            // becomes a block fragment, see TableCellBlocks), nested as deep as the limits allow.
             // Metadata in a cell is cell content the user-agent sheet hides; anywhere else in a table
             // the parser would move it in front of the table (foster parenting), which is not reproduced.
             if (name != "table" && !(MetadataTag(name) && table?.Cell is not null))
                 table?.CheckChild(stack[^1].Name, name, token.Offset, cellBlocks > 0);
+            // A rule is a block: in a heading, a pre or an inline element (or a p of a flat table cell) it
+            // would split that box around itself, which is not implemented.
+            if (name == "hr" && AnyFrame(stack, f => ParagraphTag(f.Name) || InlineTag(f.Name)))
+                throw new FactsPdfException("FPDF1101",
+                    "hr cannot be placed inside a heading, pre or an inline element; a block inside an inline box is not supported.", token.Offset);
             // A table start tag closes an open p (the HTML parser, standards mode); any other text
             // element still open around it would have to be split around the table, which only inline
             // elements in a block, list item or body can be (the text before it is its own line box).
@@ -864,7 +912,8 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1101", "A details element must start with its summary element.", token.Offset);
             // A slot is display:contents: it is no box, so a block inside it joins the block around the slot.
             if ((ParagraphTag(name) || Container(name)) && AnyFrame(stack, f => ParagraphTag(f.Name) || InlineTag(f.Name) && f.Name != "slot"))
-                throw new FactsPdfException("FPDF1101", "Unsupported block/inline nesting.", token.Offset);
+                throw new FactsPdfException("FPDF1101",
+                    "Unsupported block/inline nesting: a block inside an inline element or a paragraph would split it into anonymous blocks (CSS 2.1 section 9.2.1.1), which is not implemented.", token.Offset);
             if (ListTag(stack[^1].Name) && name != "li" && !MetadataTag(name) || name == "li" && !ListTag(stack[^1].Name))
                 throw new FactsPdfException("FPDF1101", "li must be a direct child of ol/ul, whose only element children are li.", token.Offset);
             if (ListTag(name) && CountFrames(stack, f => ListTag(f.Name)) >= 2)
@@ -1012,18 +1061,17 @@ internal static class HtmlDocumentReader
                 // Every run is laid out left to right, so the left-to-right direction is already in
                 // effect; any other direction (rtl, auto) still fails below.
                 else if (attribute == "dir" && value.Equals("ltr", StringComparison.OrdinalIgnoreCase)) { }
-                // The user-agent rule [hidden]{display:none}: accepted only where display:none is
-                // (ordinary report blocks outside lists and tables); until-found would need find-in-page.
+                // The user-agent rule [hidden]{display:none}: accepted wherever display:none is (every
+                // block, list, list item, inline element, replaced element, rule and table, in lists and
+                // table cells too); until-found would need find-in-page.
                 else if (attribute == "hidden")
                 {
                     if (value.Length != 0 && !value.Equals("hidden", StringComparison.OrdinalIgnoreCase))
                         throw new FactsPdfException("FPDF1103", "hidden accepts only an empty boolean attribute or 'hidden'.", token.Offset);
                     // Elements that are display:none anyway (or have no box) take it as they are.
-                    if (!(name is "source" or "track" or "area" or "embed" || HiddenTag(name))
-                        && (!(ParagraphTag(name) || Container(name) && name is not ("body" or "html" or "ol" or "ul" or "menu" or "li"))
-                            || table is not null || AnyFrame(stack, f => ListTag(f.Name) || f.Name == "li")))
+                    if (!(name is "source" or "track" or "area" or "embed" || HiddenTag(name) || HideableElement(name)))
                         throw new FactsPdfException("FPDF1103",
-                            "hidden is supported only on ordinary report blocks outside lists and tables.", token.Offset);
+                            "hidden is not supported on html, body, head metadata, table rows, row groups, cells, captions or columns, or wbr: removing a table part would reshape the table grid.", token.Offset);
                     hidden = true;
                 }
                 // Global attributes Chrome prints nothing for (HtmlGlobalAttributes): identity, event handlers
@@ -1178,21 +1226,38 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1201", "::before and ::after on a details element are not supported.", token.Offset);
             if (name == "table")
             {
-                Flush();
+                // A display:none table (or one inside a hidden inline element) is read and validated into a
+                // node that is never placed, and the paragraph open around it continues after it.
+                var detached = boxStyle.DisplayNone || suppressed > 0;
+                Paragraph? resume = null;
+                if (detached)
+                {
+                    resume = current;
+                    current = null;
+                    currentPadding = null;
+                    anonymous = false;
+                }
+                else Flush();
                 var node = new TableNode(style, boxStyle, token.Offset);
                 if (table is not null)
                 {
-                    // A table in a cell is block content of that cell, laid out like a list in one: a
-                    // wrapper block holds it, and the cell lays the wrapper out as a fragment.
-                    var cell = table.Cell!;
-                    var wrapper = new BlockNode("div", cell.Style, BoxStyle.Initial, token.Offset);
-                    wrapper.Add(node);
-                    cell.Contents.Add(new TableCellBlock(wrapper));
-                    (outerTables ??= new()).Push(table);
+                    // A table directly in a cell is block content of that cell, laid out like a list in one:
+                    // a wrapper block holds it, and the cell lays the wrapper out as a fragment. Inside the
+                    // cell's block content it is a child of the open block, as in any block.
+                    if (!detached && cellBlocks > 0) children.Add(node);
+                    else if (!detached)
+                    {
+                        var cell = table.Cell!;
+                        var wrapper = new BlockNode("div", cell.Style, BoxStyle.Initial, token.Offset);
+                        wrapper.Add(node);
+                        cell.Contents.Add(new TableCellBlock(wrapper));
+                    }
+                    (outerTables ??= new()).Push((table, cellBlocks));
+                    cellBlocks = 0;
                 }
-                else children.Add(node);
+                else if (!detached) children.Add(node);
                 table = new(node);
-                stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart));
+                stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: resume, Detached: detached));
                 continue;
             }
             if (TableMarkup.IsTag(name))
@@ -1205,7 +1270,7 @@ internal static class HtmlDocumentReader
             }
             if (FormControls.Tag(name))
             {
-                if ((table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true })
+                if (!boxStyle.DisplayNone && suppressed == 0 && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true })
                     throw new FactsPdfException("FPDF1201", "A form control as a flex or grid item is not supported yet.", token.Offset);
                 string? label = null;
                 if (name == "button")
@@ -1223,6 +1288,8 @@ internal static class HtmlDocumentReader
                     if (!closed) throw new FactsPdfException("FPDF1101", "Unclosed element 'button'.", token.Offset);
                     label = string.Join(' ', labelBuilder.ToString().Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries));
                 }
+                // A display:none control (or one in a hidden inline element) has no box to build.
+                if (boxStyle.DisplayNone || suppressed > 0) { path.RemoveAt(path.Count - 1); continue; }
                 svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
                 var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs);
                 path.RemoveAt(path.Count - 1);
@@ -1264,20 +1331,30 @@ internal static class HtmlDocumentReader
             }
             if (name == "hr")
             {
-                Flush();
-                children.Add(new BlockNode(name, style, boxStyle, token.Offset));
                 path.RemoveAt(path.Count - 1);
+                // A display:none rule leaves no box and no paragraph boundary.
+                if (boxStyle.DisplayNone || suppressed > 0) continue;
+                Flush();
+                var rule = new BlockNode(name, style, boxStyle, token.Offset);
+                // Directly in a td or th the rule makes the cell's content a block fragment.
+                if (FlatCell() && table!.Cell is { } ruleCell) ruleCell.Contents.Add(new TableCellBlock(rule));
+                else children.Add(rule);
                 continue; // void block; no open frame or text runs
             }
-            if (ParagraphTag(name) || Container(name)) Flush();
+            // An implied body with no box declarations (box-sizing alone changes nothing without a
+            // width) adds no box, so a page without body tags keeps its read tree; a styled one paints
+            // and lays out like an explicit body. Directly in a flat table cell only a flow block other than
+            // p opens a box, which makes the cell's content a block fragment.
+            var boxed = BoxTag(name) && (table?.Cell is null || cellBlocks > 0 || CellBlockTag(name))
+                && !(implied && paintedBodyBox with { BorderBoxSizing = false } == BoxStyle.Initial);
+            // A display:none element without a box (inline text, a flat cell paragraph) is suppressed: it
+            // adds nothing and does not end the paragraph around it.
+            var frameSuppressed = !boxed && (boxStyle.DisplayNone || suppressed > 0);
+            if ((ParagraphTag(name) || Container(name)) && !frameSuppressed) Flush();
             // `html`, head/title metadata and spans remain structural
             // inheritance/style contexts, never painted block boxes.
             BlockNode? box = null;
-            // An implied body with no box declarations (box-sizing alone changes nothing without a
-            // width) adds no box, so a page without body tags keeps its read tree; a styled one paints
-            // and lays out like an explicit body.
-            if (BoxTag(name) && (table?.Cell is null || cellBlocks > 0 || ListTag(name))
-                && !(implied && paintedBodyBox with { BorderBoxSizing = false } == BoxStyle.Initial))
+            if (boxed)
             {
                 box = new BlockNode(name is "form" or "details" or "summary" or "fieldset" ? "div" : name, style, paintedBodyBox, token.Offset)
                 {
@@ -1289,15 +1366,17 @@ internal static class HtmlDocumentReader
             }
             // Each inline child of a flex or grid container, and each run of text between them, is its own
             // item: close the anonymous paragraph before and after the inline element.
-            var flexItem = InlineTag(name) && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
+            // A suppressed inline child generates no item, so the text runs around it form one item.
+            var flexItem = !frameSuppressed && InlineTag(name) && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
             if (flexItem) Flush();
             if (flexItem && InlineBox.HasBoxFeatures(boxStyle))
                 throw new FactsPdfException("FPDF1201",
                     "Padding, borders, margins, a background or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
-            var elementBox = InlineTag(name) && !flexItem && InlineBox.Needed(boxStyle, style, parent)
+            var elementBox = !frameSuppressed && InlineTag(name) && !flexItem && InlineBox.Needed(boxStyle, style, parent)
                 ? new InlineBox(boxStyle, style, parent, token.Offset) : null;
             stack.Add(new(name, style, boxStyle, box, token.Offset, children.Count, alignStart, flexItem, after,
-                name != source ? source : null, elementBox));
+                name != source ? source : null, elementBox, Suppressed: frameSuppressed));
+            if (frameSuppressed) suppressed++;
             if (box is not null && table?.Cell is not null) cellBlocks++;
             if (elementBox is not null) AddInlineBoxEdge(elementBox, true);
             if (name == "q")
@@ -1324,7 +1403,7 @@ internal static class HtmlDocumentReader
                     throw new FactsPdfException("FPDF1201",
                         "A summary marker other than the disclosure triangle (the default) and list-style-type:none is not supported.", token.Offset);
             }
-            if (ParagraphTag(name))
+            if (ParagraphTag(name) && !frameSuppressed)
             {
                 current = new Paragraph(style, token.Offset, RunCount(tokens, t + 1, name));
                 anonymous = false;
@@ -1333,7 +1412,7 @@ internal static class HtmlDocumentReader
                     currentPadding = boxStyle;
             }
             var realizedBefore = Realize(before);
-            if (realizedBefore is BlockNode beforeBox) children.Add(beforeBox);
+            if (realizedBefore is BlockNode beforeBox && !frameSuppressed) children.Add(beforeBox);
             else if (realizedBefore is GeneratedText beforeText) Add(beforeText.Text, beforeText.Style);
         }
         // The end of the input closes every element: HtmlImpliedElements has written the end tags of
@@ -1407,15 +1486,14 @@ internal static class HtmlDocumentReader
     /// <summary>The most tables that may nest: a table, one in its cell, and one in that table's cell.</summary>
     internal const int MaxTableNesting = 3;
 
-    // A table may start directly in a td or th that holds no list box (the cell is flat or already
-    // holds blocks); anywhere else the nesting would need layout this engine does not have.
+    // A table may start directly in a td or th, or inside the block content of one (a panel, list item or
+    // other block in the cell), where it is laid out like a table in any block; anywhere else (a caption, a
+    // row, a flat cell's inline element) the nesting would need layout this engine does not have.
     private static void CheckNestedTable(TableMarkup outer, int outerCount, int cellBlocks, string parent, int offset)
     {
-        if (outer.Cell is null || parent is not ("td" or "th"))
+        if (outer.Cell is null || parent is not ("td" or "th") && cellBlocks == 0)
             throw new FactsPdfException("FPDF1101",
-                "A table can be nested only directly inside a td or th cell, not in a caption, a row or another element.", offset);
-        if (cellBlocks > 0)
-            throw new FactsPdfException("FPDF1101", "A table cannot be nested inside a list in a table cell.", offset);
+                "A table can be nested only inside a td or th cell (directly or in block content of the cell), not in a caption, a row or an inline element of a cell.", offset);
         if (outerCount + 2 > MaxTableNesting)
             throw new FactsPdfException("FPDF1003",
                 $"Tables nest at most {MaxTableNesting} levels deep (a table, one in its cell and one in that table's cell).", offset);

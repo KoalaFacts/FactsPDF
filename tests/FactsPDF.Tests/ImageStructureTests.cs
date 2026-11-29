@@ -64,7 +64,7 @@ public sealed class ImageStructureTests
     [TestCase("<p>Before<img src='chart' style='display:block'></p>", "FPDF1101")]
     [TestCase("<span><img src='chart' style='display:block'></span>", "FPDF1101")]
     [TestCase("<ul><li><div><img src='chart' style='display:block'></div></li></ul>", "FPDF1101")]
-    [TestCase("<img src='chart' style='display:none'>", "FPDF1201")]
+    [TestCase("<img src='chart' style='display:flex'>", "FPDF1201")]
     [TestCase("<img src='chart' style='margin-left:2pt;display:inline'>", "FPDF1201")]
     [TestCase("<p><img src='chart'></p></p>", "FPDF1101")]
     [TestCase("<img>", "FPDF1103")]
