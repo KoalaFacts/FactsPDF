@@ -71,7 +71,7 @@ internal static partial class FlexLayout
                 units.Add(Spanner(spanner, step, options, resolved, budget, cancellation));
                 continue;
             }
-            RejectNestedSpanners(child, cancellation);
+            RejectNested(child, cancellation);
             content.Add(child);
         }
         if (content.Count > 0) units.Add(ColumnRow(content, step, count, width, gap, height, maxHeight, options, resolved, budget, cancellation));
@@ -81,23 +81,33 @@ internal static partial class FlexLayout
         return units;
     }
 
-    private static void RejectNestedSpanners(BlockChild child, CancellationToken cancellation)
+    // Column content may not hold another multi-column container (its balancing would repeat for
+    // every trial layout of the outer one), a spanner below a direct child, or a forced page break
+    // (which in columns would move to the next page, not the next column).
+    private static void RejectNested(BlockChild child, CancellationToken cancellation)
     {
-        if (child is not BlockNode root) return;
-        var pending = new Stack<BlockNode>();
-        pending.Push(root);
+        var pending = new Stack<BlockChild>();
+        pending.Push(child);
+        var root = true;
         while (pending.Count > 0)
         {
             cancellation.ThrowIfCancellationRequested();
-            var node = pending.Pop();
-            foreach (var inner in node.Children)
-            {
-                if (inner is not BlockNode block) continue;
-                if (block.BoxStyle.Flex.ColumnSpanAll && !block.BoxStyle.Flex.IsMultiColumn)
-                    throw new FactsPdfException("FPDF1201",
-                        "column-span:all is supported only on direct children of the multi-column container.", block.SourceOffset);
-                if (!block.BoxStyle.Flex.IsMultiColumn) pending.Push(block);
-            }
+            var current = pending.Pop();
+            if (current is Paragraph paragraph && (paragraph.Style.BreakBefore || paragraph.Style.BreakAfter))
+                throw new FactsPdfException("FPDF1201",
+                    "A forced page break inside a multi-column container is not supported.", paragraph.SourceOffset);
+            if (current is not BlockNode block) continue;
+            if (block.BoxStyle.BreakBefore || block.BoxStyle.BreakAfter || block.Style.BreakBefore || block.Style.BreakAfter)
+                throw new FactsPdfException("FPDF1201",
+                    "A forced page break inside a multi-column container is not supported.", block.SourceOffset);
+            if (block.BoxStyle.Flex.IsMultiColumn)
+                throw new FactsPdfException("FPDF1201",
+                    "A multi-column container inside another multi-column container is not supported.", block.SourceOffset);
+            if (!root && block.BoxStyle.Flex.ColumnSpanAll)
+                throw new FactsPdfException("FPDF1201",
+                    "column-span:all is supported only on direct children of the multi-column container.", block.SourceOffset);
+            root = false;
+            foreach (var inner in block.Children) pending.Push(inner);
         }
     }
 
@@ -143,10 +153,14 @@ internal static partial class FlexLayout
         foreach (var child in children) fragment.Children.Add(child);
 
         // Lays the content out on column pages of the given height (offsets shorten chosen pages);
-        // null when it does not fit maxPages columns.
+        // null when it does not fit maxPages columns. Every trial layout is counted, so balancing
+        // stays within MaxBalanceTrials layouts of this content.
+        var trials = 0;
         List<LayoutPage>? Fit(double pageHeight, int maxPages, Func<int, double>? pageOffset)
         {
             cancellation.ThrowIfCancellationRequested();
+            if (++trials > MaxBalanceTrials)
+                throw new FactsPdfException("FPDF1401", "Balancing multi-column content exceeds the layout work limit.", offset);
             var fragmentOptions = options with
             {
                 PageWidth = width, PageHeight = pageHeight, Margin = 0, SideMargins = null,
@@ -163,10 +177,11 @@ internal static partial class FlexLayout
             }
         }
 
-        // The smallest height in (low, high] at which fits holds (high must hold).
+        // The smallest height in (low, high] at which fits holds (high must hold), by bisection to
+        // BalancePrecision and at most MaxBalanceSteps halvings.
         double Balance(double low, double high, Func<double, bool> fits)
         {
-            while (high - low > BalancePrecision)
+            for (var halving = 0; halving < MaxBalanceSteps && high - low > BalancePrecision; halving++)
             {
                 var middle = (low + high) / 2;
                 if (fits(middle)) high = middle;
@@ -187,16 +202,29 @@ internal static partial class FlexLayout
         {
             // The content in one tall column, then the smallest height that fits the columns.
             var end = new FragmentEnd();
+            List<LayoutPage>? single;
             try
             {
-                _ = TextLayout.LayoutFragment(fragment, options with
+                single = TextLayout.LayoutFragment(fragment, options with
                 {
                     PageWidth = width, PageHeight = TallPage, Margin = 0, SideMargins = null, MaxPages = 1, MaxDisplayCommands = int.MaxValue
                 }, resolved, new LayoutBudget(), end, cancellation);
             }
             catch (FactsPdfException error) when (error.Code == "FPDF1303")
             {
-                throw new FactsPdfException("FPDF1302", "Multi-column content is taller than the largest PDF page or holds a forced page break.", offset);
+                single = null;
+            }
+            // The content's display commands must fit the conversion's budget before any balancing
+            // trial runs: a document too large to print fails at once with FPDF1401.
+            var content = single is null ? 0 : CountCommands(single[0]);
+            budget.Charge(content, offset, options);
+            budget.DisplayCommands -= content;
+            if (single is null)
+            {
+                // Taller than the largest PDF page: no row of columns fits one page, so the content is
+                // only ever placed split between pages.
+                if (height is not null || maxHeight is not null) throw Overflow(offset);
+                return new MeasuredFlex(TallPage, [], [], [], [], KeepWhole: false, Split: (first, fresh) => SplitRows(first, fresh, 0));
             }
             var natural = Math.Max(end.EndY, BalancePrecision);
             var limit = height ?? maxHeight;
@@ -216,37 +244,47 @@ internal static partial class FlexLayout
 
         // Placed across pages: the first page's columns take the space left, full pages follow and
         // the last page's columns are balanced.
-        return unit with
+        return unit with { KeepWhole = false, Split = (first, fresh) => SplitRows(first, fresh, unit.Charged) };
+
+        List<MeasuredFlex> SplitRows(double first, double fresh, int charged)
         {
-            KeepWhole = false,
-            Split = (first, fresh) =>
+            budget.DisplayCommands -= charged;
+            var shortFirst = Math.Max(0, fresh - first);
+            var unbalanced = Fit(fresh, options.MaxPages, index => index < count ? shortFirst : 0)
+                ?? throw new FactsPdfException("FPDF1302", "Multi-column content cannot be split between pages.", offset);
+            var rows = (unbalanced.Count + count - 1) / count;
+            if (rows <= 1)
             {
-                budget.DisplayCommands -= unit.Charged;
-                var shortFirst = Math.Max(0, fresh - first);
-                var unbalanced = Fit(fresh, options.MaxPages, index => index < count ? shortFirst : 0)
-                    ?? throw new FactsPdfException("FPDF1302", "Multi-column content cannot be split between pages.", offset);
-                var rows = (unbalanced.Count + count - 1) / count;
-                if (rows <= 1)
-                {
-                    var balanced = Balance(0, Math.Max(first, BalancePrecision),
-                        h => Fit(fresh, count, _ => fresh - h) is not null);
-                    var onePage = Fit(fresh, count, _ => fresh - balanced)!;
-                    return [Columns(onePage, 0, count, _ => fresh - balanced, fresh, step.X, width, gap, balanced, container, budget, options, offset)];
-                }
-                var lastStart = (rows - 1) * count;
-                double Offset(int index, double last) => index < count ? shortFirst : index >= lastStart ? fresh - last : 0;
-                var lastHeight = Balance(0, fresh, h => Fit(fresh, rows * count, index => Offset(index, h)) is not null);
-                var laid = Fit(fresh, rows * count, index => Offset(index, lastHeight)) ?? unbalanced;
-                var slices = new List<MeasuredFlex>(rows);
-                for (var r = 0; r < rows; r++)
-                {
-                    var sliceHeight = r == 0 ? first : r == rows - 1 ? lastHeight : fresh;
-                    slices.Add(Columns(laid, r * count, count, index => Offset(index, lastHeight), fresh, step.X, width, gap,
-                        sliceHeight, container, budget, options, offset));
-                }
-                return slices;
+                var balanced = Balance(0, Math.Max(first, BalancePrecision),
+                    h => Fit(fresh, count, _ => fresh - h) is not null);
+                var onePage = Fit(fresh, count, _ => fresh - balanced)!;
+                return [Columns(onePage, 0, count, _ => fresh - balanced, fresh, step.X, width, gap, balanced, container, budget, options, offset)];
             }
-        };
+            var lastStart = (rows - 1) * count;
+            double Offset(int index, double last) => index < count ? shortFirst : index >= lastStart ? fresh - last : 0;
+            var lastHeight = Balance(0, fresh, h => Fit(fresh, rows * count, index => Offset(index, h)) is not null);
+            var laid = Fit(fresh, rows * count, index => Offset(index, lastHeight)) ?? unbalanced;
+            var slices = new List<MeasuredFlex>(rows);
+            for (var r = 0; r < rows; r++)
+            {
+                var sliceHeight = r == 0 ? first : r == rows - 1 ? lastHeight : fresh;
+                slices.Add(Columns(laid, r * count, count, index => Offset(index, lastHeight), fresh, step.X, width, gap,
+                    sliceHeight, container, budget, options, offset));
+            }
+            return slices;
+        }
+    }
+
+    private const int MaxBalanceSteps = 40;
+    private const int MaxBalanceTrials = 160;
+
+    private static int CountCommands(LayoutPage page)
+    {
+        var commands = page.Images.Count + page.Discs.Count;
+        foreach (var box in page.PaintBoxes) commands += box.CommandCount;
+        foreach (var run in page.Runs)
+            commands += 1 + TextDecorationCommands.Count(run.Style.Decoration) + (run.Style.LinkUri is null ? 0 : 1);
+        return commands;
     }
 
     private static FactsPdfException Overflow(int offset) => new("FPDF1201",

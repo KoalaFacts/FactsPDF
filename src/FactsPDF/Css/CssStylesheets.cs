@@ -2039,6 +2039,14 @@ internal sealed class CssStylesheets
             if (!block && declaration.Property is CssProperty.ColumnGap or CssProperty.RowGap
                 && declaration.Value is "normal" or "initial" or "unset" or "inherit")
                 return;
+            // Multi-column properties do nothing on an element that cannot be a multi-column container
+            // (only report panels and body can; another column count or width failed above), as in
+            // Chrome, so they are validated and dropped there.
+            if (declaration.Property is >= CssProperty.ColumnCount and <= CssProperty.ColumnFill
+                && subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
+                    or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
+                    or "dl" or "dt" or "dd" or "body"))
+                return;
             // In the separated border model Chrome paints no border on a row or row group (only cells and the
             // table have borders), so the declaration is validated and dropped, as it is there.
             if (!parent.CollapseBorders && subject is "tr" or "thead" or "tbody" or "tfoot"

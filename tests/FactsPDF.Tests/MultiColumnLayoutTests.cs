@@ -165,4 +165,35 @@ public sealed class MultiColumnLayoutTests
     [TestCase("<div style='column-count:0'>A</div>", "FPDF1202")]
     [TestCase("<div style='columns:2 / 10pt'>A</div>", "FPDF1202")]
     public void UnsupportedMultiColumnInputFails(string html, string code) => Fails(html, code);
+
+    // Balancing is a bounded number of trial layouts, so a long balanced text over many pages
+    // finishes quickly; the layout observes the test's cancellation token, which CancelAfter trips.
+    [Test]
+    [CancelAfter(30_000)]
+    public void ALongBalancedTextFinishesQuickly()
+    {
+        var token = TestContext.CurrentContext.CancellationToken;
+        var html = Neutral + "<div style='column-count:3;column-fill:balance'>" + Lines(1500) + "</div>";
+        var pages = TextLayout.Layout(HtmlDocumentReader.ReadTree(html, Short, token), Short, token);
+        Assert.That(pages.Sum(page => page.Runs.Count), Is.EqualTo(1500));
+    }
+
+    [Test]
+    public void AMultiColumnContainerInsideAnotherFails()
+        => Fails("<div style='column-count:2'><div style='column-count:2'>" + Lines(4) + "</div></div>", "FPDF1201");
+
+    [Test]
+    public void AForcedPageBreakInsideColumnsFails()
+        => Fails("<div style='column-count:2'>" + Lines(2) + "<div style='break-before:page'>B</div></div>", "FPDF1201");
+
+    [Test]
+    public void ContentBeyondTheDisplayCommandLimitFailsBeforeBalancing()
+    {
+        using var output = new MemoryStream();
+        var options = Page with { MaxDisplayCommands = 50 };
+        var error = Assert.Throws<FactsPdfException>(() =>
+            PdfConverter.Convert(Neutral + "<div style='column-count:2'>" + Lines(200) + "</div>", output, options));
+        Assert.That(error!.Code, Is.EqualTo("FPDF1401"));
+        Assert.That(output.Length, Is.Zero);
+    }
 }
