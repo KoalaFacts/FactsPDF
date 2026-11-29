@@ -486,9 +486,9 @@ items and cells, the 13px monospace size), `area` (`usemap`), `source` (candidat
 partial 299, none 30, unknown 3, n/a 2 to full 89, partial 299, none 25, unknown 3, n/a 2 (418
 records; (full + partial) / applicable 388 / 416, (full + 0.5 partial) / applicable 57.3%, from
 56.1%); the `FPDF1102` search now finds 14 records. Current dataset SHA-256:
-`65513d29af763c7612aaee47d8c91b8c180bc154e6fe094198f0cca54f821673`; English layer
+`feefda805665afd761715f2281f8796fe246e6e1b91353f18a45feed623d5654`; English layer
 `site/src/audit-english-compat-site-batch34.mjs`, ordered source-text SHA-256
-`4abce23e22f45079caf55081e52c0252a59212aeea81761b9c09c5da9d4e40f9` (1,061 strings, 197 new or
+`560c97036470fe838ca666b1b04aa4ade1db2ce3f3f6a266d0c5aa1d3b981b43` (1,061 strings, 197 new or
 rewritten). The entries below describe the state at their own dates.
 
 ## Cell lists, table placement and table width limits

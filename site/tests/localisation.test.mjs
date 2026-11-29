@@ -709,11 +709,13 @@ test('code, kbd, samp, var, cite and dfn are partial inline text with English au
     assert.equal(feature.status, 'partial', tag);
     const english = englishFeature(feature);
     assert.match(english.scope, new RegExp(`^<${tag}> renders as inline `), tag);
-    assert.match(english.limitations, /^Inline text only; no block children/, tag);
+    if (!['code', 'kbd', 'samp'].includes(tag)) assert.match(english.limitations, /^Inline text only; no block children/, tag);
     if (['code', 'kbd', 'samp'].includes(tag)) {
       assert.match(english.scope, /user-agent font-family:monospace/, tag);
-      assert.match(english.limitations, /unmapped, there is no monospace face/, tag);
-      assert.match(english.limitations, /non-absolute font size fails FPDF1202/, tag);
+      // Chrome's 13px monospace size applies whether or not monospace is mapped; partial because a
+      // configured base size other than 12pt fails and quirks-mode documents use another keyword table.
+      assert.match(english.scope, /13px \(9\.75pt\) monospace default size whether or not monospace is mapped/, tag);
+      assert.match(english.limitations, /other than 12pt a size the rule would change fails FPDF1202/, tag);
     } else {
       assert.match(english.scope, /italic by default/, tag);
       assert.match(english.limitations, /with no regular chain at all FPDF1507/, tag);
@@ -748,7 +750,7 @@ test('header, footer, main, nav and aside are partial block containers like div,
     const feature = data.features.find(x => x.id === `html.${tag}`);
     assert.equal(feature.status, 'partial', tag);
     const english = englishFeature(feature);
-    assert.match(english.scope, /^A nested block container like div/, tag);
+    assert.match(english.scope, /^(A n|N)ested block container like div/, tag);
     if (tag === 'header' || tag === 'footer') assert.match(english.limitations, /PageFurniture/, tag);
     for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(english[field], han, `${tag} ${field}`);
   }
