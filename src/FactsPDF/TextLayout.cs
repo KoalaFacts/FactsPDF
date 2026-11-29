@@ -14,8 +14,11 @@ internal static class TextLayout
         bool TopPending = false, double CommittedStrut = 0, bool ClosesEdges = false,
         TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
         int RunStart = 0, int DiscStart = 0, int ImageStart = 0, int BoxStart = 0,
-        RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0)
+        RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0,
+        double? MaximumOuterHeight = null)
     {
+        // The border-box height a max-height box is capped at (never below its minimum), or null.
+        internal double? MaximumCap => MaximumOuterHeight is { } maximum ? Math.Max(maximum, MinimumOuterHeight) : null;
         internal bool ClipX => Style.ClipsX;
         internal bool ClipY => Style.ClipsY;
         internal bool AutoX => Style.AutoX;
@@ -49,8 +52,9 @@ internal static class TextLayout
         {
             // A second layout (a page printed scaled down) records the targets of in-document links again.
             document.LinkTargets?.ClearPositions();
+            var resolved = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
             var pages = LayoutCore(BlockLayout.Steps(document, o, cancellation,
-                ListLayout.Prepare(document, o, cancellation)), o, cancellation, targets: document.LinkTargets);
+                ListLayout.Prepare(document, o, cancellation), resolved), o, cancellation, resolved, targets: document.LinkTargets);
             if (document.Structure is { } structure)
                 foreach (var page in pages) page.Structure = structure;
             if (document.LinkTargets is { } targets)
@@ -128,7 +132,7 @@ internal static class TextLayout
     internal static List<LayoutPage> LayoutFragment(DocumentRoot fragment, PdfOptions o,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, LayoutBudget budget,
         FragmentEnd end, CancellationToken cancellation)
-        => LayoutCore(BlockLayout.Steps(fragment, o, cancellation, ListLayout.Prepare(fragment, o, cancellation)),
+        => LayoutCore(BlockLayout.Steps(fragment, o, cancellation, ListLayout.Prepare(fragment, o, cancellation), resolved, fragment: true),
             o, cancellation, resolved, budget, end);
 
     private static List<LayoutPage> LayoutCore(IEnumerable<BlockLayoutStep> steps, PdfOptions o, CancellationToken cancellation,
@@ -390,8 +394,20 @@ internal static class TextLayout
         {
             var limit = double.PositiveInfinity;
             for (var i = 0; i < opened.Count; i++)
-                if (opened[i].ClipY && opened[i].FixedOuterHeight is { } height && !opened[i].TopPending)
-                    limit = Math.Min(limit, opened[i].StartY + height - opened[i].BottomEdges);
+                if (opened[i].ClipY && (opened[i].FixedOuterHeight ?? opened[i].MaximumCap) is { } height && !opened[i].TopPending)
+                {
+                    // overflow-clip-margin moves the bottom clip edge of an overflow:clip axis (see ClipShape).
+                    var style = opened[i].Style;
+                    var margin = style.OverflowClipMargin;
+                    var bottomBorder = style.BorderBottom.EffectiveWidth;
+                    var extension = style.OverflowY != OverflowKind.Clip ? 0 : margin.Box switch
+                    {
+                        ClipMarginBox.BorderBox => bottomBorder,
+                        ClipMarginBox.ContentBox => -Math.Max(0, opened[i].BottomEdges - bottomBorder),
+                        _ => 0
+                    } + margin.Length;
+                    limit = Math.Min(limit, opened[i].StartY + height - opened[i].BottomEdges + extension);
+                }
             return limit;
         }
         // Clips what a closing overflow box holds to its padding box, one region per page it spans.
@@ -414,8 +430,9 @@ internal static class TextLayout
                 var imageStart = first ? scope.ImageStart : 0; var boxStart = first ? scope.BoxStart : 0;
                 if (page.Runs.Count == runStart && page.Discs.Count == discStart && page.Images.Count == imageStart
                     && page.PaintBoxes.Count == boxStart) continue;
-                var region = new ClipRegion(x, top, width, Math.Max(0, end - top), scope.ClipX, scope.ClipY,
-                    runStart, page.Runs.Count, discStart, page.Discs.Count, imageStart, page.Images.Count);
+                var (clipX, clipTop, clipWidth, clipEnd, radii) = ClipShape(scope, x, top, width, end, first, last);
+                var region = new ClipRegion(clipX, clipTop, clipWidth, Math.Max(0, clipEnd - clipTop), scope.ClipX, scope.ClipY,
+                    runStart, page.Runs.Count, discStart, page.Discs.Count, imageStart, page.Images.Count, radii);
                 var id = page.Clips.Count + 1;
                 foreach (var inner in page.Clips)
                     if (inner.Parent == 0 && inner.RunStart >= runStart && inner.DiscStart >= discStart && inner.ImageStart >= imageStart
@@ -435,6 +452,54 @@ internal static class TextLayout
                             throw new FactsPdfException("FPDF1201", "A box that scrolls (overflow:auto, or hidden beside a visible axis) prints a scrollbar when its content overflows; not supported.", scope.SourceOffset);
                 }
             }
+        }
+        // The clip rectangle of one page fragment of an overflow box (Chrome reference pack c11): the padding box,
+        // moved to the box overflow-clip-margin names and outset by its length on each axis that computes to clip
+        // (hidden ignores it), with the border radii of that box when both axes clip (one clipping axis clips
+        // to straight edges). Only the first fragment has the top corners and only the last the bottom ones.
+        (double X, double Top, double Width, double End, CornerRadii Radii) ClipShape(OpenBlock scope,
+            double x, double top, double width, double end, bool first, bool last)
+        {
+            var style = scope.Style;
+            double bLeft = style.BorderLeft.EffectiveWidth, bRight = style.BorderRight.EffectiveWidth;
+            double bTop = style.BorderTop.EffectiveWidth, bBottom = style.BorderBottom.EffectiveWidth;
+            double pTop = Math.Max(0, scope.Top - bTop), pBottom = Math.Max(0, scope.BottomEdges - bBottom);
+            var margin = style.OverflowClipMargin;
+            var marginX = style.OverflowX == OverflowKind.Clip;
+            var marginY = style.OverflowY == OverflowKind.Clip;
+            var applies = marginX || marginY;
+            double pLeft = 0, pRight = 0;
+            if (applies && margin.Box == ClipMarginBox.ContentBox)
+            {
+                if (style.PaddingLeft.IsPercent || style.PaddingRight.IsPercent)
+                    throw new FactsPdfException("FPDF1201",
+                        "overflow-clip-margin:content-box with a percentage horizontal padding is not supported.", scope.SourceOffset);
+                pLeft = style.PaddingLeft.Value; pRight = style.PaddingRight.Value;
+            }
+            // How far the reference box lies outside the padding box on each side, plus the length.
+            double Side(double border, double padding) => !applies ? 0 : margin.Box switch
+            {
+                ClipMarginBox.BorderBox => border,
+                ClipMarginBox.ContentBox => -padding,
+                _ => 0
+            } + margin.Length;
+            double left = marginX ? Side(bLeft, pLeft) : 0, right = marginX ? Side(bRight, pRight) : 0;
+            double above = marginY && first ? Side(bTop, pTop) : 0, below = marginY && last ? Side(bBottom, pBottom) : 0;
+            var radii = default(CornerRadii);
+            if (scope.ClipX && scope.ClipY && style.HasRoundedCorners)
+            {
+                // The outer radius less the border (padding box), and less the padding too (content box), then
+                // plus the margin length; never negative.
+                var shift = applies ? margin.Length : 0;
+                double Inner(double radius, double border, double padding) => Math.Max(0, radius - (!applies || margin.Box == ClipMarginBox.PaddingBox
+                    ? border : margin.Box == ClipMarginBox.ContentBox ? border + padding : 0) + (radius > 0 ? shift : 0));
+                radii = new(
+                    first ? Inner(style.CornerRadius, bLeft, pLeft) : 0, first ? Inner(style.CornerRadius, bTop, pTop) : 0,
+                    first ? Inner(style.CornerTopRightRadius, bRight, pRight) : 0, first ? Inner(style.CornerTopRightRadius, bTop, pTop) : 0,
+                    last ? Inner(style.CornerBottomRightRadius, bRight, pRight) : 0, last ? Inner(style.CornerBottomRightRadius, bBottom, pBottom) : 0,
+                    last ? Inner(style.CornerBottomLeftRadius, bLeft, pLeft) : 0, last ? Inner(style.CornerBottomLeftRadius, bBottom, pBottom) : 0);
+            }
+            return (x - left, top - above, Math.Max(0, width + left + right), end + below, radii);
         }
         // Records the stacking context of a closing box with opacity below 1 or a transform: one region per
         // page it spans, holding everything the box painted there (see EffectRegion). A transform applies to
@@ -692,7 +757,8 @@ internal static class TextLayout
                     Visibility: begin.Visibility, BottomEdges: begin.BottomEdges,
                     RunStart: pages[^1].Runs.Count, DiscStart: pages[^1].Discs.Count,
                     ImageStart: pages[^1].Images.Count, BoxStart: pages[^1].PaintBoxes.Count,
-                    Relative: begin.Relative, ClipStart: pages[^1].Clips.Count, RegionStart: regions?.Count ?? 0));
+                    Relative: begin.Relative, ClipStart: pages[^1].Clips.Count, RegionStart: regions?.Count ?? 0,
+                    MaximumOuterHeight: begin.MaximumOuterHeight));
                 if (closesTop)
                 {
                     // Padding, a border or a formatting-context edge keeps this margin from
@@ -719,6 +785,27 @@ internal static class TextLayout
                 // the element's border box (its first fragment), where the block now sits for good.
                 if (targets is not null && targets.IsTarget(scope.SourceOffset))
                     targets.Place(scope.SourceOffset, scope.StartPage, scope.X, scope.StartY);
+                // A max-height box whose content is taller than its maximum ends at the maximum, exactly like a
+                // fixed-height box: its content overflows (or is clipped) and what follows starts below the box.
+                // Chrome caps such a box even when the cap falls on an earlier page than its content's end,
+                // and lets the overflow run on over the next pages while the following content stays on the
+                // earlier page; that needs placement on an earlier page, which is not supported.
+                if (scope.MaximumCap is { } cap && !scope.FixedOuterHeight.HasValue)
+                {
+                    var lastPage = pages.Count - 1;
+                    var contentEnd = Math.Max(scope.StartPage == lastPage ? scope.StartY + scope.Top : o.MarginTop,
+                        y + pendingTopPadding + pendingClosedPadding) + closing.PaddingBottom;
+                    var natural = scope.StartPage == lastPage ? contentEnd - scope.StartY
+                        : bottom - scope.StartY + (lastPage - scope.StartPage - 1) * (bottom - o.MarginTop) + contentEnd - o.MarginTop;
+                    if (natural > cap + 0.000001)
+                    {
+                        if (scope.StartPage != lastPage)
+                            throw new FactsPdfException("FPDF1302",
+                                "A max-height box whose content runs onto another page cannot be capped: Chrome ends the box at its maximum and continues the overflowing content on the next page while what follows stays on the earlier page, which is not supported.",
+                                scope.SourceOffset);
+                        scope = scope with { FixedOuterHeight = cap };
+                    }
+                }
                 if (!scope.IsParagraph && (closing.PaddingBottom > 0 || scope.MinimumOuterHeight > 0 ||
                     scope.FixedOuterHeight.HasValue || scope.ClosesEdges))
                 {

@@ -68,8 +68,10 @@ internal static class HeadingKeep
                 var node = (BlockNode)group.Children[i];
                 var paragraph = BlockLayout.ResolveParagraphMargins(
                     (Paragraph)node.Children[0], group.ContentWidth, options);
-                var (_, _, available) = BlockLayout.ResolveMargins(node.BoxStyle, group.ContentWidth, node.SourceOffset);
-                var box = BlockLayout.ResolveBox(node.BoxStyle, available, node.SourceOffset, group.ContentWidth);
+                (double Min, double Max)? content = BlockLayout.NeedsContentSizes(node.BoxStyle)
+                    ? BlockLayout.ContentSizes(node, options, resolved, cancellation) : null;
+                var (_, _, available) = BlockLayout.ResolveMargins(node.BoxStyle, group.ContentWidth, node.SourceOffset, content);
+                var box = BlockLayout.ResolveBox(node.BoxStyle, available, node.SourceOffset, group.ContentWidth, content);
                 var before = paragraph.Style.MarginBefore;
                 if (HasTextContent(paragraph, cancellation)) ensureCommands(commands + 1, node.SourceOffset);
                 var height = 0d;

@@ -936,6 +936,15 @@ internal static class CssSyntaxAdapter
                     Emit(CssProperty.OverflowY, terms[^1], valueTokens[^1].Token.Span.Start, "overflow-y");
                     continue;
                 }
+                // overflow-clip-margin takes a visual box keyword and a length, in either order.
+                if (name == "overflow-clip-margin" && terms.Count is 1 or 2)
+                {
+                    var joined = terms.Count == 1 ? terms[0] : terms[0] + " " + terms[1];
+                    if (!(terms.Count == 1 && Wide(terms[0])))
+                        _ = CssBoxValues.ClipMargin(joined, node.Span.Start);
+                    Emit(CssProperty.OverflowClipMargin, joined, valueTokens[0].Token.Span.Start, "overflow-clip-margin");
+                    continue;
+                }
                 if (terms.Count != 1)
                     throw new FactsPdfException("FPDF1202", "Expected one supported CSS value.", node.Span.Start);
                 var token = terms[0];
@@ -1423,7 +1432,7 @@ internal static class CssSyntaxAdapter
         "border-bottom-style", "border-left-style", "border-top-color", "border-right-color",
         "border-bottom-color", "border-left-color", "table-layout", "object-fit", "object-position",
         "counter-reset", "counter-increment", "counter-set", "vertical-align",
-        "opacity", "transform", "transform-origin", "box-shadow"
+        "opacity", "transform", "transform-origin", "box-shadow", "overflow-clip-margin"
     ];
 
     private static void CompileAll(CssDeclarationNode node, CssBudget budget, int fixedOrder, List<CssDeclaration> output)
@@ -2330,6 +2339,7 @@ internal static class CssSyntaxAdapter
         "white-space" => CssProperty.WhiteSpaceCollapse, "white-space-collapse" => CssProperty.WhiteSpaceCollapse,
         "text-wrap-mode" => CssProperty.TextWrapMode, "text-wrap" => CssProperty.TextWrapMode, "tab-size" => CssProperty.TabSize,
         "line-break" => CssProperty.LineBreak, "visibility" => CssProperty.Visibility, "hyphens" => CssProperty.Hyphens, "overflow" => CssProperty.OverflowX, "overflow-x" => CssProperty.OverflowX, "overflow-y" => CssProperty.OverflowY,
+        "overflow-clip-margin" => CssProperty.OverflowClipMargin,
         "text-overflow" => CssProperty.TextOverflow, "overflow-wrap" => CssProperty.OverflowWrap,
         // Box offsets: horizontal-tb left-to-right writing (the only one laid out) maps the block
         // start and end to top and bottom and the inline start and end to left and right.
@@ -3170,41 +3180,33 @@ internal static class CssSyntaxAdapter
             if (token is not ("content-box" or "border-box"))
                 throw new FactsPdfException("FPDF1202", "box-sizing requires content-box or border-box.", offset);
         }
-        else if (name == "width") { _ = CssBoxValues.Width(token, offset); }
+        // width, min-width and max-width also take the sizing keywords (min-content, max-content,
+        // fit-content, stretch); heights take percentages, which refer to the containing block's height.
+        else if (name == "width")
+        {
+            if (CssBoxValues.SizeKeyword(token) == SizeKeyword.None) _ = CssBoxValues.Width(token, offset);
+        }
         else if (name == "min-width")
         {
-            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "auto" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None)
+                _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "max-width")
         {
-            if (token != "none") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "none" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None)
+                _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "min-height")
         {
-            var length = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
-            if (length.IsPercent)
-                throw new FactsPdfException("FPDF1202",
-                    "Report panel min-height requires a nonnegative physical, em or rem length.", offset);
+            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "max-height")
         {
-            if (token != "none")
-            {
-                var length = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
-                if (length.IsPercent)
-                    throw new FactsPdfException("FPDF1202",
-                        "Image max-height requires a bounded physical length or none.", offset);
-            }
+            if (token != "none") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "height")
         {
-            if (token != "auto")
-            {
-                var length = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
-                if (length.IsPercent)
-                    throw new FactsPdfException("FPDF1202",
-                        "Height accepts only auto or a bounded physical length (em/rem are panel-only).", offset);
-            }
+            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name is "margin-left" or "margin-right")
         {

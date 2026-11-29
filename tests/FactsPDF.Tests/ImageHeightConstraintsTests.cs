@@ -110,8 +110,6 @@ public sealed class ImageHeightConstraintsTests
     [TestCase("<img src=chart style='width:140pt;min-width:130pt;max-height:20pt'>", "FPDF1302")]
     [TestCase("<img src=chart style='width:80pt;max-width:100pt;min-width:130pt;min-height:100pt'>", "FPDF1302")]
     [TestCase("<img src=chart style='min-height:800pt'>", "FPDF1302")]
-    [TestCase("<p style='max-height:30pt'>NO</p>", "FPDF1201")]
-    [TestCase("<section style='max-height:30pt'>NO</section>", "FPDF1201")]
     [TestCase("<table style='max-height:30pt'>", "FPDF1201")]
     public void UnsupportedOrConflictingConstraintsPreserveExistingPdf(string html, string code)
         => Reject(html, code);

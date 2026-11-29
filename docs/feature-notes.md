@@ -1526,6 +1526,19 @@ blocks/paragraphs/headings; table and inline sizing stay separate; image constra
 See [CSS scope](css-stylesheets.md#current-source-bounded-report-minmax-widths)
 and the [runnable report](../examples/report-width-constraints.html).
 
+### Block box sizing and overflow (wave C11)
+
+`width:min-content|max-content|fit-content|stretch` (and the `-webkit-` spellings) size block boxes from
+their content or fill their containing block; `height`, `min-height` and `max-height` take percentages of a
+definite containing block height (the page area at the root), `max-height` caps every block box and
+`min-height:auto` is accepted; `td`/`th`/`tr` `height` sets the row's minimum height; rounded boxes clip to
+their inner radius and `overflow-clip-margin` moves the clip edge of an `overflow:clip` axis. Declarations
+Chrome ignores on table parts (row and cell min/max heights, row widths, row and column overflow) are
+accepted and change nothing. Measured against Chrome 158 (the c11 reference pack); see the
+[contract](css-stylesheets.md#block-box-sizing-and-overflow-wave-c11) and `BlockBoxModelCloseOutTests.cs`.
+The fixed-height and minimum-height notes below predate this wave: their exclusions of percentages,
+`max-height`, lists and paragraphs no longer apply.
+
 ### Fixed-height report cards (source-only)
 
 Invoices, inspection reports and status summaries can now use `height:85pt`

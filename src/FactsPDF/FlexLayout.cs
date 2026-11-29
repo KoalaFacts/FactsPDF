@@ -1055,6 +1055,10 @@ internal static partial class FlexLayout
             throw new FactsPdfException("FPDF1201",
                 "html display:flex is supported only with a single body element as its flex item.", root.FlexRootOffset);
         var resolved = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
+        if (body.BoxStyle.SizeKeywords.Any)
+            throw new FactsPdfException("FPDF1201",
+                "html display:flex with a body sized by min-content, max-content, fit-content or stretch is not supported.",
+                root.FlexRootOffset);
         if (body.BoxStyle.Width is { } specified && specified.Resolve(width) >= width - 0.001)
         {
             if (specified.Resolve(width) <= width + 0.001) return;
@@ -1145,8 +1149,29 @@ internal static partial class FlexLayout
                     var margins = (style.MarginLeftAuto ? 0 : Fixed(style.MarginLeft))
                         + (style.MarginRightAuto ? 0 : Fixed(style.MarginRight));
                     var sizing = style.BorderBoxSizing ? padding : 0;
+                    var keywords = style.SizeKeywords;
                     double min, max;
-                    if (style.Width is { IsPercent: false } width)
+                    double contentMin = 0, contentMax = 0;
+                    if (keywords.Any)
+                    {
+                        (contentMin, contentMax) = Content(node, options, resolved, cancellation);
+                        if (double.IsNaN(contentMax)) return (double.NaN, double.NaN);
+                    }
+                    // A sizing keyword contributes the content size it names (CSS Box Sizing 3, section 5):
+                    // min-content and max-content both sizes, fit-content and stretch the box's own range
+                    // as auto does. As a minimum stretch is auto (no floor), as a maximum none (no cap).
+                    (double Min, double Max)? KeywordRange(SizeKeyword keyword) => keyword switch
+                    {
+                        SizeKeyword.MinContent => (contentMin, contentMin),
+                        SizeKeyword.MaxContent => (contentMax, contentMax),
+                        SizeKeyword.FitContent => (contentMin, contentMax),
+                        _ => null
+                    };
+                    if (KeywordRange(keywords.Width) is { } named)
+                        (min, max) = named;
+                    else if (keywords.Width == SizeKeyword.Stretch)
+                        (min, max) = (contentMin, contentMax);
+                    else if (style.Width is { IsPercent: false } width)
                         min = max = Math.Max(0, width.Value - sizing);
                     else
                     {
@@ -1158,10 +1183,20 @@ internal static partial class FlexLayout
                         min = Math.Min(min, Math.Max(0, upper.Value - sizing));
                         max = Math.Min(max, Math.Max(0, upper.Value - sizing));
                     }
+                    else if (KeywordRange(keywords.MaxWidth) is { } cap)
+                    {
+                        min = Math.Min(min, cap.Min);
+                        max = Math.Min(max, cap.Max);
+                    }
                     if (style.MinWidth is { IsPercent: false } lower)
                     {
                         min = Math.Max(min, Math.Max(0, lower.Value - sizing));
                         max = Math.Max(max, Math.Max(0, lower.Value - sizing));
+                    }
+                    else if (KeywordRange(keywords.MinWidth) is { } floor)
+                    {
+                        min = Math.Max(min, floor.Min);
+                        max = Math.Max(max, floor.Max);
                     }
                     return (min + padding + margins, max + padding + margins);
                 }

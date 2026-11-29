@@ -71,12 +71,56 @@ internal sealed class PdfClipping
     /// <summary>Opens <c>q</c> and the clip path of one region.</summary>
     internal static void Path(StringBuilder output, ClipRegion region, double pageHeight)
     {
+        if (region.ClipX && region.ClipY && region.Radii.Any)
+        {
+            output.Append("q ");
+            RoundedPath(output, region.X, region.Top, region.Width, region.Height, region.Radii, pageHeight);
+            output.Append("W n\n");
+            return;
+        }
         var x = region.ClipX ? region.X : -Unbounded;
         var width = region.ClipX ? region.Width : 2 * Unbounded;
         var top = region.ClipY ? region.Top : -Unbounded;
         var height = region.ClipY ? region.Height : 2 * Unbounded;
         output.Append("q ").AppendInvariant(x, Number).Append(' ').AppendInvariant(pageHeight - top - height, Number).Append(' ')
             .AppendInvariant(width, Number).Append(' ').AppendInvariant(height, Number).Append(" re W n\n");
+    }
+
+    // Kappa: the control point distance of a cubic Bezier quarter ellipse.
+    private const double Kappa = 0.5522847498;
+
+    /// <summary>
+    /// Appends a closed rounded rectangle (top-down box coordinates, PDF output y-up) whose elliptical corners
+    /// are scaled down together when adjacent radii exceed a side (CSS Backgrounds 3, section 5.5).
+    /// </summary>
+    internal static void RoundedPath(StringBuilder output, double x, double top, double width, double height,
+        CornerRadii radii, double pageHeight)
+    {
+        var scale = 1d;
+        void Fit(double sum, double side) { if (sum > side && sum > 0) scale = Math.Min(scale, side / sum); }
+        Fit(radii.TopLeftX + radii.TopRightX, width);
+        Fit(radii.BottomLeftX + radii.BottomRightX, width);
+        Fit(radii.TopLeftY + radii.BottomLeftY, height);
+        Fit(radii.TopRightY + radii.BottomRightY, height);
+        double tlx = radii.TopLeftX * scale, tly = radii.TopLeftY * scale, trx = radii.TopRightX * scale, tr_y = radii.TopRightY * scale;
+        double brx = radii.BottomRightX * scale, bry = radii.BottomRightY * scale, blx = radii.BottomLeftX * scale, bly = radii.BottomLeftY * scale;
+        double x0 = x, x1 = x + width, y0 = top, y1 = top + height;
+        void Point(double px, double py) =>
+            output.AppendInvariant(px, Number).Append(' ').AppendInvariant(pageHeight - py, Number).Append(' ');
+        void Curve(double ax, double ay, double bx, double by, double cx, double cy)
+        {
+            Point(ax, ay); Point(bx, by); Point(cx, cy); output.Append("c\n");
+        }
+        Point(x0 + tlx, y0); output.Append("m\n");
+        Point(x1 - trx, y0); output.Append("l\n");
+        if (trx > 0 && tr_y > 0) Curve(x1 - trx + Kappa * trx, y0, x1, y0 + tr_y - Kappa * tr_y, x1, y0 + tr_y);
+        Point(x1, y1 - bry); output.Append("l\n");
+        if (brx > 0 && bry > 0) Curve(x1, y1 - bry + Kappa * bry, x1 - brx + Kappa * brx, y1, x1 - brx, y1);
+        Point(x0 + blx, y1); output.Append("l\n");
+        if (blx > 0 && bly > 0) Curve(x0 + blx - Kappa * blx, y1, x0, y1 - bly + Kappa * bly, x0, y1 - bly);
+        Point(x0, y0 + tly); output.Append("l\n");
+        if (tlx > 0 && tly > 0) Curve(x0, y0 + tly - Kappa * tly, x0 + tlx - Kappa * tlx, y0, x0 + tlx, y0);
+        output.Append("h ");
     }
 
     /// <summary>Moves the open clips of a paint box sequence from the current region to <paramref name="target"/> (0 for none).</summary>

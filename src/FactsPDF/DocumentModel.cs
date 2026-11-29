@@ -53,6 +53,17 @@ internal enum TextVisibility : byte { Visible, Hidden, Collapse }
 /// </summary>
 internal enum FontSizeKeyword : byte { Medium, None, XxSmall, XSmall, Small, Large, XLarge, XxLarge, XxxLarge }
 internal enum OverflowKind : byte { Visible, Hidden, Clip, Scroll, Auto }
+// An intrinsic or extrinsic sizing keyword of width, min-width or max-width (CSS Box Sizing 3/4):
+// min-content, max-content, fit-content and stretch (-webkit-fill-available). None: a length, auto or none.
+internal enum SizeKeyword : byte { None, MinContent, MaxContent, FitContent, Stretch }
+// The width keywords of one box; the matching CssLength property is null while a keyword is set.
+internal readonly record struct SizeKeywords(SizeKeyword Width, SizeKeyword MinWidth, SizeKeyword MaxWidth)
+{
+    internal bool Any => Width != SizeKeyword.None || MinWidth != SizeKeyword.None || MaxWidth != SizeKeyword.None;
+}
+// overflow-clip-margin (CSS Overflow 3/4): the box edge an overflow:clip box clips to and how far beyond it.
+internal enum ClipMarginBox : byte { PaddingBox, ContentBox, BorderBox }
+internal readonly record struct OverflowClipMargin(ClipMarginBox Box, double Length);
 // This is the renderer's bounded outside-list marker selection, not CSS counters.
 // Disclosure is the first summary of a details element: its user-agent marker, a triangle that
 // points right while the details is closed and down while it is open. Author CSS can only replace it
@@ -387,8 +398,17 @@ internal sealed record PlacedImage(PdfImage? Image, double X, double Top, double
 /// that clips what it holds: the page's runs, list markers and images in the given index ranges and the
 /// paint boxes that name it. Parent is the enclosing region's number plus one, or 0.
 /// </summary>
+// The elliptical corner radii of a rounded clip path (horizontal X, vertical Y), in points.
+internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, double TopRightX, double TopRightY,
+    double BottomRightX, double BottomRightY, double BottomLeftX, double BottomLeftY)
+{
+    internal bool Any => TopLeftX > 0 && TopLeftY > 0 || TopRightX > 0 && TopRightY > 0
+        || BottomRightX > 0 && BottomRightY > 0 || BottomLeftX > 0 && BottomLeftY > 0;
+}
+
+// Radii: the rounded corners of a box that clips both axes and has border-radius (default: a rectangle).
 internal sealed record ClipRegion(double X, double Top, double Width, double Height, bool ClipX, bool ClipY,
-    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd)
+    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, CornerRadii Radii = default)
 {
     public int Parent { get; set; }
 }
@@ -587,12 +607,12 @@ internal sealed record BoxStyle
     // content width; the constrained measure follows box-sizing.
     public CssLength? MinWidth { get; set; }
     public CssLength? MaxWidth { get; set; }
-    // Nonnegative minimum content-box height, or border-box with box-sizing.
-    // Only ordinary report panels consume it during PDF page placement.
+    // Nonnegative minimum content-box height, or border-box with box-sizing. A percentage refers to the
+    // containing block's definite height and computes to zero without one (BlockLayout).
     public CssLength? MinHeight { get; set; }
-    // Only explicitly bound images consume a physical maximum height.
+    // Maximum height of block boxes and images; a percentage of an indefinite height is none.
     public CssLength? MaxHeight { get; set; }
-    // Fixed, non-fragmented report panels reject overflow instead of clipping.
+    // Fixed block height; a percentage of an indefinite containing block height is auto.
     public CssLength? Height { get; set; }
     // Explicit before/after page boundaries for ordinary report panels.
     // These never inherit unless the winning CSS keyword is inherit.
@@ -619,11 +639,15 @@ internal sealed record BoxStyle
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
-        PaintEffects Effects, BoxOffsets Offsets)
+        PaintEffects Effects, BoxOffsets Offsets, SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
     }
+    // min-content, max-content, fit-content or stretch on width, min-width and max-width; not inherited.
+    public SizeKeywords SizeKeywords { get => (rare ?? Rare.Default).Sizing; set => rare = (rare ?? Rare.Default) with { Sizing = value }; }
+    // overflow-clip-margin; consumed only where an axis computes to clip; not inherited.
+    public OverflowClipMargin OverflowClipMargin { get => (rare ?? Rare.Default).ClipMargin; set => rare = (rare ?? Rare.Default) with { ClipMargin = value }; }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     private Rare? rare;
@@ -925,6 +949,8 @@ internal sealed class DocumentRoot
     internal LinkTargets? LinkTargets { get; set; }
     /// <summary>The html element's computed text style, which the page context inherits; null without an html element.</summary>
     public TextStyle? RootStyle { get; set; }
+    /// <summary>The html element's computed box; its heights are the basis of body's percentage heights. Null without an html element.</summary>
+    internal BoxStyle? RootBox { get; set; }
     /// <summary>The html element's background-color, which a browser prints over each whole sheet; null without one.</summary>
     public Rgb? CanvasColor { get; set; }
     // Source offset of an html element computed as display:flex, or -1. Layout accepts it only

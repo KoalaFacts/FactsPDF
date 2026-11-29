@@ -9,7 +9,7 @@ internal sealed record BeginBlock(double PaddingTop, BoxStyle Style, double X,
     double? IndivisibleEmptyClosingMargin = null,
     double DeferredBlankParagraphMargin = 0,
     TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
-    RelativeShift? Relative = null) : BlockLayoutStep;
+    RelativeShift? Relative = null, double? MaximumOuterHeight = null) : BlockLayoutStep;
 /// <summary>
 /// The offset of a position:relative box (CSS 2.1 section 9.4.3), in points: right and down are positive.
 /// NegativeZ: the box has a negative z-index, so it paints below the in-flow content around it. A class, so a
@@ -42,16 +42,21 @@ internal static class BlockLayout
     private readonly record struct Frame(IReadOnlyList<BlockChild> Children, int Index, double X,
         double ContentWidth, double Bottom, bool IsRoot, double MarkerGap = 0,
         double MarkerRightX = 0, int KeepUntil = 0, double MarginBottom = 0, bool IsDocumentBody = false,
-        double? ParagraphMarginBasis = null, bool Ellipsis = false);
+        double? ParagraphMarginBasis = null, bool Ellipsis = false, double? DefiniteHeight = null);
 
+    // fragment: the root is a self-contained fragment (a flex item, a table cell's block content), whose
+    // containing block height is not known here. resolved: the font cache intrinsic widths are measured with.
     internal static IEnumerable<BlockLayoutStep> Steps(DocumentRoot root, PdfOptions options,
-        CancellationToken cancellation, ListLayout? lists = null)
+        CancellationToken cancellation, ListLayout? lists = null,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>? resolved = null, bool fragment = false)
     {
         ArgumentNullException.ThrowIfNull(root);
+        resolved ??= new();
         var frames = new Stack<Frame>();
         if (root.FlexRootOffset >= 0)
             FlexLayout.CheckRootFlexNoOp(root, options, cancellation);
-        frames.Push(new(root.Children, 0, options.MarginLeft, options.ContentWidth, 0, true));
+        frames.Push(new(root.Children, 0, options.MarginLeft, options.ContentWidth, 0, true,
+            DefiniteHeight: fragment ? null : RootHeight(root, options)));
         while (frames.Count > 0)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -102,14 +107,35 @@ internal static class BlockLayout
                     if (style.OverflowX == OverflowKind.Scroll || style.OverflowY == OverflowKind.Scroll)
                         throw new FactsPdfException("FPDF1201",
                             "overflow:scroll prints scrollbars, which are not supported; use hidden, clip or visible.", node.SourceOffset);
-                    if ((style.ClipsX || style.ClipsY) && style.Radius)
-                        throw new FactsPdfException("FPDF1201",
-                            "Clipping a box with rounded corners is not supported.", node.SourceOffset);
                     var containing = frame.ContentWidth;
-                    var (marginLeft, _, width) = ResolveMargins(style, containing, node.SourceOffset);
+                    // A percentage height refers to the containing block's definite height; without one it
+                    // computes to auto (height), 0 (min-height) or none (max-height). A fragment's root does
+                    // not know its containing block height, so a percentage there fails.
+                    var percentHeights = style.Height is { IsPercent: true } || style.MinHeight is { IsPercent: true }
+                        || style.MaxHeight is { IsPercent: true };
+                    if (percentHeights && style.HasItems)
+                        throw new FactsPdfException("FPDF1201",
+                            "Percentage heights on a flex or grid container are not supported; use a length.", node.SourceOffset);
+                    if (percentHeights && frame.DefiniteHeight is null && fragment)
+                        throw new FactsPdfException("FPDF1201",
+                            "A percentage height inside a flex item, grid item or table cell refers to a containing block height that is not supported; use a length.",
+                            node.SourceOffset);
+                    if (style.MaxHeight is not null && style.HasItems)
+                        throw new FactsPdfException("FPDF1201",
+                            "max-height is not supported on a flex or grid container.", node.SourceOffset);
+                    if (percentHeights)
+                        style = style with
+                        {
+                            Height = ResolveHeight(style.Height, frame.DefiniteHeight, node.SourceOffset),
+                            MinHeight = ResolveHeight(style.MinHeight, frame.DefiniteHeight, node.SourceOffset),
+                            MaxHeight = ResolveHeight(style.MaxHeight, frame.DefiniteHeight, node.SourceOffset)
+                        };
+                    (double Min, double Max)? contentSizes = NeedsContentSizes(style)
+                        ? ContentSizes(node, options, resolved, cancellation) : null;
+                    var (marginLeft, _, width) = ResolveMargins(style, containing, node.SourceOffset, contentSizes);
                     var x = frame.X + marginLeft;
                     var markerRight = node.Name == "li" ? x - frame.MarkerGap : frame.MarkerRightX;
-                    var box = ResolveBox(style, width, node.SourceOffset, containing);
+                    var box = ResolveBox(style, width, node.SourceOffset, containing, contentSizes);
                     // Margins live outside the painted box. They advance the
                     // vertical cursor once, unlike continuation-page padding.
                     var marginTop = Checked(style.MarginTop.Resolve(containing), node.SourceOffset);
@@ -159,25 +185,28 @@ internal static class BlockLayout
                     var requiredEmptyPaintHeight = node.Name == "hr" ||
                         (noOccupiedChildren && (style.HasLayoutPaint || blankNestedHeight > 0))
                         ? emptyOuterHeight : 0;
-                    // min-height is genuine reserved page space. Content-box
-                    // adds vertical decoration; border-box counts it inside.
-                    var minimumOuterHeight = style.MinHeight is { } minimum
-                        ? (style.BorderBoxSizing
-                            ? Math.Max(minimum.Value, box.Top + box.Bottom)
-                            : minimum.Value + box.Top + box.Bottom)
-                        : 0;
+                    // min-height is genuine reserved page space, height a fixed one and max-height a cap
+                    // TextLayout applies when the content is taller. Content-box adds the vertical
+                    // decoration; border-box counts it inside. min-height wins over max-height and both
+                    // constrain height (CSS 2.1 section 10.7).
+                    var decoration = box.Top + box.Bottom;
+                    double ContentHeight(CssLength length) =>
+                        Math.Max(0, length.Value - (style.BorderBoxSizing ? decoration : 0));
+                    var minimumContent = style.MinHeight is { } minimum ? ContentHeight(minimum) : 0;
+                    double? maximumContent = style.MaxHeight is { } maximum ? ContentHeight(maximum) : null;
+                    double? fixedContent = style.Height is { } fixedHeight
+                        ? Math.Max(minimumContent, Math.Min(ContentHeight(fixedHeight), maximumContent ?? double.PositiveInfinity))
+                        : null;
+                    var minimumOuterHeight = style.MinHeight is not null ? minimumContent + decoration : 0;
                     if (!double.IsFinite(minimumOuterHeight) || minimumOuterHeight > 14_400)
                         throw new FactsPdfException("FPDF1302",
                             "Computed minimum panel height exceeds supported bounds.", node.SourceOffset);
-                    // Fixed-height panels must fit on one page with no clipping.
-                    double? fixedOuterHeight = style.Height is { } fixedHeight
-                        ? (style.BorderBoxSizing
-                            ? Math.Max(fixedHeight.Value, box.Top + box.Bottom)
-                            : fixedHeight.Value + box.Top + box.Bottom)
-                        : null;
+                    double? fixedOuterHeight = fixedContent + decoration;
                     if (!double.IsFinite(fixedOuterHeight ?? 0) || fixedOuterHeight > 14_400)
                         throw new FactsPdfException("FPDF1302",
                             "Computed fixed panel height exceeds supported bounds.", node.SourceOffset);
+                    double? maximumOuterHeight = fixedContent is null ? maximumContent + decoration : null;
+                    if (maximumOuterHeight > 14_400) maximumOuterHeight = null;
                     // Empty blocks (including hr) have no content fragment
                     // over which their percentage outside margins can split.
                     // Preflight both margins and the full empty box together,
@@ -213,7 +242,8 @@ internal static class BlockLayout
                         indivisibleClosingMargin,
                         DeferredBlankParagraphMargin: blankNested ? blankParagraphMargin : 0,
                         Visibility: node.Style.Visibility, BottomEdges: box.Bottom,
-                        Relative: style.RelativePosition ? ResolveRelative(style, containing, node.SourceOffset) : null);
+                        Relative: style.RelativePosition ? ResolveRelative(style, containing, node.SourceOffset) : null,
+                        MaximumOuterHeight: maximumOuterHeight);
                     IReadOnlyList<BlockChild> children = node.Children.Count != 0 && style.IsFlexContainer
                         ? [new FlexLine(node, box.Top + box.Bottom)]
                         : node.Children.Count != 0 && style.IsGridContainer ? [new GridRows(node)]
@@ -223,7 +253,9 @@ internal static class BlockLayout
                          MarginBottom: marginBottom, IsDocumentBody: node.Name == "body" && frame.IsRoot,
                         ParagraphMarginBasis: node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
                             ? containing : null,
-                        Ellipsis: style.TextOverflowEllipsis && style.ClipsX));
+                        Ellipsis: style.TextOverflowEllipsis && style.ClipsX,
+                        // The used content height is the percentage basis of the children when it is definite.
+                        DefiniteHeight: fixedContent));
                     break;
                 }
                 default:
@@ -303,6 +335,9 @@ internal static class BlockLayout
             if (item is not BlockNode child)
                 return false;
             var box = child.BoxStyle;
+            if (box.Height is { IsPercent: true } || box.MinHeight is { IsPercent: true } || box.MaxHeight is not null
+                || box.SizeKeywords.Any)
+                return false;
             if (box.HasLayoutPaint || box.DisplayNone || box.BreakBefore || box.BreakAfter ||
                 box.AvoidBreakInside ||
                 ((box.MinHeight.HasValue || box.Height.HasValue) && child.Children.Count != 0) ||
@@ -366,7 +401,7 @@ internal static class BlockLayout
     internal readonly record struct ResolvedBox(double PaddingLeft, double Top, double Bottom, double Inner, double OuterWidth);
 
     internal static (double Left, double Right, double Available) ResolveMargins(
-        BoxStyle style, double containingWidth, int offset)
+        BoxStyle style, double containingWidth, int offset, (double Min, double Max)? content = null)
     {
         var left = style.MarginLeftAuto ? 0 : Checked(style.MarginLeft.Resolve(containingWidth), offset);
         var right = style.MarginRightAuto ? 0 : Checked(style.MarginRight.Resolve(containingWidth), offset);
@@ -379,7 +414,7 @@ internal static class BlockLayout
         // explicit content width, padding and borders have been resolved.
         // With width:auto, the box already fills the available width, so an
         // auto side resolves to zero, preserving existing full-width behavior.
-        var box = ResolveBox(style, available, offset, containingWidth);
+        var box = ResolveBox(style, available, offset, containingWidth, content);
         // A box wider than its block leaves nothing for an auto margin, which then computes to zero.
         var free = Math.Max(0, available - box.OuterWidth);
         if (style.MarginLeftAuto && style.MarginRightAuto)
@@ -392,8 +427,10 @@ internal static class BlockLayout
         return (left, right, Math.Max(0, containingWidth - left - right));
     }
 
+    // content: the box's content-box min-content and max-content widths, required when width, min-width or
+    // max-width is min-content, max-content or fit-content (see NeedsContentSizes and ContentSizes).
     internal static ResolvedBox ResolveBox(BoxStyle style, double width, int offset,
-        double? percentageBasis = null)
+        double? percentageBasis = null, (double Min, double Max)? content = null)
     {
         double Resolve(CssLength length) => Checked(length.Resolve(percentageBasis ?? width), offset);
         var left = Resolve(style.PaddingLeft);
@@ -405,26 +442,95 @@ internal static class BlockLayout
         var bTop = style.BorderTop.EffectiveWidth;
         var bBottom = style.BorderBottom.EffectiveWidth;
         var edges = left + right + bLeft + bRight;
+        var keywords = style.SizeKeywords;
+        if (NeedsContentSizes(style) && content is null)
+            throw new InvalidOperationException("A content-sized box needs its intrinsic widths.");
+        // A sizing keyword names a content-box width whatever box-sizing says (CSS Box Sizing 3):
+        // fit-content is max-content clamped to the available space, but never below min-content, and
+        // stretch fills the containing block like auto.
+        var sizes = content ?? default;
+        double KeywordContent(SizeKeyword keyword) => keyword switch
+        {
+            SizeKeyword.MinContent => sizes.Min,
+            SizeKeyword.MaxContent => sizes.Max,
+            SizeKeyword.FitContent => Math.Max(sizes.Min, Math.Min(sizes.Max, width - edges)),
+            _ => width - edges
+        };
         // Explicit border-box width includes border and padding, unlike the
         // legacy content-box contract. Auto width still fills available space.
-        var inner = style.Width.HasValue
+        var inner = keywords.Width != SizeKeyword.None ? KeywordContent(keywords.Width)
+            : style.Width.HasValue
             ? Resolve(style.Width.Value) - (style.BorderBoxSizing ? edges : 0)
             : width - edges;
-        if (style.MinWidth.HasValue || style.MaxWidth.HasValue)
+        if (style.MinWidth.HasValue || style.MaxWidth.HasValue
+            || keywords.MinWidth != SizeKeyword.None || keywords.MaxWidth != SizeKeyword.None)
         {
             // CSS min/max constrain the used content or border-box measure,
             // not just the explicitly declared width. This includes width:auto
             // and lets max-width create real free space for auto margins.
-            var measure = style.BorderBoxSizing ? inner + edges : inner;
+            var sizing = style.BorderBoxSizing ? edges : 0;
+            var measure = inner + sizing;
             if (style.MaxWidth.HasValue)
                 measure = Math.Min(measure, Resolve(style.MaxWidth.Value));
+            else if (keywords.MaxWidth != SizeKeyword.None)
+                measure = Math.Min(measure, KeywordContent(keywords.MaxWidth) + sizing);
             if (style.MinWidth.HasValue)
                 measure = Math.Max(measure, Resolve(style.MinWidth.Value)); // min wins over max
-            inner = measure - (style.BorderBoxSizing ? edges : 0);
+            else if (keywords.MinWidth != SizeKeyword.None)
+                measure = Math.Max(measure, KeywordContent(keywords.MinWidth) + sizing);
+            inner = measure - sizing;
         }
         // A box wider than its containing block overflows it; a negative content width computes to zero.
         inner = Math.Max(0, inner);
         return new(left, top + bTop, bottom + bBottom, inner, inner + left + right + bLeft + bRight);
+    }
+
+    /// <summary>Whether width, min-width or max-width is min-content, max-content or fit-content.</summary>
+    internal static bool NeedsContentSizes(BoxStyle style)
+    {
+        var keywords = style.SizeKeywords;
+        return keywords.Width is SizeKeyword.MinContent or SizeKeyword.MaxContent or SizeKeyword.FitContent
+            || keywords.MinWidth is SizeKeyword.MinContent or SizeKeyword.MaxContent or SizeKeyword.FitContent
+            || keywords.MaxWidth is SizeKeyword.MinContent or SizeKeyword.MaxContent or SizeKeyword.FitContent;
+    }
+
+    /// <summary>
+    /// A block box's content-box min-content and max-content widths, measured with the glyph widths the line
+    /// wrapper uses (the flex and table intrinsic sizes). Fails when the content has no content size.
+    /// </summary>
+    internal static (double Min, double Max) ContentSizes(BlockNode node, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
+    {
+        var (min, max) = FlexLayout.ContentSizes(node, options, resolved, cancellation);
+        if (double.IsNaN(max) || !double.IsFinite(min) || !double.IsFinite(max))
+            throw new FactsPdfException("FPDF1202",
+                "min-content, max-content and fit-content need content that can be sized from its content.", node.SourceOffset);
+        return (min, max);
+    }
+
+    // The definite height of html's content box, which body's percentage heights refer to: html's height
+    // resolved against the initial containing block (the page area), constrained by its min-height and
+    // max-height. Null when html's height is auto (Chrome reference pack c11: h-pct-root, h-pct-body-only).
+    private static double? RootHeight(DocumentRoot root, PdfOptions options)
+    {
+        if (root.RootBox is not { Height: { } height } box) return null;
+        var area = options.ContentHeight;
+        var used = Math.Max(0, height.Resolve(area));
+        if (box.MaxHeight is { } maximum) used = Math.Min(used, Math.Max(0, maximum.Resolve(area)));
+        if (box.MinHeight is { } minimum) used = Math.Max(used, Math.Max(0, minimum.Resolve(area)));
+        return double.IsFinite(used) && used <= 14_400 ? used : null;
+    }
+
+    // A percentage height of a definite containing block height, as points; a percentage of an indefinite
+    // one is null (auto, 0 or none for height, min-height and max-height); a length stays as it is.
+    private static CssLength? ResolveHeight(CssLength? length, double? basis, int offset)
+    {
+        if (length is not { IsPercent: true } percent) return length;
+        if (basis is not { } definite) return null;
+        var resolved = percent.Resolve(definite);
+        if (!double.IsFinite(resolved) || resolved > 14_400)
+            throw new FactsPdfException("FPDF1302", "Resolved box height exceeds supported bounds.", offset);
+        return new CssLength(Math.Max(0, resolved));
     }
 
     private static double Checked(double value, int offset)

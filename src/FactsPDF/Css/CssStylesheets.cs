@@ -1681,6 +1681,10 @@ internal sealed class CssStylesheets
             // content generates boxes only for ::before and ::after; on an element it changes
             // nothing (as in a browser), so the validated value is dropped there.
             if (declaration.Property == CssProperty.Content && pseudo == CssPseudoElement.None) return;
+            // Declarations Chrome ignores on table parts (measured, Chrome reference pack c11): overflow on a row,
+            // row group or column clips nothing; width, min-width and max-width do not size a row or row group;
+            // min-height and max-height do not size a row or cell. Each value is validated and dropped.
+            if (TablePartNoOp(subject, declaration.Property)) return;
             if (TablePartDisplay(declaration) && subject is not ("img" or "svg")) return;
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
             // its baseline and blocks ignore vertical-align, so resets such as
@@ -1809,24 +1813,53 @@ internal sealed class CssStylesheets
                      or "td" or "th" or "thead" or "tbody" or "tfoot")))
                 throw new FactsPdfException("FPDF1201",
                     "border-radius is supported only on ordinary report boxes outside lists and tables.", declaration.Offset);
-            // Panels consume their bounded min-height/height; direct JPEG/PNG
-            // images additionally consume vertical limits in ImageLayout.Resolve.
-            // Check every matching declaration, not only the cascade winner.
+            // Block boxes (paragraphs, headings, pre, report panels, lists, list items, body) take height,
+            // min-height and max-height, including percentages of a definite containing block height, which
+            // BlockLayout resolves; html takes them as the basis of its children's percentages; rules take
+            // them; direct images take lengths; a table cell or row takes a length height (its minimum row
+            // height). Check every matching declaration, not only the cascade winner.
             if (declaration.Property is (CssProperty.MinHeight or CssProperty.Height or CssProperty.MaxHeight))
             {
+                var percent = declaration.Value is not ("auto" or "none" or "inherit" or "initial" or "unset")
+                    && CssBoxValues.TryLength(declaration.Value, out var heightLength, out _, 16, allowRem: true, 16, allowEm: true)
+                    && heightLength.IsPercent;
                 var imageHeight = subject is "img" or "svg";
-                var panelHeight = declaration.Property != CssProperty.MaxHeight
-                    && subject is ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
-                        or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
-                    && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                        or "td" or "th" or "thead" or "tbody" or "tfoot");
-                // A rule has no content, so height and min-height only size its empty content box (Chrome's
-                // hr is overflow:hidden), wherever the rule stands.
-                var ruleHeight = subject == "hr" && declaration.Property != CssProperty.MaxHeight;
-                if (!imageHeight && !panelHeight && !ruleHeight)
+                if (imageHeight && percent)
+                    throw new FactsPdfException("FPDF1202",
+                        "Percentage heights are not supported on images.", declaration.Offset);
+                var blockHeight = (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))
+                    && subject is not ("form" or "details" or "summary" or "fieldset")
+                    && !AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot");
+                var cellHeight = declaration.Property == CssProperty.Height && subject is "td" or "th" or "tr";
+                if (cellHeight && percent)
+                    throw new FactsPdfException("FPDF1202",
+                        "Percentage heights on table cells and rows are not supported; use a length.", declaration.Offset);
+                // A rule has no content, so its heights only size its empty content box (Chrome's hr is
+                // overflow:hidden), wherever the rule stands.
+                var ruleHeight = subject == "hr";
+                if (!imageHeight && !blockHeight && !cellHeight && !ruleHeight)
                     throw new FactsPdfException("FPDF1201",
-                        "Height limits apply only to scoped report panels, rules (not max-height) or direct images (max-height: images only).", declaration.Offset);
+                        "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows.", declaration.Offset);
+                // A flex or grid item is sized by its container, which resolves only length heights and
+                // min-heights; its max-height is not part of the flex and grid sizing implemented here.
+                if (percent && parentBox.HasItems)
+                    throw new FactsPdfException("FPDF1201",
+                        "Percentage heights on flex and grid items are not supported; use a length.", declaration.Offset);
+                if (declaration.Property == CssProperty.MaxHeight && parentBox.HasItems && !imageHeight
+                    && declaration.Value is not ("none" or "initial" or "unset"))
+                    throw new FactsPdfException("FPDF1201",
+                        "max-height on a flex or grid item is not supported.", declaration.Offset);
             }
+            // The sizing keywords size a block box from its content (min-content, max-content, fit-content) or
+            // fill its containing block (stretch). Flex and grid items, images, tables and table parts take
+            // their widths from their own layout, which does not resolve the keywords.
+            if (declaration.Property is CssProperty.Width or CssProperty.MinWidth or CssProperty.MaxWidth
+                && CssBoxValues.SizeKeyword(declaration.Value) != SizeKeyword.None
+                && (!(HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject == "hr")
+                    || subject is "html" or "form" or "details" or "summary" or "fieldset" || parentBox.HasItems))
+                throw new FactsPdfException("FPDF1202",
+                    $"{declaration.Name}:{declaration.Value} is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items.",
+                    declaration.Offset);
             // break-inside:avoid moves a block box laid out by the page flow whole to the next page.
             // A table row and header group never split when they fit a fresh fragment, so tr and thead
             // keep avoid as a check in TableLayout. Cell content breaks by lines and units that never
@@ -2038,8 +2071,12 @@ internal sealed class CssStylesheets
             if (!block && CssDeclarations.IsBoxProperty(declaration.Property)
                 && !(inlineBox && InlineBoxProperty(declaration.Property))
                 // overflow and text-overflow do nothing on an inline box, as in a browser; table parts need their own geometry.
-                && !(declaration.Property is CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow
+                && !(declaration.Property is CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow or CssProperty.OverflowClipMargin
                     && subject is not ("table" or "thead" or "tbody" or "tfoot" or "tr" or "td" or "th" or "caption" or "col" or "colgroup"))
+                // A row's height is its minimum height (TableLayout); html's heights are the basis of
+                // its children's percentage heights (DocumentRoot.RootBox).
+                && !(declaration.Property == CssProperty.Height && subject == "tr")
+                && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight && subject == "html")
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
@@ -2635,10 +2672,11 @@ internal sealed class CssStylesheets
         // A list marker shows only on a list item, and a list item lies directly in a list.
         if (property is CssProperty.ListStyleType or CssProperty.ListStylePosition
             && subject is not ("ol" or "ul" or "menu" or "li")) return true;
-        // Height limits apply to report panels and images only; elsewhere even auto and none are rejected.
+        // Height limits apply to block boxes, rules and images; elsewhere even auto and none are rejected.
         // initial and unset give those, and inherit gives the parent's limit, which must then be none.
         if (property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight
-            && !(subject is "img" or "svg" || property != CssProperty.MaxHeight && ReportPanel(subject)))
+            && !(subject is "img" or "svg" or "hr" || HtmlDocumentReader.ParagraphTag(subject)
+                || HtmlDocumentReader.Container(subject) && subject is not ("html" or "form" or "details" or "summary" or "fieldset")))
         {
             var inherited = property switch
             {
@@ -2977,6 +3015,17 @@ internal sealed class CssStylesheets
             || CssBoxValues.TryLength(declaration.Value, out var length, out _, rootFontSize: 16,
                 allowRem: true, elementFontSize: 16, allowEm: true) && length.Value == 0;
     }
+
+    // The declarations Chrome ignores on table parts (Chrome reference pack c11: ovf-tr-tbody, tw-tr-width,
+    // h-td-minmax, h-tr-minmax): overflow on rows, row groups and columns, widths on rows and row groups,
+    // and min-height/max-height on rows and cells.
+    private static bool TablePartNoOp(string subject, CssProperty property) =>
+        property is CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.OverflowClipMargin
+            && subject is "tr" or "thead" or "tbody" or "tfoot" or "col" or "colgroup"
+        || property is CssProperty.Width or CssProperty.MinWidth or CssProperty.MaxWidth
+            && subject is "tr" or "thead" or "tbody" or "tfoot"
+        || property is CssProperty.MinHeight or CssProperty.MaxHeight
+            && subject is "tr" or "td" or "th";
 
     // The box properties an inline element lays out as an inline box (InlineBox).
     private static bool InlineBoxProperty(CssProperty property) =>

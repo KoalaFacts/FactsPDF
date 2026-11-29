@@ -431,6 +431,17 @@ internal static class TableLayout
                 CheckHeight(height + pending + cellEdges.Bottom, cell.SourceOffset);
                 var naturalHeight = height + pending + cellEdges.Bottom;
                 rowHeight = Math.Max(rowHeight, naturalHeight);
+                // A cell's height is a minimum height for its row (CSS 2.1 section 17.5.3): its content box plus
+                // padding and borders, or its border box with box-sizing:border-box (Chrome reference pack c11:
+                // h-td). Its content keeps its vertical alignment within the taller row.
+                if (cell.BoxStyle.Height is { IsPercent: false } cellHeight)
+                {
+                    var cellEdgeHeight = cellEdges.Top + cellEdges.Bottom;
+                    var specified = cell.BoxStyle.BorderBoxSizing
+                        ? Math.Max(cellHeight.Value, cellEdgeHeight) : cellHeight.Value + cellEdgeHeight;
+                    CheckHeight(specified, cell.SourceOffset);
+                    rowHeight = Math.Max(rowHeight, specified);
+                }
                 placements.Add(new(cell.BoxStyle.VerticalAlign, cell.SourceOffset, naturalHeight,
                     cellRunStart, runs.Count, cellImageStart, images.Count,
                     cellImageBoxStart, imageBoxes.Count, cellDiscStart, discs?.Count ?? 0));
@@ -439,6 +450,12 @@ internal static class TableLayout
                     cell.BoxStyle, cell.Style.Color, cell.SourceOffset, units.ToArray());
                 x += cellWidth;
                 if (!double.IsFinite(x)) throw Geometry("Cell coordinate must remain finite.", cell.SourceOffset);
+            }
+            // A row's height is the minimum height of the row (Chrome reference pack c11: h-tr).
+            if (row.Box.Height is { IsPercent: false } rowSpecified)
+            {
+                CheckHeight(rowSpecified.Value, row.SourceOffset);
+                rowHeight = Math.Max(rowHeight, rowSpecified.Value);
             }
             if (rowExtra is not null) rowHeight += rowExtra[rowNumber];
             // Resolve a predecessor only after the next occupied row has been
