@@ -130,7 +130,7 @@ internal static partial class FlexLayout
             {
                 (leading, between) = style.JustifyContent switch
                 {
-                    FlexJustify.End => (free, 0d),
+                    FlexJustify.End or FlexJustify.FlexEnd or FlexJustify.Right => (free, 0d),
                     FlexJustify.Center => (free / 2, 0d),
                     FlexJustify.SpaceBetween => columns > 1 ? (0d, free / (columns - 1)) : (0d, 0d),
                     FlexJustify.SpaceAround => (free / columns / 2, free / columns),
@@ -215,6 +215,7 @@ internal static partial class FlexLayout
             if (box.MinWidth is { } lower) target = Math.Max(target, ContentOf(lower));
             item.Target = target;
         }
+        item.LayoutWidth = item.Target;
         // Auto margins take the area's free space, then justify-self places the item.
         var free = area - item.Outer;
         if (free > Epsilon)

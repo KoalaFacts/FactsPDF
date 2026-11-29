@@ -798,7 +798,17 @@ internal static class TextLayout
             }
             if (step is LayoutFlexLine flex)
             {
-                PlaceItemRow(FlexLayout.Measure(flex, o, resolved, budget, cancellation), flex.Container.SourceOffset, 0);
+                // Flex lines (or column items) are placed unit by unit; the gap between two units
+                // also stands for any empty unit between them.
+                var units = FlexLayout.Measure(flex, o, resolved, budget, cancellation, out var unitGap);
+                var lead = 0d;
+                for (var i = 0; i < units.Count; i++)
+                {
+                    if (i > 0) lead += unitGap;
+                    if (FlexLayout.IsEmpty(units[i])) continue;
+                    PlaceItemRow(units[i], flex.Container.SourceOffset, lead);
+                    lead = 0;
+                }
                 return;
             }
             if (step is LayoutGrid grid)
