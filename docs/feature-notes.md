@@ -918,7 +918,7 @@ failures explicit (full contracts in [CSS stylesheets](css-stylesheets.md#proper
 
 ### Relative bold/light styling for report text (source-only)
 
-Use `font-weight:bolder` or `font-weight:lighter` in existing paragraphs, headings and spans to select the explicitly configured **bold** or **normal** TrueType role. For example, a bold inspection card can contain a lighter detail line and a bold status. The PDF really changes font metrics, embedded faces, text wrapping and pagination. This deliberately bounded two-role model does not synthesize CSS 100–900 weights or discover fonts: missing bold faces fail with `FPDF1507`, preserving the previous PDF.
+Use `font-weight:bolder` or `font-weight:lighter` in existing paragraphs, headings and spans to select the explicitly configured **bold** or **normal** TrueType role. For example, a bold inspection card can contain a lighter detail line and a bold status. The PDF really changes font metrics, embedded faces, text wrapping and pagination. This two-role model does not interpolate CSS 100–900 weights or discover fonts: a missing bold face is synthesized from the normal one as Chrome does ([synthesized styles](font-styles.md#synthesized-bold-and-italic)), and only a document with no supplied font fails with `FPDF1507`.
 
 [48-entry report](../examples/report-relative-font-weights.html) · [Independent explicit-role control](../examples/report-relative-font-weights-oracle.html) · [Exact scope](css-stylesheets.md#bounded-bolderlighter-font-roles-for-report-typography-source-only). Source `e94987af`; no new installable candidate or customer distribution rights.
 
@@ -947,8 +947,8 @@ customer licence is implied. [Exact limits](css-stylesheets.md#bounded-font-size
 in exact hundred steps from `100` to `900`. Values `100`–`500` select the
 caller-supplied normal font chain and `600`–`900` the caller-supplied bold
 chain, including inline labels, CSS selectors and cascade. Real font advances
-affect PDF line wrapping and pagination. Missing bold resources fail explicitly;
-FactsPDF does not synthesize variable weights. See the
+affect PDF line wrapping and pagination. Missing bold resources are synthesized
+from the normal chain as Chrome does; FactsPDF does not interpolate variable weights. See the
 [64-entry example](../examples/report-numeric-font-weights.html) and
 [font role contract](font-styles.md). This source addition is not a new
 public NuGet binary or stable CSS Fonts implementation.
