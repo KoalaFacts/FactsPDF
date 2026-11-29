@@ -37,6 +37,8 @@ internal sealed class CssPageRules
 
     /// <summary>Whether any page-margin box (@top-left ... @bottom-right) was declared.</summary>
     internal bool HasMarginBoxes => Array.Exists(boxes, box => box is not null);
+    /// <summary>Whether a rule sets the page size or a margin, which changes the page area.</summary>
+    internal bool ChangesPageArea => size is not null || Array.Exists(margins, m => m is not null);
 
     private static bool Wins(bool important, int order, bool currentImportant, int currentOrder)
         => important != currentImportant ? important : order >= currentOrder;
