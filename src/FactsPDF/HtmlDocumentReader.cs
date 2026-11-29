@@ -366,6 +366,7 @@ internal static class HtmlDocumentReader
         DataUriImages? dataImages = null;
         SvgDocument? svg = null;
         var controlGlyphs = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
+        FormContext? forms = null;
         // html, head and body frames the HTML parser implied (HtmlImpliedElements): they are part of
         // the tree selectors see, but no element or depth limit counts them.
         var impliedOpen = 0; var impliedHead = false;
@@ -776,7 +777,8 @@ internal static class HtmlDocumentReader
             if (!(ParagraphTag(name) || Container(name) || InlineTag(name) || TableMarkup.IsTag(name)
                 || VoidInlineTag(name) || ReplacedTag(name) || HiddenTag(name) || FormControls.Tag(name)
                 || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base"))
-                throw new FactsPdfException("FPDF1102", $"Element '{name}' is not supported in this development slice.", token.Offset);
+                throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason(name)
+                    ?? $"Element '{name}' is not supported in this development slice.", token.Offset);
             if (token.Kind == HtmlTokenKind.End)
             {
                 if (stack.Count == 1 || stack[^1].Name != name)
@@ -1220,7 +1222,8 @@ internal static class HtmlDocumentReader
                     label = string.Join(' ', labelBuilder.ToString().Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries));
                 }
                 svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
-                var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs);
+                forms ??= new FormContext(path, sheets);
+                var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs, forms);
                 path.RemoveAt(path.Count - 1);
                 if (control is null) continue;
                 AddReplaced(control, name, token.Offset);

@@ -693,7 +693,7 @@ followed by `<script` (the double-escaped form, where a browser would not end th
 `</script>`) fails `FPDF1101` instead of guessing (`ScriptElementTests.cs`). `noscript` is dropped the
 same way (see the next section).
 
-### Form controls: button and text fields (source only)
+### Form controls: button, text fields, checkboxes and radio buttons (source only)
 
 `button`, `input` and `input type=hidden` print as Chrome's native controls instead of failing `FPDF1102`.
 A control is an atomic inline box: a vector rounded rectangle (inset 0.5px, radius 2px) filled and stroked
@@ -702,11 +702,26 @@ Chrome's metrics (probed with DejaVu faces): a push button is 16px wider than it
 content box is `size * avg + (max - avg)` wide (`size` 20 by default, an invalid value falls back to 20), and both are 6px taller than one
 `line-height:normal` line. Button fill is #efefef, text-field fill white with a 0.75-alpha stroke, a placeholder #757575.
 Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), submit, reset, button, hidden,
-with `value`, `placeholder`, `size`, `name` and the other attributes that change nothing on paper. Fails explicitly:
-other input types (`FPDF1103`), elements inside a button (`FPDF1101`), disabled and readonly, an empty button label,
-author width, height, padding, margin, border, background or display on a control (`FPDF1201`), a value wider than
-the field (`FPDF1302`), no supplied font (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
-`select`, `textarea`, `meter` and `progress` still fail `FPDF1102` (`FormControlTests.cs`).
+checkbox and radio, with `value`, `placeholder`, `size`, `name`, `checked`, `readonly` (a read-only field paints like an
+editable one) and the other attributes that change nothing on paper. Fails explicitly:
+other input types (`FPDF1103`), elements inside a button (`FPDF1101`), disabled, a control inside a `fieldset disabled`
+and two checked radio buttons with one name (`FPDF1103`), an empty button label,
+author width, height, padding, margin, border, background or display on a control, `appearance:none`/`base` that can reach
+a control, `accent-color` with a checked checkbox or radio button, and any control on a dark `color-scheme` page (`FPDF1201`),
+a value wider than the field (`FPDF1302`), no supplied font for a control with text (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
+`select`, `selectedcontent`, `textarea`, `meter`, `progress`, `legend`, `option`/`optgroup` outside a `datalist` and
+`ruby`/`rt`/`rp` still fail `FPDF1102`, each with a message naming what Chrome paints (`FormControlTests.cs`).
+
+Checkboxes and radio buttons are Chrome's 13px native parts (NativeThemeBase `PaintCheckbox` and `PaintRadio`) drawn as
+vector paths, not glyphs, inside the user-agent margins (checkbox `3px 3px 3px 4px`, radio `3px 3px 0 5px`), with the
+bottom of the part on the text baseline. Unchecked: a white background inset 0.2px under a 1px #767676 stroke inset 0.5px,
+radius 2px for the checkbox and a circle for the radio. A checked checkbox fills the background with the accent #0075ff,
+drops the border and strokes a white check mark (from 20%/50% down to 40%/70%, up to 80%/20% of the part, 2.08px wide);
+a checked radio button strokes its border in the accent and fills an accent dot inset 20%. A `vertical-align` length or
+percentage now raises a control's own baseline (its text baseline, or the bottom of a checkbox part) rather than its
+bottom edge. The form-state pseudo-classes follow the markup (`:checked`, `:enabled`, `:disabled`, `:read-write`,
+`:placeholder-shown`, `:default` on checkable controls); those that need validation or other controls fail `FPDF1203`
+where they could match (`FormStateSelectorTests.cs`).
 
 ### More HTML elements, printed as Chrome prints them (source only)
 

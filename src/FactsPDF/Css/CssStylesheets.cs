@@ -117,6 +117,12 @@ internal sealed class CssStylesheets
     /// (stylesheet or style attribute) if declared, else the first valid meta color-scheme.</summary>
     internal bool Dark => budget.RootDark ?? metaDark;
 
+    /// <summary>Where an appearance:none or base declaration that could reach a form control was written, or -1.</summary>
+    internal int AppearanceOffset => budget.AppearanceOffset;
+
+    /// <summary>Where an accent-color declaration other than auto was written, or -1.</summary>
+    internal int AccentColorOffset => budget.AccentColorOffset;
+
     /// <summary>The document's element positions, built by <see cref="TrackPositions"/> only when a
     /// selector needs them.</summary>
     internal HtmlElementPositions? Positions { get; private set; }
