@@ -416,6 +416,32 @@ Actual CI, independent review, human page approval and commercial
 distribution remain separate and must not be inferred from the audit.
 
 
+## 29 November 2026: compatibility audit of the R5dx to R5el features
+
+One snapshot (`audit-2026-11-29.compat-site-audit`, audited 2026-11-29) records the features
+merged since the user-agent stylesheet: the Native AOT platform matrix, Selectors 4 and CSS
+syntax recovery, sibling combinators, nesting, `@layer`, keyframes at time zero, math functions,
+viewport units and modern colours, twenty-four more HTML elements, the first form controls,
+twelve more CSS properties, overflow, clipping and line breaking, the re-audit quick fixes,
+Tagged PDF, the block and inline box models (main `c25b09b2785e2aecfe173664c2134bf821e9e9d4`),
+and the HTML tree builder, media queries and resources, paint effects and font families
+(PR #410 head `75512f6f207f850eddb69539cbcaf0b482b3cb89`, the `last_audited_commit` of those
+rows). 194 stable-ID rows change status, scope, limitations, failure codes, test reference and
+audit commit/date; the other 224 rows keep their provenance. No status is lowered. Where a
+proposal described only the new increment of a row that stays partial (the inline box model
+rows, `value.length.relative`, `css.font-size`, `css.word-spacing`, `css.height`, `html.body`),
+the earlier scope and limitations are kept and the increment is appended after a dated
+"2026-11-29 更新" marker that supersedes conflicting earlier text. `selector.nesting`, `attr.13`
+and `html.address`, proposed twice, combine both proposals so neither the nesting positions
+of the later Selectors 4 work nor the Tagged PDF alternate text is dropped. Totals move from
+full 45, partial 271, none 94, unknown 6, n/a 2 to full 84, partial 299, none 30, unknown 3,
+n/a 2 (418 records; `accepted_css_property_count` unchanged); the `FPDF1102` search now
+finds 17 records. Current dataset SHA-256:
+`591e3d5f80c72f7c01f52ca1021cf5eff3dc47c0e9f8fc4374541ddfc83a88f2`; English layer
+`site/src/audit-english-compat-site-audit.mjs`, ordered source-text SHA-256
+`1dd648895bbc259279fe7e0f081a159fe7c89488187a47955a7efb20ec795cd4` (1,024 strings). The
+entries below describe the state at their own dates.
+
 ## Cell lists, table placement and table width limits
 
 A candidate change replaces strings in place for the `html.ul`, `html.ol`, `html.li` and
