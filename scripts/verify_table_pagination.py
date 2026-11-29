@@ -24,7 +24,9 @@ def html(case):
     rows = ''.join(f'<tr><td>R{i:03}</td><td>{"记录" if case["bilingual"] else "Record"}</td></tr>' for i in range(1, case['count']+1))
     return ("<!doctype html><style>html,body{margin:0}td,th{vertical-align:top;padding:4pt;border:1pt solid #24445a;background-color:#f4f7fa}"
             "th{font-weight:normal;background-color:#dce7ef}</style>" + lead
-            + "<table style='width:480pt;font-size:12pt;line-height:1.5'><colgroup><col style='width:80pt'>"
+            # border-spacing:0 keeps the pinned 28pt rows abutting at x=36: these fixtures prove row pagination
+            # and repeated headers, not Chrome's default 2px spacing (covered by the table spacing tests).
+            + "<table style='border-spacing:0;width:480pt;font-size:12pt;line-height:1.5'><colgroup><col style='width:80pt'>"
             "<col style='width:400pt'></colgroup>" + header + '<tbody>' + rows + '</tbody></table>')
 
 

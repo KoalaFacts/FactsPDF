@@ -26,7 +26,9 @@ def create(directory):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     image = next(x for x in create_png(directory)['cases'] if x['name'] == 'rgba')
-    common = ('<style>body{margin:0}table{width:300pt;font-size:10pt;line-height:1.2}'
+    # border-spacing:0 keeps the authored cell edges (image x 45/63/81, top 45, 22 rows a page): these fixtures
+    # prove image placement, reuse and pagination inside cells, not Chrome's default 2px border-spacing.
+    common = ('<style>body{margin:0}table{border-spacing:0;width:300pt;font-size:10pt;line-height:1.2}'
               'td,th{vertical-align:top;padding:5pt;border:1pt solid #718096}th{font-weight:normal}'
               '.logo{background-color:#204060}img{width:66pt;padding:2pt;border:1pt solid #cc5500}'
               '</style>')

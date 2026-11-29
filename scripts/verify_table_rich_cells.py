@@ -27,7 +27,9 @@ BORDER = [36, 68, 90]
 IMAGE_BORDER = [204, 85, 0]
 QUADRANTS = [(240, 20, 40, 255), (20, 220, 60, 128),
              (30, 50, 230, 0), (40, 70, 200, 255)]
-COMMON = ('<style>body{margin:0}p{margin:0 0 8pt}table{width:200pt;font-size:10pt;line-height:1.2}'
+# border-spacing:0 keeps the authored cell edges (column boundaries at x 76 and 116, rows from top 36): these
+# fixtures prove colspan, rich-content and pagination geometry inside cells, not Chrome's 2px border-spacing.
+COMMON = ('<style>body{margin:0}p{margin:0 0 8pt}table{border-spacing:0;width:200pt;font-size:10pt;line-height:1.2}'
           'td,th{vertical-align:top;padding:4pt;border:1pt solid #24445a;background-color:#e4f3f0}'
           'th{font-weight:normal}'
           'img{width:50%;padding:2pt;border:1pt solid #cc5500}</style>')
