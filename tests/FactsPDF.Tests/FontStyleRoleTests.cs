@@ -145,12 +145,11 @@ public sealed class FontStyleRoleTests
         var options = new PdfOptions { Fonts = [Font()] };
         var pdf = Encoding.Latin1.GetString(Pdf("<p>A<b>A</b><i>A</i></p>", options));
         Assert.That(System.Text.RegularExpressions.Regex.Count(pdf, "/Subtype /Type0"), Is.EqualTo(1));
-        // 12pt is 16px, between Skia's 9px (1/24) and 36px (1/32) keys: 16 * (1/24 + 7/27 * (1/32 - 1/24)) px = 0.467593pt.
-        Assert.That(pdf, Does.Contain("0 0 0 RG 0.467593 w 2 Tr 1 0 0 1 "));
+        // Chrome's printed fake bold widens each outline by 1/64 em per side at every size: a 12pt stroke of 0.375pt.
+        Assert.That(pdf, Does.Contain("0 0 0 RG 0.375 w 2 Tr 1 0 0 1 "));
         Assert.That(pdf, Does.Contain(" rg 1 0 0.25 1 "));
-        Assert.That(PdfFont.FakeBoldStrokeWidth(6.75), Is.EqualTo(9d / 24 * 0.75).Within(1e-9), "9px: 1/24 px, in points.");
-        Assert.That(PdfFont.FakeBoldStrokeWidth(27), Is.EqualTo(0.84375).Within(1e-9), "36px: 1/32.");
-        Assert.That(PdfFont.FakeBoldStrokeWidth(15), Is.EqualTo(20 * (1d / 24 + 11d / 27 * (1d / 32 - 1d / 24)) * 0.75).Within(1e-9), "20px interpolates.");
+        Assert.That(PdfFont.FakeBoldStrokeWidth(6), Is.EqualTo(0.1875).Within(1e-9), "small text is not widened more in print");
+        Assert.That(PdfFont.FakeBoldStrokeWidth(40), Is.EqualTo(1.25).Within(1e-9));
     }
 
 

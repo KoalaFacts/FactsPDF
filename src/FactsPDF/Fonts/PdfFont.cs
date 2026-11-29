@@ -78,17 +78,13 @@ public sealed class PdfFont
     }
 
     /// <summary>
-    /// The stroke width (in points) Skia gives a fake bold glyph at a font size in points: the text size
-    /// in CSS pixels times SkScalerContext's kStdFakeBoldInterpKeys/Values ratio, 1/24 at 9px or less,
-    /// 1/32 at 36px or more and linear in between. Stroked with the fill, the outline grows by half the
-    /// width on each side.
+    /// The stroke width (in points) of a fake bold glyph at a font size in points: a 32nd of the size at
+    /// every size. Chrome prints fake bold as a Type3 font whose glyphs Skia emboldens once at the
+    /// font's units-per-em size, where SkScalerContext's kStdFakeBoldInterpKeys/Values ratio is 1/32
+    /// (its 1/24 for small screen text never applies in print); DejaVu Sans "i" grows from 193..377 to
+    /// 161..409 of 2048 units. Stroked with the fill, the outline grows by half the width on each side.
     /// </summary>
-    internal static double FakeBoldStrokeWidth(double fontSize)
-    {
-        var pixels = fontSize / 0.75;
-        var ratio = pixels <= 9 ? 1d / 24 : pixels >= 36 ? 1d / 32 : 1d / 24 + (pixels - 9) / 27 * (1d / 32 - 1d / 24);
-        return pixels * ratio * 0.75;
-    }
+    internal static double FakeBoldStrokeWidth(double fontSize) => fontSize / 32;
 
     /// <summary>The horizontal skew of Chrome's fake italic (Skia setSkewX(-1/4) in y-down space): x grows by a quarter of y.</summary>
     internal const double FakeItalicSkew = 0.25;
