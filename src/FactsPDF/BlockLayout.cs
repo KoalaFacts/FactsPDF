@@ -8,7 +8,16 @@ internal sealed record BeginBlock(double PaddingTop, BoxStyle Style, double X,
     double? FixedOuterHeight = null,
     double? IndivisibleEmptyClosingMargin = null,
     double DeferredBlankParagraphMargin = 0,
-    TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0) : BlockLayoutStep;
+    TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
+    RelativeShift? Relative = null) : BlockLayoutStep;
+/// <summary>
+/// The offset of a position:relative box (CSS 2.1 section 9.4.3), in points: right and down are positive.
+/// NegativeZ: the box has a negative z-index, so it paints below the in-flow content around it.
+/// </summary>
+internal readonly record struct RelativeShift(double Dx, double Dy, bool NegativeZ)
+{
+    internal bool Moves => Dx != 0 || Dy != 0;
+}
 internal sealed record EndBlock(double PaddingBottom, double MarginBottom = 0) : BlockLayoutStep;
 internal sealed record LayoutParagraph(Paragraph Paragraph, double ContentX, double ContentWidth,
     ListMarker? Marker = null, double MarkerRightX = 0, bool Ellipsis = false) : BlockLayoutStep;
@@ -202,7 +211,8 @@ internal static class BlockLayout
                         minimumOuterHeight, box.Bottom + marginBottom, fixedOuterHeight,
                         indivisibleClosingMargin,
                         DeferredBlankParagraphMargin: blankNested ? blankParagraphMargin : 0,
-                        Visibility: node.Style.Visibility, BottomEdges: box.Bottom);
+                        Visibility: node.Style.Visibility, BottomEdges: box.Bottom,
+                        Relative: style.RelativePosition ? ResolveRelative(style, containing, node.SourceOffset) : null);
                     IReadOnlyList<BlockChild> children = node.Children.Count != 0 && style.IsFlexContainer
                         ? [new FlexLine(node, box.Top + box.Bottom)]
                         : node.Children.Count != 0 && style.IsGridContainer ? [new GridRows(node)]
@@ -219,6 +229,23 @@ internal static class BlockLayout
                     throw new InvalidOperationException("Unexpected block layout child.");
             }
         }
+    }
+
+    // The used offset of a relatively positioned box (CSS 2.1 section 9.4.3): left wins over right and top
+    // over bottom (left-to-right, horizontal-tb), auto on both sides is zero, and one side alone moves the
+    // box by its opposite. Left and right percentages refer to the containing block's width.
+    internal static RelativeShift ResolveRelative(BoxStyle style, double containingWidth, int sourceOffset)
+    {
+        if (style.InsetTop is { IsPercent: true } || style.InsetTop is null && style.InsetBottom is { IsPercent: true })
+            throw new FactsPdfException("FPDF1201",
+                "A percentage top or bottom on a relatively positioned box refers to its containing block's height, which is not supported; use a length.",
+                sourceOffset);
+        var dx = style.InsetLeft is { } left ? left.Resolve(containingWidth)
+            : style.InsetRight is { } right ? -right.Resolve(containingWidth) : 0;
+        var dy = style.InsetTop is { } top ? top.Value : style.InsetBottom is { } bottom ? -bottom.Value : 0;
+        if (!double.IsFinite(dx) || !double.IsFinite(dy) || Math.Abs(dx) > 14_400 || Math.Abs(dy) > 14_400)
+            throw new FactsPdfException("FPDF1302", "Resolved box offset exceeds supported bounds.", sourceOffset);
+        return new(dx, dy, style.ZIndex < 0);
     }
 
     // An exact zero percent is zero at every containing width. Treat it like

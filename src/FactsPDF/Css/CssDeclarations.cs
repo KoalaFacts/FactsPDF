@@ -16,6 +16,8 @@ internal enum CssProperty
     ColumnGap, RowGap, Order, Content, GridTemplateColumns, JustifyItems, JustifySelf,
     BackgroundClip, TableLayout, Hyphens, ObjectFit, ObjectPosition, CounterReset, CounterIncrement, CounterSet,
     TabSize, LineBreak, Visibility, OverflowX, OverflowY, TextOverflow,
+    // position, the four physical box offsets (inset and the logical insets expand into them) and z-index.
+    Position, InsetTop, InsetRight, InsetBottom, InsetLeft, ZIndex,
     // The animation longhands the cascade carries (CssAnimations): lists of layers, applied as a
     // keyframe state rather than to a style, so they stay the last cascade slots.
     AnimationName, AnimationDuration, AnimationDelay, AnimationIterationCount, AnimationDirection,
@@ -283,7 +285,33 @@ internal static class CssDeclarations
         or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
         or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
         or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet
+        || IsPositionProperty(property)
         || CssFlexValues.IsFlexOrGridProperty(property);
+
+    /// <summary>position, top, right, bottom, left (the offsets every inset form expands into) and z-index.</summary>
+    internal static bool IsPositionProperty(CssProperty property) => property is >= CssProperty.Position and <= CssProperty.ZIndex;
+
+    /// <summary>
+    /// A box offset as computed: auto (null), or a signed length or percentage. The percentage of a calc()
+    /// sum (P%+Npt) keeps its fixed part's sign; a negative percentage is written with a leading minus.
+    /// </summary>
+    internal static CssLength? Offset(string value, int offset, double rootFontSize, double elementFontSize)
+    {
+        if (value == "auto") return null;
+        var negative = value.StartsWith('-');
+        var mixed = value.IndexOf('%') is var percentAt and > 0 && percentAt < value.Length - 1;
+        var magnitude = !mixed && (negative || value.StartsWith('+')) ? value[1..] : value;
+        if (magnitude.Length == 0 || magnitude[0] is '-' or '+' && !mixed
+            || !CssBoxValues.TryLength(magnitude, out var length, out _, rootFontSize, allowRem: true, elementFontSize, allowEm: true))
+            throw new FactsPdfException("FPDF1202", "Box offsets (top, right, bottom, left, inset) take auto, a length or a percentage.", offset);
+        return negative && !mixed ? length with { Value = -length.Value } : length;
+    }
+
+    /// <summary>z-index as computed: auto (null) or a CSS integer.</summary>
+    internal static int? ZIndex(string value, int offset) =>
+        value == "auto" ? null
+        : int.TryParse(value, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var z)
+            ? z : throw new FactsPdfException("FPDF1202", "z-index takes auto or an integer.", offset);
 
     // Vertical panel margins have a distinct box-level meaning: they sit
     // outside decorations. Paragraphs/headings retain TextStyle margins.
@@ -319,6 +347,38 @@ internal static class CssDeclarations
         if (CssFlexValues.IsFlexOrGridProperty(property))
         {
             CssFlexValues.Apply(current, parent, declaration, rootFontSize, elementFontSize);
+            return current;
+        }
+        if (property == CssProperty.Position)
+        {
+            // absolute, fixed and sticky fail when parsed; the cascade sees static, relative or a CSS-wide keyword.
+            current.RelativePosition = value switch
+            {
+                "relative" => true, "static" => false,
+                _ when wide => from.RelativePosition,
+                _ => throw new FactsPdfException("FPDF1202", "position supports static and relative.", declaration.Offset)
+            };
+            return current;
+        }
+        if (property is CssProperty.InsetTop or CssProperty.InsetRight or CssProperty.InsetBottom or CssProperty.InsetLeft)
+        {
+            var inset = wide ? property switch
+            {
+                CssProperty.InsetTop => from.InsetTop, CssProperty.InsetRight => from.InsetRight,
+                CssProperty.InsetBottom => from.InsetBottom, _ => from.InsetLeft
+            } : Offset(value, declaration.Offset, rootFontSize, elementFontSize);
+            switch (property)
+            {
+                case CssProperty.InsetTop: current.InsetTop = inset; break;
+                case CssProperty.InsetRight: current.InsetRight = inset; break;
+                case CssProperty.InsetBottom: current.InsetBottom = inset; break;
+                default: current.InsetLeft = inset; break;
+            }
+            return current;
+        }
+        if (property == CssProperty.ZIndex)
+        {
+            current.ZIndex = wide ? from.ZIndex : ZIndex(value, declaration.Offset);
             return current;
         }
         if (property is CssProperty.OverflowX or CssProperty.OverflowY)

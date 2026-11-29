@@ -163,7 +163,7 @@ internal sealed class CssStylesheets
         if (options.MaxCssCharacters < 1 || options.MaxCssSelectors < 1 || options.MaxCssDeclarations < 1 || options.MaxCssMatchOperations < 1 || options.MaxCssCustomProperties < 1)
             throw new ArgumentOutOfRangeException(nameof(options), "CSS budgets must be positive.");
         this.options = options;
-        winners = pooledWinners ?? new Winner?[(int)CssProperty.TextOverflow + 1];
+        winners = pooledWinners ?? new Winner?[(int)CssProperty.ZIndex + 1];
         userAgentWinners = pooledUserAgentWinners ?? new Winner?[UserAgentStyleSheet.Properties.Length];
         pooledWinners = pooledUserAgentWinners = null;
         lastCreated = this;
@@ -1127,6 +1127,21 @@ internal sealed class CssStylesheets
                 if (!current.HasValue || reverting.Beats(current.Value)) winners[(int)declaration.Property] = reverting;
                 return;
             }
+            // A negative z-index puts a flex or grid item (positioned or not) below its container's
+            // background, which the single paint layer cannot draw.
+            if (declaration.Property == CssProperty.ZIndex && parentBox.HasItems
+                && (declaration.Value == "inherit" ? parentBox.ZIndex : declaration.Value is "auto" or "initial" or "unset" ? null
+                    : CssDeclarations.ZIndex(declaration.Value, declaration.Offset)) < 0)
+                throw new FactsPdfException("FPDF1201",
+                    "A negative z-index on a flex or grid item paints it below its container, which is not supported.", declaration.Offset);
+            // position, the box offsets and z-index are laid out on the boxes that take position:relative
+            // (PositionHost); everywhere else the box stays static, where the offsets move nothing.
+            if (CssDeclarations.IsPositionProperty(declaration.Property) && subject != "br"
+                && !PositionHost(subject, path, pseudo))
+            {
+                CheckUnpositioned(declaration, subject, parentBox);
+                return;
+            }
             // all:initial|inherit|unset gives display its initial value (inline) or the parent's. The report
             // renderer lays out inline text and replaced elements inline and report panels as blocks, so
             // the keyword is accepted where it leaves the element's display as it is and fails where it
@@ -2049,6 +2064,38 @@ internal sealed class CssStylesheets
             or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
         && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
             or "td" or "th" or "thead" or "tbody" or "tfoot");
+
+    // The boxes position:relative is laid out on: paragraphs, headings and report panels outside lists
+    // and tables (the boxes the block flow paints and clips) and body. A pseudo-element's generated box
+    // is not one of them.
+    private static bool PositionHost(string subject, IReadOnlyList<CssElement> path, CssPseudoElement pseudo) =>
+        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path));
+
+    // position, an offset or z-index on a box that is never relatively positioned. Such a box is static
+    // (relative fails below), and on a static box the offsets move nothing and z-index orders nothing
+    // (a flex or grid item's negative z-index is refused by the caller), as in Chrome. The root element is
+    // the root stacking context: relative with zero or auto offsets and any z-index change nothing there.
+    private static void CheckUnpositioned(CssDeclaration declaration, string subject, BoxStyle parentBox)
+    {
+        var value = declaration.Value;
+        switch (declaration.Property)
+        {
+            case CssProperty.Position:
+                if (value == "relative" && subject != "html" || value == "inherit" && parentBox.RelativePosition)
+                    throw new FactsPdfException("FPDF1201",
+                        "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+                        declaration.Offset);
+                return;
+            case CssProperty.ZIndex:
+                return;
+            default:
+                if (subject == "html" && value is not ("auto" or "initial" or "unset" or "inherit")
+                    && CssDeclarations.Offset(value, declaration.Offset, 16, 16) is { } offset && (offset.Value != 0 || offset.Fixed != 0))
+                    throw new FactsPdfException("FPDF1201",
+                        "A nonzero box offset on html would move the whole page, which is not supported.", declaration.Offset);
+                return;
+        }
+    }
 
     private static bool RootFlexNoOp(CssDeclaration declaration) =>
         declaration.Property is CssProperty.JustifyContent or CssProperty.AlignItems or CssProperty.FlexDirection
