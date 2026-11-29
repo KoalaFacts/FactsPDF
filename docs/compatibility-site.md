@@ -450,6 +450,47 @@ finds 17 records. Current dataset SHA-256:
 `b86f6d4674139698bc7a64c80749a19fffe896424f3820ba3ff7a13aac41d99f` (1,023 strings). The
 entries below describe the state at their own dates.
 
+## 29 November 2026: compatibility audit of the batch 3 and batch 4 features
+
+A second snapshot of the day (`audit-2026-11-29.compat-site-batch34`, audited 2026-11-29) records
+the third batch (#411, merge commit `9c72911ab0ee2a49c31a95a2600e0a0e4b142156`: double, groove,
+ridge, inset and outset borders, the flexbox algorithm for every direction and wrap value,
+`position:relative` with offsets and `z-index`, and flow content in list items and table cells)
+and the fourth batch (#413, audited at the integration head
+`60f49a670a0350606a7eb71294233eb36b3e1d62` until the merge commit replaces it: the Chrome colour
+channel grammar and value ranges, cascade, selector and tree-builder residue, in-document links
+and print media constants, the 13px monospace size, CFF and variable fonts, Unicode
+`text-transform`, and the form controls). 125 stable-ID rows change; the other 293 keep their
+provenance. 108 rows take the merged proposals (12 border, 8 flexbox, 9 positioning, 24 flow
+content with `h1`–`h6` as six rows, 18, 7, 11, 10 and 9 for the close-out waves C1, C2, C3, C4 and
+C18) with the batch's status, scope, limitations, failure codes, test reference and audit commit.
+No status is lowered and no proposal was refused. Where a proposal shortened text the earlier
+audit had (the Tagged PDF structure notes of the flow-content rows, the heading keep and
+bookmark notes, the blockquote corner details, a table as a flex item), the earlier text is kept.
+The rows follow the integration findings checked against Chrome rather than the proposals where
+they differ: a relative font size below 1pt paints at its computed size (`font-size:0` still
+fails `FPDF1202`); `hsl()` saturation above 100% is not clamped (`hsl(15 150% 50%)` prints
+`#ff2000`), lightness and negative saturation clamp and `hwb()` normalises whiteness and blackness
+over 100%; `calc()` works in every colour function channel and `rgb()` percentages and numbers
+clamp; text whose family is exactly `monospace` takes Chrome's 13px size whether or not
+`monospace` is mapped; author margin on a checkbox or radio button and author padding on any drawn
+control (zero included) fail `FPDF1201`; options close at the next option or `</select>`, and an
+`hr` in a `select` ends it so the next option fails `FPDF1102`; markup the tree builder repairs as
+Chrome does renders instead of failing `FPDF1101`. `functions.var` keeps `FPDF1204` among its
+failure codes for `var()` in at-rule preludes. Seventeen cross-row corrections keep other rows from
+contradicting the promoted ones: the colour limits of `background-color`, `background` and the
+five `border-color` rows, the shared float row text (`float`, `text-shadow`, `filter`,
+`background-image`) that still listed `clear:both` and `z-index:1` as refused, `pre` (blocks in list
+items and cells, the 13px monospace size), `area` (`usemap`), `source` (candidate selection),
+`table` and `td` (blocks in cells) and `optgroup` (inside a `select`). Totals move from full 84,
+partial 299, none 30, unknown 3, n/a 2 to full 89, partial 299, none 25, unknown 3, n/a 2 (418
+records; (full + partial) / applicable 388 / 416, (full + 0.5 partial) / applicable 57.3%, from
+56.1%); the `FPDF1102` search now finds 14 records. Current dataset SHA-256:
+`65513d29af763c7612aaee47d8c91b8c180bc154e6fe094198f0cca54f821673`; English layer
+`site/src/audit-english-compat-site-batch34.mjs`, ordered source-text SHA-256
+`4abce23e22f45079caf55081e52c0252a59212aeea81761b9c09c5da9d4e40f9` (1,061 strings, 197 new or
+rewritten). The entries below describe the state at their own dates.
+
 ## Cell lists, table placement and table width limits
 
 A candidate change replaces strings in place for the `html.ul`, `html.ol`, `html.li` and
