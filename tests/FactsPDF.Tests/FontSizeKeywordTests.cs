@@ -106,7 +106,8 @@ public sealed class FontSizeKeywordTests
     [Test]
     public void RelativeOverflowAndUnmatchedBadRulesFailWithoutDataLoss()
     {
-        Reject("<section style='font-size:140pt'><p style='font-size:larger'>Overflow</p></section>");
+        // 5% of the default (relative) 12pt is 0.6pt: below 1pt a relative size is not modelled.
+        Reject("<section style='font-size:5%'><p style='font-size:larger'>Tiny</p></section>");
         Reject("<style>.unused{font-size:xxxx-large}</style><p>Visible</p>");
     }
 

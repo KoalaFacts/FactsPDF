@@ -2035,7 +2035,7 @@ internal sealed class CssStylesheets
         var metricUnits = false;
         for (var index = 0; index < winners.Length && !metricUnits; index++)
             metricUnits = winners[index] is { } metric && metric.Declaration.Property < CssProperty.Custom
-                && CssBoxValues.UsesFontMetricUnit(metric.Declaration.Value);
+                && CssBoxValues.HasFontMetricTerm(metric.Declaration.Value);
         var boxChecked = metricUnits; var boxShared = false; var boxKey = 0;
         // An element whose text declarations all come from the user-agent sheet, on a shared parent
         // style, computes the same text style as an earlier sibling of its name: it shares that style
@@ -2058,7 +2058,8 @@ internal sealed class CssStylesheets
             if (declaration.Property == CssProperty.Content || declaration.Property >= CssProperty.AnimationName) continue;
             if (userAgentTextStyle && !WritesBox(subject, declaration.Property)) continue;
             CssBoxValues.Metrics = metricUnits && declaration.Property != CssProperty.FontSize
-                ? FontMetricScales(style, initial, elementOffset) : null;
+                ? FontMetricScales(style, initial, elementOffset,
+                    declaration.Property == CssProperty.LineHeight ? parent : style) : null;
             if (WritesBox(subject, declaration.Property))
             {
                 if (boxShared) continue;
@@ -2833,16 +2834,17 @@ internal sealed class CssStylesheets
             && property is (CssProperty.MarginTop or CssProperty.MarginBottom);
 
     // Points per ex, ch, lh and rlh as Chrome computes them: the x-height (OS/2 sxHeight) and the advance of
-    // "0" of the element's first font, the element's line height (the parent's for line-height itself, which
-    // the property switch below resolves) and the root's. The built-in font has Courier's metrics.
-    private CssBoxValues.FontMetricScales FontMetricScales(TextStyle style, TextStyle root, int offset)
+    // "0" of the element's first font, the line height of lineHeightSource (the element's own, or its parent's
+    // inside line-height itself, as CSS Values 4 defines lh there) and the root's. The built-in font has
+    // Courier's metrics.
+    private CssBoxValues.FontMetricScales FontMetricScales(TextStyle style, TextStyle root, int offset, TextStyle lineHeightSource)
     {
         var fonts = FontRoles.Chain(options, FontRoles.Role(style), offset);
         var font = fonts.Count == 0 ? null : fonts[0];
         var zero = font is null ? (ushort)0 : font.GlyphFor('0');
         return new(style.FontSize * (font is null ? 0.426 : font.XHeight1000 / 1000),
             style.FontSize * (font is null ? 0.6 : zero == 0 ? 0.5 : font.Width1000(zero) / 1000),
-            LineHeightOf(style), LineHeightOf(ComputedRoot ?? root));
+            LineHeightOf(lineHeightSource), LineHeightOf(ComputedRoot ?? root));
 
         double LineHeightOf(TextStyle target)
         {

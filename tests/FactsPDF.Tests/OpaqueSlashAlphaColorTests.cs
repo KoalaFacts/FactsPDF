@@ -49,7 +49,6 @@ public sealed class OpaqueSlashAlphaColorTests
         Assert.That(Render(Page(modern)), Is.EqualTo(Render(Page(classic))));
 
     [TestCase("color:rgb(35 68 107 / 1px)")]
-    [TestCase("color:rgb(35 68 107 / none)")]
     [TestCase("color:rgb(35 68 107 /)")]
     [TestCase("color:rgb(35 68 107 1)")]
     [TestCase("color:rgb(35 68 107 , 1)")]

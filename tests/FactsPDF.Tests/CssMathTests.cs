@@ -144,6 +144,9 @@ public sealed class CssMathTests
     {
         Assert.That(Pdf("<p style='font-size:5vw'>A</p>"), Is.EqualTo(Pdf("<p style='font-size:13pt'>A</p>")));
         Assert.That(Pdf("<p style='font-size:clamp(8pt, 4vw, 20pt)'>A</p>"), Is.EqualTo(Pdf("<p style='font-size:10.4pt'>A</p>")));
+        // The font shorthand resolves viewport lengths for its size and line height like the longhands.
+        Assert.That(Pdf("<p style='font:5vw/2vw serif'>A</p>"), Is.EqualTo(Pdf("<p style='font:13pt/5.2pt serif'>A</p>")));
+        Assert.That(Pdf("<p style='font:italic 5vmin serif'>A</p>"), Is.EqualTo(Pdf("<p style='font:italic 13pt serif'>A</p>")));
     }
 
     [TestCase("width:calc(10pt+5pt)")]

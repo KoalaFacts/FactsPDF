@@ -274,7 +274,7 @@ public sealed class CssPageRuleTests
     [TestCase("@page{@bottom-center{content:attr(title)}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:string(chapter)}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:'x' none}}", "FPDF1202")]
-    [TestCase("@page{@bottom-center{content:'x';font-size:200pt}}", "FPDF1202")]
+    [TestCase("@page{@bottom-center{content:'x';font-size:-1pt}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:'x';color:nonsense}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:'a\\A b'}}", "FPDF1305")]
     public void UnsupportedPageRuleFormsFailExplicitly(string css, string code)
@@ -284,6 +284,7 @@ public sealed class CssPageRuleTests
     public void MarginBoxTextMustFitItsMargin()
     {
         Fails("<style>@page{margin:5pt;@bottom-center{content:counter(page)}}</style><p>x</p>", "FPDF1302");
+        Fails("<style>@page{@bottom-center{content:'x';font-size:200pt}}</style><p>x</p>", "FPDF1302");
         Fails("<style>@page{size:200pt 200pt;@bottom-left{content:'" + new string('W', 60) + "'}}</style><p>x</p>", "FPDF1302");
         Fails("<style>@page{@top-center{content:'" + new string('x', 1025) + "'}}</style><p>x</p>", "FPDF1001");
     }
