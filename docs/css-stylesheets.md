@@ -204,11 +204,26 @@ is rejected rather than silently applied. The supported destinations are HTTPS
 (ASCII, no credentials) or plain single mailto as written, absolute `http`/`https`
 URLs (fragments included) written exactly as Chrome serializes them, and relative
 references resolved against an absolute `http(s)` `<base href>`, max 2048
-characters; in-document `#fragment` links without a base are not supported; unsupported URLs and extra anchor attributes fail explicitly (an unsupported
+characters, and in-document links (see below); unsupported URLs and extra anchor attributes fail explicitly (an unsupported
 `href` only warns in non-strict mode: the text is drawn as a link with no annotation, see
 [feature notes](feature-notes.md#clickable-https-and-mailto-report-references-source-only)), except
 `target` and hyperlink `rel` types, which are validated and ignored
 (`AnchorTargetRelTests.cs`).
+
+In-document links work as in Chrome's print output. An `href` of `#name`, and
+any reference that resolves to the `<base href>` URL with a fragment, links to
+the first element whose `id` is `name`: the annotation carries `/Dest /name`
+and the catalog's `/Dests` places that named destination at the top-left
+corner of the element's border box (`[page /XYZ left top 0]`, keep the zoom),
+on the page where the box starts; links to one target share one destination.
+A name no element has writes no annotation and no error (Chrome's anchor lookup
+finds nothing either), and an empty `#` names nothing. The target must be a
+block box in normal flow: an inline element, a table part, a flex or grid item
+or an element without a box (`display:none`, metadata, `script`) fails
+`FPDF1103` (non-strict mode warns and writes no annotation). Fragments are ASCII
+letters, digits and `- . _ ~ : / ? @ ! $ & ( ) * + , ; =`; percent escapes,
+spaces, non-ASCII characters and a second `#` fail `FPDF1103`. Delimiters in the
+name are written as `#xx` in the PDF name (`FragmentLinkTests.cs`).
 
 See [report link example](../examples/report-clickable-orders.html),
 `ReportHyperlinksTests.cs` and `verify_stylesheets.py`. Implementation source
@@ -350,7 +365,8 @@ independent review is inferred from the implementation source.
 `@media` rules, and the `media` attribute of a `style` element or a stylesheet
 `link`, are evaluated as Chrome evaluates them when it prints (Media Queries 4):
 the medium is `print` and the viewport is the page area, the page size less the
-margins (the same area `vw` and `vh` resolve against). A block whose query list
+margins (the same area `vw` and `vh` resolve against), as the `@page` size and
+margins leave it. A block whose query list
 does not match is ignored whole, as Chrome ignores it, so its declarations are
 never checked; a matching block applies its rules at their actual **document
 order** with exactly the existing selectors, properties, values, cascade, paint,
@@ -363,21 +379,30 @@ page breaks and budgets.
 | `width`, `height` | The page area in CSS pixels (1px = 0.75pt): plain, `min-`/`max-` and range syntax (`(400px <= width < 700px)`); lengths in `px pt pc in cm mm q em rem` (`em` and `rem` are the initial 16px) and unitless `0` |
 | `aspect-ratio`, `orientation` | Page-area width over height (`16/9`, `1.5`), with `min-`/`max-` and range syntax; `portrait` when the height is at least the width |
 | `color`, `monochrome`, `color-index`, `grid` | The fixed print values of a colour page: `(color)` matches; `monochrome`, `color-index` and `grid` are 0 (all forms; `grid` takes 0 or 1) |
+| `scripting`, `update`, `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`, `forced-colors` | The constants Chrome reports when it prints with no user preference: `scripting: enabled` (Chrome prints with scripting on; FactsPDF runs no script but treats `noscript` as a scripting browser does), `update: none`, `prefers-color-scheme: light`, `no-preference` for the three `prefers-*` features and `forced-colors: none`. Plain and boolean forms (boolean is true unless the value is `none` or `no-preference`); another keyword fails `FPDF1204` |
+
+When an `@page` rule sets the size or a margin and a query reads the page area,
+the stylesheets are read twice: the first pass finds the `@page` rules (wherever
+they are written, before or after the query), the second evaluates every query
+against the page area they leave. If the second pass's `@page` rules leave a
+different area (a page size inside a query that reads the page area), the page
+size depends on itself and the document fails `FPDF1204`; so does an `@page`
+margin in `em`/`rem` when the root font size is not the initial one (the
+queries read the area before the root style is known).
 
 A malformed query (`screen or print`, `only (color)`, `print and`) is `not all`, as
 in Chrome: strict mode fails `FPDF1204`, non-strict mode reports it as a warning
 and lets the other queries of the list decide. These fail `FPDF1204` in both
 modes, because guessing their value could apply a stylesheet Chrome does not:
 media features whose print value FactsPDF does not model (`hover`, `pointer`,
-`any-hover`, `any-pointer`, `resolution`, `color-gamut`, `prefers-*`,
-`scripting`, `update`, `overflow-block`, `overflow-inline`, `display-mode`,
-`device-*`, `-webkit-device-pixel-ratio`, a value form of `color`), unknown feature
-names, general-enclosed conditions (`foo(bar)`, `(foo bar)`), negative or
-non-finite lengths, viewport units and `calc()` in a query, and degenerate ratios.
-Features that read the page area (`width`, `height`, `aspect-ratio`,
-`orientation`) also fail `FPDF1204` together with an `@page` `size` or margin
-(set the page with the writer options instead) and when content wider than the
-page prints scaled down.
+`any-hover`, `any-pointer`, `resolution`, `color-gamut`, `dynamic-range`,
+`inverted-colors`, `prefers-reduced-data`, `overflow-block`, `overflow-inline`,
+`display-mode`, `device-*`, `-webkit-device-pixel-ratio`, a value form of
+`color`), unknown feature names, general-enclosed conditions (`foo(bar)`,
+`(foo bar)`), negative or non-finite lengths, viewport units and `calc()` in a
+query, and degenerate ratios. Features that read the page area (`width`,
+`height`, `aspect-ratio`, `orientation`) also fail `FPDF1204` when content wider
+than the page prints scaled down.
 
 `@supports` answers as Chrome's grammar answers: a declaration test the CSS
 specifications prove invalid (an unknown property, a value its grammar cannot
@@ -1796,7 +1821,7 @@ Font paths are examples, not shipped files. The fontless ASCII mode still works.
 
 | Area | Supported |
 | --- | --- |
-| Stylesheet source | Embedded `style` at head, document or supported container level |
+| Stylesheet source | Embedded `style` at head, document, supported container, paragraph or inline level (not a direct list child or in a table) |
 | Type and media | type absent/empty/text/css (any other `type`, ASCII case-insensitively, is not a stylesheet: the whole element is ignored in both modes, as Chrome 158 ignores `text/less`, `text/css; charset=utf-8` and ` text/css`); media evaluated as a [print media query list](#media-queries-supports-and-container) (a style whose media does not match is not applied) |
 | External stylesheets | `link rel=stylesheet` and `@import` with caller-supplied text ([contract](#external-stylesheets-and-import)) |
 | Simple selectors | `p`, `*`, `.note`, `#summary` |

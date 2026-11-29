@@ -176,10 +176,19 @@ public sealed class StylesheetTests
         => Fails("<style>" + css + "</style><p>A</p>", code);
     [TestCase("<style media='(hover)'>p{color:red}</style><p>A</p>", "FPDF1204")]
     [TestCase("<link rel=stylesheet href='https://example.invalid/a.css'><p>A</p>", "FPDF1204")]
-    [TestCase("<p><style>p{color:red}</style>A</p>", "FPDF1101")]
+    [TestCase("<ul><style>p{color:red}</style><li>A</li></ul>", "FPDF1101")]
     [TestCase("<style>p{color:red}", "FPDF1101")]
     [TestCase("<style/>p{color:red}", "FPDF1101")]
     public void UnsupportedStyleSourcesHaveExplicitBoundaries(string html, string code) => Fails(html, code);
+
+    // A style in a paragraph or an inline element is a display:none child: its sheet applies to the whole
+    // document and the white space around it collapses as if it were absent, as in Chrome.
+    [TestCase("<p>A <style>p{color:red}</style>B</p>", "<style>p{color:red}</style><p>A B</p>")]
+    [TestCase("<p>A<style>b{color:red}</style>B</p>", "<style>b{color:red}</style><p>AB</p>")]
+    [TestCase("<p>A <span>B <style>span{color:red}</style></span> C</p>", "<style>span{color:red}</style><p>A <span>B </span> C</p>")]
+    [TestCase("<h2>T<style>h2{font-size:10pt}</style></h2>", "<style>h2{font-size:10pt}</style><h2>T</h2>")]
+    public void StyleInsideParagraphsAndInlineElementsApplies(string html, string expected)
+        => Assert.That(Pdf(html), Is.EqualTo(Pdf(expected)));
     [Test]
     public void CssErrorsHaveSourceOffsetsInTheHtml()
     {

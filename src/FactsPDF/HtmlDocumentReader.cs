@@ -167,8 +167,8 @@ internal static class HtmlDocumentReader
     // The attributes an element takes that change nothing on paper: relations to other elements
     // (label for, output for, a form owner), names, and the form submission settings. A custom
     // element takes any attribute, since only author CSS (attribute selectors) can read it. A
-    // picture's source takes the resource candidates its fallback img stands for; its media
-    // condition would pick another image by an environment a printed page has no answer for.
+    // picture's source offers image candidates the img chooses among (ImageSource); its media
+    // condition would pick an image by the screen Chrome loaded the page on, then again for print.
     private static bool ElementAttribute(string name, string attribute, int offset)
     {
         switch (name)
@@ -181,7 +181,7 @@ internal static class HtmlDocumentReader
             case "source":
                 if (attribute == "media")
                     throw new FactsPdfException("FPDF1103",
-                        "source media conditions are not supported: FactsPDF always draws the img inside the picture.", offset);
+                        "source media conditions are not supported: Chrome picks the image for the screen it loaded the page on and again for print.", offset);
                 return attribute is "src" or "srcset" or "sizes" or "type" or "width" or "height";
             case "track": return attribute is "kind" or "src" or "srclang" or "label" or "default";
             case "details": return attribute == "name";
@@ -389,6 +389,11 @@ internal static class HtmlDocumentReader
         // The base element's absolute http(s) URL, which relative link hrefs resolve against; null when
         // there is none or it is not one (a relative base resolves against the unknown document URL).
         Uri? baseUri = null;
+        // The names in-document links (href="#name") point to, resolved to their elements at the end.
+        HashSet<string>? fragmentNames = null;
+        // The source elements read so far directly in a picture, with that picture's source offset: the img
+        // after them picks its image among them (ImageSource).
+        List<(int Picture, HtmlToken Source)>? pictureSources = null;
         // Images written inline as data: URLs, decoded on first use.
         DataUriImages? dataImages = null;
         SvgDocument? svg = null;
@@ -862,8 +867,11 @@ internal static class HtmlDocumentReader
                     insideStyle = false; continue;
                 }
                 if (++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", token.Offset);
-                if (!(stack[^1].Name is "#root" or "head" || Container(stack[^1].Name)))
-                    throw new FactsPdfException("FPDF1101", "style must be at document, head or container level.", token.Offset);
+                // In a paragraph or inline element a style is a display:none child, as anywhere else: its
+                // stylesheet applies to the whole document and the text around it collapses as if it were
+                // absent.
+                if (!(stack[^1].Name is "#root" or "head" || Container(stack[^1].Name) || ParagraphTag(stack[^1].Name) || InlineTag(stack[^1].Name)))
+                    throw new FactsPdfException("FPDF1101", "style must be at document, head, container, paragraph or inline level.", token.Offset);
                 if (stack.Count - impliedOpen > options.MaxDepth) throw new FactsPdfException("FPDF1003", "Nesting limit exceeded.", token.Offset);
                 insideStyle = true; continue;
             }
@@ -1037,9 +1045,12 @@ internal static class HtmlDocumentReader
                 else if (attribute == "href" && name == "a")
                 {
                     // Non-strict mode keeps the text as a link (blue, underlined) without an annotation
-                    // when the target is not an absolute HTTPS or mailto URI.
+                    // when the target is not an absolute HTTPS or mailto URI. An in-document link ("#name")
+                    // jumps to a named destination at the element the name targets (LinkTargets).
                     hrefGiven = true;
                     href = PdfLinkAnnotations.ValidateUri(value, token.Offset, options.CssWarnings, baseUri);
+                    if (href is { Length: > 1 } && href[0] == PdfLinkAnnotations.FragmentMarker)
+                        (fragmentNames ??= new(StringComparer.Ordinal)).Add(href[1..]);
                 }
                 // A PDF link annotation always opens its URI outside the document, so the browsing
                 // context (target) and the hyperlink relations (noopener, nofollow, ...) change nothing.
@@ -1091,7 +1102,9 @@ internal static class HtmlDocumentReader
                 else if (name == "link" && attribute == "media" && stylesheetLink) { }
                 else if (name == "link" && attribute is "href" or "type" or "sizes" or "hreflang" or "crossorigin"
                     or "as" or "color" or "integrity" or "referrerpolicy") { }
-                else if (name == "img" && attribute is "src" or "alt") { }
+                // srcset and sizes pick the image (ImageSource); an image map (usemap) adds no link
+                // annotation and paints nothing in Chrome's print output, so it changes nothing on paper.
+                else if (name == "img" && attribute is "src" or "alt" or "srcset" or "sizes" or "usemap") { }
                 // Presentational hints for CSS width and height, below every author declaration.
                 else if (attribute == "width" && HtmlPresentationalHints.Width(name))
                     widthHint = HtmlPresentationalHints.Declaration(CssProperty.Width, attribute, value, token.Offset);
@@ -1171,6 +1184,7 @@ internal static class HtmlDocumentReader
             }
             if (VoidInlineTag(name))
             {
+                if (name == "source" && stack[^1].Name == "picture") (pictureSources ??= []).Add((stack[^1].SourceOffset, token));
                 path.Add(CssElement.From(token, t));
                 var voidDeclarations = (token as StyledHtmlToken)?.InlineDeclarations ?? default;
                 if (name == "wbr")
@@ -1340,8 +1354,12 @@ internal static class HtmlDocumentReader
             }
             if (name == "img")
             {
-                if (!token.Attributes.TryGetValue("src", out var resourceName))
-                    throw new FactsPdfException("FPDF1103", "img requires an explicit resource name in src; paths and URLs are unsupported.", token.Offset);
+                List<HtmlToken>? sources = null;
+                if (stack[^1].Name == "picture" && pictureSources is not null)
+                    foreach (var (picture, sourceToken) in pictureSources)
+                        if (picture == stack[^1].SourceOffset) (sources ??= []).Add(sourceToken);
+                if (ImageSource(token, sources) is not { } resourceName)
+                    throw new FactsPdfException("FPDF1103", "img requires an explicit resource name in src or srcset; paths and URLs are unsupported.", token.Offset);
                 PdfImage? image;
                 if (DataUriImages.IsDataUri(resourceName)) image = (dataImages ??= new(options, cancellation)).Load(resourceName, token.Offset);
                 else if (!ImageResources.ValidName(resourceName))
@@ -1475,6 +1493,8 @@ internal static class HtmlDocumentReader
         svg?.Resolve(tokens);
         result.Children.TakeChildren(children, 0);
         if (options.Tagged) result.Structure = DocumentStructure.Build(tokens, cancellation);
+        if (fragmentNames is not null) result.LinkTargets = LinkTargets.Resolve(fragmentNames, tokens, sheets.Dropped, cancellation);
+        result.MediaPageArea = sheets.MediaAreaUsed;
         return result;
     }
     /// <summary>
@@ -1498,6 +1518,46 @@ internal static class HtmlDocumentReader
     }
 
     private static readonly char[] HtmlWhitespace = [' ', '\t', '\r', '\n', '\f'];
+
+    // The image Chrome draws for an img (HTML "select an image source"): inside a picture, the first source
+    // before it that has a srcset with a candidate; otherwise the img's own srcset, which wins over src when
+    // it has a 1x candidate; otherwise src. Only what needs no device pixel ratio or viewport is decided: a
+    // srcset with one candidate, without a descriptor or with 1x. A source Chrome would select for a type
+    // other than PNG or JPEG (FactsPDF draws no other) or with its own width or height fails FPDF1103.
+    private static string? ImageSource(HtmlToken img, List<HtmlToken>? sources)
+    {
+        if (sources is not null)
+            foreach (var source in sources)
+            {
+                var attributes = source.Attributes!;
+                if (!attributes.TryGetValue("srcset", out var set) || Candidate(set, source.Offset) is not { } candidate) continue;
+                if (attributes.TryGetValue("type", out var type) && !PngOrJpegType(type))
+                    throw new FactsPdfException("FPDF1103",
+                        $"A picture source of type '{type}' would be the one Chrome selects; FactsPDF draws only image/png and image/jpeg sources.", source.Offset);
+                if (attributes.ContainsKey("width") || attributes.ContainsKey("height"))
+                    throw new FactsPdfException("FPDF1103",
+                        "The width and height of a selected picture source replace the img's dimensions, which is not supported.", source.Offset);
+                return candidate;
+            }
+        var attributesOfImg = img.Attributes!;
+        if (attributesOfImg.TryGetValue("srcset", out var own) && Candidate(own, img.Offset) is { } chosen) return chosen;
+        return attributesOfImg.GetValueOrDefault("src");
+    }
+
+    // The single image candidate of a srcset, or null when it has none (only white space).
+    private static string? Candidate(string srcset, int offset)
+    {
+        var parts = srcset.Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return null;
+        if (parts.Length > 2 || parts[0][0] == ',' || parts[^1][^1] == ',' || parts.Length == 2 && parts[1] != "1x")
+            throw new FactsPdfException("FPDF1103",
+                "srcset supports one image candidate with no descriptor or 1x; Chrome picks among several, or by a density or width descriptor, from the device pixel ratio and viewport.", offset);
+        return parts[0];
+    }
+
+    // The MIME types of the images FactsPDF draws, as an img or picture source type names them.
+    private static bool PngOrJpegType(string type)
+        => type.Trim(HtmlWhitespace).ToLowerInvariant() is "image/png" or "image/x-png" or "image/jpeg" or "image/jpg" or "image/pjpeg";
 
     private sealed class DetailsState
     {
@@ -1587,7 +1647,7 @@ internal static class HtmlDocumentReader
             if (token.Kind == HtmlTokenKind.StyleText) continue;
             var tag = token.Value;
             if (token.Kind == HtmlTokenKind.End && tag == name) break;
-            if (ParagraphTag(tag) || Container(tag) || TableMarkup.IsTag(tag) || tag is "hr" or "style") break;
+            if (ParagraphTag(tag) || Container(tag) || TableMarkup.IsTag(tag) || tag is "hr") break;
             if (token.Kind == HtmlTokenKind.Start && tag is "br" or "img" or "svg" || tag == "q") count++;
         }
         return count;

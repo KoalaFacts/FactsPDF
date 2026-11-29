@@ -5,8 +5,8 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// An a href that is not an absolute HTTPS URL or one mailto address (free text, a relative path, a
-/// fragment, http:, javascript:, file:). Strict mode, the default, fails FPDF1103. Non-strict mode draws
+/// An a href that is not an absolute HTTPS URL or one mailto address (free text, a relative path,
+/// http:, javascript:, file:). Strict mode, the default, fails FPDF1103. Non-strict mode draws
 /// the text exactly like an ordinary link (blue, underlined), writes no link annotation and reports
 /// the same FPDF1103 as a warning, so a template whose data puts free text into href still prints.
 /// </summary>
@@ -26,7 +26,6 @@ public sealed class LinkHrefFallbackTests
     [TestCase("/orders/7")]
     [TestCase("orders/7?id=1")]
     [TestCase("../orders")]
-    [TestCase("#section")]
     [TestCase("")]
     [TestCase("http://example.com")]
     [TestCase("javascript:alert(1)")]

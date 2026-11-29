@@ -227,6 +227,25 @@ Strict mode stays the default: every CSS construct FactsPDF does not render exac
 
 Stylesheets written for the web now print the way Chrome prints them. `@media` (and the `media` attribute of `style` and stylesheet `link` elements) is evaluated as Chrome evaluates it when printing: `print` and `all` match and `screen` does not, `not`/`only`/`and`/`or` combine conditions, and `width`, `height`, `aspect-ratio` (with `min-`/`max-` and the range syntax `(400px <= width < 700px)`) and `orientation` read the page area, while `color`, `monochrome`, `color-index` and `grid` take a colour page's fixed values. A responsive `@media (max-width:600px)` block therefore applies on an A4 page exactly when Chrome applies it, and a `@media screen` block is skipped instead of failing. `@supports` answers as Chrome's grammar does (true for a declaration FactsPDF compiles, false for one the specifications prove invalid). `<link rel="stylesheet">` and `@import` (with `layer`, `supports()` and media) apply stylesheets the caller supplies by their exact href with `WithStylesheet(href, css)` or `--stylesheet href=path`; nothing is ever downloaded. An `@container` size query never holds, since no element is a size container (`container-type` is always `normal`), and its block is dropped as Chrome drops it. Media features whose print value is not modelled (`hover`, `resolution`, `prefers-*` …), undecidable `@supports` tests, `@container` style and scroll-state queries, stylesheets that were not supplied and import cycles fail `FPDF1204` ([media queries](css-stylesheets.md#media-queries-supports-and-container), [external stylesheets](css-stylesheets.md#external-stylesheets-and-import), `MediaQueryTests.cs`, `SupportsRuleTests.cs`, `ExternalStylesheetTests.cs`).
 
+### Media features with @page, constant print features, picture sources and in-document links
+
+Four gaps between FactsPDF and Chrome's print output are closed. Media queries that read the page
+area (`width`, `height`, `aspect-ratio`, `orientation`) now work beside an `@page` size or margin:
+the stylesheets are read again against the page area the `@page` rules leave, as Chrome's print
+viewport is; a page size that depends on those queries, and `em` page margins on a non-initial root
+font size, fail `FPDF1204`. The discrete features Chrome reports as constants when it prints are
+modelled: `scripting: enabled`, `update: none`, `prefers-color-scheme: light`, `no-preference` for
+`prefers-reduced-motion`, `prefers-contrast` and `prefers-reduced-transparency`, and
+`forced-colors: none` ([media queries](css-stylesheets.md#media-queries-supports-and-container),
+`MediaQueryTests.cs`). An `img` or `picture` draws the image Chrome selects when that needs no
+device pixel ratio (one `srcset` candidate without a descriptor or with `1x`, PNG/JPEG source
+types), and `usemap` is accepted as the no-op it is on paper ([srcset, picture and image
+maps](images.md#srcset-picture-and-image-maps), `PictureSourceTests.cs`); before, a `source`
+Chrome would draw was ignored. In-document `#name` links jump to named destinations at the target
+block ([in-document links](css-stylesheets.md#scoped-inline-hyperlink-styling-source-only),
+`FragmentLinkTests.cs`). A `style` element inside a paragraph or inline element now applies like
+any other (`StylesheetTests.cs`).
+
 ### Print-only stylesheet rules for business reports (source-only)
 
 Reusable report stylesheets can now wrap existing supported CSS in **`@media print { ... }`** or **`@media all { ... }`**. For example:
@@ -1802,9 +1821,11 @@ fragments) resolve against it as Chrome resolves them; a relative base, which wo
 against the unknown document URL, does not (`BaseElementTests.cs`). Absolute `http` and `https`
 URLs, fragments included, are accepted when written exactly as Chrome serializes them
 (`http://example.com/a#b`, not `http://Example.com` or `http://example.com:80/`), so the PDF
-holds the same URI Chrome writes (`LinkTargetAndDataImageTests.cs`). `download`, in-document
-`#fragment` links without a base (Chrome writes them as GoTo destinations at the element) and
-full HTML anchor semantics are not implemented. Links are external PDF actions, not embedded
+holds the same URI Chrome writes (`LinkTargetAndDataImageTests.cs`). In-document links
+(`#name`, or the base URL with a fragment) jump to a named destination at the top-left corner of
+the target block's border box, as Chrome writes them; see
+[in-document links](css-stylesheets.md#scoped-inline-hyperlink-styling-source-only)
+(`FragmentLinkTests.cs`). `download` and full HTML anchor semantics are not implemented. Links are external PDF actions, not embedded
 content or a claim that target addresses are trusted.
 
 [Business order sample](../examples/report-clickable-orders.html),
