@@ -2023,9 +2023,15 @@ internal sealed class CssStylesheets
         }
         for (var index = 0; index < winners.Length; index++)
         {
+            // font-family is resolved right after font-size, before line-height and every length that
+            // reads the element's font size: Chrome may resize the text when its family becomes, or
+            // stops being, exactly the generic monospace.
+            if (index == (int)CssProperty.FontSize + 1 && !userAgentTextStyle)
+                style = ResolveFontFamily(style, ref styleOwned, parent, initial,
+                    winners[(int)CssProperty.FontFamily], paragraph, elementOffset);
             if (winners[index] is not { } winner) continue;
             var declaration = winner.Declaration;
-            if (declaration.Property == CssProperty.Content || declaration.Property >= CssProperty.AnimationName) continue;
+            if (declaration.Property is CssProperty.Content or CssProperty.FontFamily || declaration.Property >= CssProperty.AnimationName) continue;
             if (userAgentTextStyle && !WritesBox(subject, declaration.Property)) continue;
             CssBoxValues.Metrics = metricUnits && declaration.Property != CssProperty.FontSize
                 ? FontMetricScales(style, initial, elementOffset) : null;
@@ -2126,16 +2132,6 @@ internal sealed class CssStylesheets
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
                     rootFontSize, style.FontSize);
-            else if (declaration.Property == CssProperty.FontFamily && declaration.Value is not ("inherit" or "initial" or "unset"))
-            {
-                // Resolved against the registered families, generic mappings and @font-face rules.
-                var families = Fonts.List(declaration.Value);
-                if (!ReferenceEquals(families, style.Families))
-                {
-                    if (!styleOwned) { style = style with { }; styleOwned = true; }
-                    style.Families = families;
-                }
-            }
             else
             {
                 // html font-size:rem refers to the initial size; other rem
@@ -2170,14 +2166,6 @@ internal sealed class CssStylesheets
                         || cellTextIndentHost && declaration.Property is CssProperty.TextIndent, computedRoot);
             }
         }
-        // Text whose family list is exactly the generic monospace (the user-agent pre, code, kbd and
-        // samp) gets a font size from Chrome's 13px monospace default whenever its size is not an
-        // absolute length (Blink's FontBuilder::CheckForGenericFamilyChange). FactsPDF does not
-        // rescale sizes, so once monospace is mapped to a registered family that case fails.
-        if (styleOwned && style.Families is { IsGenericMonospaceOnly: true } && !style.FontSizeAbsolute)
-            throw new FactsPdfException("FPDF1202",
-                "font-family: monospace alone resolves to the registered monospace family, and Chrome then sizes keyword and relative font sizes from its 13px monospace default, which FactsPDF does not implement: give the element an absolute font-size (pt or px) or write font-family: monospace, monospace.",
-                winners[(int)CssProperty.FontFamily] is { UserAgent: false } family ? family.Declaration.Offset : elementOffset);
         if (box.BackgroundClip == BackgroundClip.ContentBox && (box.PaddingTop.IsPercent || box.PaddingRight.IsPercent
                 || box.PaddingBottom.IsPercent || box.PaddingLeft.IsPercent))
             throw new FactsPdfException("FPDF1201",
@@ -2196,6 +2184,14 @@ internal sealed class CssStylesheets
                 winners[(int)CssProperty.TextDecoration]?.Declaration.Offset ?? elementOffset, parent), elementOffset);
         if (userAgentTextOnly && !userAgentTextStyle && styleOwned && userAgentTextStyles.Count < MaxUserAgentTextStyles)
             userAgentTextStyles[userAgentTextKey] = style;
+        // text-transform follows the case rules of the element's language (its lang, else the nearest
+        // ancestor's). Applied after the shared user-agent styles, whose siblings may differ in lang, and
+        // only to text that transforms, so other styles are unchanged.
+        if (style.Transform != TextTransform.None)
+        {
+            var caseLanguage = UnicodeCaseMapping.LanguageOf(ElementLanguage(path));
+            if (caseLanguage != style.CaseLanguage) { style = style with { CaseLanguage = caseLanguage }; styleOwned = true; }
+        }
         // A shadow of a rounded box follows the corner curves grown by the spread; not drawn.
         if (box.HasRoundedCorners && box.Effects.Shadows is not null)
             throw new FactsPdfException("FPDF1201",
@@ -2276,6 +2272,71 @@ internal sealed class CssStylesheets
     private static bool ReportPanel(string subject) =>
         subject is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
             or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd";
+
+    /// <summary>
+    /// Applies the element's font-family winner (resolved against the registered families, generic
+    /// mappings and @font-face rules), then Chrome's monospace font size rule. Blink keeps a 13px
+    /// default for fixed-pitch text beside the 16px proportional one: a font size that is not an
+    /// absolute length, on text whose family list is exactly the generic monospace, takes its keyword
+    /// from the 13px row of the keyword table (FontBuilder::UpdateSpecifiedSize), and when the family
+    /// becomes or stops being exactly monospace a size without a keyword is scaled by 13/16 or 16/13
+    /// (FontBuilder::CheckForGenericFamilyChange). <c>monospace, monospace</c> is not exactly the
+    /// generic, so it keeps the proportional size, as in browsers.
+    /// </summary>
+    /// <remarks>
+    /// The rule follows the family list once monospace is mapped to a registered family: an unmapped
+    /// monospace falls back to the default chains, which keep the inherited size (FactsPDF has no
+    /// monospace face of its own). Chrome's table is for its 16px medium; with another configured
+    /// base size there is no Chrome equivalent, and a size the rule would change fails.
+    /// </remarks>
+    private TextStyle ResolveFontFamily(TextStyle style, ref bool styleOwned, TextStyle parent, TextStyle initial,
+        Winner? family, bool paragraph, int elementOffset)
+    {
+        if (family is { } winner)
+        {
+            var declaration = winner.Declaration;
+            if (declaration.Value is "inherit" or "initial" or "unset")
+            {
+                if (!styleOwned) { style = style with { }; styleOwned = true; }
+                CssDeclarations.Apply(style, parent, initial, declaration, paragraph || winner.UserAgent, initial.FontSize);
+            }
+            else
+            {
+                var families = Fonts.List(declaration.Value);
+                if (!ReferenceEquals(families, style.Families))
+                {
+                    if (!styleOwned) { style = style with { }; styleOwned = true; }
+                    style.Families = families;
+                }
+            }
+        }
+        var monospace = style.Families is { IsGenericMonospaceOnly: true };
+        var parentMonospace = parent.Families is { IsGenericMonospaceOnly: true };
+        if (style.FontSizeAbsolute || !monospace && !parentMonospace) return style;
+        var size = style.SizeKeyword != FontSizeKeyword.None ? InlineCss.KeywordPoints(style.SizeKeyword, monospace)
+            : monospace == parentMonospace ? style.FontSize
+            : monospace ? style.FontSize * ChromeMonospaceMedium / ChromeMedium
+            : style.FontSize * ChromeMedium / ChromeMonospaceMedium;
+        if (size == style.FontSize) return style;
+        if (initial.FontSize != ChromeMedium)
+            throw new FactsPdfException("FPDF1202",
+                "font-family: monospace alone takes Chrome's 13px monospace default size, which is defined against its 16px (12pt) medium, and the conversion configures another base font size: give the element an absolute font-size (pt or px) or write font-family: monospace, monospace.",
+                family is { UserAgent: false } authored ? authored.Declaration.Offset : elementOffset);
+        if (!styleOwned) { style = style with { }; styleOwned = true; }
+        style.FontSize = size;
+        return style;
+    }
+
+    // The lang of the innermost element of the path that sets one, or null.
+    private static string? ElementLanguage(IReadOnlyList<CssElement> path)
+    {
+        for (var d = path.Count - 1; d >= 0; d--)
+            if (path[d].Attributes.TryGetValue("lang", out var language)) return language;
+        return null;
+    }
+
+    // Chrome's default proportional (16px) and fixed-pitch (13px) medium font sizes, in points.
+    private const double ChromeMedium = 12, ChromeMonospaceMedium = 9.75;
 
     // all:initial|inherit|unset names every property, including those that do nothing on this element.
     // Returns true when the keyword leaves the element exactly as it is without the declaration, so the

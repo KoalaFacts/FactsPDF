@@ -167,20 +167,77 @@ public sealed class FontFamilyMatchingTests
             Is.EqualTo(writer.ToBytes(body)));
     }
 
-    // Chrome sizes a lone generic monospace from its 13px monospace default unless the size is
-    // absolute, which FactsPDF does not implement; the user-agent code, kbd, samp and pre use it.
+    private static PdfWriter MonospaceWriter(Action<PdfFontSetup>? more = null)
+        => Writer(f => { f.Family("Mono", MonoFace).Generic("monospace", "Mono"); more?.Invoke(f); });
+    private static readonly PdfFont MonoFace = Face(500);
+
+    // Chrome keeps a 13px default for text whose family list is exactly the generic monospace (the
+    // user-agent pre, code, kbd and samp): a keyword size comes from the 13px row of Blink's keyword
+    // table (13px medium, 14px large, 18px x-large), and a size without a keyword is scaled by 13/16
+    // when the family becomes monospace and by 16/13 when it stops being monospace. An absolute
+    // length never changes, and monospace, monospace is not the lone generic.
+    [TestCase("<p><code>A</code></p>", 9.75)]
+    [TestCase("<p style='font-size:large'><code>A</code></p>", 10.5)]
+    [TestCase("<p><code style='font-size:x-large'>A</code></p>", 13.5)]
+    [TestCase("<p><code style='font-size:xxx-large'>A</code></p>", 27)]
+    [TestCase("<p><code style='font-size:small'>A</code></p>", 9)]
+    [TestCase("<p style='font-size:2em'><code>A</code></p>", 19.5)]
+    [TestCase("<p><code style='font-size:150%'>A</code></p>", 14.625)]
+    [TestCase("<p><code style='font-size:smaller'>A</code></p>", 8.125)]
+    [TestCase("<p><code style='font-size:1rem'>A</code></p>", 9.75)]
+    [TestCase("<pre>A</pre>", 9.75)]
+    [TestCase("<pre><span style='font-size:large'>A</span></pre>", 10.5)]
+    [TestCase("<p><kbd>A</kbd></p>", 9.75)]
+    [TestCase("<p><samp>A</samp></p>", 9.75)]
+    [TestCase("<p style='font-family:monospace'>A</p>", 9.75)]
+    public void AMappedMonospaceAloneTakesChromesThirteenPixelDefault(string html, double points)
+        => Assert.That(Runs(MonospaceWriter(), html)[0].Style.FontSize, Is.EqualTo(points).Within(1e-9));
+
+    // Over-correction guards: absolute sizes and lists that are not exactly monospace keep their size.
+    [TestCase("<p style='font-size:12pt'><code>A</code></p>", 12)]
+    [TestCase("<p><code style='font-size:20px'>A</code></p>", 15)]
+    [TestCase("<p style='font-size:20px'><code style='font-size:1em'>A</code></p>", 15)]
+    [TestCase("<style>code{font-family:monospace,monospace}</style><p><code>A</code></p>", 12)]
+    [TestCase("<p style='font-size:large'><span style=\"font-family:'Report Sans'\">A</span></p>", 13.5)]
+    public void AbsoluteSizesAndOtherListsKeepTheProportionalSize(string html, double points)
+        => Assert.That(Runs(MonospaceWriter(), html)[0].Style.FontSize, Is.EqualTo(points).Within(1e-9));
+
+    // Leaving monospace undoes the rule: a keyword is looked up in the 16px row again, a size
+    // without a keyword is scaled back by 16/13.
+    [TestCase("<pre><span style=\"font-family:'Report Sans'\">A</span></pre>", 12)]
+    [TestCase("<pre style='font-size:x-large'><span style=\"font-family:'Report Sans'\">A</span></pre>", 18)]
+    [TestCase("<pre style='font-size:2em'><span style=\"font-family:'Report Sans'\">A</span></pre>", 24)]
+    [TestCase("<pre><span style='font-family:Unknown'>A</span></pre>", 12)]
+    public void LeavingMonospaceRestoresTheProportionalSize(string html, double points)
+        => Assert.That(Runs(MonospaceWriter(), html)[0].Style.FontSize, Is.EqualTo(points).Within(1e-9));
+
     [Test]
-    public void AMappedMonospaceAloneNeedsAnAbsoluteFontSize()
+    public void TheMonospaceSizeDrivesLengthsInEmAndTheLineHeight()
     {
-        var mono = Face(500);
-        var writer = Pdf.Write().WithFonts(f => f.Regular(Regular).Family("Mono", mono).Generic("monospace", "Mono"));
-        Fails(writer, "<p>A <code>B</code></p>", "FPDF1202");
-        Fails(writer, "<p style='font-family:monospace'>A</p>", "FPDF1202");
-        Assert.That(Fonts(writer, "<style>code{font-family:monospace,monospace}</style><p><code>A</code></p>")[0], Is.SameAs(mono));
-        Assert.That(Fonts(writer, "<style>body{font-size:12pt}</style><p><code>A</code></p>")[0], Is.SameAs(mono));
-        Fails(writer, "<style>body{font-size:12pt}</style><p><code style='font-size:medium'>A</code></p>", "FPDF1202");
-        // Unmapped, monospace keeps the default chain at the inherited size, as before.
-        Assert.That(Fonts(Pdf.Write().WithFonts(f => f.Regular(Regular)), "<p><code>A</code></p>")[0], Is.SameAs(Regular));
+        // 13px code text: a 2em line height is 26px (19.5pt), not 32px.
+        var runs = Runs(MonospaceWriter(), "<p><code style='line-height:2em'>A</code></p>");
+        Assert.That(runs[0].Style.FontSize, Is.EqualTo(9.75));
+        Assert.That(runs[0].Style.AbsoluteLineHeight, Is.EqualTo(19.5).Within(1e-9));
+    }
+
+    [Test]
+    public void TheMonospaceRuleNeedsChromesDefaultBaseSize()
+    {
+        // Chrome's 13px table is defined against its 16px medium; another configured base size fails
+        // where the rule would change the size, and absolute sizes are still accepted.
+        var writer = MonospaceWriter(f => f.Size(10));
+        Fails(writer, "<p><code>A</code></p>", "FPDF1202");
+        Assert.That(Runs(writer, "<p><code style='font-size:9pt'>A</code></p>")[0].Style.FontSize, Is.EqualTo(9));
+        Assert.That(Runs(writer, "<style>code{font-family:monospace,monospace}</style><p><code>A</code></p>")[0].Style.FontSize, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void AnUnmappedMonospaceKeepsTheInheritedSize()
+    {
+        // Unmapped, monospace falls back to the default chain at the inherited size, as before.
+        var runs = Runs(Pdf.Write().WithFonts(f => f.Regular(Regular)), "<p><code>A</code></p>");
+        Assert.That(runs[0].Font, Is.SameAs(Regular));
+        Assert.That(runs[0].Style.FontSize, Is.EqualTo(12));
     }
 
     [Test]

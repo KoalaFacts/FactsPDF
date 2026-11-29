@@ -173,6 +173,7 @@ internal sealed class FontFamilyList
         {
             var face = FontMatcher.Match(families[i], role.Weight, role.Slant, role.Stretch);
             if (face.Font is not { } font) continue;
+            if (face.WebFont) FontVariations.RequireDescriptorsCoverDefaults(font, face);
             var (bold, italic) = FontMatcher.Synthesis(face, role.Weight, role.Slant);
             font = font.Synthetic(bold && role.AllowsSyntheticBold, italic && role.AllowsSyntheticItalic);
             if (!chain.Contains(font)) chain.Add(font);

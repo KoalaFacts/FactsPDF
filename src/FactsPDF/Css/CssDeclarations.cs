@@ -126,6 +126,7 @@ internal static class CssDeclarations
                     // smaller and larger scale the parent's size and keep its kind; the absolute
                     // keywords (medium ...) are keyword sizes.
                     style.FontSizeAbsolute = declaration.Value is "smaller" or "larger" && parent.FontSizeAbsolute;
+                    style.SizeKeyword = InlineCss.FontSizeKeywordOf(declaration.Value);
                     return style;
                 }
                 var rem = InlineCss.RootRelativeScale(declaration.Value, declaration.Offset, 144);
@@ -137,6 +138,7 @@ internal static class CssDeclarations
                             "Computed root-relative font-size must be between 1pt and 144pt.", declaration.Offset);
                     style.FontSize = computed;
                     style.FontSizeAbsolute = parent.FontSizeAbsolute;
+                    style.SizeKeyword = FontSizeKeyword.None;
                     return style;
                 }
                 var relative = InlineCss.RelativeFontSizeScale(declaration.Value, declaration.Offset);
@@ -150,6 +152,7 @@ internal static class CssDeclarations
                             "Computed relative font-size must be between 1pt and 144pt.", declaration.Offset);
                     style.FontSize = computed;
                     style.FontSizeAbsolute = parent.FontSizeAbsolute;
+                    style.SizeKeyword = FontSizeKeyword.None;
                     return style;
                 }
             }
@@ -258,7 +261,7 @@ internal static class CssDeclarations
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
         {
-            case CssProperty.FontSize: style.FontSize = source.FontSize; style.FontSizeAbsolute = source.FontSizeAbsolute; break;
+            case CssProperty.FontSize: style.FontSize = source.FontSize; style.FontSizeAbsolute = source.FontSizeAbsolute; style.SizeKeyword = source.SizeKeyword; break;
             case CssProperty.FontWeight: style.Weight = source.Weight; break;
             case CssProperty.FontStyle: style.Slant = source.Slant; break;
             case CssProperty.FontStretch: style.Stretch = source.Stretch; break;
