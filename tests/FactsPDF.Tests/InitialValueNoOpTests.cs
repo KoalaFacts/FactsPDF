@@ -267,14 +267,12 @@ public sealed class InitialValueNoOpTests
     [TestCase("content-visibility:auto")]
     [TestCase("text-justify:inter-word")]
     [TestCase("image-rendering:pixelated")]
-    [TestCase("border-spacing:2pt")]
-    [TestCase("border-spacing:0 1px")]
-    [TestCase("border-spacing:1e-999px")]
+    [TestCase("border-spacing:-1px")]
     [TestCase("border-spacing:0 0 0")]
     [TestCase("border-spacing:0%")]
     [TestCase("border-spacing:none")]
-    [TestCase("empty-cells:hide")]
-    [TestCase("caption-side:bottom")]
+    [TestCase("empty-cells:auto")]
+    [TestCase("caption-side:left")]
     [TestCase("caption-side:top top")]
     [TestCase("offset-path:path('M0 0 L100 0')")]
     [TestCase("offset-path:ray(45deg)")]
@@ -305,8 +303,6 @@ public sealed class InitialValueNoOpTests
     }
 
     [TestCase("<style>.unused{background-image:url(a.png)}</style><p>A</p>", "background-image supports only none", "url")]
-    [TestCase("<p style='border-spacing:2pt'>A</p>", "border-spacing supports only 0 (one or two zero lengths)", "2pt")]
-    [TestCase("<style>td{empty-cells:hide}</style><p>A</p>", "empty-cells supports only show", "hide")]
     [TestCase("<p style='offset-rotate:reverse'>A</p>", "offset-rotate supports only auto", "reverse")]
     [TestCase("<p style='initial-letter:2'>A</p>", "initial-letter supports only normal", "2")]
     public void FunctionValuesNameTheOnlySupportedValue(string html, string message, string at)

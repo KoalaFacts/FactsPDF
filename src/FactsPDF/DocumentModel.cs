@@ -196,6 +196,9 @@ internal sealed record TextStyle
     public CssLength? PercentMarginAfter { get; set; }
     /// <summary>border-collapse:collapse (inherited); only a table's own computed value is read.</summary>
     public bool CollapseBorders { get; set; }
+    /// <summary>border-spacing (whole pixels), caption-side:bottom and empty-cells:hide, all inherited,
+    /// packed into one word (see <see cref="TableSpacing"/>); only a table's, caption's or cell's own value is read.</summary>
+    public uint TableBits { get; set; }
 }
 // Diagnostic provenance is separate from TextStyle equality: adjacent identical
 // computed styles must still coalesce regardless of their source elements.
@@ -602,7 +605,7 @@ internal sealed record BoxStyle
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
-        PaintEffects Effects, BoxOffsets Offsets)
+        PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -615,6 +618,8 @@ internal sealed record BoxStyle
     public ObjectPlacement ObjectPlacement { get => (rare ?? Rare.Default).Placement; set => rare = (rare ?? Rare.Default) with { Placement = value }; }
     // table-layout:fixed on a table: columns come from the table width, the col widths and the first row.
     public bool FixedTableLayout { get => (rare ?? Rare.Default).FixedTable; set => rare = (rare ?? Rare.Default) with { FixedTable = value }; }
+    // display:table-row-group on a tfoot: its rows are laid out once instead of repeating per page fragment.
+    public bool RowGroupFooter { get => (rare ?? Rare.Default).RowGroupFooter; set => rare = (rare ?? Rare.Default) with { RowGroupFooter = value }; }
     // counter-reset, counter-increment and counter-set; not inherited.
     public CounterOps Counters { get => (rare ?? Rare.Default).Counters; set => rare = (rare ?? Rare.Default) with { Counters = value }; }
     // position, the box offsets (top, right, bottom, left; null is auto) and z-index (null is auto);

@@ -54,18 +54,13 @@ public sealed class TableStructureTests
     }
 
     [TestCase("<table></table>")]
-    [TestCase("<table><thead><tr><th>A</th></tr></thead></table>")]
     [TestCase("<table><tbody><tr><td>A</td></tr></tbody>" + Columns + "</table>")]
     [TestCase("<table><colgroup></colgroup><tbody><tr><td>A</td></tr></tbody></table>")]
     [TestCase("<table>" + Columns + "</table>")]
     [TestCase("<table>" + Columns + "<tbody></tbody></table>")]
     [TestCase("<table>" + Columns + "<tbody><tr></tr></tbody></table>")]
     [TestCase("<table>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody></table>")]
-    [TestCase("<table>" + Columns + "<thead></thead><tbody><tr><td>B</td></tr></tbody></table>")]
-    [TestCase("<table>" + Columns + "<thead><tr><th>A</th></tr><tr><th>B</th></tr></thead><tbody><tr><td>C</td></tr></tbody></table>")]
     [TestCase("<table>" + Columns + Columns + "<tbody><tr><td>A</td></tr></tbody></table>")]
-    [TestCase("<table>" + Columns + "<tbody><tr><td>A</td></tr></tbody><thead><tr><th>B</th></tr></thead></table>")]
-    [TestCase("<table>" + Columns + "<tbody><tr><td>A</td></tr></tbody><tbody><tr><td>B</td></tr></tbody></table>")]
     [TestCase("<table>A" + Columns + "<tbody><tr><td>B</td></tr></tbody></table>")]
     [TestCase("<table>&#160;" + Columns + "<tbody><tr><td>B</td></tr></tbody></table>")]
     [TestCase("<table>" + Columns + "<tbody>A<tr><td>B</td></tr></tbody></table>")]
@@ -92,9 +87,10 @@ public sealed class TableStructureTests
     public void TableDoesNotRepairOrNestInsideTextElements(string tag)
         => Fails($"<{tag}>" + One + $"</{tag}>", "FPDF1101");
 
+    // HTML's own colspan limit bounds the columns (TableMarkup.MaxColumns); 17 columns and more render (C12).
     [Test]
-    public void SeventeenthColumnFailsAtItsStart()
-        => Fails("<table><colgroup>" + string.Concat(Enumerable.Repeat("<col style='width:10pt'>", 17)) + "</colgroup></table>", "FPDF1101");
+    public void ThousandFirstColumnFailsAtItsStart()
+        => Fails("<table><colgroup>" + string.Concat(Enumerable.Repeat("<col style='width:1pt'>", 1001)) + "</colgroup></table>", "FPDF1101");
 
     [TestCase("rowspan='1'")][TestCase("height='10'")]
     public void CellAttributesDoNotSilentlyExpandTheSubset(string attribute)

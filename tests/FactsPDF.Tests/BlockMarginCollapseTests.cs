@@ -16,7 +16,7 @@ public sealed class BlockMarginCollapseTests
     // zeroed so each scenario names the margins it tests.
     private const string Css = "<style>html,body{margin:0;padding:0}body{font-size:10pt;line-height:20pt}" +
         "p,ul,ol,li,table,div,h2{margin:0;padding:0}table{border-collapse:separate;border-spacing:0;width:100pt}" +
-        "td{padding:0}</style>";
+        "table{border-spacing:0}td{padding:0}</style>";
 
     private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };
 

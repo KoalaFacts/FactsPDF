@@ -5,9 +5,9 @@ namespace FactsPDF.Tests;
 // Report stylesheets restate the table-part display values, such as thead{display:table-header-group}
 // and tfoot{display:table-row-group}. Where the value names what the table already renders (R5co),
 // the page renders byte-identical to the page without it; before, every such value failed FPDF1202.
-// tfoot{display:table-footer-group} would repeat the footer on every fragment, which tfoot rows never
-// do, so it still fails, as does every other display value on a table part and every table keyword
-// on any other element.
+// tfoot{display:table-footer-group} is a tfoot's own display (its rows repeat at the foot of every
+// fragment, as in Chrome) and tfoot{display:table-row-group} places them once; every other display value
+// on a table part and every table keyword on any other element still fails.
 [TestFixture]
 public sealed class TablePartDisplayTests
 {
@@ -32,6 +32,7 @@ public sealed class TablePartDisplayTests
     [TestCase(".table tfoot{display:table-row-group}")]
     [TestCase("tr{display:table-row}")]
     [TestCase("td,th{display:table-cell}")]
+    [TestCase("tfoot{display:table-footer-group}")]
     [TestCase("thead{display:table-header-group}tbody,tfoot{display:table-row-group}tr{display:table-row}td,th{display:table-cell}")]
     [TestCase("THEAD{DISPLAY:TABLE-HEADER-GROUP}TFoot{Display:Table-Row-Group !important}")]
     public void MatchingTablePartDisplayRendersLikeTheUndeclaredPage(string css)
@@ -42,7 +43,7 @@ public sealed class TablePartDisplayTests
     [Test]
     public void RepeatedHeaderOnAMultiPageTableIsUnchanged()
     {
-        var css = "thead{display:table-header-group}tbody,tfoot{display:table-row-group}";
+        var css = "thead{display:table-header-group}tbody{display:table-row-group}tfoot{display:table-footer-group}";
         using var output = new MemoryStream();
         var result = PdfConverter.Convert(Doc(css, bodyRows: 40), output, Page);
         Assert.That(result.PageCount, Is.GreaterThan(1));
@@ -55,7 +56,6 @@ public sealed class TablePartDisplayTests
         Assert.That(Pdf(Doc("", rowStyle: " style='display:table-row'")), Is.EqualTo(Pdf(Doc(""))));
     }
 
-    [TestCase("tfoot{display:table-footer-group}", "table-footer-group", "FPDF1202")]
     [TestCase("thead{display:table-row-group}", "table-row-group", "FPDF1202")]
     [TestCase("tbody{display:table-header-group}", "table-header-group", "FPDF1202")]
     [TestCase("tr{display:table-cell}", "table-cell", "FPDF1202")]
@@ -101,18 +101,20 @@ public sealed class TablePartDisplayTests
     }
 
     [Test]
-    public void TableFooterGroupNamesTheRowGroupBehaviour()
+    public void ARowGroupFooterIsPlacedOnceWhileTheDefaultFooterRepeats()
     {
-        using var output = new MemoryStream();
-        var error = Assert.Throws<FactsPdfException>(
-            () => PdfConverter.Convert(Doc("tfoot{display:table-footer-group}"), output, Page));
-        Assert.That(error!.Message, Does.Contain("table-row-group"));
+        // tfoot{display:table-row-group} turns off the repetition Chrome gives a footer group.
+        var once = TableLayoutTests.Layout(Doc("tfoot{display:table-row-group}", bodyRows: 40), Page);
+        var repeated = TableLayoutTests.Layout(Doc("", bodyRows: 40), Page);
+        Assert.That(once.Count, Is.GreaterThan(1));
+        Assert.That(once.SelectMany(page => page.Runs).Count(run => run.Text == "Sum"), Is.EqualTo(1));
+        Assert.That(repeated.All(page => page.Runs.Any(run => run.Text == "Sum")), Is.True);
     }
 
     [Test]
     public void TheSdkAcceptsTheDeclarations()
     {
-        var declared = FactsPDF.Pdf.Write().ToBytes(Doc("thead{display:table-header-group}tfoot{display:table-row-group}"));
+        var declared = FactsPDF.Pdf.Write().ToBytes(Doc("thead{display:table-header-group}tfoot{display:table-footer-group}"));
         Assert.That(declared, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(Doc(""))));
     }
 }

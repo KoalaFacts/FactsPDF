@@ -280,6 +280,37 @@ internal static class CssSyntaxAdapter
                     if (value == "revert-layer") budget.UsesRevertLayer = true;
                     output.Add(CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
                 }
+                // The inherited table properties. border-spacing takes one or two non-negative lengths,
+                // kept normalised and resolved per element (em and rem need its font sizes); caption-side
+                // takes top or bottom (Chrome's two values) and empty-cells show or hide.
+                if (name is "border-spacing" or "caption-side" or "empty-cells")
+                {
+                    if (valueTokens.Length == 1 && Wide(terms[0]))
+                    {
+                        Emit(property, terms[0], node.Span.Start);
+                        continue;
+                    }
+                    if (name == "border-spacing")
+                    {
+                        if (terms.Count > 2)
+                            throw new FactsPdfException("FPDF1202", "border-spacing takes one or two non-negative lengths.", node.Span.Start);
+                        for (var i = 0; i < terms.Count; i++)
+                        {
+                            if (Wide(terms[i]))
+                                throw new FactsPdfException("FPDF1202", "A CSS-wide keyword must be the only value of border-spacing.", valueTokens[i].Token.Span.Start);
+                            TableSpacing.ValidateTerm(terms[i], valueTokens[i].Token.Span.Start);
+                        }
+                        Emit(property, string.Join(' ', terms), node.Span.Start);
+                        continue;
+                    }
+                    var keyword = terms.Count == 1 ? terms[0] : "";
+                    if (name == "caption-side" ? keyword is not ("top" or "bottom") : keyword is not ("show" or "hide"))
+                        throw new FactsPdfException("FPDF1202", name == "caption-side"
+                            ? "caption-side supports top and bottom (the values Chrome lays out)."
+                            : "empty-cells supports show and hide.", node.Span.Start);
+                    Emit(property, keyword, node.Span.Start);
+                    continue;
+                }
                 // object-position: one to four position terms, kept normalised and parsed when the
                 // winner is computed (em and rem need the element's font size).
                 if (name == "object-position" && !(valueTokens.Length == 1 && Wide(terms[0])))
@@ -1321,10 +1352,6 @@ internal static class CssSyntaxAdapter
         "grid-auto-flow" => "row",
         "grid-auto-rows" or "grid-auto-columns" or "grid-column" or "grid-row" or "grid-area"
             or "grid-column-start" or "grid-column-end" or "grid-row-start" or "grid-row-end" => "auto",
-        // Empty cells already paint their background and borders (empty-cells:show), and a
-        // caption is always placed above its table (caption-side:bottom is not implemented).
-        "empty-cells" => "show",
-        "caption-side" => "top",
         // Motion path, drop cap and emphasis colour resets: no box is ever placed along a path
         // (only transform:none and position:static are accepted), no first letter is enlarged
         // into a drop cap, and no emphasis mark is drawn (only text-emphasis:none is accepted),
@@ -1401,7 +1428,7 @@ internal static class CssSyntaxAdapter
     [
         "position", "top", "right", "bottom", "left", "z-index",
         "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "color", "line-height", "text-align", "text-align-last",
-        "border-collapse", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
+        "border-collapse", "border-spacing", "caption-side", "empty-cells", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
         "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
@@ -1503,9 +1530,6 @@ internal static class CssSyntaxAdapter
             // Quotation marks are only inserted by q elements and open-quote/close-quote content,
             // and neither is accepted, so no quote is ever drawn (see the keyword arm and pairs).
             or "quotes"
-        // Cell spacing at its initial value: separated cell boxes already touch (zero spacing),
-        // so one or two zero lengths are validated and dropped; any other spacing fails.
-        || name == "border-spacing"
         // Scroll-into-view offsets (docs and utility stylesheets write scroll-margin-top on
         // anchored headings): a PDF page is never scrolled, so the offsets are validated and
         // dropped.
@@ -1646,7 +1670,6 @@ internal static class CssSyntaxAdapter
         // scroll-snap-type also takes an axis then mandatory or proximity; scroll-snap-align
         // also takes a block then an inline alignment.
         if (count == 2 && name is "scroll-snap-type" or "scroll-snap-align" && ScrollSnapPair(name, node)) return;
-        if (name == "border-spacing" && count is 1 or 2 && ZeroLengths(node)) return;
         // quotes also takes one or more pairs of strings (open and close marks per level).
         if (name == "quotes" && count >= 2 && count % 2 == 0 && OnlyStrings(node)) return;
         // tab-size takes a non-negative number of spaces or a non-negative length.
@@ -1659,7 +1682,7 @@ internal static class CssSyntaxAdapter
             && amount >= 0 && double.IsFinite(amount))
             return;
         throw new FactsPdfException("FPDF1202",
-            $"{name} supports only {(name is "caret-color" or "accent-color" ? "auto or a colour" : name == "-webkit-tap-highlight-color" ? "a colour" : name == "scrollbar-color" ? "auto or two colours (thumb and track)" : name == "scrollbar-gutter" ? "auto, stable or stable both-edges" : name == "color-scheme" ? "normal, or scheme names such as light dark with an optional only" : name == "text-size-adjust" ? "auto, none or a non-negative percentage" : name == "tab-size" ? "a non-negative number or length" : ScrollOffsetSides(name) > 0 ? ScrollOffsetForm(name) : name == "scroll-snap-type" ? "none, or an axis with an optional mandatory or proximity" : name == "scroll-snap-align" ? "one or two of none, start, end or center" : name == "text-decoration-skip-ink" ? "auto or none" : name == "text-decoration-skip" ? "none, auto or objects" : name.StartsWith("font-synthesis", StringComparison.Ordinal) ? "none" : name == "font-kerning" ? "auto or none" : name == "quotes" ? "auto, none, match-parent or pairs of strings" : name == "font-family" ? "a comma-separated list of family names (strings or identifiers) and generic families" : name == "border-spacing" ? "0 (one or two zero lengths)" : name == "will-change" ? "auto or a comma-separated list of property names" : name == "transform-origin" ? "one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length" : IsTransition(name) ? TransitionForm(name) : IsAnimation(name) ? AnimationForm(name) : "a single keyword")}: it does not change the PDF page, so the declaration is validated and dropped.",
+            $"{name} supports only {(name is "caret-color" or "accent-color" ? "auto or a colour" : name == "-webkit-tap-highlight-color" ? "a colour" : name == "scrollbar-color" ? "auto or two colours (thumb and track)" : name == "scrollbar-gutter" ? "auto, stable or stable both-edges" : name == "color-scheme" ? "normal, or scheme names such as light dark with an optional only" : name == "text-size-adjust" ? "auto, none or a non-negative percentage" : name == "tab-size" ? "a non-negative number or length" : ScrollOffsetSides(name) > 0 ? ScrollOffsetForm(name) : name == "scroll-snap-type" ? "none, or an axis with an optional mandatory or proximity" : name == "scroll-snap-align" ? "one or two of none, start, end or center" : name == "text-decoration-skip-ink" ? "auto or none" : name == "text-decoration-skip" ? "none, auto or objects" : name.StartsWith("font-synthesis", StringComparison.Ordinal) ? "none" : name == "font-kerning" ? "auto or none" : name == "quotes" ? "auto, none, match-parent or pairs of strings" : name == "font-family" ? "a comma-separated list of family names (strings or identifiers) and generic families" : name == "will-change" ? "auto or a comma-separated list of property names" : name == "transform-origin" ? "one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length" : IsTransition(name) ? TransitionForm(name) : IsAnimation(name) ? AnimationForm(name) : "a single keyword")}: it does not change the PDF page, so the declaration is validated and dropped.",
             value?.Span.Start ?? node.Span.Start);
     }
 
@@ -1804,22 +1827,6 @@ internal static class CssSyntaxAdapter
         // A bare number is only allowed as zero (a length).
         if (token.Kind == CssSyntaxTokenKind.Number) return ZeroNumber(token.Value) ? 4 : 0;
         return length ? 4 : 5;
-    }
-
-    // Every component is a zero length: a bare zero or a zero with a length unit.
-    private static bool ZeroLengths(CssDeclarationNode node)
-    {
-        for (var i = 0; i < node.Values.Count; i++)
-        {
-            if (node.Values[i] is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
-            if (node.Values[i] is not CssTokenComponent { Token: var token }) return false;
-            var length = token.Kind == CssSyntaxTokenKind.Number
-                || token.Kind == CssSyntaxTokenKind.Dimension
-                    && token.Unit?.ToLowerInvariant() is "px" or "pt" or "pc" or "in" or "cm" or "mm" or "q"
-                        or "em" or "rem" or "ex" or "ch" or "vh" or "vw" or "vmin" or "vmax";
-            if (!length || !ZeroNumber(token.Value)) return false;
-        }
-        return true;
     }
 
     // A bare number is zero only when its mantissa has no nonzero digit: 1e-999 parses to 0 but
@@ -2260,6 +2267,7 @@ internal static class CssSyntaxAdapter
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
         "text-align-last" => CssProperty.TextAlignLast,
         "border-collapse" => CssProperty.BorderCollapse,
+        "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "empty-cells" => CssProperty.EmptyCells,
         "orphans" => CssProperty.Orphans, "widows" => CssProperty.Widows,
         "vertical-align" => CssProperty.VerticalAlign,
         "white-space" => CssProperty.WhiteSpaceCollapse, "white-space-collapse" => CssProperty.WhiteSpaceCollapse,

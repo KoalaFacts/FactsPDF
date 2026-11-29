@@ -12,7 +12,7 @@ namespace FactsPDF;
 /// Each column has a minimum (the widest min-content contribution of its cells), a maximum (the
 /// widest max-content contribution), optionally a percentage, and is constrained when a <c>col</c>
 /// or one of its cells gives it a fixed width; contributions include the cell's horizontal padding
-/// and borders. A fixed <c>col</c> width is the column's starting minimum and maximum; a fixed cell
+/// and borders. A fixed <c>col</c> width is the column's maximum (its minimum stays its cells' min-content); a fixed cell
 /// width raises the cell's maximum to that border-box width, and a constrained column's maximum
 /// ignores the maximums of unconstrained cells. Percentages above a running total of 100% are cut.
 /// </para>
@@ -57,8 +57,9 @@ internal static class TableAutoLayout
     private static Columns Collect(TableNode table, double[] tracks, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
     {
-        // tracks holds the column minimums while measuring.
+        // tracks holds the column minimums while measuring (it may hold explicit widths a caller tried first).
         var count = tracks.Length;
+        Array.Clear(tracks);
         var maximums = new double[count];
         var percents = new double[count];
         var constrained = new bool[count];
@@ -71,10 +72,15 @@ internal static class TableAutoLayout
                 percents[i] = width.Value;
                 continue;
             }
-            tracks[i] = maximums[i] = width.Value;
+            // A col width is the constrained column's maximum; its minimum is still its cells'
+            // min-content, so a table narrower than the col widths shrinks them as Chrome does
+            // (chrome-ref c12 spacing-fixed-cols-full).
+            maximums[i] = width.Value;
             constrained[i] = measured[i] = true;
         }
         List<(int Start, int Span, double Min, double Max)>? spanning = null;
+        // A spanning cell also covers the border-spacing between its columns, which its columns do not share.
+        var spacing = TableSpacing.Horizontal(table);
         foreach (var row in table.Rows)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -88,7 +94,8 @@ internal static class TableAutoLayout
                 {
                     if (width is not null)
                         throw Geometry("A spanning cell cannot have its own width in automatic table layout.", cell.SourceOffset);
-                    (spanning ??= []).Add((column, cell.ColumnSpan, min, max));
+                    var inner = spacing * (cell.ColumnSpan - 1);
+                    (spanning ??= []).Add((column, cell.ColumnSpan, Math.Max(0, min - inner), Math.Max(0, max - inner)));
                     column += cell.ColumnSpan;
                     continue;
                 }
@@ -123,7 +130,7 @@ internal static class TableAutoLayout
             // within one span): the cell's minimum is shared out over the covered columns as a
             // table width would be, and each column keeps the larger minimum; then the cell's
             // maximum likewise raises the columns' maximums.
-            var shares = new double[TableMarkup.MaxColumns];
+            var shares = new double[count];
             foreach (var (start, span, min, max) in spanning.OrderBy(static cell => cell.Span))
             {
                 cancellation.ThrowIfCancellationRequested();
@@ -146,7 +153,9 @@ internal static class TableAutoLayout
         var columns = Collect(table, tracks, options, resolved, cancellation);
         var minimum = 0d;
         for (var i = 0; i < tracks.Length; i++) minimum += tracks[i];
-        return (minimum, Math.Max(minimum, MaxContent(columns)));
+        // The border-spacing before, between and after the columns belongs to the table's content width.
+        var gaps = TableSpacing.Horizontal(table) * (tracks.Length + 1);
+        return (minimum + gaps, Math.Max(minimum, MaxContent(columns)) + gaps);
     }
 
     /// <summary>
@@ -173,7 +182,8 @@ internal static class TableAutoLayout
         if (maxWidth is { } upper) natural = Math.Min(natural, upper);
         if (minWidth is { } lower) natural = Math.Max(natural, lower);
         var target = Math.Max(minimum, natural);
-        Span<double> result = stackalloc double[count];
+        // Up to 1000 columns: a large table distributes into the heap rather than the stack.
+        Span<double> result = count <= 64 ? stackalloc double[count] : new double[count];
         Distribute(result, columns, target, constrainedTarget: true);
         result.CopyTo(tracks);
         return target;
@@ -356,7 +366,8 @@ internal static class TableAutoLayout
                     if (!box.BorderBoxSizing && (box.PaddingLeft.IsPercent || box.PaddingRight.IsPercent))
                         throw Geometry("Percentage cell padding is not supported in table-layout:fixed; give the column an explicit col width.", cell.SourceOffset);
                     var edges = box.BorderBoxSizing ? 0 : Edges(box);
-                    var total = cellWidth.IsPercent ? cellWidth.Value : cellWidth.Value + edges;
+                    // A spanning cell's columns share its width less the border-spacing between them.
+                    var total = cellWidth.IsPercent ? cellWidth.Value : Math.Max(0, cellWidth.Value + edges - TableSpacing.Horizontal(table) * (span - 1));
                     for (var j = column; j < column + span; j++)
                     {
                         if (kind[j] != 0) continue;

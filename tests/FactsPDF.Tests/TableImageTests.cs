@@ -18,7 +18,7 @@ public sealed class TableImageTests
     internal static PdfOptions Options() => new() { Tagged = false, Images = new Dictionary<string, PdfImage> { ["logo"] = Logo() } };
     // The expected geometry starts at the 36pt page margin with unpadded, top-aligned cells, so the
     // user-agent body margin, cell padding and middle alignment are reset.
-    private const string Neutral = "<style>body{margin:0}td,th{padding:0;vertical-align:top}</style>";
+    private const string Neutral = "<style>body{margin:0}table{border-spacing:0}td,th{padding:0;vertical-align:top}</style>";
     private static List<LayoutPage> Layout(string html, PdfOptions? options = null) => TableLayoutTests.Layout(Neutral + html, options);
     private static byte[] Pdf(string html, PdfOptions? options = null) => TableLayoutTests.Pdf(Neutral + html, options);
     private static string Cell(string content, string cellStyle = "", string tableStyle = "width:80pt")

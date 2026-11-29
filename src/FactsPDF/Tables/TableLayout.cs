@@ -17,6 +17,42 @@ internal sealed record MeasuredTable(double Width, double Height,
     /// <summary>The list markers of cells that hold a list, in table coordinates like the runs (null
     /// without any); a row's markers are those whose centre lies inside the row.</summary>
     internal List<PlacedDisc>? Discs { get; init; }
+    /// <summary>The vertical border-spacing above every row and above the table's bottom padding (0 when
+    /// collapsed). A row's <see cref="MeasuredTableRow.Top"/> is below its spacing; the spacing of the
+    /// first row placed on a continuation fragment is dropped, as in Chrome (chrome-ref c12 spacing-long).</summary>
+    internal double Spacing { get; init; }
+    /// <summary>The header rows at the start of <see cref="Rows"/>, repeated at the top of every fragment.</summary>
+    internal int HeaderRows { get; init; }
+    /// <summary>The footer rows at the end of <see cref="Rows"/> repeated at the foot of every fragment (0
+    /// when the table has no repeating footer: its footer rows, if any, are then ordinary last rows).</summary>
+    internal int FooterRows { get; init; }
+    /// <summary>The height of a caption-side:bottom caption below the table box (0 without one). Its runs
+    /// are the first <see cref="CaptionRunCount"/> runs and its box the first paint box, below the table.</summary>
+    internal double CaptionBelowHeight { get; init; }
+    /// <summary>The first row after the header rows.</summary>
+    internal int BodyStart => HeaderRows;
+    /// <summary>The end of the rows paginated as body rows (the repeating footer rows follow).</summary>
+    internal int BodyEnd => Rows.Count - FooterRows;
+
+    /// <summary>The repeated header's height on a fragment: every header row with its spacing, less the
+    /// first row's spacing on a continuation fragment.</summary>
+    internal double HeaderHeight(bool first)
+    {
+        var height = 0d;
+        for (var i = 0; i < HeaderRows; i++) height += Spacing + Rows[i].Height;
+        return HeaderRows > 0 && !first ? height - Spacing : height;
+    }
+
+    /// <summary>The repeating footer's height on a fragment: every footer row with its spacing.</summary>
+    internal double FooterHeight
+    {
+        get
+        {
+            var height = 0d;
+            for (var i = BodyEnd; i < Rows.Count; i++) height += Spacing + Rows[i].Height;
+            return height;
+        }
+    }
 }
 
 // A row's paint range is known only after every row is measured; it is assigned once to the
@@ -53,7 +89,10 @@ internal static class TableLayout
         Action<int, int> charge, Action<int, int> ensure, CancellationToken cancellation, TableFreshSpace? freshSpace = null)
     {
         if (item.Node.StretchHeight is not { } stretch)
-            return MeasureRows(item, options, resolved, charge, ensure, freshSpace, null, cancellation);
+        {
+            var (footerRows, footerReserve) = RepeatedFooter(item, options, resolved, freshSpace, cancellation);
+            return MeasureRows(item, options, resolved, charge, ensure, freshSpace, null, cancellation, footerRows, footerReserve);
+        }
         // A table stretched by a flex or grid container grows its body rows (not the header, footer
         // or caption) by the extra height in proportion to their own heights, so the table is
         // measured once to find them and again with each row's share added before its cells are
@@ -76,15 +115,51 @@ internal static class TableLayout
         return MeasureRows(item, options, resolved, charge, ensure, freshSpace, shares, cancellation);
     }
 
+    // Chrome repeats the footer group (a tfoot whose display is table-footer-group) at the foot of every
+    // fragment of a table taller than a page, unless the repeated header and footer together take
+    // more than a quarter of the page (chrome-ref c12 long-thead-tfoot, long-tfoot-only, long-tfoot-big).
+    // Returns how many footer rows repeat and the height they take on every fragment (each row with
+    // its spacing); a table that fits a page repeats nothing.
+    private static (int Rows, double Height) RepeatedFooter(LayoutTable item, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        TableFreshSpace? freshSpace, CancellationToken cancellation)
+    {
+        var table = item.Node;
+        if (table.FooterRowGroup) return default;
+        var footerRows = 0;
+        for (var i = table.Rows.Count - 1; i >= 0 && table.Rows[i].IsFooter; i--) footerRows++;
+        var headerRows = 0;
+        while (headerRows < table.Rows.Count && table.Rows[headerRows].IsHeader) headerRows++;
+        // A table of header and footer rows alone has no body to repeat them over.
+        if (footerRows == 0 || headerRows + footerRows == table.Rows.Count) return default;
+        var natural = MeasureRows(item, options, resolved, static (_, _) => { }, static (_, _) => { }, freshSpace, null, cancellation);
+        var usable = (freshSpace ?? new(options.ContentHeight, 0)).UsableHeight;
+        if (natural.Height <= usable + 0.000001) return default;
+        var footer = 0d;
+        for (var i = natural.Rows.Count - footerRows; i < natural.Rows.Count; i++) footer += natural.Spacing + natural.Rows[i].Height;
+        if (natural.HeaderHeight(true) + footer > options.ContentHeight / 4 + 0.000001) return default;
+        // The collapsed grid lines of a footer repeated under every fragment's last row are not modelled.
+        if (table.Collapsed is not null)
+            throw Geometry("border-collapse:collapse is not implemented for a footer repeated on every page fragment; give the tfoot display:table-row-group to place it once.",
+                table.Rows[^footerRows].SourceOffset);
+        return (footerRows, footer);
+    }
+
     private static MeasuredTable MeasureRows(LayoutTable item, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
         Action<int, int> charge, Action<int, int> ensure, TableFreshSpace? freshSpace, double[]? rowExtra,
-        CancellationToken cancellation)
+        CancellationToken cancellation, int footerRows = 0, double footerReserve = 0)
     {
         var table = item.Node;
         var style = table.LayoutBox;
         var grid = table.Collapsed;
         var edges = ResolveEdges(style, item.AvailableWidth, table.SourceOffset);
+        // The separated model's border-spacing: horizontally before, between and after the columns,
+        // vertically above every row and below the last (CSS 2.1 section 17.6.1). The columns share the
+        // table's content width less the horizontal spacing (chrome-ref c12 spacing-percent-cols).
+        var spacingX = TableSpacing.Horizontal(table);
+        var spacingY = TableSpacing.Vertical(table);
+        var gaps = spacingX * (table.Columns.Count + 1);
         // As for existing blocks, auto fills the parent's content area with
         // the outer box; an explicit width describes the table's content, or
         // with box-sizing:border-box its outer box including padding and borders. A collapsed
@@ -120,16 +195,14 @@ internal static class TableLayout
             foreach (var column in table.Columns)
                 if (column.Width is { IsPercent: false } fixedColumn) fixedSum += fixedColumn.Value;
                 else allFixed = false;
-            var natural = specifiedWidth ?? (allFixed ? fixedSum : item.AvailableWidth - edges.Left - edges.Right);
+            var natural = specifiedWidth ?? (allFixed ? fixedSum + gaps : item.AvailableWidth - edges.Left - edges.Right);
             var limited = natural;
             if (maxWidth is { } cap) limited = Math.Min(limited, cap);
             if (minWidth is { } floor) limited = Math.Max(limited, floor);
             if (Math.Abs(limited - natural) > 0.000001)
             {
-                // Chrome shrinks fixed columns toward their content minimums; the columns here never
-                // go below their widths, so a narrower table would not match.
-                if (allFixed && limited < fixedSum - 0.000001)
-                    throw Geometry("A max-width narrower than the explicit column widths of a table is not supported.", table.SourceOffset);
+                // Narrower than the columns, the explicit columns shrink toward their content minimums
+                // as in Chrome (TableAutoLayout: a col width is a constrained column's maximum).
                 automatic = true;
                 constrainedWidth = limited;
             }
@@ -141,21 +214,24 @@ internal static class TableLayout
             fixedWidth = specifiedWidth!.Value;
             if (maxWidth is { } fixedCap) fixedWidth = Math.Min(fixedWidth, fixedCap);
             if (minWidth is { } fixedFloor) fixedWidth = Math.Max(fixedWidth, fixedFloor);
-            fixedWidth = TableAutoLayout.ResolveFixed(table, fixedWidth, tracks);
+            fixedWidth = TableAutoLayout.ResolveFixed(table, Math.Max(0, fixedWidth - gaps), tracks) + gaps;
         }
         var width = fixedLayout ? fixedWidth : automatic
-            ? TableAutoLayout.Resolve(table, constrainedWidth, item.AvailableWidth - edges.Left - edges.Right, tracks,
-                options, resolved, cancellation, minWidth, maxWidth)
+            ? TableAutoLayout.Resolve(table, constrainedWidth - gaps, item.AvailableWidth - edges.Left - edges.Right - gaps, tracks,
+                options, resolved, cancellation, minWidth - gaps, maxWidth - gaps) + gaps
             : specifiedWidth ?? item.AvailableWidth - edges.Left - edges.Right;
         var outerWidth = width + edges.Left + edges.Right;
         if (width <= 0 || outerWidth > item.AvailableWidth + 0.000001)
             throw Geometry("Table outer width exceeds containing content width or is zero.", table.SourceOffset);
+        if (width - gaps <= 0)
+            throw Geometry("Table content width must exceed its border-spacing.", table.SourceOffset);
         if (!automatic && !fixedLayout)
         {
             // A collapsed table's column widths are authored against its whole width; its columns
             // share the width less the outer halves of its collapsed borders in proportion, which
             // agrees with Chrome within its layout rounding (table-auto-layout-oracle e5).
-            var authored = grid is null || style.Width is null ? width : width + edges.Left + edges.Right;
+            // Separated columns are authored against the content width less the border-spacing.
+            var authored = grid is null ? width - gaps : style.Width is null ? width : width + edges.Left + edges.Right;
             var totalWidth = 0d;
             for (var i = 0; i < tracks.Length; i++)
             {
@@ -173,8 +249,20 @@ internal static class TableLayout
             var scale = Math.Max(totalWidth, authored);
             var roundoff = (Math.BitIncrement(scale) - scale) * (tracks.Length + 1);
             if (Math.Abs(totalWidth - authored) > 0.001 + roundoff)
-                throw Geometry("Column widths must sum to the table content width within 0.001pt.", table.SourceOffset);
-            if (authored != width)
+            {
+                // Columns that do not sum to the width (with border-spacing, columns written to sum to the
+                // table width leave no room for it): Chrome shares the width out as in automatic layout,
+                // the explicit columns being constrained columns that shrink toward their content minimums
+                // or grow in proportion to their widths; an auto-width table shrinks to their sum
+                // (chrome-ref c12 spacing-fixed-cols-full, spacing-fixed-cols).
+                automatic = true;
+                width = TableAutoLayout.Resolve(table, specifiedWidth - gaps, item.AvailableWidth - edges.Left - edges.Right - gaps,
+                    tracks, options, resolved, cancellation, minWidth - gaps, maxWidth - gaps) + gaps;
+                outerWidth = width + edges.Left + edges.Right;
+                if (width <= 0 || outerWidth > item.AvailableWidth + 0.000001)
+                    throw Geometry("Table outer width exceeds containing content width or is zero.", table.SourceOffset);
+            }
+            else if (grid is not null && authored != width)
                 for (var i = 0; i < tracks.Length; i++) tracks[i] *= width / authored;
         }
 
@@ -185,6 +273,14 @@ internal static class TableLayout
         var caption = table.Caption is { } captionCell
             ? MeasureCaption(captionCell, outerWidth, options, resolved, charge, ensure, runs, boxes, cancellation)
             : default;
+        // A caption-side:bottom caption is measured first like a top one (its runs and box lead the
+        // lists) and moved below the table box once the table's height is known (chrome-ref c12 caption-bottom).
+        var captionBelow = default(CaptionLayout);
+        if (table.Caption is { } belowCell && TableSpacing.CaptionBottom(belowCell.Style))
+        {
+            captionBelow = caption;
+            caption = caption with { Height = 0 };
+        }
         // A collapsed table repeats the top half of its top border with its header (see Lead).
         var headerLead = 0d;
         if (grid is not null && table.Rows[0].IsHeader)
@@ -214,7 +310,10 @@ internal static class TableLayout
         var placements = new List<CellPlacement>();
         var firstBodyGroup = true;
         var headerHeight = 0d;
+        var headerRows = 0;
         var top = firstTop;
+        var bottomEdge = spacingY + edges.Bottom;
+        var bodyEnd = table.Rows.Count - footerRows;
         var usableHeight = options.ContentHeight;
         var fresh = freshSpace ?? new(usableHeight, 0);
         bool measuringHeader = false;
@@ -240,15 +339,16 @@ internal static class TableLayout
         }
         // First and last decoration may belong to different pages.
         CheckHeight(firstTop, table.SourceOffset);
-        CheckHeight(edges.Bottom, table.SourceOffset);
+        CheckHeight(bottomEdge, table.SourceOffset);
         var rowNumber = -1;
         foreach (var row in table.Rows)
         {
             cancellation.ThrowIfCancellationRequested();
             rowNumber++;
             measuringHeader = row.IsHeader;
-            var lead = row.IsHeader ? headerLead : 0;
-            top += lead;
+            var repeatedFooter = rowNumber >= bodyEnd;
+            var lead = row.IsHeader && rowNumber == 0 ? headerLead : 0;
+            top += spacingY + lead;
             var cells = new MeasuredTableCell[row.Cells.Count];
             var cellIndex = 0;
             var runStart = runs.Count;
@@ -257,7 +357,7 @@ internal static class TableLayout
             placements.Clear();
             var rowHeight = 0d;
             var rowHasBlock = false;
-            var x = edges.Left;
+            var x = edges.Left + spacingX;
             var track = 0;
             foreach (var cell in row.Cells)
             {
@@ -266,7 +366,8 @@ internal static class TableLayout
                 var cellImageStart = images.Count;
                 var cellImageBoxStart = imageBoxes.Count;
                 var cellDiscStart = discs?.Count ?? 0;
-                var cellWidth = 0d;
+                // A spanning cell also covers the spacing between its columns.
+                var cellWidth = spacingX * (cell.ColumnSpan - 1);
                 for (var j = 0; j < cell.ColumnSpan; j++)
                 {
                     cancellation.ThrowIfCancellationRequested();
@@ -437,13 +538,14 @@ internal static class TableLayout
                 cells[cellIndex++] = new(x, cellWidth, x + cellEdges.Left, contentWidth, cellEdges.Top,
                     cellEdges.Bottom, units.Count == 0 ? pending : units[0].LeadingGap, pending,
                     cell.BoxStyle, cell.Style.Color, cell.SourceOffset, units.ToArray());
-                x += cellWidth;
+                x += cellWidth + spacingX;
                 if (!double.IsFinite(x)) throw Geometry("Cell coordinate must remain finite.", cell.SourceOffset);
             }
             if (rowExtra is not null) rowHeight += rowExtra[rowNumber];
             // Resolve a predecessor only after the next occupied row has been
             // measured. Until then its terminal bottom may make it splittable.
-            if (!row.IsHeader && rowHeight > 0)
+            // A repeating footer row never resolves one: the last body row stays terminal above it.
+            if (!row.IsHeader && !repeatedFooter && rowHeight > 0)
             {
                 foreach (var index in ambiguous) RetainCellBoxes(index);
                 ambiguous.Clear();
@@ -451,12 +553,16 @@ internal static class TableLayout
                 ambiguousAvoidOffset = -1;
             }
             var isFirstBodyGroup = !row.IsHeader && firstBodyGroup;
-            var capacity = fresh.UsableHeight - headerHeight
-                - (isFirstBodyGroup ? firstTop + fresh.FirstLeading : 0);
-            var canSplit = !row.IsHeader && rowHeight > capacity + .000001;
+            // The room a body row has on a fresh fragment: below the repeated header (whose first
+            // spacing a continuation drops, so the header and this row's spacing take headerHeight;
+            // without a header the row's own spacing is dropped), or on the first fragment below the
+            // table top, the header and its spacing; and above a repeating footer.
+            var capacity = fresh.UsableHeight - footerReserve - headerHeight
+                - (isFirstBodyGroup ? firstTop + fresh.FirstLeading + spacingY : 0);
+            var canSplit = !row.IsHeader && !repeatedFooter && rowHeight > capacity + .000001;
             if (canSplit && grid is not null) throw UnsplitCollapsedRow(row.SourceOffset);
             if (canSplit && rowHasBlock) throw UnsplitListRow(row.SourceOffset);
-            var uncertain = !row.IsHeader && !canSplit && rowHeight + edges.Bottom > capacity + .000001;
+            var uncertain = !row.IsHeader && !repeatedFooter && !canSplit && rowHeight + bottomEdge > capacity + .000001;
             if (uncertain && row.AvoidBreakInside && ambiguousAvoidOffset < 0) ambiguousAvoidOffset = row.SourceOffset;
             // When the complete row remains atomic, place its shorter cell
             // content within the shared painted row height. A fragmented body
@@ -494,8 +600,12 @@ internal static class TableLayout
             rowImageBoxes.Add(imageBoxes.Count == 0 ? [] : imageBoxes.ToArray());
             if (uncertain) ambiguous.Add(rows.Count - 1);
             else if (!canSplit) RetainCellBoxes(rows.Count - 1);
-            if (row.IsHeader) headerHeight = rowHeight + lead;
-            else if (rowHeight > 0) firstBodyGroup = false;
+            if (row.IsHeader)
+            {
+                headerHeight += spacingY + rowHeight + lead;
+                headerRows++;
+            }
+            else if (rowHeight > 0 && !repeatedFooter) firstBodyGroup = false;
             top += rowHeight;
             CheckHeight(top, row.SourceOffset);
         }
@@ -534,10 +644,9 @@ internal static class TableLayout
                 // Each row paints its top grid line, then its vertical segments, and the last row the
                 // table's bottom line. A header paints the line below it as well, so the line
                 // repeats with the header; the first body row then leaves it out.
-                var header = rows[0].IsHeader;
-                if (!(i == 1 && header)) AddCollapsed(collapsedLines[i]);
+                if (!(headerRows > 0 && i == headerRows)) AddCollapsed(collapsedLines[i]);
                 AddCollapsed(VerticalSegments(grid!, rows, i, tracks, edges.Left, table.SourceOffset));
-                if (i == 0 && header) AddCollapsed(collapsedLines[1]);
+                if (headerRows > 0 && i == headerRows - 1) AddCollapsed(collapsedLines[headerRows]);
                 if (i == rows.Count - 1) AddCollapsed(collapsedLines[rows.Count]);
             }
             var imageStart = boxes.Count;
@@ -552,22 +661,29 @@ internal static class TableLayout
                 }
             rows[i].SetBoxRange(start, boxes.Count - start);
         }
-        var outerHeight = top + edges.Bottom;
+        var outerHeight = top + bottomEdge;
         CheckHeight(outerHeight, table.SourceOffset);
         if (ambiguousAvoidOffset >= 0 && outerHeight > usableHeight + 0.000001) throw UnkeptRow(ambiguousAvoidOffset);
+        if (captionBelow.Height > 0)
+        {
+            for (var i = 0; i < captionBelow.RunCount; i++) runs[i] = runs[i] with { Baseline = runs[i].Baseline - outerHeight };
+            for (var i = 0; i < captionBelow.BoxCount; i++) boxes[i] = boxes[i] with { Top = boxes[i].Top + outerHeight };
+        }
         var tableBox = new PaintedBox(0, caption.Height, outerWidth, outerHeight - caption.Height, style, table.Style.Color, 0,
             SourceOffset: table.SourceOffset);
         // Preserve the E1 command order and bytes for every short table.
         // Long tables charge their actual sliced decorations during placement.
-        if (outerHeight <= usableHeight + 0.000001)
+        if (outerHeight + captionBelow.Height <= usableHeight + 0.000001)
         {
             charge(tableBox.CommandCount, table.SourceOffset);
             if (tableBox.CommandCount > 0) boxes.Insert(0, tableBox);
         }
-        return new(outerWidth, outerHeight, runs, boxes, images, rows, firstTop, edges.Bottom)
+        var below = captionBelow.Height;
+        return new(outerWidth, outerHeight + below, runs, boxes, images, rows, firstTop, bottomEdge)
         {
             CaptionHeight = caption.Height, CaptionRunCount = caption.RunCount, CaptionBoxCount = caption.BoxCount,
-            CollapsedLines = collapsedLines, Discs = discs
+            CaptionBelowHeight = below,
+            CollapsedLines = collapsedLines, Discs = discs, Spacing = spacingY, HeaderRows = headerRows, FooterRows = footerRows
         };
     }
 

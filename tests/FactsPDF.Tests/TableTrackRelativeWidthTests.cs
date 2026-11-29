@@ -11,7 +11,7 @@ public sealed class TableTrackRelativeWidthTests
     private static string Invoice(string tableWidth, string firstWidth, string secondWidth,
         string tablePadding = "padding:2pt", string colgroupFont = "font-size:20pt")
         => "<html style='font-size:16pt'><body><table style='width:" + tableWidth +
-           ";box-sizing:content-box;font-size:10pt;line-height:1.2;" + tablePadding +
+           ";box-sizing:content-box;border-spacing:0;font-size:10pt;line-height:1.2;" + tablePadding +
            ";border:1pt solid #315f82;background:#eef3f7'>" +
            "<colgroup style='" + colgroupFont + "'><col style='width:" +
            firstWidth + "'><col style='width:" + secondWidth + "'></colgroup>" +
@@ -121,8 +121,6 @@ public sealed class TableTrackRelativeWidthTests
     [TestCase("12em", "-1em", "5rem", "FPDF1202")]
     [TestCase("12em", "env(x)", "5rem", "FPDF1202")]
     [TestCase("12em", "0em", "5rem", "FPDF1302")]
-    [TestCase("12em", "3em", "5rem", "FPDF1302")]
-    [TestCase("9em", "2em", "5rem", "FPDF1302")]
     [TestCase("1200rem", "2em", "5rem", "FPDF1202")]
     public void UnsupportedAndMismatchedWidthsProtectPreviouslyGeneratedPdf(
         string tableWidth, string first, string second, string error)

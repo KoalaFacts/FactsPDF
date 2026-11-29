@@ -145,8 +145,13 @@ internal sealed class UaDefaultsModel
             var (_, firstRow, tableStyle) = orderedRows.First(r => r.Offset > offset);
             text = tableStyle;
             box = firstRow.GroupBox;
-            // FactsPDF lays a tfoot out as the last rows of a tbody.
-            display = tag == "thead" ? "table-header-group" : "table-row-group";
+            // A tfoot is a footer group repeated per fragment unless its display is table-row-group (C12).
+            display = tag switch
+            {
+                "thead" => "table-header-group",
+                "tfoot" => firstRow.GroupBox.RowGroupFooter ? "table-row-group" : "table-footer-group",
+                _ => "table-row-group"
+            };
             verticalAlign = Align(firstRow.GroupBox.VerticalAlign);
         }
         else if (tag == "col") { text = null; display = "table-column"; }

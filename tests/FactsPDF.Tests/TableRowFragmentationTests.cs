@@ -12,7 +12,7 @@ public sealed class TableRowFragmentationTests
         => "<style>th{font-weight:normal}td p{margin-top:0;margin-bottom:0}td{orphans:1;widows:1}</style><table style='width:200pt;font-size:10pt;line-height:1.2'><colgroup><col style='width:100pt'><col style='width:100pt'></colgroup>"
         + (header ? "<thead><tr><th colspan='2'>HEAD</th></tr></thead>" : "") + "<tbody><tr><td style='" + leftStyle + "'>" + left + "</td><td style='" + rightStyle + "'>" + right + "</td></tr></tbody></table>";
     // The geometry below predates the user-agent stylesheet: no body margin, no cell padding, top-aligned cells.
-    private const string NoUa = "<style>html,body{margin:0}td,th{padding:0;vertical-align:top}</style>";
+    private const string NoUa = "<style>html,body{margin:0}table{border-spacing:0}td,th{padding:0;vertical-align:top}</style>";
     private static List<LayoutPage> Layout(string html, PdfOptions? options = null) => TableLayoutTests.Layout(NoUa + html, options);
     private static byte[] Pdf(string html, PdfOptions? options = null) => TableLayoutTests.Pdf(NoUa + html, options);
     private static int Commands(IEnumerable<LayoutPage> pages) => pages.Sum(p => p.Runs.Count + p.Images.Count + p.PaintBoxes.Sum(b => b.CommandCount));

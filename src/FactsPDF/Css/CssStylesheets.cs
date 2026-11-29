@@ -1500,7 +1500,9 @@ internal sealed class CssStylesheets
             // content generates boxes only for ::before and ::after; on an element it changes
             // nothing (as in a browser), so the validated value is dropped there.
             if (declaration.Property == CssProperty.Content && pseudo == CssPseudoElement.None) return;
-            if (TablePartDisplay(declaration) && subject is not ("img" or "svg")) return;
+            // A tfoot's row-group display decides whether its rows repeat per page fragment, so it
+            // takes part in the cascade (TableNode.FooterRowGroup); every other table-part value is dropped.
+            if (TablePartDisplay(declaration) && subject is not ("img" or "svg") && !FooterDisplay(subject, declaration)) return;
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
             // its baseline and blocks ignore vertical-align, so resets such as
             // *{vertical-align:baseline} are validated and dropped, even on void elements.
@@ -1575,7 +1577,7 @@ internal sealed class CssStylesheets
             }
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
-            else if (declaration.Property == CssProperty.Display &&
+            else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) &&
                 !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
@@ -2080,6 +2082,11 @@ internal sealed class CssStylesheets
                 Own().DisplayBlock = declaration.Value == "block";
                 box.DisplayNone = declaration.Value == "none";
             }
+            else if (declaration.Property == CssProperty.Display && FooterDisplay(subject, declaration))
+            {
+                var rowGroup = declaration.Value == "table-row-group";
+                if (box.RowGroupFooter != rowGroup) Own().RowGroupFooter = rowGroup;
+            }
             else if (declaration.Property == CssProperty.Display)
             {
                 Own().DisplayNone = declaration.Value == "none";
@@ -2401,7 +2408,9 @@ internal sealed class CssStylesheets
                 or CssProperty.LineHeight or CssProperty.TextDecoration or CssProperty.TextDecorationColor
                 or CssProperty.TextDecorationStyle or CssProperty.TextDecorationThickness
                 or CssProperty.TextUnderlineOffset or CssProperty.TextTransform or CssProperty.LetterSpacing
-                or CssProperty.WordSpacing or CssProperty.Hyphens or CssProperty.Visibility:
+                or CssProperty.WordSpacing or CssProperty.Hyphens or CssProperty.Visibility
+                // The inherited table properties change nothing on inline text; they only pass on.
+                or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells:
                 return false;
             case CssProperty.TextAlign or CssProperty.TextAlignLast or CssProperty.TextIndent or CssProperty.WhiteSpaceCollapse
                 or CssProperty.TextWrapMode or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.Orphans or CssProperty.Widows
@@ -2746,14 +2755,14 @@ internal sealed class CssStylesheets
     }
 
     // Report stylesheets restate the table-part display values. A value that names what the table
-    // already lays out is accepted and dropped in the cascade: the single thead row repeats on every
-    // fragment (table-header-group), tbody and tfoot rows are placed once in source order
+    // already lays out is accepted and dropped in the cascade: the thead rows repeat on every
+    // fragment (table-header-group), tbody rows are placed once in source order
     // (table-row-group), and rows and cells are table-row and table-cell. It is accepted only when
     // the declaration can reach nothing else: a style attribute of that element, or a rule whose
     // every selector names that element as its subject. Otherwise the syntax adapter rejects it while
     // parsing, with the message, location and order every other display value has.
-    // table-footer-group would repeat the footer at the foot of every fragment, which tfoot rows
-    // never do, so it fails.
+    // A tfoot takes table-footer-group (its initial display: the rows repeat at the foot of every
+    // fragment) and table-row-group (the rows are placed once after the body rows).
     internal static string? TablePartDisplayError(string value, CssSelector[]? selectors, string? element)
     {
         if (element is not null) return TablePartDisplayError(value, element);
@@ -2771,15 +2780,16 @@ internal sealed class CssStylesheets
     private static string? TablePartDisplayError(string value, string element)
     {
         var host = element.ToLowerInvariant();
-        if ((host, value) is ("thead", "table-header-group") or ("tbody" or "tfoot", "table-row-group")
+        if ((host, value) is ("thead", "table-header-group") or ("tbody" or "tfoot", "table-row-group") or ("tfoot", "table-footer-group")
             or ("tr", "table-row") or ("td" or "th", "table-cell") or ("caption", "table-caption")
             // An img or svg is an inline replaced box already, and inline-block lays it out the same.
             or ("img" or "svg" or "canvas" or "video" or "iframe", "inline" or "inline-block"))
             return null;
-        return (host, value) is ("tfoot", "table-footer-group")
-            ? "tfoot rows render once after the body rows (table-row-group); a repeating table-footer-group is not supported."
-            : UnsupportedDisplay;
+        return UnsupportedDisplay;
     }
+
+    private static bool FooterDisplay(string subject, CssDeclaration declaration) =>
+        subject == "tfoot" && declaration.Property == CssProperty.Display && declaration.Value is "table-row-group" or "table-footer-group";
 
     private static bool TablePartDisplay(CssDeclaration declaration) =>
         declaration.Property == CssProperty.Display && declaration.Value is not ("none" or "block" or "flex" or "grid");
