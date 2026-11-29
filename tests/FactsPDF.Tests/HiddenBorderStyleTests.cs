@@ -39,7 +39,7 @@ public sealed class HiddenBorderStyleTests
 
     [TestCase("outline:1pt hidden red")]
     [TestCase("outline-style:hidden")]
-    [TestCase("border-style:double")]
+    [TestCase("border:3px ridge red")]
     public void OutlinesAndOtherStylesStillFail(string css)
     {
         using var stream = new MemoryStream();

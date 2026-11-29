@@ -156,8 +156,10 @@ public sealed class DetailsSummaryFieldsetTests
     public void FieldsetBorderIsTwoBandsPerEdgeAndAuthorBordersReplaceIt()
     {
         var groove = Content("<fieldset><p>F</p></fieldset>");
-        var rectangles = new System.Text.RegularExpressions.Regex(@" re f ").Count(groove);
-        Assert.That(rectangles, Is.EqualTo(8));
+        // Two mitred bands per side, as Chrome joins the corners of a groove (BorderBands).
+        var bands = new System.Text.RegularExpressions.Regex(@" l h f Q").Count(groove);
+        Assert.That(bands, Is.EqualTo(8));
+        Assert.That(groove, Does.Not.Contain(" re f "));
         // Chrome prints ThreeDFace as #f0f0f0 and the outer band of a top or left edge in its darker
         // shade, floor(240/255 * (v - 0.33) / v * 256) = 156, #9c9c9c.
         Assert.That(groove, Does.Contain("0.941 0.941 0.941 rg"));

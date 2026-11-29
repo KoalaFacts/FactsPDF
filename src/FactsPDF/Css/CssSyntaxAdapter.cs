@@ -540,6 +540,8 @@ internal static class CssSyntaxAdapter
                             if (seenStyle) throw new FactsPdfException("FPDF1202", "Duplicate outline style.", tokenAt);
                             style = word; styleAt = tokenAt; seenStyle = true;
                         }
+                        else if (word == "auto" || CssPaintValues.IsEdgeStyle(word))
+                            _ = CssPaintValues.OutlineStyle(word, tokenAt);
                         else
                         {
                             if (seenColor) throw new FactsPdfException("FPDF1202", "Duplicate outline colour.", tokenAt);
@@ -582,7 +584,7 @@ internal static class CssSyntaxAdapter
                                 if (hasWidth) throw new FactsPdfException("FPDF1202", "Duplicate border width.", offset);
                                 width = word; hasWidth = true; widthOffset = offset;
                             }
-                            else if (word is "solid" or "none" or "hidden" or "dashed" or "dotted")
+                            else if (CssPaintValues.IsEdgeStyle(word))
                             {
                                 if (hasStyle) throw new FactsPdfException("FPDF1202", "Duplicate border style.", offset);
                                 style = word; hasStyle = true; styleOffset = offset;
@@ -2841,7 +2843,7 @@ internal static class CssSyntaxAdapter
         }
         else if (name == "outline-width") _ = CssPaintValues.OutlineWidth(token, offset);
         else if (name == "outline-offset") _ = CssPaintValues.OutlineOffset(token, offset);
-        else if (name == "outline-style") _ = CssPaintValues.BorderStyle(token, offset);
+        else if (name == "outline-style") _ = CssPaintValues.OutlineStyle(token, offset);
         else if (name == "outline-color") _ = CssPaintValues.BorderColor(token, offset);
         else if (name == "border-radius")
             _ = CssPaintValues.BorderRadius(token, offset);

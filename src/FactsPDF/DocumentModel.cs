@@ -393,16 +393,18 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
                   + (style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? 1 : 0)
                 : 0;
         var outline = width > 0 && height > 0 && style.Outline.EffectiveWidth > 0 ? 1 : 0;
+        // A box with a double, groove, ridge, inset or outset side paints every side as mitred bands.
+        if (BorderBands.Applies(style))
+            return outline + (width > 0 && height > 0 && style.BackgroundColor.HasValue ? 1 : 0)
+                + BorderBands.CountCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge);
         var top = isFirstFragment ? Math.Min(Math.Max(0, height), style.BorderTop.EffectiveWidth) : 0;
         var bottom = isLastFragment ? Math.Min(Math.Max(0, height), style.BorderBottom.EffectiveWidth) : 0;
         var middleHeight = Math.Max(0, height - top - bottom);
-        // A groove is two bands, so it costs two rectangles.
-        static int Edge(BorderEdge edge) => edge.Pattern == BorderPattern.Groove ? 2 : 1;
         return outline + (width > 0 && height > 0 && style.BackgroundColor.HasValue ? 1 : 0)
-            + (width > 0 && top > 0 && !style.BorderTop.Transparent ? Edge(style.BorderTop) : 0)
-            + (width > 0 && bottom > 0 && !style.BorderBottom.Transparent ? Edge(style.BorderBottom) : 0)
-            + (middleHeight > 0 && !omitLeftEdge && style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? Edge(style.BorderLeft) : 0)
-            + (middleHeight > 0 && !omitRightEdge && style.BorderRight.EffectiveWidth > 0 && !style.BorderRight.Transparent ? Edge(style.BorderRight) : 0);
+            + (width > 0 && top > 0 && !style.BorderTop.Transparent ? 1 : 0)
+            + (width > 0 && bottom > 0 && !style.BorderBottom.Transparent ? 1 : 0)
+            + (middleHeight > 0 && !omitLeftEdge && style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? 1 : 0)
+            + (middleHeight > 0 && !omitRightEdge && style.BorderRight.EffectiveWidth > 0 && !style.BorderRight.Transparent ? 1 : 0);
     }
 }
 
@@ -423,9 +425,10 @@ internal readonly record struct CssLength(double Value, bool IsPercent = false, 
 // The pattern affects PDF strokes, while the existing Solid bit continues to
 // distinguish painted borders from CSS none without changing legacy boxes.
 internal enum BackgroundClip { BorderBox, PaddingBox, ContentBox }
-// Groove is the user-agent border of fieldset (2px groove): two bands of one colour, which only that
-// element's default can produce (author border-style values stay solid, dashed, dotted and none).
-internal enum BorderPattern { Solid, Dashed, Dotted, Groove }
+// Double, Groove, Ridge, Inset and Outset are painted as Chrome paints them: filled bands with
+// mitred corners in the border colour or its two shades (BorderBands). The fieldset's user-agent
+// 2px groove is a Groove too.
+internal enum BorderPattern { Solid, Dashed, Dotted, Groove, Double, Ridge, Inset, Outset }
 internal readonly record struct BorderEdge(double Width, bool Solid, Rgb? Color)
 {
     internal BorderPattern Pattern { get; init; } = BorderPattern.Solid;
@@ -437,6 +440,9 @@ internal readonly record struct BorderEdge(double Width, bool Solid, Rgb? Color)
     internal bool Hidden { get; init; }
     internal static BorderEdge Initial => new(2.25, false, null); // CSS medium=3px
     internal double EffectiveWidth => Solid ? Width : 0;
+    // A style painted as filled bands with mitred corners (BorderBands), not a rectangle or a stroke.
+    internal bool Banded => Pattern is BorderPattern.Double or BorderPattern.Groove or BorderPattern.Ridge
+        or BorderPattern.Inset or BorderPattern.Outset;
 }
 
 // Computed box style. Treat every published instance as immutable: Initial, a parent's box and any
