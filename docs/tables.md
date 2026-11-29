@@ -34,7 +34,7 @@ A `td` or `th` may hold `ul`, `ol` or `menu` lists (two levels of nesting, as ev
 
 - markers (discs, squares, circles or numbers) and the marker gutter follow [the list rules](lists.md); a list's `padding-left`, zero included, is its whole indentation, as in Chrome, so `ul{padding:0}` puts the items at the cell's left edge with the markers hanging outside it;
 - the margins of the list and its items collapse with each other and with the neighbouring paragraphs inside the cell but never out of it: a list's `margin-bottom` still lengthens the row and its `margin-top` still opens it;
-- `li{display:flex}` items (a label and a value, say) are flex rows without markers, with `justify-content` and `column-gap` as in [flex rows](css-stylesheets.md#current-source-single-line-flex-rows);
+- `li{display:flex}` items (a label and a value, say) are flex rows without markers, with `justify-content` and `column-gap` as in [flex rows](css-stylesheets.md#current-source-flex-containers);
 - an automatic column is as wide as the widest list line (and gutter) it holds, a fixed column or a cell width limits it as before, and `vertical-align`, padding, borders, backgrounds, `colspan` and collapsed borders apply to the cell as they do to text;
 - a row with a list is measured like any other row and moves whole to the next page when it fits a page, with its markers and the repeated header's markers. A browser would also split such a row between its list items, the existing difference described under [row splitting](#long-descriptions-across-pages); a row that holds a list and would have to split because it is taller than a page (or because a bottom table border makes its last row split) fails `FPDF1302`, as does a cell with a list taller than a page.
 

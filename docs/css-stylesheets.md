@@ -2940,73 +2940,127 @@ in `content`, and `display` other than `inline`, `block`, `flex` and `none`
 (`FPDF1203`); generated content on `hr`, `html`, `q` and table structure
 (`FPDF1201`). See [`GeneratedContentTests`](../tests/FactsPDF.Tests/GeneratedContentTests.cs).
 
-## Current-source single-line flex rows
+## Current-source flex containers
 
 `display:flex` lays out the children of an ordinary report panel (`div`,
 `section`, `article`, `header`, `footer`, `main`, `nav`, `aside`, `hgroup`,
 `search`, `blockquote`, `figure`, `figcaption`, `address`, `dl`, `dt`,
-`dd`), an `li` or `body` as **one row of flex items**, following CSS Flexible
-Box Layout §9 for a single-line, row-direction container:
+`dd`), an `li` or `body` as **flex items**, following CSS Flexible Box Layout
+§9 for every `flex-direction` (`row`, `row-reverse`, `column`,
+`column-reverse`) and `flex-wrap` (`nowrap`, `wrap`, `wrap-reverse`) value:
 
 - **Items.** Every child block, image and paragraph element is a flex item.
   Each inline child (`span`, `strong`, `a`, …) and each run of text between
   them becomes its own item, so `<li><span>Label</span><span>Value</span></li>`
   is a two-item row; whitespace-only text between items is dropped. A flex
   `li` is no longer a list item: it has no marker and is not numbered. A table
-  is a flex item of its own, sized by its width and content
+  is a flex item of its own in a row container, sized by its width and content
   ([tables as flex and grid items](tables.md#tables-as-flex-and-grid-items)).
-- **Main axis.** The flex base size comes from `flex-basis` (length,
+  Item margins never collapse.
+- **Main axis (row).** The flex base size comes from `flex-basis` (length,
   percentage of the container's content width, `em`/`rem`, `content`, or
   `auto`), else a definite `width`, else the item's max-content width measured
   with the same glyph advances, letter/word spacing and break opportunities the
   line wrapper uses. Items grow by `flex-grow` or shrink by `flex-shrink` ×
   base size through the flexible-length loop, clamped by `min-width`/
   `max-width` and by the automatic minimum (the min-content width, or a
-  smaller `width`). `auto` margins take the free space first; `justify-content`
-  then places the items: `normal`, `flex-start`, `start`, `left`, `stretch`,
-  `flex-end`, `end`, `right`, `center`, `space-between`, `space-around` and
-  `space-evenly`. `column-gap` (or the `gap` shorthand's second value) inserts
-  a fixed gap between items; `row-gap` has no effect on a single line. `order`
-  reorders items (stable for equal values). The `flex` shorthand accepts
-  `none`, `auto`, one number (grow, with shrink 1 and a `0%` basis), and
-  `grow shrink basis` in the CSS grammar; `flex-flow` accepts `row` and
-  `nowrap`.
-- **Cross axis.** Each item is laid out by the ordinary block layout at its
-  resolved width. The line is as tall as its tallest item (or the
-  baseline-aligned extent), or the container's `height`, or at least its
-  `min-height`. `align-items` and `align-self` accept `normal`/`stretch`
-  (a box or image without a `height` is laid out again at the line height),
-  `flex-start`/`start`/`self-start`, `flex-end`/`end`/`self-end`, `center` and
-  `baseline` (first text baselines; an item without text uses its border-box
-  bottom). `align-content` is validated and dropped: a single line fills the
-  container.
-- **Pagination.** A flex row is placed whole. When it does not fit the rest of
-  the page it moves to the next page only if every item is a single paragraph
-  of at most three lines — which a browser also moves whole under the default
-  `orphans`/`widows` of 2 — and otherwise fails `FPDF1302`, because a browser
-  would split taller items between pages. A row taller than a page, items that
-  cannot shrink to the container and items taller than a fixed-height container
-  fail `FPDF1302`.
+  smaller `width`; zero for an item with `overflow` `hidden`, `scroll` or
+  `auto`). `auto` margins take the free space first; `justify-content`
+  then places the items: `normal`, `stretch` and `flex-start` pack at the main
+  start (the right edge with `row-reverse`), `start` and `left` at the left
+  edge, `flex-end` at the main end, `end` and `right` at the right edge, and
+  `center`, `space-between`, `space-around` and `space-evenly` share the free
+  space; `safe` and `unsafe` are accepted before a position. `column-gap` (or
+  the `gap` shorthand's second value) inserts a fixed gap between items.
+  `order` reorders items (stable for equal values). The `flex` shorthand
+  accepts `none`, `auto`, one number (grow, with shrink 1 and a `0%` basis),
+  and `grow shrink basis` in the CSS grammar; `flex-flow` accepts a direction
+  and a wrap keyword in either order.
+- **Lines.** With `wrap` or `wrap-reverse`, items are collected into lines in
+  order: an item whose outer hypothetical size and the column gap no longer fit
+  starts a new line (a line always holds at least one item), and each line
+  resolves its flexible lengths on its own. Lines stack downwards with
+  `row-gap` between them (a percentage of an automatic height is zero), or
+  upwards with `wrap-reverse`. A multi-line container's free height — from its
+  `height` or `min-height` — is shared by `align-content`: `normal`/`stretch`
+  grow every line, `flex-start`/`flex-end` pack at the cross start or end
+  (swapped by `wrap-reverse`), `start`/`end` at the top or bottom, `center`
+  and the `space-*` values distribute it; `safe` and `unsafe` are accepted
+  before a position. A single-line (`nowrap`) container has one line filling
+  its height, so `align-content` does nothing there.
+- **Cross axis (row).** Each item is laid out by the ordinary block layout at
+  its resolved width. A line is as tall as its tallest item (or the
+  baseline-aligned extents). `align-items` and `align-self` accept
+  `normal`/`stretch` (a box or image without a `height` is laid out again at
+  the line height), `flex-start`/`flex-end` (the line's cross start and end,
+  swapped by `wrap-reverse`), `start`/`self-start` and `end`/`self-end` (top
+  and bottom), `center`, `anchor-center` (centre, as for any box that is not
+  absolutely positioned), `baseline`/`first baseline` (first text baselines;
+  an item without text uses its border-box bottom), `last baseline` (last text
+  baselines, the group flush with the line's bottom), and `safe`/`unsafe`
+  before a position (`safe` falls back to `start` when the item overflows its
+  line). With `wrap-reverse` a baseline-aligned group moves down until its
+  lowest margin edge meets the line's bottom.
+- **Column containers.** Items stack vertically with `row-gap` between them.
+  An item's width is its `width`, else the container's content width when it
+  is stretched (`align-self` `normal`/`stretch`, no `auto` side margin), else
+  its fit-content width, clamped by `min-width`/`max-width`; `align-items`
+  and `align-self` then place it horizontally (`baseline` behaves as
+  `flex-start` and `last baseline` as `flex-end`, since the baselines run
+  across this axis; `auto` side margins centre or push it). Its flex base
+  size is `flex-basis` (a percentage of an automatic height counts as the
+  content), else a definite `height`, else its content height at that width;
+  the automatic minimum is the content height (or a smaller `height`). The
+  container's main size is its `height`, else the items' sum clamped by
+  `min-height` and `max-height`, so `flex-grow` fills a `min-height` and
+  `justify-content` places items within a definite or minimum height.
+  `column-reverse` stacks items from the bottom. A multi-line column container
+  with a `height` wraps items into columns side by side, `column-gap` apart
+  and placed by `align-content`.
+- **Pagination.** The lines of a multi-line row container with an automatic
+  height, and the items of a column container with an automatic height, are
+  separate units: the page may break between them, and the gap at a break is
+  dropped. A unit that does not fit the rest of the page moves to the next page
+  only if each of its items is a single paragraph of at most three lines —
+  which a browser also moves whole under the default `orphans`/`widows` of 2 —
+  and otherwise fails `FPDF1302`, because a browser would split it. Every other
+  container is one unit: a single-line row, a container with a `height` or a
+  `min-height` that leaves free space, and any container whose visual order
+  differs from document order (`order`, `wrap-reverse`, `column-reverse`); a
+  browser would break such a container between lines or items, so when it
+  does not fit the rest of the page it fails `FPDF1302` unless it is one line
+  of short items. Units taller than a page, items that cannot shrink to the
+  container and items taller than a fixed-height container fail `FPDF1302`.
+- **Reading order.** Boxes paint in order-modified document order, while text,
+  list markers and figures are emitted in document order, so a Tagged PDF's
+  structure keeps the items in DOM order as a browser's reading order does.
 - **`html{display:flex}`** only centres a body narrower than a browser window.
-  It (with its `justify-content`, `align-items`, gaps and `width:100%`) is
-  accepted where `body` is the single item and its max-content width fills the
-  page, which makes it exactly the block layout; a narrower body fails
-  `FPDF1201`.
-- **Not supported:** `flex-wrap` other than `nowrap` and `flex-direction`
-  other than `row` (`FPDF1202`), `inline-flex` (`FPDF1202`), `display:flex` on
-  `p`/`pre`/headings, lists or inside tables, except on the items of a list in a
-  table cell (`FPDF1201`), `break-inside:avoid`
-  on a flex container (`FPDF1201`), percentage vertical margins on flex items
-  and a percentage `text-indent` in a content-sized item (`FPDF1201`).
+  It (with its `justify-content`, `align-items`, `align-content`,
+  `flex-direction`, `flex-wrap`, gaps and `width:100%`) is accepted where
+  `body` is the single item and its max-content width fills the page, which
+  makes it exactly the block layout; a narrower body fails `FPDF1201`.
+- **Not supported:** `inline-flex` (`FPDF1202`); `display:flex` on
+  `p`/`pre`/headings, lists or inside tables, except on the items of a list in
+  a table cell (`FPDF1201`); images and tables as items of a column container,
+  stretched items in a multi-line column container, `max-height` on a
+  multi-line column container with an automatic height, `last baseline` in a
+  `wrap-reverse` container, and content sizing of a multi-line column
+  container with a `height` (`FPDF1201`); baseline values of `align-content`
+  (`FPDF1202`); `break-inside:avoid` on a flex container (`FPDF1201`);
+  percentage vertical margins on flex items and a percentage `text-indent` in
+  a content-sized item (`FPDF1201`).
 
 Flex properties on elements that are not flex containers or items change
-nothing, as in a browser. See [`FlexLayoutTests`](../tests/FactsPDF.Tests/FlexLayoutTests.cs).
+nothing, as in a browser; `align-content` on any element other than an
+ordinary container element is validated and dropped. See
+[`FlexLayoutTests`](../tests/FactsPDF.Tests/FlexLayoutTests.cs) and
+[`FlexboxAlgorithmTests`](../tests/FactsPDF.Tests/FlexboxAlgorithmTests.cs).
 
 ## Current-source bounded report display suppression
 
 This source-only print-report subset accepts `display:none` and
 `display:block` (single identifier each; `display:flex` is described in
-[single-line flex rows](#current-source-single-line-flex-rows)) on ordinary `p`/`h1`–`h6`,
+[flex containers](#current-source-flex-containers)) on ordinary `p`/`h1`–`h6`,
 `div`/`section`/`article` and `blockquote`, outside lists/tables.
 A winning `none` suppresses the entire parsed block subtree. `block`
 retains that element's existing block formatting. No other formatting

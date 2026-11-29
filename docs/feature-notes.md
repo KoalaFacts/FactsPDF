@@ -1741,10 +1741,32 @@ real glyph widths and laid out with `flex-grow`, `flex-shrink`, `flex-basis`,
 `justify-content`, `align-items`/`align-self` (including `baseline` and
 stretched boxes and images), gaps, `auto` margins and `order`. A row stays
 whole on one page: rows of short items move to the next page, and rows a
-browser would split fail `FPDF1302`. Multi-line (`flex-wrap:wrap`) and column
-flex containers fail `FPDF1202`. Against Chrome print output with the same
+browser would split fail `FPDF1302`. Multi-line and column containers are
+covered in the next note. Against Chrome print output with the same
 fonts, word origins differ by at most 0.28pt horizontally. See the
-[flex contract](css-stylesheets.md#current-source-single-line-flex-rows).
+[flex contract](css-stylesheets.md#current-source-flex-containers).
+
+### Current-source wrapping, column and reverse flex containers
+
+Card grids, tag clouds, stacked sidebars and right-aligned toolbars written
+with flexbox now render: `.cards{display:flex;flex-wrap:wrap;gap:8pt}`,
+`.sidebar{display:flex;flex-direction:column;min-height:200pt}` with a
+`flex-grow:1` body, and `flex-direction:row-reverse` button rows. Every
+`flex-direction` and `flex-wrap` value is laid out by the CSS flexbox
+algorithm: line breaking with the column gap, per-line flexible lengths,
+`align-content` over a container's free height, `row-gap` between lines and
+column items, `justify-content` and `align-items`/`align-self` measured from
+the main and cross start of the direction (with `start`, `end`, `left` and
+`right` kept to the physical edges), `first baseline`, `last baseline`,
+`anchor-center` and `safe`/`unsafe` positions. Column items take their
+content height, grow into a `height` or `min-height` and shrink no further
+than their content. The lines of an automatic-height wrapping row, and the
+items of an automatic-height column, may be split between pages as a browser
+splits them; containers whose visual order differs from document order stay
+together or fail `FPDF1302`. Text stays in document order for Tagged PDF.
+`inline-flex`, images and tables in column containers and stretched items in
+multi-line column containers still fail. See the
+[flex contract](css-stylesheets.md#current-source-flex-containers).
 
 ### Current-source print-only report sections (bounded display)
 
