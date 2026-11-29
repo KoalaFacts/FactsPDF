@@ -789,6 +789,13 @@ internal static class CssSyntaxAdapter
                     Emit(CssProperty.TextWrapMode, wrap, at, "text-wrap-mode");
                     continue;
                 }
+                // Multi-column properties (CssMultiColumnValues): columns and column-rule lower to their longhands.
+                if (CssMultiColumnValues.IsColumnName(name))
+                {
+                    foreach (var (target, longhand, columnValue) in CssMultiColumnValues.Compile(name, terms, node.Span.Start))
+                        Emit(target, columnValue, node.Span.Start, longhand);
+                    continue;
+                }
                 if (name is "flex" or "flex-flow" or "gap")
                 {
                     foreach (var longhand in CompileFlexShorthand(name, terms, valueTokens))
@@ -1236,12 +1243,6 @@ internal static class CssSyntaxAdapter
         "writing-mode" => "horizontal-tb",
         "text-orientation" => "mixed",
         "text-combine-upright" => "none",
-        // Multi-column resets at their initial value: the renderer lays every box out in one
-        // column, so no column count or width, the normal gap, no spanning, balanced fill and no
-        // column rule describe exactly that; column-count:2 and the rest still fail FPDF1202.
-        "column-count" or "column-width" or "columns" => "auto",
-        "column-span" or "column-rule" or "column-rule-style" => "none",
-        "column-fill" => "balance",
         // Overflow and fragment resets: no box clips its overflow (overflow stays visible), so
         // text-overflow:clip and line-clamp:none ask for nothing, and a box split across pages
         // already paints as slices, which is what box-decoration-break:slice describes.
@@ -1413,6 +1414,7 @@ internal static class CssSyntaxAdapter
         "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
         "grid-template-rows", "grid-template-areas", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow",
         "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end",
+        "column-count", "column-width", "column-rule-width", "column-rule-style", "column-rule-color", "column-span", "column-fill",
         "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
         "text-decoration-style", "text-decoration-thickness", "text-underline-offset", "border-top-left-radius",
         "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius", "margin-top",
@@ -2357,6 +2359,9 @@ internal static class CssSyntaxAdapter
         "grid-auto-flow" => CssProperty.GridAutoFlow,
         "grid-row-start" or "grid-row" or "grid-area" => CssProperty.GridRowStart, "grid-row-end" => CssProperty.GridRowEnd,
         "grid-column-start" or "grid-column" => CssProperty.GridColumnStart, "grid-column-end" => CssProperty.GridColumnEnd,
+        "column-count" or "columns" => CssProperty.ColumnCount, "column-width" => CssProperty.ColumnWidth,
+        "column-rule-width" or "column-rule" => CssProperty.ColumnRuleWidth, "column-rule-style" => CssProperty.ColumnRuleStyle,
+        "column-rule-color" => CssProperty.ColumnRuleColor, "column-span" => CssProperty.ColumnSpan, "column-fill" => CssProperty.ColumnFill,
         // Shorthands, lowered to their longhands where they are compiled.
         "flex" => CssProperty.FlexGrow, "flex-flow" => CssProperty.FlexDirection, "gap" => CssProperty.RowGap,
         "list-style-type" or "list-style" => CssProperty.ListStyleType,

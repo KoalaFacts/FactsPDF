@@ -31,6 +31,7 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
     double VerticalEdges) : BlockLayoutStep;
 internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
+internal sealed record LayoutColumns(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
 
 /// <summary>
 /// Iterative, lazy containing-block resolution. All positions are PDF points;
@@ -88,6 +89,9 @@ internal static class BlockLayout
                     break;
                 case GridRows rows:
                     yield return new LayoutGrid(rows.Container, frame.X, frame.ContentWidth, rows.VerticalEdges);
+                    break;
+                case ColumnRows columns:
+                    yield return new LayoutColumns(columns.Container, frame.X, frame.ContentWidth, columns.VerticalEdges);
                     break;
                 case Paragraph paragraph:
                     yield return new LayoutParagraph(
@@ -210,7 +214,16 @@ internal static class BlockLayout
                         DeferredBlankParagraphMargin: blankNested ? blankParagraphMargin : 0,
                         Visibility: node.Style.Visibility, BottomEdges: box.Bottom,
                         Relative: style.RelativePosition ? ResolveRelative(style, containing, node.SourceOffset) : null);
-                    IReadOnlyList<BlockChild> children = node.Children.Count != 0 && style.IsFlexContainer
+                    // A multi-column container lays its content out in columns (MultiColumnLayout);
+                    // paragraphs and lists keep their own margins and markers, which is not implemented.
+                    if (style.Flex.IsMultiColumn && node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
+                        or "ul" or "ol" or "menu" or "li")
+                        throw new FactsPdfException("FPDF1201",
+                            "Multi-column layout is supported on report panels (div, section, ...) and body, not on paragraphs, headings, lists or list items.",
+                            node.SourceOffset);
+                    IReadOnlyList<BlockChild> children = style.Flex.IsMultiColumn && node.Children.Count != 0
+                        ? [new ColumnRows(node, box.Top + box.Bottom)]
+                        : node.Children.Count != 0 && style.IsFlexContainer
                         ? [new FlexLine(node, box.Top + box.Bottom)]
                         : style.IsGridContainer ? [new GridRows(node, box.Top + box.Bottom)]
                         : style.HasItems ? node.Children : lists?.Children(node) ?? node.Children;

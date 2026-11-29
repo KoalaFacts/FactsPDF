@@ -1771,6 +1771,17 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1201",
                         "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
             }
+            // A multi-column container is laid out on report panels and body outside tables (MultiColumnLayout).
+            else if (declaration.Property is CssProperty.ColumnCount or CssProperty.ColumnWidth
+                && declaration.Value is not ("auto" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"))
+            {
+                if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
+                        or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
+                        or "dl" or "dt" or "dd" or "body")
+                    || AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot"))
+                    throw new FactsPdfException("FPDF1201",
+                        "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.", declaration.Offset);
+            }
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
             else if (declaration.Property == CssProperty.Display &&

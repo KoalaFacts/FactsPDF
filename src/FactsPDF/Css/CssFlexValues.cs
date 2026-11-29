@@ -12,7 +12,7 @@ internal static class CssFlexValues
 {
     internal static bool IsFlexOrGridProperty(CssProperty property) =>
         property is >= CssProperty.FlexDirection and <= CssProperty.Order
-            or >= CssProperty.GridTemplateColumns and <= CssProperty.GridColumnEnd;
+            or >= CssProperty.GridTemplateColumns and <= CssProperty.ColumnFill;
 
     // Validates one keyword or number of a flex longhand, as written (CSS-wide keywords excluded).
     internal static void Validate(string name, string value, int offset)
@@ -219,6 +219,9 @@ internal static class CssFlexValues
             case CssProperty.GridAutoFlow:
                 (flex.GridFlowColumn, flex.GridFlowDense) = wide ? (from.GridFlowColumn, from.GridFlowDense)
                     : CssGridValues.AutoFlow(value, declaration.Offset);
+                break;
+            case >= CssProperty.ColumnCount and <= CssProperty.ColumnFill:
+                CssMultiColumnValues.Apply(flex, from, declaration, wide, rootFontSize, elementFontSize);
                 break;
             case CssProperty.GridRowStart:
                 flex.RowStart = wide ? from.RowStart : CssGridValues.Line(value, declaration.Offset); break;

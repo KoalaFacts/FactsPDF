@@ -16,6 +16,7 @@ internal enum CssProperty
     ColumnGap, RowGap, Order, Content, GridTemplateColumns, JustifyItems, JustifySelf,
     GridTemplateRows, GridTemplateAreas, GridAutoRows, GridAutoColumns, GridAutoFlow,
     GridRowStart, GridRowEnd, GridColumnStart, GridColumnEnd,
+    ColumnCount, ColumnWidth, ColumnRuleWidth, ColumnRuleStyle, ColumnRuleColor, ColumnSpan, ColumnFill,
     BackgroundClip, TableLayout, Hyphens, ObjectFit, ObjectPosition, CounterReset, CounterIncrement, CounterSet,
     TabSize, LineBreak, Visibility, OverflowX, OverflowY, TextOverflow,
     Opacity, Transform, TransformOrigin, BoxShadow,

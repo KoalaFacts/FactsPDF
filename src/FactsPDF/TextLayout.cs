@@ -1030,6 +1030,13 @@ internal static class TextLayout
                 }
                 return;
             }
+            if (step is LayoutColumns multiColumn)
+            {
+                // Column rows and spanners, each placed (and split between pages) like a flex line.
+                foreach (var unit in FlexLayout.MeasureColumns(multiColumn, o, resolved, budget, cancellation))
+                    PlaceItemRow(unit, multiColumn.Container.SourceOffset, 0);
+                return;
+            }
             if (step is LayoutGrid grid)
             {
                 var rows = FlexLayout.MeasureGrid(grid, o, resolved, budget, cancellation, out var rowGap);

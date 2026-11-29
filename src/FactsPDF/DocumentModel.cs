@@ -745,6 +745,15 @@ internal sealed record FlexStyle
     public GridLine RowEnd { get; set; }
     public GridLine ColumnStart { get; set; }
     public GridLine ColumnEnd { get; set; }
+    // Multi-column layout: column-count and column-width (null is auto), column-rule, column-span
+    // all and column-fill auto. The gap is ColumnGap (normal is 1em here).
+    public int? ColumnCount { get; set; }
+    public CssLength? ColumnWidth { get; set; }
+    public BorderEdge ColumnRule { get; set; } = BorderEdge.Initial;
+    public bool ColumnSpanAll { get; set; }
+    public bool ColumnFillAuto { get; set; }
+    // A multi-column container: a block container (not flex or grid) with a column count or width.
+    public bool IsMultiColumn => Display == BoxDisplay.Block && (ColumnCount is not null || ColumnWidth is not null);
     public FlexAlign JustifyItems { get; set; }
     // null is justify-self:auto, which takes the grid container's justify-items.
     public FlexAlign? JustifySelf { get; set; }
@@ -758,6 +767,9 @@ internal sealed record FlexLine(BlockNode Container, double VerticalEdges) : Blo
 
 // The rows of a grid container, standing in for the container's children in block layout.
 internal sealed record GridRows(BlockNode Container, double VerticalEdges) : BlockChild;
+
+// The column content of a multi-column container, standing in for its children in block layout.
+internal sealed record ColumnRows(BlockNode Container, double VerticalEdges) : BlockChild;
 
 internal sealed record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
 {

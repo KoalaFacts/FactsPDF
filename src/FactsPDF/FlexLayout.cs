@@ -1245,6 +1245,10 @@ internal static partial class FlexLayout
             Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
         {
             double min = 0, max = 0;
+            if (node.BoxStyle.Flex.IsMultiColumn)
+                throw new FactsPdfException("FPDF1201",
+                    "A multi-column container cannot be sized from its content (in a flex or grid item, an automatic table column or an inline-block); give it a width.",
+                    node.SourceOffset);
             // A grid is as wide as its column tracks sized under a min-content or max-content constraint.
             if (node.BoxStyle.IsGridContainer)
                 return GridContentWidths(node, options, resolved, cancellation);
