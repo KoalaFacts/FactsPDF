@@ -522,7 +522,9 @@ def main():
         invalid = temp / 'invalid.html'
         for content, code in (
             ("<p style='text-transform:full-width'>Wrong form</p>", b'FPDF1202'),
-            ("<p style='text-transform:uppercase'>caf\\u00e9</p>".replace('\\u00e9', '\u00e9'), b'FPDF1305')
+            # U+01F0 uppercases to J with a combining caron, which needs mark positioning (FPDF1305);
+            # precomposed letters such as e-acute uppercase like Chrome.
+            ("<p style='text-transform:uppercase'>\u01f0</p>", b'FPDF1305')
         ):
             invalid.write_text(content, encoding='utf-8')
             destination.write_bytes(b'keep-existing')
