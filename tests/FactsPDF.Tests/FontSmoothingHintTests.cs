@@ -3,10 +3,11 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// text-rendering, -webkit-font-smoothing and -moz-osx-font-smoothing only steer how a screen
-/// rasteriser draws glyphs. A PDF stores glyph outlines and the viewer picks anti-aliasing and
-/// hinting, so every keyword is validated and dropped and the page renders byte-identical to the
-/// page without the declaration.
+/// -webkit-font-smoothing and -moz-osx-font-smoothing only steer how a screen rasteriser draws glyphs.
+/// A PDF stores glyph outlines and the viewer picks anti-aliasing and hinting, so every keyword is
+/// validated and dropped and the page renders byte-identical to the page without the declaration.
+/// text-rendering is the same except that optimizeSpeed turns Chrome's default ligatures off
+/// (KerningTests); text without a font that has ligatures renders byte-identical under every keyword.
 /// </summary>
 [TestFixture]
 public sealed class FontSmoothingHintTests
@@ -44,8 +45,6 @@ public sealed class FontSmoothingHintTests
         Assert.That(Pdf(Report(declarations)), Is.EqualTo(Pdf(Report(""))));
     }
 
-    [TestCase("text-rendering:optimize-legibility", "text-rendering")]
-    [TestCase("text-rendering:auto auto", "text-rendering")]
     [TestCase("-webkit-font-smoothing:grayscale", "-webkit-font-smoothing")]
     [TestCase("-webkit-font-smoothing:1px", "-webkit-font-smoothing")]
     [TestCase("-moz-osx-font-smoothing:antialiased", "-moz-osx-font-smoothing")]
@@ -57,6 +56,16 @@ public sealed class FontSmoothingHintTests
         Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
         Assert.That(error.Message, Does.Contain($"{name} supports only a single keyword"));
         Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf(':') + 1));
+    }
+
+    // text-rendering is a real property now (optimizeSpeed turns Chrome's default ligatures off, see KerningTests):
+    // its other values still fail.
+    [TestCase("text-rendering:optimize-legibility")]
+    [TestCase("text-rendering:auto auto")]
+    public void OtherTextRenderingValuesFail(string declaration)
+    {
+        var error = Assert.Throws<FactsPdfException>(() => Pdf($"<p style=\"{declaration}\">A</p>"));
+        Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
     }
 
     [TestCase("font-smooth:always")]

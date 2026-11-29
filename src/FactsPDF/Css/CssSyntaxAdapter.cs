@@ -990,10 +990,10 @@ internal static class CssSyntaxAdapter
     // values. Each longhand is compiled by CompileKnownDeclarations as a declaration of its own at the
     // shorthand's position, so a value the renderer cannot draw (small-caps, a negative oblique angle)
     // fails or is dropped exactly as that longhand does. The longhands the renderer keeps no state for
-    // (font-variant and the font-variant-*, font-size-adjust, font-kerning ... resets) are validated
-    // and dropped, so their reset has nothing to override. A system font keyword (caption, menu, ...)
+    // (font-variant and the font-variant-*, font-size-adjust ... resets) are validated and dropped,
+    // so their reset has nothing to override; font-kerning is real state and is reset to auto. A system font keyword (caption, menu, ...)
     // names the platform's UI font, which the renderer never discovers, and fails.
-    private static readonly string[] ShorthandLonghands = ["font-style", "font-weight", "font-stretch", "font-size", "line-height", "font-family"];
+    private static readonly string[] ShorthandLonghands = ["font-style", "font-weight", "font-stretch", "font-size", "line-height", "font-family", "font-kerning"];
 
     private static void CompileFont(CssDeclarationNode node, CssBudget budget, CssSelector[]? hostSelectors,
         string? hostElement, int fixedOrder, List<CssDeclaration> output)
@@ -1008,7 +1008,7 @@ internal static class CssSyntaxAdapter
             throw new FactsPdfException("FPDF1202",
                 "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly.",
                 node.Values[0].Span.Start);
-        var longhands = new List<CssDeclarationNode>(7);
+        var longhands = new List<CssDeclarationNode>(8);
         void Add(string name, CssSyntaxComponent[] values) => longhands.Add(new CssDeclarationNode(name, values, node.Important, node.Span));
         CssSyntaxComponent[] Normal() =>
             [new CssTokenComponent(new CssSyntaxToken(CssSyntaxTokenKind.Ident, "normal", "normal", new CssSourceSpan(start, 0)))];
@@ -1026,6 +1026,8 @@ internal static class CssSyntaxAdapter
             Add("font-size", CssFontShorthand.Slice(node.Values, split.Size));
             Add("line-height", split.LineHeight.Present ? CssFontShorthand.Slice(node.Values, split.LineHeight) : Normal());
             Add("font-family", CssFontShorthand.Slice(node.Values, split.Family));
+            Add("font-kerning",
+                [new CssTokenComponent(new CssSyntaxToken(CssSyntaxTokenKind.Ident, "auto", "auto", new CssSourceSpan(start, 0)))]);
         }
         output.AddRange(CompileKnownDeclarations(longhands, budget, hostSelectors, hostElement, fixedOrder, recover: false));
     }
@@ -1400,7 +1402,7 @@ internal static class CssSyntaxAdapter
     private static readonly string[] AllProperties =
     [
         "position", "top", "right", "bottom", "left", "z-index",
-        "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "color", "line-height", "text-align", "text-align-last",
+        "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "font-kerning", "text-rendering", "color", "line-height", "text-align", "text-align-last",
         "border-collapse", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
@@ -1480,7 +1482,7 @@ internal static class CssSyntaxAdapter
 
     private static bool IsInteractionOnly(string name) =>
         name is "cursor" or "pointer-events" or "user-select" or "resize" or "print-color-adjust"
-            or "text-rendering" or "-webkit-font-smoothing" or "-moz-osx-font-smoothing"
+            or "-webkit-font-smoothing" or "-moz-osx-font-smoothing"
             or "text-size-adjust" or "appearance" or "backface-visibility" or "touch-action"
             or "will-change" or "transition" or "transition-property" or "transition-duration"
             or "transition-timing-function" or "transition-delay" or "transition-behavior"
@@ -1499,7 +1501,6 @@ internal static class CssSyntaxAdapter
             // face and never breaks an underline around descenders (see the keyword arms).
             or "font-synthesis-small-caps" or "font-synthesis-position"
             or "text-decoration-skip-ink" or "text-decoration-skip"
-            or "font-kerning"
             // Quotation marks are only inserted by q elements and open-quote/close-quote content,
             // and neither is accepted, so no quote is ever drawn (see the keyword arm and pairs).
             or "quotes"
@@ -1533,10 +1534,9 @@ internal static class CssSyntaxAdapter
         // economy only permits a user agent to adjust colours; backgrounds and colours are
         // always painted exactly as declared, which both keywords allow.
         "print-color-adjust" => term is "exact" or "economy",
-        // Screen rasteriser hints (SVG 1.1 text-rendering; the WebKit and Gecko macOS
-        // font-smoothing switches). A PDF stores glyph outlines and the viewer chooses
-        // anti-aliasing and hinting, so no keyword changes the file.
-        "text-rendering" => term is "auto" or "optimizespeed" or "optimizelegibility" or "geometricprecision",
+        // Screen rasteriser hints (the WebKit and Gecko macOS font-smoothing switches). A PDF
+        // stores glyph outlines and the viewer chooses anti-aliasing and hinting, so no keyword
+        // changes the file. text-rendering is a real property (optimizeSpeed turns ligatures off).
         "-webkit-font-smoothing" => term is "auto" or "none" or "antialiased" or "subpixel-antialiased",
         "-moz-osx-font-smoothing" => term is "auto" or "grayscale",
         // Mobile browsers' automatic font inflation; a PDF page is never inflated.
@@ -1587,9 +1587,6 @@ internal static class CssSyntaxAdapter
         // small-caps or super/subscript face, and none is ever made; auto asks for one and fails.
         // font-synthesis, -weight and -style are real properties (FontMatchingValue).
         "font-synthesis-small-caps" or "font-synthesis-position" => term == "none",
-        // No glyph pair is ever kerned (no kern or GPOS data is read), so auto (the renderer's
-        // choice) and none (never kern) are already honoured; normal asks for kerning and fails.
-        "font-kerning" => term is "auto" or "none",
         "quotes" => term is "auto" or "none" or "match-parent",
         // Legacy text-decoration-skip, which Chrome does not implement: an inline image never
         // carries its parent's decoration (objects), and Chrome paints none and auto the same way.
@@ -2257,6 +2254,7 @@ internal static class CssSyntaxAdapter
         "font-weight" => CssProperty.FontWeight, "font-style" => CssProperty.FontStyle,
         "font-stretch" => CssProperty.FontStretch, "font-family" => CssProperty.FontFamily,
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
+        "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
         "text-align-last" => CssProperty.TextAlignLast,
         "border-collapse" => CssProperty.BorderCollapse,

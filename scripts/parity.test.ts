@@ -232,7 +232,7 @@ test('ua-stylesheet explains rendered differences and moved decorated bottom edg
   const before = ok('%PDF-1.7 old defaults');
   const after = ok('%PDF-1.7 chrome defaults');
   const kinds = (b: RunResult, a: RunResult, newExample = false) => classifyDifferences(b, a, newExample, false, false, false, false);
-  assert.deepEqual(kinds(before, after), ['orphans-widows-initial-2', 'ua-stylesheet', 'overflow-and-line-breaking', 'block-box-model']);
+  assert.deepEqual(kinds(before, after), ['orphans-widows-initial-2', 'ua-stylesheet', 'overflow-and-line-breaking', 'block-box-model', 'text-kerning']);
   assert.deepEqual(kinds(before, after, true), [], 'a new example is not an existing one');
   assert.ok(!kinds(before, { ...after, stderr: 'warning\n' }).includes('ua-stylesheet'), 'changed diagnostics are not a layout difference');
   assert.ok(!kinds(before, { ...after, exitCode: 3, pdf: null }).includes('ua-stylesheet'), 'a new failure is not a layout difference');
@@ -326,4 +326,20 @@ test('synthesized-font-style explains bold and italic chain refusals the head sy
   assert.ok(!kinds({ ...refused, stderr: 'FPDF1504: No supplied font contains U+56FA.\n' }, rendered).includes('synthesized-font-style'),
     'another refusal the head lifts is not this kind');
   assert.ok(!kinds(refused, rendered, true).includes('synthesized-font-style'), 'a new example is not an existing one');
+});
+
+test('text-kerning explains changed glyph positions and shaping refusals', () => {
+  const kinds = (b: RunResult, a: RunResult, newExample = false) => classifyDifferences(b, a, newExample, false, false, false, false);
+  const before = ok('%PDF-1.7 <0001> Tj');
+  const after = ok('%PDF-1.7 [<0001> 63.964844 <0002>] TJ');
+  assert.ok(kinds(before, after).includes('text-kerning'), 'kerned text renders differently');
+  assert.ok(!kinds(before, after, true).includes('text-kerning'), 'a new example is not an existing one');
+  assert.ok(!kinds(before, { ...after, stderr: 'warning
+' }).includes('text-kerning'), 'changed diagnostics are not a shaping difference');
+  const refused = { exitCode: 3, stderr: 'FPDF1305: Chrome shapes "of" together with the text next to it.
+Location: line 1, column 4.
+', pdf: null };
+  assert.ok(kinds(before, refused).includes('text-kerning'), 'a ligature across differently painted elements now fails');
+  assert.ok(!kinds(before, { ...refused, stderr: 'FPDF1305: U+0301 needs text processing.
+' }).includes('text-kerning'), 'another FPDF1305 is not this kind');
 });

@@ -243,6 +243,9 @@ internal sealed class ListLayout
                 // inherited tracking can move the marker into the item text.
                 total += width * style.FontSize / 1000 + style.LetterSpacing;
             }
+            // The marker is drawn by TextLines, which kerns and ligates it (Chrome kerns "T." in a marker too).
+            if (fonts.Count > 0 && fonts[0].Layout is not null && paintedText.EnumerateRunes().All(rune => fonts[0].GlyphFor(rune.Value) != 0))
+                total += TextShaping.AdvanceChange(fonts[0], style, paintedText);
             return total;
         }
     }

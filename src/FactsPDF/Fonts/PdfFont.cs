@@ -257,6 +257,27 @@ public sealed class PdfFont
     }
 
     internal ushort GlyphFor(int scalar) => cmap.GlyphFor(scalar);
+
+    // The OpenType layout data (GSUB, GPOS, GDEF, legacy kern) read on first use and kept for the life of
+    // the program; NoLayout marks a font that has none, so a font without these tables costs nothing.
+    private static readonly object NoLayout = new();
+    private object? layout;
+
+    /// <summary>The font's substitution and positioning data for shaping, or null when it has none (a synthetic view shares its program's).</summary>
+    internal FontLayout? Layout
+    {
+        get
+        {
+            if (program is not null) return program.Layout;
+            var current = Volatile.Read(ref layout);
+            if (current is null)
+            {
+                current = (object?)FontLayout.Create(this, data, Directory, scale) ?? NoLayout;
+                current = Interlocked.CompareExchange(ref layout, current, null) ?? current;
+            }
+            return current as FontLayout;
+        }
+    }
     internal double Width1000(ushort glyph) => glyph < advances.Length ? advances[glyph] * scale : throw new FactsPdfException("FPDF1501", "Invalid glyph index.");
 
     // The validated TrueType loca/glyf header records per-glyph ink bounds.

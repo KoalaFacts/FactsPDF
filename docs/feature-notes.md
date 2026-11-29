@@ -92,7 +92,7 @@ Stylesheets copied from report templates often reset layout properties the engin
 
 ### Interaction-only declarations
 
-Web stylesheets reused for reports often set `cursor:pointer`, `user-select:none`, `pointer-events:none` or `resize:none`. These only affect pointer interaction on a screen, so any single keyword value of the four properties (and CSS-wide keywords) is now accepted on any element and dropped: the PDF is byte-identical to the page without them. `-webkit-`/`-moz-`/`-ms-user-select` are aliases of `user-select`, and `-webkit-user-drag`, `-webkit-touch-callout` and `-ms-overflow-style` keywords are dropped the same way, as is `speak` (`speak:none`/`never` in icon-font stylesheets), which only steers aural rendering. `font-synthesis:none` (and its `-weight`, `-style`, `-small-caps` and `-position` longhands at `none`) and `text-decoration-skip-ink` at `auto` or `none` (Vite's starter `:root` and Bootstrap's `abbr` reset write them) are dropped too, since the renderer synthesizes no face and skips no ink; `font-synthesis:weight` and `text-decoration-skip-ink:all` fail. `font-kerning` at `auto` or `none` is dropped as well, since no glyph pair is ever kerned, and `quotes` at `auto`, `none`, `match-parent` or pairs of strings, since no `q` element or quote content is accepted, so no quotation mark is inserted; `font-kerning:normal` asks for kerning and fails. The legacy `text-decoration-skip` and `-webkit-text-decoration-skip` (`objects` on links in normalize.css 7 and Bootstrap 4) accept `none`, `auto` or `objects` the same way, since no atomic inline sits in a line; `ink` or `spaces` fail. Cursor images, unknown keywords and other prefixes still fail ([property scope](css-stylesheets.md#property-scope), `InteractionOnlyCssTests.cs`, `ScreenGestureHintTests.cs`).
+Web stylesheets reused for reports often set `cursor:pointer`, `user-select:none`, `pointer-events:none` or `resize:none`. These only affect pointer interaction on a screen, so any single keyword value of the four properties (and CSS-wide keywords) is now accepted on any element and dropped: the PDF is byte-identical to the page without them. `-webkit-`/`-moz-`/`-ms-user-select` are aliases of `user-select`, and `-webkit-user-drag`, `-webkit-touch-callout` and `-ms-overflow-style` keywords are dropped the same way, as is `speak` (`speak:none`/`never` in icon-font stylesheets), which only steers aural rendering. `font-synthesis:none` (and its `-weight`, `-style`, `-small-caps` and `-position` longhands at `none`) and `text-decoration-skip-ink` at `auto` or `none` (Vite's starter `:root` and Bootstrap's `abbr` reset write them) are dropped too, since the renderer synthesizes no face and skips no ink; `font-synthesis:weight` and `text-decoration-skip-ink:all` fail. `quotes` at `auto`, `none`, `match-parent` or pairs of strings is dropped as well, since no `q` element or quote content is accepted, so no quotation mark is inserted (`font-kerning` is a real property now: [kerning and default ligatures](#kerning-and-default-ligatures)). The legacy `text-decoration-skip` and `-webkit-text-decoration-skip` (`objects` on links in normalize.css 7 and Bootstrap 4) accept `none`, `auto` or `objects` the same way, since no atomic inline sits in a line; `ink` or `spaces` fail. Cursor images, unknown keywords and other prefixes still fail ([property scope](css-stylesheets.md#property-scope), `InteractionOnlyCssTests.cs`, `ScreenGestureHintTests.cs`).
 
 Almost every copied stylesheet sets `font-family` (`body{font-family:"Helvetica Neue",Arial,sans-serif}`, normalize.css `pre{font-family:monospace,monospace}`). FactsPDF never discovers fonts: without registered families every list falls back to the fonts you supply (or the standard Courier fallback), exactly as a browser falls back when none of the named families is installed, and the PDF is byte-identical to the page without the declaration. Register families to have the names select real faces ([font families](#font-families-generic-families-and-font-face)). Malformed lists fail `FPDF1202` ([property scope](css-stylesheets.md#property-scope), `InteractionOnlyCssTests.cs`).
 
@@ -931,7 +931,7 @@ failures explicit (full contracts in [CSS stylesheets](css-stylesheets.md#proper
 
 `font` is the most common way report stylesheets set typography: `font:12pt F`, `font:bold italic 14px/2 F`, `font:16px/20px F` followed by `font-weight:bold`, `font:inherit` on a form control or a table cell. It expands into the longhands at the declaration's own place in the cascade (same specificity, `!important` and origin), and each part is compiled by the code of that longhand, so the PDF bytes equal those of the longhand declarations. What `font` does not mention is reset, as in Chrome: `font-weight:bold` followed by `font:12pt F` is regular again, `line-height:40pt` followed by `font:12pt F` is `normal` again, and a later `font-weight:bold` still wins over an earlier `font`. A CSS-wide keyword applies to every longhand it covers.
 
-`font-stretch` and `font-family` take part in font matching ([font families](#font-families-generic-families-and-font-face)); `font-variant` keeps no state in FactsPDF, so it is validated and dropped, and so are the `font-size-adjust`, `font-kerning` and `font-variant-*` longhands the shorthand also resets. Values the renderer cannot draw fail as the longhand does, at the offending token: `small-caps`, a negative `oblique` angle, a zero size. System font keywords (`caption`, `icon`, `menu`, `message-box`, `small-caption`, `status-bar`) name the platform UI font, which FactsPDF never discovers, and fail `FPDF1202`. A shorthand that is invalid per the specifications (no size or family, a repeated keyword, a trailing comma) fails `FPDF1202` in strict mode and is dropped with a warning in non-strict mode. `font` inside a page-margin box is still `FPDF1201`; `line-height:normal` is still the fixed 1.2. Contract: [css-stylesheets.md](css-stylesheets.md#property-scope), tests: [`FontShorthandTests`](../tests/FactsPDF.Tests/FontShorthandTests.cs).
+`font-stretch` and `font-family` take part in font matching ([font families](#font-families-generic-families-and-font-face)); `font-variant` keeps no state in FactsPDF, so it is validated and dropped, and so are the `font-size-adjust` and `font-variant-*` longhands the shorthand also resets; `font-kerning`, which the shorthand also resets, returns to `auto` (kerning on). Values the renderer cannot draw fail as the longhand does, at the offending token: `small-caps`, a negative `oblique` angle, a zero size. System font keywords (`caption`, `icon`, `menu`, `message-box`, `small-caption`, `status-bar`) name the platform UI font, which FactsPDF never discovers, and fail `FPDF1202`. A shorthand that is invalid per the specifications (no size or family, a repeated keyword, a trailing comma) fails `FPDF1202` in strict mode and is dropped with a warning in non-strict mode. `font` inside a page-margin box is still `FPDF1201`; `line-height:normal` is still the fixed 1.2. Contract: [css-stylesheets.md](css-stylesheets.md#property-scope), tests: [`FontShorthandTests`](../tests/FactsPDF.Tests/FontShorthandTests.cs).
 
 ### Relative bold/light styling for report text (source-only)
 
@@ -2225,3 +2225,46 @@ instead of failing `FPDF1302`; content wider than the page prints scaled down (a
 `overflow:hidden|clip` clips to the padding box with a PDF clip path, `text-overflow:ellipsis` ends overflowing nowrap lines,
 and `visibility:hidden|collapse` keeps the layout and paints nothing. `overflow:scroll` and an overflowing `auto` fail
 `FPDF1201` because Chrome prints scrollbars. Details: [Overflow, clipping and line breaking](css-stylesheets.md#overflow-clipping-and-line-breaking).
+
+## Kerning and default ligatures
+
+Chrome shapes print text with HarfBuzz, which kerns by default (`font-kerning:auto`) and applies the font's default
+ligatures. FactsPDF now does the same for every supplied font that has GPOS, GSUB or a legacy `kern` table
+(`src/FactsPDF/Fonts/OpenTypeLayout.cs`, `src/FactsPDF/TextShaping.cs`); before, every width differed from Chrome by
+about 2 % on DejaVu Sans ("Facilities" at 12pt: 51.43pt in Chrome, 52.53pt before) without an error.
+
+- **What is applied:** the script's default language system (the script's own tag, else `DFLT`, `dflt`, `latn`, as
+  HarfBuzz picks it); single, ligature and contextual or chaining contextual substitutions under `ccmp`, `locl`,
+  `rlig`, `rclt`, `ltra`, `ltrm`, `liga`, `clig` and `calt`; pair positioning (formats 1 and 2) under `kern`; the legacy
+  `kern` table (format 0) only when the font has no GPOS table. Lookups run in lookup order, substitutions before
+  positioning; a pair's kerning goes on the first glyph's advance.
+- **Where text shapes together:** across element boundaries while the font (face and synthetic style), size, letter-
+  and word-spacing and features stay the same (`A<span style="color:red">V</span>` kerns), stepping over soft hyphens,
+  `wbr`, zero-width spaces, joiners and inline box edges without width. An inline box edge with padding, border or
+  margin, a different size or face, a tab, a line break, an inline image or another script (Latin, Greek, Cyrillic,
+  Han, kana, Hangul ...; digits and punctuation take the script around them) ends it. U+200C stops a ligature but not
+  kerning.
+- **CSS:** `font-kerning:auto` and `normal` kern, `none` does not (the `font` shorthand resets it to `auto`); a
+  non-zero `letter-spacing` and `text-rendering:optimizeSpeed` turn `liga`, `clig` and `calt` off and keep kerning, as
+  Blink does. `font-variant-ligatures` still accepts only `normal`.
+- **Line breaking:** lines are measured with the kerning; the line's end is then shaped without the pair the break
+  splits, and when that line overflows the break moves back one opportunity, unless the line began inside a kerned
+  pair and has no safe break before its end (Chrome's ShapingLineBreaker keeps it then). A break inside a ligature
+  (`word-break:break-all`) splits it. Min- and max-content widths, justification (extra space between the kerned
+  words), list markers, form-control text, soft-hyphen hyphens and `text-overflow` ellipses follow the same rules.
+- **PDF output:** kerning is written as `TJ` adjustments (thousandths of the font size, opposite sign); a ligature is
+  shown with its own code whose ToUnicode entry is the letters it joins, so copied text reads "office". Subset fonts
+  keep the ligature glyphs; GSUB, GPOS and kern tables are never embedded (a viewer does not shape). Fonts without
+  layout tables, and Courier, produce the same bytes as before.
+- **Refusals (never approximated):** a ligature or kerning that Chrome forms across an element boundary that paints
+  differently (`of<span style="color:red">f</span>ice`, where Chrome draws the joined glyph in the first colour) fails
+  `FPDF1305`: insert `&zwnj;` or give both sides the same style. Multiple, alternate and reverse chaining
+  substitutions, single, cursive and contextual positioning, glyph placements and nested contextual lookups fail
+  `FPDF1305` where they would act; an Apple or format 2 `kern` table fails `FPDF1502`.
+- **Known differences:** language systems other than the default are not applied (Chrome applies one that matches
+  the element's `lang`); device tables are ignored (Chrome prints unhinted); Chrome snaps the end of each inline
+  fragment to 1/64 px, FactsPDF does not (under 0.012pt).
+
+Evidence: the Chrome 158 reference pack for wave C5 (DejaVu Sans), pinned by
+[`KerningTests`](../tests/FactsPDF.Tests/KerningTests.cs) with a synthetic font that copies DejaVu Sans's advances and
+pairs; parity kind `text-kerning`.

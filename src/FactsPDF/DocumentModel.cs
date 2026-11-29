@@ -122,6 +122,8 @@ internal sealed record TextStyle
     public byte FontSynthesis { get; set; }
     internal bool AllowsSyntheticBold => (FontSynthesis & 1) == 0;
     internal bool AllowsSyntheticItalic => (FontSynthesis & 2) == 0;
+    // Shaping switches (TextShaping): bit 1 font-kerning:none, bit 2 text-rendering:optimizeSpeed.
+    public byte Shaping { get; set; }
     /// <summary>Whether the weight selects the bold default chain (above 500); setting it writes 700 or 400.</summary>
     public bool Bold { get => Weight > 500; set => Weight = value ? 700 : 400; }
     /// <summary>Whether the style is italic or oblique; setting it writes italic or normal.</summary>
