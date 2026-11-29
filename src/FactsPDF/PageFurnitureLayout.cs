@@ -77,7 +77,7 @@ internal static class PageFurnitureLayout
         // Compile every supplied definition, even a suppressed/unused first page.
         // Only rendered nonempty lines resolve glyphs and font roles.
         foreach (var (group, regions) in new[] {
-            ("Default", furniture.Default), ("FirstPage", furniture.FirstPage) })
+            ("Default", furniture.Default), ("FirstPage", furniture.FirstPage), ("LeftPages", furniture.LeftPages) })
         {
             if (regions is null) continue;
             foreach (var (name, field) in Fields(regions))
@@ -90,8 +90,10 @@ internal static class PageFurnitureLayout
             cancellation.ThrowIfCancellationRequested();
             var page = pages[index];
             var bodyRuns = page.Runs.Count;
-            var regions = index == 0 && furniture.FirstPage is not null
-                ? furniture.FirstPage : furniture.Default;
+            // Page 1 is a right page; even-numbered pages are left pages.
+            var (regions, group) = index == 0 && furniture.FirstPage is not null ? (furniture.FirstPage, "FirstPage.")
+                : index % 2 == 1 && furniture.LeftPages is not null ? (furniture.LeftPages, "LeftPages.")
+                : (furniture.Default, "Default.");
             var selected = Fields(regions).ToArray();
             AppendBand(selected[..3], true);
             AppendBand(selected[3..], false);
@@ -104,8 +106,7 @@ internal static class PageFurnitureLayout
                 {
                     cancellation.ThrowIfCancellationRequested();
                     if (field is null) continue;
-                    var text = Expand(field.Template, index + 1, pages.Count,
-                        (index == 0 && furniture.FirstPage is not null ? "FirstPage." : "Default.") + name, cancellation);
+                    var text = Expand(field.Template, index + 1, pages.Count, group + name, cancellation);
                     if (text.Length == 0) continue;
                     // A staged region may contain several font-fallback runs.
                     // Reserve their actual count before resolving the next region,

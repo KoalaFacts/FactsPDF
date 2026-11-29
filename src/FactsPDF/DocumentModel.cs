@@ -408,6 +408,8 @@ internal sealed class LayoutPage
     public List<PaintedBox> PaintBoxes { get; } = [];
     public List<PlacedDisc> Discs { get; } = [];
     public List<PlacedImage> Images { get; } = [];
+    /// <summary>The right-most border-box edge of the blocks laid out on the page, painted or not (print shrink).</summary>
+    internal double LayoutRight { get; set; } = double.NegativeInfinity;
     // Created by the first box with opacity below 1 or a transform, so a page without one allocates no list.
     private List<EffectRegion>? effects;
     private static readonly List<EffectRegion> NoEffects = [];
@@ -619,11 +621,15 @@ internal sealed record BoxStyle
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
-        PaintEffects Effects, BoxOffsets Offsets)
+        PaintEffects Effects, BoxOffsets Offsets, bool AvoidBefore = false, bool AvoidAfter = false)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
     }
+    // break-before:avoid and break-after:avoid (with avoid-page, which is the same on paged media); not inherited.
+    // A forced break-before/break-after:page is BreakBefore/BreakAfter.
+    public bool AvoidBreakBefore { get => (rare ?? Rare.Default).AvoidBefore; set => rare = (rare ?? Rare.Default) with { AvoidBefore = value }; }
+    public bool AvoidBreakAfter { get => (rare ?? Rare.Default).AvoidAfter; set => rare = (rare ?? Rare.Default) with { AvoidAfter = value }; }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     private Rare? rare;
@@ -910,6 +916,8 @@ internal sealed class DocumentRoot
     /// <summary>The element structure Tagged PDF output is built from; null when tagging is off.</summary>
     internal DocumentStructure? Structure { get; set; }
     public bool HasLists { get; set; }
+    /// <summary>Whether a box has break-before:avoid or break-after:avoid, so layout watches its breaks.</summary>
+    internal bool HasBreakAvoid { get; set; }
     /// <summary>The compiled <c>@page</c> rules, or null when the stylesheets have none.</summary>
     public CssPageRules? PageRules { get; set; }
     /// <summary>The first title element's text as a browser reports it (<c>document.title</c>), or null.</summary>

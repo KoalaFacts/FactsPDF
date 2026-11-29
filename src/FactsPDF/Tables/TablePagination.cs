@@ -13,6 +13,8 @@ internal static class TablePagination
         while (end < table.Rows.Count)
         {
             cancellation.ThrowIfCancellationRequested();
+            // A forced break before a row ends the fragment once a row is placed in it.
+            if (end > startRow && table.Rows[end].BreakBefore) break;
             // Leading zero-height rows travel with the next occupied row;
             // trailing ones travel with the preceding row. Neither can create
             // an orphan header or detach bottom decoration from the last row.
@@ -30,11 +32,20 @@ internal static class TablePagination
             }
             var trailing = groupEnd == table.Rows.Count ? table.Bottom : 0;
             if (next + trailing > available + 0.000001) break;
+            var forcedAfter = BreaksAfter(table, end, groupEnd);
             height = next;
             end = groupEnd;
+            if (forcedAfter && end < table.Rows.Count) break;
         }
         if (end == table.Rows.Count) height += table.Bottom;
         return new(end, height);
+    }
+
+    // Whether a row of [start, end) has break-after:page.
+    private static bool BreaksAfter(MeasuredTable table, int start, int end)
+    {
+        for (var i = start; i < end; i++) if (table.Rows[i].BreakAfter) return true;
+        return false;
     }
 
     // freshStart: this fragment begins where a fresh page would place it, so breaking before a kept
@@ -64,13 +75,17 @@ internal static class TablePagination
             }
             var terminal = groupEnd == table.Rows.Count ? table.Bottom : 0;
             var row = table.Rows[occupied];
+            // A forced break before a row ends the fragment once something is placed in it.
+            if (parts.Count > 0 && nextCursor.Continuation is null && table.Rows[index].BreakBefore) break;
             if (!row.CanSplit)
             {
                 if (height + row.Height + terminal > available + .000001) break;
                 for (var i = index; i < groupEnd; i++) parts.Add(new(i, null));
                 height += row.Height + terminal;
+                var forced = BreaksAfter(table, index, groupEnd);
                 index = groupEnd;
                 nextCursor = new(index);
+                if (forced && index < table.Rows.Count) break;
                 continue;
             }
             var continuation = nextCursor.Continuation ?? new(new int[row.Cells.Length], true);
@@ -100,8 +115,10 @@ internal static class TablePagination
             }
             for (var i = occupied + 1; i < groupEnd; i++) parts.Add(new(i, null));
             height += terminal;
+            var forcedAfter = BreaksAfter(table, index, groupEnd);
             index = groupEnd;
             nextCursor = new(index);
+            if (forcedAfter && index < table.Rows.Count) break;
         }
         return new(parts, height, nextCursor);
     }

@@ -24,6 +24,9 @@ internal sealed record TableNode(TextStyle Style, BoxStyle BoxStyle, int SourceO
 internal sealed record TableColumn(CssLength? Width, int SourceOffset);
 internal sealed record TableRow(bool IsHeader, int SourceOffset, bool AvoidBreakInside = false)
 {
+    // break-before/break-after:page on the tr: a forced break between rows.
+    internal bool BreakBefore { get; init; }
+    internal bool BreakAfter { get; init; }
     internal List<TableCell> Cells { get; } = [];
     // The row's and its row group's own box and text colour; only collapsed borders read them.
     internal BoxStyle Box { get; init; } = BoxStyle.Initial;

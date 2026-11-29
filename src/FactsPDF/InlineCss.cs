@@ -280,7 +280,8 @@ internal static class InlineCss
             case "widows": style.Widows = LineCount(value, offset); break;
             case "margin-top" when paragraph: style.MarginBefore = Margin(value, offset); break;
             case "margin-bottom" when paragraph: style.MarginAfter = Margin(value, offset); break;
-            case "break-before" when paragraph: style.BreakBefore = PageBreak(value, offset); break;
+            // avoid forces nothing: the cascade records it on the box (BoxStyle.AvoidBreakBefore).
+            case "break-before" when paragraph: style.BreakBefore = value != "avoid" && PageBreak(value, offset); break;
             case "break-after" when paragraph: style.BreakAfter = value != "avoid" && PageBreak(value, offset); style.KeepWithNext = value == "avoid"; break;
             default: throw new FactsPdfException("FPDF1201", $"CSS property '{name}' is not supported on this element.", offset);
         }
