@@ -426,7 +426,9 @@ internal static class HtmlDocumentReader
                 // flushed the preceding anonymous paragraph; resume it here
                 // so subsequent direct text/inline runs behave exactly as
                 // if the hidden block had never existed.
+                // A details' ::before box is no content: content after a hidden summary starts anew.
                 if (current is null && table is null && children.Count > siblingStart
+                    && !(stack.Count > 1 && stack[^2].Name == "details" && detailsStates.Count > 0 && children.Count <= detailsStates[^1].ContentStart)
                     && children[^1] is Paragraph { IsAnonymous: true } before)
                 {
                     children.RemoveAt(children.Count - 1);
@@ -456,6 +458,50 @@ internal static class HtmlDocumentReader
         void AfterText() { if (Realize(stack[^1].After) is GeneratedText text) Add(text.Text, text.Style); }
         void AfterBox() { if (Realize(stack[^1].After) is BlockNode box) children.Add(box); }
         void Close() { AfterText(); Flush(); AfterBox(); Pop(); }
+        // The first summary child has closed: the user-agent shadow tree shows it before the rest of
+        // the details' children, so children written before it move behind it. Text on both sides of
+        // it is one run of content (the content slot holds both), so the paragraph continues.
+        void EndSummary(DetailsState state)
+        {
+            state.SummaryDepth = -1;
+            var length = children.Count - state.SummaryStart;
+            if (length <= 0) { state.AfterSummary = Math.Min(state.ContentStart, children.Count); return; }
+            if (state.SummaryStart > state.ContentStart)
+            {
+                var summary = children.GetRange(state.SummaryStart, length);
+                children.RemoveRange(state.SummaryStart, length);
+                children.InsertRange(state.ContentStart, summary);
+                state.AfterSummary = state.ContentStart + length;
+                if (current is null && children.Count > state.AfterSummary && children[^1] is Paragraph { IsAnonymous: true } before)
+                {
+                    children.RemoveAt(children.Count - 1);
+                    current = before;
+                    anonymous = true;
+                }
+            }
+            else state.AfterSummary = children.Count;
+        }
+        // A details without a summary child shows the default summary of its user-agent shadow tree:
+        // the localized label (Details in Chrome's en-US locale) after the disclosure marker. It is
+        // no element of the document, so author rules never match it; it inherits from the details.
+        void DefaultSummary(TextStyle detailsStyle, BoxStyle detailsBox, int offset)
+        {
+            var state = detailsStates[^1];
+            path.Add(new CssElement("summary", null, default, HtmlAttributes.None));
+            var (summaryStyle, summaryBox) = sheets.Compute(ElementDefaults(detailsStyle, sharedDefaults), false, detailsStyle, root,
+                rootFontSize, detailsBox, path, false, true, offset, default, pseudoName: "div", uaName: "summary", authorRules: false);
+            var summary = new BlockNode("div", summaryStyle, summaryBox, offset);
+            children.Add(summary);
+            stack.Add(new("summary", summaryStyle, summaryBox, summary, offset, children.Count, stack[^1].AlignStart));
+            if (table?.Cell is not null) cellBlocks++;
+            AddReplaced(DisclosureMarker(summaryStyle, state.Open, offset), "summary marker", offset);
+            trimLeading = true;
+            Add(DefaultSummaryLabel, summaryStyle);
+            Close();
+            state.SummarySeen = true;
+            state.SummaryStart = state.ContentStart;
+            state.AfterSummary = children.Count;
+        }
         // Computes an element's ::before or ::after (the element is the last entry of path) and
         // returns the box it generates: a block box (in a flex container, or with display:block or
         // flex), inline text, or null when content is none or normal or display is none.
@@ -731,8 +777,6 @@ internal static class HtmlDocumentReader
                         throw new FactsPdfException("FPDF1101", "Structural list/table elements cannot contain direct text.", token.Offset);
                     continue;
                 }
-                if (stack[^1].Name == "details" && detailsStates[^1] is { SummarySeen: false } && !HtmlTokens.AllSpace(decoded))
-                    throw new FactsPdfException("FPDF1101", "A details element must start with its summary element; one without it prints a localized default label, which is not supported.", token.Offset);
                 Add(decoded, stack[^1].Style);
                 continue;
             }
@@ -790,26 +834,25 @@ internal static class HtmlDocumentReader
                     if (name == "table") table = outerTables is { Count: > 0 } ? outerTables.Pop() : null;
                     Pop(); continue;
                 }
+                if (name == "details")
+                {
+                    // The details' content (its children other than the first summary) is one block
+                    // after the summary; a closed details hides it (content-visibility:hidden in the
+                    // user-agent shadow tree). Its ::after box follows that block and always shows.
+                    Flush();
+                    var state = detailsStates[^1];
+                    detailsStates.RemoveAt(detailsStates.Count - 1);
+                    if (!state.Open) children.RemoveRange(state.AfterSummary, children.Count - state.AfterSummary);
+                }
                 AfterText();
                 if (ParagraphTag(name) || Container(name)) Flush();
                 AfterBox();
                 if (name == "q") Add(Quote(stack, open: false, options), stack[^1].Style);
                 if (stack[^1].Inline is { } endingBox) AddInlineBoxEdge(endingBox, false);
                 if (stack[^1].FlexItem) Flush();
-                if (name == "details")
-                {
-                    // A closed details shows its first summary only: whatever follows is
-                    // display:none (content-visibility:hidden in the user-agent sheet).
-                    var state = detailsStates[^1];
-                    detailsStates.RemoveAt(detailsStates.Count - 1);
-                    if (!state.SummarySeen)
-                        throw new FactsPdfException("FPDF1101",
-                            "A details element without a summary prints a localized default label, which is not supported; add a summary.", token.Offset);
-                    if (!state.Open) children.RemoveRange(state.AfterSummary, children.Count - state.AfterSummary);
-                }
                 var firstSummaryEnd = name == "summary" && detailsStates.Count > 0 && detailsStates[^1].SummaryDepth == stack.Count;
                 Pop();
-                if (firstSummaryEnd) { detailsStates[^1].AfterSummary = children.Count; detailsStates[^1].SummaryDepth = -1; }
+                if (firstSummaryEnd) EndSummary(detailsStates[^1]);
                 continue;
             }
             if (!implied && ++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", token.Offset);
@@ -853,15 +896,14 @@ internal static class HtmlDocumentReader
             // A table start tag closes an open p (the HTML parser, standards mode); any other text
             // element still open around it would have to be split around the table, which only inline
             // elements in a block, list item or body can be (the text before it is its own line box).
-            // The HTML parser ignores a form start tag while another form is open, which would
-            // leave this one's content in the outer form; a nested form fails instead of guessing.
+            // HtmlImpliedElements drops a form start tag while the parser's form element pointer is
+            // set, so a form reaches here inside another only after a </form> that could not close
+            // the outer one (it was out of scope, past a table cell); the parser then nests the forms.
             if (name == "form" && AnyFrame(stack, f => f.Name == "form"))
-                throw new FactsPdfException("FPDF1101", "A form cannot be nested inside another form.", token.Offset);
+                throw new FactsPdfException("FPDF1101", "A form nested in another form after a </form> that could not close it (past a table cell) is not supported.", token.Offset);
             if (name == "table" && AnyFrame(stack, f => ParagraphTag(f.Name)))
                 throw new FactsPdfException("FPDF1101",
                     "A table cannot be placed inside a heading, pre or an inline element of a paragraph; close the element before the table.", token.Offset);
-            if (stack[^1].Name == "details" && detailsStates[^1] is { SummarySeen: false } && name != "summary")
-                throw new FactsPdfException("FPDF1101", "A details element must start with its summary element.", token.Offset);
             // A slot is display:contents: it is no box, so a block inside it joins the block around the slot.
             if ((ParagraphTag(name) || Container(name)) && AnyFrame(stack, f => ParagraphTag(f.Name) || InlineTag(f.Name) && f.Name != "slot"))
                 throw new FactsPdfException("FPDF1101", "Unsupported block/inline nesting.", token.Offset);
@@ -901,8 +943,9 @@ internal static class HtmlDocumentReader
             // the parent's computed text-align is its initial value (start), otherwise the
             // parent's alignment is inherited as usual. Author declarations still win below.
             var parentAlignStart = stack[^1].AlignStart;
-            // The first summary of a details is the one the user-agent sheet gives the disclosure
-            // marker (details > summary:first-of-type); the check above makes it the first child.
+            // The first summary child of a details, wherever it is among the children, is the one the
+            // user-agent shadow tree shows first and the user-agent sheet gives the disclosure marker
+            // (details > summary:first-of-type).
             var firstSummary = name == "summary" && stack[^1].Name == "details" && detailsStates[^1] is { SummarySeen: false };
             if (firstSummary) detailsStates[^1].SummarySeen = true;
             if (name is "th" or "caption" && parentAlignStart && style.Alignment != TextAlignment.Center)
@@ -1170,8 +1213,6 @@ internal static class HtmlDocumentReader
                 before = Generate(CssPseudoElement.Before, name, style, boxStyle, token.Offset);
                 after = Generate(CssPseudoElement.After, name, style, boxStyle, token.Offset);
             }
-            if (name == "details" && (before is not null || after is not null))
-                throw new FactsPdfException("FPDF1201", "::before and ::after on a details element are not supported.", token.Offset);
             if (name == "table")
             {
                 Flush();
@@ -1309,6 +1350,7 @@ internal static class HtmlDocumentReader
             if (firstSummary)
             {
                 detailsStates[^1].SummaryDepth = stack.Count;
+                detailsStates[^1].SummaryStart = box is not null && children.Count > 0 && ReferenceEquals(children[^1], box) ? children.Count - 1 : children.Count;
                 if (boxStyle.MarkerKind == ListMarkerKind.Disclosure)
                 {
                     if (!boxStyle.MarkerInside)
@@ -1331,6 +1373,13 @@ internal static class HtmlDocumentReader
             var realizedBefore = Realize(before);
             if (realizedBefore is BlockNode beforeBox) children.Add(beforeBox);
             else if (realizedBefore is GeneratedText beforeText) Add(beforeText.Text, beforeText.Style);
+            if (name == "details")
+            {
+                // The ::before box precedes the summary slot; the content starts after it.
+                Flush();
+                detailsStates[^1].ContentStart = children.Count;
+                if (!HasSummaryChild(tokens, t)) DefaultSummary(style, boxStyle, token.Offset);
+            }
         }
         // The end of the input closes every element: HtmlImpliedElements has written the end tags of
         // all but body and html, which close here.
@@ -1370,8 +1419,33 @@ internal static class HtmlDocumentReader
     private sealed class DetailsState
     {
         public bool Open, SummarySeen;
-        // The depth of the first summary's frame, and the child count once it has closed.
-        public int SummaryDepth = -1, AfterSummary;
+        // The depth of the first summary's frame; where the content starts (after the ::before box),
+        // where the first summary's boxes start, and where the content after the summary starts.
+        public int SummaryDepth = -1, ContentStart, SummaryStart, AfterSummary;
+    }
+
+    // The label of a details' default summary in Chrome's en-US locale (IDS_DETAILS_WITHOUT_SUMMARY_LABEL).
+    internal const string DefaultSummaryLabel = "Details";
+
+    // Whether the details whose start tag is tokens[start] has a summary child element.
+    private static bool HasSummaryChild(List<HtmlToken> tokens, int start)
+    {
+        var depth = 0;
+        for (var i = start + 1; i < tokens.Count; i++)
+        {
+            var token = tokens[i];
+            if (token.Kind == HtmlTokenKind.End)
+            {
+                if (depth == 0) return false;
+                depth--;
+            }
+            else if (token.Kind == HtmlTokenKind.Start)
+            {
+                if (depth == 0 && token.Value == "summary") return true;
+                if (!token.SelfClosing && !HtmlImpliedElements.Void(token.Value)) depth++;
+            }
+        }
+        return false;
     }
 
     // The index of the end tag that closes the element whose start tag is tokens[start], counting

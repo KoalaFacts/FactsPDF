@@ -393,10 +393,23 @@ with a warning when non-strict. Each declaration test counts against the
 declaration budget.
 
 `@media` and `@supports` nest in one another, in style rules and in `@layer`;
-inside a matching block `@keyframes`, `@page`, `@media`, `@supports` and `@layer`
-are allowed, other at-rules and loose declarations fail `FPDF1204`. `@container`
-needs size containment, which is not implemented: it fails `FPDF1204` (`FPDF1203`
-nested in a style rule). NUnit: `MediaQueryTests.cs`, `SupportsRuleTests.cs`,
+inside a matching block `@keyframes`, `@page`, `@media`, `@supports`,
+`@container` and `@layer` are allowed, other at-rules and loose declarations
+fail `FPDF1204`.
+
+`@container` is evaluated as Chrome evaluates it on this page: `container-type`
+is always `normal` (the only accepted value), so no element is a size container
+and a size query (`width`, `height`, `inline-size`, `block-size`,
+`aspect-ratio`, `orientation`, the range syntax, with or without a container
+name, negated with `not` or joined with `and`/`or`) finds no query container and
+never holds for any element. The block is validated and dropped, at the top
+level, inside `@media`/`@supports`/`@layer` and nested in style rules, and the
+page is byte-identical to the page without it. A `style()` or `scroll-state()`
+query, and a block holding `@layer`, `@keyframes` or any at-rule other than
+`@media`, `@supports` and `@container`, fail `FPDF1204` (`FPDF1203` nested in a
+style rule); a malformed prelude (no condition, the name `none`, `and` mixed
+with `or`) fails `FPDF1204`, or is dropped with a warning when non-strict.
+NUnit: `MediaQueryTests.cs`, `SupportsRuleTests.cs`, `ContainerQueryTests.cs`,
 `PrintMediaReportTests.cs`.
 
 ## External stylesheets and `@import`
@@ -1759,7 +1772,7 @@ Selectors are parsed from CSS Syntax components (`CssSelectorParser`) as Chrome 
 - Identifiers use the full CSS escape syntax (`#\31 23`, `.a\:b`, `.\1F600`, non-ASCII names); an ID selector must be an identifier (`#1a` is invalid, `#\31 a` is not). Class and ID values compare case-sensitively.
 - `@namespace [prefix] url(...)|"..."` must precede every rule but `@charset`, `@import` and `@layer` statements; a late or malformed one is dropped (`FPDF1204` in strict mode). `ns|E`, `*|E`, `|E`, `ns|*` and `[ns|attr]` follow Chrome in HTML documents: HTML elements are in the XHTML namespace and the descendants of an svg element in the SVG namespace (except inside `foreignObject`, `desc` and `title`); a default namespace limits every compound, also inside `:not()` and `:is()`; an undeclared prefix is invalid; `|E`, MathML and any other URI select nothing.
 - The nesting selector `&` may stand anywhere (`.x &`, `& + &`, `span&`, `:not(&)`): a single parent selector merges into its compound, a parent list or a complex parent becomes `:is()`, so no expansion limit applies.
-- Pseudo-elements: `::before` and `::after` are generated boxes; `::marker`, `::first-line` and `::first-letter` are valid and fail `FPDF1203`; the others Chrome accepts (`::selection`, `::placeholder`, `::backdrop`, `::-webkit-scrollbar`, `::part()`, ...) paint nothing in a static print, so their rules never match. An unknown pseudo-class or pseudo-element, an unbalanced combinator and the other forms Chrome rejects are invalid: strict mode fails `FPDF1203`, non-strict mode drops the rule.
+- Pseudo-elements: `::before` and `::after` are generated boxes; `::marker`, `::first-line`, `::first-letter` and `::details-content` (the box holding a `details`' content, whose styles would paint and could show a closed details' content) are valid and fail `FPDF1203`; the others Chrome accepts (`::selection`, `::placeholder`, `::backdrop`, `::-webkit-scrollbar`, `::part()`, ...) paint nothing in a static print, so their rules never match. An unknown pseudo-class or pseudo-element, an unbalanced combinator and the other forms Chrome rejects are invalid: strict mode fails `FPDF1203`, non-strict mode drops the rule.
 
 ### Conditional group rules
 
@@ -1771,7 +1784,7 @@ The block of `@media`, `@supports`, `@layer`, `@container`, `@scope` and `@start
 
 ### CSS nesting
 
-A style rule may hold declarations and rules: `.card{color:navy; .title{font-weight:bold} &.wide{width:200pt} > p{margin:0} + .note{color:gray} .dark &{color:white}}`. The nesting selector `&` (written, or implied before a selector without one, as a descendant) stands for the parent's selector list as `:is()` does: each resolved selector replaces it with one parent selector, merged into the compound it is written in, and carries the specificity of the most specific parent selector. Declarations after a nested rule apply at their own position in the cascade order. `@media`, `@supports` and `@layer` nest inside style rules (their declarations apply to the parent selector) and in one another; at the top level `&` is the root element. A parent selector with combinators (`div > p{& span{...}}`) can be replaced only by a leading `&` (it resolves to `div > p span`); `.x &`, `& + &` and other uses would need `:is()` to match a complex selector and fail `FPDF1203`, as do a type selector merged with `&` (`span&`), `&` inside `:not()` and a rule nested under a pseudo-element. Several `&` expand to at most 64 selectors and each resolved selector counts against the selector budget. Other nested at-rules (`@container`, `@scope`) fail `FPDF1203`. NUnit: `CssNestingTests.cs`.
+A style rule may hold declarations and rules: `.card{color:navy; .title{font-weight:bold} &.wide{width:200pt} > p{margin:0} + .note{color:gray} .dark &{color:white}}`. The nesting selector `&` (written, or implied before a selector without one, as a descendant) stands for the parent's selector list as `:is()` does: each resolved selector replaces it with one parent selector, merged into the compound it is written in, and carries the specificity of the most specific parent selector. Declarations after a nested rule apply at their own position in the cascade order. `@media`, `@supports`, `@container` and `@layer` nest inside style rules (their declarations apply to the parent selector) and in one another; a nested `@container` size query never holds ([container queries](#media-queries-supports-and-container)). At the top level `&` is the root element. Where `&` cannot be merged into one compound (a parent with combinators outside the first compound, `.x &`, `& + &`, `span&`, `:not(&)`, a parent list) it stands for the parent list as `:is()`, which matches complex selectors, so each `&` costs one compound and no expansion limit applies; each resolved selector counts against the selector budget. A rule nested under a selector ending in a pseudo-element (`p::before{.x{}}`), nested `@scope` and a nested `@container` style query fail `FPDF1203`. NUnit: `CssNestingTests.cs`.
 
 ### Cascade layers
 
@@ -1832,8 +1845,16 @@ cascade and layout read the same tree as Chrome (`HtmlTreeBuilderTests.cs`):
   elements match selectors like written ones and count against no limit.
 - **Stray end tags** with no open element of their name in scope are ignored,
   as the parser ignores them (`</div>` with no open `div`, `</img>`,
-  `</base>`). `</p>` without an open `p` (the parser inserts an empty
-  paragraph) and `</br>` (read as a `br`) still fail `FPDF1101`.
+  `</base>`). `</p>` without an open `p` inserts an empty paragraph, as the
+  parser does (`<div>A</p>B</div>` prints like `<div>A<p></p>B</div>`), and
+  `</br>` is a `br` start tag without attributes.
+- **Ignored start tags:** a `form` start tag while the parser's form element
+  pointer is set (from the last `form` start tag until the next `</form>`, even
+  when another end tag already closed that form) is ignored with its
+  attributes, so `<form><form>A</form>B</form>` prints like
+  `<div>A</div>B`; a repeated `head` start tag is ignored with its attributes.
+  A repeated `html` or `body` start tag with attributes (which the parser
+  merges into the existing element) still fails `FPDF1101`.
 - **End of input** closes every open element, so `<div><p>A` prints like
   `<div><p>A</p></div>`.
 - **Not reproduced:** the parser closes a formatting element (`a`, `b`, `big`,
@@ -1930,7 +1951,7 @@ The table below is the contract (class A: invalid, dropped as a browser drops it
 | A | `FPDF1202` | `padding` with `auto` and a border width as a percentage (the whole declaration, including the shorthands) | Dropped; the message says Invalid CSS |
 | B | `FPDF1201` | A property the specifications or Chrome know but FactsPDF does not render (`grid-template-columns`, `table-layout`), and every applicability rule (box properties on inline text, list properties outside lists, margins in table cells, …) | Fails |
 | B | `FPDF1202` | A valid value FactsPDF does not render: `position:absolute`, `display:flex`, `font-style:oblique`, `transform:rotate(5deg)`, `background:url(…)`, a computed size outside the renderer's range, a CSS-wide keyword the property cannot render (`display:initial`, also from `var(--x, initial)`), and a `var()` declaration whose `unset` the renderer cannot render (`display:var(--missing)` computes to `inline`) | Fails |
-| B | `FPDF1203` | Valid selectors FactsPDF does not match: the pseudo-elements `::marker`, `::first-line` and `::first-letter` | Fails |
+| B | `FPDF1203` | Valid selectors FactsPDF does not match: the pseudo-elements `::marker`, `::first-line`, `::first-letter` and `::details-content` | Fails |
 | B | `FPDF1204` | Known at-rules (`@font-face`, `@container`, `@namespace`, `@charset`, …), `@page` forms outside [its supported subset](#css-page-paper-margins-and-margin-boxes) (page selectors such as `@page :first`), unmodelled media features (`@media (hover)`, also in a `media` attribute), undecidable `@supports` tests, declarations directly inside `@media`, and `link` stylesheets or `@import` whose text was not supplied | Fails |
 | B | `FPDF1202` | A valid value FactsPDF does not render: `position:absolute`, `display:flex`, `font-style:oblique -10deg`, `transform:rotate(5deg)`, `background:url(…)`, a computed size outside the renderer's range, a CSS-wide keyword the property cannot render (`display:initial`, also from `var(--x, initial)`), and a `var()` declaration whose `unset` the renderer cannot render (`display:var(--missing)` computes to `inline`) | Fails |
 | B | `FPDF1203` | Valid selectors FactsPDF does not match: other pseudo-classes and pseudo-elements (`:hover`, `::before`, `:not(…)`), `&` needing `:is()` to match a complex selector | Fails |

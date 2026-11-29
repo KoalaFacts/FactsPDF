@@ -840,6 +840,13 @@ internal sealed class CssStylesheets
             if (inner is not null) ParseBlock(at.Contents!, parents, inner);
             return;
         }
+        // @container: no element is ever a size container (container-type is always normal), so a size
+        // query finds no query container and never holds, for any element, as in Chrome.
+        if (at.Name.Equals("container", StringComparison.OrdinalIgnoreCase) && at.Contents is not null)
+        {
+            ContainerRule(at, nested);
+            return;
+        }
         // Conditional group rules: @media evaluated as Chrome evaluates it when printing, and @supports
         // against Chrome's grammar (see CssMediaQueries and CssSupports). A block whose condition does
         // not hold is ignored whole, as a browser ignores it; a matching block reuses the exact same
@@ -848,7 +855,7 @@ internal sealed class CssStylesheets
         if (!(isMedia || isSupports) || at.Contents is null)
         {
             var reason = at.Name.Equals("container", StringComparison.OrdinalIgnoreCase)
-                ? "@container queries need size containment, which is not supported."
+                ? "An @container rule needs a block."
                 : at.Name.Equals("import", StringComparison.OrdinalIgnoreCase)
                     ? "@import is supported only at the top of a stylesheet, before every other rule."
                     : null;
@@ -860,7 +867,7 @@ internal sealed class CssStylesheets
         if (!matches) return;
         var contents = WithoutUnknownAtRules(at.Contents, "Nested media, other at-rules and loose declarations are unsupported.", "FPDF1204", at.Span.Start);
         // A conditional block may carry @keyframes, which is validated and dropped, @page, which compiles
-        // like a top-level one, and nested @media, @supports and @layer.
+        // like a top-level one, and nested @media, @supports, @container and @layer.
         if (!nested && contents.Any(x => x is not CssQualifiedRuleNode && !(x is CssAtRuleNode inner
                 && (inner.Name.Equals("keyframes", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("-webkit-keyframes", StringComparison.OrdinalIgnoreCase)
@@ -868,10 +875,104 @@ internal sealed class CssStylesheets
                     || inner.Name.Equals("font-face", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("media", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("supports", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("container", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("layer", StringComparison.OrdinalIgnoreCase)))))
             throw new FactsPdfException("FPDF1204",
                 "Nested media, other at-rules and loose declarations are unsupported.", at.Span.Start);
         ParseBlock(contents, parents, layer);
+    }
+
+    // An @container block. Every element's container-type is normal: it is a style container but no
+    // size container, so a size query (width, height, inline-size, block-size, aspect-ratio,
+    // orientation, with or without a container name) finds no query container and never holds; the
+    // block is validated and dropped, as Chrome applies none of it. A style() query reads the custom
+    // properties of the nearest ancestor and a scroll-state() query a scroller's state, neither of
+    // which is evaluated, so either fails; so does a block that declares cascade layers, keyframes or
+    // other at-rules whose effect would not depend on the query (layer order, animation names).
+    private void ContainerRule(CssAtRuleNode at, bool nested)
+    {
+        var code = nested ? "FPDF1203" : "FPDF1204";
+        if (ContainerQueryFunction(at.Prelude) is { } function)
+            throw new FactsPdfException(code, $"@container {function}() queries are not supported; only size queries, which never match because no element is a size container.", at.Span.Start);
+        if (!ContainerPrelude(at.Prelude))
+        {
+            // A malformed prelude makes a browser drop the whole rule.
+            var malformed = new FactsPdfException(code, "Malformed @container prelude: expected an optional container name and a container condition.", at.Span.Start);
+            if (budget.Warnings is not { } warnings) throw malformed;
+            warnings.Add(malformed);
+            return;
+        }
+        if (ContainerContentsUnsupported(at.Contents!) is { } inner)
+            throw new FactsPdfException(code, $"@{inner} inside @container is not supported.", at.Span.Start);
+    }
+
+    // The name of a style() or scroll-state() function anywhere in a container prelude, or null.
+    private static string? ContainerQueryFunction(IReadOnlyList<CssSyntaxComponent> components)
+    {
+        foreach (var component in components)
+        {
+            if (component is CssFunctionComponent function)
+            {
+                if (function.Name.Equals("style", StringComparison.OrdinalIgnoreCase)) return "style";
+                if (function.Name.Equals("scroll-state", StringComparison.OrdinalIgnoreCase)) return "scroll-state";
+                if (ContainerQueryFunction(function.Values) is { } found) return found;
+            }
+            else if (component is CssBlockComponent block && ContainerQueryFunction(block.Values) is { } found) return found;
+        }
+        return null;
+    }
+
+    // The @container prelude grammar: an optional container name (an identifier other than none, and,
+    // or and not), then a condition: [not] query, or queries joined by only and or only or, where a
+    // query is a parenthesized block or a function.
+    private static bool ContainerPrelude(IReadOnlyList<CssSyntaxComponent> prelude)
+    {
+        var items = WithoutWhitespace(prelude);
+        var i = 0;
+        static bool Ident(CssSyntaxComponent item, string? lower = null) => item is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Ident } token
+            && (lower is null || token.Token.Value.Equals(lower, StringComparison.OrdinalIgnoreCase));
+        static bool Query(CssSyntaxComponent item) => item is CssBlockComponent { Opening: CssSyntaxTokenKind.OpenParen } or CssFunctionComponent;
+        if (i < items.Length && Ident(items[i]) && !Ident(items[i], "not") && !Ident(items[i], "and") && !Ident(items[i], "or"))
+        {
+            if (Ident(items[i], "none")) return false;
+            i++;
+        }
+        if (i == items.Length) return false;
+        if (Ident(items[i], "not")) return i + 2 == items.Length && Query(items[i + 1]);
+        if (!Query(items[i++])) return false;
+        string? joiner = null;
+        while (i < items.Length)
+        {
+            if (!(Ident(items[i], "and") || Ident(items[i], "or"))) return false;
+            var word = ((CssTokenComponent)items[i]).Token.Value.ToLowerInvariant();
+            if (joiner is not null && joiner != word) return false;
+            joiner = word;
+            if (++i == items.Length || !Query(items[i++])) return false;
+        }
+        return true;
+    }
+
+    // The first at-rule in an @container block (or the blocks nested in it) other than @media,
+    // @supports and @container, or null.
+    private static string? ContainerContentsUnsupported(IReadOnlyList<CssSyntaxContent> contents)
+    {
+        foreach (var item in contents)
+        {
+            switch (item)
+            {
+                case CssAtRuleNode inner when inner.Name.Equals("media", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("supports", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("container", StringComparison.OrdinalIgnoreCase):
+                    if (inner.Contents is not null && ContainerContentsUnsupported(inner.Contents) is { } deeper) return deeper;
+                    break;
+                case CssAtRuleNode other:
+                    return other.Name;
+                case CssQualifiedRuleNode rule:
+                    if (ContainerContentsUnsupported(rule.Contents) is { } nestedRule) return nestedRule;
+                    break;
+            }
+        }
+        return null;
     }
 
     // ---- Media queries, @supports, @import and stylesheet links ----
@@ -1358,7 +1459,7 @@ internal sealed class CssStylesheets
         double rootFontSize, BoxStyle parentBox, IReadOnlyList<CssElement> path,
         bool paragraph, bool block, int elementOffset, InlineStyle inlineDeclarations, bool allowStyling = true, bool hidden = false,
         ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null,
-        string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null)
+        string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true)
     {
         Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) Array.Clear(extras.Animation); var element = path[^1];
         if (budget.UsesRevertLayer) offered.Clear();
@@ -1862,11 +1963,16 @@ internal sealed class CssStylesheets
                     if (!current.HasValue || candidate.Beats(current.Value)) userAgentWinners[slot] = candidate;
                 }
             }
-        Match(universal);
-        if (types.TryGetValue(element.Name, out var typeRules)) Match(typeRules);
-        if (element.Id is not null && ids.TryGetValue(element.Id, out var idRules)) Match(idRules);
-        foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Match(classRules);
-        if (pseudo == CssPseudoElement.None && inlineDeclarations.Declarations is { } inline)
+        // An element of a user-agent shadow tree (a details' default summary) takes no author rule:
+        // author style reaches it only through inheritance.
+        if (authorRules)
+        {
+            Match(universal);
+            if (types.TryGetValue(element.Name, out var typeRules)) Match(typeRules);
+            if (element.Id is not null && ids.TryGetValue(element.Id, out var idRules)) Match(idRules);
+            foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Match(classRules);
+        }
+        if (authorRules && pseudo == CssPseudoElement.None && inlineDeclarations.Declarations is { } inline)
         {
             if (inlineDeclarations.FirstOrder == 0) foreach (var d in inline) Offer(d, true, default, LayerOrder(null, d.Important));
             else

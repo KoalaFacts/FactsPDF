@@ -129,10 +129,20 @@ public sealed class CustomAndInlineElementTests
     public void FormClosesAnOpenParagraphLikeABlock()
         => Assert.That(Pdf("<p>A<form>B</form>"), Is.EqualTo(Pdf("<p>A</p><div>B</div>")));
 
+    // The parser ignores a form start tag while its form element pointer is set (until the next
+    // </form>, even after another end tag closed that form), attributes included; the first </form>
+    // closes the outer form and a later one is ignored.
+    [TestCase("<form><form>A</form></form>", "<div>A</div>")]
+    [TestCase("<form><form class=x style='color:#c00;padding:9pt' action=/y>A</form>B</form>", "<div>A</div>B")]
+    [TestCase("<div><form></div><form>C</form><p>D</p>", "<div><div></div></div>C<p>D</p>")]
+    [TestCase("<form>A</form><form>B</form>", "<div>A</div><div>B</div>")]
+    public void ANestedFormStartTagIsIgnored(string html, string equivalent)
+        => Assert.That(Pdf(html), Is.EqualTo(Pdf(equivalent)));
+
     [Test]
-    public void NestedFormsAndUnknownFormAttributesFail()
+    public void FormsNestedPastATableCellAndUnknownFormAttributesFail()
     {
-        Assert.That(Fails("<form><form>A</form></form>").Code, Is.EqualTo("FPDF1101"));
+        Assert.That(Fails("<form><table><tr><td></form><form>A</form></td></tr></table></form>").Code, Is.EqualTo("FPDF1101"));
         Assert.That(Fails("<form dir=rtl>A</form>").Code, Is.EqualTo("FPDF1103"));
     }
 

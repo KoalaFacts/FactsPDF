@@ -100,18 +100,55 @@ public sealed class DetailsSummaryFieldsetTests
         => Assert.That(Pdf("<details open style='padding:4pt;border:1pt solid #000'><summary style='list-style:none;margin:3pt 0'>S</summary>C</details>"),
             Is.EqualTo(Pdf("<div style='padding:4pt;border:1pt solid #000'><div style='margin:3pt 0'>S</div>C</div>")));
 
-    [TestCase("<details>Text<summary>S</summary></details>")]
-    [TestCase("<details><p>C</p><summary>S</summary></details>")]
-    [TestCase("<details></details>")]
-    [TestCase("<details open>Content</details>")]
-    public void ADetailsThatDoesNotStartWithASummaryFails(string html)
-        => Assert.That(Fails(html).Code, Is.EqualTo("FPDF1101"));
+    // The user-agent shadow tree shows the first summary child first, whatever comes before it; the
+    // other children are the content after it, one run of content (text on both sides joins).
+    [TestCase("<details open>Text<summary style='list-style:none'>S</summary></details>", "<div><div>S</div>Text</div>")]
+    [TestCase("<details open><p>C</p><summary style='list-style:none'>S</summary>T</details>", "<div><div>S</div><p>C</p>T</div>")]
+    [TestCase("<details open>A <summary style='list-style:none'>S</summary> B</details>", "<div><div>S</div>A <!----> B</div>")]
+    [TestCase("<details>Text<p>C</p><summary>S</summary>T</details>", "<details><summary>S</summary></details>")]
+    [TestCase("<details><summary style='display:none'>S</summary>T</details><p>B</p>", "<div></div><p>B</p>")]
+    public void TheFirstSummaryChildIsShownFirst(string html, string equivalent)
+        => Assert.That(Pdf(html), Is.EqualTo(Pdf(equivalent)));
+
+    // Without a summary child the shadow tree's default summary shows Chrome's en-US label with the marker.
+    [TestCase("<details>Hidden</details>", "<details><summary>Details</summary></details>")]
+    [TestCase("<details></details>", "<details><summary>Details</summary></details>")]
+    [TestCase("<details open>Content<p>P</p></details>", "<details open><summary>Details</summary>Content<p>P</p></details>")]
+    [TestCase("<details style='color:#c00;font-size:20pt'>C</details>", "<details style='color:#c00;font-size:20pt'><summary>Details</summary></details>")]
+    public void ADetailsWithoutASummaryShowsTheDefaultSummary(string html, string equivalent)
+        => Assert.That(Pdf(html), Is.EqualTo(Pdf(equivalent)));
+
+    // The default summary is no element of the document: author rules never match it and it is no sibling.
+    [Test]
+    public void AuthorRulesDoNotReachTheDefaultSummary()
+    {
+        Assert.That(Pdf("<style>summary{color:#c00;list-style:none;margin:6pt}</style><details>C</details>"),
+            Is.EqualTo(Pdf("<details><summary>Details</summary></details>")));
+        Assert.That(Pdf("<style>details > :first-child{color:#c00}</style><details open><p>A</p></details>"),
+            Is.EqualTo(Pdf("<details open><summary>Details</summary><p style='color:#c00'>A</p></details>")));
+    }
+
+    // A details' ::before box precedes its summary and its ::after box follows its content block; both
+    // show while the details is closed.
+    [Test]
+    public void BeforeAndAfterBoxesOfADetailsFrameItsSummaryAndContent()
+    {
+        const string css = "<style>details::before{content:'B'}details::after{content:'E'}</style>";
+        Assert.That(Pdf(css + "<details><summary style='list-style:none'>S</summary>C</details>"),
+            Is.EqualTo(Pdf("<div>B<div>S</div>E</div>")));
+        Assert.That(Pdf(css + "<details open><summary style='list-style:none'>S</summary>C</details>"),
+            Is.EqualTo(Pdf("<div>B<div>S</div><div>C</div>E</div>")));
+        Assert.That(Pdf(css + "<details open>A<summary style='list-style:none'>S</summary></details>"),
+            Is.EqualTo(Pdf("<div>B<div>S</div><div>A</div>E</div>")));
+    }
 
     [TestCase("<details><summary style='list-style-type:disc'>S</summary></details>", "FPDF1201")]
     [TestCase("<details><summary style='list-style-position:outside'>S</summary></details>", "FPDF1201")]
-    [TestCase("<style>details::before{content:'x'}</style><details><summary>S</summary></details>", "FPDF1201")]
     [TestCase("<details><summary>S</summary></details>x<details><summary dir=rtl>S</summary></details>", "FPDF1103")]
     [TestCase("<details dir=rtl><summary>S</summary></details>", "FPDF1103")]
+    // The content box's own styles (and content-visibility, which can show a closed details' content) are not modelled.
+    [TestCase("<style>details::details-content{padding:4pt}</style><details open><summary>S</summary>C</details>", "FPDF1203")]
+    [TestCase("<style>details[open]::details-content::before{content:'x'}</style><details><summary>S</summary></details>", "FPDF1203")]
     public void AMarkerOrAttributeThatIsNotSupportedFails(string html, string code)
         => Assert.That(Fails(html).Code, Is.EqualTo(code));
 

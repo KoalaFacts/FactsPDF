@@ -408,7 +408,7 @@ internal static class CssSelectorParser
         }
 
         // The pseudo-element at items[i] (after its colons). ::before and ::after, also written with one colon, are the
-        // renderer's generated boxes (returned); ::marker, ::first-line and ::first-letter are remembered as unsupported;
+        // renderer's generated boxes (returned); ::marker, ::first-line, ::first-letter and ::details-content are remembered as unsupported;
         // every other valid pseudo-element paints nothing on a printed page (None: the selector never matches).
         private CssPseudoElement PseudoElement(IReadOnlyList<CssSyntaxComponent> items, ref int i, int end, bool double_,
             ListKind kind, int depth, bool inHas, int colon, out bool friendly)
@@ -436,7 +436,8 @@ internal static class CssSelectorParser
             if (!double_ && !(name is "first-line" or "first-letter")) throw Invalid("Unknown pseudo-class.", colon);
             friendly = name.StartsWith("-webkit-", StringComparison.Ordinal) || PseudoClassFriendlyElements.Contains(name);
             chainablePseudoElement = name is "slotted" or "part" or "details-content";
-            if (name is "marker" or "first-line" or "first-letter") unsupportedPseudoElement = name;
+            // ::details-content is the box that holds a details' content: its styles would paint and lay out.
+            if (name is "marker" or "first-line" or "first-letter" or "details-content") unsupportedPseudoElement = name;
             return CssPseudoElement.None;
         }
 
