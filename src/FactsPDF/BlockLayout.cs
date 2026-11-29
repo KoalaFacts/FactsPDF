@@ -12,9 +12,10 @@ internal sealed record BeginBlock(double PaddingTop, BoxStyle Style, double X,
     RelativeShift? Relative = null) : BlockLayoutStep;
 /// <summary>
 /// The offset of a position:relative box (CSS 2.1 section 9.4.3), in points: right and down are positive.
-/// NegativeZ: the box has a negative z-index, so it paints below the in-flow content around it.
+/// NegativeZ: the box has a negative z-index, so it paints below the in-flow content around it. A class, so a
+/// layout step of a box that is not relatively positioned carries only a null reference.
 /// </summary>
-internal readonly record struct RelativeShift(double Dx, double Dy, bool NegativeZ)
+internal sealed record RelativeShift(double Dx, double Dy, bool NegativeZ)
 {
     internal bool Moves => Dx != 0 || Dy != 0;
 }

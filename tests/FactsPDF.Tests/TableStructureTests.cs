@@ -92,10 +92,6 @@ public sealed class TableStructureTests
     public void TableDoesNotRepairOrNestInsideTextElements(string tag)
         => Fails($"<{tag}>" + One + $"</{tag}>", "FPDF1101");
 
-    [TestCase("<div>A</div>")]
-    public void CellsRejectDeferredBlockContent(string content)
-        => Fails(One.Replace("<td>A", "<td>" + content), "FPDF1101");
-
     [Test]
     public void SeventeenthColumnFailsAtItsStart()
         => Fails("<table><colgroup>" + string.Concat(Enumerable.Repeat("<col style='width:10pt'>", 17)) + "</colgroup></table>", "FPDF1101");

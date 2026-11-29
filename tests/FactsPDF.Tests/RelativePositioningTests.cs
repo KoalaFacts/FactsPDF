@@ -103,10 +103,23 @@ public sealed class RelativePositioningTests
     [Test]
     public void TheBackgroundAndBordersMoveWithTheText()
     {
-        var still = Layout("<div style='background:#ddd;border:1pt solid #333'>AAA</div>")[0].PaintBoxes.Single();
-        var moved = Layout("<div style='position:relative;left:10pt;top:5pt;background:#ddd;border:1pt solid #333'>AAA</div>")[0].PaintBoxes.Single();
+        var still = Layout("<div style='width:100pt;background:#ddd;border:1pt solid #333'>AAA</div>")[0].PaintBoxes.Single();
+        var moved = Layout("<div style='width:100pt;position:relative;left:10pt;top:5pt;background:#ddd;border:1pt solid #333'>AAA</div>")[0].PaintBoxes.Single();
         Assert.That((moved.X - still.X, moved.Top - still.Top), Is.EqualTo((10d, 5d)));
         Assert.That((moved.Width, moved.Height), Is.EqualTo((still.Width, still.Height)));
+    }
+
+    [Test]
+    public void ATransformTurnsAboutTheMovedBox()
+    {
+        // Chrome applies a transform to the box where its relative offset put it: the matrix equals that of
+        // the same box placed there by a margin (checked against Chrome's print of rotate(10deg)).
+        static string[] Matrices(byte[] pdf) => System.Text.RegularExpressions.Regex
+            .Matches(System.Text.Encoding.Latin1.GetString(pdf), @"[-\d. ]+ cm").Select(m => m.Value).ToArray();
+        var moved = Matrices(Pdf("<div style='width:100pt;position:relative;left:40pt;transform:rotate(10deg)'>AAA</div>"));
+        var placed = Matrices(Pdf("<div style='width:100pt;margin-left:40pt;transform:rotate(10deg)'>AAA</div>"));
+        Assert.That(moved, Is.Not.Empty);
+        Assert.That(moved, Is.EqualTo(placed));
     }
 
     // ---------------------------------------------------------------- what changes nothing

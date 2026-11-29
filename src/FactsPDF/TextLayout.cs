@@ -458,7 +458,10 @@ internal static class TextLayout
                 {
                     var top = first ? scope.StartY : o.MarginTop;
                     var end = last ? finish : bottom;
-                    var (topDown, pdf) = CssEffects.Resolve(effects, scope.X, top, scope.Width, Math.Max(0, end - top), o.PageHeight, scope.SourceOffset);
+                    // A relatively positioned box has already been moved by its offset (PlaceRelative), and
+                    // its transform origin moves with it, as in Chrome.
+                    var (dx, dy) = scope.Relative is { Moves: true } shift ? (shift.Dx, shift.Dy) : (0d, 0d);
+                    var (topDown, pdf) = CssEffects.Resolve(effects, scope.X + dx, top + dy, scope.Width, Math.Max(0, end - top), o.PageHeight, scope.SourceOffset);
                     matrix = pdf;
                     CheckTransformed(page, topDown, runStart, discStart, imageStart, boxStart, scope.SourceOffset);
                 }

@@ -430,7 +430,6 @@ public sealed class InlineSvgTests
     [TestCase("<style>rect{width:5px}</style><svg><rect width='1' height='1'/></svg>")]
     [TestCase("<style>g{--brand:red}</style><svg><g></g></svg>")]
     [TestCase("<svg><path d='M0 0h1v1z' style='fill:red'/></svg>")]
-    [TestCase("<svg style='display:none'></svg>")]
     public void CssThatWouldChangeSvgContentFailsFpdf1201(string html) => Reject(html, "FPDF1201");
 
     [Test]

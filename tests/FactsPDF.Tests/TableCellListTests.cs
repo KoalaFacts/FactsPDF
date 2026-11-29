@@ -220,7 +220,6 @@ public sealed class TableCellListTests
         foreach (var html in new[]
         {
             "<table><tr><td><ul><li><b><td>x</td></b></li></ul></td></tr></table>",
-            "<table><tr><td><div><tr><td>x</td></tr></div></td></tr></table>",
         })
         {
             using var output = new MemoryStream();

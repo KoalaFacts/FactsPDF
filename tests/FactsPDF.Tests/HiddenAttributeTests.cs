@@ -62,20 +62,21 @@ public sealed class HiddenAttributeTests
         Assert.That(ex.Code, Is.EqualTo("FPDF1102"));
     }
 
-    // W9: hidden reaches every element display:none removes, in lists and table cells too.
+    // hidden reaches every element display:none removes, in lists and table cells too (224pt is the
+    // 236pt page content box less the 6pt user-agent body margin on each side).
     [TestCase("<p>A <span hidden>b</span></p>", "<p>A </p>")]
     [TestCase("<ul><li>A</li><li hidden>B</li></ul>", "<ul><li>A</li></ul>")]
     [TestCase("<ul><li>A<div hidden>B</div></li></ul>", "<ul><li>A</li></ul>")]
-    [TestCase("<table><colgroup><col style='width:236pt'></colgroup><tbody><tr><td>A<p hidden>B</p></td></tr></tbody></table>",
-        "<table><colgroup><col style='width:236pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>")]
+    [TestCase("<table><colgroup><col style='width:224pt'></colgroup><tbody><tr><td>A<p hidden>B</p></td></tr></tbody></table>",
+        "<table><colgroup><col style='width:224pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>")]
     [TestCase("<p>A</p><hr hidden><p>B</p>", "<p>A</p><p>B</p>")]
     public void HiddenInListsCellsAndInlineTextRendersAsIfAbsent(string html, string without)
         => Assert.That(Pdf(html), Is.EqualTo(Pdf(without)));
 
     [TestCase("<p hidden=until-found>A</p>")]
     [TestCase("<p hidden=yes>A</p>")]
-    [TestCase("<table><colgroup><col style='width:236pt'></colgroup><tbody><tr><td hidden>A</td></tr></tbody></table>")]
-    [TestCase("<table><colgroup><col style='width:236pt'></colgroup><tbody><tr hidden><td>A</td></tr></tbody></table>")]
+    [TestCase("<table><colgroup><col style='width:224pt'></colgroup><tbody><tr><td hidden>A</td></tr></tbody></table>")]
+    [TestCase("<table><colgroup><col style='width:224pt'></colgroup><tbody><tr hidden><td>A</td></tr></tbody></table>")]
     [TestCase("<body hidden><p>A</p></body>")]
     [TestCase("<p>A<wbr hidden>B</p>")]
     public void HiddenOnTablePartsBodyAndInvalidValuesFails(string html)

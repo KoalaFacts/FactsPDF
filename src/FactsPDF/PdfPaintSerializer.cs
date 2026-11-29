@@ -610,8 +610,12 @@ internal static class PdfPaintSerializer
         var color = edge.Color ?? box.TextColor;
         if (color.IsInvisible) return;
         var (outerEnd, innerStart) = BorderBands.Split(edge.Pattern, thickness, own: true);
-        var (beforeOuterEnd, beforeInnerStart) = BorderBands.Split(edge.Pattern, before, own: false);
-        var (afterOuterEnd, afterInnerStart) = BorderBands.Split(edge.Pattern, after, own: false);
+        // A side that paints as one band (solid, or a double narrower than 3px) is mitred against the whole
+        // adjacent widths, as Chrome strokes such a border; a split side mitres each band against the same
+        // fraction of the adjacent sides.
+        var oneBand = outerEnd >= thickness && innerStart >= thickness;
+        var (beforeOuterEnd, beforeInnerStart) = oneBand ? (before, before) : BorderBands.Split(edge.Pattern, before, own: false);
+        var (afterOuterEnd, afterInnerStart) = oneBand ? (after, after) : BorderBands.Split(edge.Pattern, after, own: false);
         var (outerInk, innerInk) = BorderBands.Inks(edge.Pattern, side is Side.Top or Side.Left, color);
         if (outerEnd > 0)
             Band(output, box, side, (0, outerEnd), (0, beforeOuterEnd), (0, afterOuterEnd), outerInk,
