@@ -116,8 +116,9 @@ internal static class TableLayout
     }
 
     // Chrome repeats the footer group (a tfoot whose display is table-footer-group) at the foot of every
-    // fragment of a table taller than a page, unless the repeated header and footer together take
-    // more than a quarter of the page (chrome-ref c12 long-thead-tfoot, long-tfoot-only, long-tfoot-big).
+    // fragment of a table taller than a page, unless the footer itself takes more than a quarter of the page:
+    // Chrome checks the header and the footer each on its own (chrome-ref c12 long-thead-tfoot, long-tfoot-only,
+    // long-tfoot-2rows with a header, long-tfoot-big).
     // Returns how many footer rows repeat and the height they take on every fragment (each row with
     // its spacing); a table that fits a page repeats nothing.
     private static (int Rows, double Height) RepeatedFooter(LayoutTable item, PdfOptions options,
@@ -137,7 +138,7 @@ internal static class TableLayout
         if (natural.Height <= usable + 0.000001) return default;
         var footer = 0d;
         for (var i = natural.Rows.Count - footerRows; i < natural.Rows.Count; i++) footer += natural.Spacing + natural.Rows[i].Height;
-        if (natural.HeaderHeight(true) + footer > options.ContentHeight / 4 + 0.000001) return default;
+        if (footer > options.ContentHeight / 4 + 0.000001) return default;
         // The collapsed grid lines of a footer repeated under every fragment's last row are not modelled.
         if (table.Collapsed is not null)
             throw Geometry("border-collapse:collapse is not implemented for a footer repeated on every page fragment; give the tfoot display:table-row-group to place it once.",
