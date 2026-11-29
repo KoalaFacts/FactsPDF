@@ -19,6 +19,8 @@ internal enum CssProperty
     Opacity, Transform, TransformOrigin, BoxShadow,
     // The font matching inputs besides weight and style (inherited text properties, see FontRoles).
     FontStretch, FontFamily, FontSynthesisWeight, FontSynthesisStyle,
+    // The shaping switches (inherited text properties, see TextShaping).
+    FontKerning, TextRendering,
     // position, the four physical box offsets (inset and the logical insets expand into them) and z-index.
     Position, InsetTop, InsetRight, InsetBottom, InsetLeft, ZIndex,
     // The animation longhands the cascade carries (CssAnimations): lists of layers, applied as a
@@ -256,7 +258,7 @@ internal static class CssDeclarations
             if (property == CssProperty.TextDecoration) style.Decoration |= parent.Decoration;
             return style;
         }
-        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.BorderCollapse
+        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.BorderCollapse
             or CssProperty.Orphans or CssProperty.Widows;
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
@@ -268,6 +270,8 @@ internal static class CssDeclarations
             case CssProperty.FontFamily: style.Families = source.Families; break;
             case CssProperty.FontSynthesisWeight: style.FontSynthesis = (byte)((style.FontSynthesis & ~1) | (source.FontSynthesis & 1)); break;
             case CssProperty.FontSynthesisStyle: style.FontSynthesis = (byte)((style.FontSynthesis & ~2) | (source.FontSynthesis & 2)); break;
+            case CssProperty.FontKerning: style.Shaping = (byte)((style.Shaping & ~TextShaping.NoKerning) | (source.Shaping & TextShaping.NoKerning)); break;
+            case CssProperty.TextRendering: style.Shaping = (byte)((style.Shaping & ~TextShaping.OptimizeSpeed) | (source.Shaping & TextShaping.OptimizeSpeed)); break;
             case CssProperty.Color: style.Color = source.Color; break;
             case CssProperty.LineHeight: style.LineHeight = source.LineHeight; style.AbsoluteLineHeight = source.AbsoluteLineHeight; break;
             case CssProperty.TextAlign: style.Alignment = source.Alignment; break;

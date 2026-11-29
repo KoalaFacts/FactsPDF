@@ -10,7 +10,11 @@ internal sealed record FontSubset(byte[] Bytes, ushort[] GlyphMap, string PostSc
 /// <summary>Independent static TrueType glyph subsetting for this renderer's PDF-only font resources.</summary>
 internal static class TrueTypeSubsetter
 {
-    internal static FontSubset Create(PdfFont font, IReadOnlyList<int> scalars, CancellationToken cancellation = default)
+    /// <param name="glyphs">Glyphs that shaping draws without a character of their own (ligatures, substituted
+    /// forms); the subset keeps them as well. Only glyph outlines are embedded: shaping happened before the PDF
+    /// was written, so GSUB, GPOS, GDEF and kern tables are never needed by a viewer and are omitted.</param>
+    internal static FontSubset Create(PdfFont font, IReadOnlyList<int> scalars, CancellationToken cancellation = default,
+        IReadOnlyList<ushort>? glyphs = null)
     {
         ArgumentNullException.ThrowIfNull(font); ArgumentNullException.ThrowIfNull(scalars); cancellation.ThrowIfCancellationRequested();
         if (!font.AllowsSubsetting) throw new FactsPdfException("FPDF1505", "The supplied font prohibits subsetting.");
@@ -23,6 +27,13 @@ internal static class TrueTypeSubsetter
             if (glyph == 0) throw new FactsPdfException("FPDF1504", $"No glyph for requested U+{scalar:X4}.");
             closure.Include(glyph); characters[scalar] = glyph;
         }
+        if (glyphs is not null)
+            foreach (var glyph in glyphs)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                if (glyph == 0 || glyph >= closure.GlyphCount) throw new FactsPdfException("FPDF1504", "A shaped glyph is missing from its font.");
+                closure.Include(glyph);
+            }
         var kept = closure.Selected(); var map = new ushort[closure.GlyphCount];
         for (var i = 0; i < kept.Length; i++) map[kept[i]] = checked((ushort)i);
         foreach (var scalar in characters.Keys.ToArray()) characters[scalar] = map[characters[scalar]];

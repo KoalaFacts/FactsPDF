@@ -8,7 +8,7 @@ namespace FactsPDF.Tests;
 /// is dropped likewise, as are text-decoration-skip-ink at auto or none and font-synthesis:none,
 /// which ask for no ink skipping or face synthesis (the renderer does neither), and the legacy
 /// text-decoration-skip (and -webkit-) at none, auto or objects, since no atomic inline can sit
-/// in a line, and font-kerning at auto or none, since no glyph pair is ever kerned. quotes at
+/// in a line, and font-kerning (with a font that has no kerning data nothing changes). quotes at
 /// auto, none, match-parent or pairs of strings is dropped, since no quotation mark is ever
 /// inserted (no q element or quote content is accepted). The
 /// font-synthesis longhands (-weight, -style, -small-caps, -position) accept none like the
@@ -64,6 +64,7 @@ public sealed class InteractionOnlyCssTests
     [TestCase("font-kerning:auto")]
     [TestCase("font-kerning:none;font-kerning:auto")]
     [TestCase("Font-Kerning:NONE !important;font-kerning:inherit")]
+    [TestCase("font-kerning:normal")]
     [TestCase("quotes:none;quotes:auto")]
     [TestCase("Quotes:MATCH-PARENT !important;quotes:inherit")]
     [TestCase("quotes:\"\\201C\" \"\\201D\" \"\\2018\" \"\\2019\"")]
@@ -103,7 +104,6 @@ public sealed class InteractionOnlyCssTests
     [TestCase("-webkit-text-decoration-skip:spaces")]
     [TestCase("text-decoration-skip:objects spaces")]
     [TestCase("text-decoration-skip:edges")]
-    [TestCase("font-kerning:normal")]
     [TestCase("font-kerning:auto none")]
     [TestCase("font-kerning:0")]
     [TestCase("quotes:normal")]
@@ -135,7 +135,7 @@ public sealed class InteractionOnlyCssTests
     [TestCase("<style>p{font-synthesis:weight weight}</style><p>A</p>", "font-synthesis requires none or one or more of weight", "weight")]
     [TestCase("<p style='-webkit-text-decoration-skip:ink'>A</p>", "text-decoration-skip supports only none, auto or objects", "ink")]
     [TestCase("<p style='text-decoration-skip-ink:all'>A</p>", "text-decoration-skip-ink supports only auto or none", "all")]
-    [TestCase("<style>p{font-kerning:normal}</style><p>A</p>", "font-kerning supports only auto or none", "normal")]
+    [TestCase("<style>p{font-kerning:loose}</style><p>A</p>", "font-kerning requires auto, normal or none", "loose")]
     [TestCase("<p style='font-synthesis-weight:bold'>A</p>", "font-synthesis-weight requires auto or none", "bold")]
     [TestCase("<style>q,blockquote{quotes:'a'}</style><p>A</p>", "quotes supports only auto, none, match-parent or pairs of strings", "'a'")]
     [TestCase("<style>.unused{font-family:12px}</style><p>A</p>", "font-family supports only a comma-separated list of family names (strings or identifiers) and generic families", "12px")]

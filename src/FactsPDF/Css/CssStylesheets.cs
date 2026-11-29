@@ -2666,7 +2666,8 @@ internal sealed class CssStylesheets
                 or CssProperty.LineHeight or CssProperty.TextDecoration or CssProperty.TextDecorationColor
                 or CssProperty.TextDecorationStyle or CssProperty.TextDecorationThickness
                 or CssProperty.TextUnderlineOffset or CssProperty.TextTransform or CssProperty.LetterSpacing
-                or CssProperty.WordSpacing or CssProperty.Hyphens or CssProperty.Visibility:
+                or CssProperty.WordSpacing or CssProperty.Hyphens or CssProperty.Visibility
+                or CssProperty.FontKerning or CssProperty.TextRendering:
                 return false;
             case CssProperty.TextAlign or CssProperty.TextAlignLast or CssProperty.TextIndent or CssProperty.WhiteSpaceCollapse
                 or CssProperty.TextWrapMode or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.Orphans or CssProperty.Widows

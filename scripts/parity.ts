@@ -67,6 +67,10 @@
 // synthesized-font-style — an existing example that failed FPDF1507 (no font chain for its bold or italic text) now
 // gets that style synthesized from the regular face as Chrome does (stroked bold, skewed italic): it renders, or it
 // fails later with another error (or FPDF1507 again, for lack of any font, with a new hint).
+// text-kerning — an existing example renders a different PDF on both sides (both exit 0, same diagnostics): text in a
+// font with GPOS or kern data is kerned, and gets the default ligatures (liga, clig, calt), as Chrome shapes it, so
+// glyph positions, line breaks and the shown glyph codes change. A run that rendered before and now fails FPDF1305
+// because a ligature or kerned pair would cross an element boundary that paints differently is this kind too.
 // Existing examples otherwise retain strict byte-for-byte parity.
 //
 // --work is a parent folder outside the repository (default: the system temp
@@ -105,7 +109,8 @@ const kindsOf = (difference: Difference): ExpectedKind[] =>
   difference.kinds ?? (difference.kind === null ? [] : [difference.kind]);
 
 export const expectedKinds = ['location-added', 'new-example-rendered', 'th-default-centred', 'orphans-widows-initial-2',
-  'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf', 'block-box-model', 'synthesized-font-style'] as const;
+  'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf', 'block-box-model', 'synthesized-font-style',
+  'text-kerning'] as const;
 export type ExpectedKind = (typeof expectedKinds)[number];
 
 function expectedKind(value: string): ExpectedKind {
@@ -287,6 +292,12 @@ function styleSynthesized(base: RunResult, head: RunResult): boolean {
   return head.exitCode === 3 && head.pdf === null && head.stderr !== base.stderr;
 }
 
+/** Whether a run that rendered now fails because shaping would cross an element boundary that paints differently. */
+function shapingRefusal(base: RunResult, head: RunResult): boolean {
+  return base.exitCode === 0 && base.pdf !== null && head.exitCode === 3 && head.pdf === null &&
+    /FPDF1305: Chrome shapes /.test(head.stderr);
+}
+
 /** Whether one side renders and the other fails only at a decorated box's bottom edge. */
 function decoratedOverflow(rendered: RunResult, failed: RunResult): boolean {
   return rendered.exitCode === 0 && rendered.pdf !== null && failed.exitCode === 3 && failed.pdf === null &&
@@ -363,6 +374,7 @@ export function classifyDifferences(base: RunResult, head: RunResult, newExample
   if (!newExample && (rendered || overflowChanged(base, head))) kinds.push('overflow-and-line-breaking');
   if (!newExample && (rendered || refusalLifted(base, head))) kinds.push('block-box-model');
   if (!newExample && styleSynthesized(base, head)) kinds.push('synthesized-font-style');
+  if (!newExample && (rendered || shapingRefusal(base, head))) kinds.push('text-kerning');
   if (kinds.length > 0 || base.exitCode !== head.exitCode || base.exitCode === 0 || base.pdf !== null || head.pdf !== null) {
     return kinds;
   }

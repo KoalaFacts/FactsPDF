@@ -68,6 +68,25 @@ internal static class InlineCss
                     _ => throw Invalid($"{name} requires auto or none.", offset)
                 };
                 break;
+            case "font-kerning":
+                // Chrome kerns print text under auto and normal alike; none turns the font's kern pairs off.
+                style.Shaping = value switch
+                {
+                    "auto" or "normal" => (byte)(style.Shaping & ~TextShaping.NoKerning),
+                    "none" => (byte)(style.Shaping | TextShaping.NoKerning),
+                    _ => throw Invalid("font-kerning requires auto, normal or none.", offset)
+                };
+                break;
+            case "text-rendering":
+                // optimizeSpeed turns Chrome's default ligatures (liga, clig, calt) off and keeps kerning; the
+                // other keywords change nothing in print.
+                style.Shaping = value switch
+                {
+                    "auto" or "optimizelegibility" or "geometricprecision" => (byte)(style.Shaping & ~TextShaping.OptimizeSpeed),
+                    "optimizespeed" => (byte)(style.Shaping | TextShaping.OptimizeSpeed),
+                    _ => throw Invalid("text-rendering requires auto, optimizeSpeed, optimizeLegibility or geometricPrecision.", offset)
+                };
+                break;
             case "font-stretch":
                 if (!value.EndsWith('%')) throw Invalid("font-stretch requires a keyword or a non-negative percentage.", offset);
                 var stretch = Number(value[..^1], offset);
