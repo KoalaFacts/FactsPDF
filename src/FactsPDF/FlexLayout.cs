@@ -1245,30 +1245,9 @@ internal static partial class FlexLayout
             Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
         {
             double min = 0, max = 0;
+            // A grid is as wide as its column tracks sized under a min-content or max-content constraint.
             if (node.BoxStyle.IsGridContainer)
-            {
-                // A grid is as wide as its columns: fixed tracks at their length (percentages of
-                // an indefinite width count as auto), other tracks at their items' contributions.
-                var tracks = node.BoxStyle.Flex.GridColumns ?? [new GridTrack(GridTrackKind.Auto)];
-                var columnMin = new double[tracks.Length];
-                var columnMax = new double[tracks.Length];
-                for (var i = 0; i < node.Children.Count; i++)
-                {
-                    var (childMin, childMax) = Of(node.Children[i], options, resolved, cancellation);
-                    if (double.IsNaN(childMax)) return (double.NaN, double.NaN);
-                    var column = i % tracks.Length;
-                    columnMin[column] = Math.Max(columnMin[column], childMin);
-                    columnMax[column] = Math.Max(columnMax[column], childMax);
-                }
-                var columnGap = node.BoxStyle.Flex.ColumnGap is { IsPercent: false } fixedColumnGap ? fixedColumnGap.Value : 0;
-                for (var c = 0; c < tracks.Length; c++)
-                {
-                    var fixedTrack = tracks[c].Kind == GridTrackKind.Fixed && !tracks[c].Length.IsPercent;
-                    min += (fixedTrack ? tracks[c].Length.Value : columnMin[c]) + (c > 0 ? columnGap : 0);
-                    max += (fixedTrack ? tracks[c].Length.Value : columnMax[c]) + (c > 0 ? columnGap : 0);
-                }
-                return (min, max);
-            }
+                return GridContentWidths(node, options, resolved, cancellation);
             if (node.BoxStyle.IsFlexContainer)
             {
                 // A single-line row container is as wide as its items side by side; a multi-line

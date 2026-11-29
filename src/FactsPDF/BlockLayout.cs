@@ -30,7 +30,7 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
     double MarginTop = 0, double MarginBottom = 0) : BlockLayoutStep;
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
     double VerticalEdges) : BlockLayoutStep;
-internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth) : BlockLayoutStep;
+internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
 
 /// <summary>
 /// Iterative, lazy containing-block resolution. All positions are PDF points;
@@ -87,7 +87,7 @@ internal static class BlockLayout
                     yield return new LayoutFlexLine(line.Container, frame.X, frame.ContentWidth, line.VerticalEdges);
                     break;
                 case GridRows rows:
-                    yield return new LayoutGrid(rows.Container, frame.X, frame.ContentWidth);
+                    yield return new LayoutGrid(rows.Container, frame.X, frame.ContentWidth, rows.VerticalEdges);
                     break;
                 case Paragraph paragraph:
                     yield return new LayoutParagraph(
@@ -197,10 +197,6 @@ internal static class BlockLayout
                     if (style.AvoidBreakInside && style.HasItems)
                         throw new FactsPdfException("FPDF1201",
                             "break-inside:avoid is not supported on a flex or grid container.", node.SourceOffset);
-                    // Auto-sized implicit grid rows would stretch to a definite or minimum height.
-                    if (style.IsGridContainer && (style.Height.HasValue || style.MinHeight.HasValue))
-                        throw new FactsPdfException("FPDF1201",
-                            "height and min-height are not supported on a grid container.", node.SourceOffset);
                     yield return new BeginBlock(box.Top, style, x,
                         box.OuterWidth, node.Style.Color, node.SourceOffset,
                         node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6",
@@ -216,7 +212,7 @@ internal static class BlockLayout
                         Relative: style.RelativePosition ? ResolveRelative(style, containing, node.SourceOffset) : null);
                     IReadOnlyList<BlockChild> children = node.Children.Count != 0 && style.IsFlexContainer
                         ? [new FlexLine(node, box.Top + box.Bottom)]
-                        : node.Children.Count != 0 && style.IsGridContainer ? [new GridRows(node)]
+                        : style.IsGridContainer ? [new GridRows(node, box.Top + box.Bottom)]
                         : style.HasItems ? node.Children : lists?.Children(node) ?? node.Children;
                     frames.Push(new(children, 0, x + style.BorderLeft.EffectiveWidth + box.PaddingLeft, box.Inner, box.Bottom, false,
                         node.Name is "ol" or "ul" or "menu" ? 0.5 * node.Style.FontSize : 0, markerRight,

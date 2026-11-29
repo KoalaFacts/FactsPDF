@@ -12,7 +12,7 @@ internal static class CssFlexValues
 {
     internal static bool IsFlexOrGridProperty(CssProperty property) =>
         property is >= CssProperty.FlexDirection and <= CssProperty.Order
-            or CssProperty.GridTemplateColumns or CssProperty.JustifyItems or CssProperty.JustifySelf;
+            or >= CssProperty.GridTemplateColumns and <= CssProperty.GridColumnEnd;
 
     // Validates one keyword or number of a flex longhand, as written (CSS-wide keywords excluded).
     internal static void Validate(string name, string value, int offset)
@@ -29,7 +29,11 @@ internal static class CssFlexValues
             case "flex-basis": _ = Basis(value, offset, null, null); break;
             case "column-gap" or "row-gap": _ = Gap(value, offset, null, null); break;
             case "order": _ = Order(value, offset); break;
-            case "grid-template-columns": _ = CssGridValues.Columns(value, offset); break;
+            case "grid-template-columns" or "grid-template-rows": _ = CssGridValues.Template(value, offset, name); break;
+            case "grid-template-areas": _ = CssGridValues.Areas(value, offset); break;
+            case "grid-auto-rows" or "grid-auto-columns": _ = CssGridValues.AutoTracks(value, offset, name); break;
+            case "grid-auto-flow": _ = CssGridValues.AutoFlow(value, offset); break;
+            case "grid-row-start" or "grid-row-end" or "grid-column-start" or "grid-column-end": _ = CssGridValues.Line(value, offset); break;
             case "justify-items": _ = CssGridValues.Justify(value, offset, self: false); break;
             case "justify-self": _ = CssGridValues.Justify(value, offset, self: true); break;
             default: throw new InvalidOperationException("Not a flex longhand.");
@@ -195,8 +199,35 @@ internal static class CssFlexValues
                 flex.Order = wide ? from.Order : Order(value, declaration.Offset); break;
             case CssProperty.GridTemplateColumns:
                 flex.GridColumns = wide ? from.GridColumns
-                    : CssGridValues.Columns(value, declaration.Offset, rootFontSize, elementFontSize);
+                    : CssGridValues.Template(value, declaration.Offset, "grid-template-columns", rootFontSize, elementFontSize);
                 break;
+            case CssProperty.GridTemplateRows:
+                flex.GridRows = wide ? from.GridRows
+                    : CssGridValues.Template(value, declaration.Offset, "grid-template-rows", rootFontSize, elementFontSize);
+                break;
+            case CssProperty.GridTemplateAreas:
+                flex.GridAreas = wide ? from.GridAreas : CssGridValues.Areas(value, declaration.Offset);
+                break;
+            case CssProperty.GridAutoColumns:
+                flex.GridAutoColumns = wide ? from.GridAutoColumns
+                    : CssGridValues.AutoTracks(value, declaration.Offset, "grid-auto-columns", rootFontSize, elementFontSize);
+                break;
+            case CssProperty.GridAutoRows:
+                flex.GridAutoRows = wide ? from.GridAutoRows
+                    : CssGridValues.AutoTracks(value, declaration.Offset, "grid-auto-rows", rootFontSize, elementFontSize);
+                break;
+            case CssProperty.GridAutoFlow:
+                (flex.GridFlowColumn, flex.GridFlowDense) = wide ? (from.GridFlowColumn, from.GridFlowDense)
+                    : CssGridValues.AutoFlow(value, declaration.Offset);
+                break;
+            case CssProperty.GridRowStart:
+                flex.RowStart = wide ? from.RowStart : CssGridValues.Line(value, declaration.Offset); break;
+            case CssProperty.GridRowEnd:
+                flex.RowEnd = wide ? from.RowEnd : CssGridValues.Line(value, declaration.Offset); break;
+            case CssProperty.GridColumnStart:
+                flex.ColumnStart = wide ? from.ColumnStart : CssGridValues.Line(value, declaration.Offset); break;
+            case CssProperty.GridColumnEnd:
+                flex.ColumnEnd = wide ? from.ColumnEnd : CssGridValues.Line(value, declaration.Offset); break;
             case CssProperty.JustifyItems:
                 flex.JustifyItems = wide ? from.JustifyItems : CssGridValues.Justify(value, declaration.Offset, self: false)!.Value;
                 break;

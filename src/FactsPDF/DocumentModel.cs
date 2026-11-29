@@ -731,8 +731,20 @@ internal sealed record FlexStyle
     public CssLength? ColumnGap { get; set; }
     public CssLength? RowGap { get; set; }
     public int Order { get; set; }
-    // Explicit grid columns; null is grid-template-columns:none (one implicit auto column).
-    public GridTrack[]? GridColumns { get; set; }
+    // The explicit grid: grid-template-columns and -rows (null is none) and grid-template-areas.
+    public GridTrackList? GridColumns { get; set; }
+    public GridTrackList? GridRows { get; set; }
+    public GridAreas? GridAreas { get; set; }
+    // grid-auto-columns and -rows (null is auto) and grid-auto-flow.
+    public GridTrackSize[]? GridAutoColumns { get; set; }
+    public GridTrackSize[]? GridAutoRows { get; set; }
+    public bool GridFlowColumn { get; set; }
+    public bool GridFlowDense { get; set; }
+    // A grid item's placement (grid-row-start/-end, grid-column-start/-end).
+    public GridLine RowStart { get; set; }
+    public GridLine RowEnd { get; set; }
+    public GridLine ColumnStart { get; set; }
+    public GridLine ColumnEnd { get; set; }
     public FlexAlign JustifyItems { get; set; }
     // null is justify-self:auto, which takes the grid container's justify-items.
     public FlexAlign? JustifySelf { get; set; }
@@ -745,7 +757,7 @@ internal abstract record BlockChild;
 internal sealed record FlexLine(BlockNode Container, double VerticalEdges) : BlockChild;
 
 // The rows of a grid container, standing in for the container's children in block layout.
-internal sealed record GridRows(BlockNode Container) : BlockChild;
+internal sealed record GridRows(BlockNode Container, double VerticalEdges) : BlockChild;
 
 internal sealed record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
 {

@@ -142,22 +142,18 @@ public sealed class GridLayoutTests
         Assert.That(Run(pages, "B").Baseline, Is.EqualTo(FirstBaseline - 14.4).Within(1e-9));
     }
 
-    [TestCase("<div style='display:grid;grid-template-columns:repeat(2,1fr)'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:grid;grid-template-columns:minmax(10pt,1fr) auto'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:grid;grid-template-columns:[start] 1fr'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:grid;grid-template-columns:min-content 1fr'><div>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:grid;grid-template-columns:-1fr'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:grid;grid-template-columns:1fr 1fr'><div style='grid-column:1 / 3'>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:grid;grid-template-rows:20pt'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:grid;grid-template-areas:\"a b\"'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:grid;grid-auto-flow:column'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid;grid-template-columns:repeat(auto-fill,1fr)'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid;grid-template-columns:subgrid'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid;grid-template-areas:\"a b\" \"a\"'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid;grid-template-areas:\"a b a\"'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid'><div style='grid-column:0'>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:grid'><div style='grid-row:span -2'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:grid;justify-items:baseline'><div>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:inline-grid'><div>A</div></div>", "FPDF1202")]
     [TestCase("<html style='display:grid'><body><p>A</p></body></html>", "FPDF1201")]
     [TestCase("<p style='display:grid'>A</p>", "FPDF1201")]
-    [TestCase("<div style='display:grid;min-height:50pt'><div>A</div></div>", "FPDF1201")]
     [TestCase("<div style='display:grid;break-inside:avoid'><div>A</div></div>", "FPDF1201")]
-    [TestCase("<div style='display:grid;grid-template-columns:50pt 50pt 50pt 50pt 50pt 50pt'><div>A</div></div>", "FPDF1302")]
     [TestCase("<div style='display:grid'><div style='height:470pt'>A</div></div>", "FPDF1302")]
     public void UnsupportedGridInputFailsWithoutOutput(string html, string code) => Fails(html, code);
 }

@@ -14,6 +14,8 @@ internal enum CssProperty
     OutlineWidth, OutlineStyle, OutlineColor, OutlineOffset, TextAlignLast, BorderCollapse, Orphans, Widows,
     FlexDirection, FlexWrap, JustifyContent, AlignItems, AlignSelf, AlignContent, FlexGrow, FlexShrink, FlexBasis,
     ColumnGap, RowGap, Order, Content, GridTemplateColumns, JustifyItems, JustifySelf,
+    GridTemplateRows, GridTemplateAreas, GridAutoRows, GridAutoColumns, GridAutoFlow,
+    GridRowStart, GridRowEnd, GridColumnStart, GridColumnEnd,
     BackgroundClip, TableLayout, Hyphens, ObjectFit, ObjectPosition, CounterReset, CounterIncrement, CounterSet,
     TabSize, LineBreak, Visibility, OverflowX, OverflowY, TextOverflow,
     Opacity, Transform, TransformOrigin, BoxShadow,
