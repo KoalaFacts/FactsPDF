@@ -1908,23 +1908,27 @@ same CSS cascade.
 <section><p>Customer-facing report</p></section>
 ```
 
-Supported targets are `p`/`h1`–`h6`, `div`/`section`/`article`
-and `blockquote` **outside lists/tables**. A hidden block and its complete
+Supported targets are every element with a box or inline content of its own:
+paragraphs, headings, `pre`, report panels, lists and `li`, inline elements,
+`br`, `img`, `svg`, form controls, `hr` and `table`, in lists and table cells as
+well as in ordinary flow (text around a removed element joins, a removed `li` is
+not numbered). A hidden block and its complete
 validated subtree never reach PDF glyph layout, margin/padding geometry,
 pagination or painted backgrounds/borders. Invalid HTML/CSS, absent resources
 and input budgets are **still checked inside hidden markup**; this is not
 a validator bypass. The HTML `hidden` attribute (empty or `hidden`) on the same
-blocks is the user-agent rule `[hidden]{display:none}`, so it removes the block
-unless author CSS sets `display:block`; `until-found` and `hidden` anywhere else
-fail `FPDF1103` (`HiddenAttributeTests.cs`). Table parts accept the display
+elements is the user-agent rule `[hidden]{display:none}`, so it removes the element
+unless author CSS sets `display:block`; `until-found`, and `hidden` or `display:none`
+on table parts, `html` and `body`, fail explicitly (`HiddenAttributeTests.cs`,
+`FlowContentAnywhereTests.cs`). Table parts accept the display
 value that names what they already render and change nothing:
 `thead{display:table-header-group}`, `tbody`/`tfoot{display:table-row-group}`,
 `tr{display:table-row}` and `td,th{display:table-cell}`;
 `tfoot{display:table-footer-group}` (a footer repeated on every fragment) and
 any other pairing still fail `FPDF1202` (`TablePartDisplayTests.cs`). `display:flex` lays out
 [single-line flex rows](#current-source-single-line-flex-rows). CSS-wide display keywords,
-inline/grid layout, image/`hr`/table/list suppression, JavaScript and
-media-query display switches are not supported.
+inline/grid layout and JavaScript display switches are not supported; `@media`
+rules switch display as Chrome evaluates them in print.
 
 See [exact source contract](css-stylesheets.md#current-source-bounded-report-display-suppression),
 [40-entry example](../examples/report-display-visibility.html), and
