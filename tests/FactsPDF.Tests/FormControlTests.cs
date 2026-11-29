@@ -145,16 +145,17 @@ public sealed class FormControlTests
             Is.EqualTo(Pdf("<p><input type=checkbox checked><b style='color:#f00'>A</b><input type=checkbox><b>B</b></p>")));
         Assert.That(Pdf("<style>input:enabled + b{color:#f00}</style><p><input type=checkbox><b>A</b></p>"),
             Is.EqualTo(Pdf("<p><input type=checkbox><b style='color:#f00'>A</b></p>")));
-        Assert.That(Pdf("<style>input:read-write + b{color:#f00}</style><p><input><b>A</b><input readonly><b>B</b><input type=radio><b>C</b></p>"),
-            Is.EqualTo(Pdf("<p><input><b style='color:#f00'>A</b><input readonly><b>B</b><input type=radio><b>C</b></p>")));
+        Assert.That(Pdf("<style>input:read-write + b{color:#f00}</style><p><input><b>A</b><input readonly><b>B</b><input type=radio><b>W</b></p>"),
+            Is.EqualTo(Pdf("<p><input><b style='color:#f00'>A</b><input readonly><b>B</b><input type=radio><b>W</b></p>")));
     }
 
     [Test]
     public void ALabelCanWrapACheckbox()
     {
         var untagged = new PdfOptions { Tagged = false, PageWidth = 300, PageHeight = 200, Margin = 12, Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
-        Assert.That(Pdf("<p><label><input type=checkbox checked> Accept</label></p>", untagged),
-            Is.EqualTo(Pdf("<p><span><input type=checkbox checked> Accept</span></p>", untagged)));
+        // The fixture font draws A, B and W only.
+        Assert.That(Pdf("<p><label><input type=checkbox checked> AB</label></p>", untagged),
+            Is.EqualTo(Pdf("<p><span><input type=checkbox checked> AB</span></p>", untagged)));
     }
 
     [Test]

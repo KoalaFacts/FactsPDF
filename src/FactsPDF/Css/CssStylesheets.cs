@@ -1700,6 +1700,23 @@ internal sealed class CssStylesheets
             // and dropped. Inline text has no box here, so a zero margin or padding and a transparent
             // background (normalize.css a{background-color:transparent}, *{margin:0;padding:0}) are
             // dropped there too. Any value that would move or paint the content still fails below.
+            // A checkbox or radio button sits inside Chrome's user-agent margins (3px 3px 3px 4px), which the
+            // drawn control applies itself: an author margin, zero included (*{margin:0}), would move it.
+            if (element.Name == "input" && declaration.Property is CssProperty.MarginTop or CssProperty.MarginRight
+                    or CssProperty.MarginBottom or CssProperty.MarginLeft
+                && element.Attributes.GetValueOrDefault("type")?.ToLowerInvariant() is "checkbox" or "radio"
+                && declaration.Value is not ("revert" or "revert-layer"))
+                throw new FactsPdfException("FPDF1201",
+                    "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces.",
+                    declaration.Offset);
+            // (Controls are validated as svg boxes, so the element's own name decides.) Every drawn control has Chrome's own padding (a textarea 2px, a text field 1px 2px, a button
+            // 1px 6px, a select 1px 4px): an author padding, zero included, would reshape it.
+            if (FormControls.Tag(element.Name) && declaration.Property is CssProperty.PaddingTop or CssProperty.PaddingRight
+                    or CssProperty.PaddingBottom or CssProperty.PaddingLeft
+                && declaration.Value is not ("revert" or "revert-layer"))
+                throw new FactsPdfException("FPDF1201",
+                    "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces.",
+                    declaration.Offset);
             if (inlineBox && InlineNoEffect(declaration.Property)) return;
             if (RootZeroInset(subject, declaration) || InlineZeroBox(subject, declaration)
                 || TablePartMargin(subject, declaration) || UnusedZeroInset(subject, declaration))

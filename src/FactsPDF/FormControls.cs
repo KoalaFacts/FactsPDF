@@ -114,9 +114,11 @@ internal static class FormControls
     /// whether it carries <c>selected</c> or <c>disabled</c>.</summary>
     internal readonly record struct SelectOption(string Label, bool Selected, bool Disabled);
 
-    /// <summary>Builds the control's box, or null for <c>input type=hidden</c>, which has none.</summary>
-    /// <param name="label">A button's collapsed label, or a textarea's text (its first newline already dropped).</param>
-    /// <param name="selectOptions">A select's options in tree order.</param>
+    /// <summary>
+    /// Builds the control's box, or null for <c>input type=hidden</c>, which has none. The label is a
+    /// button's collapsed label or a textarea's text (its first newline already dropped); the select
+    /// options are a select's options in tree order.
+    /// </summary>
     internal static ImageNode? Build(string name, HtmlAttributes attributes, string? label, TextStyle style, BoxStyle box,
         int offset, PdfOptions options, SvgDocument svg, Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
         FormContext context, IReadOnlyList<SelectOption>? selectOptions = null)

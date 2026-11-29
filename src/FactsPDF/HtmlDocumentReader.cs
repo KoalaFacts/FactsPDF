@@ -693,9 +693,21 @@ internal static class HtmlDocumentReader
             var list = new List<FormControls.SelectOption>();
             System.Text.StringBuilder? text = null;
             HtmlAttributes? optionAttributes = null;
+            // An option ends at its end tag, or (as the HTML parser closes it) at the next option start tag
+            // or the select's end tag.
+            void EndOption()
+            {
+                var shown = optionAttributes!.GetValueOrDefault("label") is { Length: > 0 } given ? given : text!.ToString();
+                list.Add(new(string.Join(' ', shown.Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries)),
+                    optionAttributes.ContainsKey("selected"), optionAttributes.ContainsKey("disabled")));
+                text = null;
+            }
             for (var i = index + 1; i < tokens.Count; i++)
             {
                 var inner = tokens[i];
+                if (text is not null && (inner.Kind == HtmlTokenKind.Start && inner.Value == "option"
+                    || inner.Kind == HtmlTokenKind.End && inner.Value == "select"))
+                    EndOption();
                 if (inner.Kind == HtmlTokenKind.Text)
                 {
                     var decoded = HtmlTokens.Decode(inner.Value);
@@ -718,12 +730,11 @@ internal static class HtmlDocumentReader
                             "Fonts, letter or word spacing and text-transform on an option change how wide Chrome makes the select, which is not supported; style the select instead.", styled);
                     text = new();
                 }
-                else if (inner.Kind == HtmlTokenKind.End && inner.Value == "option" && text is not null)
+                else if (inner.Kind == HtmlTokenKind.End && inner.Value == "option")
                 {
-                    var shown = optionAttributes!.GetValueOrDefault("label") is { Length: > 0 } given ? given : text.ToString();
-                    list.Add(new(string.Join(' ', shown.Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries)),
-                        optionAttributes.ContainsKey("selected"), optionAttributes.ContainsKey("disabled")));
-                    text = null;
+                    // The tree builder nests an option started inside an open one and writes both end tags at
+                    // the select's end; the inner start tag already ended the outer option here.
+                    if (text is not null) EndOption();
                 }
                 else if (inner.Kind == HtmlTokenKind.End && inner.Value == "select" && text is null)
                 {
