@@ -310,8 +310,14 @@ internal static partial class FlexLayout
             {
                 if (!occupied.TryGetValue(a, out var bits)) occupied[a] = bits = new ulong[words];
                 else if (bits.Length < words) { Array.Resize(ref bits, words); occupied[a] = bits; }
-                for (var c = minor; c < end; c++) bits[c >> 6] |= 1UL << (c & 63);
-                Charge(1 + minorSpan[i] / 64);
+                // Whole words with masks, one unit of work per word, as Conflict scans them.
+                for (var w = minor >> 6; w <= (end - 1) >> 6; w++)
+                {
+                    Charge(1);
+                    var low = Math.Max(minor, w << 6) - (w << 6);
+                    var high = Math.Min(end, (w + 1) << 6) - (w << 6);
+                    bits[w] |= (high == 64 ? ulong.MaxValue : (1UL << high) - 1) & ~((1UL << low) - 1);
+                }
             }
         }
         for (var i = 0; i < cells.Count; i++)
@@ -428,8 +434,10 @@ internal static partial class FlexLayout
             foreach (var cell in cells)
             {
                 var (first, span) = rowsAxis ? (cell.Row, cell.RowSpan) : (cell.Column, cell.ColumnSpan);
+                Charge(span);
                 for (var t = first; t < first + span; t++) used[t] = true;
             }
+            Charge(repeatTracks);
             for (var t = start + repeatStart; t < start + repeatStart + repeatTracks; t++) collapsed[t] = !used[t];
         }
         Collapse(collapsedColumns, style.GridColumns?.AutoFit == true, columnStart, columnRepeatStart, columnRepeatTracks, false);
