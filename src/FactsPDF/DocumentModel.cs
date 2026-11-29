@@ -569,10 +569,22 @@ internal sealed record BoxStyle
 
 internal enum BoxDisplay { Block, Flex, Grid }
 // Main-axis distribution of a flex line or of grid columns. Normal (also stretch) packs flex items
-// at the start and stretches auto grid tracks.
-internal enum FlexJustify { Normal, Start, End, Center, SpaceBetween, SpaceAround, SpaceEvenly }
-// Cross-axis placement of a flex item; Stretch is also the computed normal.
-internal enum FlexAlign { Stretch, Start, End, Center, Baseline }
+// at the main start and stretches auto grid tracks. Start and End are the writing-mode start and end
+// (the left or top edge, whatever the flex direction), FlexStart and FlexEnd the main start and end
+// of the flex direction, Left and Right the physical edges (start in a column container). safe and
+// unsafe change nothing that is laid out: a line whose items overflow fails instead.
+internal enum FlexJustify { Normal, Start, End, Center, SpaceBetween, SpaceAround, SpaceEvenly, FlexStart, FlexEnd, Left, Right }
+// Cross-axis placement of a flex item; Stretch is also the computed normal. Start and End are the
+// writing-mode top and bottom (left and right in a column container), FlexStart and FlexEnd the
+// cross start and end of the line (swapped by wrap-reverse); Baseline is first baseline. The Safe
+// values fall back to Start when the item overflows its line.
+internal enum FlexAlign { Stretch, Start, End, Center, Baseline, FlexStart, FlexEnd, LastBaseline, SafeCenter, SafeEnd, SafeFlexStart, SafeFlexEnd }
+// flex-direction.
+internal enum FlexFlowDirection { Row, RowReverse, Column, ColumnReverse }
+// flex-wrap.
+internal enum FlexWrapMode { NoWrap, Wrap, WrapReverse }
+// align-content in a flex container; normal behaves as stretch.
+internal enum FlexLineAlign { Stretch, FlexStart, FlexEnd, Start, End, Center, SpaceBetween, SpaceAround, SpaceEvenly }
 
 // Computed display, flex and grid properties. None is inherited. Treat every published instance as
 // immutable, like BoxStyle: CSS computing assigns only its own private copy.
@@ -581,6 +593,9 @@ internal sealed record FlexStyle
     internal static readonly FlexStyle Initial = new();
 
     public BoxDisplay Display { get; set; }
+    public FlexFlowDirection Direction { get; set; }
+    public FlexWrapMode Wrap { get; set; }
+    public FlexLineAlign AlignContent { get; set; }
     public FlexJustify JustifyContent { get; set; }
     public FlexAlign AlignItems { get; set; }
     // null is align-self:auto, which takes the container's align-items.
@@ -603,7 +618,7 @@ internal sealed record FlexStyle
 
 internal abstract record BlockChild;
 
-// The single flex line of a flex container, standing in for the container's children in block
+// The flex lines of a flex container, standing in for the container's children in block
 // layout. Never part of the parsed tree.
 internal sealed record FlexLine(BlockNode Container, double VerticalEdges) : BlockChild;
 
