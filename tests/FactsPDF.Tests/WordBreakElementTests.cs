@@ -77,7 +77,8 @@ public sealed class WordBreakElementTests
         Assert.That(Fails("<pre>A<wbr>B</pre>").Code, Is.EqualTo("FPDF1201"));
     }
 
-    [TestCase("<p>A</wbr></p>", "FPDF1101")]
+    // A stray end tag is ignored by the parser, as in Chrome.
+    [TestCase("<p>A</wbr></p>", null)]
     [TestCase("<p>A<wbr/>B</p>", null)]
     [TestCase("<p>A<wbr class='x' id='y' title='t'>B</p>", null)]
     public void WbrIsAVoidElement(string html, string? code)

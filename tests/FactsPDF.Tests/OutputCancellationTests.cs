@@ -130,7 +130,7 @@ public sealed class OutputCancellationTests
         var limited = Pdf.Write().WithLimits(l => l.MaxElements(3).MaxOutputBytes(2_000));
         string[] failing =
         [
-            "<p>&bogus;</p>",                                    // FPDF1104 character reference
+            "<marquee>A</marquee>",                              // FPDF1102 unsupported element
             "<p style='position:absolute'>A</p>",                // FPDF1202 unsupported CSS value
             "<p style='colr:red'>A</p>",                         // FPDF1201 unknown property
             "<p>A</p><p>B</p><p>C</p><p>D</p><p>E</p>",          // FPDF1002 element limit

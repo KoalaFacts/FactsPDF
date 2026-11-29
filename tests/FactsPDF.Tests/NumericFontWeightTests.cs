@@ -107,22 +107,19 @@ public sealed class NumericFontWeightTests
     }
 
     [Test]
-    public void ANewHeavyWeightRequiresItsOwnFontRoleButFailureDoesNotPoisonRecovery()
+    public void AHeavyWeightWithoutABoldChainIsSynthesizedFromTheRegularChain()
     {
         var options = new PdfOptions { Fonts = [Font(220)] };
-        var ex = Reject("<p style='font-weight:600'>A</p>", options, "FPDF1507");
-        Assert.That(ex.Message, Does.Contain("bold"));
+        Assert.That(System.Text.Encoding.Latin1.GetString(Render("<p style='font-weight:600'>A</p>", options)), Does.Contain(" 2 Tr "));
+        // font-synthesis:none prints the regular face, exactly as weight 400.
+        Assert.That(Render("<p style='font-weight:600;font-synthesis:none'>A B</p>", options),
+            Is.EqualTo(Render("<p style='font-weight:400'>A B</p>", options)));
         Assert.That(Render("<p style='font-weight:500'>A B</p>", options),
             Is.EqualTo(Render("<p style='font-weight:400'>A B</p>", options)));
+        Reject("<p style='font-weight:600'>A</p>", new PdfOptions(), "FPDF1507");
     }
 
     [TestCase("0")]
-    [TestCase("50")]
-    [TestCase("450")]
-    [TestCase("550")]
-    [TestCase("650")]
-    [TestCase("950")]
-    [TestCase("1000")]
     [TestCase("500%")]
      [TestCase("700 400")]
     [TestCase("1e99")]

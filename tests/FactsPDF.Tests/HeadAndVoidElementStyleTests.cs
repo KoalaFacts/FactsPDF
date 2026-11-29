@@ -44,7 +44,7 @@ public sealed class HeadAndVoidElementStyleTests
     [TestCase("<title style='display:block'>T</title><p>A</p>")]
     [TestCase("<meta name=x content=y style='display:block'><p>A</p>")]
     public void ADisplayThatWouldShowABodyMetadataElementStillFails(string body)
-        => Assert.That(Fails(Doc("", body)).Code, Is.EqualTo("FPDF1103"));
+        => Assert.That(Fails(Doc("", body)).Code, Is.EqualTo("FPDF1201"));
 
     // Chrome 158 breaks the line the same way whatever a br is styled with.
     [TestCase("font-size:40pt")]

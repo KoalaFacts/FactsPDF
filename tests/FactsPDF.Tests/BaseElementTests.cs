@@ -38,9 +38,10 @@ public sealed class BaseElementTests
     public void BaseBeforeBodyContentGoesIntoTheImpliedHead()
         => Assert.That(Pdf("<base href=/><p>A</p>"), Is.EqualTo(Pdf("<p>A</p>")));
 
-    [TestCase("<body><base href=/><p>A</p></body>", "FPDF1101")]
-    [TestCase("<p>A<base href=/></p>", "FPDF1101")]
-    [TestCase("<head><base href=/></base></head><p>A</p>", "FPDF1101")]
+    // In body a base is valid (HtmlTreeBuilderTests); in table structure the parser would move it
+    // in front of the table, and author CSS that shows it needs a box.
+    [TestCase("<table><tbody><base href=/><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
+    [TestCase("<style>base{display:block}</style><p>A<base href=/></p>", "FPDF1201")]
     [TestCase("<head><base href=/><base target=_blank></head><p>A</p>", "FPDF1101")]
     [TestCase("<head><base href=/></head><body><base href=/><p>A</p></body>", "FPDF1101")]
     [TestCase("<head><base></head><p>A</p>", "FPDF1103")]
@@ -61,23 +62,31 @@ public sealed class BaseElementTests
         });
     }
 
-    // base must not make FactsPDF resolve relative links: they fail exactly as without it.
-    [TestCase("/pay")]
-    [TestCase("pay")]
-    [TestCase("//example.com/pay")]
-    [TestCase("#total")]
-    public void RelativeLinksFailExactlyAsWithoutBase(string href)
+    // A relative href resolves against an absolute http(s) base href, as Chrome resolves it (R5ej).
+    [TestCase("/pay", "https://example.com/pay")]
+    [TestCase("pay", "https://example.com/app/pay")]
+    [TestCase("../pay?id=7", "https://example.com/pay?id=7")]
+    [TestCase("#total", "https://example.com/app/#total")]
+    public void RelativeLinksResolveAgainstAnAbsoluteBase(string href, string expected)
     {
         var body = "<p><a href=\"" + href + "\">Pay</a></p>";
-        var plain = Assert.Throws<FactsPdfException>(() => Pdf("<head><title>T</title></head>" + body))!;
-        var based = Assert.Throws<FactsPdfException>(() =>
-            Pdf("<head><base href=\"https://example.com/app/\"><title>T</title></head>" + body))!;
-        Assert.Multiple(() =>
-        {
-            Assert.That(based.Code, Is.EqualTo("FPDF1103"));
-            Assert.That(based.Code, Is.EqualTo(plain.Code));
-            Assert.That(based.Message, Is.EqualTo(plain.Message));
-        });
+        var text = System.Text.Encoding.Latin1.GetString(
+            Pdf("<head><base href=\"https://example.com/app/\"><title>T</title></head>" + body));
+        Assert.That(text, Does.Contain("/URI <" + Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes(expected)) + ">"));
+    }
+
+    // Over-correction: without a base, with a relative base (which resolves against the unknown document
+    // URL), and for scheme-relative references, relative links keep failing exactly as before.
+    [TestCase("<head><title>T</title></head>", "/pay")]
+    [TestCase("<head><base href=\"/\"><title>T</title></head>", "/pay")]
+    [TestCase("<head><base href=\"./app/\"><title>T</title></head>", "pay")]
+    [TestCase("<head><base href=\"https://example.com/app/\"><title>T</title></head>", "//example.com/pay")]
+    [TestCase("<head><base href=\"https://example.com/app/\"><title>T</title></head>", "%70ay")]
+    [TestCase("<head><title>T</title></head>", "#total")]
+    public void RelativeLinksWithoutAnAbsoluteBaseStillFail(string head, string href)
+    {
+        var ex = Assert.Throws<FactsPdfException>(() => Pdf(head + "<p><a href=\"" + href + "\">Pay</a></p>"))!;
+        Assert.That(ex.Code, Is.EqualTo("FPDF1103"));
     }
 
     [Test]

@@ -100,19 +100,58 @@ public sealed class FontStyleRoleTests
             Is.EqualTo(Pdf("<p><b>A</b><i>A</i></p>", options)));
     }
 
-    [TestCase("b", "bold")]
-    [TestCase("i", "italic")]
-    [TestCase("b><i", "bold-italic")]
-    public void MissingRoleCannotBorrowNormalOrAnotherRole(string tag, string role)
+    // The four chains act as one family: a missing styled chain is synthesized, as Chrome fakes a
+    // missing face, from the nearest supplied chain (style narrows before weight), and only a
+    // conversion with no chain to start from (the built-in Courier) still fails FPDF1507.
+    [TestCase("b", true, false)]
+    [TestCase("i", false, true)]
+    [TestCase("b><i", true, true)]
+    public void AMissingRoleIsSynthesizedFromTheRegularChain(string tag, bool bold, bool italic)
     {
         var options = new PdfOptions { Tagged = false, Fonts = [Font()] };
         var html = tag == "b><i" ? "<p><b><i>A</i></b></p>" : $"<p><{tag}>A</{tag}></p>";
-        var error = Fails(html, options, "FPDF1507");
-        Assert.That(error.Message, Does.Contain(role));
+        var run = Layout(html, options)[0].Runs.Single();
+        Assert.That(run.Font!.Program, Is.SameAs(options.Fonts[0]));
+        Assert.That((run.Font.SyntheticBold, run.Font.SyntheticItalic), Is.EqualTo((bold, italic)));
+        Assert.That(run.Font.Width1000(2), Is.EqualTo(options.Fonts[0].Width1000(2)), "Synthesis keeps the advances.");
+        var error = Fails(html, new PdfOptions(), "FPDF1507");
         Assert.That(error.SourceOffset, Is.EqualTo(tag == "b><i" ? 6 : 3));
-        if (role == "bold-italic")
-            Fails(html, options with { BoldFonts = [Font()], ItalicFonts = [Font()] }, "FPDF1507");
+        // Bold-italic prefers the italic chain (made bold) over the bold chain (made italic).
+        var both = options with { BoldFonts = [Font(300)], ItalicFonts = [Font(500)] };
+        if (tag == "b><i")
+        {
+            var styled = Layout(html, both)[0].Runs.Single().Font!;
+            Assert.That((styled.Program, styled.SyntheticBold, styled.SyntheticItalic), Is.EqualTo((both.ItalicFonts[0], true, false)));
+        }
     }
+
+    [Test]
+    public void FontSynthesisNoneDrawsTheFaceAsItIs()
+    {
+        var options = new PdfOptions { Fonts = [Font()] };
+        Assert.That(Layout("<p style='font-synthesis:none'><b>A</b><i>A</i></p>", options)[0].Runs.Select(r => r.Font),
+            Is.All.SameAs(options.Fonts[0]));
+        var weightOnly = Layout("<p style='font-synthesis:weight'><b><i>A</i></b></p>", options)[0].Runs.Single().Font!;
+        Assert.That((weightOnly.SyntheticBold, weightOnly.SyntheticItalic), Is.EqualTo((true, false)));
+        var styleOff = Layout("<p style='font-synthesis-style:none'><b><i>A</i></b></p>", options)[0].Runs.Single().Font!;
+        Assert.That((styleOff.SyntheticBold, styleOff.SyntheticItalic), Is.EqualTo((true, false)));
+    }
+
+    // Chrome's fake bold strokes the outline with the fill (render mode 2) at Skia's width, its fake
+    // italic skews the text matrix by a quarter; both draw from the one embedded regular program.
+    [Test]
+    public void SynthesizedStylesPaintLikeChromeAndEmbedOneProgram()
+    {
+        var options = new PdfOptions { Fonts = [Font()] };
+        var pdf = Encoding.Latin1.GetString(Pdf("<p>A<b>A</b><i>A</i></p>", options));
+        Assert.That(System.Text.RegularExpressions.Regex.Count(pdf, "/Subtype /Type0"), Is.EqualTo(1));
+        // Chrome's printed fake bold widens each outline by 1/64 em per side at every size: a 12pt stroke of 0.375pt.
+        Assert.That(pdf, Does.Contain("0 0 0 RG 0.375 w 2 Tr 1 0 0 1 "));
+        Assert.That(pdf, Does.Contain(" rg 1 0 0.25 1 "));
+        Assert.That(PdfFont.FakeBoldStrokeWidth(6), Is.EqualTo(0.1875).Within(1e-9), "small text is not widened more in print");
+        Assert.That(PdfFont.FakeBoldStrokeWidth(40), Is.EqualTo(1.25).Within(1e-9));
+    }
+
 
     [TestCase("b")][TestCase("i")][TestCase("b><i")]
     public void EachRoleHasAnIndependentOrderedGlyphFallback(string tag)
@@ -205,8 +244,8 @@ public sealed class FontStyleRoleTests
         Fails(html, options with { MaxOutputBytes = 100 }, "FPDF1401");
     }
 
-    [TestCase("font-weight:650")][TestCase("font-weight:bolder lighter")][TestCase("font-weight:400%")]
-    [TestCase("font-style:oblique")][TestCase("font-style:oblique 10deg")]
+    [TestCase("font-weight:1001")][TestCase("font-weight:bolder lighter")][TestCase("font-weight:400%")]
+    [TestCase("font-style:oblique -10deg")][TestCase("font-style:oblique 10deg 20deg")]
     [TestCase("font-style:bold")][TestCase("font-weight:light")]
     public void UnsupportedValuesAreRejectedEvenInUnmatchedRules(string css)
         => Fails($"<style>.absent{{{css}}}</style><p>A</p>", AllRoles(), "FPDF1202");
@@ -228,15 +267,24 @@ public sealed class FontStyleRoleTests
             Is.EqualTo(Pdf($"<p style='font-weight:{canonical}'>A</p>", options)));
     }
 
-    [TestCase("599.99999999999999")]
-    [TestCase("900.00000000000001")]
-    [TestCase("100.0000000000000000000000000000000000001")]
-    [TestCase("99.9999999999999999999999999999999999999")]
-    [TestCase("6.0000000000000000000000000000000000001e2")]
-    [TestCase("899999999999999999999999999999999999999e-36")]
+    // CSS Fonts 4 font-weight is any <number> from 1 to 1000; a long decimal is read as the
+    // nearest double, so these select the face their value rounds to.
+    [TestCase("599.99999999999999", true)]
+    [TestCase("500.00000000000001", false)]
+    [TestCase("100.0000000000000000000000000000000000001", false)]
+    [TestCase("99.9999999999999999999999999999999999999", false)]
+    [TestCase("6.0000000000000000000000000000000000001e2", true)]
+    [TestCase("899999999999999999999999999999999999999e-36", true)]
+    public void LongDecimalWeightsSelectTheRoleTheyRoundTo(string value, bool bold)
+    {
+        var options = AllRoles();
+        Assert.That(Layout($"<p style='font-weight:{value}'>A</p>", options)[0].Runs[0].Font,
+            Is.SameAs(bold ? options.BoldFonts[0] : options.Fonts[0]));
+    }
+
     [TestCase("6e2147483647")]
     [TestCase("6e-2147483648")]
-    public void InexactNumericWeightRejectsWithoutChangingOutput(string value)
+    public void OutOfRangeNumericWeightRejectsWithoutChangingOutput(string value)
     {
         Fails($"<p style='font-weight:{value}'>A</p>", AllRoles(), "FPDF1202");
         Fails($"<style>.unused{{font-weight:{value}}}</style><p>A</p>", AllRoles(), "FPDF1202");
@@ -308,7 +356,7 @@ public sealed class FontStyleRoleTests
         Parallel.For(0, 16, i => {
             var options = i % 2 == 0 ? a : b;
             Assert.That(Pdf(html, options), Is.EqualTo(i % 2 == 0 ? first : second));
-            Fails("<p><b><i>A</i></b></p>", options with { BoldItalicFonts = [] }, "FPDF1507");
+            Fails("<p><b><i>A</i></b></p>", options with { Fonts = [], BoldFonts = [], ItalicFonts = [], BoldItalicFonts = [] }, "FPDF1507");
             Assert.That(Pdf(html, options), Is.EqualTo(i % 2 == 0 ? first : second));
         });
     }

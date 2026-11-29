@@ -35,7 +35,9 @@ foreach (var (name, input, settings, expected) in new[]
     ("width", simple.Replace("width:100%", "width:99%"), options, "FPDF1302"),
     ("colspan", simple.Replace("<td>", "<td colspan='0'>"), options, "FPDF1103"),
     ("cell-css", simple.Replace("<td>", "<td style='margin:4pt'>"), options, "FPDF1201"),
-    ("missing-bold", simple.Replace("<tbody>", "<thead><tr><th>A</th></tr></thead><tbody>"), options with { BoldFonts = [] }, "FPDF1507"),
+    // Bold is synthesized from the normal fonts as Chrome does; only a document with no supplied font fails.
+    ("missing-bold", simple.Replace("<tbody>", "<thead><tr><th>A</th></tr></thead><tbody>"),
+        options with { Fonts = [], BoldFonts = [], ItalicFonts = [], BoldItalicFonts = [] }, "FPDF1507"),
     ("atomic-line-height", simple.Replace("line-height:2", "line-height:8"), options with { PageHeight = 99, Margin = 10 }, "FPDF1302"),
     ("empty-leading", "<div style='padding-top:1pt;background-color:red'>" + empty + simple + "</div>", options with { PageHeight = 100, Margin = 10 }, "FPDF1302"),
     ("pages", "<p>A</p>" + simple, options with { PageHeight = 100, Margin = 10, MaxPages = 1 }, "FPDF1303"),

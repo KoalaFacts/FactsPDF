@@ -87,7 +87,7 @@ public sealed class HtmlAttributeArrayTests
     [Test]
     public void AFailedTagLeavesNoAttributesBehind()
     {
-        Assert.Throws<FactsPdfException>(() => Read("<p id=a class=b id=&bogus;>"));
+        Assert.Throws<FactsPdfException>(() => Read("<p id=a class=b x\"y=1>"));
         Assert.Throws<FactsPdfException>(() => Read("<p id=a class=\"b>"));
         var attributes = Read("<p title=t>")[0].Attributes!;
         Assert.That(attributes.Select(pair => pair.Key), Is.EqualTo(new[] { "title" }));

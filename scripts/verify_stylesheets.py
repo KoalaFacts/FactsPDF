@@ -997,10 +997,10 @@ def main():
                 raise AssertionError('Numeric weights report lost searchable content: ' + marker)
         bad, destination = temp / 'bad.html', temp / 'protected.pdf'
         for html, code, font_role in (
-            ("<p style='font-weight:650'>Invalid</p>", b'FPDF1202', True),
-            ("<style>.unused{font-weight:550}</style><p>Invalid</p>", b'FPDF1202', True),
+            ("<p style='font-weight:1001'>Invalid</p>", b'FPDF1202', True),
+            ("<style>.unused{font-weight:0}</style><p>Invalid</p>", b'FPDF1202', True),
             ("<p style='font-weight:bolder lighter'>Invalid</p>", b'FPDF1202', True),
-            ("<p style='font-weight:600'>Missing bold chain</p>", b'FPDF1507', False)
+            ("<style>@font-face{font-family:W;src:url(w.woff2)}</style><p style='font-family:W;font-weight:600'>Unbound font</p>", b'FPDF1508', False)
         ):
             bad.write_text(html, encoding='utf-8')
             destination.write_bytes(b'previous-report')
@@ -1047,9 +1047,9 @@ def main():
             raise AssertionError('Relative-weight report lost its summary')
         bad, protected = temp / 'bad.html', temp / 'protected.pdf'
         for html, code, with_bold in (
-            ("<p style='font-weight:bolder'>Cannot fallback</p>", b'FPDF1507', False),
+            ("<style>@font-face{font-family:W;src:url(w.woff2)}</style><p style='font-family:W;font-weight:bolder'>Unbound font</p>", b'FPDF1508', False),
             ("<style>.unused{font-weight:semi-bold}</style><p>Invalid</p>", b'FPDF1202', True),
-            ("<p style='font-weight:650'>Invalid</p>", b'FPDF1202', True)
+            ("<p style='font-weight:1001'>Invalid</p>", b'FPDF1202', True)
         ):
             bad.write_text(html, encoding='utf-8')
             protected.write_bytes(b'existing-report')
@@ -1430,7 +1430,7 @@ def main():
                         and 0 <= float(word.attrib['yMin']) <= float(word.attrib['yMax']) <= float(page.attrib['height'])):
                     raise AssertionError('Print media text extends beyond page geometry')
         invalid = temp / 'invalid.html'
-        invalid.write_text('<style>@media screen{p{color:red}}</style><p>Must not render</p>',
+        invalid.write_text('<style>@media (hover:hover){p{color:red}}</style><p>Must not render</p>',
                            encoding='utf-8')
         actual_pdf.write_bytes(b'original-approved-report')
         rejected = subprocess.run([str(exe), str(invalid), str(actual_pdf), '--overwrite'],

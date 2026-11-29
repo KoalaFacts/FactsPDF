@@ -31,6 +31,7 @@ internal static class PdfConverter
         PageFurnitureLayout.Validate(options);
         options = FontRoles.Snapshot(options);
         options = ImageResources.Snapshot(options, cancellationToken);
+        options = StylesheetResources.Snapshot(options, cancellationToken);
         if (!options.Strict) options = options with { CssWarnings = new CssWarnings(options.MaxCssWarnings) };
         if ((options.HeaderText?.Length ?? 0) > 1024 || (options.FooterText?.Length ?? 0) > 1024)
             throw new FactsPdfException("FPDF1001", "Each header/footer field is limited to 1024 UTF-16 units.");
@@ -67,6 +68,13 @@ internal static class PdfConverter
             || options.FooterText is not null || document.PageRules?.HasMarginBoxes == true))
             throw new FactsPdfException("FPDF1206", "A dark color-scheme cannot be combined with page numbers, header or footer text, page furniture or @page margin boxes.");
         var pages = TextLayout.Layout(document, options, cancellationToken);
+        // Opacity and transforms are written as transparency-group forms, whose content is not tagged yet:
+        // such a document is written untagged, with a warning, rather than with a broken structure tree.
+        if (options.Tagged && document.Structure is not null && pages.Exists(page => page.Effects.Count > 0))
+        {
+            options.CssWarnings?.Add("FPDF1106", "Opacity or a transform is written untagged: Tagged PDF with paint effects is not supported yet.", -1);
+            options = options with { Tagged = false };
+        }
         // Content that spills past the right edge of the page area is not clipped by a browser: it prints the
         // page scaled down. Chrome lays the document out again on a page as much wider as the overflow (at
         // most 1.5 times), and prints that page at the original size.
@@ -74,6 +82,10 @@ internal static class PdfConverter
         if (overflow > options.PageWidth - options.MarginRight + 0.01)
         {
             var shrink = Math.Min((overflow - options.MarginLeft) / options.ContentWidth, MaxPrintShrink);
+            // Whether Chrome's media queries see the wider layout page is not modelled.
+            if (document.UsesPageAreaMedia)
+                throw new FactsPdfException("FPDF1204",
+                    "Content wider than the page prints scaled down, which media queries on width, height, aspect-ratio or orientation do not support.");
             if (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null || options.FooterText is not null)
                 throw new FactsPdfException("FPDF1302",
                     "Content wider than the page prints scaled down, which page headers, footers and numbers do not support.");
@@ -94,7 +106,7 @@ internal static class PdfConverter
         {
             var sheet = BoxStyle.Initial with { BackgroundColor = canvas };
             foreach (var page in pages)
-                page.PaintBoxes.Insert(0, new PaintedBox(0, 0, options.PageWidth, options.PageHeight, sheet, canvas, int.MinValue));
+                page.InsertBackdrop(new PaintedBox(0, 0, options.PageWidth, options.PageHeight, sheet, canvas, int.MinValue));
         }
         long displayCommands = 0;
         foreach (var page in pages)
@@ -154,7 +166,7 @@ internal static class PdfConverter
         if (!double.IsFinite(o.FontSize) || o.FontSize is < 1 or > 144)
             return (o.FontSize, "FontSize must be from 1 to 144 points.");
         if (o.MaxInputCharacters < 1 || o.MaxElements < 1 || o.MaxDepth < 1 || o.MaxPages < 1 || o.MaxOutputBytes < 1 || o.MaxTotalFontBytes < 1 || o.MaxCssSyntaxNodes < 1 || o.MaxCssSyntaxDepth < 1 || o.MaxCssCustomProperties < 1 || o.MaxDisplayCommands < 1 || o.MaxCssWarnings < 1
-            || o.MaxImageResources < 1 || o.MaxTotalImageBytes < 1)
+            || o.MaxImageResources < 1 || o.MaxTotalImageBytes < 1 || o.MaxStylesheetResources < 1)
             return (null, "All resource limits must be positive.");
         return null;
     }
