@@ -51,11 +51,12 @@ public sealed class PageFurnitureReviewRegressionTests
         var options = Options() with
         {
             MaxDisplayCommands = 3,
-            PageFurniture = WithBand(footer, firstPage, new() { Template = "B", Bold = true })
+            // Q is in no supplied fixture font, so resolving the next region fails with its own diagnostic.
+            PageFurniture = WithBand(footer, firstPage, new() { Template = "Q" })
         };
         Fails(options, "FPDF1401");
-        // One more command allows the actual missing-role diagnostic instead.
-        Fails(options with { MaxDisplayCommands = 4 }, "FPDF1507");
+        // One more command reaches the next region's font resolution, and its actual diagnostic.
+        Fails(options with { MaxDisplayCommands = 4 }, "FPDF1504");
     }
 
     [TestCase(false)]

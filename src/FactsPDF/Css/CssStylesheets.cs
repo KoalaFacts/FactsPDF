@@ -155,6 +155,13 @@ internal sealed class CssStylesheets
     /// <summary>The compiled <c>@page</c> rules, or null when the stylesheets have none.</summary>
     internal CssPageRules? PageRules { get; private set; }
 
+    // The @font-face rules in source order, and the conversion's resolver of font-family lists over
+    // them and the caller's registered families (created when the first list is resolved, after
+    // every stylesheet has been collected).
+    private List<FontFaceRule>? fontFaceRules;
+    private FontFamilyResolver? fonts;
+    internal FontFamilyResolver Fonts => fonts ??= new(options, fontFaceRules ?? []);
+
     /// <summary>Whether any declaration sets a counter or prints one, so the reader tracks counters.</summary>
     internal bool UsesCounters => budget.UsesCounters;
 
@@ -805,10 +812,21 @@ internal sealed class CssStylesheets
             dropped.Add(nested ? "FPDF1203" : "FPDF1204", nested ? "Nested CSS rules are not supported by the PDF renderer." : "Only block-form @media and @supports rules are supported.", at.Span.Start);
             return;
         }
+        // A web font face: matched by font-family like a registered family (which it hides), its
+        // source loaded from a caller-bound resource, a data: URL or local() on first use.
+        if (at.Name.Equals("font-face", StringComparison.OrdinalIgnoreCase) && !nested)
+        {
+            try
+            {
+                if (CssFontFace.Parse(at, budget.Warnings) is { } face) (fontFaceRules ??= []).Add(face);
+            }
+            catch (FactsPdfException error) when (budget.Warnings is { } warnings && error.Code == "FPDF1204") { warnings.Add(error); }
+            return;
+        }
         // Paged-media page context: size, margins and the six top/bottom margin boxes.
         if (at.Name.Equals("page", StringComparison.OrdinalIgnoreCase) && !nested)
         {
-            (PageRules ??= new()).Add(at, budget);
+            (PageRules ??= new() { Fonts = () => Fonts }).Add(at, budget);
             return;
         }
         if (at.Name.Equals("layer", StringComparison.OrdinalIgnoreCase))
@@ -847,6 +865,7 @@ internal sealed class CssStylesheets
                 && (inner.Name.Equals("keyframes", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("-webkit-keyframes", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("page", StringComparison.OrdinalIgnoreCase)
+                    || inner.Name.Equals("font-face", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("media", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("supports", StringComparison.OrdinalIgnoreCase)
                     || inner.Name.Equals("layer", StringComparison.OrdinalIgnoreCase)))))
@@ -1414,6 +1433,15 @@ internal sealed class CssStylesheets
             else if (declaration.Name == "all" && declaration.Value is not ("revert" or "revert-layer")
                 && AllChangesNothing(declaration, subject, parent, parentBox))
                 return;
+            // font-family is inherited and applies to every element: on one without text of its own (a col, an
+            // hr, a table) it only passes the list on, as in Chrome, so it skips the per-element checks below.
+            if (declaration.Property == CssProperty.FontFamily)
+            {
+                var familyCandidate = new Winner(declaration, isInline, specificity, layer); var familyOld = winners[(int)declaration.Property];
+                if (budget.UsesRevertLayer) offered.Add(familyCandidate);
+                if (!familyOld.HasValue || familyCandidate.Beats(familyOld.Value)) winners[(int)declaration.Property] = familyCandidate;
+                return;
+            }
             // object-fit and object-position fit an img's pixels into its content box. Every element
             // records them, since a child may inherit them, but only an img has replaced content to
             // place (an inline svg ignores them as well).
@@ -2098,6 +2126,16 @@ internal sealed class CssStylesheets
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
                     rootFontSize, style.FontSize);
+            else if (declaration.Property == CssProperty.FontFamily && declaration.Value is not ("inherit" or "initial" or "unset"))
+            {
+                // Resolved against the registered families, generic mappings and @font-face rules.
+                var families = Fonts.List(declaration.Value);
+                if (!ReferenceEquals(families, style.Families))
+                {
+                    if (!styleOwned) { style = style with { }; styleOwned = true; }
+                    style.Families = families;
+                }
+            }
             else
             {
                 // html font-size:rem refers to the initial size; other rem
@@ -2132,6 +2170,14 @@ internal sealed class CssStylesheets
                         || cellTextIndentHost && declaration.Property is CssProperty.TextIndent, computedRoot);
             }
         }
+        // Text whose family list is exactly the generic monospace (the user-agent pre, code, kbd and
+        // samp) gets a font size from Chrome's 13px monospace default whenever its size is not an
+        // absolute length (Blink's FontBuilder::CheckForGenericFamilyChange). FactsPDF does not
+        // rescale sizes, so once monospace is mapped to a registered family that case fails.
+        if (styleOwned && style.Families is { IsGenericMonospaceOnly: true } && !style.FontSizeAbsolute)
+            throw new FactsPdfException("FPDF1202",
+                "font-family: monospace alone resolves to the registered monospace family, and Chrome then sizes keyword and relative font sizes from its 13px monospace default, which FactsPDF does not implement: give the element an absolute font-size (pt or px) or write font-family: monospace, monospace.",
+                winners[(int)CssProperty.FontFamily] is { UserAgent: false } family ? family.Declaration.Offset : elementOffset);
         if (box.BackgroundClip == BackgroundClip.ContentBox && (box.PaddingTop.IsPercent || box.PaddingRight.IsPercent
                 || box.PaddingBottom.IsPercent || box.PaddingLeft.IsPercent))
             throw new FactsPdfException("FPDF1201",

@@ -186,7 +186,7 @@ public sealed class TableRichTests
         Assert.That(nbsp.Runs.Single().Text, Is.EqualTo("\u00a0"));
         var html = "<table style='width:100pt'>" + TableStructureTests.Columns
             + "<thead><tr><th><p><br></p></th></tr></thead><tbody><tr><td>A</td></tr></tbody></table>";
-        TableStructureTests.Fails(html, "FPDF1507", options);
+        TableStructureTests.Fails(html, "FPDF1507", new PdfOptions());
     }
 
     private static string RichHeader()

@@ -34,7 +34,8 @@ internal static class UnicodePdfSerializer
             {
                 cancellation.ThrowIfCancellationRequested();
                 if (run.Font is null) { hasCourier = true; continue; }
-                var font = run.Font;
+                // A synthetic bold/italic view embeds the program of the font it was made from.
+                var font = run.Font.Program;
                 if (!byFont.TryGetValue(font, out var use)) { use = new FontUse(font, fonts.Count); fonts.Add(use); byFont.Add(font, use); }
                 foreach (var rune in run.Text.EnumerateRunes()) use.Register(rune.Value);
             }
@@ -179,7 +180,8 @@ internal static class UnicodePdfSerializer
                     {
                         var run = pages[i].Runs[runIndex];
                         runClipping?.Enter(content, runIndex);
-                        var use = run.Font is null ? null : byFont[run.Font]; var color = run.Style.Color;
+                        var use = run.Font is null ? null : byFont[run.Font.Program]; var color = run.Style.Color;
+                        var fakeBold = run.Font?.SyntheticBold == true; var fakeItalic = run.Font?.SyntheticItalic == true;
                         if (color.IsInvisible)
                         {
                             if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
@@ -192,16 +194,27 @@ internal static class UnicodePdfSerializer
                             if (runMcid >= 0) marks.Content(content, runMcid, plan.RunTag(i, runIndex));
                             else marks.Artifact(content, pagination: run.Owner == RunOwner.Artifact);
                         }
-                        // A translucent run selects its alpha inside q/Q, which also restores Tc.
+                        // A translucent run selects its alpha inside q/Q, which also restores Tc. Chrome's fake bold strokes
+                        // the outline as well as filling it (text render mode 2, so the text stays real and searchable),
+                        // and q/Q restores the line width and render mode like Tc.
                         var translucent = color.A < 1;
+                        var wrapped = translucent || fakeBold;
                         var tracked = previousTracking != run.Style.LetterSpacing;
-                        if (!translucent) previousTracking = run.Style.LetterSpacing;
+                        if (!wrapped) previousTracking = run.Style.LetterSpacing;
                         if (translucent) alpha.BeginPaint(content, color);
+                        else if (fakeBold) content.Append("q\n");
                         content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
                         if (tracked) content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
                         content
                             .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
-                            .Append(" rg 1 0 0 1 ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
+                            .Append(" rg ");
+                        if (fakeBold)
+                            content
+                                .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
+                                .Append(" RG ").AppendInvariant(PdfFont.FakeBoldStrokeWidth(run.Style.FontSize), Number).Append(" w 2 Tr ");
+                        // Chrome's fake italic: a quarter horizontal skew in the text matrix; advances are unchanged.
+                        content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
+                            .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
                         var spaced = run.Style.WordSpacing != 0 && run.Text.Contains(' ');
                         content.Append(spaced ? "[<" : "<");
                         foreach (var rune in run.Text.EnumerateRunes())
@@ -212,7 +225,7 @@ internal static class UnicodePdfSerializer
                                 content.Append("> ").AppendInvariant(-run.Style.WordSpacing * 1000 / run.Style.FontSize, Number).Append(" <");
                         }
                         content.Append(spaced ? ">] TJ ET\n" : "> Tj ET\n");
-                        if (translucent) content.Append("Q\n");
+                        if (wrapped) content.Append("Q\n");
                         if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
                         PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
                         if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
@@ -305,22 +318,34 @@ internal static class UnicodePdfSerializer
         foreach (var run in view.Runs)
         {
             runClipping?.Enter(content, runIndex++);
-            var use = run.Font is null ? null : byFont[run.Font]; var color = run.Style.Color;
+            var use = run.Font is null ? null : byFont[run.Font.Program]; var color = run.Style.Color;
+            var fakeBold = run.Font?.SyntheticBold == true; var fakeItalic = run.Font?.SyntheticItalic == true;
             if (color.IsInvisible)
             {
                 PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
                 continue;
             }
-            // A translucent run selects its alpha inside q/Q, which also restores Tc.
+            // A translucent run selects its alpha inside q/Q, which also restores Tc. Chrome's fake bold strokes
+            // the outline as well as filling it (text render mode 2, so the text stays real and searchable),
+            // and q/Q restores the line width and render mode like Tc.
             var translucent = color.A < 1;
+            var wrapped = translucent || fakeBold;
             var tracked = previousTracking != run.Style.LetterSpacing;
-            if (!translucent) previousTracking = run.Style.LetterSpacing;
+            if (!wrapped) previousTracking = run.Style.LetterSpacing;
             if (translucent) alpha.BeginPaint(content, color);
+            else if (fakeBold) content.Append("q\n");
             content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
             if (tracked) content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
             content
                 .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
-                .Append(" rg 1 0 0 1 ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
+                .Append(" rg ");
+            if (fakeBold)
+                content
+                    .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
+                    .Append(" RG ").AppendInvariant(PdfFont.FakeBoldStrokeWidth(run.Style.FontSize), Number).Append(" w 2 Tr ");
+            // Chrome's fake italic: a quarter horizontal skew in the text matrix; advances are unchanged.
+            content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
+                .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
             var spaced = run.Style.WordSpacing != 0 && run.Text.Contains(' ');
             content.Append(spaced ? "[<" : "<");
             foreach (var rune in run.Text.EnumerateRunes())
@@ -331,7 +356,7 @@ internal static class UnicodePdfSerializer
                     content.Append("> ").AppendInvariant(-run.Style.WordSpacing * 1000 / run.Style.FontSize, Number).Append(" <");
             }
             content.Append(spaced ? ">] TJ ET\n" : "> Tj ET\n");
-            if (translucent) content.Append("Q\n");
+            if (wrapped) content.Append("Q\n");
             PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
             if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
         }

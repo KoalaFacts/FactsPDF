@@ -26,7 +26,7 @@ foreach (var (name, input, settings, expected) in new[]
     // marker VALUE must fail FPDF1202 (rather than the old unknown-property
     // FPDF1201); keep checking the exact diagnostic and untouched destination.
     ("list-css", "<ul style='list-style-type:diamond'><li>A</li></ul>", options, "FPDF1202"),
-    ("marker-style", "<ol><li style='font-weight:bold'><p style='font-weight:normal'>A</p></li></ol>", options, "FPDF1507"),
+    ("marker-style", "<style>@font-face{font-family:W;src:url(w.woff2)}</style><ol><li style='font-family:W'><p style='font-family:serif'>A</p></li></ol>", options, "FPDF1508"),
     ("pages", html, options with { MaxPages = 1 }, "FPDF1303"),
     ("commands", "<ul><li>A</li><li>B</li></ul>", options with { MaxDisplayCommands = 3 }, "FPDF1401"),
     ("bytes", "<ol><li>A</li></ol>", options with { MaxOutputBytes = 100 }, "FPDF1401")
