@@ -254,7 +254,7 @@ def main():
         },
         "normalization_note": (
             "Chrome receives only @page, default body margin/padding reset, "
-            "DejaVu/Droid font-family, normal heading weight and disabled kerning. "
+            "DejaVu/Droid font-family and normal heading weight (both engines kern and ligate). "
             "FactsPDF receives the identical original fixture HTML; these browser-only "
             "adjustments cannot be parsed/rendered by FactsPDF yet."
         ),
