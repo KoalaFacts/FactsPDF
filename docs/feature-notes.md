@@ -1710,10 +1710,30 @@ rows, row groups, cells, captions, columns, `html` and `body` (`FPDF1201`) and `
 (`FPDF1103`). Pinned by `FlowContentAnywhereTests`. Details: [tables](tables.md#block-content-in-cells),
 [lists](lists.md), [display suppression](css-stylesheets.md#current-source-bounded-report-display-suppression).
 
+### List markers, counter styles, `::marker`, `attr()` and quotes as Chrome prints them
+
+Every ordered list moved: an outside marker box now holds the marker with its suffix space (`"1. "`),
+rounded up to Chrome's 1/64 px unit, and ends at the item's border-box left edge, so at 10pt DejaVu the
+full stop ends 3.2pt before the text as in Chrome (before: half an em, 2.1pt further left); discs,
+circles and squares use Blink's whole-pixel symbol geometry, and inside markers take their box (or
+symbol + 1px + 1em) on the first line. An item holding only a nested list hangs its marker on the nested
+first line, the item's `text-transform` no longer reaches its marker, and lists nest past two levels
+(the third unordered level is `square`). `list-style-type` adds `decimal-leading-zero`, `lower-greek`,
+the Armenian and Georgian styles, `cjk-decimal`, the earthly branch and heavenly stem, the kana styles
+and strings, and out-of-range ordinals print in the style's fallback (roman 4000 prints `4000.`); `start`
+and `value` take zero and negative integers, `value` works in `ul`/`menu`, and a list item's
+`counter-increment`/`counter-set` of `list-item` renumbers it. `::marker` sets the marker's colour, font,
+spacing and content; `content` adds `attr()` and `open-quote`/`close-quote`/`no-open-quote`/
+`no-close-quote`, which share their depth with `q`; and `quotes` now picks the marks. Still failing:
+`list-style-image`, `content:url()`, `@counter-style`, the CJK informal/formal systems, armenian from
+10000, `counter-reset` of `list-item`, quotes:auto outside English. Pinned by
+`ListMarkerChromeGeometryTests`, `ReportListControlsTests`, `QuoteElementTests` and `CssCounterTests`.
+Details: [lists](lists.md#markers-counter-styles-and-marker-as-chrome-prints-them-c13).
+
 ### Menu lists
 
-`<menu>` renders exactly like `<ul>`: disc markers, the marker gutter, the
-two-level nesting limit (mixable with `ul`/`ol`), `list-style` and the CSS
+`<menu>` renders exactly like `<ul>`: disc markers, the marker gutter,
+nesting (mixable with `ul`/`ol`), `list-style` and the CSS
 cascade, and pagination; every invalid shape fails with the same code as the
 `ul` spelling (`MenuElementTests.cs`). It adds no toolbar-menu semantics.
 

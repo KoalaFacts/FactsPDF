@@ -26,6 +26,7 @@ public sealed class MenuElementTests
     [TestCase("<div><menu><li><p>Para item</p></li></menu></div>")]
     [TestCase("<style>menu{list-style-type:square;margin:0;padding-left:20pt}menu li{color:#c00}</style><menu><li>Styled</li></menu>")]
     [TestCase("<style>menu.n{list-style-position:inside}</style><menu class=n id=m><li>Inside</li></menu>")]
+    [TestCase("<menu><li>A<menu><li>B<menu><li>C</li></menu></li></menu></li></menu>")]
     public void RendersLikeUl(string html)
         => Assert.That(Pdf(html), Is.EqualTo(Pdf(AsUl(html))));
 
@@ -38,7 +39,6 @@ public sealed class MenuElementTests
 
     [TestCase("<menu>Loose text</menu>")]
     [TestCase("<menu href='x'><li>A</li></menu>")]
-    [TestCase("<menu><li>A<menu><li>B<menu><li>C</li></menu></li></menu></li></menu>")]
     public void FailsLikeUl(string html)
     {
         string Code(string source)

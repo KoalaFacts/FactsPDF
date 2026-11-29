@@ -47,9 +47,8 @@ public sealed class ListMarkerStyleTests
         Assert.That(markers[25].Text, Is.EqualTo(twentySixth));
         Assert.That(markers[26].Text, Is.EqualTo(twentySeventh));
         Assert.That(runs.Single(r => r.Text == "Entry27").X, Is.EqualTo(56).Within(0.000001)); // 20 page + 6 body + 30 (40px) list padding
-        // The marker hangs left of the item: it ends 0.5em (6pt) before the item's x of 56,
-        // and "aa." is 21.6pt wide in the built-in font.
-        Assert.That(markers[26].X, Is.EqualTo(56 - 6 - 21.6).Within(0.000001));
+        // The marker box "aa. " (28.8pt in the built-in font, rounded up to 1/64 px) ends at the item's x of 56.
+        Assert.That(markers[26].X, Is.EqualTo(56 - ListLayout.Ceil64(28.8)).Within(0.000001));
         Assert.That(Pdf(html, Page with { PageHeight = 3000 }).AsSpan(0, 4).SequenceEqual("%PDF"u8), Is.True);
     }
 
@@ -72,59 +71,20 @@ public sealed class ListMarkerStyleTests
         Assert.That(Pdf(html, Page with { PageHeight = 95 }).Length, Is.GreaterThan(300));
     }
 
-    [Test]
-    public void MarkerTextTransformMeasuresThePaintedProportionalGlyphs()
-    {
-        // A and a have deliberately different advances (600 vs 200).
-        // Previously a. was measured before casing, and then A. could not
-        // fit into the marker's reserved width: FPDF1302 on a valid report.
-        var fonts = Page with
-        {
-            Fonts = [PdfFont.FromBytes(FontFixture.Create(listCaseMarkers: true))]
-        };
-        const string transform = "<ol style='list-style-type:lower-alpha;text-transform:uppercase'><li>A</li></ol>";
-        const string literal = "<ol style='list-style-type:upper-alpha'><li>A</li></ol>";
-        var rendered = Layout(transform, fonts);
-        var expected = Layout(literal, fonts);
-        Assert.That(rendered.Single().Runs.Select(run => (run.Text, run.X, run.Width)),
-            Is.EqualTo(expected.Single().Runs.Select(run => (run.Text, run.X, run.Width))));
-        Assert.That(rendered.Single().Runs.Any(run => run.Text == "A."), Is.True);
-        Assert.That(Pdf(transform, fonts), Is.EqualTo(Pdf(literal, fonts)));
-    }
-
-    [Test]
-    public void MarkerLowercaseTransformUsesFinalGlyphAdvance()
+    // Chrome's ::marker has text-transform:none (li-uppercase probe: lower-alpha in an uppercase list prints
+    // "a."), so the item's transform never reaches the generated marker string.
+    [TestCase("<ol style='list-style-type:lower-alpha;text-transform:uppercase'><li>A</li></ol>", "a.")]
+    [TestCase("<ol style='list-style-type:upper-roman;text-transform:lowercase'><li>i</li></ol>", "I.")]
+    [TestCase("<ol style='list-style-type:lower-roman;text-transform:capitalize'><li>A</li><li>A</li></ol>", "i.", "ii.")]
+    public void ItemTextTransformDoesNotChangeTheMarker(string html, params string[] expected)
     {
         var fonts = Page with
         {
             Fonts = [PdfFont.FromBytes(FontFixture.Create(listCaseMarkers: true))]
         };
-        const string transform = "<ol style='list-style-type:upper-roman;text-transform:lowercase'><li>i</li></ol>";
-        const string literal = "<ol style='list-style-type:lower-roman'><li>i</li></ol>";
-        Assert.That(Layout(transform, fonts).Single().Runs.Select(run => (run.Text, run.X, run.Width)),
-            Is.EqualTo(Layout(literal, fonts).Single().Runs.Select(run => (run.Text, run.X, run.Width))));
-        Assert.That(Pdf(transform, fonts), Is.EqualTo(Pdf(literal, fonts)));
-    }
-
-    [Test]
-    public void CapitalizedRomanListMarkersReserveTheActualMeasuredFontWidths()
-    {
-        var fonts = Page with
-        {
-            Fonts = [PdfFont.FromBytes(FontFixture.Create(listCaseMarkers: true))]
-        };
-        // A proportional uppercase I is 900 units, lowercase i 200 units.
-        // The second marker must be Ii. and its final width must determine
-        // the gutter; measuring the untransformed ii. causes FPDF1302.
-        const string html = "<ol style='list-style-type:lower-roman;text-transform:capitalize'>" +
-            "<li>A</li><li>A</li></ol>";
         var page = Layout(html, fonts).Single();
-        var markers = page.Runs.Where(r => r.Text.EndsWith('.')).ToArray();
-        Assert.That(markers.Select(r => r.Text), Is.EqualTo(new[] { "I.", "Ii." }));
-        Assert.That(markers[0].Width, Is.EqualTo(1.1 * fonts.FontSize).Within(0.000001));
-        Assert.That(markers[1].Width, Is.EqualTo(1.3 * fonts.FontSize).Within(0.000001));
-        Assert.That(page.Runs.Where(r => r.Text == "A").Select(r => r.X).Distinct().Count(), Is.EqualTo(1));
-        Assert.That(Pdf(html, fonts).AsSpan(0, 4).SequenceEqual("%PDF"u8), Is.True);
+        Assert.That(page.Runs.Where(r => r.Text.EndsWith('.')).Select(r => r.Text), Is.EqualTo(expected));
+        Assert.That(page.Runs.Where(r => r.Text.EndsWith('.')).Select(r => r.Style.Transform), Is.All.EqualTo(TextTransform.None));
     }
 
     [Test]
@@ -186,15 +146,15 @@ public sealed class ListMarkerStyleTests
         Assert.That(Pdf(source).Length, Is.GreaterThan(300));
     }
 
+    // Chrome's type-upper-roman probe: 3999 is the last roman ordinal; 4000, 0 and -1 print in decimal.
     [Test]
-    public void RomanMaximumIsExplicitAndDoesNotSilentlyWrap()
+    public void RomanOutsideItsRangeFallsBackToDecimalLikeChrome()
     {
-        Assert.That(ListMarkerTypes.MarkerText(ListMarkerKind.UpperRoman, 3999, 1), Is.EqualTo("MMMCMXCIX."));
-        Assert.That(ListMarkerTypes.MarkerText(ListMarkerKind.LowerAlpha, 27, 1), Is.EqualTo("aa."));
-        var error = Assert.Throws<FactsPdfException>(() =>
-            ListMarkerTypes.MarkerText(ListMarkerKind.UpperRoman, 4000, 20));
-        Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
-        Assert.That(error.SourceOffset, Is.EqualTo(20));
+        Assert.That(ListMarkerTypes.MarkerText(ListMarkerKind.UpperRoman, 3999, 1), Is.EqualTo("MMMCMXCIX. "));
+        Assert.That(ListMarkerTypes.MarkerText(ListMarkerKind.LowerAlpha, 27, 1), Is.EqualTo("aa. "));
+        Assert.That(ListMarkerTypes.MarkerText(ListMarkerKind.UpperRoman, 4000, 20), Is.EqualTo("4000. "));
+        Assert.That(ListMarkerTypes.MarkerText(ListMarkerKind.LowerRoman, 0, 20), Is.EqualTo("0. "));
+        Assert.That(ListMarkerTypes.MarkerText(ListMarkerKind.LowerRoman, -1, 20), Is.EqualTo("-1. "));
     }
 
 

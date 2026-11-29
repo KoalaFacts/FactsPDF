@@ -70,6 +70,32 @@ public sealed class ReportListControlsTests
         Assert.That(Pdf(multi, Page with { PageHeight = 95 }).Length, Is.GreaterThan(300));
     }
 
+    // Chrome's ol-start, ol-reversed, ul-value-start and menu-decimal probes: zero and negative ordinals print in
+    // decimal, ul and menu ignore start but honour an item's value.
+    [TestCase("<ol start='0'><li>A</li><li>B</li></ol>", new[] { "0.", "1." })]
+    [TestCase("<ol start='-2'><li>A</li><li>B</li><li>C</li></ol>", new[] { "-2.", "-1.", "0." })]
+    [TestCase("<ol start='+3'><li>A</li></ol>", new[] { "3." })]
+    [TestCase("<ol reversed start='1'><li>A</li><li>B</li></ol>", new[] { "1.", "0." })]
+    [TestCase("<ol reversed><li>A</li><li value='20'>B</li><li>C</li></ol>", new[] { "3.", "20.", "19." })]
+    [TestCase("<ol><li value='0'>A</li><li value='-5'>B</li></ol>", new[] { "0.", "-5." })]
+    [TestCase("<ul style='list-style-type:decimal' start='5'><li>A</li><li value='7'>B</li><li>C</li></ul>", new[] { "1.", "7.", "8." })]
+    [TestCase("<menu style='list-style-type:decimal'><li>A</li><li value='4'>B</li></menu>", new[] { "1.", "4." })]
+    public void ZeroNegativeAndUnorderedListOrdinalsNumberLikeChrome(string html, string[] expected)
+        => Assert.That(TextMarkers(html), Is.EqualTo(expected));
+
+    // Chrome's list-item-counter probe: a list item's counter-increment of list-item replaces its step and
+    // counter-set of list-item sets its number; later items continue from it.
+    [Test]
+    public void ListItemCounterIncrementAndSetRenumberLikeChrome()
+    {
+        const string html = "<ol><li>A</li><li style='counter-increment:list-item 5'>B</li>" +
+            "<li style='counter-set:list-item 20'>C</li><li>D</li></ol>";
+        Assert.That(TextMarkers(html), Is.EqualTo(new[] { "1.", "6.", "20.", "21." }));
+        Rejects("<ol style='counter-reset:list-item 4'><li>A</li></ol>", "FPDF1201");
+        Rejects("<ol reversed><li style='counter-increment:list-item 2'>A</li></ol>", "FPDF1201");
+        Rejects("<div style='counter-increment:list-item'>A</div>", "FPDF1201");
+    }
+
     [Test]
     public void NestedListsAndStandaloneListsDoNotShareCounters()
     {
@@ -117,16 +143,13 @@ public sealed class ReportListControlsTests
     [Test]
     public void RejectsInvalidAttributesContextsValuesAndUnmatchedRulesWithRecovery()
     {
-        Rejects("<ol start='0'><li>A</li></ol>", "FPDF1103");
-        Rejects("<ol start='-1'><li>A</li></ol>", "FPDF1103");
         Rejects("<ol start='1.5'><li>A</li></ol>", "FPDF1103");
         Rejects("<ol start='1000000'><li>A</li></ol>", "FPDF1103");
+        Rejects("<ol start='-1000000'><li>A</li></ol>", "FPDF1103");
         Rejects("<ol start='999999'><li>A</li><li>B</li></ol>", "FPDF1103");
+        Rejects("<ol reversed start='-999999'><li>A</li><li>B</li></ol>", "FPDF1103");
+        Rejects("<ol start='-'><li>A</li></ol>", "FPDF1103");
         Rejects("<ol reversed='false'><li>A</li></ol>", "FPDF1103");
-        Rejects("<ol reversed start='1'><li>A</li><li>B</li></ol>", "FPDF1103");
-        Rejects("<ol><li value='0'>A</li></ol>", "FPDF1103");
-        Rejects("<ul><li value='2'>A</li></ul>", "FPDF1103");
-        Rejects("<ul start='2'><li>A</li></ul>", "FPDF1103");
         Rejects("<ol style='list-style:circle inside outside'><li>A</li></ol>", "FPDF1202");
         Rejects("<ol style='list-style:disc url(icon.png)'><li>A</li></ol>", "FPDF1202");
         Rejects("<ol style='list-style:diamond'><li>A</li></ol>", "FPDF1202");

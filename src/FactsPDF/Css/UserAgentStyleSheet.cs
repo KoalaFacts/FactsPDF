@@ -48,6 +48,7 @@ internal static class UserAgentStyleSheet
         ol{list-style-type:decimal}
         ul,ol,menu{margin-top:1em;margin-bottom:1em;padding-left:40px}
         ul ul,ol ul,menu ul,ul menu,ol menu,menu menu{list-style-type:circle}
+        ul ul ul,ol ul ul,menu ul ul,ul ol ul,ol ol ul,menu ol ul,ul menu ul,ol menu ul,menu menu ul,ul ul menu,ol ul menu,menu ul menu,ul ol menu,ol ol menu,menu ol menu,ul menu menu,ol menu menu,menu menu menu{list-style-type:square}
         ul ul,ul ol,ul menu,ol ul,ol ol,ol menu,menu ul,menu ol,menu menu{margin-top:0;margin-bottom:0}
         hr{color:gray;margin-top:.5em;margin-bottom:.5em;margin-left:auto;margin-right:auto;border:1px solid;border-color:#9a9a9a #eee #eee #9a9a9a}
         fieldset{margin-left:2px;margin-right:2px;padding:.35em .75em .625em;border:2px solid #f0f0f0}

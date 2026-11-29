@@ -40,7 +40,7 @@ internal sealed record LayoutGrid(BlockNode Container, double X, double ContentW
 internal static class BlockLayout
 {
     private readonly record struct Frame(IReadOnlyList<BlockChild> Children, int Index, double X,
-        double ContentWidth, double Bottom, bool IsRoot, double MarkerGap = 0,
+        double ContentWidth, double Bottom, bool IsRoot,
         double MarkerRightX = 0, int KeepUntil = 0, double MarginBottom = 0, bool IsDocumentBody = false,
         double? ParagraphMarginBasis = null, bool Ellipsis = false);
 
@@ -108,7 +108,10 @@ internal static class BlockLayout
                     var containing = frame.ContentWidth;
                     var (marginLeft, _, width) = ResolveMargins(style, containing, node.SourceOffset);
                     var x = frame.X + marginLeft;
-                    var markerRight = node.Name == "li" ? x - frame.MarkerGap : frame.MarkerRightX;
+                    // An outside marker box ends where its item's border box starts (Chrome); the marker's
+                    // own width and suffix space set how far left it is painted (see ListMarker).
+                    var markerRight = node.Name == "li" ? x : frame.MarkerRightX;
+                    if (node.Name == "li") lists?.EnterItem(node, x);
                     var box = ResolveBox(style, width, node.SourceOffset, containing);
                     // Margins live outside the painted box. They advance the
                     // vertical cursor once, unlike continuation-page padding.
@@ -219,7 +222,7 @@ internal static class BlockLayout
                         : node.Children.Count != 0 && style.IsGridContainer ? [new GridRows(node)]
                         : style.HasItems ? node.Children : lists?.Children(node) ?? node.Children;
                     frames.Push(new(children, 0, x + style.BorderLeft.EffectiveWidth + box.PaddingLeft, box.Inner, box.Bottom, false,
-                        node.Name is "ol" or "ul" or "menu" ? 0.5 * node.Style.FontSize : 0, markerRight,
+                        markerRight,
                          MarginBottom: marginBottom, IsDocumentBody: node.Name == "body" && frame.IsRoot,
                         ParagraphMarginBasis: node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
                             ? containing : null,

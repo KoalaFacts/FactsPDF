@@ -70,16 +70,15 @@ public sealed class ListStructureTests
     [TestCase("<ol><p>A</p></ol>")]
     [TestCase("<ol><ul></ul></ol>")]
     [TestCase("<ol><style>p{color:red}</style></ol>")]
-    [TestCase("<ol><li><ul><li><ol></ol></li></ul></li></ol>")]
     // The next li would close a formatting element the parser reopens in it (adoption agency).
     [TestCase("<ol><li><b>A<li>B</ol>")]
     [TestCase("<ol><li><strong>A</ol>B")]
     public void InvalidListStructureProtectsOutput(string html) => Fails(html, "FPDF1101");
 
-    [TestCase("<ol start='0'><li>A</li></ol>")]
+    [TestCase("<ol start='x'><li>A</li></ol>")]
     [TestCase("<ol reversed='false'><li>A</li></ol>")]
     [TestCase("<ul type='a'><li>A</li></ul>")]
-    [TestCase("<ul><li value='4'>A</li></ul>")]
+    [TestCase("<ul><li value='4.5'>A</li></ul>")]
     public void UnsupportedListAttributesProtectOutput(string html) => Fails(html, "FPDF1103");
 
     [TestCase("<ul><li style='break-before:page'>A</li></ul>")]

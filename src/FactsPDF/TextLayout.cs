@@ -1323,8 +1323,9 @@ internal static class TextLayout
             // without emitting text commands and must retain that behavior.
             if (budget.DisplayCommands == o.MaxDisplayCommands && (item.Marker is not null || HasTextContent(paragraph, cancellation)))
                 ChargeDisplayCommands(1, paragraphOffset);
-            var insideMarkerInset = item.Marker is { Inside: true } inside
-                ? inside.Width + 0.5 * inside.Style.FontSize : 0d;
+            // An inside marker is the first inline content of the first line: its text with the suffix
+            // space, or a symbol's advance.
+            var insideMarkerInset = item.Marker is { Inside: true } inside ? inside.Lead : 0d;
             // orphans/widows (initial 2) need every line height before the first break is
             // chosen. A first wrap measures them without retaining glyphs and returns the pooled
             // wrapper before the placing wrap takes it again.
@@ -1454,38 +1455,36 @@ internal static class TextLayout
                 { TextAlignment.Center => (lineWidth - line.Width) / 2,
                   TextAlignment.Right => lineWidth - line.Width, _ => 0 });
                 var baseline = o.PageHeight - y - line.Ascent;
-                if (pendingMarker is { } marker)
+                // Inside markers consume first-line inline advance and end where its text starts; an
+                // outside marker ends where its item's border box starts. An outer item's marker that
+                // hangs on this first line of its nested list follows in the chain.
+                for (var marker = pendingMarker; marker is not null; marker = marker.Outer)
                 {
-                    // Inside markers consume first-line inline advance and align
-                    // with that line. Outside markers retain the legacy gutter.
-                    var markerRightX = marker.Inside
-                        ? x - 0.5 * marker.Style.FontSize : item.MarkerRightX;
-                    if (marker.Style.Visibility != TextVisibility.Visible)
+                    var markerRightX = marker.Inside ? x : double.IsNaN(marker.RightX) ? item.MarkerRightX : marker.RightX;
+                    var markerX = markerRightX - marker.Lead;
+                    if (marker.Style.Visibility != TextVisibility.Visible || marker.Text is { Length: 0 })
                     {
-                        // visibility:hidden keeps the marker's room and paints nothing.
+                        // visibility:hidden (and a marker of spaces only) keeps the marker's room and paints nothing.
                     }
                     else if (marker.Text is not null)
                     {
-                        // Generated ordinal labels have their own measured marker-width
-                        // box. An inherited paragraph indent belongs to item text, not
-                        // to the synthetic "1." glyphs: otherwise the label can fail to
-                        // fit its exactly measured width and reject a valid report.
-                        var markerStyle = marker.Style with { FirstLineIndent = default };
-                        var markerParagraph = new Paragraph(markerStyle, marker.SourceOffset);
-                        markerParagraph.Runs.Add(new(marker.Text, markerStyle, SourceOffset: marker.SourceOffset));
+                        // The marker string (suffix included) is one unbreakable line in its own measured
+                        // box; its style already drops the item's first-line indent and text-transform.
+                        var markerParagraph = new Paragraph(marker.Style, marker.SourceOffset);
+                        markerParagraph.Runs.Add(new(marker.Text, marker.Style, SourceOffset: marker.SourceOffset));
                         using var markerLines = Wrap(markerParagraph, marker.Width, o, resolved, cancellation).GetEnumerator();
-                        if (!markerLines.MoveNext()) throw new InvalidOperationException("Missing decimal marker line.");
-                        PlaceLine(markerLines.Current, markerRightX - marker.Width, baseline, marker.SourceOffset, RunKind.Marker);
+                        if (!markerLines.MoveNext()) throw new InvalidOperationException("Missing list marker line.");
+                        PlaceLine(markerLines.Current, markerX, baseline, marker.SourceOffset, RunKind.Marker);
                     }
                     else
                     {
                         ChargeDisplayCommands(1, marker.SourceOffset);
                         var radius = marker.Width / 2;
-                        pages[^1].Discs.Add(new(markerRightX - radius,
-                            baseline + 0.3 * marker.Style.FontSize, radius, marker.Style.Color, marker.Kind, marker.SourceOffset));
+                        pages[^1].Discs.Add(new(markerX + radius,
+                            baseline + marker.Rise - radius, radius, marker.Style.Color, marker.Kind, marker.SourceOffset));
                     }
-                    pendingMarker = null;
                 }
+                pendingMarker = null;
                 // Preserve the owning paragraph's source location when a
                 // line exhausts the display-command budget after a vector
                 // marker. Never mask the real FPDF1401 with unknown offset.

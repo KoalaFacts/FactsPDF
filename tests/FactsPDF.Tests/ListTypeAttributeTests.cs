@@ -122,11 +122,11 @@ public sealed class ListTypeAttributeTests
     }
 
     [Test]
-    public void TheTwoLevelNestingLimitStillApplies()
+    public void ThreeNestedLevelsKeepTheirOwnTypes()
     {
-        using var output = new MemoryStream();
-        var error = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(
-            "<ol type=\"1\"><li>A<ol type=\"a\"><li>B<ol type=\"i\"><li>C</li></ol></li></ol></li></ol>", output, Page))!;
-        Assert.That(error.Code, Is.EqualTo("FPDF1101"));
+        var tree = HtmlDocumentReader.ReadTree(
+            "<ol type=\"1\"><li>A<ol type=\"a\"><li>B<ol type=\"i\"><li>C</li></ol></li></ol></li></ol>", Page, default);
+        var runs = TextLayout.Layout(tree, Page, default).SelectMany(p => p.Runs).Select(r => r.Text).ToArray();
+        Assert.That(runs, Is.EqualTo(new[] { "1.", "A", "a.", "B", "i.", "C" }));
     }
 }
