@@ -114,15 +114,12 @@ public sealed class LineHeightUnitsTests
         Assert.That(p[3].Style.LineHeight, Is.EqualTo(TextStyle.NormalLineHeight));
     }
 
-    [TestCase("0%")]
     [TestCase("-20%")]
-    [TestCase("1500%")]
-    [TestCase("200em")]
-    [TestCase("0pt")]
     [TestCase("-2mm")]
-    [TestCase("999999pt")]
-    [TestCase("0rem")]
-    [TestCase("2ex")]
+    [TestCase("-1")]
+    [TestCase("-0.5em")]
+    [TestCase("-1lh")]
+    [TestCase("2deg")]
     [TestCase("env(x)")]
     public void UnsupportedOrUnboundedLeadingCannotChangeExistingOutput(string value)
         => Reject("<p style='line-height:" + value + "'>Protected</p>");
@@ -137,9 +134,9 @@ public sealed class LineHeightUnitsTests
         Assert.That(paragraphs[0].Style.AbsoluteLineHeight,
             Is.EqualTo(0.15).Within(0.000001));
 
-        // The same winning value is invalid when the computed font shrinks.
-        Reject("<style>body{font-size:12pt}p{line-height:0.005em}</style>"
-            + "<body><p>Destination remains intact</p></body>");
+        // Any non-negative line height is valid, as in Chrome, however small the computed font.
+        var small = Read("body{font-size:12pt}p{line-height:0.005em}", "<p>Tiny leading</p>");
+        Assert.That(small[0].Style.AbsoluteLineHeight, Is.EqualTo(0.06).Within(0.000001));
     }
 
     [Test]
@@ -154,5 +151,56 @@ public sealed class LineHeightUnitsTests
             Is.EqualTo(legacy));
         Assert.That(Pdf("<p style='line-height:normal'>Unchanged<br>Output</p>"),
             Is.EqualTo(legacy));
+    }
+    // Chrome accepts any non-negative line height: zero, and multipliers and lengths of any size (a line
+    // box taller than the page then fails at layout, FPDF1302, like any other oversized line).
+    [Test]
+    public void ZeroAndLargeLineHeightsAreComputedLikeChrome()
+    {
+        var p = Read("p{font-size:12pt}.n{line-height:0}.z{line-height:0pt}.p{line-height:0%}" +
+            ".big{line-height:1500%}.m{line-height:11}.e{line-height:12em}",
+            "<p class=n>N</p><p class=z>Z</p><p class=p>P</p><p class=big>B</p><p class=m>M</p><p class=e>E</p>");
+        Assert.That(p[0].Style.LineHeight, Is.Zero);
+        Assert.That(p[0].Style.AbsoluteLineHeight, Is.Null);
+        Assert.That(p[1].Style.AbsoluteLineHeight, Is.Zero);
+        Assert.That(p[2].Style.AbsoluteLineHeight, Is.Zero);
+        Assert.That(p[3].Style.AbsoluteLineHeight, Is.EqualTo(180).Within(0.000001));
+        Assert.That(p[4].Style.LineHeight, Is.EqualTo(11));
+        Assert.That(p[5].Style.AbsoluteLineHeight, Is.EqualTo(144).Within(0.000001));
+        Assert.That(Pdf("<p style='line-height:0'>A<br>B</p>"), Is.EqualTo(Pdf("<p style='line-height:0pt'>A<br>B</p>")));
+    }
+
+    [Test]
+    public void OversizedLineBoxFailsAtLayoutNotAsAnInvalidValue()
+    {
+        using var output = new MemoryStream();
+        var failure = Assert.Throws<FactsPdfException>(
+            () => PdfConverter.Convert("<p style='line-height:999999pt'>A</p>", output, Options));
+        Assert.That(failure!.Code, Is.EqualTo("FPDF1302"));
+    }
+
+    // lh inside line-height is the parent's computed line height (CSS Values 4), even when the element
+    // changes its own font size; rlh is the root's.
+    [Test]
+    public void LhAndRlhResolveAgainstTheParentAndTheRoot()
+    {
+        var paragraphs = HtmlDocumentReader.Read(
+            "<style>html{line-height:15pt}div{font-size:10pt;line-height:1.5}" +
+            "p.lh{font-size:20pt;line-height:1lh}p.two{line-height:2lh}p.rlh{line-height:2rlh}</style>" +
+            "<body><div><p class=lh>A</p><p class=two>B</p><p class=rlh>C</p></div></body>",
+            Options, CancellationToken.None);
+        Assert.That(paragraphs[0].Style.AbsoluteLineHeight, Is.EqualTo(15).Within(0.000001));
+        Assert.That(paragraphs[1].Style.AbsoluteLineHeight, Is.EqualTo(30).Within(0.000001));
+        Assert.That(paragraphs[2].Style.AbsoluteLineHeight, Is.EqualTo(30).Within(0.000001));
+    }
+
+    // Zero-height lines must still make progress: thousands of them lay out on one page in bounded time.
+    [Test, CancelAfter(20_000)]
+    public void ThousandsOfZeroHeightLinesFinishOnOnePage()
+    {
+        var html = "<p style='line-height:0'>" + string.Concat(Enumerable.Repeat("A<br>", 2000)) + "</p>";
+        using var output = new MemoryStream();
+        var result = PdfConverter.Convert(html, output, Options);
+        Assert.That(result.PageCount, Is.EqualTo(1));
     }
 }

@@ -77,7 +77,7 @@ internal static class HtmlDocumentReader
     private static string? SubjectAlias(string name) => name switch
     {
         "form" or "details" or "summary" or "fieldset" or "datalist" or "dialog" or "audio" => "div",
-        "canvas" or "video" or "iframe" or "input" or "button" => "svg",
+        "canvas" or "video" or "iframe" or "input" or "button" or "select" or "textarea" or "meter" or "progress" => "svg",
         _ => null
     };
     private static bool BoxTag(string name) => name is "img" or "svg" or "hr" or "table" or "col" or "td" or "th" or "caption"
@@ -167,8 +167,8 @@ internal static class HtmlDocumentReader
     // The attributes an element takes that change nothing on paper: relations to other elements
     // (label for, output for, a form owner), names, and the form submission settings. A custom
     // element takes any attribute, since only author CSS (attribute selectors) can read it. A
-    // picture's source takes the resource candidates its fallback img stands for; its media
-    // condition would pick another image by an environment a printed page has no answer for.
+    // picture's source offers image candidates the img chooses among (ImageSource); its media
+    // condition would pick an image by the screen Chrome loaded the page on, then again for print.
     private static bool ElementAttribute(string name, string attribute, int offset)
     {
         switch (name)
@@ -181,13 +181,13 @@ internal static class HtmlDocumentReader
             case "source":
                 if (attribute == "media")
                     throw new FactsPdfException("FPDF1103",
-                        "source media conditions are not supported: FactsPDF always draws the img inside the picture.", offset);
+                        "source media conditions are not supported: Chrome picks the image for the screen it loaded the page on and again for print.", offset);
                 return attribute is "src" or "srcset" or "sizes" or "type" or "width" or "height";
             case "track": return attribute is "kind" or "src" or "srclang" or "label" or "default";
             case "details": return attribute == "name";
             case "slot": return attribute == "name";
             case "fieldset": return attribute is "disabled" or "form" or "name";
-            case "input" or "button": return FormControls.Attribute(name, attribute);
+            case "input" or "button" or "select" or "textarea" or "meter" or "progress": return FormControls.Attribute(name, attribute);
             case "datalist": return false;
             case "dialog":
                 if (attribute == "open")
@@ -389,10 +389,16 @@ internal static class HtmlDocumentReader
         // The base element's absolute http(s) URL, which relative link hrefs resolve against; null when
         // there is none or it is not one (a relative base resolves against the unknown document URL).
         Uri? baseUri = null;
+        // The names in-document links (href="#name") point to, resolved to their elements at the end.
+        HashSet<string>? fragmentNames = null;
+        // The source elements read so far directly in a picture, with that picture's source offset: the img
+        // after them picks its image among them (ImageSource).
+        List<(int Picture, HtmlToken Source)>? pictureSources = null;
         // Images written inline as data: URLs, decoded on first use.
         DataUriImages? dataImages = null;
         SvgDocument? svg = null;
         var controlGlyphs = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
+        FormContext? forms = null;
         // html, head and body frames the HTML parser implied (HtmlImpliedElements): they are part of
         // the tree selectors see, but no element or depth limit counts them.
         var impliedOpen = 0; var impliedHead = false;
@@ -459,8 +465,10 @@ internal static class HtmlDocumentReader
                 // if the hidden block had never existed.
                 // Inside a table only a block nested in a cell's block content has its siblings here;
                 // the outermost block of a flat cell resumes the cell's anonymous paragraph instead.
-                // (cellBlocks still counts the closing block.)
+                // (cellBlocks still counts the closing block.) A details' ::before box is no content:
+                // content after a hidden summary starts anew.
                 if (current is null && (table is null || cellBlocks > 1) && children.Count > siblingStart
+                    && !(stack.Count > 1 && stack[^2].Name == "details" && detailsStates.Count > 0 && children.Count <= detailsStates[^1].ContentStart)
                     && children[^1] is Paragraph { IsAnonymous: true } before)
                 {
                     children.RemoveAt(children.Count - 1);
@@ -501,6 +509,50 @@ internal static class HtmlDocumentReader
         void AfterBox() { if (Realize(stack[^1].After) is BlockNode box && !stack[^1].Suppressed) children.Add(box); }
         // A suppressed element added nothing and opened no paragraph, so the one around it stays open.
         void Close() { AfterText(); if (!stack[^1].Suppressed) Flush(); AfterBox(); Pop(); }
+        // The first summary child has closed: the user-agent shadow tree shows it before the rest of
+        // the details' children, so children written before it move behind it. Text on both sides of
+        // it is one run of content (the content slot holds both), so the paragraph continues.
+        void EndSummary(DetailsState state)
+        {
+            state.SummaryDepth = -1;
+            var length = children.Count - state.SummaryStart;
+            if (length <= 0) { state.AfterSummary = Math.Min(state.ContentStart, children.Count); return; }
+            if (state.SummaryStart > state.ContentStart)
+            {
+                var summary = children.GetRange(state.SummaryStart, length);
+                children.RemoveRange(state.SummaryStart, length);
+                children.InsertRange(state.ContentStart, summary);
+                state.AfterSummary = state.ContentStart + length;
+                if (current is null && children.Count > state.AfterSummary && children[^1] is Paragraph { IsAnonymous: true } before)
+                {
+                    children.RemoveAt(children.Count - 1);
+                    current = before;
+                    anonymous = true;
+                }
+            }
+            else state.AfterSummary = children.Count;
+        }
+        // A details without a summary child shows the default summary of its user-agent shadow tree:
+        // the localized label (Details in Chrome's en-US locale) after the disclosure marker. It is
+        // no element of the document, so author rules never match it; it inherits from the details.
+        void DefaultSummary(TextStyle detailsStyle, BoxStyle detailsBox, int offset)
+        {
+            var state = detailsStates[^1];
+            path.Add(new CssElement("summary", null, default, HtmlAttributes.None));
+            var (summaryStyle, summaryBox) = sheets.Compute(ElementDefaults(detailsStyle, sharedDefaults), false, detailsStyle, root,
+                rootFontSize, detailsBox, path, false, true, offset, default, pseudoName: "div", uaName: "summary", authorRules: false);
+            var summary = new BlockNode("div", summaryStyle, summaryBox, offset);
+            children.Add(summary);
+            stack.Add(new("summary", summaryStyle, summaryBox, summary, offset, children.Count, stack[^1].AlignStart));
+            if (table?.Cell is not null) cellBlocks++;
+            AddReplaced(DisclosureMarker(summaryStyle, state.Open, offset), "summary marker", offset);
+            trimLeading = true;
+            Add(DefaultSummaryLabel, summaryStyle);
+            Close();
+            state.SummarySeen = true;
+            state.SummaryStart = state.ContentStart;
+            state.AfterSummary = children.Count;
+        }
         // Computes an element's ::before or ::after (the element is the last entry of path) and
         // returns the box it generates: a block box (in a flex container, or with display:block or
         // flex), inline text, or null when content is none or normal or display is none.
@@ -524,7 +576,7 @@ internal static class HtmlDocumentReader
             var defaults = ElementDefaults(style, sharedDefaults);
             var (generatedStyle, generatedBox) = sheets.Compute(defaults, false, style, root, rootFontSize, box, path,
                 paragraph: false, block: block, offset, default, pseudo: pseudo, pseudoName: block ? "div" : "span");
-            if (generatedStyle.FontSize is < 1 or > 144)
+            if (!(generatedStyle.FontSize is > 0 and <= InlineCss.MaxFontSize))
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
             return new PendingPseudo(block, content, generatedStyle, generatedBox, offset);
         }
@@ -633,6 +685,72 @@ internal static class HtmlDocumentReader
             // Keep is a block hint, never part of glyph-run coalescing.
             current.Runs.Add(new(text, style.KeepWithNext ? style with { KeepWithNext = false } : style, lineBreak, stack[^1].SourceOffset));
         }
+        // A select's options (tokens[index] is its start tag; index ends on its end tag): only option elements holding text,
+        // each with the label it shows. Author styling that changes an option's text width fails, since Chrome
+        // sizes the closed select by the widest option measured in its own style.
+        List<FormControls.SelectOption> ReadSelectOptions(ref int index)
+        {
+            var list = new List<FormControls.SelectOption>();
+            System.Text.StringBuilder? text = null;
+            HtmlAttributes? optionAttributes = null;
+            // An option ends at its end tag, or (as the HTML parser closes it) at the next option start tag
+            // or the select's end tag.
+            void EndOption()
+            {
+                var shown = optionAttributes!.GetValueOrDefault("label") is { Length: > 0 } given ? given : text!.ToString();
+                list.Add(new(string.Join(' ', shown.Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries)),
+                    optionAttributes.ContainsKey("selected"), optionAttributes.ContainsKey("disabled")));
+                text = null;
+            }
+            for (var i = index + 1; i < tokens.Count; i++)
+            {
+                var inner = tokens[i];
+                if (text is not null && (inner.Kind == HtmlTokenKind.Start && inner.Value == "option"
+                    || inner.Kind == HtmlTokenKind.End && inner.Value == "select"))
+                    EndOption();
+                if (inner.Kind == HtmlTokenKind.Text)
+                {
+                    var decoded = HtmlTokens.Decode(inner.Value);
+                    if (text is not null) text.Append(decoded);
+                    else if (!HtmlTokens.AllSpace(decoded))
+                        throw new FactsPdfException("FPDF1101", "Text directly inside a select is not supported; put it in an option.", inner.Offset);
+                }
+                else if (inner.Kind == HtmlTokenKind.Start && inner.Value == "option" && text is null && !inner.SelfClosing)
+                {
+                    if (++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", inner.Offset);
+                    optionAttributes = inner.Attributes!;
+                    foreach (var (attribute, _) in optionAttributes)
+                        if (!(attribute is "selected" or "disabled" or "label" or "value" or "style" || HtmlGlobalAttributes.NoEffect(attribute)))
+                            throw new FactsPdfException("FPDF1103", $"The option attribute '{attribute}' is not supported in a select.", inner.Offset);
+                    path.Add(CssElement.From(inner, i));
+                    var styled = sheets.OptionTextOffset(path, (inner as StyledHtmlToken)?.InlineDeclarations ?? default);
+                    path.RemoveAt(path.Count - 1);
+                    if (styled >= 0)
+                        throw new FactsPdfException("FPDF1201",
+                            "Fonts, letter or word spacing and text-transform on an option change how wide Chrome makes the select, which is not supported; style the select instead.", styled);
+                    text = new();
+                }
+                else if (inner.Kind == HtmlTokenKind.End && inner.Value == "option")
+                {
+                    // The tree builder nests an option started inside an open one and writes both end tags at
+                    // the select's end; the inner start tag already ended the outer option here.
+                    if (text is not null) EndOption();
+                }
+                else if (inner.Kind == HtmlTokenKind.End && inner.Value == "select" && text is null)
+                {
+                    index = i;
+                    return list;
+                }
+                else if (inner.Kind == HtmlTokenKind.Start && inner.Value == "optgroup")
+                    throw new FactsPdfException("FPDF1103", "optgroup in a select is not supported yet: Chrome's closed select with option groups is not measured.", inner.Offset);
+                else if (inner.Kind == HtmlTokenKind.Start && inner.Value == "hr")
+                    throw new FactsPdfException("FPDF1103", "hr in a select (a separator in its drop-down list) is not supported yet.", inner.Offset);
+                else
+                    throw new FactsPdfException("FPDF1101", "A select holds only option elements with text; other content is not supported.", inner.Offset);
+            }
+            throw new FactsPdfException("FPDF1101", "Unclosed element 'select'.", tokens[index].Offset);
+        }
+
         // An img or svg with display:inline is an atomic inline in the current paragraph, aligned
         // to (and linked by) its parent inline; display:block makes it a block box, which cannot
         // sit inside a paragraph, inline element or list here.
@@ -781,8 +899,6 @@ internal static class HtmlDocumentReader
                         throw new FactsPdfException("FPDF1101", "Structural list/table elements cannot contain direct text.", token.Offset);
                     continue;
                 }
-                if (stack[^1].Name == "details" && detailsStates[^1] is { SummarySeen: false } && !HtmlTokens.AllSpace(decoded))
-                    throw new FactsPdfException("FPDF1101", "A details element must start with its summary element; one without it prints a localized default label, which is not supported.", token.Offset);
                 Add(decoded, stack[^1].Style);
                 continue;
             }
@@ -818,15 +934,19 @@ internal static class HtmlDocumentReader
                     insideStyle = false; continue;
                 }
                 if (++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", token.Offset);
-                if (!(stack[^1].Name is "#root" or "head" || Container(stack[^1].Name)))
-                    throw new FactsPdfException("FPDF1101", "style must be at document, head or container level.", token.Offset);
+                // In a paragraph or inline element a style is a display:none child, as anywhere else: its
+                // stylesheet applies to the whole document and the text around it collapses as if it were
+                // absent.
+                if (!(stack[^1].Name is "#root" or "head" || Container(stack[^1].Name) || ParagraphTag(stack[^1].Name) || InlineTag(stack[^1].Name)))
+                    throw new FactsPdfException("FPDF1101", "style must be at document, head, container, paragraph or inline level.", token.Offset);
                 if (stack.Count - impliedOpen > options.MaxDepth) throw new FactsPdfException("FPDF1003", "Nesting limit exceeded.", token.Offset);
                 insideStyle = true; continue;
             }
             if (!(ParagraphTag(name) || Container(name) || InlineTag(name) || TableMarkup.IsTag(name)
                 || VoidInlineTag(name) || ReplacedTag(name) || HiddenTag(name) || FormControls.Tag(name)
                 || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base"))
-                throw new FactsPdfException("FPDF1102", $"Element '{name}' is not supported in this development slice.", token.Offset);
+                throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason(name)
+                    ?? $"Element '{name}' is not supported in this development slice.", token.Offset);
             if (token.Kind == HtmlTokenKind.End)
             {
                 if (stack.Count == 1 || stack[^1].Name != name)
@@ -850,26 +970,25 @@ internal static class HtmlDocumentReader
                     }
                     Pop(); continue;
                 }
+                if (name == "details")
+                {
+                    // The details' content (its children other than the first summary) is one block
+                    // after the summary; a closed details hides it (content-visibility:hidden in the
+                    // user-agent shadow tree). Its ::after box follows that block and always shows.
+                    Flush();
+                    var state = detailsStates[^1];
+                    detailsStates.RemoveAt(detailsStates.Count - 1);
+                    if (!state.Open) children.RemoveRange(state.AfterSummary, children.Count - state.AfterSummary);
+                }
                 AfterText();
                 if ((ParagraphTag(name) || Container(name)) && !stack[^1].Suppressed) Flush();
                 AfterBox();
                 if (name == "q") Add(Quote(stack, open: false, options), stack[^1].Style);
                 if (stack[^1].Inline is { } endingBox) AddInlineBoxEdge(endingBox, false);
                 if (stack[^1].FlexItem) Flush();
-                if (name == "details")
-                {
-                    // A closed details shows its first summary only: whatever follows is
-                    // display:none (content-visibility:hidden in the user-agent sheet).
-                    var state = detailsStates[^1];
-                    detailsStates.RemoveAt(detailsStates.Count - 1);
-                    if (!state.SummarySeen)
-                        throw new FactsPdfException("FPDF1101",
-                            "A details element without a summary prints a localized default label, which is not supported; add a summary.", token.Offset);
-                    if (!state.Open) children.RemoveRange(state.AfterSummary, children.Count - state.AfterSummary);
-                }
                 var firstSummaryEnd = name == "summary" && detailsStates.Count > 0 && detailsStates[^1].SummaryDepth == stack.Count;
                 Pop();
-                if (firstSummaryEnd) { detailsStates[^1].AfterSummary = children.Count; detailsStates[^1].SummaryDepth = -1; }
+                if (firstSummaryEnd) EndSummary(detailsStates[^1]);
                 continue;
             }
             if (!implied && ++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", token.Offset);
@@ -901,15 +1020,14 @@ internal static class HtmlDocumentReader
             // A table start tag closes an open p (the HTML parser, standards mode); any other text
             // element still open around it would have to be split around the table, which only inline
             // elements in a block, list item or body can be (the text before it is its own line box).
-            // The HTML parser ignores a form start tag while another form is open, which would
-            // leave this one's content in the outer form; a nested form fails instead of guessing.
+            // HtmlImpliedElements drops a form start tag while the parser's form element pointer is
+            // set, so a form reaches here inside another only after a </form> that could not close
+            // the outer one (it was out of scope, past a table cell); the parser then nests the forms.
             if (name == "form" && AnyFrame(stack, f => f.Name == "form"))
-                throw new FactsPdfException("FPDF1101", "A form cannot be nested inside another form.", token.Offset);
+                throw new FactsPdfException("FPDF1101", "A form nested in another form after a </form> that could not close it (past a table cell) is not supported.", token.Offset);
             if (name == "table" && AnyFrame(stack, f => ParagraphTag(f.Name)))
                 throw new FactsPdfException("FPDF1101",
                     "A table cannot be placed inside a heading, pre or an inline element of a paragraph; close the element before the table.", token.Offset);
-            if (stack[^1].Name == "details" && detailsStates[^1] is { SummarySeen: false } && name != "summary")
-                throw new FactsPdfException("FPDF1101", "A details element must start with its summary element.", token.Offset);
             // A slot is display:contents: it is no box, so a block inside it joins the block around the slot.
             if ((ParagraphTag(name) || Container(name)) && AnyFrame(stack, f => ParagraphTag(f.Name) || InlineTag(f.Name) && f.Name != "slot"))
                 throw new FactsPdfException("FPDF1101",
@@ -950,8 +1068,9 @@ internal static class HtmlDocumentReader
             // the parent's computed text-align is its initial value (start), otherwise the
             // parent's alignment is inherited as usual. Author declarations still win below.
             var parentAlignStart = stack[^1].AlignStart;
-            // The first summary of a details is the one the user-agent sheet gives the disclosure
-            // marker (details > summary:first-of-type); the check above makes it the first child.
+            // The first summary child of a details, wherever it is among the children, is the one the
+            // user-agent shadow tree shows first and the user-agent sheet gives the disclosure marker
+            // (details > summary:first-of-type).
             var firstSummary = name == "summary" && stack[^1].Name == "details" && detailsStates[^1] is { SummarySeen: false };
             if (firstSummary) detailsStates[^1].SummarySeen = true;
             if (name is "th" or "caption" && parentAlignStart && style.Alignment != TextAlignment.Center)
@@ -994,9 +1113,12 @@ internal static class HtmlDocumentReader
                 else if (attribute == "href" && name == "a")
                 {
                     // Non-strict mode keeps the text as a link (blue, underlined) without an annotation
-                    // when the target is not an absolute HTTPS or mailto URI.
+                    // when the target is not an absolute HTTPS or mailto URI. An in-document link ("#name")
+                    // jumps to a named destination at the element the name targets (LinkTargets).
                     hrefGiven = true;
                     href = PdfLinkAnnotations.ValidateUri(value, token.Offset, options.CssWarnings, baseUri);
+                    if (href is { Length: > 1 } && href[0] == PdfLinkAnnotations.FragmentMarker)
+                        (fragmentNames ??= new(StringComparer.Ordinal)).Add(href[1..]);
                 }
                 // A PDF link annotation always opens its URI outside the document, so the browsing
                 // context (target) and the hyperlink relations (noopener, nofollow, ...) change nothing.
@@ -1048,7 +1170,9 @@ internal static class HtmlDocumentReader
                 else if (name == "link" && attribute == "media" && stylesheetLink) { }
                 else if (name == "link" && attribute is "href" or "type" or "sizes" or "hreflang" or "crossorigin"
                     or "as" or "color" or "integrity" or "referrerpolicy") { }
-                else if (name == "img" && attribute is "src" or "alt") { }
+                // srcset and sizes pick the image (ImageSource); an image map (usemap) adds no link
+                // annotation and paints nothing in Chrome's print output, so it changes nothing on paper.
+                else if (name == "img" && attribute is "src" or "alt" or "srcset" or "sizes" or "usemap") { }
                 // Presentational hints for CSS width and height, below every author declaration.
                 else if (attribute == "width" && HtmlPresentationalHints.Width(name))
                     widthHint = HtmlPresentationalHints.Declaration(CssProperty.Width, attribute, value, token.Offset);
@@ -1128,6 +1252,7 @@ internal static class HtmlDocumentReader
             }
             if (VoidInlineTag(name))
             {
+                if (name == "source" && stack[^1].Name == "picture") (pictureSources ??= []).Add((stack[^1].SourceOffset, token));
                 path.Add(CssElement.From(token, t));
                 var voidDeclarations = (token as StyledHtmlToken)?.InlineDeclarations ?? default;
                 if (name == "wbr")
@@ -1165,7 +1290,7 @@ internal static class HtmlDocumentReader
                     token.Offset, (token as StyledHtmlToken)?.InlineDeclarations ?? default, allowStyling: name != "br",
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
                     pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : null);
-            if (style.FontSize is < 1 or > 144) throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
+            if (!(style.FontSize is > 0 and <= InlineCss.MaxFontSize)) throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
             if (name is not ("head" or "title")) ApplyCounters(name, boxStyle, listStart, listValue, listReversed, token.Offset);
             if (name == "slot")
             {
@@ -1222,8 +1347,6 @@ internal static class HtmlDocumentReader
                 before = Generate(CssPseudoElement.Before, name, style, boxStyle, token.Offset);
                 after = Generate(CssPseudoElement.After, name, style, boxStyle, token.Offset);
             }
-            if (name == "details" && (before is not null || after is not null))
-                throw new FactsPdfException("FPDF1201", "::before and ::after on a details element are not supported.", token.Offset);
             if (name == "table")
             {
                 // A display:none table (or one inside a hidden inline element) is read and validated into a
@@ -1273,6 +1396,7 @@ internal static class HtmlDocumentReader
                 if (!boxStyle.DisplayNone && suppressed == 0 && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true })
                     throw new FactsPdfException("FPDF1201", "A form control as a flex or grid item is not supported yet.", token.Offset);
                 string? label = null;
+                List<FormControls.SelectOption>? selectOptions = null;
                 if (name == "button")
                 {
                     // The label is the button's text; elements inside a button are not supported.
@@ -1288,10 +1412,28 @@ internal static class HtmlDocumentReader
                     if (!closed) throw new FactsPdfException("FPDF1101", "Unclosed element 'button'.", token.Offset);
                     label = string.Join(' ', labelBuilder.ToString().Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries));
                 }
+                else if (name == "textarea")
+                {
+                    // RCDATA (HtmlTokens): at most one text token, then the end tag. The parser drops one newline
+                    // right after the start tag.
+                    var raw = "";
+                    var next = t + 1;
+                    if (next < tokens.Count && tokens[next].Kind == HtmlTokenKind.Text) raw = tokens[next++].Value;
+                    if (next >= tokens.Count || tokens[next] is not { Kind: HtmlTokenKind.End, Value: "textarea" })
+                        throw new FactsPdfException("FPDF1101", "Unclosed element 'textarea'.", token.Offset);
+                    raw = raw.StartsWith("\r\n", StringComparison.Ordinal) ? raw[2..] : raw.Length > 0 && raw[0] is '\n' or '\r' ? raw[1..] : raw;
+                    label = HtmlTokens.Decode(raw);
+                    t = next;
+                }
+                else if (name == "select") selectOptions = ReadSelectOptions(ref t);
+                // The children of a meter or progress are fallback content Chrome does not render.
+                else if (name is "meter" or "progress") t = EndOfElement(tokens, t, name, null);
                 // A display:none control (or one in a hidden inline element) has no box to build.
                 if (boxStyle.DisplayNone || suppressed > 0) { path.RemoveAt(path.Count - 1); continue; }
                 svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
-                var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs);
+                forms ??= new FormContext(path, sheets);
+                var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs, forms,
+                    selectOptions);
                 path.RemoveAt(path.Count - 1);
                 if (control is null) continue;
                 AddReplaced(control, name, token.Offset);
@@ -1299,8 +1441,12 @@ internal static class HtmlDocumentReader
             }
             if (name == "img")
             {
-                if (!token.Attributes.TryGetValue("src", out var resourceName))
-                    throw new FactsPdfException("FPDF1103", "img requires an explicit resource name in src; paths and URLs are unsupported.", token.Offset);
+                List<HtmlToken>? sources = null;
+                if (stack[^1].Name == "picture" && pictureSources is not null)
+                    foreach (var (picture, sourceToken) in pictureSources)
+                        if (picture == stack[^1].SourceOffset) (sources ??= []).Add(sourceToken);
+                if (ImageSource(token, sources) is not { } resourceName)
+                    throw new FactsPdfException("FPDF1103", "img requires an explicit resource name in src or srcset; paths and URLs are unsupported.", token.Offset);
                 PdfImage? image;
                 if (DataUriImages.IsDataUri(resourceName)) image = (dataImages ??= new(options, cancellation)).Load(resourceName, token.Offset);
                 else if (!ImageResources.ValidName(resourceName))
@@ -1392,6 +1538,7 @@ internal static class HtmlDocumentReader
             if (firstSummary)
             {
                 detailsStates[^1].SummaryDepth = stack.Count;
+                detailsStates[^1].SummaryStart = box is not null && children.Count > 0 && ReferenceEquals(children[^1], box) ? children.Count - 1 : children.Count;
                 if (boxStyle.MarkerKind == ListMarkerKind.Disclosure)
                 {
                     if (!boxStyle.MarkerInside)
@@ -1414,6 +1561,13 @@ internal static class HtmlDocumentReader
             var realizedBefore = Realize(before);
             if (realizedBefore is BlockNode beforeBox && !frameSuppressed) children.Add(beforeBox);
             else if (realizedBefore is GeneratedText beforeText) Add(beforeText.Text, beforeText.Style);
+            if (name == "details")
+            {
+                // The ::before box precedes the summary slot; the content starts after it.
+                Flush();
+                detailsStates[^1].ContentStart = children.Count;
+                if (!HasSummaryChild(tokens, t)) DefaultSummary(style, boxStyle, token.Offset);
+            }
         }
         // The end of the input closes every element: HtmlImpliedElements has written the end tags of
         // all but body and html, which close here.
@@ -1426,6 +1580,8 @@ internal static class HtmlDocumentReader
         svg?.Resolve(tokens);
         result.Children.TakeChildren(children, 0);
         if (options.Tagged) result.Structure = DocumentStructure.Build(tokens, cancellation);
+        if (fragmentNames is not null) result.LinkTargets = LinkTargets.Resolve(fragmentNames, tokens, sheets.Dropped, cancellation);
+        result.MediaPageArea = sheets.MediaAreaUsed;
         return result;
     }
     /// <summary>
@@ -1450,11 +1606,76 @@ internal static class HtmlDocumentReader
 
     private static readonly char[] HtmlWhitespace = [' ', '\t', '\r', '\n', '\f'];
 
+    // The image Chrome draws for an img (HTML "select an image source"): inside a picture, the first source
+    // before it that has a srcset with a candidate; otherwise the img's own srcset, which wins over src when
+    // it has a 1x candidate; otherwise src. Only what needs no device pixel ratio or viewport is decided: a
+    // srcset with one candidate, without a descriptor or with 1x. A source Chrome would select for a type
+    // other than PNG or JPEG (FactsPDF draws no other) or with its own width or height fails FPDF1103.
+    private static string? ImageSource(HtmlToken img, List<HtmlToken>? sources)
+    {
+        if (sources is not null)
+            foreach (var source in sources)
+            {
+                var attributes = source.Attributes!;
+                if (!attributes.TryGetValue("srcset", out var set) || Candidate(set, source.Offset) is not { } candidate) continue;
+                if (attributes.TryGetValue("type", out var type) && !PngOrJpegType(type))
+                    throw new FactsPdfException("FPDF1103",
+                        $"A picture source of type '{type}' would be the one Chrome selects; FactsPDF draws only image/png and image/jpeg sources.", source.Offset);
+                if (attributes.ContainsKey("width") || attributes.ContainsKey("height"))
+                    throw new FactsPdfException("FPDF1103",
+                        "The width and height of a selected picture source replace the img's dimensions, which is not supported.", source.Offset);
+                return candidate;
+            }
+        var attributesOfImg = img.Attributes!;
+        if (attributesOfImg.TryGetValue("srcset", out var own) && Candidate(own, img.Offset) is { } chosen) return chosen;
+        return attributesOfImg.GetValueOrDefault("src");
+    }
+
+    // The single image candidate of a srcset, or null when it has none (only white space).
+    private static string? Candidate(string srcset, int offset)
+    {
+        var parts = srcset.Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return null;
+        if (parts.Length > 2 || parts[0][0] == ',' || parts[^1][^1] == ',' || parts.Length == 2 && parts[1] != "1x")
+            throw new FactsPdfException("FPDF1103",
+                "srcset supports one image candidate with no descriptor or 1x; Chrome picks among several, or by a density or width descriptor, from the device pixel ratio and viewport.", offset);
+        return parts[0];
+    }
+
+    // The MIME types of the images FactsPDF draws, as an img or picture source type names them.
+    private static bool PngOrJpegType(string type)
+        => type.Trim(HtmlWhitespace).ToLowerInvariant() is "image/png" or "image/x-png" or "image/jpeg" or "image/jpg" or "image/pjpeg";
+
     private sealed class DetailsState
     {
         public bool Open, SummarySeen;
-        // The depth of the first summary's frame, and the child count once it has closed.
-        public int SummaryDepth = -1, AfterSummary;
+        // The depth of the first summary's frame; where the content starts (after the ::before box),
+        // where the first summary's boxes start, and where the content after the summary starts.
+        public int SummaryDepth = -1, ContentStart, SummaryStart, AfterSummary;
+    }
+
+    // The label of a details' default summary in Chrome's en-US locale (IDS_DETAILS_WITHOUT_SUMMARY_LABEL).
+    internal const string DefaultSummaryLabel = "Details";
+
+    // Whether the details whose start tag is tokens[start] has a summary child element.
+    private static bool HasSummaryChild(List<HtmlToken> tokens, int start)
+    {
+        var depth = 0;
+        for (var i = start + 1; i < tokens.Count; i++)
+        {
+            var token = tokens[i];
+            if (token.Kind == HtmlTokenKind.End)
+            {
+                if (depth == 0) return false;
+                depth--;
+            }
+            else if (token.Kind == HtmlTokenKind.Start)
+            {
+                if (depth == 0 && token.Value == "summary") return true;
+                if (!token.SelfClosing && !HtmlImpliedElements.Void(token.Value)) depth++;
+            }
+        }
+        return false;
     }
 
     // The index of the end tag that closes the element whose start tag is tokens[start], counting
@@ -1513,7 +1734,7 @@ internal static class HtmlDocumentReader
             if (token.Kind == HtmlTokenKind.StyleText) continue;
             var tag = token.Value;
             if (token.Kind == HtmlTokenKind.End && tag == name) break;
-            if (ParagraphTag(tag) || Container(tag) || TableMarkup.IsTag(tag) || tag is "hr" or "style") break;
+            if (ParagraphTag(tag) || Container(tag) || TableMarkup.IsTag(tag) || tag is "hr") break;
             if (token.Kind == HtmlTokenKind.Start && tag is "br" or "img" or "svg" || tag == "q") count++;
         }
         return count;

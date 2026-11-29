@@ -136,7 +136,14 @@ public sealed class CssNestingTests
         Assert.That(Pdf(Doc(nested, Body)), Is.EqualTo(Pdf(Doc(flat, Body))));
     }
 
+    // No element is a size container, so a nested size query never holds (ContainerQueryTests).
     [Test]
-    public void NestedAtRulesOtherThanMediaSupportsAndLayerFail()
-        => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(Doc(".a{@container (min-width:1px){color:red}}", Body)))!.Code, Is.EqualTo("FPDF1203"));
+    public void ANestedContainerSizeQueryNeverApplies()
+        => Assert.That(Pdf(Doc(".a{color:#080; @container (min-width:1px){color:red} .b{@container card (width > 0px){color:red}}}", Body)),
+            Is.EqualTo(Pdf(Doc(".a{color:#080}", Body))));
+
+    [TestCase(".a{@container style(--x: 1){color:red}}", Description = "a style query")]
+    [TestCase(".a{@scope (.b){color:red}}", Description = "@scope")]
+    public void NestedAtRulesThatAreNotEvaluatedFail(string css)
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(Doc(css, Body)))!.Code, Is.EqualTo("FPDF1203"));
 }

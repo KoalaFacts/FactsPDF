@@ -15,6 +15,23 @@ internal static class CssBoxValues
     /// <summary>Whether a computed length is a plain number with an ex, ch, lh or rlh unit.</summary>
     internal static bool UsesFontMetricUnit(string value) => value.Length > 2 && IsMetricUnit(value);
 
+    /// <summary>Whether any space-separated term of a computed value (object-position, transform-origin,
+    /// a box shorthand ...) is a number with an ex, ch, lh or rlh unit.</summary>
+    internal static bool HasFontMetricTerm(string value)
+    {
+        var rest = value.AsSpan();
+        while (rest.Length > 0)
+        {
+            var space = rest.IndexOf(' ');
+            var term = space < 0 ? rest : rest[..space];
+            // A number (digits, a point or a sign first) with the unit, never a word such as "approach".
+            if (term.Length > 2 && (char.IsAsciiDigit(term[0]) || term[0] is '.' or '+' or '-') && IsMetricUnit(term))
+                return true;
+            rest = space < 0 ? default : rest[(space + 1)..];
+        }
+        return false;
+    }
+
     private static bool IsMetricUnit(ReadOnlySpan<char> value) =>
         value.EndsWith("rlh", StringComparison.Ordinal)
         || value.Length > 2 && (value.EndsWith("ex", StringComparison.Ordinal) && !value.EndsWith("rex", StringComparison.Ordinal)

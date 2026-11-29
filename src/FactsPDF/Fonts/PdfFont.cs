@@ -4,7 +4,7 @@ using static FactsPDF.SfntDirectory;
 
 namespace FactsPDF;
 
-/// <summary>Immutable explicitly supplied static TrueType-outline font (a plain sfnt, one face of a collection, WOFF or WOFF2). No filesystem or network discovery.</summary>
+/// <summary>Immutable explicitly supplied font with TrueType or CFF outlines (a plain sfnt, one face of a collection, WOFF or WOFF2); a variable TrueType font prints its default instance. No filesystem or network discovery.</summary>
 /// <remarks>Thread-safe. Reuse one instance across conversions: full (non-subset) embedding compresses the font
 /// program on first use and keeps that compressed copy for the lifetime of the instance.</remarks>
 public sealed class PdfFont
@@ -38,6 +38,10 @@ public sealed class PdfFont
     // conversion that embeds the whole font. Racing first conversions may each compress; one result wins.
     private byte[]? compressedData;
     internal SfntDirectory Directory { get; }
+    /// <summary>The CFF outlines of an OpenType CFF (OTTO) font, embedded whole as FontFile3; null for TrueType outlines.</summary>
+    internal CffOutlines? Cff { get; }
+    /// <summary>The variation axes of a variable font (fvar), whose glyf, hmtx and metrics are its default instance; null for a static font.</summary>
+    internal VariationAxis[]? Axes { get; }
     internal bool AllowsSubsetting => (U16(Directory.Table("OS/2", 10), 8) & 256) == 0;
     internal double Ascent1000 { get; }
     internal double Descent1000 { get; }
@@ -96,7 +100,7 @@ public sealed class PdfFont
         PostScriptName = original.PostScriptName; FamilyName = original.FamilyName;
         LegacyFamilyName = original.LegacyFamilyName; FullName = original.FullName;
         Weight = original.Weight; Stretch = original.Stretch; Slant = original.Slant;
-        Directory = original.Directory;
+        Directory = original.Directory; Cff = original.Cff; Axes = original.Axes;
         Ascent1000 = original.Ascent1000; Descent1000 = original.Descent1000; LineGap1000 = original.LineGap1000;
         CapHeight1000 = original.CapHeight1000; XHeight1000 = original.XHeight1000;
         XMin1000 = original.XMin1000; YMin1000 = original.YMin1000; XMax1000 = original.XMax1000; YMax1000 = original.YMax1000;
@@ -127,9 +131,10 @@ public sealed class PdfFont
     {
         data = ownedBytes;
         var sfnt = Directory = new SfntDirectory(data);
-        var head = sfnt.Table("head", 54); var hhea = sfnt.Table("hhea", 36); var maxp = sfnt.Table("maxp", 32);
+        // CFF fonts carry the version 0.5 maxp (glyph count only); TrueType fonts version 1.0.
+        var head = sfnt.Table("head", 54); var hhea = sfnt.Table("hhea", 36); var maxp = sfnt.Table("maxp", sfnt.IsCff ? 6 : 32);
         Need(U32(head, 0) == 0x00010000 && U32(head, 12) == 0x5f0f3cf5 && U16(head, 18) is >= 16 and <= 16384 && S16(head, 52) == 0, "Invalid head version or metrics.");
-        Need(U32(maxp, 0) == 0x00010000 && U32(hhea, 0) == 0x00010000 && S16(hhea, 32) == 0, "Invalid TrueType metrics version.");
+        Need(U32(maxp, 0) == (sfnt.IsCff ? 0x00005000u : 0x00010000u) && U32(hhea, 0) == 0x00010000 && S16(hhea, 32) == 0, "Invalid sfnt metrics version.");
         var glyphs = U16(maxp, 4); var metrics = U16(hhea, 34);
         Need(glyphs > 0 && metrics > 0 && metrics <= glyphs, "Invalid glyph/metric count.");
         scale = 1000d / U16(head, 18);
@@ -154,15 +159,20 @@ public sealed class PdfFont
         AverageCharWidth1000 = S16(os2, 2) * scale;
         CapHeight1000 = version >= 2 && os2.Length >= 90 && S16(os2, 88) > 0 ? S16(os2, 88) * scale : Ascent1000;
         if (sfnt.Contains("post")) ItalicAngle = unchecked((int)U32(sfnt.Table("post", 16), 4)) / 65536d;
-        var longLoca = S16(head, 50); Need(longLoca is 0 or 1, "Unsupported loca representation.");
-        var loca = sfnt.Table("loca", (glyphs + 1) * (longLoca == 1 ? 4 : 2)); var glyf = sfnt.Table("glyf", 0);
-        long previous = 0;
-        for (var i = 0; i <= glyphs; i++)
+        if (sfnt.IsCff) Cff = new CffOutlines(sfnt.Table("CFF ", 4), glyphs, U16(head, 18));
+        else
         {
-            if ((i & 4095) == 0) cancellation.ThrowIfCancellationRequested();
-            long offset = longLoca == 1 ? U32(loca, i * 4) : U16(loca, i * 2) * 2L;
-            Need(offset >= previous && offset <= glyf.Length && (offset == previous || offset - previous >= 10 || i == 0), "Invalid loca/glyf range."); previous = offset;
+            var longLoca = S16(head, 50); Need(longLoca is 0 or 1, "Unsupported loca representation.");
+            var loca = sfnt.Table("loca", (glyphs + 1) * (longLoca == 1 ? 4 : 2)); var glyf = sfnt.Table("glyf", 0);
+            long previous = 0;
+            for (var i = 0; i <= glyphs; i++)
+            {
+                if ((i & 4095) == 0) cancellation.ThrowIfCancellationRequested();
+                long offset = longLoca == 1 ? U32(loca, i * 4) : U16(loca, i * 2) * 2L;
+                Need(offset >= previous && offset <= glyf.Length && (offset == previous || offset - previous >= 10 || i == 0), "Invalid loca/glyf range."); previous = offset;
+            }
         }
+        if (sfnt.Contains("fvar")) Axes = VariationAxis.Read(sfnt.Table("fvar", 16));
         cmap = new UnicodeCmap(sfnt.Table("cmap", 4), glyphs, cancellation);
         // The x-height vertical-align:middle centres on, as Skia reads it: OS/2 sxHeight, else the
         // ink top of the "x" glyph, else Blink's 0.56 of the ascent.
@@ -184,8 +194,8 @@ public sealed class PdfFont
         Slant = (selection & 1) != 0 ? FontSlant.Italic : version >= 4 && (selection & 0x200) != 0 ? FontSlant.Oblique : FontSlant.Normal;
     }
 
-    /// <summary>Copies and validates a static TrueType-outline font: a plain sfnt, WOFF, WOFF2, or the first face of a collection.</summary>
-    /// <param name="source">Font file bytes. CFF-outline (OTTO), variable and color fonts are rejected.</param>
+    /// <summary>Copies and validates a font with TrueType or CFF outlines: a plain sfnt, WOFF, WOFF2, or the first face of a collection.</summary>
+    /// <param name="source">Font file bytes. CFF2-outline and color fonts are rejected; a variable TrueType font prints its default instance.</param>
     /// <param name="maxBytes">Maximum accepted size in bytes, of the file and of the decoded font; must be positive.</param>
     /// <param name="cancellationToken">Cancels validation.</param>
     /// <returns>An immutable font that can be shared across conversions and threads.</returns>
@@ -266,6 +276,11 @@ public sealed class PdfFont
     {
         if (glyph >= advances.Length)
             throw new FactsPdfException("FPDF1501", "Invalid glyph index.");
+        if (Cff is not null)
+        {
+            var (minY, maxY) = Cff.GlyphVerticalBounds(glyph);
+            return (minY * scale, maxY * scale);
+        }
         var longLoca = S16(Directory.Table("head", 54), 50) == 1;
         var loca = Directory.Table("loca", (advances.Length + 1) * (longLoca ? 4 : 2));
         long start = longLoca ? U32(loca, glyph * 4) : U16(loca, glyph * 2) * 2L;

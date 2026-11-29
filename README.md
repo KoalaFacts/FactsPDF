@@ -56,8 +56,8 @@ stdin/stdout). Common options:
 | `--page-numbers` | Append ` \| N` to the footer (or show the number alone) |
 | `--page-furniture file.json` | Styled left/centre/right header and footer regions, `{page}`/`{pages}` labels ([guide](docs/page-furniture-cli.md)) |
 | `--page-size a4\|letter`, `--landscape` | Paper size and orientation (default A4 portrait) |
-| `--page-width 148mm --page-height 210mm` | Custom paper size (pt/px/mm/cm/in) |
-| `--margin 15mm` | Uniform page margin (default 36pt) |
+| `--page-width 148mm --page-height 210mm` | Custom paper size (pt/px/mm/cm/in/pc/q) |
+| `--margin 15mm` | Uniform page margin in pt/px/mm/cm/in/pc/q (default 36pt) |
 | `--title`, `--author`, `--subject`, `--keywords` | PDF document properties |
 | `--font`, `--font-bold`, `--font-italic`, `--font-bold-italic` | TrueType font files, see [below](#fonts-and-images) |
 | `--font-face path`, `--font-family name=path`, `--font-generic generic=family`, `--font-resource url=path` | Register families for CSS `font-family`, map generic families, bind `@font-face` sources (TTF, WOFF, WOFF2, TTC), see [font families](docs/font-styles.md#font-families-and-font-face) |

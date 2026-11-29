@@ -244,7 +244,7 @@ def main():
         if b'] TJ' not in word_qdf.read_bytes():
             raise AssertionError('Native report does not contain PDF TJ word displacement')
         bad_words = temp / 'word-gap-invalid.html'
-        bad_words.write_text("<p style='word-spacing:-1pt'>Keep the original report</p>",
+        bad_words.write_text("<p style='word-spacing:12%'>Keep the original report</p>",
                              encoding='utf-8')
         words_pt_pdf.write_bytes(b'keep-existing')
         word_failure = subprocess.run([str(exe), str(bad_words), str(words_pt_pdf), '--overwrite'],
@@ -436,7 +436,7 @@ def main():
         run('qpdf', '--check', line_pdf)
         if rgb_pdf.read_bytes() != line_pdf.read_bytes():
             raise AssertionError('Native AOT computed line-height does not match actual pt line boxes')
-        bad.write_text("<p style='line-height:0%'>Invalid zero line height</p>",
+        bad.write_text("<p style='line-height:-10%'>Invalid negative line height</p>",
                        encoding='utf-8')
         proc = subprocess.run([str(exe), str(bad), str(sample_pdf), '--overwrite'],
                               capture_output=True, timeout=120)
@@ -444,7 +444,7 @@ def main():
             raise AssertionError('Native AOT accepted invalid percent line-height')
         if sample_pdf.read_bytes() != b'keep-existing':
             raise AssertionError('Rejected line height modified existing PDF')
-        bad.write_text("<p style='font-size:200em'>Invalid relative font size</p>",
+        bad.write_text("<p style='font-size:-2em'>Invalid relative font size</p>",
                        encoding='utf-8')
         proc = subprocess.run([str(exe), str(bad), str(sample_pdf), '--overwrite'],
                               capture_output=True, timeout=120)
@@ -522,7 +522,9 @@ def main():
         invalid = temp / 'invalid.html'
         for content, code in (
             ("<p style='text-transform:full-width'>Wrong form</p>", b'FPDF1202'),
-            ("<p style='text-transform:uppercase'>caf\\u00e9</p>".replace('\\u00e9', '\u00e9'), b'FPDF1305')
+            # U+01F0 uppercases to J with a combining caron, which needs mark positioning (FPDF1305);
+            # precomposed letters such as e-acute uppercase like Chrome.
+            ("<p style='text-transform:uppercase'>\u01f0</p>", b'FPDF1305')
         ):
             invalid.write_text(content, encoding='utf-8')
             destination.write_bytes(b'keep-existing')
@@ -555,7 +557,6 @@ def main():
         invalid = temp / 'invalid.html'
         for content, code in (
             ("<p style='text-transform:full-width'>Bad</p>", b'FPDF1202'),
-            ("<p style='text-transform:capitalize'>caf\u00e9</p>", b'FPDF1305'),
         ):
             invalid.write_text(content, encoding='utf-8')
             destination.write_bytes(b'keep-existing')
@@ -617,8 +618,8 @@ def main():
             if ''.join(phrase.split()) not in visible:
                 raise AssertionError('Native rem PDF lost searchable text: ' + phrase)
         bad, destination = temp / 'invalid.html', temp / 'preserved.pdf'
-        for declaration in ('font-size:0rem', 'font-size:1000rem',
-                            'line-height:0.001rem', 'line-height:2000rem', 'width:1rex'):
+        for declaration in ('font-size:0rem', 'font-size:-1rem',
+                            'line-height:-0.001rem', 'line-height:-2rem', 'width:1rex'):
             bad.write_text("<html style='font-size:15pt'><body><p style='" +
                            declaration + "'>Invalid</p></body></html>", encoding='utf-8')
             destination.write_bytes(b'keep-existing')
@@ -762,7 +763,7 @@ def main():
                 raise AssertionError('Native relative text spacing report lost text: ' + phrase)
         bad, destination = temp / 'invalid.html', temp / 'existing.pdf'
         for declaration, code in (('letter-spacing:-0.1em', b'FPDF1202'),
-                                  ('word-spacing:-0.1rem', b'FPDF1202'),
+                                  ('word-spacing:1rex', b'FPDF1202'),
                                   ('word-spacing:10%', b'FPDF1202')):
             bad.write_text("<html style='font-size:14pt'><body><p style='" +
                            declaration + "'>Keep existing</p></body></html>", encoding='utf-8')
@@ -1089,7 +1090,7 @@ def main():
         bad = temp / 'bad.html'
         destination = temp / 'existing.pdf'
         for html, code in (
-            ("<p>Invalid<hr></p>", b'FPDF1101'),
+            ("<pre>Invalid<hr></pre>", b'FPDF1101'),
             ("<hr style='margin-top:-2pt'>", b'FPDF1202'),
             ("<hr style='text-align:center'>", b'FPDF1201')
         ):
@@ -1345,7 +1346,7 @@ def main():
         positions = [normalised.find(row) for row in rows]
         if any(p < 0 for p in positions) or positions != sorted(positions) or len(set(positions)) != 40:
             raise AssertionError('Native pica/q PDF lost or reordered a service entry')
-        for invalid in ('padding:-1q', 'margin:1201pc', 'font-size:13pc'):
+        for invalid in ('padding:-1q', 'margin:1201pc', 'font-size:-1pc'):
             bad = temp / 'invalid.html'
             bad.write_text("<section style='" + invalid + "'>Not rendered</section>",
                            encoding='utf-8')
@@ -1383,7 +1384,8 @@ def main():
         if any(p < 0 for p in positions) or len(set(positions)) != 40 or positions != sorted(positions):
             raise AssertionError('Font-size keyword report lost/reordered visible service entries')
         bad = temp / 'invalid.html'
-        bad.write_text("<section style='font-size:140pt'><p style='font-size:larger'>Protected</p></section>",
+        # An unknown keyword fails (a relative size below 1pt now paints at its size, as in Chrome).
+        bad.write_text("<section style='font-size:xxxx-large'><p style='font-size:larger'>Protected</p></section>",
                        encoding='utf-8')
         actual_pdf.write_bytes(b'original-approved-report')
         fail = subprocess.run([str(exe), str(bad), str(actual_pdf), '--overwrite'],

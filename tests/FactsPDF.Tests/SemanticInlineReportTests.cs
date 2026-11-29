@@ -140,8 +140,7 @@ public sealed class SemanticInlineReportTests
             $"<p><{tag} class='unused'>AB</{tag}></p>", "FPDF1201");
     }
 
-    [TestCase("<small style='font-size:999pt'>AB</small>", "FPDF1202")]
-    [TestCase("<p style='font-size:1pt'><small>AB</small></p>", "FPDF1202")]
+    [TestCase("<small style='font-size:-1pt'>AB</small>", "FPDF1202")]
     [TestCase("<del datetime='2026-11-01'>AB</del>", "FPDF1103")]
     [TestCase("<ins cite='https://example.com'>AB</ins>", "FPDF1103")]
     [TestCase("<small><div>Bad nesting</div></small>", "FPDF1101")]

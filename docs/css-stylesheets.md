@@ -204,11 +204,26 @@ is rejected rather than silently applied. The supported destinations are HTTPS
 (ASCII, no credentials) or plain single mailto as written, absolute `http`/`https`
 URLs (fragments included) written exactly as Chrome serializes them, and relative
 references resolved against an absolute `http(s)` `<base href>`, max 2048
-characters; in-document `#fragment` links without a base are not supported; unsupported URLs and extra anchor attributes fail explicitly (an unsupported
+characters, and in-document links (see below); unsupported URLs and extra anchor attributes fail explicitly (an unsupported
 `href` only warns in non-strict mode: the text is drawn as a link with no annotation, see
 [feature notes](feature-notes.md#clickable-https-and-mailto-report-references-source-only)), except
 `target` and hyperlink `rel` types, which are validated and ignored
 (`AnchorTargetRelTests.cs`).
+
+In-document links work as in Chrome's print output. An `href` of `#name`, and
+any reference that resolves to the `<base href>` URL with a fragment, links to
+the first element whose `id` is `name`: the annotation carries `/Dest /name`
+and the catalog's `/Dests` places that named destination at the top-left
+corner of the element's border box (`[page /XYZ left top 0]`, keep the zoom),
+on the page where the box starts; links to one target share one destination.
+A name no element has writes no annotation and no error (Chrome's anchor lookup
+finds nothing either), and an empty `#` names nothing. The target must be a
+block box in normal flow: an inline element, a table part, a flex or grid item
+or an element without a box (`display:none`, metadata, `script`) fails
+`FPDF1103` (non-strict mode warns and writes no annotation). Fragments are ASCII
+letters, digits and `- . _ ~ : / ? @ ! $ & ( ) * + , ; =`; percent escapes,
+spaces, non-ASCII characters and a second `#` fail `FPDF1103`. Delimiters in the
+name are written as `#xx` in the PDF name (`FragmentLinkTests.cs`).
 
 See [report link example](../examples/report-clickable-orders.html),
 `ReportHyperlinksTests.cs` and `verify_stylesheets.py`. Implementation source
@@ -349,7 +364,8 @@ independent review is inferred from the implementation source.
 `@media` rules, and the `media` attribute of a `style` element or a stylesheet
 `link`, are evaluated as Chrome evaluates them when it prints (Media Queries 4):
 the medium is `print` and the viewport is the page area, the page size less the
-margins (the same area `vw` and `vh` resolve against). A block whose query list
+margins (the same area `vw` and `vh` resolve against), as the `@page` size and
+margins leave it. A block whose query list
 does not match is ignored whole, as Chrome ignores it, so its declarations are
 never checked; a matching block applies its rules at their actual **document
 order** with exactly the existing selectors, properties, values, cascade, paint,
@@ -362,21 +378,30 @@ page breaks and budgets.
 | `width`, `height` | The page area in CSS pixels (1px = 0.75pt): plain, `min-`/`max-` and range syntax (`(400px <= width < 700px)`); lengths in `px pt pc in cm mm q em rem` (`em` and `rem` are the initial 16px) and unitless `0` |
 | `aspect-ratio`, `orientation` | Page-area width over height (`16/9`, `1.5`), with `min-`/`max-` and range syntax; `portrait` when the height is at least the width |
 | `color`, `monochrome`, `color-index`, `grid` | The fixed print values of a colour page: `(color)` matches; `monochrome`, `color-index` and `grid` are 0 (all forms; `grid` takes 0 or 1) |
+| `scripting`, `update`, `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast`, `prefers-reduced-transparency`, `forced-colors` | The constants Chrome reports when it prints with no user preference: `scripting: enabled` (Chrome prints with scripting on; FactsPDF runs no script but treats `noscript` as a scripting browser does), `update: none`, `prefers-color-scheme: light`, `no-preference` for the three `prefers-*` features and `forced-colors: none`. Plain and boolean forms (boolean is true unless the value is `none` or `no-preference`); another keyword fails `FPDF1204` |
+
+When an `@page` rule sets the size or a margin and a query reads the page area,
+the stylesheets are read twice: the first pass finds the `@page` rules (wherever
+they are written, before or after the query), the second evaluates every query
+against the page area they leave. If the second pass's `@page` rules leave a
+different area (a page size inside a query that reads the page area), the page
+size depends on itself and the document fails `FPDF1204`; so does an `@page`
+margin in `em`/`rem` when the root font size is not the initial one (the
+queries read the area before the root style is known).
 
 A malformed query (`screen or print`, `only (color)`, `print and`) is `not all`, as
 in Chrome: strict mode fails `FPDF1204`, non-strict mode reports it as a warning
 and lets the other queries of the list decide. These fail `FPDF1204` in both
 modes, because guessing their value could apply a stylesheet Chrome does not:
 media features whose print value FactsPDF does not model (`hover`, `pointer`,
-`any-hover`, `any-pointer`, `resolution`, `color-gamut`, `prefers-*`,
-`scripting`, `update`, `overflow-block`, `overflow-inline`, `display-mode`,
-`device-*`, `-webkit-device-pixel-ratio`, a value form of `color`), unknown feature
-names, general-enclosed conditions (`foo(bar)`, `(foo bar)`), negative or
-non-finite lengths, viewport units and `calc()` in a query, and degenerate ratios.
-Features that read the page area (`width`, `height`, `aspect-ratio`,
-`orientation`) also fail `FPDF1204` together with an `@page` `size` or margin
-(set the page with the writer options instead) and when content wider than the
-page prints scaled down.
+`any-hover`, `any-pointer`, `resolution`, `color-gamut`, `dynamic-range`,
+`inverted-colors`, `prefers-reduced-data`, `overflow-block`, `overflow-inline`,
+`display-mode`, `device-*`, `-webkit-device-pixel-ratio`, a value form of
+`color`), unknown feature names, general-enclosed conditions (`foo(bar)`,
+`(foo bar)`), negative or non-finite lengths, viewport units and `calc()` in a
+query, and degenerate ratios. Features that read the page area (`width`,
+`height`, `aspect-ratio`, `orientation`) also fail `FPDF1204` when content wider
+than the page prints scaled down.
 
 `@supports` answers as Chrome's grammar answers: a declaration test the CSS
 specifications prove invalid (an unknown property, a value its grammar cannot
@@ -392,10 +417,23 @@ with a warning when non-strict. Each declaration test counts against the
 declaration budget.
 
 `@media` and `@supports` nest in one another, in style rules and in `@layer`;
-inside a matching block `@keyframes`, `@page`, `@media`, `@supports` and `@layer`
-are allowed, other at-rules and loose declarations fail `FPDF1204`. `@container`
-needs size containment, which is not implemented: it fails `FPDF1204` (`FPDF1203`
-nested in a style rule). NUnit: `MediaQueryTests.cs`, `SupportsRuleTests.cs`,
+inside a matching block `@keyframes`, `@page`, `@media`, `@supports`,
+`@container` and `@layer` are allowed, other at-rules and loose declarations
+fail `FPDF1204`.
+
+`@container` is evaluated as Chrome evaluates it on this page: `container-type`
+is always `normal` (the only accepted value), so no element is a size container
+and a size query (`width`, `height`, `inline-size`, `block-size`,
+`aspect-ratio`, `orientation`, the range syntax, with or without a container
+name, negated with `not` or joined with `and`/`or`) finds no query container and
+never holds for any element. The block is validated and dropped, at the top
+level, inside `@media`/`@supports`/`@layer` and nested in style rules, and the
+page is byte-identical to the page without it. A `style()` or `scroll-state()`
+query, and a block holding `@layer`, `@keyframes` or any at-rule other than
+`@media`, `@supports` and `@container`, fail `FPDF1204` (`FPDF1203` nested in a
+style rule); a malformed prelude (no condition, the name `none`, `and` mixed
+with `or`) fails `FPDF1204`, or is dropped with a warning when non-strict.
+NUnit: `MediaQueryTests.cs`, `SupportsRuleTests.cs`, `ContainerQueryTests.cs`,
 `PrintMediaReportTests.cs`.
 
 ## External stylesheets and `@import`
@@ -711,8 +749,8 @@ font sizing.
 
 The values change actual PDF text metrics, wrapping, line placement and
 page breaks. Existing `inherit/initial/unset`, supported element scopes and
-source-order cascade remain intact. Unsupported keywords, `calc()` and
-relative results outside 1–144pt reject with `FPDF1202`, preserving
+source-order cascade remain intact. Unsupported keywords and zero reject with `FPDF1202` (see the `font-size` row of the
+property table for the full range), preserving
 existing PDF bytes and output position. This is neither font family
 matching, an arbitrary `font` shorthand nor general CSS Fonts support.
 
@@ -742,7 +780,7 @@ shorthands/longhands (including LTR logical sides), width/height constraints
 and painted border/corner geometry as equivalent physical lengths. Existing
 per-property applicability, box sizing, cascade, `!important`, inheritance,
 fragmentation, resource limits and error codes are unchanged. For example,
-`font-size:13pc` exceeds 144pt and `padding:-1q` rejects `FPDF1202`,
+`font-size:-1pc` and `padding:-1q` reject `FPDF1202`,
 preserving any existing PDF output.
 
 This does **not** support unknown CSS properties/elements, `calc()`,
@@ -1781,7 +1819,7 @@ Font paths are examples, not shipped files. The fontless ASCII mode still works.
 
 | Area | Supported |
 | --- | --- |
-| Stylesheet source | Embedded `style` at head, document or supported container level |
+| Stylesheet source | Embedded `style` at head, document, supported container, paragraph or inline level (not a direct list child or in a table) |
 | Type and media | type absent/empty/text/css (any other `type`, ASCII case-insensitively, is not a stylesheet: the whole element is ignored in both modes, as Chrome 158 ignores `text/less`, `text/css; charset=utf-8` and ` text/css`); media evaluated as a [print media query list](#media-queries-supports-and-container) (a style whose media does not match is not applied) |
 | External stylesheets | `link rel=stylesheet` and `@import` with caller-supplied text ([contract](#external-stylesheets-and-import)) |
 | Simple selectors | `p`, `*`, `.note`, `#summary` |
@@ -1849,12 +1887,12 @@ Selectors are parsed from CSS Syntax components (`CssSelectorParser`) as Chrome 
 - `:not()` takes selector lists with combinators (`:not(div > p, .a + .b)`) and is not forgiving. `:has()` takes relative selectors (`> p`, `+ h2`, `~ .x`, `p b`); `:has()` inside `:has()` is invalid. Matching walks the document tree from the right, tries each (compound, element) pair once, caches `:has()` answers per element and charges every step to `MaxCssMatchOperations` (`FPDF1205`).
 - `:nth-child(An+B of S)` and `:nth-last-child(An+B of S)` count the siblings that match the selector list `S` (the keyword is lower-case `of`, as in Chrome); `:nth-of-type()` has no `of` form.
 - `:lang(range)` takes one identifier (Chrome 158 accepts no list, string or wildcard) and matches the nearest `lang` attribute by prefix up to a hyphen, ASCII case-insensitively; an empty `lang` means no language. `:dir(ltr)` matches every element (every run is laid out left to right), `:dir(rtl)` none. `:link` and `:any-link` match `a` and `area` with `href` (and svg `a` with `href` or `xlink:href`); `:read-write` matches `contenteditable` elements and what they contain, `:read-only` the other HTML elements.
-- A printed page has no user action, focus, visited link, URL fragment, fullscreen, popover, media playback or form interaction, so `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:visited`, `:target`, `:fullscreen`, `:modal`, `:popover-open`, `:open`, `:user-valid`, `:user-invalid`, `:autofill`, `:host`, `:host()`, `:state()`, the media states and the form states (`:enabled`, `:disabled`, `:checked`, `:required`, `:valid`, ...) never match, and `:not(:hover)` matches everything. Every element the reader accepts is a plain content element, so the form states match nothing until a control element is added (see `CssElementState`).
+- A printed page has no user action, focus, visited link, URL fragment, fullscreen, popover, media playback or form interaction, so `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:visited`, `:target`, `:fullscreen`, `:modal`, `:popover-open`, `:open`, `:user-valid`, `:user-invalid`, `:autofill`, `:host`, `:host()`, `:state()`, and the media states never match, and `:not(:hover)` matches everything. The form states follow the markup (see `CssElementState`): `:checked` (a checkbox or radio button with `checked`, an option with `selected`), `:enabled` and `:disabled` (input, button, select, textarea, fieldset, option and optgroup; disabled by the element's own `disabled`, an ancestor `fieldset disabled` or, for an option, its optgroup's), `:read-write` (a text-like input or textarea that is neither `readonly` nor disabled; other inputs and buttons are `:read-only`), `:placeholder-shown` (an empty text-like input whose placeholder has a character other than a line break; on a textarea with a placeholder it fails `FPDF1203`, since its emptiness is its content) and `:default` on a checkbox, radio button or option. `:required` and `:optional` on an input, `:valid` and `:invalid` on a control, fieldset, form or output, `:default` on a submit button and `:indeterminate` on a radio button depend on validation or on other controls and fail `FPDF1203` where they could match; elsewhere they match nothing, as do `:in-range` and `:out-of-range` (only number, range and date inputs, which are not supported) (`FormStateSelectorTests.cs`).
 - Attribute selectors read every attribute the markup carries. An attribute name is any run of characters except white space, quotes, `/`, `<`, `=` and `>`, lower-cased in ASCII only, so `[data-x]`, `[a\:b]`, `[é]` and `[*|href]` work; element and attribute names match ASCII case-insensitively in HTML documents. The values of the HTML enumerated attributes (`type`, `dir`, `rel`, `target`, `lang`, `align`, ...) compare ASCII case-insensitively on HTML elements, every other value case-sensitively, and the `i` flag folds ASCII letters. Chrome 158 does not know the `s` flag, so it makes the selector invalid. Empty operands of `^=`, `$=`, `*=` and `~=` match nothing and `|=""` matches only an empty value. An attribute that HTML or SVG defines and the reader does not model still fails `FPDF1103` (`align`, `border`, `popover`); an attribute neither defines, and `role`, `aria-*`, `tabindex`, `contenteditable` and the other global attributes that print nothing, are accepted and kept.
 - Identifiers use the full CSS escape syntax (`#\31 23`, `.a\:b`, `.\1F600`, non-ASCII names); an ID selector must be an identifier (`#1a` is invalid, `#\31 a` is not). Class and ID values compare case-sensitively.
 - `@namespace [prefix] url(...)|"..."` must precede every rule but `@charset`, `@import` and `@layer` statements; a late or malformed one is dropped (`FPDF1204` in strict mode). `ns|E`, `*|E`, `|E`, `ns|*` and `[ns|attr]` follow Chrome in HTML documents: HTML elements are in the XHTML namespace and the descendants of an svg element in the SVG namespace (except inside `foreignObject`, `desc` and `title`); a default namespace limits every compound, also inside `:not()` and `:is()`; an undeclared prefix is invalid; `|E`, MathML and any other URI select nothing.
 - The nesting selector `&` may stand anywhere (`.x &`, `& + &`, `span&`, `:not(&)`): a single parent selector merges into its compound, a parent list or a complex parent becomes `:is()`, so no expansion limit applies.
-- Pseudo-elements: `::before` and `::after` are generated boxes; `::marker`, `::first-line` and `::first-letter` are valid and fail `FPDF1203`; the others Chrome accepts (`::selection`, `::placeholder`, `::backdrop`, `::-webkit-scrollbar`, `::part()`, ...) paint nothing in a static print, so their rules never match. An unknown pseudo-class or pseudo-element, an unbalanced combinator and the other forms Chrome rejects are invalid: strict mode fails `FPDF1203`, non-strict mode drops the rule.
+- Pseudo-elements: `::before` and `::after` are generated boxes; `::marker`, `::first-line`, `::first-letter` and `::details-content` (the box holding a `details`' content, whose styles would paint and could show a closed details' content) are valid and fail `FPDF1203`; the others Chrome accepts (`::selection`, `::placeholder`, `::backdrop`, `::-webkit-scrollbar`, `::part()`, ...) paint nothing in a static print, so their rules never match. An unknown pseudo-class or pseudo-element, an unbalanced combinator and the other forms Chrome rejects are invalid: strict mode fails `FPDF1203`, non-strict mode drops the rule.
 
 ### Conditional group rules
 
@@ -1866,7 +1904,7 @@ The block of `@media`, `@supports`, `@layer`, `@container`, `@scope` and `@start
 
 ### CSS nesting
 
-A style rule may hold declarations and rules: `.card{color:navy; .title{font-weight:bold} &.wide{width:200pt} > p{margin:0} + .note{color:gray} .dark &{color:white}}`. The nesting selector `&` (written, or implied before a selector without one, as a descendant) stands for the parent's selector list as `:is()` does: each resolved selector replaces it with one parent selector, merged into the compound it is written in, and carries the specificity of the most specific parent selector. Declarations after a nested rule apply at their own position in the cascade order. `@media`, `@supports` and `@layer` nest inside style rules (their declarations apply to the parent selector) and in one another; at the top level `&` is the root element. A parent selector with combinators (`div > p{& span{...}}`) can be replaced only by a leading `&` (it resolves to `div > p span`); `.x &`, `& + &` and other uses would need `:is()` to match a complex selector and fail `FPDF1203`, as do a type selector merged with `&` (`span&`), `&` inside `:not()` and a rule nested under a pseudo-element. Several `&` expand to at most 64 selectors and each resolved selector counts against the selector budget. Other nested at-rules (`@container`, `@scope`) fail `FPDF1203`. NUnit: `CssNestingTests.cs`.
+A style rule may hold declarations and rules: `.card{color:navy; .title{font-weight:bold} &.wide{width:200pt} > p{margin:0} + .note{color:gray} .dark &{color:white}}`. The nesting selector `&` (written, or implied before a selector without one, as a descendant) stands for the parent's selector list as `:is()` does: each resolved selector replaces it with one parent selector, merged into the compound it is written in, and carries the specificity of the most specific parent selector. Declarations after a nested rule apply at their own position in the cascade order. `@media`, `@supports`, `@container` and `@layer` nest inside style rules (their declarations apply to the parent selector) and in one another; a nested `@container` size query never holds ([container queries](#media-queries-supports-and-container)). At the top level `&` is the root element. Where `&` cannot be merged into one compound (a parent with combinators outside the first compound, `.x &`, `& + &`, `span&`, `:not(&)`, a parent list) it stands for the parent list as `:is()`, which matches complex selectors, so each `&` costs one compound and no expansion limit applies; each resolved selector counts against the selector budget. A rule nested under a selector ending in a pseudo-element (`p::before{.x{}}`), nested `@scope` and a nested `@container` style query fail `FPDF1203`. NUnit: `CssNestingTests.cs`.
 
 ### Cascade layers
 
@@ -1927,8 +1965,16 @@ cascade and layout read the same tree as Chrome (`HtmlTreeBuilderTests.cs`):
   elements match selectors like written ones and count against no limit.
 - **Stray end tags** with no open element of their name in scope are ignored,
   as the parser ignores them (`</div>` with no open `div`, `</img>`,
-  `</base>`). `</p>` without an open `p` (the parser inserts an empty
-  paragraph) and `</br>` (read as a `br`) still fail `FPDF1101`.
+  `</base>`). `</p>` without an open `p` inserts an empty paragraph, as the
+  parser does (`<div>A</p>B</div>` prints like `<div>A<p></p>B</div>`), and
+  `</br>` is a `br` start tag without attributes.
+- **Ignored start tags:** a `form` start tag while the parser's form element
+  pointer is set (from the last `form` start tag until the next `</form>`, even
+  when another end tag already closed that form) is ignored with its
+  attributes, so `<form><form>A</form>B</form>` prints like
+  `<div>A</div>B`; a repeated `head` start tag is ignored with its attributes.
+  A repeated `html` or `body` start tag with attributes (which the parser
+  merges into the existing element) still fails `FPDF1101`.
 - **End of input** closes every open element, so `<div><p>A` prints like
   `<div><p>A</p></div>`.
 - **Not reproduced:** the parser closes a formatting element (`a`, `b`, `big`,
@@ -1964,8 +2010,10 @@ as in Chrome; whether a decoded character prints still depends on the fonts.
 they name an encoding FactsPDF decodes: UTF-8, UTF-16 (LE, BE) or windows-1252
 under any of its Encoding Standard labels (`latin1`, `iso-8859-1`, `ascii`,
 `us-ascii`, `cp1252`, ...). Any other label fails `FPDF1103`, and so do other
-pragmas (`refresh`, `content-language`, `default-style`, ...); `X-UA-Compatible`
-is accepted. The CLI reads bytes and sniffs them as Chrome does: a UTF-8 or
+pragmas (`content-language`, `default-style`, a zero-delay `refresh`, ...);
+`X-UA-Compatible`, a `refresh` with a delay of a second or more and a
+`Content-Security-Policy` without style, image, font or base-URL directives are
+accepted (see the meta note in [feature notes](feature-notes.md)). The CLI reads bytes and sniffs them as Chrome does: a UTF-8 or
 UTF-16 byte order mark, then a meta declaration found by the HTML prescan (every
 tag of the first 1024 bytes, then on while the document is still in head), then
 UTF-8. Malformed UTF-8 or UTF-16 fails instead of printing replacement
@@ -2025,7 +2073,7 @@ The table below is the contract (class A: invalid, dropped as a browser drops it
 | A | `FPDF1202` | `padding` with `auto` and a border width as a percentage (the whole declaration, including the shorthands) | Dropped; the message says Invalid CSS |
 | B | `FPDF1201` | A property the specifications or Chrome know but FactsPDF does not render (`grid-template-columns`, `table-layout`), and every applicability rule (box properties on inline text, list properties outside lists, margins in table cells, …) | Fails |
 | B | `FPDF1202` | A valid value FactsPDF does not render: `position:absolute`, `display:flex`, `font-style:oblique`, `transform:rotate(5deg)`, `background:url(…)`, a computed size outside the renderer's range, a CSS-wide keyword the property cannot render (`display:initial`, also from `var(--x, initial)`), and a `var()` declaration whose `unset` the renderer cannot render (`display:var(--missing)` computes to `inline`) | Fails |
-| B | `FPDF1203` | Valid selectors FactsPDF does not match: the pseudo-elements `::marker`, `::first-line` and `::first-letter` | Fails |
+| B | `FPDF1203` | Valid selectors FactsPDF does not match: the pseudo-elements `::marker`, `::first-line`, `::first-letter` and `::details-content` | Fails |
 | B | `FPDF1204` | Known at-rules (`@font-face`, `@container`, `@namespace`, `@charset`, …), `@page` forms outside [its supported subset](#css-page-paper-margins-and-margin-boxes) (page selectors such as `@page :first`), unmodelled media features (`@media (hover)`, also in a `media` attribute), undecidable `@supports` tests, declarations directly inside `@media`, and `link` stylesheets or `@import` whose text was not supplied | Fails |
 | B | `FPDF1202` | A valid value FactsPDF does not render: `position:absolute`, `display:flex`, `font-style:oblique -10deg`, `transform:rotate(5deg)`, `background:url(…)`, a computed size outside the renderer's range, a CSS-wide keyword the property cannot render (`display:initial`, also from `var(--x, initial)`), and a `var()` declaration whose `unset` the renderer cannot render (`display:var(--missing)` computes to `inline`) | Fails |
 | B | `FPDF1203` | Valid selectors FactsPDF does not match: other pseudo-classes and pseudo-elements (`:hover`, `::before`, `:not(…)`), `&` needing `:is()` to match a complex selector | Fails |
@@ -2063,18 +2111,18 @@ Renderer initial values are the writer's base font size (`WithFonts(f => f.Size(
 
 | Property | Values / applicability |
 | --- | --- |
-| font-size | pt/px/mm/cm/in lengths, positive parent-relative percentages and `em`, or positive `rem` relative to the computed `html` root font (configured initial font when absent); computed 1–144pt |
+| font-size | pt/px/mm/cm/in/pc/q lengths, positive parent-relative percentages and `em`, positive `rem` relative to the computed `html` root font (configured initial font when absent), keywords, viewport units and math functions. Any positive computed size, as in Chrome: there is no upper limit below Chrome's own clamp to 10000px (7500pt), and an absolute size may be below 1pt; a line taller than the page fails at layout (`FPDF1302`). `font-size:0` (text laid out with no size) fails `FPDF1202` (a relative size below 1pt paints at its computed size: Chrome applies no minimum font size when it prints); `ex`/`ch`/`lh`/`cap`/`ic` sizes fail `FPDF1202` ([`FontSizeRangeTests`](../tests/FactsPDF.Tests/FontSizeRangeTests.cs)) |
 | font-weight | `normal`, `bold`, `bolder`, `lighter` and any number from 1 to 1000 (CSS Fonts 4), including equivalent numeric CSS tokens; `bolder`/`lighter` follow the CSS Fonts 4 table from the inherited weight (lighter than 900 is 700). The weight drives [font matching](font-styles.md#font-families-and-font-face): against a registered or `@font-face` family the CSS Fonts 4 order picks the face; against the explicit default chains above 500 is bold. A face lighter than the request is emboldened as Chrome does it ([synthesized styles](font-styles.md#synthesized-bold-and-italic); `font-synthesis-weight:none` prints it as it is); 0 and above 1000 fail `FPDF1202` |
 | font-style | `normal`, `italic` and `oblique` with an optional angle from 0deg to 90deg; italic and oblique match italic (or oblique) faces, `oblique 0deg` is upright. An upright-only family asked for italic is slanted as Chrome does it (`font-synthesis-style:none` prints it upright); a negative oblique angle fails `FPDF1202` |
 | font-synthesis, font-synthesis-weight, font-synthesis-style | `none` or any of `weight`, `style`, `small-caps`, `position` (the shorthand), `auto` or `none` (the longhands), inherited: they allow or forbid the bold and italic Chrome synthesizes for a face that lacks them ([synthesized styles](font-styles.md#synthesized-bold-and-italic)); a forbidden synthesis prints the face as it is |
 | font-stretch | A keyword (`ultra-condensed` … `ultra-expanded`) or a non-negative percentage, inherited; it narrows font matching before style and weight (faces' widths come from the OS/2 width class or the `@font-face` descriptor). With only the default chains it changes nothing, as with a single installed face |
 | font | The CSS Fonts shorthand `[font-style \|\| font-variant \|\| font-weight \|\| font-stretch]? font-size [/ line-height]? font-family#`, with at most four `normal` keywords among the leading ones, a CSS-wide keyword (`inherit`, `initial`, `unset`, `revert`, `revert-layer`) or a system font keyword. It expands into the longhands at the declaration's own position, with its specificity, `!important` and origin, and every part is validated and compiled by the code of its longhand (`font-style`, `font-weight`, `font-stretch`, `font-family`, `font-size` and `line-height` change the face, size and line height; `font-variant` keeps no state and is validated and dropped), so the page bytes equal the page with the equivalent longhand declarations (`font:bold italic 14px/2 F` is `font-style:italic;font-weight:bold;font-size:14px;line-height:2`). The longhands the shorthand covers but does not mention are reset to their initial value: `font-style`, `font-weight`, `font-stretch` and `line-height` to `normal` (a later `font:12pt F` overrides an earlier `font-weight:bold` and `line-height:40pt`, and a later `font-weight:bold` still overrides the earlier `font`); `font-variant`, `font-size-adjust`, `font-kerning`, `font-feature-settings`, `font-variation-settings`, `font-optical-sizing`, `font-language-override` and the `font-variant-*` longhands hold no state here, so their reset changes nothing. A CSS-wide keyword applies to every covered longhand. `var()`, inline `style` and tables and lists work as for the longhands. Values the longhand cannot draw fail exactly as it does, at the offending token, in strict and non-strict mode: `small-caps` (`FPDF1202`, font-variant), a negative oblique angle (`FPDF1202`, font-style), a zero or out-of-range size, and an empty family string. System font keywords (`caption`, `icon`, `menu`, `message-box`, `small-caption`, `status-bar`, any case, and Chrome's `-webkit-small-control`, `-webkit-mini-control`, `-webkit-control`) name the platform's UI font, which FactsPDF never discovers, and fail `FPDF1202`. A value that is invalid per the specifications (no size or no family, a repeated keyword, more than four `normal`, a weight outside 1-1000, a stray or doubled comma, a CSS-wide keyword or `default` among the families, a keyword together with a system font) fails `FPDF1202` in strict mode and is dropped with a warning in non-strict mode, as Chrome drops it. `font` is not accepted inside a page-margin box (`FPDF1201`; use `font-size`, `font-weight`, `font-style` and `font-family` there). `line-height:normal` stays the fixed 1.2 ([`FontShorthandTests`](../tests/FactsPDF.Tests/FontShorthandTests.cs)) |
-| line-height | Unitless 1–10, `normal` (the default: the first font's ascent, descent and line gap; 1.2 for the built-in font), positive `%`/`em` (at most 10× element font), positive `rem` (computed root font), or `pt/px/mm/cm/in` lengths; computed 0.1–1440pt, inherited as fixed points except unitless/normal |
-| color | #rgb/#rrggbb (and #rgba/#rrggbbaa); 148 named colours, transparent; bounded rgb()/rgba()/hsl()/hsla() with alpha ([translucent colours](#translucent-colours)) |
+| line-height | `normal` (the default: the first font's ascent, descent and line gap; 1.2 for the built-in font), any non-negative unitless multiplier, `%`/`em` (element font), `rem` (computed root font), `ex`/`ch` (element font), `lh` (the parent's line height), `rlh` (the root's), or `pt/px/mm/cm/in/pc/q` lengths, zero included, as in Chrome; inherited as fixed points except unitless/normal. A line box taller than the page fails at layout (`FPDF1302`); negative values fail `FPDF1202` ([`LineHeightUnitsTests`](../tests/FactsPDF.Tests/LineHeightUnitsTests.cs)) |
+| color | #rgb/#rrggbb (and #rgba/#rrggbbaa); 148 named colours, transparent; rgb()/rgba(), hsl()/hsla() and hwb() with the full CSS Color 4 channel grammar (legacy comma form with channels of one type; modern space form with numbers and percentages mixed, `none`, fractional and out-of-range channels clamped as Chrome clamps them, any finite hue, calc()/min()/max()/clamp() of numbers and percentages in a channel), lab()/lch()/oklab()/oklch()/color() ([modern colour functions](feature-notes.md#modern-colour-functions)), all with alpha ([translucent colours](#translucent-colours)). Relative colour syntax (`from`), `color-mix()`, `light-dark()`, system colours and angles inside a math function fail `FPDF1202` ([`CssColorChannelTests`](../tests/FactsPDF.Tests/CssColorChannelTests.cs)) |
 | text-align | left/center/right; bounded `justify` distributes retained U+0020 spaces only on automatically wrapped report lines via measured PDF `TJ` gaps; final/explicit-break lines stay ragged; start/end, RTL and CJK inter-character justification unsupported |
 | white-space | `normal` (default), `nowrap`, scoped `pre-line`, bounded `pre-wrap` and unwrapped `pre` on explicit `p` / `h1`–`h6` or supported `<pre>`, inherited from `html`/`body`/ordinary report `div`/`section`/`article`/`blockquote`; `pre-line` collapses spaces, `pre-wrap` retains each space and soft-wraps, `pre` retains each space and source break without auto-wrap; tab stops fail `FPDF1305` in preserving modes |
 | letter-spacing | Supported report text and inline spans: `normal`, nonnegative 0–1000pt print lengths, or scoped `em` (own computed font) / `rem` (computed root); resolved to fixed points before real PDF glyph advances, wrapping, centring and decorations; negative/%/calc unsupported |
-| word-spacing | Supported text and inline spans: `normal`, 0–1000pt nonnegative print lengths or scoped `em` (own final font) / `rem` (root font); computed extra advance after each collapsed U+0020 affects real PDF placement, wrapping, alignment, decorations and pagination; negative/%/calc rejected. Not full CSS Text. |
+| word-spacing | Supported text and inline spans: `normal`, any print length (negative included, as in Chrome), `em` (own final font), `rem` (root font), `ex`/`ch`/`lh`/`rlh`, viewport units and calc(); the computed extra advance after each collapsed U+0020 (narrower for a negative value) affects real PDF placement, wrapping, alignment, decorations and pagination; percentages are invalid in Chrome and fail `FPDF1202`. Not full CSS Text. |
 | text-indent | Explicit `p` / `h1`–`h6` outside table cells, or inherited from `html`/`body` and ordinary report containers (including flat fixed-column cell paragraphs): nonnegative `pt/px/mm/cm/in/%`, scoped `em` / `rem`, or zero; percentages use the final paragraph content width; only the first logical line indents (with cell alignment handled in glyph placement), later wrap/`br`/page fragments retain normal x; direct table-cell declarations still reject; unfit words fail `FPDF1302` without replacing the output |
 | text-decoration, text-decoration-line | none/underline/line-through as a single value; real PDF text-run decoration, current text colour, no full browser decoration features |
 | margin-top, margin-bottom | Ordinary p/pre/headings, div/section/article/blockquote report panels and standalone hr support nonnegative print/rem/em/% lengths or zero. Vertical percentage bases are containing content widths, affecting real PDF outside margins and pagination. Direct percentage margins in lists/tables and table-cell p rem/em remain unsupported. `ul`, `ol`, `menu`, `li` and `table` also take lengths, `em`/`rem` and CSS-wide keywords; vertical margins of all block boxes collapse as in CSS 2 and are truncated at unforced page breaks ([block margin collapsing](#current-source-block-margin-collapsing-and-list-and-table-margins)). |
@@ -2096,21 +2144,21 @@ Renderer initial values are the writer's base font size (`WithFonts(f => f.Size(
 | font-family | A comma-separated list of family names (one string, or a sequence of identifiers) and generic families (`sans-serif`, `monospace`, `system-ui`, ...), any case, `!important` and CSS-wide keywords, on any element; validated and dropped. No font is ever discovered or matched by name: the supplied font chain (or the standard Courier fallback) is the only installed font, so every list falls back to it, as a browser does when none of the named families is installed, and the PDF is byte-identical to the page without it. `monospace` also uses that chain. Empty entries (`Arial,`), a string mixed with identifiers (`'Open' Sans`), lengths, functions such as `var()`, `default` and CSS-wide keywords inside a list fail `FPDF1202`. `@font-face` remains unsupported; the family part of the `font` shorthand is validated and dropped the same way. |
 | position, float, clear, overflow, overflow-x, overflow-y, visibility, z-index, opacity, box-shadow, text-shadow, transform, filter, background-image, clip-path, backdrop-filter, mix-blend-mode, isolation, font-feature-settings (also `-webkit-`/`-moz-`), font-variation-settings, font-variant-ligatures, font-variant-numeric, font-optical-sizing, font-size-adjust, font-variant, font-variant-caps, font-variant-east-asian, font-variant-alternates, font-variant-position, font-language-override, font-variant-emoji, font-palette, text-emphasis, text-emphasis-style, direction, unicode-bidi, writing-mode, text-orientation, text-combine-upright, column-count, column-width, columns, column-gap, row-gap, gap, column-span, column-fill, column-rule, column-rule-style, text-overflow, line-clamp (and `-webkit-`), box-decoration-break (and `-webkit-`), rotate, scale, translate, perspective, transform-style, mask, mask-image (both also `-webkit-`), shape-outside, hanging-punctuation, hyphenate-character, text-spacing-trim, text-underline-position, background-attachment, background-blend-mode, background-origin, container-type, container, aspect-ratio, mask-repeat, mask-size, mask-origin, mask-clip, mask-mode, mask-composite, mask-type, animation-composition, animation-timeline, animation-range, animation-range-start, animation-range-end, scroll-timeline, scroll-timeline-name, scroll-timeline-axis, view-timeline, view-timeline-name, view-timeline-axis, view-timeline-inset, timeline-scope, view-transition-name, view-transition-class, anchor-name, anchor-scope, position-area, position-try, position-try-fallbacks, position-try-order, overlay, interpolate-size, reading-flow, field-sizing, dynamic-range-limit, caret, caret-animation, caret-shape, text-wrap-style, text-box, text-box-trim, text-box-edge, paint-order, math-style, math-shift, contain-intrinsic-size, contain-intrinsic-width, contain-intrinsic-height, contain-intrinsic-block-size, contain-intrinsic-inline-size, transform-box, top, right, bottom, left, inset, inset-block, inset-inline, inset-block-start, inset-block-end, inset-inline-start, inset-inline-end, border-image, border-image-source, border-collapse, border-spacing, empty-cells, caption-side, offset-path, offset-rotate, offset-anchor, initial-letter, text-emphasis-color, zoom, contain, content-visibility, line-break, text-justify, image-rendering | Initial value only, on any element: `position:static`, `float:none`, `clear:none`, `overflow*:visible`, `visibility:visible`, `z-index:auto`, `opacity:1` or `100%`, `box-shadow`/`text-shadow`/`transform`/`filter`/`background-image`/`clip-path`/`backdrop-filter:none`, `mix-blend-mode:normal`, `isolation:auto`, `font-feature-settings`/`font-variation-settings`/`font-variant-ligatures`/`font-variant-numeric`/`font-stretch:normal`, `font-optical-sizing:auto`, `font-size-adjust:none`, `font-variant`/`font-variant-caps`/`font-variant-east-asian`/`font-variant-alternates`/`font-variant-position:normal`, `font-language-override`/`font-variant-emoji`/`font-palette:normal`, `text-emphasis`/`text-emphasis-style:none`, `direction:ltr`, `unicode-bidi:normal`, `writing-mode:horizontal-tb`, `text-orientation:mixed`, `text-combine-upright:none`, `column-count`/`column-width`/`columns:auto`, `column-gap:normal`, `column-span`/`column-rule`/`column-rule-style:none`, `column-fill:balance`, `text-overflow:clip`, `line-clamp`/`-webkit-line-clamp:none`, `box-decoration-break`/`-webkit-box-decoration-break:slice`, `rotate`/`scale`/`translate`/`perspective:none`, `transform-style:flat`, `mask`/`mask-image`/`-webkit-mask`/`-webkit-mask-image`/`shape-outside:none`, `hanging-punctuation:none`, `hyphenate-character`/`text-underline-position:auto`, `text-spacing-trim:normal`, `background-attachment:scroll`, `background-blend-mode:normal`, `background-origin:padding-box`, `container-type:normal`, `container:none`, `aspect-ratio:auto`, `mask-repeat:repeat`, `mask-size:auto`, `mask-origin`/`mask-clip:border-box`, `mask-mode:match-source`, `mask-composite:add`, `mask-type:luminance`, `animation-composition:replace`, `animation-timeline`/`view-timeline-inset:auto`, `animation-range`/`animation-range-start`/`animation-range-end:normal`, `scroll-timeline`/`scroll-timeline-name`/`view-timeline`/`view-timeline-name`/`timeline-scope`/`view-transition-name`/`view-transition-class:none`, `scroll-timeline-axis`/`view-timeline-axis:block`, `anchor-name`/`anchor-scope`/`position-area`/`position-try`/`position-try-fallbacks`/`overlay:none`, `position-try-order:normal`, `interpolate-size:numeric-only`, `reading-flow:normal`, `field-sizing:fixed`, `dynamic-range-limit:no-limit`, `caret`/`caret-animation`/`caret-shape:auto`, `text-wrap-style`/`text-box-edge:auto`, `text-box-trim:none`, `text-box`/`paint-order`/`math-style`/`math-shift:normal`, `contain-intrinsic-size` and its `-width`/`-height`/`-block-size`/`-inline-size` longhands at `none`, `transform-box:view-box`, `top`/`right`/`bottom`/`left`/`inset` and the logical `inset-block`/`inset-inline` (with `-start`/`-end`) at `auto` (only `position:static` is accepted, so offsets never move a box), `border-image`/`border-image-source:none`, `border-collapse:separate` and `border-spacing` at one or two zero lengths (`0`, `0 0`; table cells already paint separate border boxes that touch without spacing, so `collapse` and non-zero spacing fail `FPDF1202`), `empty-cells:show` (empty cells already paint their background and borders) and `caption-side:top` (no `caption` element is accepted), `offset-path:none`, `offset-rotate`/`offset-anchor:auto` (no box is placed along a motion path), `initial-letter:normal` (no drop cap is drawn) and `text-emphasis-color:currentcolor` (no emphasis mark is painted), `zoom:normal` (or `1`/`100%`), `contain:none`, `content-visibility:visible`, `line-break`/`text-justify`/`image-rendering:auto` (and CSS-wide keywords, which compute to it). Normal flow already lays out exactly this, so the declaration is validated and dropped and the PDF bytes equal the undeclared page; common reset rules in stylesheets therefore no longer fail. Every other value (`position:absolute`, `float:left`, `overflow:hidden`, `visibility:hidden`, `z-index:1`, `opacity:0.5`, `box-shadow:0 0 2pt #000`, `transform:rotate(90deg)`, `background-image:url(…)`, `font-feature-settings:'tnum'`, `font-stretch:condensed`, `zoom:2`, `contain:layout`, `line-break:anywhere`, `background-attachment:fixed`, `container-type:inline-size`, `aspect-ratio:16 / 9`, `mask-size:cover`, ...) fails `FPDF1202`; no positioning, floats, clipping, hiding, stacking, transparency, shadows, transforms, filters, background images, OpenType feature or variation-axis selection, optical sizing, aspect adjustment, font width selection, zoom, containment, content skipping, alternative line breaking or justification rules, image interpolation control, background blending, container queries or preferred aspect ratios are implemented ([`InitialValueNoOpTests`](../tests/FactsPDF.Tests/InitialValueNoOpTests.cs)) |
 | cursor, pointer-events, user-select (and its `-webkit-`/`-moz-`/`-ms-` spellings), resize, -webkit-user-drag, -webkit-touch-callout, -ms-overflow-style, speak, font-synthesis-small-caps, font-synthesis-position, text-decoration-skip-ink, text-decoration-skip (and `-webkit-text-decoration-skip`), font-kerning, quotes | Any single keyword value, on any element: every CSS UI `cursor` keyword (`auto`, `default`, `pointer`, `text`, `not-allowed`, the `*-resize` cursors, ...), `pointer-events` (`auto`, `none` and the SVG keywords), `user-select` (`auto`, `text`, `none`, `contain`, `all`), `resize` (`none`, `both`, `horizontal`, `vertical`, `block`, `inline`), `-webkit-user-drag` (`auto`, `element`, `none`), `-webkit-touch-callout` (`default`, `none`) and `-ms-overflow-style` (`auto`, `none`, `scrollbar`, `-ms-autohiding-scrollbar`) and `speak` (`auto`, `never`, `always` and the CSS 2 aural `none`, `normal`, `spell-out` that icon-font stylesheets write), plus CSS-wide keywords. `text-decoration-skip-ink` accepts only `auto` or `none`, and `font-synthesis-small-caps` and `font-synthesis-position` only `none`: the renderer synthesizes no small-caps or super/subscript face and never breaks an underline around descenders, which is what those values allow; `text-decoration-skip-ink:all` and those longhands at `auto` fail `FPDF1202`; the legacy `text-decoration-skip` (normalize.css 7 and Bootstrap 4 write `-webkit-text-decoration-skip:objects` on links) accepts `none`, `auto` or `objects`, since no image or other atomic inline can sit inside a line, while `ink`, `spaces`, `edges` and other values fail `FPDF1202`; `font-kerning` accepts only `auto` or `none`, since no glyph pair is ever kerned (no kern or GPOS data is read), while `font-kerning:normal` and other values fail `FPDF1202`; `quotes` accepts `auto`, `none`, `match-parent` or one or more pairs of strings, since no `q` element or `open-quote`/`close-quote` content is accepted and no quotation mark is ever inserted, while a single string and other values fail `FPDF1202`. They only change how a screen reacts to a pointer, a drag, a long press or a scrollbar, or how a screen reader speaks, or ask for nothing the renderer would do, so the declaration is validated and dropped and the PDF bytes equal the undeclared page. `-webkit-user-select`, `-moz-user-select` and `-ms-user-select` are aliases of `user-select`. Cursor images (`url(...)`), unknown keywords, several components and other prefixes (`-o-user-select`) still fail (`FPDF1202`, or `FPDF1201` for unknown names) ([`InteractionOnlyCssTests`](../tests/FactsPDF.Tests/InteractionOnlyCssTests.cs), [`ScreenGestureHintTests`](../tests/FactsPDF.Tests/ScreenGestureHintTests.cs)) |
-| font-family | A comma-separated list of family names (one string, or a sequence of identifiers) and generic families, any case, `!important` and CSS-wide keywords, on any element, inherited. Each entry is matched against the families this conversion has: an `@font-face` family, else a family the caller registered (`Faces`, `Family`; CLI `--font-face`, `--font-family`), compared ASCII case-insensitively; a generic family (`serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`, `math`) uses the registered family the caller mapped it to (`Generic`; CLI `--font-generic`). Unknown names are skipped, as a browser skips families that are not installed; an unmapped generic family ends the list, because a browser always resolves one, and the explicit default chains (`Regular`/`Bold`/`Italic`/`BoldItalic`, or the standard Courier fallback) stand in for it and for the end of every list. Within a family the CSS Fonts 4 matching algorithm picks the face (stretch, then style, then weight); characters the matched faces lack fall back to the default chain of the text's role. No font is ever discovered: without registrations every list falls back to the default chains and the PDF is byte-identical to the page without it. Where the matched face lacks the bold or italic, it is synthesized as Chrome does it unless `font-synthesis` forbids it. A list that is exactly the generic `monospace`, once mapped, fails `FPDF1202` unless the font size is absolute (`pt`, `px`, ...): Chrome then sizes keyword and relative sizes from its 13px monospace default, which is not implemented (`monospace, monospace` avoids it, as in browsers). Empty entries (`Arial,`), a string mixed with identifiers (`'Open' Sans`), lengths, `default` and CSS-wide keywords inside a list fail `FPDF1202` ([font families](font-styles.md#font-families-and-font-face), `FontFamilyMatchingTests`). |
+| font-family | A comma-separated list of family names (one string, or a sequence of identifiers) and generic families, any case, `!important` and CSS-wide keywords, on any element, inherited. Each entry is matched against the families this conversion has: an `@font-face` family, else a family the caller registered (`Faces`, `Family`; CLI `--font-face`, `--font-family`), compared ASCII case-insensitively; a generic family (`serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`, `math`) uses the registered family the caller mapped it to (`Generic`; CLI `--font-generic`). Unknown names are skipped, as a browser skips families that are not installed; an unmapped generic family ends the list, because a browser always resolves one, and the explicit default chains (`Regular`/`Bold`/`Italic`/`BoldItalic`, or the standard Courier fallback) stand in for it and for the end of every list. Within a family the CSS Fonts 4 matching algorithm picks the face (stretch, then style, then weight); characters the matched faces lack fall back to the default chain of the text's role. No font is ever discovered: without registrations every list falls back to the default chains and the PDF is byte-identical to the page without it. Where the matched face lacks the bold or italic, it is synthesized as Chrome does it unless `font-synthesis` forbids it. A list that is exactly the generic `monospace`, once mapped, takes Chrome's 13px monospace default: a font size that is not an absolute length comes from the 13px row of the keyword table (13px medium, 14px large), and a size without a keyword is scaled by 13/16 when the family becomes monospace and by 16/13 when it stops being monospace (`monospace, monospace` keeps the proportional size, as in browsers); with a configured base size other than 12pt, a size the rule would change fails `FPDF1202`. Empty entries (`Arial,`), a string mixed with identifiers (`'Open' Sans`), lengths, `default` and CSS-wide keywords inside a list fail `FPDF1202` ([font families](font-styles.md#font-families-and-font-face), `FontFamilyMatchingTests`). |
 | print-color-adjust; -webkit-print-color-adjust, legacy color-adjust and non-standard background-color-adjust aliases | `exact` or `economy` (and CSS-wide keywords), on any element. `economy` only permits a user agent to adjust colours; the renderer always paints backgrounds, borders and text colours exactly as declared, which both keywords allow, so the declaration is validated and dropped and the PDF bytes equal the undeclared page. Other values fail `FPDF1202`; the deprecated `color-adjust` name and the non-standard `background-color-adjust` name (written by print resets next to both) are aliases with the same values and errors ([`PrintColorAdjustTests`](../tests/FactsPDF.Tests/PrintColorAdjustTests.cs)) |
 | tab-size; -moz-tab-size alias | A non-negative number of spaces or a non-negative length (`px`, `pt`, `pc`, `in`, `cm`, `mm`, `q`, `em`, `rem`, `ex`, `ch`), and CSS-wide keywords, on any element. No tab stop reaches the page (collapsed tabs become spaces; preserved tabs fail `FPDF1305`), so the declaration is validated and dropped and the PDF bytes equal the undeclared page. Negative values, percentages, other units, keywords, strings, functions and multiple components fail `FPDF1202` ([`TabSizeTests`](../tests/FactsPDF.Tests/TabSizeTests.cs)) |
 | text-rendering; -webkit-font-smoothing; -moz-osx-font-smoothing | A single keyword (and CSS-wide keywords), on any element: `auto`, `optimizeSpeed`, `optimizeLegibility`, `geometricPrecision`; `auto`, `none`, `antialiased`, `subpixel-antialiased`; `auto`, `grayscale`. They only steer a screen rasteriser; a PDF stores glyph outlines and the viewer chooses anti-aliasing and hinting, so the declaration is validated and dropped and the PDF bytes equal the undeclared page. Other values fail `FPDF1202`; `font-smooth` and other prefixed text properties fail `FPDF1201` ([`FontSmoothingHintTests`](../tests/FactsPDF.Tests/FontSmoothingHintTests.cs)) |
 | text-size-adjust; -webkit-, -ms- and -moz-text-size-adjust aliases | `auto`, `none` or a non-negative percentage (and CSS-wide keywords), on any element. It only controls mobile browsers' automatic font inflation, which never applies to a PDF page, so the declaration is validated and dropped and the PDF bytes equal the undeclared page. Other values fail `FPDF1202`; other prefixes such as `-ms-text-size-adjust` fail `FPDF1201` ([`TextSizeAdjustTests`](../tests/FactsPDF.Tests/TextSizeAdjustTests.cs)) |
-| appearance; -webkit-appearance and -moz-appearance aliases | A single CSS UI 4 keyword (`none`, `auto`, `base`, `menulist-button`, `textfield` or a compat value such as `button`, `checkbox`, `menulist`) and CSS-wide keywords, on any element. It only switches native form-control styling; the renderer draws no native widgets, so every element already paints as `appearance:none`, and the declaration is validated and dropped (PDF bytes equal the undeclared page). Other values fail `FPDF1202`; other prefixes fail `FPDF1201` ([`AppearanceTests`](../tests/FactsPDF.Tests/AppearanceTests.cs)) |
+| appearance; -webkit-appearance and -moz-appearance aliases | A single CSS UI 4 keyword (`none`, `auto`, `base`, `menulist-button`, `textfield` or a compat value such as `button`, `checkbox`, `menulist`) and CSS-wide keywords, on any element. It only switches native form-control styling, so on every other element the declaration is validated and dropped (PDF bytes equal the undeclared page); the compat keywords, `menulist-button` and `textfield` keep a control's native look and are dropped too. `none` or `base` in a rule whose subject can be an `input`, `button`, `select`, `textarea`, `meter` or `progress` (or in a control's style attribute) would replace the native look of the controls FactsPDF draws, so a page with such a declaration and a form control fails `FPDF1201` (`FormControlTests.cs`). Other values fail `FPDF1202`; other prefixes fail `FPDF1201` ([`AppearanceTests`](../tests/FactsPDF.Tests/AppearanceTests.cs)) |
 | backface-visibility; -webkit-backface-visibility alias; touch-action | `visible` or `hidden`; one `touch-action` keyword (`auto`, `none`, `manipulation`, `pan-x`, `pan-y`, `pan-left`, `pan-right`, `pan-up`, `pan-down`, `pinch-zoom`); CSS-wide keywords; on any element. A back face only shows under a 3D transform (one that turns the back face to the viewer fails `FPDF1201`) and touch gestures never reach a PDF, so the declaration is validated and dropped (PDF bytes equal the undeclared page). Combined `touch-action` values such as `pan-x pan-y` and other values fail `FPDF1202`; other prefixes fail `FPDF1201` ([`BackfaceTouchActionTests`](../tests/FactsPDF.Tests/BackfaceTouchActionTests.cs)) |
 | will-change | `auto`, or a comma-separated list of feature names such as `transform, opacity`, `scroll-position` or `contents` (and CSS-wide keywords), on any element. It only tells a browser compositor what is about to animate; a written PDF page never changes, so the declaration is validated and dropped (PDF bytes equal the undeclared page). `none`, `auto` inside a list, CSS-wide keywords inside a list, space-separated or empty entries and non-identifiers fail `FPDF1202` ([`WillChangeTests`](../tests/FactsPDF.Tests/WillChangeTests.cs)) |
-| transform-origin (also `-webkit-`) | One or two positions (`left`, `center`, `right`, `top`, `bottom`, a length, a percentage or `0`; a vertical keyword first is followed by a horizontal one) and an optional third length, or a CSS-wide keyword, on any element. On a box without a transform the origin changes nothing (PDF bytes equal the undeclared page); on a transformed report box it is the pivot (see [paint effects](#paint-effects-opacity-transform-and-box-shadow)). Two horizontal or two vertical keywords, a length after a vertical keyword, bare non-zero numbers, angles, a percentage or keyword as the third value, four values, commas and functions fail `FPDF1202` ([`TransformOriginTests`](../tests/FactsPDF.Tests/TransformOriginTests.cs)) |
-| transition; transition-property, transition-duration, transition-timing-function, transition-delay, transition-behavior; `-webkit-` aliases of the first five | A comma-separated list of transitions (CSS Transitions 1/2): per layer at most one property name (`none` only in a single layer), a duration and a delay in `s`/`ms` (duration non-negative), one easing (`ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `step-start`, `step-end`, `cubic-bezier()` with x in 0–1, `steps(n[, position])`) and `normal`/`allow-discrete`; each longhand takes a list of its own values; CSS-wide keywords alone; on any element. A transition only animates a change of computed value on screen and a written PDF page is never restyled, so the declaration is validated and dropped (PDF bytes equal the undeclared page). Malformed lists, unitless or non-time durations, `linear()` easing, CSS-wide keywords, `revert` and `default` inside a list fail `FPDF1202`. |
+| transform-origin (also `-webkit-`) | One or two positions (`left`, `center`, `right`, `top`, `bottom`, a length, a percentage or `0`; a vertical keyword first is followed by a horizontal one) and an optional third length, or a CSS-wide keyword, on any element. On a box without a transform the origin changes nothing (PDF bytes equal the undeclared page); on a transformed report box it is the pivot (see [paint effects](#paint-effects-opacity-transform-and-box-shadow)); viewport units resolve against the page area and `ex`, `ch`, `lh` and `rlh` against the element's font in any position of the value. Two horizontal or two vertical keywords, a length after a vertical keyword, bare non-zero numbers, angles, a percentage or keyword as the third value, four values, commas and functions fail `FPDF1202` ([`TransformOriginTests`](../tests/FactsPDF.Tests/TransformOriginTests.cs)) |
+| transition; transition-property, transition-duration, transition-timing-function, transition-delay, transition-behavior; `-webkit-` aliases of the first five | A comma-separated list of transitions (CSS Transitions 1/2): per layer at most one property name (`none` only in a single layer), a duration and a delay in `s`/`ms` (duration non-negative), one easing (`ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `step-start`, `step-end`, `cubic-bezier()` with x in 0–1, `steps(n[, position])`) and `normal`/`allow-discrete`; each longhand takes a list of its own values; CSS-wide keywords alone; on any element. A transition only animates a change of computed value on screen and a written PDF page is never restyled, so the declaration is validated and dropped (PDF bytes equal the undeclared page). `linear()` easing (two or more stops, each a number with up to two percentages) is accepted. Malformed lists, unitless or non-time durations, math functions in a time, CSS-wide keywords, `revert` and `default` inside a list fail `FPDF1202`. |
 | animation; animation-name, animation-duration, animation-timing-function, animation-delay, animation-iteration-count, animation-direction, animation-fill-mode, animation-play-state; their `-webkit-` aliases | A comma-separated list of animations (CSS Animations 1): per layer at most one keyframes name (identifier or string), a duration and a delay in `s`/`ms` (duration non-negative or `auto`), one easing (as for `transition`), one iteration count (`infinite` or a non-negative number), one direction, one fill mode and one play state; each longhand takes a list of its own values; CSS-wide keywords alone; on any element. A written PDF page shows an animation at time zero, so the longhands cascade and an animation that names a `@keyframes` rule shows its first or last keyframe ([Animations at print time](#animations-at-print-time)); with no matching keyframes the PDF bytes equal the undeclared page. Malformed lists, two names in one layer, negative durations or counts, `linear()` easing and CSS-wide keywords, `revert` or `default` inside a list fail `FPDF1202`. |
 | scroll-behavior; overscroll-behavior, overscroll-behavior-x, overscroll-behavior-y, overscroll-behavior-inline, overscroll-behavior-block; overflow-anchor; -webkit-overflow-scrolling; scrollbar-width | One keyword (and CSS-wide keywords), on any element: `scroll-behavior` `auto` or `smooth`; each `overscroll-behavior` name `auto`, `contain` or `none` (the shorthand takes one keyword, not an x/y pair); `overflow-anchor` `auto` or `none`; `-webkit-overflow-scrolling` `auto` or `touch`; `scrollbar-width` `auto`, `thin` or `none`. They only steer a scroll container, and a PDF page never scrolls (`overflow` accepts only `visible`), so the declaration is validated and dropped. Other values, including lengths and two-value forms, fail `FPDF1202`; other prefixes still fail `FPDF1201` (`ScrollOnlyPropertyTests.cs`). |
 | scroll-snap-type, scroll-snap-align, scroll-snap-stop | On any element: `scroll-snap-type` `none` or an axis (`x`, `y`, `block`, `inline`, `both`) optionally followed by `mandatory` or `proximity`; `scroll-snap-align` one or two of `none`, `start`, `end`, `center`; `scroll-snap-stop` `normal` or `always`; CSS-wide keywords too. Snapping only steers where a scroll container comes to rest, and a PDF page never scrolls, so the declaration is validated and dropped. Other values and orders fail `FPDF1202` (`ScrollOnlyPropertyTests.cs`). |
 | scroll-margin (and -top, -right, -bottom, -left, -inline, -block, -inline-start, -inline-end, -block-start, -block-end); scroll-padding (and the same ten longhands) | On any element: `scroll-margin*` one length each (any sign; `px`, `pt`, `pc`, `in`, `cm`, `mm`, `q`, `em`, `rem`, `ex`, `ch`, `vh`, `vw`, `vmin`, `vmax`, or `0`), `scroll-padding*` `auto` or a non-negative length or percentage each; the shorthands take one to four components, the `-inline`/`-block` pairs one or two, every side one; CSS-wide keywords too. They only offset a scroll-into-view target, and a PDF page is never scrolled to an anchor, so the declaration is validated and dropped and the PDF bytes equal the undeclared page. `auto` or percentages for `scroll-margin*`, negative padding, non-zero bare numbers, functions such as `calc()` and too many components fail `FPDF1202` (`ScrollOnlyPropertyTests.cs`). |
-| caret-color; accent-color; -webkit-tap-highlight-color; scrollbar-color; scrollbar-gutter | On any element (and CSS-wide keywords): `caret-color` and `accent-color` `auto` or one colour; `-webkit-tap-highlight-color` one colour; `scrollbar-color` `auto` or two colours (thumb, track); `scrollbar-gutter` `auto`, `stable` or `stable both-edges`. A colour is a named colour, `transparent`, `currentColor`, `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa`, or `rgb()`/`rgba()`/`hsl()`/`hsla()` of three or four numbers, percentages or angles; alpha is allowed because nothing is painted. They only style a text caret, native form controls, the WebKit tap flash and scrollbars, which a PDF page does not have, so the declaration is validated and dropped. Other values fail `FPDF1202`; other prefixes fail `FPDF1201` (`UiColourPropertyTests.cs`). |
+| caret-color; accent-color; -webkit-tap-highlight-color; scrollbar-color; scrollbar-gutter | On any element (and CSS-wide keywords): `caret-color` and `accent-color` `auto` or one colour; `-webkit-tap-highlight-color` one colour; `scrollbar-color` `auto` or two colours (thumb, track); `scrollbar-gutter` `auto`, `stable` or `stable both-edges`. A colour is a named colour, `transparent`, `currentColor`, `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa`, or `rgb()`/`rgba()`/`hsl()`/`hsla()` of three or four numbers, percentages or angles; alpha is allowed because nothing is painted. They only style a text caret, native form controls, the WebKit tap flash and scrollbars, so the declaration is validated and dropped; an `accent-color` other than `auto` (or one written with `var()`) would recolour a checked checkbox or radio button or a progress bar's value, so a page with one and a checked checkbox, radio button or `progress` fails `FPDF1201` (`FormControlTests.cs`, `SelectTextareaGaugeTests.cs`). Other values fail `FPDF1202`; other prefixes fail `FPDF1201` (`UiColourPropertyTests.cs`). |
 | color-scheme; forced-color-adjust | On any element (and CSS-wide keywords): `color-scheme` `normal`, or one or more scheme names (`light`, `dark` or custom identifiers) with at most one `only` first or last; `forced-color-adjust` `auto`, `none` or `preserve-parent-color`. They only let a browser pick dark user-agent defaults or opt out of a forced high-contrast palette; a PDF page has no forced scheme and paints every colour as declared, so `forced-color-adjust` and a `color-scheme` that resolves to light (a list naming light, `normal`) are validated and dropped (PDF bytes equal the undeclared page). A `color-scheme` that resolves to dark (names `dark` and not `light`) on the root (`html`, `:root`, the html style attribute) prints Chrome's dark scheme (canvas #121212, white default text, `#9e9eff` links; see feature notes) and fails `FPDF1202` on any other element. `normal`, `only` or CSS-wide keywords inside a list, commas and other values fail `FPDF1202` ([`ColorSchemeHintTests`](../tests/FactsPDF.Tests/ColorSchemeHintTests.cs)) |
 
 These properties also accept `inherit`, `initial`, `unset` and `!important`. Paragraph-only breaks and text styles remain inapplicable on containers/spans, even for losing declarations; report-panel margins are a separate bounded exception. Styling `br` is unsupported; a matching declaration errors, except `orphans`/`widows` (validated and dropped: a `br` has no line box of its own). Head/title metadata remains non-rendering and does not acquire presentation from stylesheet rules. Inline styling of metadata is still rejected.
@@ -2251,8 +2299,9 @@ reliably to multibyte CID space codes. `normal` and all accepted zero values
 preserve byte-identical prior text drawing commands. The actual printable
 service report exercises this CSS through Linux Native AOT.
 
-This is not general browser CSS Text: negative word spacing,
-percentages, `calc()`, Unicode word segmentation, text shaping
+Negative word spacing narrows each word gap, as in Chrome, and `calc()`
+resolves like any length. This is not general browser CSS Text: percentages
+(invalid in Chrome), Unicode word segmentation, text shaping
 and arbitrary whitespace preservation remain unsupported. Invalid values
 fail with `FPDF1202`, an unbreakable overwide segment with `FPDF1302`;
 both preserve the existing output.
@@ -2459,7 +2508,7 @@ and `border-image` still accept only `none`.
 Business reports can specify `line-height:150%`, `line-height:1.5em`,
 `line-height:18pt`, `line-height:24px` or a physical print length
 such as `line-height:0.25in`. The renderer also accepts the existing
-unitless `1–10` multiplier and `normal`, the default, which takes the first
+unitless multiplier (any non-negative number) and `normal`, the default, which takes the first
 font's ascent, descent and line gap rounded to whole CSS pixels as Chrome does
 (1.2 for the built-in font, which has no metrics to read).
 
@@ -2484,10 +2533,12 @@ check PDF structure/text and preserve existing destination bytes on invalid
 zero height. Tests also cover computed inheritance, `inherit/initial/unset`,
 precedence, fonts and legacy unitless/default byte stability.
 
-Percentage/em multipliers must be positive and no greater than 10; absolute
-computed line height is bounded to 0.1–1440pt. Negative/zero values,
-`lh`, `rlh`, `calc()`, arbitrary CSS and browser text shaping
-remain unsupported (a `line-height` inside the `font` shorthand follows the same rules) and fail explicitly (`FPDF1202`). The accepted subset
+Any non-negative multiplier, percentage, `em`, `rem`, `ex`, `ch`, `lh`
+(the parent's line height) or `rlh` (the root's) and any non-negative length
+is accepted, zero included, as in Chrome; a line box taller than the page
+fails at layout (`FPDF1302`). Negative values, arbitrary CSS and browser text
+shaping remain unsupported (a `line-height` inside the `font` shorthand follows
+the same rules) and fail explicitly (`FPDF1202`). The accepted subset
 is not full CSS Line Height conformance, and the changed source has not been
 published as an installable public release.
 
@@ -2498,7 +2549,8 @@ Controlled report headings, paragraphs and inline spans can use a positive
 **computed font size of that element's actual parent** after the winning
 declaration is chosen in the existing cascade. It is not multiplied by the
 renderer heading's optional default size multiplier, nor by a losing
-declaration. The calculated size must be between 1pt and 144pt inclusive.
+declaration. Any positive calculated size is accepted (clamped to Chrome's 10000px), below 1pt
+included: Chrome applies no minimum font size in print.
 Both inline and embedded stylesheet declarations work with the documented
 selector/importance/inheritance semantics; `inherit`, `initial` and `unset`
 retain their previous meanings.
@@ -2538,8 +2590,9 @@ p span { font-size: 1.2rem; }                /* 18pt font, 22.5pt inherited lead
 
 Winning declarations obey the existing cascade, `!important`,
 `inherit`/`initial`/`unset` and explicit stylesheet/inline semantics.
-The size is resolved to 1–144pt; line height is computed to 0.1–1440pt,
-then inherited as **fixed points**. Unmatched rules are still
+The size is resolved as Chrome resolves it (any positive size, clamped to
+10000px); line height is computed to non-negative points, then inherited as
+**fixed points**. Unmatched rules are still
 syntax-validated without assuming an arbitrary root size. Out-of-range,
 zero or unsupported values fail with `FPDF1202` and preserve an existing
 destination; a layout that cannot fit keeps the original `FPDF1302`
@@ -2608,7 +2661,7 @@ human PDF approval and packaging are separate requirements.
 Controlled invoices, maintenance reports and service records can use physical
 print lengths in existing length-bearing CSS properties: `mm`, `cm`, `in`,
 `pt` and `px`. Conversion is fixed at 72pt/in, 25.4mm/in and 96px/in.
-`font-size` (1–144pt after conversion), `margin-top`/`margin-bottom`
+`font-size` (any positive size), `margin-top`/`margin-bottom`
 (0–14400pt), `width`, `padding` and solid `border-width` (including
 their existing shorthands) accept these units. `width`/`padding` retain
 their existing percentage semantics; the other lengths do not gain percentage
@@ -2919,6 +2972,8 @@ distributed version remains unknown.
 
 ## Current-source ASCII report text-transform
 
+(The heading keeps its anchor; the conversion is no longer ASCII-only.)
+
 Business invoice labels, report headings and status fields can opt into
 `text-transform:uppercase`, `text-transform:lowercase` or
 `text-transform:capitalize`; `none` is the unchanged inherited default. These declarations work on styled headings,
@@ -2927,32 +2982,39 @@ cascade, `!important`, `inherit`, `initial` and `unset` semantics.
 A nested `span style="text-transform:none"` can preserve a customer's
 proper name inside an uppercase label.
 
-The conversion is deliberately **ASCII Latin letters A–Z/a–z only**.
-`capitalize` uppercases only the first lowercase ASCII letter of a word;
-the rest of that token retains its original case. A word here is a maximal
-run of ASCII letters/digits. Hyphens, punctuation, whitespace and non-ASCII
-scalars separate words, while leading digits belong to the word. Inline
-spans do not create word boundaries, including spans with `none`; `<br>`
-starts a new word. Existing alphabetic/Roman list markers also measure and
-paint their first ASCII letter consistently under inherited `capitalize`. This is a deterministic report-token subset, **not**
-CSS Text's Unicode word segmentation. Caseless Chinese, numbers and
-punctuation remain unchanged.
+The conversion is Chrome's (Blink's CaseMap over ICU):
+
+- `uppercase` and `lowercase` use the full Unicode case mappings, including
+  the SpecialCasing expansions (`ß` to `SS`, the ligature `ﬁ` to `FI`, `ŉ` to
+  `ʼN`, Greek letters with ypogegrammeni to the capital and `Ι`), Roman
+  numerals and circled letters, and the final form of Greek capital sigma
+  at the end of a word (Unicode's Final_Sigma context, within one text run).
+- The element's language (`lang`, else the nearest ancestor's) selects the
+  language rules Chrome applies: Turkish and Azerbaijani (`tr`, `az`) map `i`
+  to `İ` and `I` to `ı`; every other language uses the root rules.
+- `capitalize` maps the first character of each word to its simple titlecase
+  (`ǆ` to `ǅ`; `ß` and the ligatures stay) and leaves the rest untouched, in
+  every language. Words follow Unicode word segmentation (UAX #29 with ICU's
+  root tailoring): an apostrophe or period between letters and an underscore
+  join words (`don't` prints `Don't`, `e.g.` prints `E.g.`), Hiragana, Han and
+  Katakana never join a following Latin word. Inline spans do not create
+  word boundaries, including spans with `none`; `<br>` starts a new word.
+
+Mappings that produce a combining mark (`ǰ` to `J` + U+030C, the root
+lowercase of `İ`, Lithuanian `lang=lt` dotted lowercase of `Ì`, `Í`, `Ĩ`) need
+mark positioning, which is not implemented, and Greek-language (`lang=el`)
+uppercasing removes accents through a rule FactsPDF does not implement:
+those fail `FPDF1305`. A result outside the simple text subset (Armenian,
+for example) fails `FPDF1305` as any such text does. `full-width`,
+`full-size-kana`, `math-auto` and combined keywords raise `FPDF1202`;
+applying this text property to a standalone image raises `FPDF1201`.
+Missing result glyphs raise `FPDF1504`. All failures preserve an existing
+destination.
 The operation occurs before actual font/glyph fallback and width measurement:
 searchable PDF glyph text, line wrapping, page positions, decoration widths
-and pagination are based on the *transformed* characters. It does not rely
-on postprocessing a rendered PDF or synthetic font faces. `none` and
-unstyled content retain byte-identical PDF output.
-
-Locale-specific casing, Unicode multi-character expansions, non-ASCII
-cased letters, `full-width`, `full-size-kana`, language-specific
-casing and general Unicode text transforms are **not** supported.
-Non-ASCII cased letters and symbols with Unicode case mappings (including Roman numerals and circled Latin letters) under an active transformation explicitly raise
-`FPDF1305` rather than silently producing incorrectly cased output;
-unsupported CSS values raise `FPDF1202`, and applying this text property
-to a standalone image raises `FPDF1201`. Normal missing-result-glyph
-diagnostics (`FPDF1504`) still apply. All failures preserve an existing
-destination. No CSS Text standard-compliance claim or publicly distributed
-new engine binary is implied.
+and pagination are based on the *transformed* characters (an expansion such
+as `SS` is two glyphs). `none` and unstyled content retain byte-identical PDF
+output. List markers measure and paint the same transformed text.
 
 Run the fontless [case labels report](../examples/report-case-labels.html)
 and [54-entry capitalized service register](../examples/report-capitalized-register.html)

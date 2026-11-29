@@ -101,11 +101,12 @@ public sealed class UnicodeFontTests
         var symbol = PdfFont.FromBytes(FontFixture.Create(symbol: true));
         Assert.That(Assert.Throws<FactsPdfException>(() => PdfConverter.Convert("<p>Z</p>", new MemoryStream(), new PdfOptions { Fonts = [symbol] }))!.Code, Is.EqualTo("FPDF1504"));
     }
-    [TestCase("OTTO")]
-    public void RejectsUnsupportedFontContainers(string header)
+    [TestCase("OTTO", "FPDF1501")] // CFF flavor over glyf outlines: malformed
+    [TestCase("true", "FPDF1502")] // Apple's legacy TrueType flavor
+    public void RejectsUnsupportedFontContainers(string header, string code)
     {
         var data = FontFixture.Create(); Encoding.ASCII.GetBytes(header).CopyTo(data, 0);
-        Assert.That(Assert.Throws<FactsPdfException>(() => PdfFont.FromBytes(data))!.Code, Is.EqualTo("FPDF1502"));
+        Assert.That(Assert.Throws<FactsPdfException>(() => PdfFont.FromBytes(data))!.Code, Is.EqualTo(code));
     }
     [Test]
     public void RejectsTruncatedFont()

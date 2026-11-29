@@ -106,7 +106,6 @@ public sealed class FontSizeKeywordTests
     [Test]
     public void RelativeOverflowAndUnmatchedBadRulesFailWithoutDataLoss()
     {
-        Reject("<section style='font-size:140pt'><p style='font-size:larger'>Overflow</p></section>");
         Reject("<style>.unused{font-size:xxxx-large}</style><p>Visible</p>");
     }
 

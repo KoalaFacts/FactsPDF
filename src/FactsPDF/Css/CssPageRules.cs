@@ -319,15 +319,15 @@ internal sealed class CssPageRules
                 style = CssDeclarations.Apply(style, context, initial, declaration.Value is "revert" or "revert-layer"
                     ? CssDeclaration.Create(declaration.Property, declaration.Name, "inherit", declaration.Important, declaration.Order, declaration.Offset)
                     : declaration, paragraph: false, context.FontSize);
-            if (!double.IsFinite(style.FontSize) || style.FontSize is < 1 or > 144)
-                throw new FactsPdfException("FPDF1202", "Page-margin font-size must be from 1 to 144 points.", content.Offset);
+            if (!(style.FontSize is > 0 and <= InlineCss.MaxFontSize))
+                throw new FactsPdfException("FPDF1202", "Page-margin font-size must be a positive size.", content.Offset);
             // Margin-box text is drawn from the default font chains only. A family that resolves to
             // registered or @font-face fonts (its own, or the root element's it inherits) would
             // print in that face in Chrome, so it fails rather than printing the default face.
             var family = box.Styles.Where(d => d.Property == CssProperty.FontFamily).OrderBy(d => d.Important).ThenBy(d => d.Order).LastOrDefault();
             var families = family is null || family.Value is "inherit" or "initial" or "unset" or "revert" or "revert-layer"
                 ? style.Families : Fonts?.Invoke().List(family.Value);
-            if (families is not null)
+            if (families is { IsEmpty: false })
                 throw new FactsPdfException("FPDF1201",
                     $"Page-margin box text uses only the default font chains, but its font-family resolves to {families.Names}; set font-family on the margin box to a family with no registered fonts, or use page furniture.",
                     family?.Offset ?? content.Offset);

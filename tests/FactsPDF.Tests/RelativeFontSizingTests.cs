@@ -78,8 +78,6 @@ public sealed class RelativeFontSizingTests
     [TestCase("-10%")]
     [TestCase("0em")]
     [TestCase("-1em")]
-    [TestCase("15000%")]
-    [TestCase("200em")]
     [TestCase("0rem")]
     [TestCase("1ex")]
     [TestCase("env(x)")]
@@ -91,10 +89,20 @@ public sealed class RelativeFontSizingTests
     public void InvalidUnmatchedRuleStillFailsClosed()
         => Reject("<style>#missing{font-size:-5em}</style><p>Protected</p>");
 
-    [TestCase("body{font-size:144pt}p{font-size:125%}")]
-    [TestCase("body{font-size:1pt}p{font-size:50%}")]
-    public void ComputedSizeOutsideOneTo144PointsFailsWithoutOutput(string css)
-        => Reject("<style>" + css + "</style><body><p>Protected</p></body>");
+    // Chrome applies no minimum font size in print: a relative size below 1pt computes like any other.
+    [Test]
+    public void RelativeSizesBelowOnePointAreComputedLikeChrome()
+    {
+        Assert.That(Read("body{font-size:5%}", "<p>Small</p>")[0].Style.FontSize, Is.EqualTo(0.6).Within(1e-9));
+        Assert.That(Read("body{font-size:50%}p{font-size:10%}", "<p>Small</p>")[0].Style.FontSize, Is.EqualTo(0.6).Within(1e-9));
+    }
+
+    [Test]
+    public void LargeAndSmallAbsoluteBasedSizesAreComputedLikeChrome()
+    {
+        Assert.That(Read("body{font-size:144pt}p{font-size:125%}", "<p>Large</p>")[0].Style.FontSize, Is.EqualTo(180));
+        Assert.That(Read("body{font-size:1pt}p{font-size:50%}", "<p>Small</p>")[0].Style.FontSize, Is.EqualTo(0.5));
+    }
 
     [Test]
     public void UnstyledAndExistingAbsoluteDocumentStayByteStable()
