@@ -77,7 +77,7 @@ internal static class HtmlDocumentReader
     private static string? SubjectAlias(string name) => name switch
     {
         "form" or "details" or "summary" or "fieldset" or "datalist" or "dialog" or "audio" => "div",
-        "canvas" or "video" or "iframe" or "input" or "button" => "svg",
+        "canvas" or "video" or "iframe" or "input" or "button" or "select" or "textarea" or "meter" or "progress" => "svg",
         _ => null
     };
     private static bool BoxTag(string name) => name is "img" or "svg" or "hr" or "table" or "col" or "td" or "th" or "caption"
@@ -187,7 +187,7 @@ internal static class HtmlDocumentReader
             case "details": return attribute == "name";
             case "slot": return attribute == "name";
             case "fieldset": return attribute is "disabled" or "form" or "name";
-            case "input" or "button": return FormControls.Attribute(name, attribute);
+            case "input" or "button" or "select" or "textarea" or "meter" or "progress": return FormControls.Attribute(name, attribute);
             case "datalist": return false;
             case "dialog":
                 if (attribute == "open")
@@ -398,6 +398,7 @@ internal static class HtmlDocumentReader
         DataUriImages? dataImages = null;
         SvgDocument? svg = null;
         var controlGlyphs = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
+        FormContext? forms = null;
         // html, head and body frames the HTML parser implied (HtmlImpliedElements): they are part of
         // the tree selectors see, but no element or depth limit counts them.
         var impliedOpen = 0; var impliedHead = false;
@@ -684,6 +685,61 @@ internal static class HtmlDocumentReader
             // Keep is a block hint, never part of glyph-run coalescing.
             current.Runs.Add(new(text, style.KeepWithNext ? style with { KeepWithNext = false } : style, lineBreak, stack[^1].SourceOffset));
         }
+        // A select's options (tokens[index] is its start tag; index ends on its end tag): only option elements holding text,
+        // each with the label it shows. Author styling that changes an option's text width fails, since Chrome
+        // sizes the closed select by the widest option measured in its own style.
+        List<FormControls.SelectOption> ReadSelectOptions(ref int index)
+        {
+            var list = new List<FormControls.SelectOption>();
+            System.Text.StringBuilder? text = null;
+            HtmlAttributes? optionAttributes = null;
+            for (var i = index + 1; i < tokens.Count; i++)
+            {
+                var inner = tokens[i];
+                if (inner.Kind == HtmlTokenKind.Text)
+                {
+                    var decoded = HtmlTokens.Decode(inner.Value);
+                    if (text is not null) text.Append(decoded);
+                    else if (!HtmlTokens.AllSpace(decoded))
+                        throw new FactsPdfException("FPDF1101", "Text directly inside a select is not supported; put it in an option.", inner.Offset);
+                }
+                else if (inner.Kind == HtmlTokenKind.Start && inner.Value == "option" && text is null && !inner.SelfClosing)
+                {
+                    if (++elements > options.MaxElements) throw new FactsPdfException("FPDF1002", "Element limit exceeded.", inner.Offset);
+                    optionAttributes = inner.Attributes!;
+                    foreach (var (attribute, _) in optionAttributes)
+                        if (!(attribute is "selected" or "disabled" or "label" or "value" or "style" || HtmlGlobalAttributes.NoEffect(attribute)))
+                            throw new FactsPdfException("FPDF1103", $"The option attribute '{attribute}' is not supported in a select.", inner.Offset);
+                    path.Add(CssElement.From(inner, i));
+                    var styled = sheets.OptionTextOffset(path, (inner as StyledHtmlToken)?.InlineDeclarations ?? default);
+                    path.RemoveAt(path.Count - 1);
+                    if (styled >= 0)
+                        throw new FactsPdfException("FPDF1201",
+                            "Fonts, letter or word spacing and text-transform on an option change how wide Chrome makes the select, which is not supported; style the select instead.", styled);
+                    text = new();
+                }
+                else if (inner.Kind == HtmlTokenKind.End && inner.Value == "option" && text is not null)
+                {
+                    var shown = optionAttributes!.GetValueOrDefault("label") is { Length: > 0 } given ? given : text.ToString();
+                    list.Add(new(string.Join(' ', shown.Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries)),
+                        optionAttributes.ContainsKey("selected"), optionAttributes.ContainsKey("disabled")));
+                    text = null;
+                }
+                else if (inner.Kind == HtmlTokenKind.End && inner.Value == "select" && text is null)
+                {
+                    index = i;
+                    return list;
+                }
+                else if (inner.Kind == HtmlTokenKind.Start && inner.Value == "optgroup")
+                    throw new FactsPdfException("FPDF1103", "optgroup in a select is not supported yet: Chrome's closed select with option groups is not measured.", inner.Offset);
+                else if (inner.Kind == HtmlTokenKind.Start && inner.Value == "hr")
+                    throw new FactsPdfException("FPDF1103", "hr in a select (a separator in its drop-down list) is not supported yet.", inner.Offset);
+                else
+                    throw new FactsPdfException("FPDF1101", "A select holds only option elements with text; other content is not supported.", inner.Offset);
+            }
+            throw new FactsPdfException("FPDF1101", "Unclosed element 'select'.", tokens[index].Offset);
+        }
+
         // An img or svg with display:inline is an atomic inline in the current paragraph, aligned
         // to (and linked by) its parent inline; display:block makes it a block box, which cannot
         // sit inside a paragraph, inline element or list here.
@@ -878,7 +934,8 @@ internal static class HtmlDocumentReader
             if (!(ParagraphTag(name) || Container(name) || InlineTag(name) || TableMarkup.IsTag(name)
                 || VoidInlineTag(name) || ReplacedTag(name) || HiddenTag(name) || FormControls.Tag(name)
                 || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base"))
-                throw new FactsPdfException("FPDF1102", $"Element '{name}' is not supported in this development slice.", token.Offset);
+                throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason(name)
+                    ?? $"Element '{name}' is not supported in this development slice.", token.Offset);
             if (token.Kind == HtmlTokenKind.End)
             {
                 if (stack.Count == 1 || stack[^1].Name != name)
@@ -1328,6 +1385,7 @@ internal static class HtmlDocumentReader
                 if (!boxStyle.DisplayNone && suppressed == 0 && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true })
                     throw new FactsPdfException("FPDF1201", "A form control as a flex or grid item is not supported yet.", token.Offset);
                 string? label = null;
+                List<FormControls.SelectOption>? selectOptions = null;
                 if (name == "button")
                 {
                     // The label is the button's text; elements inside a button are not supported.
@@ -1343,10 +1401,28 @@ internal static class HtmlDocumentReader
                     if (!closed) throw new FactsPdfException("FPDF1101", "Unclosed element 'button'.", token.Offset);
                     label = string.Join(' ', labelBuilder.ToString().Split(HtmlWhitespace, StringSplitOptions.RemoveEmptyEntries));
                 }
+                else if (name == "textarea")
+                {
+                    // RCDATA (HtmlTokens): at most one text token, then the end tag. The parser drops one newline
+                    // right after the start tag.
+                    var raw = "";
+                    var next = t + 1;
+                    if (next < tokens.Count && tokens[next].Kind == HtmlTokenKind.Text) raw = tokens[next++].Value;
+                    if (next >= tokens.Count || tokens[next] is not { Kind: HtmlTokenKind.End, Value: "textarea" })
+                        throw new FactsPdfException("FPDF1101", "Unclosed element 'textarea'.", token.Offset);
+                    raw = raw.StartsWith("\r\n", StringComparison.Ordinal) ? raw[2..] : raw.Length > 0 && raw[0] is '\n' or '\r' ? raw[1..] : raw;
+                    label = HtmlTokens.Decode(raw);
+                    t = next;
+                }
+                else if (name == "select") selectOptions = ReadSelectOptions(ref t);
+                // The children of a meter or progress are fallback content Chrome does not render.
+                else if (name is "meter" or "progress") t = EndOfElement(tokens, t, name, null);
                 // A display:none control (or one in a hidden inline element) has no box to build.
                 if (boxStyle.DisplayNone || suppressed > 0) { path.RemoveAt(path.Count - 1); continue; }
                 svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
-                var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs);
+                forms ??= new FormContext(path, sheets);
+                var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs, forms,
+                    selectOptions);
                 path.RemoveAt(path.Count - 1);
                 if (control is null) continue;
                 AddReplaced(control, name, token.Offset);

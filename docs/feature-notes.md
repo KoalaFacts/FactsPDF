@@ -743,7 +743,7 @@ followed by `<script` (the double-escaped form, where a browser would not end th
 `</script>`) fails `FPDF1101` instead of guessing (`ScriptElementTests.cs`). `noscript` is dropped the
 same way (see the next section).
 
-### Form controls: button and text fields (source only)
+### Form controls: button, text fields, checkboxes, radio buttons, select, textarea, meter and progress (source only)
 
 `button`, `input` and `input type=hidden` print as Chrome's native controls instead of failing `FPDF1102`.
 A control is an atomic inline box: a vector rounded rectangle (inset 0.5px, radius 2px) filled and stroked
@@ -752,11 +752,59 @@ Chrome's metrics (probed with DejaVu faces): a push button is 16px wider than it
 content box is `size * avg + (max - avg)` wide (`size` 20 by default, an invalid value falls back to 20), and both are 6px taller than one
 `line-height:normal` line. Button fill is #efefef, text-field fill white with a 0.75-alpha stroke, a placeholder #757575.
 Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), submit, reset, button, hidden,
-with `value`, `placeholder`, `size`, `name` and the other attributes that change nothing on paper. Fails explicitly:
-other input types (`FPDF1103`), elements inside a button (`FPDF1101`), disabled and readonly, an empty button label,
-author width, height, padding, margin, border, background or display on a control (`FPDF1201`), a value wider than
-the field (`FPDF1302`), no supplied font (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
-`select`, `textarea`, `meter` and `progress` still fail `FPDF1102` (`FormControlTests.cs`).
+checkbox and radio, with `value`, `placeholder`, `size`, `name`, `checked`, `readonly` (a read-only field paints like an
+editable one) and the other attributes that change nothing on paper. Fails explicitly:
+other input types (`FPDF1103`), elements inside a button (`FPDF1101`), disabled, a control inside a `fieldset disabled`
+and two checked radio buttons with one name (`FPDF1103`), an empty button label,
+author width, height, padding, margin, border, background or display on a control, `appearance:none`/`base` that can reach
+a control, `accent-color` with a checked checkbox or radio button, and any control on a dark `color-scheme` page (`FPDF1201`),
+a value wider than the field (`FPDF1302`), no supplied font for a control with text (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
+`selectedcontent`, `legend`, `option`/`optgroup` outside a `select` or `datalist` and `ruby`/`rt`/`rp` still fail
+`FPDF1102`, each with a message naming what Chrome paints (`FormControlTests.cs`).
+
+Checkboxes and radio buttons are Chrome's 13px native parts (NativeThemeBase `PaintCheckbox` and `PaintRadio`) drawn as
+vector paths, not glyphs, inside the user-agent margins (checkbox `3px 3px 3px 4px`, radio `3px 3px 0 5px`), with the
+bottom of the part on the text baseline. Unchecked: a white background inset 0.2px under a 1px #767676 stroke inset 0.5px,
+radius 2px for the checkbox and a circle for the radio. A checked checkbox fills the background with the accent #0075ff,
+drops the border and strokes a white check mark (from 20%/50% down to 40%/70%, up to 80%/20% of the part, 2.08px wide);
+a checked radio button strokes its border in the accent and fills an accent dot inset 20%. A `vertical-align` length or
+percentage now raises a control's own baseline (its text baseline, or the bottom of a checkbox part) rather than its
+bottom edge. The form-state pseudo-classes follow the markup (`:checked`, `:enabled`, `:disabled`, `:read-write`,
+`:placeholder-shown`, `:default` on checkable controls); those that need validation or other controls fail `FPDF1203`
+where they could match (`FormStateSelectorTests.cs`).
+
+A closed (drop-down) `select`, `textarea`, `meter` and `progress` print as Chrome 158 printed them in the C18 reference
+pack (headless `--print-to-pdf`, the DejaVu Sans file the tests use); the paths are drawn in CSS px inside each control's
+box with Chrome's coordinates relative to the control's origin (`SelectTextareaGaugeTests.cs`):
+
+- **select** (13.3333px like the other controls): `ceil(widest option) + 22` px wide (1px border, 4px start padding,
+  Chrome's 16px arrow box) and one `line-height:normal` line plus 4px tall; a white rounded rectangle (inset 0.5px,
+  radius 2px) stroked as a hairline (line width 0) in #767676 at 0.75 alpha, and a 2px chevron in the text colour from
+  `(W-13, floor(H/2)-2)` 4px down and up again, 8px wide. The shown option is the last one with `selected`, otherwise
+  the first that is not disabled; its label (the `label` attribute or the collapsed text) starts 5px in on the select's
+  baseline. Fails: `multiple` or `size` above 1 (a list box, whose scrollbar arrows Chrome draws with a system font),
+  `disabled`, no option or only disabled ones, `optgroup` and `hr` inside (`FPDF1103`), text or elements other than
+  options with text (`FPDF1101`), option fonts, letter or word spacing or `text-transform` (they change Chrome's width;
+  a universal `font-family` is accepted) and the usual author box styling and `line-height` (`FPDF1201`).
+- **textarea** (13.3333px, `font-family:monospace` from the user-agent sheet, which like `pre` keeps the supplied font):
+  `cols * avg` (ceiled to 1/64px) plus the 15px scrollbar gutter, plus 1px border and 2px padding a side, by `rows`
+  lines (20 and 2 by default); painted like the select with Chrome's resize grip (two black and two white hairline
+  diagonals at 0.45 alpha, 3px from the bottom-right corner). The text keeps its spaces and line breaks (the newline
+  right after the start tag is dropped; `textarea` is RCDATA, so markup inside is text); text starts 3px in and the box's
+  baseline is its first line's; an empty textarea shows its `placeholder` in #757575. Fails: more lines than `rows`
+  (a scrollbar) and a line wider than `cols` (it would wrap) (`FPDF1302`), tabs, `disabled` and `cols`/`rows` above 1000
+  (`FPDF1103`), author box styling (`FPDF1201`), `:placeholder-shown` on a textarea with a placeholder (`FPDF1203`).
+- **meter** and **progress**, at the measured 16px font size: 5em and 10em by 1em boxes aligned by the user-agent
+  `vertical-align:-0.2em`, each with an 8px bar centred in it. meter: an #efefef track (radius 4px), a 1px #767676 ring at
+  77/255 alpha around the inner track inset 1px (radius 3px) and the value bar `floor(ratio * 78)` px wide, clipped to the
+  inner track: #107c10 in the optimum region, #ffb900 suboptimal, #d83b01 even less good, by `low`, `high` and `optimum`
+  (HTML's number rules and clamping). progress: the #efefef track, the accent #0075ff value `floor(ratio * 160)` px wide
+  clipped to it and a 1px #767676 border at 128/255 alpha inset 0.5px (radius 3.5px); without `value` it prints Chrome's
+  first indeterminate frame, a 32px accent pill 4px in. Their children are fallback content and are not rendered. Fails:
+  another font size (Chrome's bar height there is not measured yet), author box styling, `accent-color` with a progress
+  bar and the dark scheme (`FPDF1201`), `:indeterminate` on a progress bar (`FPDF1203`). Chrome snaps the value bar's end
+  to a whole pixel of the page, so where a control starts at another sub-pixel offset than the measured one the bar can
+  differ by up to 1px.
 
 ### More HTML elements, printed as Chrome prints them (source only)
 

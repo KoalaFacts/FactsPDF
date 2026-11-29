@@ -1032,7 +1032,9 @@ internal static class TextLines
                 var align = image.BoxStyle.InlineAlign;
                 var top = align.Kind switch
                 {
-                    InlineAlignKind.Shift => height + (align.IsPercent
+                    // A length or percentage raises the box's baseline (a form control's text or part baseline, an
+                    // image's bottom edge) above the line's.
+                    InlineAlignKind.Shift => (image.Baseline ?? height) + (align.IsPercent
                         ? align.Shift / 100 * LineHeight(glyph.Style, FontRoles.Chain(options, FontRoles.Role(glyph.Style), glyph.SourceOffset))
                         : align.Shift),
                     InlineAlignKind.Middle => (height + XHeight(glyph.Style, glyph.SourceOffset)) / 2,

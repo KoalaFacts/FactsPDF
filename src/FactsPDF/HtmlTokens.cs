@@ -171,7 +171,8 @@ internal static class HtmlTokens
             {
                 ReleaseAttributeScratch(scratch);
             }
-            var rcdataTitle = name == "title" && foreign == 0; // a title inside svg is an svg element, not RCDATA
+            // title and textarea are RCDATA; a title inside svg is an svg element, not RCDATA.
+            var rcdata = name is "title" or "textarea" && foreign == 0;
             // The HTML parser ignores the slash of a start tag that is neither void nor foreign
             // content: <div/> opens a div, which a later end tag closes.
             if (selfClosing && foreign == 0 && name != "svg" && !VoidName(name)) selfClosing = false;
@@ -217,18 +218,19 @@ internal static class HtmlTokens
                 }
                 i = end;
             }
-            else if (rcdataTitle)
+            else if (rcdata)
             {
-                // RCDATA: markup inside title is literal text (character references still decode,
-                // in the collecting pass), and the element ends at the first "</title" followed by
-                // a delimiter. The self-closing slash is ignored, as in browsers.
+                // RCDATA: markup inside title or textarea is literal text (character references still
+                // decode, in the collecting pass), and the element ends at the first "</title" or
+                // "</textarea" followed by a delimiter. The self-closing slash is ignored, as in browsers.
                 var end = i;
+                var close = name == "title" ? "</title" : "</textarea";
                 while (true)
                 {
                     cancellation.ThrowIfCancellationRequested();
-                    end = html.IndexOf("</title", end, StringComparison.OrdinalIgnoreCase);
-                    if (end < 0) throw Invalid("Unclosed title element.", start);
-                    var after = end + 7;
+                    end = html.IndexOf(close, end, StringComparison.OrdinalIgnoreCase);
+                    if (end < 0) throw Invalid($"Unclosed {name} element.", start);
+                    var after = end + close.Length;
                     if (after < html.Length && (Space(html[after]) || html[after] is '>' or '/')) break;
                     end = after;
                 }

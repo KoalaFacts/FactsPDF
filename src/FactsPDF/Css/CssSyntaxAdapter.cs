@@ -121,6 +121,9 @@ internal static class CssSyntaxAdapter
                 // var() syntax is). It keeps one cascade order for every declaration it expands into.
                 if (name == "color-scheme" && CssVariables.ContainsVar(node.Values))
                     throw new FactsPdfException("FPDF1202", "var() in color-scheme is not supported: the scheme decides the canvas before any element is computed.", node.Span.Start);
+                // A var() value is noted as if it were a colour or none: what it resolves to is known only per element.
+                if (name is "appearance" or "accent-color" && CssVariables.ContainsVar(node.Values))
+                    NoteFormLook(name, node, budget, hostSelectors, hostElement);
                 if (CssVariables.ContainsVar(node.Values))
                 {
                     CssVariables.ValidateReferences(node.Values);
@@ -155,6 +158,7 @@ internal static class CssSyntaxAdapter
                 {
                     ValidateInteractionOnly(name, node);
                     if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
+                    if (name is "appearance" or "accent-color") NoteFormLook(name, node, budget, hostSelectors, hostElement);
                     // An animation shows its time-zero keyframe state, so its longhands cascade (CssAnimations).
                     if (CssAnimations.IsCarried(name))
                         foreach (var (target, longhand, value) in CssAnimations.Expand(node, name))
@@ -1861,6 +1865,40 @@ internal static class CssSyntaxAdapter
             throw new FactsPdfException("FPDF1202",
                 "A dark color-scheme is supported only on html or :root (it repaints the canvas and default colours); Chrome's colours inside the page cannot be followed.",
                 node.Span.Start);
+    }
+
+    // appearance:none or base replaces a form control's native look with its CSS boxes, and accent-color recolours a
+    // checked checkbox or radio button or a progress bar's value; neither changes any other box, so both are validated
+    // and dropped, and the first declaration that could reach a control is noted for FormControls to fail on. appearance
+    // is not inherited, so a rule counts only when its subject can be a drawn control (input, button, select, textarea,
+    // meter, progress); accent-color is inherited, so
+    // any rule counts. A rule whose subject never matches (a never-matching pseudo-class or pseudo-element such as
+    // ::-webkit-search-decoration) counts for neither. The other appearance keywords behave like auto.
+    private static void NoteFormLook(string name, CssDeclarationNode node, CssBudget budget, CssSelector[]? hostSelectors, string? hostElement)
+    {
+        var accent = name == "accent-color";
+        if (accent ? budget.AccentColorOffset >= 0 : budget.AppearanceOffset >= 0) return;
+        string? keyword = null;
+        var count = 0;
+        foreach (var value in node.Values)
+        {
+            if (value is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            count++;
+            keyword = value is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word } ? word.Value.ToLowerInvariant() : null;
+        }
+        if (count == 1 && keyword is not null && (accent
+                ? keyword is "auto" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"
+                : keyword is not ("none" or "base")))
+            return;
+        bool Reaches(CssSelector selector) => (accent || selector.PseudoElement == CssPseudoElement.None)
+            && !Array.Exists(selector.Rightmost.PseudoClasses, pseudo => pseudo.Kind == CssPseudoKind.Never)
+            && (accent || selector.Rightmost.Type is not { } type || type == "*" || FormControls.Tag(type));
+        var reaches = hostElement is not null
+            ? accent || FormControls.Tag(hostElement.ToLowerInvariant())
+            : hostSelectors is null || Array.Exists(hostSelectors, Reaches);
+        if (!reaches) return;
+        if (accent) budget.AccentColorOffset = node.Span.Start;
+        else budget.AppearanceOffset = node.Span.Start;
     }
 
     // color-scheme: normal, or one or more scheme names (light, dark or custom identifiers)
