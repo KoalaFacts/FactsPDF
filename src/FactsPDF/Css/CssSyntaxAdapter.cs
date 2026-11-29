@@ -100,14 +100,6 @@ internal static class CssSyntaxAdapter
                 // slots; page/auto retain the same actual layout semantics.
                 var legacyPageBreak = originalName is "page-break-before" or "page-break-after";
                 var name = CanonicalName(originalName);
-                // align-content places the lines of a multi-line flex container; a single-line container
-                // (the only kind laid out) has one line filling its cross size, so no value moves
-                // anything. Its keywords are validated and dropped.
-                if (name == "align-content")
-                {
-                    ValidateAlignContent(node);
-                    continue;
-                }
                 // all: a CSS-wide keyword for every property FactsPDF models, at the position of the
                 // declaration in the cascade (everything else is at its initial value already, and
                 // direction and unicode-bidi are not reset by all).
@@ -790,6 +782,18 @@ internal static class CssSyntaxAdapter
                         Emit(longhand.Target, longhand.Value, longhand.Offset, longhand.Name);
                     continue;
                 }
+                // Two-keyword alignment values (first baseline, last baseline, safe center, unsafe end)
+                // are kept as one space-joined value and parsed by CssFlexValues.
+                if (name is "align-items" or "align-self" or "justify-content" or "align-content" && terms.Count == 2
+                    && valueTokens.Length == 2 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                    && valueTokens[1].Token.Kind == CssSyntaxTokenKind.Ident)
+                {
+                    var joined = terms[0] + " " + terms[1];
+                    var at = valueTokens[0].Token.Span.Start;
+                    CssFlexValues.Validate(name, joined, at);
+                    Emit(property, joined, at);
+                    continue;
+                }
                 // List shorthands reset BOTH inherited marker type and position.
                 // Support only marker type plus optional inside/outside; never
                 // silently accept a URL, counter or arbitrary list-style image.
@@ -1319,7 +1323,7 @@ internal static class CssSyntaxAdapter
         "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "color", "line-height", "text-align", "text-align-last",
         "border-collapse", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "flex-direction",
-        "flex-wrap", "justify-content", "align-items", "align-self", "flex-grow", "flex-shrink", "flex-basis",
+        "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
         "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
         "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
         "text-decoration-style", "text-decoration-thickness", "text-underline-offset", "border-top-left-radius",
@@ -2185,7 +2189,7 @@ internal static class CssSyntaxAdapter
         "content" => CssProperty.Content,
         "flex-direction" => CssProperty.FlexDirection, "flex-wrap" => CssProperty.FlexWrap,
         "justify-content" => CssProperty.JustifyContent, "align-items" => CssProperty.AlignItems,
-        "align-self" => CssProperty.AlignSelf, "flex-grow" => CssProperty.FlexGrow,
+        "align-self" => CssProperty.AlignSelf, "align-content" => CssProperty.AlignContent, "flex-grow" => CssProperty.FlexGrow,
         "flex-shrink" => CssProperty.FlexShrink, "flex-basis" => CssProperty.FlexBasis,
         "column-gap" => CssProperty.ColumnGap, "row-gap" => CssProperty.RowGap, "order" => CssProperty.Order,
         "grid-template-columns" => CssProperty.GridTemplateColumns,
@@ -2653,22 +2657,6 @@ internal static class CssSyntaxAdapter
             node.Important, budget.Declaration(start), start));
     }
 
-    private static void ValidateAlignContent(CssDeclarationNode node)
-    {
-        var tokens = NonWhitespaceTokens(node.Values);
-        var count = 0;
-        for (var i = 0; i < node.Values.Count; i++)
-            if (node.Values[i] is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) count++;
-        if (count == 1 && tokens.Length == 1 && tokens[0].Token.Kind == CssSyntaxTokenKind.Ident
-            && tokens[0].Token.Value.ToLowerInvariant() is "normal" or "stretch" or "flex-start" or "start" or "flex-end"
-                or "end" or "center" or "space-between" or "space-around" or "space-evenly"
-                or "inherit" or "initial" or "unset")
-            return;
-        throw new FactsPdfException("FPDF1202",
-            "align-content supports a single normal, stretch, start, end, center or space-* keyword.",
-            tokens.Length > 0 ? tokens[0].Token.Span.Start : node.Span.Start);
-    }
-
     // Lowers flex, flex-flow and gap to their longhands through the normal cascade, so a later
     // longhand overrides one component and the shorthand resets every omitted one.
     private static List<(CssProperty Target, string Value, int Offset, string Name)> CompileFlexShorthand(string name,
@@ -2907,7 +2895,7 @@ internal static class CssSyntaxAdapter
                         "Text-underline-offset requires auto or a nonnegative 0–24pt physical/em/rem length.", offset);
             }
         }
-        else if (name is "flex-direction" or "flex-wrap" or "justify-content" or "align-items" or "align-self"
+        else if (name is "flex-direction" or "flex-wrap" or "justify-content" or "align-items" or "align-self" or "align-content"
             or "flex-grow" or "flex-shrink" or "flex-basis" or "column-gap" or "row-gap" or "order"
             or "justify-items" or "justify-self")
             CssFlexValues.Validate(name, token, offset);

@@ -1408,6 +1408,12 @@ internal sealed class CssStylesheets
                 if (!current.HasValue || reverting.Beats(current.Value)) winners[(int)declaration.Property] = reverting;
                 return;
             }
+            // align-content places the lines of a multi-line flex container. Only an ordinary container
+            // element can be one; on any other element no line exists, so the validated declaration is
+            // dropped there, as a browser ignores it.
+            if (declaration.Property == CssProperty.AlignContent
+                && (!block || cellParagraph || subject == "html" || !HtmlDocumentReader.Container(subject)))
+                return;
             // all:initial|inherit|unset gives display its initial value (inline) or the parent's. The report
             // renderer lays out inline text and replaced elements inline and report panels as blocks, so
             // the keyword is accepted where it leaves the element's display as it is and fails where it
@@ -2431,7 +2437,7 @@ internal sealed class CssStylesheets
 
     private static bool RootFlexNoOp(CssDeclaration declaration) =>
         declaration.Property is CssProperty.JustifyContent or CssProperty.AlignItems or CssProperty.FlexDirection
-            or CssProperty.FlexWrap or CssProperty.ColumnGap or CssProperty.RowGap;
+            or CssProperty.FlexWrap or CssProperty.AlignContent or CssProperty.ColumnGap or CssProperty.RowGap;
 
     private CssCustomEnvironment ResolveCustomProperties(CssCustomEnvironment parent)
     {

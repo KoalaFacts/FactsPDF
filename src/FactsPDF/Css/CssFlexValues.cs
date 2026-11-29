@@ -3,9 +3,10 @@ using System.Globalization;
 namespace FactsPDF;
 
 /// <summary>
-/// The flexbox values the report renderer lays out: a single-line, row-direction flex container
-/// (flex-direction:row, flex-wrap:nowrap) with its justify-content, align-items and gaps, and the
-/// flex item properties. Every other value fails with FPDF1202 instead of being approximated.
+/// The flexbox values the report renderer lays out: every flex-direction and flex-wrap value, the
+/// container's justify-content, align-items, align-content and gaps, and the flex item properties.
+/// Multi-keyword alignment values (first and last baseline, safe and unsafe positions) arrive as
+/// one space-joined value. Every other value fails with FPDF1202 instead of being approximated.
 /// </summary>
 internal static class CssFlexValues
 {
@@ -18,16 +19,9 @@ internal static class CssFlexValues
     {
         switch (name)
         {
-            case "flex-direction":
-                if (value != "row")
-                    throw new FactsPdfException("FPDF1202",
-                        "flex-direction supports only row: column and reverse flex directions are not implemented.", offset);
-                break;
-            case "flex-wrap":
-                if (value != "nowrap")
-                    throw new FactsPdfException("FPDF1202",
-                        "flex-wrap supports only nowrap: multi-line flex containers are not implemented.", offset);
-                break;
+            case "flex-direction": _ = Direction(value, offset); break;
+            case "flex-wrap": _ = Wrap(value, offset); break;
+            case "align-content": _ = Lines(value, offset); break;
             case "justify-content": _ = Justify(value, offset); break;
             case "align-items": _ = Align(value, offset, self: false); break;
             case "align-self": _ = Align(value, offset, self: true); break;
@@ -42,33 +36,93 @@ internal static class CssFlexValues
         }
     }
 
-    internal static FlexJustify Justify(string value, int offset) => value switch
+    internal static FlexFlowDirection Direction(string value, int offset) => value switch
     {
-        // normal and stretch behave as flex-start in a flex container and stretch auto grid
-        // tracks; left and right are the physical start and end of a left-to-right row.
-        "normal" or "stretch" => FlexJustify.Normal,
-        "flex-start" or "start" or "left" => FlexJustify.Start,
-        "flex-end" or "end" or "right" => FlexJustify.End,
-        "center" => FlexJustify.Center,
-        "space-between" => FlexJustify.SpaceBetween,
-        "space-around" => FlexJustify.SpaceAround,
-        "space-evenly" => FlexJustify.SpaceEvenly,
-        _ => throw new FactsPdfException("FPDF1202",
-            "justify-content supports normal, flex-start, start, left, flex-end, end, right, center, stretch, space-between, space-around and space-evenly.", offset)
+        "row" => FlexFlowDirection.Row,
+        "row-reverse" => FlexFlowDirection.RowReverse,
+        "column" => FlexFlowDirection.Column,
+        "column-reverse" => FlexFlowDirection.ColumnReverse,
+        _ => throw new FactsPdfException("FPDF1202", "flex-direction supports row, row-reverse, column and column-reverse.", offset)
     };
 
-    // null is align-self:auto.
-    internal static FlexAlign? Align(string value, int offset, bool self) => value switch
+    internal static FlexWrapMode Wrap(string value, int offset) => value switch
     {
-        "auto" when self => null,
-        "normal" or "stretch" => FlexAlign.Stretch,
-        "flex-start" or "start" or "self-start" => FlexAlign.Start,
-        "flex-end" or "end" or "self-end" => FlexAlign.End,
-        "center" => FlexAlign.Center,
-        "baseline" => FlexAlign.Baseline,
-        _ => throw new FactsPdfException("FPDF1202", (self ? "align-self supports auto, " : "align-items supports ")
-            + "normal, stretch, flex-start, start, self-start, flex-end, end, self-end, center and baseline.", offset)
+        "nowrap" => FlexWrapMode.NoWrap,
+        "wrap" => FlexWrapMode.Wrap,
+        "wrap-reverse" => FlexWrapMode.WrapReverse,
+        _ => throw new FactsPdfException("FPDF1202", "flex-wrap supports nowrap, wrap and wrap-reverse.", offset)
     };
+
+    // safe and unsafe change nothing laid out for align-content: lines that overflow a fixed-height
+    // container fail (FPDF1302) instead of being placed. Baseline content alignment is not implemented.
+    internal static FlexLineAlign Lines(string value, int offset) => StripOverflow(value, out _) switch
+    {
+        "normal" or "stretch" when !value.Contains(' ', StringComparison.Ordinal) => FlexLineAlign.Stretch,
+        "flex-start" => FlexLineAlign.FlexStart,
+        "flex-end" => FlexLineAlign.FlexEnd,
+        "start" => FlexLineAlign.Start,
+        "end" => FlexLineAlign.End,
+        "center" => FlexLineAlign.Center,
+        "space-between" when !value.Contains(' ', StringComparison.Ordinal) => FlexLineAlign.SpaceBetween,
+        "space-around" when !value.Contains(' ', StringComparison.Ordinal) => FlexLineAlign.SpaceAround,
+        "space-evenly" when !value.Contains(' ', StringComparison.Ordinal) => FlexLineAlign.SpaceEvenly,
+        _ => throw new FactsPdfException("FPDF1202",
+            "align-content supports normal, stretch, flex-start, start, flex-end, end, center, space-between, space-around and space-evenly, with an optional safe or unsafe before a position; baseline values are not supported.", offset)
+    };
+
+    // Strips a leading safe or unsafe overflow keyword; the remainder is one position keyword.
+    private static string StripOverflow(string value, out bool safe)
+    {
+        safe = value.StartsWith("safe ", StringComparison.Ordinal);
+        if (safe) return value[5..];
+        return value.StartsWith("unsafe ", StringComparison.Ordinal) ? value[7..] : value;
+    }
+
+    internal static FlexJustify Justify(string value, int offset)
+    {
+        var position = StripOverflow(value, out _);
+        var prefixed = !ReferenceEquals(position, value);
+        return position switch
+        {
+            // normal and stretch behave as flex-start in a flex container and stretch auto grid tracks.
+            "normal" or "stretch" when !prefixed => FlexJustify.Normal,
+            "flex-start" => FlexJustify.FlexStart,
+            "start" => FlexJustify.Start,
+            "left" => FlexJustify.Left,
+            "flex-end" => FlexJustify.FlexEnd,
+            "end" => FlexJustify.End,
+            "right" => FlexJustify.Right,
+            "center" => FlexJustify.Center,
+            "space-between" when !prefixed => FlexJustify.SpaceBetween,
+            "space-around" when !prefixed => FlexJustify.SpaceAround,
+            "space-evenly" when !prefixed => FlexJustify.SpaceEvenly,
+            _ => throw new FactsPdfException("FPDF1202",
+                "justify-content supports normal, flex-start, start, left, flex-end, end, right, center, stretch, space-between, space-around and space-evenly, with an optional safe or unsafe before a position.", offset)
+        };
+    }
+
+    // null is align-self:auto. anchor-center behaves as center on a box that is not absolutely
+    // positioned, and self-start and self-end are start and end for a left-to-right horizontal item.
+    internal static FlexAlign? Align(string value, int offset, bool self)
+    {
+        var position = StripOverflow(value, out var safe);
+        var prefixed = !ReferenceEquals(position, value);
+        return position switch
+        {
+            "auto" when self && !prefixed => null,
+            "normal" or "stretch" when !prefixed => FlexAlign.Stretch,
+            "baseline" or "first baseline" when !prefixed => FlexAlign.Baseline,
+            "last baseline" when !prefixed => FlexAlign.LastBaseline,
+            "anchor-center" when !prefixed => FlexAlign.Center,
+            "start" or "self-start" => FlexAlign.Start,
+            "end" or "self-end" => safe ? FlexAlign.SafeEnd : FlexAlign.End,
+            "flex-start" => safe ? FlexAlign.SafeFlexStart : FlexAlign.FlexStart,
+            "flex-end" => safe ? FlexAlign.SafeFlexEnd : FlexAlign.FlexEnd,
+            "center" => safe ? FlexAlign.SafeCenter : FlexAlign.Center,
+            _ => throw new FactsPdfException("FPDF1202", (self ? "align-self supports auto, " : "align-items supports ")
+                + "normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.", offset)
+        };
+    }
 
     internal static double Factor(string value, int offset)
     {
@@ -111,8 +165,12 @@ internal static class CssFlexValues
         var flex = current.Flex with { };
         switch (declaration.Property)
         {
-            // Only row and nowrap exist, which are also the initial values.
-            case CssProperty.FlexDirection or CssProperty.FlexWrap: return;
+            case CssProperty.FlexDirection:
+                flex.Direction = wide ? from.Direction : Direction(value, declaration.Offset); break;
+            case CssProperty.FlexWrap:
+                flex.Wrap = wide ? from.Wrap : Wrap(value, declaration.Offset); break;
+            case CssProperty.AlignContent:
+                flex.AlignContent = wide ? from.AlignContent : Lines(value, declaration.Offset); break;
             case CssProperty.JustifyContent:
                 flex.JustifyContent = wide ? from.JustifyContent : Justify(value, declaration.Offset); break;
             case CssProperty.AlignItems:
