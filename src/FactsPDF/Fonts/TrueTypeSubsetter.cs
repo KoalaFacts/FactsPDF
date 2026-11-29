@@ -10,11 +10,13 @@ internal sealed record FontSubset(byte[] Bytes, ushort[] GlyphMap, string PostSc
 /// <summary>Independent static TrueType glyph subsetting for this renderer's PDF-only font resources.</summary>
 internal static class TrueTypeSubsetter
 {
-    /// <param name="glyphs">Glyphs that shaping draws without a character of their own (ligatures, substituted
-    /// forms); the subset keeps them as well. Only glyph outlines are embedded: shaping happened before the PDF
-    /// was written, so GSUB, GPOS, GDEF and kern tables are never needed by a viewer and are omitted.</param>
-    internal static FontSubset Create(PdfFont font, IReadOnlyList<int> scalars, CancellationToken cancellation = default,
-        IReadOnlyList<ushort>? glyphs = null)
+    /// <summary>
+    /// The subset of a font's glyphs for the characters used and the extra glyphs shaping draws without a
+    /// character of their own (ligatures, substituted forms). Only glyph outlines are embedded: shaping happened
+    /// before the PDF was written, so GSUB, GPOS, GDEF and kern tables are never needed by a viewer and are omitted.
+    /// </summary>
+    internal static FontSubset Create(PdfFont font, IReadOnlyList<int> scalars, IReadOnlyList<ushort>? glyphs = null,
+        CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(font); ArgumentNullException.ThrowIfNull(scalars); cancellation.ThrowIfCancellationRequested();
         if (!font.AllowsSubsetting) throw new FactsPdfException("FPDF1505", "The supplied font prohibits subsetting.");

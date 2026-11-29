@@ -206,8 +206,8 @@ internal static class UnicodePdfSerializer
                 // CFF outlines are embedded whole (FontFile3, subtype OpenType): there is no CFF subsetter.
                 var cff = font.Cff is not null;
                 var subset = o.SubsetFonts && font.AllowsSubsetting && !cff
-                    ? TrueTypeSubsetter.Create(font, use.Characters.Select(c => c.Scalar).ToArray(), cancellation,
-                        use.Clusters is null ? null : use.Characters.Select(c => c.Glyph).ToArray()) : null;
+                    ? TrueTypeSubsetter.Create(font, use.Characters.Select(c => c.Scalar).ToArray(),
+                        use.Clusters is null ? null : use.Characters.Select(c => c.Glyph).ToArray(), cancellation) : null;
                 var name = subset?.PostScriptName ?? font.PostScriptName;
                 ReadOnlySpan<byte> embeddedData = subset is null ? font.Data : subset.Bytes.AsSpan();
                 // The three font dictionaries are appended into the reused builder: no width string per

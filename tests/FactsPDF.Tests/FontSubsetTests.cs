@@ -120,7 +120,7 @@ public sealed class FontSubsetTests
     }
     [Test]
     public void SubsetRespectsCancellation()
-        => Assert.Throws<OperationCanceledException>(() => TrueTypeSubsetter.Create(PdfFont.FromBytes(FontFixture.Create()), [65], new CancellationToken(true)));
+        => Assert.Throws<OperationCanceledException>(() => TrueTypeSubsetter.Create(PdfFont.FromBytes(FontFixture.Create()), [65], cancellation: new CancellationToken(true)));
     [Test]
     public void MissingRequestedGlyphIsAnError()
         => Assert.That(Assert.Throws<FactsPdfException>(() => Subset(FontFixture.Create(), 90))!.Code, Is.EqualTo("FPDF1504"));
