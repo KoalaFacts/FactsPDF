@@ -42,12 +42,12 @@ public sealed class TransparentBorderColorTests
     [Test]
     public void TransparentBorderTakesItsWidthAndPaintsLikePadding()
     {
-        var transparent = Render("<div style='background:#abc;border:4pt solid transparent'>A</div>");
-        var padded = Render("<div style='background:#abc;padding:4pt'>A</div>");
+        var transparent = Render("<div style='background:#abc;border:3pt solid transparent'>A</div>");
+        var padded = Render("<div style='background:#abc;padding:3pt'>A</div>");
         Assert.That(transparent, Is.EqualTo(padded),
             "A transparent edge must shift content like padding and paint only the background.");
-        var box = Block("<div style='border:4pt solid transparent'>A</div>").BoxStyle;
-        Assert.That(box.BorderTop.EffectiveWidth, Is.EqualTo(4));
+        var box = Block("<div style='border:3pt solid transparent'>A</div>").BoxStyle;
+        Assert.That(box.BorderTop.EffectiveWidth, Is.EqualTo(3));
         Assert.That(box.BorderTop.Transparent, Is.True);
     }
 

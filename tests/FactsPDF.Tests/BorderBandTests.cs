@@ -79,13 +79,14 @@ public sealed class BorderBandTests
     [Test]
     public void AnInsetBorderIsDarkOnTheTopAndLeftAndLitOnTheBottomAndRight()
     {
-        // Chrome prints black inset as #9a9a9a and #eeeeee (the iframe's border, measured).
+        // Chrome 158 prints a black inset border as #545454 (Color::Light of black, too dark to darken)
+        // and #a8a8a8 (Light of that), measured in the C10 reference pack (shade-inset).
         var bands = Bands(Content(Box("border:3px inset #000")));
         Assert.That(bands, Has.Length.EqualTo(4));
-        Assert.That(bands[0], Is.EqualTo("q 0.604 0.604 0.604 rg 20 220 m 280 220 l 277.75 217.75 l 22.25 217.75 l h f Q"));
-        Assert.That(bands[1], Is.EqualTo("q 0.933 0.933 0.933 rg 20 185.5 m 280 185.5 l 277.75 187.75 l 22.25 187.75 l h f Q"));
-        Assert.That(bands[2], Does.StartWith("q 0.604 0.604 0.604 rg "));
-        Assert.That(bands[3], Does.StartWith("q 0.933 0.933 0.933 rg "));
+        Assert.That(bands[0], Is.EqualTo("q 0.329 0.329 0.329 rg 20 220 m 280 220 l 277.75 217.75 l 22.25 217.75 l h f Q"));
+        Assert.That(bands[1], Is.EqualTo("q 0.659 0.659 0.659 rg 20 185.5 m 280 185.5 l 277.75 187.75 l 22.25 187.75 l h f Q"));
+        Assert.That(bands[2], Does.StartWith("q 0.329 0.329 0.329 rg "));
+        Assert.That(bands[3], Does.StartWith("q 0.659 0.659 0.659 rg "));
     }
 
     [Test]
@@ -94,18 +95,48 @@ public sealed class BorderBandTests
         var bands = Bands(Content(Box("border:3px outset #000")));
         Assert.That(bands.Select(band => band[..24]), Is.EqualTo(new[]
         {
-            "q 0.933 0.933 0.933 rg 2", "q 0.604 0.604 0.604 rg 2", "q 0.933 0.933 0.933 rg 2", "q 0.604 0.604 0.604 rg 2"
+            "q 0.659 0.659 0.659 rg 2", "q 0.329 0.329 0.329 rg 2", "q 0.659 0.659 0.659 rg 2", "q 0.329 0.329 0.329 rg 2"
         }));
     }
 
-    [Test]
-    public void GrayPrintsLikeBlackAndALightColourIsItsOwnLitShade()
+    // Dark and lit shades measured in Chrome 158 (C10 reference pack, shade-inset): the dark one is
+    // Color::Dark(), except that a colour no further from black than #202020 is lightened first and is
+    // its own dark shade; the lit one is Color::Light() unless the colour is within #ececec of white.
+    [TestCase("#808080", "0.173 0.173 0.173", "0.831 0.831 0.831")]
+    [TestCase("#ff0000", "0.671 0 0", "1 0 0")]
+    [TestCase("#336699", "0.09 0.18 0.271", "0.31 0.62 0.933")]
+    [TestCase("#202020", "0.455 0.455 0.455", "0.784 0.784 0.784")]
+    [TestCase("#212121", "0 0 0", "0.459 0.459 0.459")]
+    [TestCase("#545454", "0 0 0", "0.659 0.659 0.659")]
+    [TestCase("#c0c0c0", "0.424 0.424 0.424", "1 1 1")]
+    [TestCase("#ebebeb", "0.592 0.592 0.592", "1 1 1")]
+    [TestCase("#ececec", "0.596 0.596 0.596", "0.925 0.925 0.925")]
+    [TestCase("#ffffff", "0.671 0.671 0.671", "1 1 1")]
+    public void TwoToneShadesFollowChromesFormulaForEveryColour(string color, string dark, string lit)
     {
-        Assert.That(Content(Box("border:3px inset gray")), Is.EqualTo(Content(Box("border:3px inset #000"))));
-        // White: lit #ffffff, dark Color::Dark(white) = 171 = #ababab.
-        var white = Bands(Content(Box("border:3px inset #fff")));
-        Assert.That(white[0], Does.StartWith("q 0.671 0.671 0.671 rg "));
-        Assert.That(white[1], Does.StartWith("q 1 1 1 rg "));
+        var bands = Bands(Content(Box("border:3px inset " + color)));
+        Assert.That(bands[0], Does.StartWith("q " + dark + " rg "));
+        Assert.That(bands[1], Does.StartWith("q " + lit + " rg "));
+    }
+
+    [Test]
+    public void ACurrentColorTwoToneBorderPrintsEeeeeeWhateverTheTextColour()
+    {
+        // WebKit's legacy rule, measured: an inset border with no colour is #9a9a9a over #eeeeee.
+        var bands = Bands(Content(Box("border:3px inset;color:#cc3300")));
+        Assert.That(bands[0], Does.StartWith("q 0.604 0.604 0.604 rg "));
+        Assert.That(bands[1], Does.StartWith("q 0.933 0.933 0.933 rg "));
+        // The over-correction boundary: a solid currentcolor side keeps the text colour.
+        Assert.That(Content(Box("border:3px solid;color:#cc3300")), Does.Contain("0.8 0.2 0 rg"));
+    }
+
+    [Test]
+    public void ATranslucentTwoToneBorderShadesItsColourAndKeepsItsAlpha()
+    {
+        var bands = Bands(Content(Box("border:3px inset rgba(255,0,0,0.5)")));
+        Assert.That(bands[0], Does.Contain("0.671 0 0 rg "));
+        Assert.That(bands[1], Does.Contain("1 0 0 rg "));
+        Assert.That(bands[0], Does.Contain(" gs "));
     }
 
     [Test]
@@ -157,7 +188,7 @@ public sealed class BorderBandTests
     {
         var bands = Bands(Content(Box("border:3px inset #000;border-right-color:transparent")));
         Assert.That(bands, Has.Length.EqualTo(3));
-        Assert.That(bands[0], Is.EqualTo("q 0.604 0.604 0.604 rg 20 220 m 280 220 l 277.75 217.75 l 22.25 217.75 l h f Q"));
+        Assert.That(bands[0], Is.EqualTo("q 0.329 0.329 0.329 rg 20 220 m 280 220 l 277.75 217.75 l 22.25 217.75 l h f Q"));
     }
 
     [Test]
@@ -201,33 +232,25 @@ public sealed class BorderBandTests
         Assert.That(content, Does.Contain("/Artifact BMC\nq 0 0 0 rg 20 220 m "));
     }
 
-    [TestCase("border:3px inset red")]
-    [TestCase("border:3px groove #ededed")]
-    [TestCase("border:3px outset rgba(0,0,0,0.5)")]
-    [TestCase("border:3px ridge;color:#333")]
-    public void ATwoToneBorderInAColourWithUnverifiedShadesFails(string border)
-        => Fails(Box(border), "FPDF1202");
-
-    [Test]
-    public void ATwoToneBorderAtTheVerifiedLightBoundaryIsPainted()
-        => Assert.That(Bands(Content(Box("border:3px inset #eeeeee"))), Has.Length.EqualTo(4));
-
-    [TestCase("border:2pt double #000")]
-    [TestCase("border:1pt groove #fff")]
-    [TestCase("border:0.3em ridge #fff")]
-    public void ADoubleGrooveOrRidgeThatIsNotWholePixelsWideFails(string border)
-        => Fails(Box(border), "FPDF1202");
+    // Border widths snap to whole CSS pixels before the bands split them (measured, width-snap-double
+    // and width-snap-groove): 2pt (2.67px) is 2px, a solid double; 1pt is 1px, one groove band; 0.3em at
+    // 12pt is 4.8px, 4px, two 2px halves.
+    [TestCase("border:2pt double #000", 4)]
+    [TestCase("border:1pt groove #fff", 4)]
+    [TestCase("border:0.3em ridge #fff", 8)]
+    [TestCase("border:7.5px double #000", 8)]
+    public void ADoubleGrooveOrRidgeSplitsItsSnappedWidth(string border, int bands)
+        => Assert.That(Bands(Content(Box(border))), Has.Length.EqualTo(bands));
 
     [Test]
     public void InsetAndOutsetTakeAnyWidth()
         => Assert.That(Bands(Content(Box("border:2pt inset #000"))), Has.Length.EqualTo(4));
 
-    [TestCase("<div style='border:3px double #000;border-left-style:dashed'></div>", "FPDF1201")]
     [TestCase("<div style='border:3px inset #000;border-top-style:dotted'></div>", "FPDF1201")]
     [TestCase("<div style='border:3px double #000;border-radius:4pt'></div>", "FPDF1201")]
     [TestCase("<table style='border-collapse:collapse'><tr><td style='border:3px double #000'>A</td></tr></table>", "FPDF1201")]
-    [TestCase("<section style='outline:3px double #000'>A</section>", "FPDF1202")]
     [TestCase("<section style='outline-style:groove'>A</section>", "FPDF1202")]
+    [TestCase("<section style='outline:3px hidden #000'>A</section>", "FPDF1202")]
     [TestCase("<section style='outline:2pt auto'>A</section>", "FPDF1202")]
     [TestCase("<div style='border-style:wavy'></div>", "FPDF1202")]
     public void UnsupportedCombinationsFail(string html, string code)

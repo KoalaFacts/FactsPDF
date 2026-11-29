@@ -1777,11 +1777,11 @@ internal sealed class CssStylesheets
                 !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
-            // Outlines use report-panel paint geometry only, never table,
-            // list, image or inline formatting contexts.
+            // Outlines use report-box paint geometry only (panels, paragraphs, headings and pre),
+            // never table, list, image or inline formatting contexts.
             if (declaration.Property is (CssProperty.OutlineWidth or CssProperty.OutlineStyle
                     or CssProperty.OutlineColor or CssProperty.OutlineOffset) &&
-                (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd") ||
+                (subject is not ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd") ||
                  AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
                      or "td" or "th" or "thead" or "tbody" or "tfoot")))
             {
@@ -1789,12 +1789,12 @@ internal sealed class CssStylesheets
                 // remove an outline that is never painted outside report panels. Elsewhere
                 // outline-style can only be none, so no outline exists to paint and every
                 // already validated outline declaration that cannot make one is dropped.
-                // A style that could paint (solid, dashed, dotted, inherit) still fails.
+                // A style that could paint (any line style or inherit) still fails.
                 if (declaration.Property != CssProperty.OutlineStyle
                     || declaration.Value is "none" or "initial" or "unset")
                     return;
                 throw new FactsPdfException("FPDF1201",
-                    "Outlines apply only to ordinary report panels outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
+                    "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
                     declaration.Offset);
             }
             // Rounded paint is deliberately scoped to ordinary report boxes, not
@@ -2490,20 +2490,37 @@ internal sealed class CssStylesheets
         }
         else if (uaSubject == "iframe-borderless" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true })
             box = box with { BorderTop = BorderEdge.Initial, BorderRight = BorderEdge.Initial, BorderBottom = BorderEdge.Initial, BorderLeft = BorderEdge.Initial };
-        else if (uaSubject == "iframe" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true } && box.BorderTop.EffectiveWidth > 0
-            && (style.Color != new Rgb(0, 0, 0) || winners[(int)CssProperty.BorderTopColor] is { UserAgent: false }))
-            throw new FactsPdfException("FPDF1201",
-                "An iframe's default inset border is drawn only with black text and no border-color; set border-style or border:none to draw it another way.",
-                elementOffset);
-        // Double, groove, ridge, inset and outset sides are painted as mitred bands (BorderBands); a
-        // rounded box with them already failed above.
-        if (BorderBands.Applies(box))
+        // The iframe's user-agent border is Chrome's 2px inset: its currentcolor two tones are #9a9a9a and
+        // #eeeeee whatever the text colour (the sheet's colours), and an author colour is shaded as inset.
+        else if (uaSubject == "iframe")
         {
-            CheckBandedSide(box.BorderTop, style.Color, CssProperty.BorderTopStyle, CssProperty.BorderTopWidth, CssProperty.BorderTopColor, elementOffset);
-            CheckBandedSide(box.BorderRight, style.Color, CssProperty.BorderRightStyle, CssProperty.BorderRightWidth, CssProperty.BorderRightColor, elementOffset);
-            CheckBandedSide(box.BorderBottom, style.Color, CssProperty.BorderBottomStyle, CssProperty.BorderBottomWidth, CssProperty.BorderBottomColor, elementOffset);
-            CheckBandedSide(box.BorderLeft, style.Color, CssProperty.BorderLeftStyle, CssProperty.BorderLeftWidth, CssProperty.BorderLeftColor, elementOffset);
+            BorderEdge Inset(BorderEdge edge, CssProperty style, CssProperty color) =>
+                winners[(int)style] is { UserAgent: true } && winners[(int)color] is { UserAgent: false } && edge.Pattern == BorderPattern.Solid
+                    ? edge with { Pattern = BorderPattern.Inset } : edge;
+            box = box with
+            {
+                BorderTop = Inset(box.BorderTop, CssProperty.BorderTopStyle, CssProperty.BorderTopColor),
+                BorderRight = Inset(box.BorderRight, CssProperty.BorderRightStyle, CssProperty.BorderRightColor),
+                BorderBottom = Inset(box.BorderBottom, CssProperty.BorderBottomStyle, CssProperty.BorderBottomColor),
+                BorderLeft = Inset(box.BorderLeft, CssProperty.BorderLeftStyle, CssProperty.BorderLeftColor)
+            };
         }
+        // Double, groove, ridge, inset and outset sides are painted as mitred bands (BorderBands); a
+        // rounded box with them already failed above. A dotted side cannot join them.
+        if (BorderBands.HasBandedSide(box))
+        {
+            CheckBandedSide(box.BorderTop, CssProperty.BorderTopStyle, elementOffset);
+            CheckBandedSide(box.BorderRight, CssProperty.BorderRightStyle, elementOffset);
+            CheckBandedSide(box.BorderBottom, CssProperty.BorderBottomStyle, elementOffset);
+            CheckBandedSide(box.BorderLeft, CssProperty.BorderLeftStyle, elementOffset);
+        }
+        // An outline is painted as the borders of the outline box, except that the two-tone colour Chrome
+        // uses for a currentcolor groove, ridge, inset or outset outline is not measured.
+        if (box.Outline.EffectiveWidth > 0 && box.Outline.Color is null
+            && box.Outline.Pattern is BorderPattern.Groove or BorderPattern.Ridge or BorderPattern.Inset or BorderPattern.Outset)
+            throw new FactsPdfException("FPDF1202",
+                "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured.",
+                winners[(int)CssProperty.OutlineColor]?.Declaration.Offset ?? winners[(int)CssProperty.OutlineStyle]?.Declaration.Offset ?? elementOffset);
         // The HTML hidden attribute is the user-agent rule [hidden]{display:none}, below every author
         // declaration, so an author display:block still shows the element. Applied after the box cache
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
@@ -2512,32 +2529,14 @@ internal sealed class CssStylesheets
         return (style, box);
     }
 
-    // One side of a box with a banded side. Every side then paints as mitred bands, which a dashed or
-    // dotted stroke cannot join. A double, groove or ridge splits its width in whole CSS pixels as
-    // Chrome does after snapping the width, which this engine does not do, so its width must be whole
-    // pixels; a groove, ridge, inset or outset needs a colour whose two Chrome shades are measured.
-    // The fieldset's user-agent groove keeps the colour and width an author gives it.
-    private void CheckBandedSide(BorderEdge edge, Rgb ink, CssProperty styleProperty, CssProperty widthProperty,
-        CssProperty colorProperty, int elementOffset)
+    // One side of a box with a banded side. Every side then paints as a mitred polygon; a dashed side
+    // is its dashes clipped to one (BorderBands), but the dots of a dotted side are not.
+    private void CheckBandedSide(BorderEdge edge, CssProperty styleProperty, int elementOffset)
     {
-        if (edge.EffectiveWidth <= 0) return;
-        var styleWinner = winners[(int)styleProperty];
-        var at = styleWinner?.Declaration.Offset ?? elementOffset;
-        if (edge.Pattern is BorderPattern.Dashed or BorderPattern.Dotted)
-            throw new FactsPdfException("FPDF1201",
-                "A dashed or dotted border side cannot share a box with a double, groove, ridge, inset or outset side.", at);
-        if (!edge.Banded || styleWinner is { UserAgent: true }) return;
-        if (edge.Pattern is BorderPattern.Double or BorderPattern.Groove or BorderPattern.Ridge
-            && !BorderBands.IsWholePixels(edge.EffectiveWidth))
-            throw new FactsPdfException("FPDF1202",
-                "A double, groove or ridge border must be a whole number of CSS pixels wide (3px is 2.25pt); Chrome snaps other widths first.",
-                winners[(int)widthProperty]?.Declaration.Offset ?? at);
-        var color = edge.Color ?? ink;
-        if (edge.Pattern is not BorderPattern.Double && !edge.Transparent && !color.IsInvisible
-            && !BorderBands.HasVerifiedShades(color))
-            throw new FactsPdfException("FPDF1202",
-                "A groove, ridge, inset or outset border is supported in black, gray (#808080) or a light colour with every channel at least #ee, whose Chrome shades are verified.",
-                winners[(int)colorProperty]?.Declaration.Offset ?? at);
+        if (edge.EffectiveWidth <= 0 || edge.Pattern != BorderPattern.Dotted) return;
+        throw new FactsPdfException("FPDF1201",
+            "A dotted border side cannot share a box with a double, groove, ridge, inset or outset side.",
+            winners[(int)styleProperty]?.Declaration.Offset ?? elementOffset);
     }
     // The elements display:none removes (see Compute): everything with a box or inline content of its own
     // but html and body; table parts and svg content are none of these names.

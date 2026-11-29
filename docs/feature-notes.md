@@ -548,16 +548,31 @@ and [Native AOT geometry/recovery evidence](../scripts/verify_native_feature_pat
 separated table cells included. A box with such a side paints every side as a filled polygon
 mitred at the corners, as Chrome does: `double` is two stripes of round(width / 3) whole pixels
 (solid below 3px), `groove` and `ridge` two halves with the outer one (width + 1) / 2 pixels,
-`inset` and `outset` one band dark on the top and left or on the bottom and right. The shades are
-the colour and Blink's `Color::Dark()`; black and gray print as `#eeeeee` and `#9a9a9a`.
-A two-tone style in another colour than black, gray or a light colour (every channel at least
-`#ee`) fails `FPDF1202` until Chrome's shades for it are measured; a `double`, `groove` or
-`ridge` that is not a whole number of pixels wide fails `FPDF1202` (Chrome snaps it first);
-mixing with a dashed or dotted side, `border-radius` and collapsed tables fail `FPDF1201`;
-outlines stay solid, dashed and dotted (`outline-style:auto` fails `FPDF1202`). See
+`inset` and `outset` one band dark on the top and left or on the bottom and right. The shades
+follow Chrome's formula for every colour (measured for 26 colours in Chrome 158): Blink's
+`Color::Dark()` and `Color::Light()`, with colours near black lightened first and colours near
+white kept as their own lit shade; a `currentcolor` two-tone side prints `#9a9a9a`/`#eeeeee`.
+Mixing with a dotted side, `border-radius` and collapsed tables fail `FPDF1201`. See
 [the contract](css-stylesheets.md#double-groove-ridge-inset-and-outset-borders) and
 `BorderBandTests.cs`.
 No public binary or customer distribution rights follow from this source change.
+
+### Border widths, dashes, mitres and outlines as Chrome prints them
+
+Border and outline widths are computed in whole CSS pixels as Chrome computes them (below 1px is
+1px, anything else is floored: `1pt` prints 0.75pt wide, `2pt` 1.5pt), in layout and in paint, and
+a positive `outline-offset` is floored the same way. Dashed sides are Chrome's fitted dashes
+(three widths long with two-width gaps below 3px, two and one from 3px, the gap fitted so each
+side starts and ends with a dash, solid when the side is too short) clipped to the side's mitred
+polygon, so a dashed side can share a box with double, groove, ridge, inset and outset sides and
+no dashed border fails for being thin or short. Solid sides of different colours meet along the
+corner diagonals. Outlines take any width, negative whole-pixel offsets (stopping at the box's
+centre), the `double`, `groove`, `ridge`, `inset` and `outset` styles, and paragraphs, headings and
+`pre`; an outline past the sheet's edge is cut off by the page. `border-radius` takes `em` and
+`rem`. Still failing: `outline-style:auto` and outlines on lists, tables, images and inline boxes
+or with rounded corners; percentage and elliptical radii; dotted sides keep their round dots. See
+[width snapping](css-stylesheets.md#border-and-outline-width-snapping) and
+`ChromeBorderGeometryTests.cs`.
 
 ### Independent CSS corner-radius longhands (source-only)
 
@@ -866,8 +881,8 @@ script or a player would change fails explicitly instead of printing something e
   `width` and `height` attributes (300 by 150 CSS px by default) and keeps that ratio when CSS gives one
   dimension; `video` and `iframe` take `width` and `height` (px or percent) as CSS hints, each
   independent and defaulting to 300px and 150px; an `iframe` also has its `inset` border (2px, #eee and
-  its darker shade, `frameborder="0"` or `border:0` removes it) and fails `FPDF1201` with another text
-  colour or `border-color` on that inset border. Their children are never rendered. A `video` with
+  its darker shade whatever the text colour, `frameborder="0"` or `border:0` removes it); an author
+  `border-color` on that inset border is shaded as Chrome shades an `inset` border. Their children are never rendered. A `video` with
   `controls`, `src`, `poster` or a `source`, an `iframe` with `src`, `srcdoc` or `scrolling`, and a
   `canvas` size that is not a positive integer fail `FPDF1103`; FactsPDF runs no scripts, so a canvas a script
   would draw prints blank. An **`embed`** without `src` prints nothing (with `src` or `type`:
@@ -877,7 +892,7 @@ script or a player would change fails explicitly instead of printing something e
   text and grows the line box and the ruby's width to fit it, which needs inline layout with
   per-segment ascent and width that the line breaker does not have.
 
-The iframe's `inset` still comes only from those defaults; the fieldset's `groove` is drawn by the
+The iframe's `inset` keeps its default tones unless an author colour is given; the fieldset's `groove` is drawn by the
 same mitred bands as an author `border-style: groove` (see the double, groove, ridge, inset and
 outset borders note)
 (`CustomAndInlineElementTests.cs`, `WordBreakElementTests.cs`, `HiddenElementTests.cs`,

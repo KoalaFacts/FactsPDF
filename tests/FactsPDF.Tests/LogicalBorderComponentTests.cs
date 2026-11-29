@@ -79,10 +79,11 @@ public sealed class LogicalBorderComponentTests
             .First(box => box.Style.BackgroundColor.HasValue);
         Assert.Multiple(() =>
         {
+            // Snapped to whole CSS pixels: 3pt = 4px, 5pt -> 6px, 2pt -> 2px, 4pt -> 5px.
             Assert.That(painted.Style.BorderLeft.EffectiveWidth, Is.EqualTo(3));
-            Assert.That(painted.Style.BorderRight.EffectiveWidth, Is.EqualTo(5));
-            Assert.That(painted.Style.BorderTop.EffectiveWidth, Is.EqualTo(2));
-            Assert.That(painted.Style.BorderBottom.EffectiveWidth, Is.EqualTo(4));
+            Assert.That(painted.Style.BorderRight.EffectiveWidth, Is.EqualTo(4.5));
+            Assert.That(painted.Style.BorderTop.EffectiveWidth, Is.EqualTo(1.5));
+            Assert.That(painted.Style.BorderBottom.EffectiveWidth, Is.EqualTo(3.75));
         });
     }
 

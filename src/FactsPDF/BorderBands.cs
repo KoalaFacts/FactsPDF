@@ -1,10 +1,12 @@
 namespace FactsPDF;
 
 /// <summary>
-/// The geometry and colours of the double, groove, ridge, inset and outset border styles as Chrome
-/// prints them (Blink's box border painter). A box with such a side paints every side as a filled
-/// polygon between the outer and the inner border edge, mitred along the diagonals from the outer to
-/// the inner corners, in one band or two. <see cref="PdfPaintSerializer"/> emits the polygons.
+/// The geometry and colours of the border styles Chrome paints side by side (Blink's box border
+/// painter): a box with a double, groove, ridge, inset or outset side, a dashed side, or solid sides of
+/// different colours paints every side clipped to its mitred polygon between the outer and the inner
+/// border edge (the polygons meet along the diagonals from the outer to the inner corners).
+/// <see cref="PdfPaintSerializer"/> emits the polygons; an outline of such a style is painted as these
+/// sides of the outline box.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,27 +18,68 @@ namespace FactsPDF;
 /// lit shade; <c>outset</c> the reverse.
 /// </para>
 /// <para>
-/// The two shades are the lit colour and its Blink <c>Color::Dark()</c>. The lit colour is the border
-/// colour itself for a light colour (the fieldset's <c>#f0f0f0</c> groove, measured against Chrome:
-/// <c>#f0f0f0</c> and <c>#9c9c9c</c>); black and gray print as <c>#eeeeee</c> and <c>#9a9a9a</c> (the
-/// iframe's and the hr's inset borders, measured). Where between the two Chrome switches, and what it
-/// does for chromatic colours, is not measured yet, so an author two-tone border accepts only those
-/// colours (<see cref="HasVerifiedShades"/>) and fails <c>FPDF1202</c> on any other.
+/// The shades, measured in Chrome's print output for 26 colours: a colour no further from black than
+/// <c>#202020</c> (squared RGB distance) is first lightened with Blink's <c>Color::Light()</c>, and its
+/// dark shade is that colour; any other colour's dark shade is <c>Color::Dark()</c>. The lit shade is
+/// <c>Color::Light()</c> of the (lightened) colour when it is further from white than <c>#ececec</c>, else
+/// the colour itself. A two-tone side whose colour is currentcolor uses <c>#eeeeee</c> (WebKit's legacy
+/// rule, measured: an inset border with no colour prints <c>#9a9a9a</c>/<c>#eeeeee</c> whatever the text
+/// colour).
+/// </para>
+/// <para>
+/// A dashed side is dashes along its whole outer length, clipped to its mitred polygon: each dash is
+/// three widths long with a gap of two widths below 3px, two widths with a gap of one width from 3px,
+/// and the gap is stretched or shrunk (Blink's <c>SelectBestDashGap</c>) so the side starts and ends
+/// with a dash; a side shorter than two dashes and a gap is solid.
 /// </para>
 /// </remarks>
 internal static class BorderBands
 {
     private const double PointsPerPixel = 0.75;
     private const double Tolerance = 1e-9;
-    private static readonly Rgb Black = new(0, 0, 0);
-    private static readonly Rgb Gray = new(128 / 255d, 128 / 255d, 128 / 255d);
-    private static readonly Rgb LightGray = new(238 / 255d, 238 / 255d, 238 / 255d);
+    private static readonly Rgb CurrentColorTwoTone = new(238 / 255d, 238 / 255d, 238 / 255d);
+
+    /// <summary>
+    /// Whether the box paints its sides as mitred polygons: a painted double, groove, ridge, inset or outset
+    /// side, a painted dashed side (without a dotted one), or painted sides of different colours.
+    /// </summary>
+    internal static bool Applies(BoxStyle style) =>
+        HasBandedSide(style) || !HasPainted(style, BorderPattern.Dotted)
+            && (HasPainted(style, BorderPattern.Dashed) || MixedInks(style));
 
     /// <summary>Whether the box has a painted double, groove, ridge, inset or outset side.</summary>
-    internal static bool Applies(BoxStyle style) =>
+    internal static bool HasBandedSide(BoxStyle style) =>
         IsBanded(style.BorderTop) || IsBanded(style.BorderRight) || IsBanded(style.BorderBottom) || IsBanded(style.BorderLeft);
 
     private static bool IsBanded(BorderEdge edge) => edge.EffectiveWidth > 0 && edge.Banded;
+
+    private static bool HasPainted(BoxStyle style, BorderPattern pattern) =>
+        IsPainted(style.BorderTop, pattern) || IsPainted(style.BorderRight, pattern)
+        || IsPainted(style.BorderBottom, pattern) || IsPainted(style.BorderLeft, pattern);
+
+    private static bool IsPainted(BorderEdge edge, BorderPattern pattern) => edge.EffectiveWidth > 0 && edge.Pattern == pattern;
+
+    // Sides with a width whose colours differ (transparent counts as its own colour). currentcolor and an
+    // explicit colour count as different even when they agree; their mitred polygons print the same.
+    private static bool MixedInks(BoxStyle style)
+    {
+        BorderEdge? first = null;
+        foreach (var edge in (ReadOnlySpan<BorderEdge>)[style.BorderTop, style.BorderRight, style.BorderBottom, style.BorderLeft])
+        {
+            if (edge.EffectiveWidth <= 0) continue;
+            if (first is not { } seen) { first = edge; continue; }
+            if (edge.Transparent != seen.Transparent || !edge.Transparent && edge.Color != seen.Color) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// The colour a side paints in before shading: its own colour, or for currentcolor the text colour
+    /// (<c>#eeeeee</c> for a groove, ridge, inset or outset side, as Chrome prints it).
+    /// </summary>
+    internal static Rgb BaseInk(BorderEdge edge, Rgb textColor) =>
+        edge.Color ?? (edge.Pattern is BorderPattern.Groove or BorderPattern.Ridge or BorderPattern.Inset or BorderPattern.Outset
+            ? CurrentColorTwoTone : textColor);
 
     /// <summary>
     /// The painted thickness of each side of a box (or page or line fragment): a continued fragment has
@@ -65,6 +108,7 @@ internal static class BorderBands
     private static int Count(BorderEdge edge, double thickness)
     {
         if (thickness <= 0 || edge.Transparent) return 0;
+        if (edge.Pattern == BorderPattern.Dashed) return 1;
         var (outerEnd, innerStart) = Split(edge.Pattern, thickness, own: true);
         return (outerEnd > 0 ? 1 : 0) + (thickness - innerStart > 0 ? 1 : 0);
     }
@@ -117,16 +161,23 @@ internal static class BorderBands
     /// <summary>The lit and the dark shade of a two-tone border colour (see the remarks).</summary>
     internal static (Rgb Lit, Rgb Dark) Shades(Rgb color)
     {
-        var lit = color == Black || color == Gray ? LightGray : color;
-        return (lit, Dark(lit));
+        // Squared distances in 8-bit channels, as Blink compares colours: #202020 from black and
+        // #ececec from white.
+        const double darkLimit = 3 * 32 * 32;
+        const double lightLimit = 3 * 19 * 19;
+        Rgb dark;
+        if (DistanceSquared(color, 0) <= darkLimit) { color = Light(color); dark = color; }
+        else dark = Dark(color);
+        var lit = DistanceSquared(color, 255) > lightLimit ? Light(color) : color;
+        return (lit, dark);
     }
 
-    /// <summary>
-    /// Whether Chrome's two shades of the colour are measured: black, gray (<c>#808080</c>) and opaque
-    /// colours whose every channel is at least <c>#ee</c>.
-    /// </summary>
-    internal static bool HasVerifiedShades(Rgb color) =>
-        color == Black || color == Gray || color.A >= 1 && Math.Min(color.R, Math.Min(color.G, color.B)) >= 238 / 255d;
+    private static double DistanceSquared(Rgb color, double channel)
+    {
+        static double Byte(double value) => Math.Round(value * 255);
+        double r = Byte(color.R) - channel, g = Byte(color.G) - channel, b = Byte(color.B) - channel;
+        return r * r + g * g + b * b;
+    }
 
     /// <summary>
     /// Blink's <c>Color::Dark()</c>: every channel scaled by (v - 0.33) / v for v the largest channel,
@@ -140,12 +191,82 @@ internal static class BorderBands
         return new Rgb(Scale(color.R, multiplier), Scale(color.G, multiplier), Scale(color.B, multiplier), color.A);
     }
 
+    /// <summary>
+    /// Blink's <c>Color::Light()</c>: every channel scaled by min(1, v + 0.33) / v for v the largest
+    /// channel, truncated to 8 bits; black becomes <c>#545454</c>.
+    /// </summary>
+    internal static Rgb Light(Rgb color)
+    {
+        var v = Math.Max(color.R, Math.Max(color.G, color.B));
+        if (v <= 0) return new Rgb(84 / 255d, 84 / 255d, 84 / 255d, color.A);
+        var multiplier = Math.Min(1, v + 0.33) / v;
+        return new Rgb(Math.Min(1, Scale(color.R, multiplier)), Math.Min(1, Scale(color.G, multiplier)),
+            Math.Min(1, Scale(color.B, multiplier)), color.A);
+    }
+
     private static double Scale(double channel, double multiplier) => Math.Floor(channel * multiplier * 255.99998) / 255;
 
-    /// <summary>Whether a border width is a whole number of CSS pixels (3px is 2.25pt).</summary>
-    internal static bool IsWholePixels(double width)
+    /// <summary>
+    /// The dashes of a dashed side <paramref name="width"/> thick along an outer length of
+    /// <paramref name="length"/> (see the remarks): the dash length, the fitted gap and the number of
+    /// dashes, which is 0 when the side is too short and paints solid.
+    /// </summary>
+    internal static (double Dash, double Gap, int Count) Dashes(double width, double length)
     {
-        var pixels = width / PointsPerPixel;
-        return Math.Abs(pixels - Math.Round(pixels)) < 1e-6;
+        var wide = width / PointsPerPixel >= 3 - Tolerance;
+        var dash = width * (wide ? 2 : 3);
+        var gap = width * (wide ? 1 : 2);
+        if (!(width > 0) || length < 2 * dash + gap - Tolerance) return (dash, gap, 0);
+        var fewer = Math.Floor((length + gap) / (dash + gap) + Tolerance);
+        var more = fewer + 1;
+        var fewerGap = (length - fewer * dash) / (fewer - 1);
+        var moreGap = (length - more * dash) / (more - 1);
+        return moreGap <= 0 || Math.Abs(fewerGap - gap) < Math.Abs(moreGap - gap)
+            ? (dash, fewerGap, (int)fewer) : (dash, moreGap, (int)more);
+    }
+
+    /// <summary>
+    /// The horizontal and vertical outline offsets of a box <paramref name="width"/> by
+    /// <paramref name="height"/>: outline-offset, except that a negative offset stops at the box's centre
+    /// on each axis (measured: -15px on a 150x20px box insets the outline 15px and 10px).
+    /// </summary>
+    internal static (double X, double Y) OutlineOffsets(BoxStyle style, double width, double height)
+    {
+        var offset = style.OutlineOffset;
+        return (Math.Max(offset, -width / 2), Math.Max(offset, -height / 2));
+    }
+
+    /// <summary>The four sides of an outline box: every side is the outline, in its colour.</summary>
+    internal static BoxStyle OutlineRing(BorderEdge outline, Rgb textColor)
+    {
+        var side = outline with { Color = outline.Color ?? textColor };
+        return BoxStyle.Initial with { BorderTop = side, BorderRight = side, BorderBottom = side, BorderLeft = side };
+    }
+
+    /// <summary>
+    /// The paint commands of a box's outline: one stroke for a solid or dotted outline, the sides'
+    /// polygons for the other styles (<see cref="OutlineCommands"/>).
+    /// </summary>
+    internal static int OutlineCommandCount(BoxStyle style, double width, double height, bool isFirstFragment, bool isLastFragment)
+    {
+        var outline = style.Outline;
+        if (outline.EffectiveWidth <= 0 || width <= 0 || height <= 0) return 0;
+        if (outline.Pattern is BorderPattern.Solid or BorderPattern.Dotted) return 1;
+        var (x, y) = OutlineOffsets(style, width, height);
+        return OutlineCommands(outline, width + 2 * (x + outline.EffectiveWidth), height + 2 * (y + outline.EffectiveWidth),
+            isFirstFragment, isLastFragment);
+    }
+
+    /// <summary>
+    /// The filled polygons of an outline of a banded or dashed style: the sides of the outline box
+    /// (<paramref name="width"/> by <paramref name="height"/>, the border box grown by the offset and
+    /// the outline width), each as thick as the outline; a continued page fragment has no top or bottom side.
+    /// </summary>
+    internal static int OutlineCommands(BorderEdge outline, double width, double height, bool isFirstFragment, bool isLastFragment)
+    {
+        if (width <= 0 || height <= 0) return 0;
+        var thickness = outline.EffectiveWidth;
+        var sides = 2 + (isFirstFragment ? 1 : 0) + (isLastFragment ? 1 : 0);
+        return sides * Count(outline, Math.Min(thickness, Math.Min(width, height)));
     }
 }

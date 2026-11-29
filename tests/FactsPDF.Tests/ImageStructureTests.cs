@@ -44,7 +44,7 @@ public sealed class ImageStructureTests
         Assert.That(image.Image!.PixelWidth, Is.EqualTo(320)); Assert.That(image.Alt, Is.EqualTo("Chart"));
         Assert.That(image.BoxStyle.Width!.Value.Resolve(200), Is.EqualTo(100));
         Assert.That(image.BoxStyle.PaddingTop.Resolve(200), Is.EqualTo(2));
-        Assert.That(image.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(1));
+        Assert.That(image.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(0.75));
         Assert.That(image.SourceOffset, Is.EqualTo(html.IndexOf("<img", StringComparison.Ordinal)));
         Assert.That(string.Concat(BlockTreeTraversal.Paragraphs(root, default).SelectMany(p => p.Runs).Select(r => r.Text)),
             Is.EqualTo("BeforeAfter"));

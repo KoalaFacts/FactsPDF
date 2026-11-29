@@ -46,10 +46,11 @@ public sealed class FontRelativeBorderWidthTests
             .Single(p => p.Style.BackgroundColor.HasValue);
         Assert.Multiple(() =>
         {
-            Assert.That(box.Style.BorderTop.EffectiveWidth, Is.EqualTo(2).Within(0.000001));
-            Assert.That(box.Style.BorderRight.EffectiveWidth, Is.EqualTo(2).Within(0.000001));
+            // 2pt (2.67px) snaps to 2px (1.5pt); 1.5pt is 2px already.
+            Assert.That(box.Style.BorderTop.EffectiveWidth, Is.EqualTo(1.5).Within(0.000001));
+            Assert.That(box.Style.BorderRight.EffectiveWidth, Is.EqualTo(1.5).Within(0.000001));
             Assert.That(box.Style.BorderBottom.EffectiveWidth, Is.EqualTo(1.5).Within(0.000001));
-            Assert.That(box.Style.BorderLeft.EffectiveWidth, Is.EqualTo(2).Within(0.000001));
+            Assert.That(box.Style.BorderLeft.EffectiveWidth, Is.EqualTo(1.5).Within(0.000001));
         });
     }
 
