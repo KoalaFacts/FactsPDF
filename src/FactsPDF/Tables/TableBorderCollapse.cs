@@ -44,7 +44,7 @@ internal sealed class TableBorderGrid
 /// <para>
 /// Every grid edge takes the winning border of the boxes that share it: <c>hidden</c> suppresses
 /// every other border; <c>none</c> loses to everything; otherwise the wider border wins, then the
-/// style (solid, dashed, dotted); a remaining tie goes to the cell over the row, the row group and
+/// style (solid, dashed, dotted; double, groove, ridge, inset and outset fail <c>FPDF1201</c>); a remaining tie goes to the cell over the row, the row group and
 /// the table, and between two cells (or rows, or groups) to the one further left or further up.
 /// </para>
 /// <para>
@@ -86,11 +86,11 @@ internal static class TableBorderCollapse
                 var color = cell.Style.Color;
                 for (var c = column; c < column + cell.ColumnSpan; c++)
                 {
-                    Offer(horizontal, H(r, c), box.BorderTop, color);
-                    Offer(horizontal, H(r + 1, c), box.BorderBottom, color);
+                    Offer(horizontal, H(r, c), box.BorderTop, color, table.SourceOffset);
+                    Offer(horizontal, H(r + 1, c), box.BorderBottom, color, table.SourceOffset);
                 }
-                Offer(vertical, V(r, column), box.BorderLeft, color);
-                Offer(vertical, V(r, column + cell.ColumnSpan), box.BorderRight, color);
+                Offer(vertical, V(r, column), box.BorderLeft, color, table.SourceOffset);
+                Offer(vertical, V(r, column + cell.ColumnSpan), box.BorderRight, color, table.SourceOffset);
                 column += cell.ColumnSpan;
             }
         }
@@ -99,11 +99,11 @@ internal static class TableBorderCollapse
             var row = rows[r];
             for (var c = 0; c < columns; c++)
             {
-                Offer(horizontal, H(r, c), row.Box.BorderTop, row.Color);
-                Offer(horizontal, H(r + 1, c), row.Box.BorderBottom, row.Color);
+                Offer(horizontal, H(r, c), row.Box.BorderTop, row.Color, table.SourceOffset);
+                Offer(horizontal, H(r + 1, c), row.Box.BorderBottom, row.Color, table.SourceOffset);
             }
-            Offer(vertical, V(r, 0), row.Box.BorderLeft, row.Color);
-            Offer(vertical, V(r, columns), row.Box.BorderRight, row.Color);
+            Offer(vertical, V(r, 0), row.Box.BorderLeft, row.Color, table.SourceOffset);
+            Offer(vertical, V(r, columns), row.Box.BorderRight, row.Color, table.SourceOffset);
         }
         for (var r = 0; r < rowCount; r++)
         {
@@ -112,23 +112,23 @@ internal static class TableBorderCollapse
             var last = r == rowCount - 1 || rows[r + 1].Group != row.Group;
             for (var c = 0; c < columns; c++)
             {
-                if (first) Offer(horizontal, H(r, c), row.GroupBox.BorderTop, row.GroupColor);
-                if (last) Offer(horizontal, H(r + 1, c), row.GroupBox.BorderBottom, row.GroupColor);
+                if (first) Offer(horizontal, H(r, c), row.GroupBox.BorderTop, row.GroupColor, table.SourceOffset);
+                if (last) Offer(horizontal, H(r + 1, c), row.GroupBox.BorderBottom, row.GroupColor, table.SourceOffset);
             }
-            Offer(vertical, V(r, 0), row.GroupBox.BorderLeft, row.GroupColor);
-            Offer(vertical, V(r, columns), row.GroupBox.BorderRight, row.GroupColor);
+            Offer(vertical, V(r, 0), row.GroupBox.BorderLeft, row.GroupColor, table.SourceOffset);
+            Offer(vertical, V(r, columns), row.GroupBox.BorderRight, row.GroupColor, table.SourceOffset);
         }
         var tableBox = table.BoxStyle;
         var tableColor = table.Style.Color;
         for (var c = 0; c < columns; c++)
         {
-            Offer(horizontal, H(0, c), tableBox.BorderTop, tableColor);
-            Offer(horizontal, H(rowCount, c), tableBox.BorderBottom, tableColor);
+            Offer(horizontal, H(0, c), tableBox.BorderTop, tableColor, table.SourceOffset);
+            Offer(horizontal, H(rowCount, c), tableBox.BorderBottom, tableColor, table.SourceOffset);
         }
         for (var r = 0; r < rowCount; r++)
         {
-            Offer(vertical, V(r, 0), tableBox.BorderLeft, tableColor);
-            Offer(vertical, V(r, columns), tableBox.BorderRight, tableColor);
+            Offer(vertical, V(r, 0), tableBox.BorderLeft, tableColor, table.SourceOffset);
+            Offer(vertical, V(r, columns), tableBox.BorderRight, tableColor, table.SourceOffset);
         }
 
         // The table's layout border is half the widest outer segment on each side.
@@ -202,12 +202,17 @@ internal static class TableBorderCollapse
         _ => 1
     };
 
-    private static void Offer(Candidate[] slots, int index, BorderEdge edge, Rgb owner)
+    private static void Offer(Candidate[] slots, int index, BorderEdge edge, Rgb owner, int tableOffset)
     {
         Candidate next;
         if (edge.Hidden) next = new() { Present = true, Hidden = true };
         // none (and a zero width) has the lowest priority: it never replaces another border.
         else if (!edge.Solid || edge.Width <= 0) return;
+        // Chrome ranks double above solid and groove, ridge, inset and outset below dotted, and paints
+        // them centred on the grid lines; neither is implemented for collapsed borders.
+        else if (edge.Banded)
+            throw new FactsPdfException("FPDF1201",
+                "double, groove, ridge, inset and outset borders are not supported in a border-collapse:collapse table.", tableOffset);
         else next = new()
         {
             Present = true, Width = edge.Width, Pattern = edge.Pattern,

@@ -763,7 +763,9 @@ test('rounded report card radius is bounded real PDF paint, not full CSS Borders
  assert.deepEqual(filterFeatures(dataset.features,{q:'border-radius',status:'partial',category:'CSS属性'}).map(x=>x.id),
   ['css.margin-top','css.margin-bottom','css.padding','css.padding-top','css.padding-right','css.padding-bottom','css.padding-left','css.background-color',
    'css.margin','css.margin-left','css.margin-right','css.border-radius','css.text-decoration']);
- assert.equal(filterFeatures(dataset.features,{q:'border-radius',status:'full'}).length,0);
+ // Only rows that mention border-radius in passing are full; the border-radius row itself stays partial.
+ assert.deepEqual(filterFeatures(dataset.features,{q:'border-radius',status:'full'}).map(x=>x.id),['value.border.percent','cascade.inheritance']);
+ assert.equal(dataset.features.find(x=>x.id==='css.border-radius').status,'partial');
 });
 
 test('min-height is a real bounded PDF panel feature, not broad CSS sizing', () => {

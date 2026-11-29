@@ -1408,6 +1408,27 @@ internal sealed class CssStylesheets
                 if (!current.HasValue || reverting.Beats(current.Value)) winners[(int)declaration.Property] = reverting;
                 return;
             }
+            // align-content places the lines of a multi-line flex container. Only an ordinary container
+            // element can be one; on any other element no line exists, so the validated declaration is
+            // dropped there, as a browser ignores it.
+            if (declaration.Property == CssProperty.AlignContent
+                && (!block || cellParagraph || subject == "html" || !HtmlDocumentReader.Container(subject)))
+                return;
+            // A negative z-index puts a flex or grid item (positioned or not) below its container's
+            // background, which the single paint layer cannot draw.
+            if (declaration.Property == CssProperty.ZIndex && parentBox.HasItems
+                && (declaration.Value == "inherit" ? parentBox.ZIndex : declaration.Value is "auto" or "initial" or "unset" ? null
+                    : CssDeclarations.ZIndex(declaration.Value, declaration.Offset)) < 0)
+                throw new FactsPdfException("FPDF1201",
+                    "A negative z-index on a flex or grid item paints it below its container, which is not supported.", declaration.Offset);
+            // position, the box offsets and z-index are laid out on the boxes that take position:relative
+            // (PositionHost); everywhere else the box stays static, where the offsets move nothing.
+            if (CssDeclarations.IsPositionProperty(declaration.Property) && subject != "br"
+                && !PositionHost(subject, path, pseudo))
+            {
+                CheckUnpositioned(declaration, subject, parentBox);
+                return;
+            }
             // all:initial|inherit|unset gives display its initial value (inline) or the parent's. The report
             // renderer lays out inline text and replaced elements inline and report panels as blocks, so
             // the keyword is accepted where it leaves the element's display as it is and fails where it
@@ -1522,16 +1543,23 @@ internal sealed class CssStylesheets
                 return;
             }
             if (!allowStyling) throw new FactsPdfException("FPDF1103", "Styling this void element is not supported.", elementOffset);
-            // Only existing ordinary block-flow elements can be suppressed.
-            // Lists/tables/images/inline/metadata have different layout and
-            // resource contracts; their display declarations fail explicitly.
             // An img or svg is an inline replaced box by default and a block box with display:block;
-            // inline-block lays a replaced element out exactly like inline. display:none fails.
-            if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
+            // inline-block lays a replaced element out exactly like inline.
+            // display:none removes the element and its subtree wherever it has a box or inline content of
+            // its own: every block, list, list item, inline element, replaced element, rule and table, in
+            // lists and table cells too. html and body (a blank page), the table parts (whose removal would
+            // reshape the table grid) and svg content still fail.
+            if (declaration.Property == CssProperty.Display && declaration.Value == "none")
+            {
+                if (!DisplayNoneHost(subject))
+                    throw new FactsPdfException("FPDF1201",
+                        "display:none is supported on blocks, lists, list items, inline elements, images, rules and tables, not on html, body, table rows, row groups, cells, captions, columns or svg content.", declaration.Offset);
+            }
+            else if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
             {
                 if (declaration.Value is not ("block" or "inline" or "inline-block"))
                     throw new FactsPdfException("FPDF1201",
-                        "display on img and svg supports block, inline and inline-block.", declaration.Offset);
+                        "display on img and svg supports block, inline, inline-block and none.", declaration.Offset);
             }
             else if (declaration.Property == CssProperty.Display && declaration.Value is "flex" or "grid")
             {
@@ -1545,13 +1573,12 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1201",
                         "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
             }
+            // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
+            // or rule) changes nothing, wherever it stands.
             else if (declaration.Property == CssProperty.Display &&
-                (subject is not ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
-                    or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd") ||
-                 AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                    or "td" or "th" or "thead" or "tbody" or "tfoot")))
+                !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
-                    "display is supported only on ordinary report blocks outside lists and tables.", declaration.Offset);
+                    "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
             // Outlines use report-panel paint geometry only, never table,
             // list, image or inline formatting contexts.
             if (declaration.Property is (CssProperty.OutlineWidth or CssProperty.OutlineStyle
@@ -1595,9 +1622,12 @@ internal sealed class CssStylesheets
                         or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
                     && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
                         or "td" or "th" or "thead" or "tbody" or "tfoot");
-                if (!imageHeight && !panelHeight)
+                // A rule has no content, so height and min-height only size its empty content box (Chrome's
+                // hr is overflow:hidden), wherever the rule stands.
+                var ruleHeight = subject == "hr" && declaration.Property != CssProperty.MaxHeight;
+                if (!imageHeight && !panelHeight && !ruleHeight)
                     throw new FactsPdfException("FPDF1201",
-                        "Height limits apply only to scoped report panels or direct images (max-height: images only).", declaration.Offset);
+                        "Height limits apply only to scoped report panels, rules (not max-height) or direct images (max-height: images only).", declaration.Offset);
             }
             // break-inside:avoid moves a block box laid out by the page flow whole to the next page.
             // A table row and header group never split when they fit a fresh fragment, so tr and thead
@@ -1649,7 +1679,7 @@ internal sealed class CssStylesheets
             // can scale em lengths; colour supplies currentcolor borders.
             // Never pretend that text-only declarations rendered on a void rule.
             if (subject == "hr" &&
-                declaration.Property is not (CssProperty.FontSize or CssProperty.Color
+                declaration.Property is not (CssProperty.FontSize or CssProperty.Color or CssProperty.Display
                     or CssProperty.MarginTop or CssProperty.MarginBottom
                     or CssProperty.MarginLeft or CssProperty.MarginRight) &&
                 !CssDeclarations.IsBoxProperty(declaration.Property))
@@ -2046,7 +2076,10 @@ internal sealed class CssStylesheets
                 }
             }
             if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
+            {
                 Own().DisplayBlock = declaration.Value == "block";
+                box.DisplayNone = declaration.Value == "none";
+            }
             else if (declaration.Property == CssProperty.Display)
             {
                 Own().DisplayNone = declaration.Value == "none";
@@ -2262,6 +2295,15 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 "An iframe's default inset border is drawn only with black text and no border-color; set border-style or border:none to draw it another way.",
                 elementOffset);
+        // Double, groove, ridge, inset and outset sides are painted as mitred bands (BorderBands); a
+        // rounded box with them already failed above.
+        if (BorderBands.Applies(box))
+        {
+            CheckBandedSide(box.BorderTop, style.Color, CssProperty.BorderTopStyle, CssProperty.BorderTopWidth, CssProperty.BorderTopColor, elementOffset);
+            CheckBandedSide(box.BorderRight, style.Color, CssProperty.BorderRightStyle, CssProperty.BorderRightWidth, CssProperty.BorderRightColor, elementOffset);
+            CheckBandedSide(box.BorderBottom, style.Color, CssProperty.BorderBottomStyle, CssProperty.BorderBottomWidth, CssProperty.BorderBottomColor, elementOffset);
+            CheckBandedSide(box.BorderLeft, style.Color, CssProperty.BorderLeftStyle, CssProperty.BorderLeftWidth, CssProperty.BorderLeftColor, elementOffset);
+        }
         // The HTML hidden attribute is the user-agent rule [hidden]{display:none}, below every author
         // declaration, so an author display:block still shows the element. Applied after the box cache
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
@@ -2269,6 +2311,40 @@ internal sealed class CssStylesheets
             box = box with { DisplayNone = true };
         return (style, box);
     }
+
+    // One side of a box with a banded side. Every side then paints as mitred bands, which a dashed or
+    // dotted stroke cannot join. A double, groove or ridge splits its width in whole CSS pixels as
+    // Chrome does after snapping the width, which this engine does not do, so its width must be whole
+    // pixels; a groove, ridge, inset or outset needs a colour whose two Chrome shades are measured.
+    // The fieldset's user-agent groove keeps the colour and width an author gives it.
+    private void CheckBandedSide(BorderEdge edge, Rgb ink, CssProperty styleProperty, CssProperty widthProperty,
+        CssProperty colorProperty, int elementOffset)
+    {
+        if (edge.EffectiveWidth <= 0) return;
+        var styleWinner = winners[(int)styleProperty];
+        var at = styleWinner?.Declaration.Offset ?? elementOffset;
+        if (edge.Pattern is BorderPattern.Dashed or BorderPattern.Dotted)
+            throw new FactsPdfException("FPDF1201",
+                "A dashed or dotted border side cannot share a box with a double, groove, ridge, inset or outset side.", at);
+        if (!edge.Banded || styleWinner is { UserAgent: true }) return;
+        if (edge.Pattern is BorderPattern.Double or BorderPattern.Groove or BorderPattern.Ridge
+            && !BorderBands.IsWholePixels(edge.EffectiveWidth))
+            throw new FactsPdfException("FPDF1202",
+                "A double, groove or ridge border must be a whole number of CSS pixels wide (3px is 2.25pt); Chrome snaps other widths first.",
+                winners[(int)widthProperty]?.Declaration.Offset ?? at);
+        var color = edge.Color ?? ink;
+        if (edge.Pattern is not BorderPattern.Double && !edge.Transparent && !color.IsInvisible
+            && !BorderBands.HasVerifiedShades(color))
+            throw new FactsPdfException("FPDF1202",
+                "A groove, ridge, inset or outset border is supported in black, gray (#808080) or a light colour with every channel at least #ee, whose Chrome shades are verified.",
+                winners[(int)colorProperty]?.Declaration.Offset ?? at);
+    }
+    // The elements display:none removes (see Compute): everything with a box or inline content of its own
+    // but html and body; table parts and svg content are none of these names.
+    private static bool DisplayNoneHost(string subject) =>
+        (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || HtmlDocumentReader.InlineTag(subject)
+            || subject is "img" or "svg" or "hr" or "table")
+        && subject is not ("html" or "body");
 
     // html{display:flex} only centres a body narrower than the page in a browser window; the
     // layout accepts it where the body fills the page width, where every flex container property
@@ -2392,9 +2468,41 @@ internal sealed class CssStylesheets
         };
     }
 
+    // The boxes position:relative is laid out on: paragraphs, headings and report panels outside lists
+    // and tables (the boxes the block flow paints and clips) and body. A pseudo-element's generated box
+    // is not one of them.
+    private static bool PositionHost(string subject, IReadOnlyList<CssElement> path, CssPseudoElement pseudo) =>
+        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path));
+
+    // position, an offset or z-index on a box that is never relatively positioned. Such a box is static
+    // (relative fails below), and on a static box the offsets move nothing and z-index orders nothing
+    // (a flex or grid item's negative z-index is refused by the caller), as in Chrome. The root element is
+    // the root stacking context: relative with zero or auto offsets and any z-index change nothing there.
+    private static void CheckUnpositioned(CssDeclaration declaration, string subject, BoxStyle parentBox)
+    {
+        var value = declaration.Value;
+        switch (declaration.Property)
+        {
+            case CssProperty.Position:
+                if (value == "relative" && subject != "html" || value == "inherit" && parentBox.RelativePosition)
+                    throw new FactsPdfException("FPDF1201",
+                        "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+                        declaration.Offset);
+                return;
+            case CssProperty.ZIndex:
+                return;
+            default:
+                if (subject == "html" && value is not ("auto" or "initial" or "unset" or "inherit")
+                    && CssDeclarations.Offset(value, declaration.Offset, 16, 16) is { } offset && (offset.Value != 0 || offset.Fixed != 0))
+                    throw new FactsPdfException("FPDF1201",
+                        "A nonzero box offset on html would move the whole page, which is not supported.", declaration.Offset);
+                return;
+        }
+    }
+
     private static bool RootFlexNoOp(CssDeclaration declaration) =>
         declaration.Property is CssProperty.JustifyContent or CssProperty.AlignItems or CssProperty.FlexDirection
-            or CssProperty.FlexWrap or CssProperty.ColumnGap or CssProperty.RowGap;
+            or CssProperty.FlexWrap or CssProperty.AlignContent or CssProperty.ColumnGap or CssProperty.RowGap;
 
     private CssCustomEnvironment ResolveCustomProperties(CssCustomEnvironment parent)
     {

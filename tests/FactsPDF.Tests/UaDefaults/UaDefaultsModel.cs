@@ -221,6 +221,10 @@ internal sealed class UaDefaultsModel
         values["border-" + side + "-style"] = !edge.Solid ? "none" : edge.Pattern switch
         {
             BorderPattern.Groove => "groove",
+            BorderPattern.Ridge => "ridge",
+            BorderPattern.Inset => "inset",
+            BorderPattern.Outset => "outset",
+            BorderPattern.Double => "double",
             _ => "solid",
         };
     }

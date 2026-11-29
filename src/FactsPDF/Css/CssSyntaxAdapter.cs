@@ -100,14 +100,6 @@ internal static class CssSyntaxAdapter
                 // slots; page/auto retain the same actual layout semantics.
                 var legacyPageBreak = originalName is "page-break-before" or "page-break-after";
                 var name = CanonicalName(originalName);
-                // align-content places the lines of a multi-line flex container; a single-line container
-                // (the only kind laid out) has one line filling its cross size, so no value moves
-                // anything. Its keywords are validated and dropped.
-                if (name == "align-content")
-                {
-                    ValidateAlignContent(node);
-                    continue;
-                }
                 // all: a CSS-wide keyword for every property FactsPDF models, at the position of the
                 // declaration in the cascade (everything else is at its initial value already, and
                 // direction and unicode-bidi are not reset by all).
@@ -586,6 +578,8 @@ internal static class CssSyntaxAdapter
                             if (seenStyle) throw new FactsPdfException("FPDF1202", "Duplicate outline style.", tokenAt);
                             style = word; styleAt = tokenAt; seenStyle = true;
                         }
+                        else if (word == "auto" || CssPaintValues.IsEdgeStyle(word))
+                            _ = CssPaintValues.OutlineStyle(word, tokenAt);
                         else
                         {
                             if (seenColor) throw new FactsPdfException("FPDF1202", "Duplicate outline colour.", tokenAt);
@@ -628,7 +622,7 @@ internal static class CssSyntaxAdapter
                                 if (hasWidth) throw new FactsPdfException("FPDF1202", "Duplicate border width.", offset);
                                 width = word; hasWidth = true; widthOffset = offset;
                             }
-                            else if (word is "solid" or "none" or "hidden" or "dashed" or "dotted")
+                            else if (CssPaintValues.IsEdgeStyle(word))
                             {
                                 if (hasStyle) throw new FactsPdfException("FPDF1202", "Duplicate border style.", offset);
                                 style = word; hasStyle = true; styleOffset = offset;
@@ -788,6 +782,18 @@ internal static class CssSyntaxAdapter
                         Emit(longhand.Target, longhand.Value, longhand.Offset, longhand.Name);
                     continue;
                 }
+                // Two-keyword alignment values (first baseline, last baseline, safe center, unsafe end)
+                // are kept as one space-joined value and parsed by CssFlexValues.
+                if (name is "align-items" or "align-self" or "justify-content" or "align-content" && terms.Count == 2
+                    && valueTokens.Length == 2 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                    && valueTokens[1].Token.Kind == CssSyntaxTokenKind.Ident)
+                {
+                    var joined = terms[0] + " " + terms[1];
+                    var at = valueTokens[0].Token.Span.Start;
+                    CssFlexValues.Validate(name, joined, at);
+                    Emit(property, joined, at);
+                    continue;
+                }
                 // List shorthands reset BOTH inherited marker type and position.
                 // Support only marker type plus optional inside/outside; never
                 // silently accept a URL, counter or arbitrary list-style image.
@@ -828,6 +834,89 @@ internal static class CssSyntaxAdapter
                     }
                     Emit(CssProperty.ListStyleType, kind, node.Span.Start, "list-style-type");
                     Emit(CssProperty.ListStylePosition, position, node.Span.Start, "list-style-position");
+                    continue;
+                }
+                // position (CSS Positioned Layout 3): static and relative are laid out; absolute, fixed
+                // and sticky take the box out of the flow or pin it to the page and fail here.
+                if (name == "position")
+                {
+                    var keyword = terms.Count == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident ? terms[0] : null;
+                    if (keyword is "absolute" or "fixed" or "sticky")
+                        throw new FactsPdfException("FPDF1202", keyword switch
+                        {
+                            "absolute" => "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative.",
+                            "fixed" => "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative.",
+                            _ => "position:sticky is not supported; position supports static and relative."
+                        }, valueTokens[0].Token.Span.Start);
+                    if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative"))
+                        throw new FactsPdfException("FPDF1202", "position supports static and relative.", node.Span.Start);
+                    Emit(CssProperty.Position, keyword, valueTokens[0].Token.Span.Start);
+                    continue;
+                }
+                // z-index: auto or a CSS <integer> (3.0, 3e0 and 3px are not integers).
+                if (name == "z-index")
+                {
+                    var zToken = valueTokens[0].Token;
+                    if (terms.Count != 1 || !(zToken.Kind == CssSyntaxTokenKind.Ident && (Wide(terms[0]) || terms[0] == "auto")
+                            || zToken is { Kind: CssSyntaxTokenKind.Number, IsInteger: true }))
+                        throw new FactsPdfException("FPDF1202", "z-index takes auto or an integer.", node.Span.Start);
+                    if (zToken.Kind == CssSyntaxTokenKind.Number) _ = CssDeclarations.ZIndex(terms[0], zToken.Span.Start);
+                    Emit(CssProperty.ZIndex, terms[0], zToken.Span.Start);
+                    continue;
+                }
+                // The box offsets and their shorthands: auto, a length or a percentage per side. inset
+                // takes one to four sides like margin; inset-block and inset-inline one or two (start, end).
+                if (name is "top" or "right" or "bottom" or "left" or "inset" or "inset-block" or "inset-inline"
+                    or "inset-block-start" or "inset-block-end" or "inset-inline-start" or "inset-inline-end")
+                {
+                    var maximum = name == "inset" ? 4 : name is "inset-block" or "inset-inline" ? 2 : 1;
+                    if (terms.Count > maximum)
+                        throw new FactsPdfException("FPDF1202", name + " takes at most " + maximum + (maximum == 1 ? " offset." : " offsets."), node.Span.Start);
+                    for (var i = 0; i < terms.Count; i++)
+                    {
+                        if (Wide(terms[i]))
+                        {
+                            if (terms.Count > 1)
+                                throw new FactsPdfException("FPDF1202", "A CSS-wide keyword must be the whole offset value.", valueTokens[i].Token.Span.Start);
+                            continue;
+                        }
+                        if (valueTokens[i].Token.Kind == CssSyntaxTokenKind.Ident && terms[i] != "auto")
+                            throw new FactsPdfException("FPDF1202", "Box offsets (top, right, bottom, left, inset) take auto, a length or a percentage.", valueTokens[i].Token.Span.Start);
+                        _ = CssDeclarations.Offset(terms[i], valueTokens[i].Token.Span.Start, 16, 16);
+                    }
+                    int At(int index) => valueTokens[Math.Min(index, terms.Count - 1)].Token.Span.Start;
+                    string Side(int index) => terms[Math.Min(index, terms.Count - 1)];
+                    switch (name)
+                    {
+                        case "inset":
+                        {
+                            // top, right (= top), bottom (= top), left (= right), as for margin.
+                            var right = terms.Count > 1 ? 1 : 0;
+                            var bottom = terms.Count > 2 ? 2 : 0;
+                            var left = terms.Count > 3 ? 3 : right;
+                            Emit(CssProperty.InsetTop, Side(0), At(0), "top");
+                            Emit(CssProperty.InsetRight, Side(right), At(right), "right");
+                            Emit(CssProperty.InsetBottom, Side(bottom), At(bottom), "bottom");
+                            Emit(CssProperty.InsetLeft, Side(left), At(left), "left");
+                            break;
+                        }
+                        case "inset-block":
+                            Emit(CssProperty.InsetTop, Side(0), At(0), "top");
+                            Emit(CssProperty.InsetBottom, Side(1), At(1), "bottom");
+                            break;
+                        case "inset-inline":
+                            Emit(CssProperty.InsetLeft, Side(0), At(0), "left");
+                            Emit(CssProperty.InsetRight, Side(1), At(1), "right");
+                            break;
+                        default:
+                            var physical = name switch
+                            {
+                                "top" or "inset-block-start" => "top", "bottom" or "inset-block-end" => "bottom",
+                                "left" or "inset-inline-start" => "left", _ => "right"
+                            };
+                            Emit(Property(physical, node.Span.Start), terms[0], At(0), physical);
+                            break;
+                    }
                     continue;
                 }
                 // overflow is the shorthand of overflow-x and overflow-y: one value for both, or x then y.
@@ -1099,9 +1188,9 @@ internal static class CssSyntaxAdapter
     // also compute to it, since nothing else can be declared.
     private static string? InitialOnlyValue(string name) => name switch
     {
-        "position" => "static",
-        "float" or "clear" => "none",
-        "z-index" => "auto",
+        // float places nothing beside the line boxes (W19 keeps it to none). position, the box
+        // offsets, z-index and clear are compiled below.
+        "float" => "none",
         "text-shadow" or "filter" or "background-image" => "none",
         // Compositing and clipping resets: nothing is blended, isolated or clipped.
         "clip-path" or "backdrop-filter" => "none",
@@ -1215,12 +1304,8 @@ internal static class CssSyntaxAdapter
         "contain-intrinsic-size" or "contain-intrinsic-width" or "contain-intrinsic-height"
             or "contain-intrinsic-block-size" or "contain-intrinsic-inline-size" => "none",
         "transform-box" => "view-box",
-        // Box offsets and border images: with only position:static accepted the offsets never
-        // move a box, and with no border image every border is painted from its style, width
-        // and colour, which is what auto and none ask for.
-        "top" or "right" or "bottom" or "left" or "inset" or "inset-block" or "inset-inline"
-            or "inset-block-start" or "inset-block-end" or "inset-inline-start"
-            or "inset-inline-end" => "auto",
+        // Border images: with no border image every border is painted from its style, width and
+        // colour, which is what none asks for.
         "border-image" or "border-image-source" => "none",
         // Legacy and containment resets: zoom:normal (or 1/100%, below) scales nothing;
         // contain:none and content-visibility:visible skip nothing; line breaking, justification
@@ -1314,10 +1399,11 @@ internal static class CssSyntaxAdapter
     // model are never anything but their initial value, which is what all would give them.
     private static readonly string[] AllProperties =
     [
+        "position", "top", "right", "bottom", "left", "z-index",
         "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "color", "line-height", "text-align", "text-align-last",
         "border-collapse", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "flex-direction",
-        "flex-wrap", "justify-content", "align-items", "align-self", "flex-grow", "flex-shrink", "flex-basis",
+        "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
         "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
         "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
         "text-decoration-style", "text-decoration-thickness", "text-underline-offset", "border-top-left-radius",
@@ -1425,7 +1511,10 @@ internal static class CssSyntaxAdapter
         // dropped.
         || ScrollOffsetSides(name) > 0
         // Scroll snapping only steers where a scroll container comes to rest.
-        || name is "scroll-snap-type" or "scroll-snap-align" or "scroll-snap-stop";
+        || name is "scroll-snap-type" or "scroll-snap-align" or "scroll-snap-stop"
+        // clear moves a block below the floats before it; float accepts only none, so no float
+        // exists to clear and every clear keyword lays the box out exactly as none does.
+        || name == "clear";
 
     // The keyword values of each interaction-only property (CSS UI 4; pointer-events also
     // takes the SVG keywords). cursor images (url(...) with a fallback) are not accepted.
@@ -1509,6 +1598,7 @@ internal static class CssSyntaxAdapter
         "scroll-snap-type" => term is "none" or "x" or "y" or "block" or "inline" or "both",
         "scroll-snap-align" => term is "none" or "start" or "end" or "center",
         "scroll-snap-stop" => term is "normal" or "always",
+        "clear" => term is "none" or "left" or "right" or "both" or "inline-start" or "inline-end",
         _ => false
     };
 
@@ -2176,6 +2266,13 @@ internal static class CssSyntaxAdapter
         "text-wrap-mode" => CssProperty.TextWrapMode, "text-wrap" => CssProperty.TextWrapMode, "tab-size" => CssProperty.TabSize,
         "line-break" => CssProperty.LineBreak, "visibility" => CssProperty.Visibility, "hyphens" => CssProperty.Hyphens, "overflow" => CssProperty.OverflowX, "overflow-x" => CssProperty.OverflowX, "overflow-y" => CssProperty.OverflowY,
         "text-overflow" => CssProperty.TextOverflow, "overflow-wrap" => CssProperty.OverflowWrap,
+        // Box offsets: horizontal-tb left-to-right writing (the only one laid out) maps the block
+        // start and end to top and bottom and the inline start and end to left and right.
+        "position" => CssProperty.Position, "z-index" => CssProperty.ZIndex,
+        "top" or "inset" or "inset-block" or "inset-block-start" => CssProperty.InsetTop,
+        "bottom" or "inset-block-end" => CssProperty.InsetBottom,
+        "left" or "inset-inline" or "inset-inline-start" => CssProperty.InsetLeft,
+        "right" or "inset-inline-end" => CssProperty.InsetRight,
         "word-break" => CssProperty.WordBreak, "text-indent" => CssProperty.TextIndent,
         "letter-spacing" => CssProperty.LetterSpacing, "word-spacing" => CssProperty.WordSpacing,
         "text-transform" => CssProperty.TextTransform,
@@ -2183,7 +2280,7 @@ internal static class CssSyntaxAdapter
         "content" => CssProperty.Content,
         "flex-direction" => CssProperty.FlexDirection, "flex-wrap" => CssProperty.FlexWrap,
         "justify-content" => CssProperty.JustifyContent, "align-items" => CssProperty.AlignItems,
-        "align-self" => CssProperty.AlignSelf, "flex-grow" => CssProperty.FlexGrow,
+        "align-self" => CssProperty.AlignSelf, "align-content" => CssProperty.AlignContent, "flex-grow" => CssProperty.FlexGrow,
         "flex-shrink" => CssProperty.FlexShrink, "flex-basis" => CssProperty.FlexBasis,
         "column-gap" => CssProperty.ColumnGap, "row-gap" => CssProperty.RowGap, "order" => CssProperty.Order,
         "grid-template-columns" => CssProperty.GridTemplateColumns,
@@ -2651,22 +2748,6 @@ internal static class CssSyntaxAdapter
             node.Important, budget.Declaration(start), start));
     }
 
-    private static void ValidateAlignContent(CssDeclarationNode node)
-    {
-        var tokens = NonWhitespaceTokens(node.Values);
-        var count = 0;
-        for (var i = 0; i < node.Values.Count; i++)
-            if (node.Values[i] is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) count++;
-        if (count == 1 && tokens.Length == 1 && tokens[0].Token.Kind == CssSyntaxTokenKind.Ident
-            && tokens[0].Token.Value.ToLowerInvariant() is "normal" or "stretch" or "flex-start" or "start" or "flex-end"
-                or "end" or "center" or "space-between" or "space-around" or "space-evenly"
-                or "inherit" or "initial" or "unset")
-            return;
-        throw new FactsPdfException("FPDF1202",
-            "align-content supports a single normal, stretch, start, end, center or space-* keyword.",
-            tokens.Length > 0 ? tokens[0].Token.Span.Start : node.Span.Start);
-    }
-
     // Lowers flex, flex-flow and gap to their longhands through the normal cascade, so a later
     // longhand overrides one component and the shorthand resets every omitted one.
     private static List<(CssProperty Target, string Value, int Offset, string Name)> CompileFlexShorthand(string name,
@@ -2905,7 +2986,7 @@ internal static class CssSyntaxAdapter
                         "Text-underline-offset requires auto or a nonnegative 0–24pt physical/em/rem length.", offset);
             }
         }
-        else if (name is "flex-direction" or "flex-wrap" or "justify-content" or "align-items" or "align-self"
+        else if (name is "flex-direction" or "flex-wrap" or "justify-content" or "align-items" or "align-self" or "align-content"
             or "flex-grow" or "flex-shrink" or "flex-basis" or "column-gap" or "row-gap" or "order"
             or "justify-items" or "justify-self")
             CssFlexValues.Validate(name, token, offset);
@@ -2958,7 +3039,7 @@ internal static class CssSyntaxAdapter
         }
         else if (name == "outline-width") _ = CssPaintValues.OutlineWidth(token, offset);
         else if (name == "outline-offset") _ = CssPaintValues.OutlineOffset(token, offset);
-        else if (name == "outline-style") _ = CssPaintValues.BorderStyle(token, offset);
+        else if (name == "outline-style") _ = CssPaintValues.OutlineStyle(token, offset);
         else if (name == "outline-color") _ = CssPaintValues.BorderColor(token, offset);
         else if (name == "border-radius")
             _ = CssPaintValues.BorderRadius(token, offset);

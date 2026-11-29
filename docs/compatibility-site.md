@@ -445,9 +445,9 @@ of the later Selectors 4 work nor the Tagged PDF alternate text is dropped. Tota
 full 45, partial 271, none 94, unknown 6, n/a 2 to full 84, partial 299, none 30, unknown 3,
 n/a 2 (418 records; `accepted_css_property_count` unchanged); the `FPDF1102` search now
 finds 17 records. Current dataset SHA-256:
-`25d86e7d2d079693c675d083868e02b69fce03e93c5c54cf14fba6aaf68b9eba`; English layer
+`83de05e3fd0abfbf8089144391bed5821391d169dfd84e68145151fd8cd74f42`; English layer
 `site/src/audit-english-compat-site-audit.mjs`, ordered source-text SHA-256
-`006422e471f0cbd582b53da49a32d77b5e27ed7b488ea3eeba20d32500d85bad` (1,023 strings). The
+`b86f6d4674139698bc7a64c80749a19fffe896424f3820ba3ff7a13aac41d99f` (1,023 strings). The
 entries below describe the state at their own dates.
 
 ## Cell lists, table placement and table width limits

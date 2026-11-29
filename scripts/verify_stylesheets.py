@@ -1261,7 +1261,7 @@ def main():
         for html, code in (
             ("<section style='display:inline-flex'>BAD</section>", b'FPDF1202'),
             ("<style>.unused{display:inline-grid}</style><p>GOOD</p>", b'FPDF1202'),
-            ("<span style='display:none'>BAD</span>", b'FPDF1201'),
+            ("<body style='display:none'><p>BAD</p></body>", b'FPDF1201'),
             ("<section style='display:none'><img src=unknown /></section>", b'FPDF1604')
         ):
             bad.write_text(html, encoding='utf-8')

@@ -469,16 +469,18 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
         var outline = (width > 0 && height > 0 && style.Outline.EffectiveWidth > 0 ? 1 : 0)
             + (width > 0 && height > 0 ? style.Effects.Shadows?.Length ?? 0 : 0);
+        // A box with a double, groove, ridge, inset or outset side paints every side as mitred bands.
+        if (BorderBands.Applies(style))
+            return outline + (width > 0 && height > 0 && style.BackgroundColor.HasValue ? 1 : 0)
+                + BorderBands.CountCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge);
         var top = isFirstFragment ? Math.Min(Math.Max(0, height), style.BorderTop.EffectiveWidth) : 0;
         var bottom = isLastFragment ? Math.Min(Math.Max(0, height), style.BorderBottom.EffectiveWidth) : 0;
         var middleHeight = Math.Max(0, height - top - bottom);
-        // A groove is two bands, so it costs two rectangles.
-        static int Edge(BorderEdge edge) => edge.Pattern == BorderPattern.Groove ? 2 : 1;
         return outline + (width > 0 && height > 0 && style.BackgroundColor.HasValue ? 1 : 0)
-            + (width > 0 && top > 0 && !style.BorderTop.Transparent ? Edge(style.BorderTop) : 0)
-            + (width > 0 && bottom > 0 && !style.BorderBottom.Transparent ? Edge(style.BorderBottom) : 0)
-            + (middleHeight > 0 && !omitLeftEdge && style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? Edge(style.BorderLeft) : 0)
-            + (middleHeight > 0 && !omitRightEdge && style.BorderRight.EffectiveWidth > 0 && !style.BorderRight.Transparent ? Edge(style.BorderRight) : 0);
+            + (width > 0 && top > 0 && !style.BorderTop.Transparent ? 1 : 0)
+            + (width > 0 && bottom > 0 && !style.BorderBottom.Transparent ? 1 : 0)
+            + (middleHeight > 0 && !omitLeftEdge && style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? 1 : 0)
+            + (middleHeight > 0 && !omitRightEdge && style.BorderRight.EffectiveWidth > 0 && !style.BorderRight.Transparent ? 1 : 0);
     }
 }
 
@@ -499,9 +501,10 @@ internal readonly record struct CssLength(double Value, bool IsPercent = false, 
 // The pattern affects PDF strokes, while the existing Solid bit continues to
 // distinguish painted borders from CSS none without changing legacy boxes.
 internal enum BackgroundClip { BorderBox, PaddingBox, ContentBox }
-// Groove is the user-agent border of fieldset (2px groove): two bands of one colour, which only that
-// element's default can produce (author border-style values stay solid, dashed, dotted and none).
-internal enum BorderPattern { Solid, Dashed, Dotted, Groove }
+// Double, Groove, Ridge, Inset and Outset are painted as Chrome paints them: filled bands with
+// mitred corners in the border colour or its two shades (BorderBands). The fieldset's user-agent
+// 2px groove is a Groove too.
+internal enum BorderPattern { Solid, Dashed, Dotted, Groove, Double, Ridge, Inset, Outset }
 internal readonly record struct BorderEdge(double Width, bool Solid, Rgb? Color)
 {
     internal BorderPattern Pattern { get; init; } = BorderPattern.Solid;
@@ -513,6 +516,9 @@ internal readonly record struct BorderEdge(double Width, bool Solid, Rgb? Color)
     internal bool Hidden { get; init; }
     internal static BorderEdge Initial => new(2.25, false, null); // CSS medium=3px
     internal double EffectiveWidth => Solid ? Width : 0;
+    // A style painted as filled bands with mitred corners (BorderBands), not a rectangle or a stroke.
+    internal bool Banded => Pattern is BorderPattern.Double or BorderPattern.Groove or BorderPattern.Ridge
+        or BorderPattern.Inset or BorderPattern.Outset;
 }
 
 // Computed box style. Treat every published instance as immutable: Initial, a parent's box and any
@@ -595,9 +601,11 @@ internal sealed record BoxStyle
     // The box edge the background colour is painted to (background-clip); not inherited.
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
-    private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters, PaintEffects Effects)
+    private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
+        PaintEffects Effects, BoxOffsets Offsets)
     {
-        internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None, PaintEffects.None);
+        internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
+            PaintEffects.None, BoxOffsets.Initial);
     }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
@@ -609,6 +617,16 @@ internal sealed record BoxStyle
     public bool FixedTableLayout { get => (rare ?? Rare.Default).FixedTable; set => rare = (rare ?? Rare.Default) with { FixedTable = value }; }
     // counter-reset, counter-increment and counter-set; not inherited.
     public CounterOps Counters { get => (rare ?? Rare.Default).Counters; set => rare = (rare ?? Rare.Default) with { Counters = value }; }
+    // position, the box offsets (top, right, bottom, left; null is auto) and z-index (null is auto);
+    // none is inherited. Only position:static and relative are computed: absolute, fixed and sticky
+    // fail when parsed.
+    private BoxOffsets Offsets { get => (rare ?? Rare.Default).Offsets; set => rare = (rare ?? Rare.Default) with { Offsets = value }; }
+    public bool RelativePosition { get => Offsets.Relative; set => Offsets = Offsets with { Relative = value }; }
+    public CssLength? InsetTop { get => Offsets.Top; set => Offsets = Offsets with { Top = value }; }
+    public CssLength? InsetRight { get => Offsets.Right; set => Offsets = Offsets with { Right = value }; }
+    public CssLength? InsetBottom { get => Offsets.Bottom; set => Offsets = Offsets with { Bottom = value }; }
+    public CssLength? InsetLeft { get => Offsets.Left; set => Offsets = Offsets with { Left = value }; }
+    public int? ZIndex { get => Offsets.ZIndex; set => Offsets = Offsets with { ZIndex = value }; }
     // Retain the currentColor token when background:inherit is authored on a
     // child: its actual ink resolves against the receiving element's colour.
     // The renderer still consumes only the final BackgroundColor RGB value.
@@ -646,12 +664,30 @@ internal sealed record BoxStyle
     public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0 || Effects.Shadows is not null;
 }
 
+// The computed position (static or relative), box offsets and z-index of one box (see BoxStyle).
+internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Right, CssLength? Bottom, CssLength? Left, int? ZIndex)
+{
+    internal static readonly BoxOffsets Initial = new(false, null, null, null, null, null);
+}
+
 internal enum BoxDisplay { Block, Flex, Grid }
 // Main-axis distribution of a flex line or of grid columns. Normal (also stretch) packs flex items
-// at the start and stretches auto grid tracks.
-internal enum FlexJustify { Normal, Start, End, Center, SpaceBetween, SpaceAround, SpaceEvenly }
-// Cross-axis placement of a flex item; Stretch is also the computed normal.
-internal enum FlexAlign { Stretch, Start, End, Center, Baseline }
+// at the main start and stretches auto grid tracks. Start and End are the writing-mode start and end
+// (the left or top edge, whatever the flex direction), FlexStart and FlexEnd the main start and end
+// of the flex direction, Left and Right the physical edges (start in a column container). safe and
+// unsafe change nothing that is laid out: a line whose items overflow fails instead.
+internal enum FlexJustify { Normal, Start, End, Center, SpaceBetween, SpaceAround, SpaceEvenly, FlexStart, FlexEnd, Left, Right }
+// Cross-axis placement of a flex item; Stretch is also the computed normal. Start and End are the
+// writing-mode top and bottom (left and right in a column container), FlexStart and FlexEnd the
+// cross start and end of the line (swapped by wrap-reverse); Baseline is first baseline. The Safe
+// values fall back to Start when the item overflows its line.
+internal enum FlexAlign { Stretch, Start, End, Center, Baseline, FlexStart, FlexEnd, LastBaseline, SafeCenter, SafeEnd, SafeFlexStart, SafeFlexEnd }
+// flex-direction.
+internal enum FlexFlowDirection { Row, RowReverse, Column, ColumnReverse }
+// flex-wrap.
+internal enum FlexWrapMode { NoWrap, Wrap, WrapReverse }
+// align-content in a flex container; normal behaves as stretch.
+internal enum FlexLineAlign { Stretch, FlexStart, FlexEnd, Start, End, Center, SpaceBetween, SpaceAround, SpaceEvenly }
 
 // Computed display, flex and grid properties. None is inherited. Treat every published instance as
 // immutable, like BoxStyle: CSS computing assigns only its own private copy.
@@ -660,6 +696,9 @@ internal sealed record FlexStyle
     internal static readonly FlexStyle Initial = new();
 
     public BoxDisplay Display { get; set; }
+    public FlexFlowDirection Direction { get; set; }
+    public FlexWrapMode Wrap { get; set; }
+    public FlexLineAlign AlignContent { get; set; }
     public FlexJustify JustifyContent { get; set; }
     public FlexAlign AlignItems { get; set; }
     // null is align-self:auto, which takes the container's align-items.
@@ -682,7 +721,7 @@ internal sealed record FlexStyle
 
 internal abstract record BlockChild;
 
-// The single flex line of a flex container, standing in for the container's children in block
+// The flex lines of a flex container, standing in for the container's children in block
 // layout. Never part of the parsed tree.
 internal sealed record FlexLine(BlockNode Container, double VerticalEdges) : BlockChild;
 
