@@ -16,7 +16,7 @@ public sealed class RelativePositioningTests
 {
     // Ten point text on 20pt lines in a 300x400pt page with 20pt margins; user-agent margins are zeroed.
     private const string Css = "<style>html,body{margin:0;padding:0}body{font-size:10pt;line-height:20pt}" +
-        "p,div,ul,li,table{margin:0;padding:0}td{padding:0}</style>";
+        "p,div,ul,li,table{margin:0;padding:0}table{border-spacing:0}td{padding:0}</style>";
 
     private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20, Tagged = false };
 

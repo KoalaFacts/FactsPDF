@@ -2,8 +2,9 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
-// tfoot follows the tbody and holds ordinary td rows (invoice totals); they render exactly
-// like further tbody rows, once, after the body rows. Before, the tag failed FPDF1102.
+// tfoot follows the tbody and holds ordinary td rows (invoice totals); on one page they render exactly
+// like further tbody rows after the body rows. A long table repeats them at the foot of every page
+// fragment as Chrome does (C12, TableSpacingAndGroupsTests) unless the tfoot is display:table-row-group.
 [TestFixture]
 public sealed class TableFooterElementTests
 {
@@ -52,8 +53,8 @@ public sealed class TableFooterElementTests
             Is.EqualTo(Pdf($"<table style='width:180pt'>{Columns}<tbody>{Rows(2)}<tr><td colspan=2>WAB</td></tr></tbody></table>")));
 
     [Test]
-    public void LongTablesPaginateWithTheFooterRowsAtTheEnd()
-        => Assert.That(Pdf($"<table style='width:180pt'>{Columns}<thead><tr><th>A</th><th>B</th></tr></thead><tbody>{Rows(30)}</tbody><tfoot>{Rows(3, 30)}</tfoot></table>"),
+    public void LongTablesPaginateWithRowGroupFooterRowsAtTheEnd()
+        => Assert.That(Pdf($"<table style='width:180pt'>{Columns}<thead><tr><th>A</th><th>B</th></tr></thead><tbody>{Rows(30)}</tbody><tfoot style='display:table-row-group'>{Rows(3, 30)}</tfoot></table>"),
             Is.EqualTo(Pdf($"<table style='width:180pt'>{Columns}<thead><tr><th>A</th><th>B</th></tr></thead><tbody>{Rows(33)}</tbody></table>")));
 
     // Chrome draws a table that has only a tfoot (invoice totals) as its footer rows alone, and a
@@ -101,12 +102,7 @@ public sealed class TableFooterElementTests
         => Assert.That(Pdf($"<table style='width:180pt'>{Columns}<tfoot>{Rows(3, 30)}</tfoot><thead><tr><th>A</th><th>B</th></tr></thead><tbody>{Rows(30)}</tbody></table>"),
             Is.EqualTo(Pdf($"<table style='width:180pt'>{Columns}<thead><tr><th>A</th><th>B</th></tr></thead><tbody>{Rows(30)}</tbody><tfoot>{Rows(3, 30)}</tfoot></table>")));
 
-    [TestCase("<table style='width:180pt'>" + Columns + "<thead><tr><th>A</th><th>B</th></tr></thead></table>", "FPDF1101")]
-    [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><thead><tr><th>A</th><th>B</th></tr></thead><tfoot><tr><td>A</td><td>B</td></tr></tfoot></table>", "FPDF1101")]
-    [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot></tfoot></table>", "FPDF1101")]
     [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot><tr><td>A</td></tr></tfoot></table>", "FPDF1101")]
-    [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot><tr><td>A</td><td>B</td></tr></tfoot><tfoot><tr><td>A</td><td>B</td></tr></tfoot></table>", "FPDF1101")]
-    [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot><tr><td>A</td><td>B</td></tr></tfoot><tbody><tr><td>A</td><td>B</td></tr></tbody></table>", "FPDF1101")]
     [TestCase("<p>A<tfoot></tfoot></p>", "FPDF1101")]
     [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot href='x'><tr><td>A</td><td>B</td></tr></tfoot></table>", "FPDF1103")]
     public void UnsupportedUsesStillFail(string html, string code)

@@ -4,7 +4,7 @@
     {
       "id": "points",
       "file": "points.html",
-      "sha256": "e08a83d6ef7c591da184fd2886bfb8bc0cb53ba0b94abf4669d2cc3db64512bb",
+      "sha256": "d47ae00fbddc3aa8f6912926376d6407753696fb7d386d58fc1a70f223b7fa42",
       "historicalPreparationCode": "FPDF1102",
       "expected": {
         "pages": 1,
@@ -50,7 +50,7 @@
     {
       "id": "percentages",
       "file": "percentages.html",
-      "sha256": "5bb613b260b704f6b56e9b55961ba737167b3c3c3eab0d71700b24e75a1d440b",
+      "sha256": "9eef7258eb1daea7fb4f9b6f1255fa8e0e24af38298b565f1b8ffd3bb6051d75",
       "historicalPreparationCode": "FPDF1102",
       "expected": {
         "pages": 1,
@@ -96,7 +96,7 @@
     {
       "id": "missing-width",
       "file": "missing-width.html",
-      "sha256": "c9777af48224938ad731ef686e6067ed4c6d38301eb2a5cd39a9b0458ef69437",
+      "sha256": "00e2871f099a2af6ddbaa30a17e9feb316f58f01901b52978f8f2cf97f716eb4",
       "historicalPreparationCode": "FPDF1102",
       "expected": {
         "pages": 1,
@@ -137,15 +137,6 @@
           46
         ],
         "table_height": 102
-      }
-    },
-    {
-      "id": "sum-mismatch",
-      "file": "sum-mismatch.html",
-      "sha256": "28086c38cd16e44302cc2bd0266a1c94d850b953fecfd190c4ceeeb45c42ea22",
-      "historicalPreparationCode": "FPDF1102",
-      "expected": {
-        "code": "FPDF1302"
       }
     },
     {
@@ -187,7 +178,7 @@
     {
       "id": "missing-body",
       "file": "missing-body.html",
-      "sha256": "e552466668bd5b9729c37b6b48fcd697d317ab5fe5504b8cfbabfa57311b0873",
+      "sha256": "a5aa053ffcee30c6243b733587a68b4dfaff15501ce8c7daae32e232750c6248",
       "historicalPreparationCode": "FPDF1102",
       "expected": {
         "pages": 1,
@@ -228,15 +219,6 @@
           46
         ],
         "table_height": 102
-      }
-    },
-    {
-      "id": "seventeen-columns",
-      "file": "seventeen-columns.html",
-      "sha256": "5ff7e8e5880b8a3cef3774a6712cdd46e478e707a6dbf06a5bdacd8811b68d06",
-      "historicalPreparationCode": "FPDF1102",
-      "expected": {
-        "code": "FPDF1101"
       }
     },
     {

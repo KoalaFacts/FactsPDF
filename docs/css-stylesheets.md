@@ -248,7 +248,7 @@ Nothing about an element's default look lives anywhere else.
 | `dd` | margin-left 40px |
 | `ul`, `ol`, `menu` | margin 1em above and below (none when nested in a list), padding-left 40px (30pt); markers `disc` for `ul`/`menu`, `decimal` for `ol`, `circle` for a `ul`/`menu` nested in a list. The marker hangs outside the item, half an em left of its content; there is no extra gutter, so `ul{padding:0}` puts the text at the list's edge and the marker left of it |
 | `hr` | margin .5em above and below and `auto` left and right (a rule with a width is centred); a 1px border on all four sides painted as Chrome's inset shades (top and left `#9a9a9a`, bottom and right `#eee`), 1.5pt tall in all; `color:gray` |
-| `table` | `box-sizing:border-box`, `border-collapse:separate`, `text-indent:initial` (border-spacing 2px is not implemented) |
+| `table` | `box-sizing:border-box`, `border-collapse:separate`, `border-spacing:2px`, `text-indent:initial` |
 | `td`, `th` | padding 1px; `vertical-align:middle`; `th` is also bold and centred |
 | `tr`, `thead`, `tbody`, `tfoot` | `vertical-align:middle` |
 | `address`, `i`, `em`, `cite`, `var`, `dfn` | italic |
@@ -276,9 +276,8 @@ container's edge and the markers hang to its left, where earlier versions kept a
 
 Known differences from Chrome, each with its reason in
 `tests/fixtures/ua-defaults/known-differences.json` ([development](development.md#user-agent-defaults-against-chrome)):
-tables have no `border-spacing` geometry (Chrome's 2px between and around cells; zero is accepted),
 `hr` paints its inset border as flat edges of the two shades (an author `border-style:inset`
-draws [mitred bands](#double-groove-ridge-inset-and-outset-borders)), `tfoot` is the last rows of the row group, `monospace` has no face of its own unless the caller maps it
+draws [mitred bands](#double-groove-ridge-inset-and-outset-borders)), `monospace` has no face of its own unless the caller maps it
 (`code`, `kbd`, `samp` and `pre` carry the user-agent `font-family:monospace`, which falls back to the supplied default chain; mapped, it needs an absolute font size, see the font-family row), and `mark`, `sub` and `sup` are not supported.
 
 ## Bounded semantic inline marks for business reports
@@ -3462,13 +3461,13 @@ the table parts and `wbr` rejects `FPDF1103`.
 **Table parts:** report stylesheets often restate the table-part display
 values. Each table part accepts the one value that names what the table
 already renders, and the page is byte-identical to the page without it:
-`thead{display:table-header-group}` (the single header row repeats on every
+`thead{display:table-header-group}` (the header rows repeat on every
 table fragment), `tbody{display:table-row-group}`,
+`tfoot{display:table-footer-group}` (the initial display: the footer rows
+repeat at the foot of every fragment, as in Chrome) and
 `tfoot{display:table-row-group}` (footer rows render once after the body
-rows), `tr{display:table-row}` and `td,th{display:table-cell}`.
-`tfoot{display:table-footer-group}` fails `FPDF1202` with a message naming
-`table-row-group`: a footer group repeats at the foot of every page fragment
-in browsers, which `tfoot` rows never do here. Every other pairing of these
+rows), `tr{display:table-row}` and `td,th{display:table-cell}`
+([tables](tables.md#long-descriptions-across-pages)). Every other pairing of these
 five keywords with an element (`thead{display:table-row-group}`,
 `p{display:table-cell}` …) fails `FPDF1202` with the same message and
 location as before. The value is checked while the stylesheet is parsed, like

@@ -98,7 +98,7 @@ public sealed class ResponsiveImageSizingTests
     public void FixedTrackCellAndColspanUseAvailableContentWidthAndPreserveResources()
     {
         // The 120pt image must fit its 60% track: no default 1px cell padding.
-        const string reset = "<style>td{padding:0}</style>";
+        const string reset = "<style>table{border-spacing:0}td{padding:0}</style>";
         var actual = reset + "<table style='width:200pt'><colgroup><col style='width:40%'><col style='width:60%'></colgroup>" +
             "<tbody><tr><td colspan='2' style='padding:2pt'><img src=chart style='max-width:50%'></td></tr>" +
             "<tr><td>PART</td><td><img src=chart style='width:120pt;max-width:100%'></td></tr></tbody></table>";

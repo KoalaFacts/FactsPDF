@@ -1025,12 +1025,13 @@ internal static class TextLayout
                 var tableGap = Gap();
                 if (measured.Height > bottom - o.MarginTop + 0.000001)
                 {
-                    var header = measured.Rows[0].IsHeader ? measured.Rows[0] : null;
-                    var rowIndex = header is null ? 0 : 1;
+                    var headerRows = measured.HeaderRows;
+                    var bodyEnd = measured.BodyEnd;
+                    var rowIndex = headerRows;
                     var first = true;
                     var affected = measured.Rows.Any(row => row.CanSplit);
                     var cursor = new TableCursor(rowIndex);
-                    while (rowIndex < measured.Rows.Count)
+                    while (rowIndex < bodyEnd)
                     {
                         cancellation.ThrowIfCancellationRequested();
                         var plan = affected ? TablePagination.FitWithContinuations(measured, cursor,
@@ -1057,16 +1058,18 @@ internal static class TextLayout
                         ResolveOpenTops(y + tableGap);
                         y += tableGap;
                         breakTop = false;
-                        var last = fragment.EndRow == measured.Rows.Count;
-                        // The caption stays with the first fragment, above the table box.
+                        var last = fragment.EndRow == bodyEnd;
+                        // A top caption stays with the first fragment, above the table box; a bottom
+                        // caption with the last, below it.
                         var captionHeight = first ? measured.CaptionHeight : 0;
+                        var captionBelow = last ? measured.CaptionBelowHeight : 0;
                         var tableBox = new PaintedBox(table.X, y + captionHeight, measured.Width,
-                            (last ? fragment.Height : bottom - y) - captionHeight, table.Node.LayoutBox, table.Node.Style.Color,
+                            (last ? fragment.Height - captionBelow : bottom - y) - captionHeight, table.Node.LayoutBox, table.Node.Style.Color,
                             paintOrder++, IsFirstFragment: first, IsLastFragment: last,
                             SourceOffset: table.Node.SourceOffset);
                         ChargeDisplayCommands(tableBox.CommandCount, table.Node.SourceOffset);
                         if (tableBox.CommandCount > 0) pages[^1].PaintBoxes.Add(tableBox);
-                        if (first)
+                        if (first && measured.CaptionBelowHeight == 0)
                         {
                             // Charged when the table was measured, like its rows.
                             for (var j = 0; j < measured.CaptionRunCount; j++)
@@ -1082,10 +1085,15 @@ internal static class TextLayout
                             }
                         }
                         var rowTop = y + (first ? measured.Top : 0);
+                        // Whether a row is already on this fragment (or the table's top edge, on the
+                        // first one): only the first row of a continuation drops its border-spacing.
+                        var placedAny = first;
                         // clipTop: the first row of a continuation without a repeated header, whose
                         // collapsed top border shows only below the fragment's top edge, as in Chrome.
                         void PlaceRow(MeasuredTableRow row, bool repeat, bool clipTop = false)
                         {
+                            if (placedAny) rowTop += measured.Spacing;
+                            placedAny = true;
                             for (var j = row.RunStart; j < row.RunStart + row.RunCount; j++)
                             {
                                 cancellation.ThrowIfCancellationRequested();
@@ -1131,6 +1139,8 @@ internal static class TextLayout
                         }
                         void PlaceSlice(MeasuredTableRow row, RowFragment slice)
                         {
+                            if (placedAny) rowTop += measured.Spacing;
+                            placedAny = true;
                             // All shared-height cell slices precede every image
                             // decoration, even when short cells are exhausted.
                             foreach (var cell in row.Cells)
@@ -1185,7 +1195,7 @@ internal static class TextLayout
                             }
                             rowTop += slice.Height;
                         }
-                        if (header is not null) PlaceRow(header, !first);
+                        for (var h = 0; h < headerRows; h++) PlaceRow(measured.Rows[h], !first);
                         if (affected)
                         {
                             foreach (var part in plan!.Parts)
@@ -1202,7 +1212,29 @@ internal static class TextLayout
                             var fragmentStart = rowIndex;
                             for (; rowIndex < fragment.EndRow; rowIndex++)
                                 PlaceRow(measured.Rows[rowIndex], false,
-                                    clipTop: !first && header is null && rowIndex == fragmentStart);
+                                    clipTop: !first && headerRows == 0 && rowIndex == fragmentStart);
+                        }
+                        // The repeated footer closes every fragment; its measured commands pay for the
+                        // last placement, the earlier ones are charged here.
+                        for (var f = bodyEnd; f < measured.Rows.Count; f++) PlaceRow(measured.Rows[f], !last);
+                        if (last && captionBelow > 0)
+                        {
+                            // The bottom caption below the last fragment's table box, charged when measured.
+                            var captionTop = y + fragment.Height - captionBelow;
+                            var tableBottom = measured.Height - measured.CaptionBelowHeight;
+                            for (var j = 0; j < measured.CaptionRunCount; j++)
+                            {
+                                cancellation.ThrowIfCancellationRequested();
+                                var run = measured.Runs[j];
+                                pages[^1].Runs.Add(run with { X = table.X + run.X,
+                                    Baseline = o.PageHeight - (captionTop - tableBottom) + run.Baseline });
+                            }
+                            for (var j = 0; j < measured.CaptionBoxCount; j++)
+                            {
+                                var box = measured.PaintBoxes[j];
+                                pages[^1].PaintBoxes.Add(box with { X = table.X + box.X,
+                                    Top = captionTop + box.Top - tableBottom, Order = paintOrder++ });
+                            }
                         }
                         // Like Chrome, a collapsed table fragment that ends between rows paints the
                         // upper half of the grid line below its last row; the next fragment paints
@@ -1236,6 +1268,10 @@ internal static class TextLayout
                 }
                 if (y + tableGap + measured.Height > bottom + 0.000001 && CurrentPageOccupied())
                 {
+                    // Chrome may break between a table and its bottom caption instead of moving both.
+                    if (measured.CaptionBelowHeight > 0 && y + tableGap + measured.Height - measured.CaptionBelowHeight <= bottom + 0.000001)
+                        throw new FactsPdfException("FPDF1302",
+                            "A caption-side:bottom caption that does not fit below its table on the page is not supported.", table.Node.SourceOffset);
                     NewPage(table.Node.SourceOffset);
                     MoveUnconsumedBlocksToNewPage();
                     AddMargin(table.MarginTop);

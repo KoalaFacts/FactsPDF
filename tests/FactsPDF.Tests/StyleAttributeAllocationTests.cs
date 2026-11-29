@@ -36,7 +36,7 @@ public sealed class StyleAttributeAllocationTests
 
     private static string CellRows(int count)
     {
-        var html = new StringBuilder("<table style=\"width:200pt\"><colgroup><col style=\"width:200pt\"></colgroup><tbody>");
+        var html = new StringBuilder("<table style=\"width:200pt;border-spacing:0\"><colgroup><col style=\"width:200pt\"></colgroup><tbody>");
         for (var i = 0; i < count; i++) html.Append("<tr><td>AB</td></tr>");
         return html.Append("</tbody></table>").ToString();
     }

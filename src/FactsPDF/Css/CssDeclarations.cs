@@ -21,6 +21,8 @@ internal enum CssProperty
     FontStretch, FontFamily, FontSynthesisWeight, FontSynthesisStyle,
     // The shaping switches (inherited text properties, see TextShaping).
     FontKerning, TextRendering,
+    // The inherited table properties, packed into TextStyle.TableBits (see TableSpacing).
+    BorderSpacing, CaptionSide, EmptyCells,
     // position, the four physical box offsets (inset and the logical insets expand into them) and z-index.
     Position, InsetTop, InsetRight, InsetBottom, InsetLeft, ZIndex,
     // The animation longhands the cascade carries (CssAnimations): lists of layers, applied as a
@@ -111,6 +113,26 @@ internal static class CssDeclarations
             // A font-family list resolves against the conversion's fonts, which only the cascade
             // (CssStylesheets.Compute) holds; page-margin boxes check theirs in CssPageRules.
             if (property == CssProperty.FontFamily) return style;
+            // The inherited table properties: border-spacing (em from this element's final font-size,
+            // rem from the root, kept as whole pixels), caption-side and empty-cells.
+            if (property == CssProperty.BorderSpacing)
+            {
+                style.TableBits = (style.TableBits & ~TableSpacing.SpacingMask)
+                    | TableSpacing.Parse(declaration.Value, declaration.Offset, rootFontSize, style.FontSize);
+                return style;
+            }
+            if (property == CssProperty.CaptionSide)
+            {
+                style.TableBits = declaration.Value == "bottom"
+                    ? style.TableBits | TableSpacing.CaptionBottomBit : style.TableBits & ~TableSpacing.CaptionBottomBit;
+                return style;
+            }
+            if (property == CssProperty.EmptyCells)
+            {
+                style.TableBits = declaration.Value == "hide"
+                    ? style.TableBits | TableSpacing.HideEmptyCellsBit : style.TableBits & ~TableSpacing.HideEmptyCellsBit;
+                return style;
+            }
             // bolder and lighter (CSS Fonts 4 §2.2) are relative to the inherited weight.
             if (property == CssProperty.FontWeight && declaration.Value is "bolder" or "lighter")
             {
@@ -259,7 +281,7 @@ internal static class CssDeclarations
             return style;
         }
         var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.BorderCollapse
-            or CssProperty.Orphans or CssProperty.Widows;
+            or CssProperty.Orphans or CssProperty.Widows or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells;
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
         {
@@ -277,6 +299,9 @@ internal static class CssDeclarations
             case CssProperty.TextAlign: style.Alignment = source.Alignment; break;
             case CssProperty.TextAlignLast: style.LastLineAlignment = source.LastLineAlignment; break;
             case CssProperty.BorderCollapse: style.CollapseBorders = source.CollapseBorders; break;
+            case CssProperty.BorderSpacing: style.TableBits = (style.TableBits & ~TableSpacing.SpacingMask) | (source.TableBits & TableSpacing.SpacingMask); break;
+            case CssProperty.CaptionSide: style.TableBits = (style.TableBits & ~TableSpacing.CaptionBottomBit) | (source.TableBits & TableSpacing.CaptionBottomBit); break;
+            case CssProperty.EmptyCells: style.TableBits = (style.TableBits & ~TableSpacing.HideEmptyCellsBit) | (source.TableBits & TableSpacing.HideEmptyCellsBit); break;
             case CssProperty.Orphans: style.Orphans = source.Orphans; break;
             case CssProperty.Widows: style.Widows = source.Widows; break;
             case CssProperty.TextDecoration: style.Decoration = source.Decoration | parent.Decoration; break;

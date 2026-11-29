@@ -5,7 +5,7 @@ namespace FactsPDF.Tests;
 public sealed class TableBoundaryTests
 {
     // The geometry below assumes no body margin and unpadded top-aligned cells, not the user-agent defaults.
-    private const string Reset = "<style>html,body{margin:0}td,th{padding:0;vertical-align:top}</style>";
+    private const string Reset = "<style>html,body{margin:0}table{border-spacing:0}td,th{padding:0;vertical-align:top}</style>";
 
     [Test]
     public void TablesRetainInputCssAndFontResourceLimits()
@@ -95,7 +95,7 @@ public sealed class TableBoundaryTests
     {
         var o = new PdfOptions { PageWidth = 220, PageHeight = 130, Margin = 10,
             Images = new Dictionary<string, PdfImage> { ["chart"] = PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420")) } };
-        var html = "<body style='font-size:10pt;line-height:2'><style>html,body{margin:0}td{padding:0;vertical-align:top}ul,ol{margin:0}</style><section style='padding:4pt;border:1pt solid red'>"
+        var html = "<body style='font-size:10pt;line-height:2'><style>html,body{margin:0}table{border-spacing:0}td{padding:0;vertical-align:top}ul,ol{margin:0}</style><section style='padding:4pt;border:1pt solid red'>"
             + "<ol><li>BEFORE</li></ol><img src='chart' style='width:120pt'>"
             + TableLayoutTests.Table("A<br>B<br>C", cellStyle: "border:1pt solid blue")
             + "<ul><li>AFTER</li></ul></section></body>";
