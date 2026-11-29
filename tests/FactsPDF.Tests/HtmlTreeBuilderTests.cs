@@ -2,7 +2,7 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
-// R5x-html-tree-builder: the token list carries the tree the HTML parser builds (HTML Standard
+// R5ei: the token list carries the tree the HTML parser builds (HTML Standard
 // 13.2.6, tree construction). Omitted end tags are written out where the parser implies them, end
 // tags with nothing to close are ignored, the end of the input closes every element, and a table's
 // implied tbody, tr and colgroup are inserted; metadata elements are accepted in body and global

@@ -6,7 +6,7 @@ namespace FactsPDF.Tests;
 
 /// <summary>
 /// External stylesheets (link rel=stylesheet and @import) render when the caller supplies their text
-/// under the exact href the page writes (R5x-resources-links-media). FactsPDF never downloads: a
+/// under the exact href the page writes (R5ej). FactsPDF never downloads: a
 /// stylesheet that is not supplied fails FPDF1204, and the supplied CSS goes through the same parser,
 /// cascade and budgets as an embedded style element.
 /// </summary>

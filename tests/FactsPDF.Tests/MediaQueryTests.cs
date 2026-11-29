@@ -3,7 +3,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// Media Queries 4 evaluated as Chrome evaluates them when it prints (R5x-resources-links-media): the
+/// Media Queries 4 evaluated as Chrome evaluates them when it prints (R5ej): the
 /// medium is print and the viewport is the page area. The page here is 310pt x 195pt with 18pt margins,
 /// so the page area is 274pt x 159pt (365.33px x 212px, landscape, aspect ratio 1.72).
 /// </summary>

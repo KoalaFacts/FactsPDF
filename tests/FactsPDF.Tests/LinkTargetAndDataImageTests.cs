@@ -6,7 +6,7 @@ namespace FactsPDF.Tests;
 
 /// <summary>
 /// Link targets Chrome writes as URI annotations beyond the original HTTPS/mailto subset, and img
-/// data: URLs (R5x-resources-links-media).
+/// data: URLs (R5ej).
 /// </summary>
 [TestFixture]
 public sealed class LinkTargetAndDataImageTests

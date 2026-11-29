@@ -3,7 +3,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// @supports answers as Chrome's grammar answers (R5x-resources-links-media): a declaration the
+/// @supports answers as Chrome's grammar answers (R5ej): a declaration the
 /// specifications prove invalid is false, one FactsPDF compiles is true, and one FactsPDF can neither
 /// prove invalid nor compile fails FPDF1204 instead of guessing.
 /// </summary>

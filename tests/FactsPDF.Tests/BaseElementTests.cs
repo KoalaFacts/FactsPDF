@@ -62,7 +62,7 @@ public sealed class BaseElementTests
         });
     }
 
-    // A relative href resolves against an absolute http(s) base href, as Chrome resolves it (R5x-resources-links-media).
+    // A relative href resolves against an absolute http(s) base href, as Chrome resolves it (R5ej).
     [TestCase("/pay", "https://example.com/pay")]
     [TestCase("pay", "https://example.com/app/pay")]
     [TestCase("../pay?id=7", "https://example.com/pay?id=7")]
