@@ -56,10 +56,10 @@ test('production template mounts the snapshot and reactive table without a load 
   query.value = 'FPDF1102';
   query.dispatchEvent(new window.Event('input', { bubbles: true }));
   await settled();
-  assert.equal(document.querySelector('.results-heading h2 span').textContent, '42');
+  assert.equal(document.querySelector('.results-heading h2 span').textContent, '17');
   assert.deepEqual([...document.querySelectorAll('tbody .feature-button')].map(node => node.textContent),
     filterFeatures(dataset.features, { q: 'FPDF1102' }).slice(0, 25).map(row => row.feature));
-  assert.equal(document.querySelectorAll('tbody tr').length, 25);
+  assert.equal(document.querySelectorAll('tbody tr').length, 17);
 });
 
 test('opening details preserves the filtered route as a browser history entry', async t => {
@@ -180,11 +180,9 @@ test('cached empty state follows locale and route navigation after recovery', as
   assert.equal(document.querySelector('.empty h3').textContent,'No matching records');
   await navigate('#q=FPDF1102');
   assert.equal(document.querySelector('.empty'),null);
-  assert.equal(document.querySelector('.results-heading h2 span').textContent,'42');
-  assert.match(document.querySelector('.pagination').textContent,/Page 1 \/ 2 · 42 records/);
-  assert.equal(document.querySelectorAll('tbody tr').length,25);
-  document.querySelector('[aria-label="Next page"]').click();await settled();
-  assert.match(document.querySelector('.pagination').textContent,/Page 2 \/ 2 · 42 records/);
+  assert.equal(document.querySelector('.results-heading h2 span').textContent,'17');
+  assert.match(document.querySelector('.pagination').textContent,/Page 1 \/ 1 · 17 records/);
+  assert.equal(document.querySelectorAll('tbody tr').length,17);
   document.querySelector('.reset').click();await settled();
   assert.match(document.querySelector('.pagination').textContent,/Page 1 \/ 17 · 418 records/);
 });

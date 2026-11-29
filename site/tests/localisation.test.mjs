@@ -78,18 +78,18 @@ test('missing translations fail explicitly instead of displaying stale or invent
   const changed=structuredClone(data); changed.features[0].scope='未翻译的新范围';
   assert.throws(() => validateTranslations(changed), /Missing English audit translation/);
 });
-test('English inherited white-space audit stays partial and documents real PDF and unsupported elements', async () => {
+test('English white-space audit is full on every element and keeps its explicit failures', async () => {
   const {englishFeature}=await localisation();
   const raw=data.features.find(row=>row.id==='css.white-space');
   const row=englishFeature(raw);
-  assert.equal(row.status,'partial');
-  assert.equal(row.last_audited_commit,'19c6e35eb2987aa84fc7b5ff16b2ccad57630c60');
-  assert.match(row.scope,/html\/body/);
-  assert.match(row.scope,/div\/section\/article\/blockquote/);
-  assert.match(row.scope,/real PDF/);
-  assert.match(row.limitations,/list\/table structural/);
-  assert.match(row.limitations,/FPDF1201/);
+  assert.equal(row.status,'full');
+  assert.equal(row.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
+  assert.match(row.scope,/on every element \(inline elements, td\/th, caption, li and headings included\)/);
+  assert.match(row.scope,/inheritance and the cascade/);
+  assert.match(row.scope,/break-spaces/);
+  assert.match(row.limitations,/text-wrap:balance\|pretty\|stable fail FPDF1202/);
   assert.match(row.limitations,/FPDF1305/);
+  assert.equal(row.failure_code,'FPDF1202 / FPDF1305');
   assert.doesNotMatch([row.scope,row.limitations,row.evidence_level].join(' '),han);
 });
 
@@ -97,13 +97,13 @@ test('translated text keeps important scope restrictions and failure codes', asy
   const { englishFeature } = await localisation();
   const byId = id => englishFeature(data.features.find(row=>row.id===id));
   assert.match(byId('css.white-space').scope, /pre-line/);
-  assert.match(byId('css.white-space').scope, /CRLF\/CR\/LF/);
+  assert.match(byId('css.white-space').scope, /white-space-collapse/);
   assert.match(byId('css.white-space').scope, /pre-wrap/);
-  assert.match(byId('css.white-space').limitations, /tab stops/);
+  assert.match(byId('css.white-space').scope, /tab stops/);
   assert.match(byId('css.white-space').limitations, /FPDF1305/);
   assert.match(byId('css.white-space').scope, /nowrap/);
-  assert.match(byId('css.white-space').limitations, /FPDF1302/);
-  assert.match(byId('css.letter-spacing').scope, /0–24pt/);
+  assert.match(byId('css.white-space').scope, /overflows instead of failing/);
+  assert.match(byId('css.letter-spacing').scope, /1000pt/);
   assert.match(byId('css.letter-spacing').limitations, /FPDF1202/);
   assert.match(byId('css.word-spacing').scope, /PDF TJ/);
   assert.match(byId('css.text-transform').limitations, /FPDF1305/);
@@ -136,20 +136,18 @@ test('all diagnostic annotations display in English without changing error codes
 });
 
 
-test('merged overflow-wrap audit keeps its exact new support scope in English', async () => {
+test('overflow-wrap is full on every element and overflows instead of failing, in English', async () => {
   const {englishFeature, translate} = await localisation();
   const row=data.features.find(feature=>feature.id==='css.overflow-wrap');
   const display=englishFeature(row);
-  assert.equal(display.status,'partial');
-  assert.equal(display.last_audited_commit,'d7869cef096ee3869a0f8f2cc8aca5fbf1d98064');
-  assert.match(display.scope,/normal\/break-word\/anywhere/);
-  assert.match(display.scope,/anywhere[^.]*min-content[^.]*byte-identical to overflow-wrap:break-word/);
+  assert.equal(display.status,'full');
+  assert.equal(display.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
+  assert.match(display.scope,/normal, break-word and anywhere on every element, inherited/);
+  assert.match(display.scope,/anywhere breaks like break-word \(min-content differs\)/);
   assert.doesNotMatch(display.limitations,/No anywhere/);
-  assert.match(display.scope,/flat cell paragraphs/);
-  assert.match(display.scope,/legacy word-wrap alias/);
-  assert.match(display.scope,/outside lists\/tables/);
-  assert.match(display.limitations,/nowrap\/pre forbids soft wraps/);
-  assert.match(display.limitations,/FPDF1302/);
+  assert.match(display.scope,/word-wrap alias/);
+  assert.match(display.scope,/overflows its box instead of failing/);
+  assert.equal(display.failure_code,'FPDF1202');
   assert.match(translate(data.css_inventory_note),/80 scoped CSS property names/);
   assert.match(translate(data.css_inventory_note),/overflow-wrap:break-word/);
 });
@@ -161,8 +159,7 @@ test('centred report-panel translations retain the bounded PDF margin contract',
     const source=data.features.find(row=>row.id===id);
     const row=englishFeature(source);
     assert.equal(row.status,'partial');
-    assert.equal(row.last_audited_commit,
-      id==='css.margin' ? '0f6c58655d651ee934cfb2c95272dde54f4c477e' : 'a1182e81c8bf7c5737c4d8bcf2877af3f8e5fbe2');
+    assert.equal(row.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
     assert.equal(row.introduced_release,null);
     assert.match(row.scope,/div\/section\/article/);
     assert.match(row.scope,/auto/);
@@ -187,7 +184,7 @@ test('real vertical panel margins retain exact English scope and source identity
   for(const id of ['css.margin-top','css.margin-bottom']){
     const row=englishFeature(data.features.find(f=>f.id===id));
     assert.equal(row.status,'partial');
-    assert.equal(row.last_audited_commit,'0f6c58655d651ee934cfb2c95272dde54f4c477e');
+    assert.equal(row.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
     assert.equal(row.introduced_release,null);
     assert.match(row.scope,/div\/section\/article/);
     assert.match(row.scope,/outside the box/);
@@ -197,7 +194,7 @@ test('real vertical panel margins retain exact English scope and source identity
     assert.doesNotMatch(row.scope+' '+row.limitations,han);
   }
   const margin=englishFeature(data.features.find(f=>f.id==='css.margin'));
-  assert.equal(margin.last_audited_commit,'0f6c58655d651ee934cfb2c95272dde54f4c477e');
+  assert.equal(margin.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
   assert.match(margin.scope,/margin:0 auto/);
   assert.match(margin.scope,/margin:12pt auto 7pt/);
   assert.match(margin.limitations,/table-cell p/);
@@ -210,14 +207,15 @@ test('real vertical panel margins retain exact English scope and source identity
 test('numeric font weights are described in English without claiming variable font support',async()=>{
   const {englishFeature,translate}=await localisation();
   const feature=englishFeature(data.features.find(f=>f.id==='css.font-weight'));
-  assert.equal(feature.last_audited_commit,'e94987af9b07c2d7502c25b41625b85aa393f63f');
+  assert.equal(feature.status,'partial');
+  assert.equal(feature.last_audited_commit,'d34aef141fa3f062fe452e0b564c7daad4c16b6b');
   assert.equal(feature.introduced_release,null);
-  assert.match(feature.scope,/100–500/);
-  assert.match(feature.scope,/600–900/);
+  assert.match(feature.scope,/any number from 1 to 1000/);
+  assert.match(feature.scope,/nine-step matching order/);
   assert.match(feature.limitations,/FPDF1507/);
-  assert.match(feature.limitations,/variable font/);
+  assert.match(feature.limitations,/variable font axes are unsupported \(FPDF1502\)/);
   assert.match(feature.scope,/bolder\/lighter/);
-  assert.match(feature.limitations,/nine-weight/);
+  assert.match(feature.limitations,/0 and above 1000 fail FPDF1202/);
   assert.match(translate(data.css_inventory_note),/hundred-step values 100–900/);
   assert.doesNotMatch(feature.scope+' '+feature.limitations,han);
 });
@@ -262,7 +260,7 @@ test('new report blockquotes have English default text with bounded limits', asy
   const {englishFeature}=await localisation();
   const row=englishFeature(data.features.find(f=>f.id==='html.blockquote'));
   assert.equal(row.status,'partial');
-  assert.equal(row.last_audited_commit,'16b235a85b57159b3b7ac2182b38487b6a22f6eb');
+  assert.equal(row.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
   assert.match(row.scope,/1em/);
   assert.match(row.scope,/40px/);
   assert.match(row.scope,/PDF/);
@@ -370,17 +368,17 @@ test('fixed-height card translation does not misrepresent general CSS Sizing', a
   assert.doesNotMatch(height.scope + height.limitations, han);
 });
 
-test('scoped word-break English audit distinguishes normal emergency wrap from break-all',async()=>{
+test('word-break is full on every element and keeps auto-phrase and manual explicit failures, in English',async()=>{
   const {englishFeature,translate}=await localisation();
   const row=englishFeature(data.features.find(item=>item.id==='css.word-break'));
-  assert.equal(row.status,'partial');
-  assert.equal(row.last_audited_commit,'2732d4e49cba7bcbb82d30023291d0301dfc4802');
-  assert.match(row.scope,/current PDF line/);
-  assert.match(row.scope,/glyph/);
-  assert.match(row.limitations,/keep-all/);
-  assert.match(row.scope,/break-word[^.]*byte-identical to overflow-wrap:break-word/);
-  assert.doesNotMatch(row.limitations,/break-word/);
-  assert.match(row.limitations,/FPDF1301\/1302/);
+  assert.equal(row.status,'full');
+  assert.equal(row.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
+  assert.match(row.scope,/normal, break-all, keep-all and break-word on every element, inherited/);
+  assert.match(row.scope,/keep-all keeps CJK, Hangul, letters and digits together/);
+  assert.match(row.scope,/break-word is overflow-wrap:anywhere/);
+  assert.doesNotMatch(row.limitations,/break-word|keep-all/);
+  assert.match(row.limitations,/auto-phrase and manual fail FPDF1202/);
+  assert.equal(row.failure_code,'FPDF1202');
   assert.doesNotMatch(row.scope+' '+row.limitations,han);
   assert.match(translate(data.css_inventory_note),/80 scoped CSS property names/);
 });
@@ -390,7 +388,7 @@ test('physical image height has complete English audit, with original methodolog
   const {englishFeature,translate}=await localisation();
   for(const id of ['html.img','pdf.images','css.box-sizing','css.height']){
     const f=englishFeature(data.features.find(x=>x.id===id));
-    assert.equal(f.last_audited_commit,'6ff2f6fd1cc21b2a0657f333d3bb9e6a73fed1ae',id);
+    assert.equal(f.last_audited_commit,id==='css.height' ? 'c25b09b2785e2aecfe173664c2134bf821e9e9d4' : '6ff2f6fd1cc21b2a0657f333d3bb9e6a73fed1ae',id);
     assert.match(f.scope,/height/i,id);
     assert.match(f.limitations,/percent|em\/rem/i,id);
     assert.doesNotMatch(f.scope+' '+f.limitations,han,id);
@@ -438,7 +436,7 @@ test('HSL colour support has exact English scope and leaves RGB history intact',
   for(const id of ['css.color','css.background','css.background-color','css.border','css.border-color',
     'css.border-top-color','css.border-right-color','css.border-bottom-color','css.border-left-color']) {
     const f=englishFeature(data.features.find(f=>f.id===id));
-    assert.equal(f.last_audited_commit,['css.border','css.border-top','css.border-right','css.border-bottom','css.border-left'].includes(id) ? 'd4584c1f32d6aaa35939ff22f14a11093e92945b' : id==='css.text-decoration' ? '2d18399e25c65267431f0decc7fe716dde82688a' : id==='css.background' ? '0482c90ffeab1df474d7e2b38a7aa449de18082e' : ['css.color','css.background-color'].includes(id) ? '3dbcded4f5d39b16b79bbff7aac4132305659d4a' : 'c9138808d785986712f17e977fa2371854cb6aed');
+    assert.equal(f.last_audited_commit,['css.border','css.border-top','css.border-right','css.border-bottom','css.border-left'].includes(id) ? 'd4584c1f32d6aaa35939ff22f14a11093e92945b' : id==='css.text-decoration' ? '2d18399e25c65267431f0decc7fe716dde82688a' : id==='css.background' ? '0482c90ffeab1df474d7e2b38a7aa449de18082e' : id==='css.background-color' ? 'c25b09b2785e2aecfe173664c2134bf821e9e9d4' : id==='css.color' ? '3dbcded4f5d39b16b79bbff7aac4132305659d4a' : 'c9138808d785986712f17e977fa2371854cb6aed');
     assert.match(f.scope,/Opaque HSL/);assert.match(f.limitations,/alpha/);
     assert.doesNotMatch(f.scope+' '+f.limitations,han);
   }
@@ -452,7 +450,7 @@ test('named CSS colours retain the independent source and English limitations', 
   for (const id of ['css.color','css.background','css.background-color','css.border','css.border-color','css.text-decoration']) {
     const row = data.features.find(f => f.id === id);
     const english = englishFeature(row);
-    assert.equal(row.last_audited_commit, id==='css.border' ? 'd4584c1f32d6aaa35939ff22f14a11093e92945b' : id==='css.text-decoration' ? '2d18399e25c65267431f0decc7fe716dde82688a' : id==='css.background' ? '0482c90ffeab1df474d7e2b38a7aa449de18082e' : ['css.color','css.background-color'].includes(id) ? '3dbcded4f5d39b16b79bbff7aac4132305659d4a' : 'c9138808d785986712f17e977fa2371854cb6aed');
+    assert.equal(row.last_audited_commit, id==='css.border' ? 'd4584c1f32d6aaa35939ff22f14a11093e92945b' : ['css.text-decoration','css.background-color'].includes(id) ? 'c25b09b2785e2aecfe173664c2134bf821e9e9d4' : id==='css.background' ? '0482c90ffeab1df474d7e2b38a7aa449de18082e' : id==='css.color' ? '3dbcded4f5d39b16b79bbff7aac4132305659d4a' : 'c9138808d785986712f17e977fa2371854cb6aed');
     assert.match(row.scope, /148 种标准不透明 CSS 具名颜色/);
     assert.match(english.scope, /148 standard opaque (CSS )?named colours/);
     assert.match(english.scope, /PDF/);
@@ -553,14 +551,20 @@ for(const id of ['css.margin-top','css.margin-bottom','css.margin','css.margin-b
 
 test('initial-value-only CSS rows are fully translated without claiming layout support',async()=>{
   const {englishFeature,translate}=await localisation();
-  const row=englishFeature(data.features.find(f=>f.id==='css.visibility'));
-  assert.match(row.scope,/visibility:visible/);
+  const row=englishFeature(data.features.find(f=>f.id==='css.position'));
+  assert.match(row.scope,/position:static, float\/clear:none, z-index:auto/);
   assert.match(row.limitations,/No positioning, floats/);
   assert.match(row.limitations,/FPDF1202/);
+  // Rows promoted to real rendering must not be described as initial-value-only any more.
+  assert.match(row.scope,/overflow, visibility, opacity, box-shadow and transform now render for real/);
+  assert.doesNotMatch(row.limitations,/overflow:hidden|visibility:hidden|opacity:0\.5|box-shadow|transform/);
   assert.doesNotMatch(row.scope+row.limitations+row.stage+row.evidence_level,/[㐀-鿿]/u);
+  const visibility=englishFeature(data.features.find(f=>f.id==='css.visibility'));
+  assert.match(visibility.scope,/visibility takes visible, hidden and collapse/);
+  assert.match(visibility.limitations,/table parts .*fails FPDF1201/);
   assert.match(translate(data.css_inventory_note),/from 117 to 126/);
   assert.match(translate(data.css_inventory_note),/from 126 to 131/);
-  assert.match(englishFeature(data.features.find(f=>f.id==='css.box-shadow')).limitations,/shadows, transforms/);
+  assert.match(englishFeature(data.features.find(f=>f.id==='css.box-shadow')).limitations,/A blur radius above 0 .*fail FPDF1202/);
   assert.match(translate(data.css_inventory_note),/from 131 to 135/);
   assert.match(translate(data.css_inventory_note),/cursor, pointer-events, user-select, resize/);
   assert.match(translate(data.css_inventory_note),/from 135 to 137/);
@@ -604,7 +608,7 @@ test('initial-value-only CSS rows are fully translated without claiming layout s
   assert.match(translate(data.css_inventory_note),/gap and row-gap at normal[^.]*from 380 to 382/);
   assert.match(translate(data.css_inventory_note),/font-family as a family list[^.]*from 382 to 383/);
   assert.match(translate(data.css_inventory_note),/background-color-adjust is an alias of print-color-adjust[^.]*from 383 to 384/);
-  { const row=data.features.find(x=>x.id==='css.font-family'); assert.equal(row.status,'partial'); assert.equal(row.failure_code,'FPDF1202'); assert.match(englishFeature(row).limitations,/never matched by name/); assert.doesNotMatch(englishFeature(row).scope+englishFeature(row).limitations,han); }
+  { const row=data.features.find(x=>x.id==='css.font-family'); assert.equal(row.status,'partial'); assert.equal(row.failure_code,'FPDF1202 / FPDF1507 / FPDF1201'); assert.match(englishFeature(row).scope,/takes part in font matching/); assert.match(englishFeature(row).limitations,/System fonts are never discovered/); assert.doesNotMatch(englishFeature(row).scope+englishFeature(row).limitations,han); }
   for (const id of ['css.gap','css.row-gap']) { const row=data.features.find(x=>x.id===id); assert.equal(row.status,'partial'); assert.equal(row.failure_code,'FPDF1202'); assert.doesNotMatch(englishFeature(row).scope+englishFeature(row).limitations,han); }
   { const row=data.features.find(x=>x.id==='css.quotes'); assert.equal(row.status,'partial'); assert.equal(row.failure_code,'FPDF1202'); assert.doesNotMatch(englishFeature(row).scope+englishFeature(row).limitations,han); }
   for (const id of ['css.border-collapse','css.border-spacing','css.empty-cells','css.caption-side']) { const row=data.features.find(x=>x.id===id); assert.equal(row.status,'partial'); assert.match(row.failure_code,/FPDF1202/); assert.doesNotMatch(englishFeature(row).scope+englishFeature(row).limitations,han); }
@@ -678,12 +682,12 @@ test('zero ul, ol, table and br margins and zero table-part padding are translat
   const { englishFeature } = await localisation();
   for (const id of ['css.margin', 'css.margin-top', 'css.margin-bottom', 'css.margin-left', 'css.margin-right', 'css.margin-inline', 'css.margin-block']) {
     const english = englishFeature(data.features.find(x => x.id === id));
-    assert.match(english.limitations, /A zero margin on br and svg is accepted with no change to output; margin-top and margin-bottom on li, ul, ol, menu and table are real outside margins \(see applicability\), and a table accepts only a zero left or right margin \(a nonzero value, auto included, fails FPDF1201\)\.$/, id);
+    assert.match(english.limitations, /A zero margin on br and svg is accepted with no change to output; margin-top and margin-bottom on li, ul, ol, menu and table are real outside margins \(see applicability\), and a table accepts only a zero left or right margin \(a nonzero value, auto included, fails FPDF1201\)\./, id);
     assert.doesNotMatch(english.limitations, han, id);
   }
   for (const id of ['css.padding', 'css.padding-top', 'css.padding-right', 'css.padding-bottom', 'css.padding-left', 'css.padding-inline', 'css.padding-block']) {
     const english = englishFeature(data.features.find(x => x.id === id));
-    assert.match(english.limitations, /A zero padding on table rows, row groups, columns and column groups \(tr\/thead\/tbody\/tfoot\/col\/colgroup\) and on br is accepted with no change to output; nonzero values and inherit still fail FPDF1201\.$/, id);
+    assert.match(english.limitations, /A zero padding on table rows, row groups, columns and column groups \(tr\/thead\/tbody\/tfoot\/col\/colgroup\) and on br is accepted with no change to output; nonzero values and inherit still fail FPDF1201\./, id);
     assert.doesNotMatch(english.limitations, han, id);
   }
 });
@@ -695,7 +699,15 @@ test('code, kbd, samp, var, cite and dfn are partial inline text with English au
     assert.equal(feature.status, 'partial', tag);
     const english = englishFeature(feature);
     assert.match(english.scope, new RegExp(`^<${tag}> renders as inline `), tag);
-    assert.match(english.limitations, /There is no monospace fallback/, tag);
+    assert.match(english.limitations, /^Inline text only; no block children/, tag);
+    if (['code', 'kbd', 'samp'].includes(tag)) {
+      assert.match(english.scope, /user-agent font-family:monospace/, tag);
+      assert.match(english.limitations, /unmapped, there is no monospace face/, tag);
+      assert.match(english.limitations, /non-absolute font size fails FPDF1202/, tag);
+    } else {
+      assert.match(english.scope, /italic by default/, tag);
+      assert.match(english.limitations, /with no regular chain at all FPDF1507/, tag);
+    }
     for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(english[field], han, `${tag} ${field}`);
   }
 });
@@ -750,8 +762,9 @@ test('address is a partial italic block like div, in English', async () => {
   const feature = data.features.find(x => x.id === 'html.address');
   assert.equal(feature.status, 'partial');
   const english = englishFeature(feature);
-  assert.match(english.scope, /^A block container like div whose text is italic by default/);
-  assert.match(english.limitations, /fails like em/);
+  assert.match(english.scope, /^Block container like div whose text is italic by default/);
+  assert.match(english.scope, /Tagged PDF: written as a Div structure element holding a P/);
+  assert.match(english.limitations, /synthesized like em, with no regular chain at all FPDF1507/);
   assert.equal(english.stage, 'Semantics / rendering');
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(english[field], han, field);
 });
@@ -830,8 +843,12 @@ test('script is partial: dropped with its data and never run, in English', async
   const { englishFeature } = await localisation();
   const script = englishFeature(data.features.find(x => x.id === 'html.script'));
   assert.equal(script.status, 'partial');
-  assert.match(script.scope, /No script runs/);
-  assert.match(script.limitations, /double-escaped/);
+  assert.match(script.scope, /accepted without running/);
+  assert.match(script.scope, /double-escaped/);
+  assert.match(script.limitations, /no code runs/);
+  assert.match(script.limitations, /an unclosed script fails FPDF1101/);
+  assert.doesNotMatch(script.limitations, /noscript is unsupported/);
+  assert.equal(data.features.find(x => x.id === 'html.noscript').status, 'full');
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(script[field], han, field);
 });
 
@@ -840,16 +857,20 @@ test('meta is partial: named and Open Graph metadata accepted, in English', asyn
   const meta = englishFeature(data.features.find(x => x.id === 'html.meta'));
   assert.equal(meta.status, 'partial');
   assert.match(meta.scope, /viewport/);
-  assert.match(meta.limitations, /color-scheme/);
+  assert.match(meta.scope, /name=color-scheme[^;]*Chrome's print resolution/);
+  assert.match(meta.limitations, /http-equiv=refresh/);
+  assert.match(meta.limitations, /non-UTF-8 charset fail explicitly/);
+  assert.doesNotMatch(meta.limitations, /color-scheme/);
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(meta[field], han, field);
 });
 
-test('link is partial: metadata links accepted, stylesheets still fail, in English', async () => {
+test('link is partial: metadata links accepted, caller-supplied stylesheets applied, in English', async () => {
   const { englishFeature } = await localisation();
   const link = englishFeature(data.features.find(x => x.id === 'html.link'));
   assert.equal(link.status, 'partial');
   assert.match(link.scope, /canonical/);
-  assert.match(link.limitations, /rel=stylesheet/);
+  assert.match(link.scope, /rel=stylesheet applies the stylesheet the caller supplies under the exact href/);
+  assert.match(link.limitations, /An unsupplied stylesheet fails FPDF1204/);
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(link[field], han, field);
 });
 
@@ -861,7 +882,9 @@ test('hidden attribute is partial: display:none on report blocks, in English', a
   assert.match(hidden.limitations, /until-found/);
   const display = englishFeature(data.features.find(x => x.id === 'css.display'));
   assert.match(display.limitations, /attr\.11/);
-  assert.match(englishFeature(data.features.find(x => x.id === 'selector.attribute')).limitations, /alt\/hidden and/);
+  const attribute = englishFeature(data.features.find(x => x.id === 'selector.attribute'));
+  assert.match(attribute.scope, /any attribute name/);
+  assert.match(attribute.limitations, /the reader does not model \(align, border, popover\) still fail FPDF1103/);
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(hidden[field], han, field);
 });
 
@@ -869,8 +892,10 @@ test('href / target / rel is partial: target and hyperlink rel on a ignored, in 
   const { englishFeature } = await localisation();
   const row = englishFeature(data.features.find(x => x.id === 'attr.12'));
   assert.equal(row.status, 'partial');
-  assert.match(row.scope, /noopener/);
-  assert.match(row.limitations, /_new/);
+  assert.match(row.scope, /<a> target and hyperlink rel types are validated and ignored/);
+  assert.match(row.scope, /rel=stylesheet applies a caller-supplied stylesheet/);
+  assert.match(row.limitations, /an empty target, other underscore targets, an empty rel and unknown rel types fail FPDF1103/);
+  assert.match(row.limitations, /PDF links always open outside the document/);
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(row[field], han, field);
 });
 
@@ -887,14 +912,16 @@ test('table parts accept the display value they already render, in English', asy
     for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(row[field], han, field);
 });
 
-test(':root pseudo-class is partial and other pseudo-classes still fail, in English', async () => {
+test('pseudo-classes are full: structural ones match, print-never ones never match, unknown ones fail, in English', async () => {
   const { englishFeature } = await localisation();
   const row = englishFeature(data.features.find(x => x.id === 'selector.pseudo'));
-  assert.equal(row.status, 'partial');
+  assert.equal(row.status, 'full');
   assert.equal(row.failure_code, 'FPDF1203');
-  assert.match(row.scope, /\(0,1,0\)/);
-  assert.match(row.limitations, /:lang, :hover and other pseudo-classes/);
-  assert.match(englishFeature(data.features.find(x => x.id === 'selector.attribute')).limitations, /pseudo-classes other than :root/);
+  assert.match(row.scope, /:nth-\*\(\) with An\+B and of S, :empty, :root, :scope\)/);
+  assert.match(row.scope, /\(:hover, :focus, :visited, :target, :host, \.\.\.\) are accepted and never match/);
+  assert.match(row.limitations, /::marker, ::first-line and ::first-letter are valid and unimplemented \(FPDF1203/);
+  assert.match(row.limitations, /an unknown pseudo-class is invalid \(FPDF1203 strict, rule dropped non-strict\)/);
+  assert.equal(data.features.find(x => x.id === 'selector.attribute').status, 'full');
   for (const field of ['feature', 'scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(row[field], han, field);
 });
 
@@ -906,8 +933,9 @@ test('@page is partial with its precedence failure and @media no longer rejects 
   assert.match(row.scope, /counter\(pages\)/);
   assert.match(row.limitations, /disagrees with @page[^;]*FPDF1206/);
   assert.match(row.limitations, /Page selectors \(:first/);
+  assert.match(row.scope, /inside @media print\/all/);
   const media = englishFeature(data.features.find(x => x.id === 'rule.media'));
-  assert.match(media.limitations, /@page and @keyframes are allowed inside/);
+  assert.match(media.scope, /print\/all match, screen and other types do not/);
   for (const field of ['feature', 'scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(row[field], han, field);
 });
 
@@ -935,12 +963,13 @@ test('break-inside and page-break-inside accept avoid on table rows, in English'
   }
 });
 
-test('base is partial: one base in head accepted, relative URLs still not resolved, in English', async () => {
+test('base is partial: relative links resolve against an absolute http(s) base only, in English', async () => {
   const { englishFeature } = await localisation();
   const base = englishFeature(data.features.find(x => x.id === 'html.base'));
   assert.equal(base.status, 'partial');
-  assert.match(base.scope, /never resolves relative URLs/);
-  assert.match(base.limitations, /relative a href still fails FPDF1103/);
+  assert.match(base.scope, /absolute http\/https URL, relative a hrefs \(paths, queries, fragments\) resolve against it/);
+  assert.match(base.limitations, /A relative base \(such as "\/"\) resolves against the unknown document URL, so relative links still fail FPDF1103/);
+  assert.match(base.limitations, /image and stylesheet resources match by exact name, never resolved against base/);
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(base[field], han, field);
 });
 
@@ -955,15 +984,16 @@ test('lists accept the HTML type attribute as a list-style-type hint, in English
   }
 });
 
-test('custom properties and var() are partial, failing instead of unsetting, in English', async () => {
+test('custom properties and var() are partial: strict rejects only what Chrome treats as invalid, in English', async () => {
   const { englishFeature } = await localisation();
   const row = englishFeature(data.features.find(x => x.id === 'functions.var'));
   assert.equal(row.status, 'partial');
-  assert.equal(row.failure_code, 'FPDF1202');
-  assert.match(row.scope, /var\(--name, fallback\)/);
-  assert.match(row.limitations, /would unset the declaration at computed-value time/);
-  assert.match(row.limitations, /MaxCssSyntaxNodes/);
-  assert.equal(englishFeature(data.features.find(x => x.id === 'functions.math')).stage, 'Syntax representation only');
+  assert.equal(row.failure_code, 'FPDF1202 / FPDF1204 / FPDF1205');
+  assert.match(row.scope, /var\(--name\[, fallback\]\)/);
+  assert.match(row.scope, /strict mode rejects only what Chrome treats as invalid at computed-value time, non-strict computes unset with a warning/);
+  assert.match(row.limitations, /@property registration \(syntax, inherits, initial-value, typed computation\) is not supported/);
+  assert.match(row.limitations, /FPDF1202\/FPDF1205 limits still apply/);
+  assert.equal(englishFeature(data.features.find(x => x.id === 'functions.math')).stage, 'Semantics / rendering');
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(row[field], han, field);
 });
 
@@ -979,7 +1009,7 @@ test('inline svg is partial vector rendering, with explicit failures, in English
   const math = englishFeature(data.features.find(x => x.id === 'foreign.math'));
   assert.equal(math.status, 'none');
   assert.equal(math.scope, 'MathML root elements are not currently accepted.');
-  assert.match(englishFeature(data.features.find(x => x.id === 'functions.var')).limitations, /var\(\) in SVG paint attributes is substituted/);
+  assert.match(row.scope, /var\(\) substituted from the svg element's custom properties/);
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(row[field], han, field);
 });
 
@@ -1017,19 +1047,19 @@ test('translucent colours paint with PDF constant alpha, in English', async () =
     for (const field of ['scope', 'limitations', 'evidence_level']) assert.doesNotMatch(english(id)[field], han, field);
 });
 
-test('non-strict CSS recovery is partial and valid unsupported CSS still fails, in English', async () => {
+test('non-strict CSS recovery is full and valid unimplemented CSS still fails, in English', async () => {
   const { englishFeature } = await localisation();
   const row = englishFeature(data.features.find(x => x.id === 'syntax.recovery'));
-  assert.equal(row.status, 'partial');
+  assert.equal(row.status, 'full');
   assert.equal(row.failure_code, 'FPDF1201–1204');
   assert.equal(row.stage, 'Semantics / rendering');
   assert.match(row.scope, /WithStrict\(false\)/);
   assert.match(row.scope, /style elements whose type is not CSS/);
-  assert.match(row.limitations, /position:absolute, :hover, @font-face, display:inline-grid/);
-  assert.match(row.limitations, /MaxCssWarnings/);
+  assert.match(row.limitations, /position:absolute, @font-face with unicode-range, display:inline-grid, ::marker/);
+  assert.match(row.limitations, /every resource limit fail in both modes/);
   for (const field of ['feature', 'scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(row[field], han, field);
   const variables = englishFeature(data.features.find(x => x.id === 'functions.var'));
-  assert.match(variables.limitations, /applies as that keyword, as in Chrome 158/);
+  assert.match(variables.scope, /inherit\/initial\/unset\/revert/);
   assert.doesNotMatch(variables.limitations, /revert\/revert-layer fail/);
 });
 
@@ -1073,7 +1103,8 @@ test('::before and ::after generated content is partial, in English', async () =
     for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(row[field], han, field);
   }
   assert.match(englishFeature(data.features.find(x => x.id === 'selector.pseudo-element')).scope, /divider lines/);
-  assert.equal(data.features.find(x => x.id === 'selector.pseudo').status, 'partial');
+  assert.equal(data.features.find(x => x.id === 'selector.pseudo').status, 'full');
+  assert.doesNotMatch(englishFeature(data.features.find(x => x.id === 'css.content')).limitations, /:not\(:empty\)/);
   assert.match(translate(data.css_inventory_note), /adding the content name; this took it from 398 to 399/);
 });
 
@@ -1082,10 +1113,13 @@ test('the font shorthand is partial, in English', async () => {
   const font = englishFeature(data.features.find(x => x.id === 'css.font'));
   assert.equal(font.status, 'partial');
   assert.match(font.scope, /\[font-style \|\| font-variant \|\| font-weight \|\| font-stretch\] font-size \[\/ line-height\] font-family/);
-  assert.match(font.scope, /a later font overrides an earlier font-weight and the reverse, as in Chrome/);
-  assert.match(font.limitations, /system font keywords \(caption, icon, menu, message-box, small-caption, status-bar\) need a platform font/);
+  assert.match(font.scope, /all take effect and drive font matching/);
+  assert.match(font.scope, /unmentioned font-style, font-weight, font-stretch and line-height reset to normal/);
+  assert.match(font.limitations, /system font keywords \(caption, icon, menu, message-box, small-caption, status-bar\) name the platform UI font, which is never discovered, and fail FPDF1202/);
   assert.match(font.test_reference, /FontShorthandTests\.cs/);
   for (const field of ['scope', 'limitations', 'stage', 'evidence_level']) assert.doesNotMatch(font[field], han, field);
   assert.doesNotMatch(englishFeature(data.features.find(x => x.id === 'css.line-height')).limitations, /font shorthand\.|arbitrary CSS font shorthand/);
-  assert.match(englishFeature(data.features.find(x => x.id === 'css.font-family')).limitations, /the family part of the font shorthand is likewise only validated and dropped/);
+  const family = englishFeature(data.features.find(x => x.id === 'css.font-family'));
+  assert.match(family.scope, /takes part in font matching/);
+  assert.doesNotMatch(family.limitations, /only validated and dropped/);
 });
