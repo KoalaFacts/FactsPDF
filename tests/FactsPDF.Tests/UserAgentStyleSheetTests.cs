@@ -61,14 +61,17 @@ public sealed class UserAgentStyleSheetTests
         var withBold = Layout("<h1>A</h1>", Options(boldChain: true)).SelectMany(p => p.Runs).Single();
         Assert.That(withBold.Style.FontSize, Is.EqualTo(24).Within(0.001));
         Assert.That(withBold.Font, Is.SameAs(Bold));
-        // FactsPDF never synthesizes bold: a heading, th, b and an authored bold fail alike without a bold chain,
-        // and font-weight:normal keeps the regular face.
+        // Without a bold chain a heading, th, b and an authored bold are synthesized from the regular
+        // chain, as Chrome fakes bold, and font-weight:normal keeps the regular face.
         foreach (var html in new[] { "<b>A</b>", "<h1>A</h1>", "<h6>A</h6>", "<table><tbody><tr><th>A</th></tr></tbody></table>",
                      "<h1 style='font-weight:bold'>A</h1>" })
-            Assert.That(Assert.Throws<FactsPdfException>(() => Layout(html))!.Code, Is.EqualTo("FPDF1507"), html);
+        {
+            var font = Layout(html).SelectMany(p => p.Runs).Single().Font!;
+            Assert.That((font.Program, font.SyntheticBold, font.SyntheticItalic), Is.EqualTo((Regular, true, false)), html);
+        }
         var regular = Layout("<h1 style='font-weight:normal'>A</h1>").SelectMany(p => p.Runs).Single();
         Assert.That(regular.Font, Is.SameAs(Regular));
-        // The built-in font has no bold either, so b and a heading behave the same there.
+        // The built-in Courier fallback is never synthesized: b and a heading still fail FPDF1507 there.
         var builtIn = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 0 };
         foreach (var html in new[] { "<b>A</b>", "<h1>A</h1>" })
             Assert.That(Assert.Throws<FactsPdfException>(() => Layout(html, builtIn))!.Code, Is.EqualTo("FPDF1507"), html);

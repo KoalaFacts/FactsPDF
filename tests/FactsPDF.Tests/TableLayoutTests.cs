@@ -164,7 +164,8 @@ public sealed class TableLayoutTests
         var o = new PdfOptions { Tagged = false, Fonts = [normal], BoldFonts = [bold, fallback], ItalicFonts = [italic], BoldItalicFonts = [boldItalic] };
         var html = "<table style='width:100pt'><colgroup><col style='width:100%'></colgroup><thead><tr><th>A中</th></tr></thead><tbody><tr><td>A<i>A</i><b><i>A</i></b></td></tr></tbody></table>";
         Assert.That(NLayout(html, o).Single().Runs.Select(r => r.Font), Is.EqualTo(new[] { bold, fallback, normal, italic, boldItalic }));
-        TableStructureTests.Fails(html, "FPDF1507", o with { BoldFonts = [] });
+        var synthesized = NLayout(html, o with { BoldFonts = [] }).Single().Runs[0].Font!;
+        Assert.That((synthesized.Program, synthesized.SyntheticBold), Is.EqualTo((normal, true)), "A missing bold chain is synthesized from the regular one.");
         TableStructureTests.Fails(html, "FPDF1504", o with { BoldFonts = [bold] });
         Assert.That(NPdf(html, o), Is.Not.Empty);
     }

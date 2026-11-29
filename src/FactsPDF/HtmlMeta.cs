@@ -22,8 +22,8 @@ internal static class HtmlMeta
         var attributes = token.Attributes!;
         attributes.TryGetValue("name", out var name);
         attributes.TryGetValue("content", out var content);
-        if (attributes.TryGetValue("charset", out var charset) && !Utf8Label(charset))
-            throw Unsupported("A meta charset other than UTF-8 is not supported: the source is read as UTF-8.", token);
+        // A declared encoding the reader decodes (UTF-8, UTF-16, windows-1252 and their labels) changes nothing here.
+        if (attributes.TryGetValue("charset", out var charset)) HtmlEncoding.RequireLabel(charset, token.Offset);
         // The name matches ASCII case-insensitively and is not trimmed: Chrome ignores " color-scheme".
         var scheme = name is not null && name.Equals("color-scheme", StringComparison.OrdinalIgnoreCase) && content is not null
             ? ParseScheme(content) : Scheme.None;
@@ -38,24 +38,19 @@ internal static class HtmlMeta
             if (equiv.Length == "content-security-policy".Length)
                 throw Unsupported("meta http-equiv=Content-Security-Policy can block the page's own styles and is not supported.", token);
         }
-        else if (equiv.Equals("content-type", StringComparison.OrdinalIgnoreCase) && content is not null
-            && CharsetOf(content) is { } declared && !Utf8Label(declared))
-            throw Unsupported("A meta content-type charset other than UTF-8 is not supported: the source is read as UTF-8.", token);
+        else if (equiv.Equals("content-type", StringComparison.OrdinalIgnoreCase))
+        {
+            // content-type only restates the encoding, which must be one the reader decodes.
+            if (content is not null && CharsetOf(content) is { } declared) HtmlEncoding.RequireLabel(declared, token.Offset);
+        }
+        // X-UA-Compatible picks a legacy Internet Explorer mode Chrome ignores. Any other pragma
+        // (content-language, default-style, set-cookie) changes the language, styles or loading.
+        else if (!equiv.Equals("x-ua-compatible", StringComparison.OrdinalIgnoreCase))
+            throw Unsupported($"meta http-equiv '{equiv}' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are.", token);
         return scheme;
     }
 
     private static FactsPdfException Unsupported(string message, HtmlToken token) => new("FPDF1103", message, token.Offset);
-
-    // The WHATWG Encoding labels of UTF-8, matched after stripping ASCII white space.
-    private static bool Utf8Label(string label)
-    {
-        var value = label.AsSpan().Trim(" \t\n\f\r");
-        return value.Equals("utf-8", StringComparison.OrdinalIgnoreCase) || value.Equals("utf8", StringComparison.OrdinalIgnoreCase)
-            || value.Equals("unicode-1-1-utf-8", StringComparison.OrdinalIgnoreCase)
-            || value.Equals("unicode11utf8", StringComparison.OrdinalIgnoreCase)
-            || value.Equals("unicode20utf8", StringComparison.OrdinalIgnoreCase)
-            || value.Equals("x-unicode20utf8", StringComparison.OrdinalIgnoreCase);
-    }
 
     // The charset a content-type value declares ("text/html; charset=x"), or null without one.
     private static string? CharsetOf(string content)

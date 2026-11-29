@@ -244,7 +244,7 @@ test('ua-stylesheet explains rendered differences and moved decorated bottom edg
   const bold = { exitCode: 3, stderr: 'FPDF1507: Supply an explicit font chain for bold text.\nLocation: line 1, column 1.\n', pdf: null };
   assert.ok(kinds(before, bold).includes('ua-stylesheet'), 'a heading that now needs a bold chain');
   assert.deepEqual(kinds(before, { ...bold, stderr: 'FPDF1504: No supplied bold font contains U+5217.\n' }), []);
-  assert.deepEqual(kinds(bold, before), []);
+  assert.deepEqual(kinds(bold, before), ['synthesized-font-style'], 'bold is now synthesized from the regular face');
   assert.ok(kinds({ ...bold, stderr: 'FPDF1301: U+4E2D requires an explicitly supplied font.'+String.fromCharCode(10) }, bold).includes('ua-stylesheet'), 'another failure now meets the bold requirement first');
   const difference: Difference = { example: 'x.html', set: 'defaults', reason: 'bytes', kind: 'orphans-widows-initial-2', kinds: kinds(before, after) };
   assert.deepEqual(failures([difference], ['ua-stylesheet']), { unexpected: [], unobserved: [] });
@@ -312,4 +312,18 @@ test('block-box-model explains rendered differences and lifted box refusals of e
   assert.ok(kinds(refused, after).includes('block-box-model'), 'a box declaration the head now renders');
   assert.ok(!kinds(after, refused).includes('block-box-model'), 'a new refusal is not a box model change');
   assert.ok(!kinds({ ...refused, stderr: 'FPDF1302: Line height exceeds the usable page height.\n' }, after).includes('block-box-model'));
+});
+
+test('synthesized-font-style explains bold and italic chain refusals the head synthesizes', () => {
+  const kinds = (b: RunResult, a: RunResult, newExample = false) => classifyDifferences(b, a, newExample, false, false, false, false);
+  const refused = { exitCode: 3, stderr: 'FPDF1507: Supply an explicit font chain for bold text.\nLocation: line 3, column 1.\nHint: old\n', pdf: null };
+  const rendered = ok('%PDF-1.7 2 Tr');
+  assert.ok(kinds(refused, rendered).includes('synthesized-font-style'), 'the example renders with synthesized bold');
+  assert.ok(kinds(refused, { exitCode: 3, stderr: 'FPDF1504: No supplied bold font contains U+56FA.\n', pdf: null }).includes('synthesized-font-style'),
+    'a later failure is reached once bold no longer stops the run');
+  assert.ok(kinds(refused, { ...refused, stderr: refused.stderr.replace('old', 'new') }).includes('synthesized-font-style'), 'a new hint');
+  assert.ok(!kinds(rendered, refused).includes('synthesized-font-style'), 'a new refusal is not a synthesized style');
+  assert.ok(!kinds({ ...refused, stderr: 'FPDF1504: No supplied font contains U+56FA.\n' }, rendered).includes('synthesized-font-style'),
+    'another refusal the head lifts is not this kind');
+  assert.ok(!kinds(refused, rendered, true).includes('synthesized-font-style'), 'a new example is not an existing one');
 });

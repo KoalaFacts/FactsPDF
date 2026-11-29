@@ -101,7 +101,7 @@ public sealed class UnicodeFontTests
         var symbol = PdfFont.FromBytes(FontFixture.Create(symbol: true));
         Assert.That(Assert.Throws<FactsPdfException>(() => PdfConverter.Convert("<p>Z</p>", new MemoryStream(), new PdfOptions { Fonts = [symbol] }))!.Code, Is.EqualTo("FPDF1504"));
     }
-    [TestCase("OTTO")] [TestCase("ttcf")] [TestCase("wOFF")] [TestCase("wOF2")]
+    [TestCase("OTTO")]
     public void RejectsUnsupportedFontContainers(string header)
     {
         var data = FontFixture.Create(); Encoding.ASCII.GetBytes(header).CopyTo(data, 0);

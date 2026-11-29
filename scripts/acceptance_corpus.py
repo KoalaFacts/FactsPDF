@@ -171,16 +171,16 @@ def generate_corpus(root: Path) -> list[dict]:
     for tag, scalar in [('high', 0xD800), ('low', 0xDC00)]:
         add('N-utf16-'+tag, 'negative', [], ['invalid-utf16'], '<p>runtime-invalid-input</p>', expected_code='FPDF1304', api_only=True, invalid_scalar=scalar)
     # This legacy corpus supplies only normal fonts. C1 positive style evidence
-    # runs separately; this probe now checks explicit missing-role behavior.
+    # runs separately; bold is synthesized from the normal fonts as Chrome does.
     add('T-bold', 'target', [], ['real-bold-font'], '<p><strong>Real emphasis</strong></p>',
-        expected_code='FPDF1507', probe_scope='missing-explicit-bold-resources')
+        probe_scope='bold-synthesized-from-normal-fonts')
     add('T-list', 'target', ['1. First', 'Nested'], ['list-numbering', 'list-wrap', 'list-nesting'],
         '<ol><li>First<ul><li>Nested</li></ul></li></ol>', probe_scope='positive-list-smoke; full C2 evidence is separate')
     for count in (10, 30, 100):
         add(f'T-table-{count}', 'target', [], ['fixed-columns', 'table-record-order', 'repeat-header'],
             '<table><tr><th>ID</th><th>Text</th></tr>'+''.join('<tr><td>'+r['id']+'</td><td>Synthetic row</td></tr>' for r in records[:count])+'</table>',
-            records_ids=[r['id'] for r in records[:count]], expected_code='FPDF1507',
-            probe_scope='implied-tbody-with-missing-explicit-bold-resources; positive E1/E2/F4 evidence is separate')
+            records_ids=[r['id'] for r in records[:count]],
+            probe_scope='implied-tbody-with-bold-synthesized-from-normal-fonts; positive E1/E2/F4 evidence is separate')
     add('T-jpeg', 'target', [], ['explicit-jpeg-resource'], '<img src="chart">',
         expected_code='FPDF1604', probe_scope='missing-explicit-image-resources; full D1 evidence is separate')
     for ident, req in [('T-page-furniture', ['page-number', 'header-footer']),

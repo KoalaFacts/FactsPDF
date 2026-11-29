@@ -165,12 +165,9 @@ internal sealed class DocumentStructure
             }
             if (token.Kind == HtmlTokenKind.StyleText) continue;
             var name = token.Value;
+            // The tree builder writes out the end tags the parser implies, so every element closes by name.
             if (token.Kind == HtmlTokenKind.Start)
             {
-                if (Top(frames) is { } open && HtmlDocumentReader.StartClosesParagraph(open, name, tables > 0 && cellLists == 0))
-                    Close(structure, frames, ref tables, ref cellLists);
-                if (Top(frames) is { } item && HtmlDocumentReader.StartClosesListItem(item, name))
-                    Close(structure, frames, ref tables, ref cellLists);
                 var element = -1;
                 if (token.Offset >= 0)
                 {
@@ -195,10 +192,6 @@ internal sealed class DocumentStructure
                 if (name == "title") inTitle = true;
                 continue;
             }
-            if (Top(frames) is { } p && HtmlDocumentReader.EndClosesParagraph(p, name, tables > 0 && cellLists == 0))
-                Close(structure, frames, ref tables, ref cellLists);
-            if (Top(frames) is { } li && HtmlDocumentReader.EndClosesListItem(li, name))
-                Close(structure, frames, ref tables, ref cellLists);
             if (Top(frames) == name)
             {
                 if (name == "title") inTitle = false;
@@ -213,7 +206,7 @@ internal sealed class DocumentStructure
     // Text with its character references decoded, as the reader decodes it; undecodable text stays as written.
     private static string Decoded(HtmlToken token)
     {
-        try { return HtmlTokens.Decode(token.Value, token.Offset); }
+        try { return HtmlTokens.Decode(token.Value); }
         catch (FactsPdfException) { return token.Value; }
     }
 

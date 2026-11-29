@@ -16,12 +16,12 @@ var html = File.ReadAllText(args[0]);
 var mode = args.Length == 6 ? args[5] : "positive";
 // tall-row input is authored by the oracle with one 80pt/line-height:10 atomic line.
 // An accumulated multiline body can now continue, so it is no longer a refusal.
-var code = mode switch { "missing-image" => "FPDF1604", "missing-bold" => "FPDF1507",
+var code = mode switch { "missing-image" => "FPDF1604",
     "wide-row" or "tall-row" or "long-footer" => "FPDF1302", "oversize-footer" => "FPDF1001",
     "page-limit" => "FPDF1303", "output-limit" => "FPDF1401", "display-limit" => "FPDF1401", "positive" => null,
     _ => throw new ArgumentException("Unknown negative mode") };
 options = mode switch { "missing-image" => options with { Images = new Dictionary<string, PdfImage>() },
-    "missing-bold" => options with { BoldFonts = [] }, "long-footer" => options with { FooterText = new string('W', 100) },
+    "long-footer" => options with { FooterText = new string('W', 100) },
     "oversize-footer" => options with { FooterText = new string('W', 1025) },
     "page-limit" => options with { MaxPages = 1 }, "output-limit" => options with { MaxOutputBytes = 1 },
     "display-limit" => options with { MaxDisplayCommands = 1 }, _ => options };

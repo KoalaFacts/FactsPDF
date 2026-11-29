@@ -66,9 +66,12 @@ treat possession of the font as an embedding grant.** Even if the permission bit
 allow embedding, the separate font licence still controls what you may do.
 Conversion exits 3 and preserves an existing output file when this error occurs.
 
-## FPDF1507: a requested font style has no explicit chain
+## FPDF1507: styled text has no font chain to draw it from
 
-Provide the role named by the diagnostic:
+Bold and italic text without its own chain is synthesized from the regular
+chain, as Chrome fakes a missing face. This error means there is no regular
+chain either: the built-in font has no bold or italic. Supply at least a
+regular font, or the role named by the diagnostic:
 
 | Text role | CLI option | .NET option |
 | --- | --- | --- |
@@ -77,15 +80,29 @@ Provide the role named by the diagnostic:
 | Italic | `--font-italic` | `WithFonts(f => f.Italic(…))` |
 | Bold and italic | `--font-bold-italic` | `WithFonts(f => f.BoldItalic(…))` |
 
-For normal Chinese text and a bold heading, provide both normal and bold fonts:
+For normal Chinese text and a real (not synthesized) bold heading, provide both normal and bold fonts:
 
 ```sh
 dotnet run --project src/FactsPDF.Cli -c Release -- input.html output.pdf --font /path/to/Chinese-Regular.ttf --font-bold /path/to/Chinese-Bold.ttf
 ```
 
-Do not relabel a normal font as proof of a real bold or italic face. FactsPDF
-does not synthesize these styles. The complete command may declare at most
-eight font paths across all roles. See [font styles](font-styles.md).
+A real bold or italic face always replaces the synthesized one, and CSS
+`font-synthesis:none` prints the regular face instead. The complete command may
+declare at most eight font paths across all roles. See
+[synthesized styles](font-styles.md#synthesized-bold-and-italic).
+
+## FPDF1508: an @font-face source is not bound
+
+A `src: url(...)` in `@font-face` is matched against font resources you bind by
+its exact URL text; nothing is downloaded. For
+`src: url(fonts/Brand.woff2) format("woff2")`:
+
+```sh
+dotnet run --project src/FactsPDF.Cli -c Release -- input.html output.pdf --font /path/to/Fallback.ttf --font-resource fonts/Brand.woff2=/path/to/Brand.woff2
+```
+
+In .NET, use `WithFontResource("fonts/Brand.woff2", PdfFont.FromFile(path))`.
+A face is loaded only when text uses it, so unused rules need no resource.
 
 ## FPDF1604: an image resource is not bound
 

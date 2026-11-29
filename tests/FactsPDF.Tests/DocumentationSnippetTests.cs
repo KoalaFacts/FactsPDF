@@ -29,6 +29,13 @@ public sealed partial class DocumentationSnippetTests
         ("chineseBold", "PdfFont chineseBold = null!;"),
         ("chineseItalic", "PdfFont chineseItalic = null!;"),
         ("chineseBoldItalic", "PdfFont chineseBoldItalic = null!;"),
+        ("fallbackRegular", "PdfFont fallbackRegular = null!;"),
+        ("fallbackBold", "PdfFont fallbackBold = null!;"),
+        ("sansRegular", "PdfFont sansRegular = null!;"),
+        ("sansBold", "PdfFont sansBold = null!;"),
+        ("sansItalic", "PdfFont sansItalic = null!;"),
+        ("monoRegular", "PdfFont monoRegular = null!;"),
+        ("monoBold", "PdfFont monoBold = null!;"),
     ];
 
     [Test]

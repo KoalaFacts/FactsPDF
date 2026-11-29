@@ -106,14 +106,14 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual(target['probe_scope'], 'missing-explicit-image-resources; full D1 evidence is separate')
         self.assertEqual(sum(x['kind'] == 'target' for x in m['cases']), 9)
 
-    def test_legacy_table_targets_keep_structural_diagnostic_without_e2_credit(self):
+    def test_legacy_table_targets_render_with_synthesized_bold_without_e2_credit(self):
         m = self.c.load_manifest(self.path)
         for count in (10, 30, 100):
             target = next(x for x in m['cases'] if x['id'] == f'T-table-{count}')
-            self.assertEqual(target['initial_status'], 'unsupported')
-            self.assertEqual(target['entrypoints']['cli']['expected_code'], 'FPDF1507')
-            self.assertEqual(target['entrypoints']['api']['expected_code'], 'FPDF1507')
-            self.assertEqual(target['probe_scope'], 'implied-tbody-with-missing-explicit-bold-resources; positive E1/E2/F4 evidence is separate')
+            self.assertEqual(target['initial_status'], 'candidate')
+            self.assertIsNone(target['entrypoints']['cli'].get('expected_code'))
+            self.assertIsNone(target['entrypoints']['api'].get('expected_code'))
+            self.assertEqual(target['probe_scope'], 'implied-tbody-with-bold-synthesized-from-normal-fonts; positive E1/E2/F4 evidence is separate')
             self.assertIn('repeat-header', target['requirements'])
             self.assertEqual(len(target['records']), count)
             html = (self.root / target['input_path']).read_text()

@@ -26,5 +26,5 @@ export const listAscii = {
 export const listErrors = [
   { name: 'lists-third-level', html: '<ol><li><ul><li><ol></ol></li></ul></li></ol>', code: 'FPDF1101' },
   { name: 'lists-attribute', html: '<ol start="0"><li>A</li></ol>', code: 'FPDF1103' },
-  { name: 'lists-marker-style', html: '<ol><li style="font-weight:bold"><p style="font-weight:normal">A</p></li></ol>', code: 'FPDF1507' },
+  { name: 'lists-marker-style', html: '<style>@font-face{font-family:W;src:url(w.woff2)}</style><ol><li style="font-family:W"><p style="font-family:serif">A</p></li></ol>', code: 'FPDF1508' },
 ];

@@ -110,8 +110,35 @@ internal sealed record TextStyle
     public double MarginAfter { get; set; }
     public bool BreakBefore { get; set; }
     public bool BreakAfter { get; set; }
-    public bool Bold { get; set; }
-    public bool Italic { get; set; }
+    /// <summary>Computed font-weight, 1 to 1000 (CSS Fonts 4); 400 is normal.</summary>
+    public float Weight { get; set; } = 400;
+    /// <summary>Computed font-style as font matching sees it (oblique 0deg computes upright).</summary>
+    public FontSlant Slant { get; set; }
+    /// <summary>Computed font-stretch percentage; 100 is normal.</summary>
+    public float Stretch { get; set; } = 100;
+    /// <summary>The resolved font-family list, or null when no entry names a family this conversion has (the default chains apply).</summary>
+    public FontFamilyList? Families { get; set; }
+    /// <summary>font-synthesis as font matching reads it: bit 1 forbids a synthesized bold (weight none), bit 2 a synthesized italic (style none).</summary>
+    public byte FontSynthesis { get; set; }
+    internal bool AllowsSyntheticBold => (FontSynthesis & 1) == 0;
+    internal bool AllowsSyntheticItalic => (FontSynthesis & 2) == 0;
+    /// <summary>Whether the weight selects the bold default chain (above 500); setting it writes 700 or 400.</summary>
+    public bool Bold { get => Weight > 500; set => Weight = value ? 700 : 400; }
+    /// <summary>Whether the style is italic or oblique; setting it writes italic or normal.</summary>
+    public bool Italic { get => Slant != FontSlant.Normal; set => Slant = value ? FontSlant.Italic : FontSlant.Normal; }
+
+    /// <summary>
+    /// Whether glyphs in these styles, drawn with the same font, paint identically and so share one
+    /// placed run: the styles are equal, or differ only in the font matching inputs (weight, style,
+    /// stretch, family, font-synthesis), which have already chosen the font. Weights 600 and 800 both drawn with the
+    /// bold chain stay one run, as they did when the style held only a bold flag.
+    /// </summary>
+    internal static bool PaintsAlike(TextStyle a, TextStyle b)
+    {
+        if (a == b) return true;
+        if (a.Weight == b.Weight && a.Slant == b.Slant && a.Stretch == b.Stretch && ReferenceEquals(a.Families, b.Families) && a.FontSynthesis == b.FontSynthesis) return false;
+        return (a with { Weight = b.Weight, Slant = b.Slant, Stretch = b.Stretch, Families = b.Families, FontSynthesis = b.FontSynthesis }) == b;
+    }
     public bool KeepWithNext { get; set; }
     public TextDecoration Decoration { get; set; }
     public double? AbsoluteLineHeight { get; set; }
@@ -139,6 +166,12 @@ internal sealed record TextStyle
     public LineBreakStrictness LineBreak { get => (LineBreakStrictness)((flow >> 3) & 3); set => flow = (byte)((flow & ~(3 << 3)) | ((int)value << 3)); }
     /// <summary>visibility (inherited): hidden and collapse keep the layout and paint nothing.</summary>
     public TextVisibility Visibility { get => (TextVisibility)((flow >> 5) & 3); set => flow = (byte)((flow & ~(3 << 5)) | ((int)value << 5)); }
+    /// <summary>
+    /// Blink's "absolute size" flag: font-size came from an absolute length here or on an ancestor,
+    /// not from a keyword (the initial medium included). Chrome rescales a keyword-based size when
+    /// the family becomes the generic monospace (to its 13px monospace default); an absolute one never.
+    /// </summary>
+    public bool FontSizeAbsolute { get => (flow & 0x80) != 0; set => Bit(0x80, value); }
     // The line breaking and visibility switches above, packed into one byte: a style is allocated per element.
     private byte flow;
     private void Bit(int bit, bool on) => flow = (byte)(on ? flow | bit : flow & ~bit);
@@ -358,6 +391,47 @@ internal sealed class LayoutPage
     public List<PaintedBox> PaintBoxes { get; } = [];
     public List<PlacedDisc> Discs { get; } = [];
     public List<PlacedImage> Images { get; } = [];
+    // Created by the first box with opacity below 1 or a transform, so a page without one allocates no list.
+    private List<EffectRegion>? effects;
+    private static readonly List<EffectRegion> NoEffects = [];
+    public List<EffectRegion> Effects => effects ?? NoEffects;
+    internal List<EffectRegion> WritableEffects => effects ??= [];
+
+    /// <summary>Puts a box under everything else on the page (the canvas), keeping the effect regions' box ranges.</summary>
+    internal void InsertBackdrop(PaintedBox box)
+    {
+        PaintBoxes.Insert(0, box);
+        if (effects is null) return;
+        for (var i = 0; i < effects.Count; i++)
+            effects[i] = effects[i].ShiftBoxes(1);
+    }
+}
+
+/// <summary>
+/// The page fragment of a box that creates a stacking context through a paint effect: opacity below 1
+/// (Alpha, the opacity quantised to a byte as Chrome's PDF backend stores it) and/or a transform
+/// (Transform: the PDF cm operands in page coordinates, the transform-origin already folded in). It holds
+/// the page's runs, list markers, images and paint boxes in the given index ranges. Like every stacking
+/// context with z-index:auto (CSS 2 Appendix E, step 8) it paints after all the in-flow content around it,
+/// in tree order (Order is the box's paint order). Parent is the enclosing region's number plus one, or 0;
+/// ClipCount is how many clip regions the page held when the region was made, which tells the clips inside
+/// it (made before it) from the ones around it (made after it).
+/// </summary>
+internal sealed record EffectRegion(byte Alpha, PdfMatrix? Transform, int Order, int SourceOffset,
+    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, int BoxStart, int BoxEnd,
+    int ClipCount)
+{
+    public int Parent { get; set; }
+
+    internal EffectRegion ShiftBoxes(int by) => this with { BoxStart = BoxStart + by, BoxEnd = BoxEnd + by, Parent = Parent };
+}
+
+/// <summary>A 2D affine matrix with the PDF cm operand order: x' = A x + C y + E, y' = B x + D y + F.</summary>
+internal readonly record struct PdfMatrix(double A, double B, double C, double D, double E, double F)
+{
+    internal static PdfMatrix Identity => new(1, 0, 0, 1, 0, 0);
+    internal bool IsSingular => Math.Abs(A * D - B * C) < 1e-12;
+    internal (double X, double Y) Apply(double x, double y) => (A * x + C * y + E, B * x + D * y + F);
 }
 
 // OmitLeftEdge and OmitRightEdge: a fragment of an inline box that continues from an earlier line or
@@ -392,7 +466,9 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
                 ? (style.BackgroundColor.HasValue ? 1 : 0)
                   + (style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? 1 : 0)
                 : 0;
-        var outline = width > 0 && height > 0 && style.Outline.EffectiveWidth > 0 ? 1 : 0;
+        // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
+        var outline = (width > 0 && height > 0 && style.Outline.EffectiveWidth > 0 ? 1 : 0)
+            + (width > 0 && height > 0 ? style.Effects.Shadows?.Length ?? 0 : 0);
         var top = isFirstFragment ? Math.Min(Math.Max(0, height), style.BorderTop.EffectiveWidth) : 0;
         var bottom = isLastFragment ? Math.Min(Math.Max(0, height), style.BorderBottom.EffectiveWidth) : 0;
         var middleHeight = Math.Max(0, height - top - bottom);
@@ -519,10 +595,12 @@ internal sealed record BoxStyle
     // The box edge the background colour is painted to (background-clip); not inherited.
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
-    private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters)
+    private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters, PaintEffects Effects)
     {
-        internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None);
+        internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None, PaintEffects.None);
     }
+    // opacity, transform, transform-origin and box-shadow; not inherited.
+    public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     private Rare? rare;
     public BackgroundClip BackgroundClip { get => (rare ?? Rare.Default).Clip; set => rare = (rare ?? Rare.Default) with { Clip = value }; }
     // object-fit and object-position of an img; not inherited.
@@ -564,7 +642,8 @@ internal sealed record BoxStyle
     public bool HasLayoutPaint => BackgroundColor.HasValue ||
         BorderTop.EffectiveWidth > 0 || BorderRight.EffectiveWidth > 0 ||
         BorderBottom.EffectiveWidth > 0 || BorderLeft.EffectiveWidth > 0;
-    public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0;
+    // A box shadow is ink like an outline: it never anchors layout.
+    public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0 || Effects.Shadows is not null;
 }
 
 internal enum BoxDisplay { Block, Flex, Grid }
@@ -781,6 +860,8 @@ internal sealed class DocumentRoot
     public string? Title { get; set; }
     /// <summary>Whether the document prints on the dark colour scheme (a #121212 canvas unless the root paints its own).</summary>
     public bool Dark { get; set; }
+    /// <summary>Whether a media query read the page area (width, height, aspect-ratio or orientation).</summary>
+    public bool UsesPageAreaMedia { get; set; }
     /// <summary>The html element's computed text style, which the page context inherits; null without an html element.</summary>
     public TextStyle? RootStyle { get; set; }
     /// <summary>The html element's background-color, which a browser prints over each whole sheet; null without one.</summary>

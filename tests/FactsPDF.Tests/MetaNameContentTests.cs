@@ -42,18 +42,20 @@ public sealed class MetaNameContentTests
         Assert.That(with, Is.EqualTo(without));
     }
 
-    // Unsupported semantics: another character set, a navigation, a policy that can block styles.
-    [TestCase("<head><meta charset=latin1 name=viewport content=x></head><p>A</p>")]
-    [TestCase("<head><meta http-equiv=Content-Type content='text/html; charset=iso-8859-1'></head><p>A</p>")]
-    [TestCase("<head><meta http-equiv=refresh content=5></head><p>A</p>")]
-    [TestCase("<head><meta http-equiv=Content-Security-Policy content=\"default-src 'none'\"></head><p>A</p>")]
-    public void UnsupportedMetaStillFails(string html)
+    [TestCase("<head><meta http-equiv=Content-Security-Policy content=\"default-src 'none'\"></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=refresh content=5></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=content-language content=fr></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta http-equiv=content-type content='text/html; charset=shift_jis'></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><meta charset=shift_jis name=viewport content=x></head><p>A</p>", "FPDF1103")]
+    [TestCase("<style>meta{display:block}</style><p>A<meta name=viewport content=x></p>", "FPDF1201")]
+    [TestCase("<table><tr><meta name=viewport content=x><td>A</td></tr></table>", "FPDF1101")]
+    public void UnsupportedMetaStillFails(string html, string code)
     {
         using var output = new MemoryStream();
         var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, output, Page))!;
         Assert.Multiple(() =>
         {
-            Assert.That(ex.Code, Is.EqualTo("FPDF1103"));
+            Assert.That(ex.Code, Is.EqualTo(code));
             Assert.That(output.Length, Is.Zero);
         });
     }

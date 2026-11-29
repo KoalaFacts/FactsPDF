@@ -452,7 +452,8 @@ def main():
                 crop=(0,48,x.width,round((H-36)*96/72))
                 assert x.crop(crop).tobytes()==y.crop(crop).tobytes(),'disabled furniture body raster'
     evidence['mutations']=mutation_checks(out/'report-30-positive-native.pdf',30,sources,jpeg,out)
-    negatives={'missing-image':'FPDF1604','missing-bold':'FPDF1507','wide-row':'FPDF1302','tall-row':'FPDF1302',
+    # Missing bold fonts are no refusal: bold is synthesized from the normal fonts as Chrome does.
+    negatives={'missing-image':'FPDF1604','wide-row':'FPDF1302','tall-row':'FPDF1302',
                'long-footer':'FPDF1302','oversize-footer':'FPDF1001','page-limit':'FPDF1303','output-limit':'FPDF1401','display-limit':'FPDF1401'}
     original=(root/'examples/combined-report-10.html').read_text()
     for mode,code in negatives.items():
@@ -464,7 +465,7 @@ def main():
         assert not (out/'must-not-exist.pdf').exists(),'negative API wrote a file'
         evidence['negativeCases'].append(dict(entry='api',**api))
         if mode in ('page-limit','output-limit','display-limit'):continue  # API-only options
-        flags=[v for role,paths in manifest['roles'].items() if not (mode=='missing-bold' and role=='bold') for path in paths for v in (ROLES[role],path)]
+        flags=[v for role,paths in manifest['roles'].items() for path in paths for v in (ROLES[role],path)]
         flags=['--subset-fonts',*flags,*([] if mode=='missing-image' else ['--image',f'quality-chart={jpeg}']),
                '--page-numbers','--header-text',HEADER,'--footer-text','W'*(1025 if mode=='oversize-footer' else 100) if mode in ('oversize-footer','long-footer') else FOOTER]
         for entry,command in entries.items():

@@ -64,6 +64,9 @@
 // does: font-size keywords use Chrome's size table, ex/ch/lh/rlh lengths resolve, box sizes apply to every block, and
 // the body background paints the page canvas. Both CLIs render and the PDF bytes differ, or the base refused
 // a box declaration (FPDF1201/FPDF1202) that the head now renders.
+// synthesized-font-style — an existing example that failed FPDF1507 (no font chain for its bold or italic text) now
+// gets that style synthesized from the regular face as Chrome does (stroked bold, skewed italic): it renders, or it
+// fails later with another error (or FPDF1507 again, for lack of any font, with a new hint).
 // Existing examples otherwise retain strict byte-for-byte parity.
 //
 // --work is a parent folder outside the repository (default: the system temp
@@ -102,7 +105,7 @@ const kindsOf = (difference: Difference): ExpectedKind[] =>
   difference.kinds ?? (difference.kind === null ? [] : [difference.kind]);
 
 export const expectedKinds = ['location-added', 'new-example-rendered', 'th-default-centred', 'orphans-widows-initial-2',
-  'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf', 'block-box-model'] as const;
+  'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf', 'block-box-model', 'synthesized-font-style'] as const;
 export type ExpectedKind = (typeof expectedKinds)[number];
 
 function expectedKind(value: string): ExpectedKind {
@@ -274,6 +277,16 @@ function refusalLifted(base: RunResult, head: RunResult): boolean {
     head.exitCode === 0 && head.pdf !== null && head.pdf.subarray(0, 5).toString('latin1') === '%PDF-';
 }
 
+// The FPDF1507 failure of a bold, italic or bold-italic role with no font chain of its own.
+const styleChainFailure = /^FPDF1507: Supply an explicit font chain for (?:bold|italic|bold italic|bold-italic) text\.$/m;
+
+/** Whether base failed for a missing bold or italic chain and head, which synthesizes the style, does something else. */
+function styleSynthesized(base: RunResult, head: RunResult): boolean {
+  if (base.exitCode !== 3 || base.pdf !== null || !styleChainFailure.test(base.stderr.replace(/\r\n/g, '\n'))) return false;
+  if (head.exitCode === 0) return head.pdf !== null && head.pdf.subarray(0, 5).toString('latin1') === '%PDF-';
+  return head.exitCode === 3 && head.pdf === null && head.stderr !== base.stderr;
+}
+
 /** Whether one side renders and the other fails only at a decorated box's bottom edge. */
 function decoratedOverflow(rendered: RunResult, failed: RunResult): boolean {
   return rendered.exitCode === 0 && rendered.pdf !== null && failed.exitCode === 3 && failed.pdf === null &&
@@ -349,6 +362,7 @@ export function classifyDifferences(base: RunResult, head: RunResult, newExample
   if (!newExample && boldChainFailure(base, head)) kinds.push('ua-stylesheet');
   if (!newExample && (rendered || overflowChanged(base, head))) kinds.push('overflow-and-line-breaking');
   if (!newExample && (rendered || refusalLifted(base, head))) kinds.push('block-box-model');
+  if (!newExample && styleSynthesized(base, head)) kinds.push('synthesized-font-style');
   if (kinds.length > 0 || base.exitCode !== head.exitCode || base.exitCode === 0 || base.pdf !== null || head.pdf !== null) {
     return kinds;
   }

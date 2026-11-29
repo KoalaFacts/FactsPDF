@@ -37,7 +37,6 @@ public sealed class MenuElementTests
     }
 
     [TestCase("<menu>Loose text</menu>")]
-    [TestCase("<menu><li>A</li></ol>")]
     [TestCase("<p><span><menu><li>A</li></menu></span></p>")]
     [TestCase("<menu href='x'><li>A</li></menu>")]
     [TestCase("<menu><li>A<menu><li>B<menu><li>C</li></menu></li></menu></li></menu>")]

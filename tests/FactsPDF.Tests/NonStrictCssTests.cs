@@ -139,19 +139,18 @@ public sealed class NonStrictCssTests
     // because dropping it would render something different from a browser.
     [TestCase("p{position:absolute}")]
     [TestCase("p{display:flex}")]
-    [TestCase("p{font-style:oblique}")]
-    [TestCase("p{transform:rotate(5deg)}")]
+    [TestCase("p{font-style:oblique -10deg}")]
+    [TestCase("p{transform:perspective(9px) rotateY(9deg)}")]
     [TestCase("p{grid-template-areas:'a'}")]
     [TestCase("p{background:url(x.png)}")]
     [TestCase("div{display:var(--missing, initial)}", "<div>x</div>")]
     [TestCase("p::first-line{color:red}")]
-    [TestCase("@font-face{font-family:x}")]
+    [TestCase("@font-face{font-family:x;src:url(x.woff2);unicode-range:U+0-7F}")]
     [TestCase("@page:first{margin:0}")]
-    [TestCase("@import url(x.css);")]
-    [TestCase("@media screen{p{color:red}}")]
+    [TestCase("@media (hover:hover){p{color:red}}")]
     [TestCase("p{display:var(--missing)}")]
     [TestCase(":root{--d:flex}p{display:var(--d)}")]
-    [TestCase("", "<style media='screen'>p{color:red}</style><p>x</p>", Description = "style media other than print or all")]
+    [TestCase("", "<style media='(prefers-color-scheme:dark)'>p{color:red}</style><p>x</p>", Description = "style media with an unmodelled feature")]
     [TestCase("span{outline:1pt solid red}", "<p><span>x</span></p>")]
     public void ValidButUnsupportedCssFailsInBothModes(string css, string? body = null)
     {
@@ -187,7 +186,7 @@ public sealed class NonStrictCssTests
     [Test]
     public void AStyleElementWithAnUnsupportedMediaOrAttributeStillFails()
     {
-        Assert.That(Strict("<!doctype html><html><head><style media='screen'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1204"));
+        Assert.That(Strict("<!doctype html><html><head><style media='(hover:hover)'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1204"));
         Assert.That(Strict("<!doctype html><html><head><style type='text/less' dir='rtl'>p{color:navy}</style></head><body><p>x</p></body></html>").Code, Is.EqualTo("FPDF1103"));
     }
 
