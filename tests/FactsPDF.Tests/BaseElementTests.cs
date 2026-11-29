@@ -66,13 +66,36 @@ public sealed class BaseElementTests
     [TestCase("/pay", "https://example.com/pay")]
     [TestCase("pay", "https://example.com/app/pay")]
     [TestCase("../pay?id=7", "https://example.com/pay?id=7")]
-    [TestCase("#total", "https://example.com/app/#total")]
     public void RelativeLinksResolveAgainstAnAbsoluteBase(string href, string expected)
     {
         var body = "<p><a href=\"" + href + "\">Pay</a></p>";
         var text = System.Text.Encoding.Latin1.GetString(
             Pdf("<head><base href=\"https://example.com/app/\"><title>T</title></head>" + body));
         Assert.That(text, Does.Contain("/URI <" + Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes(expected)) + ">"));
+    }
+
+    // A reference that resolves to the base URL with a fragment points into the document: Blink compares the
+    // link's URL with the document's base URL, ignoring the fragment, and links to the anchor the fragment
+    // names. It is a named destination, never a URI.
+    [TestCase("#total")]
+    [TestCase("https://example.com/app/#total")]
+    [TestCase("./#total")]
+    public void AReferenceToTheBaseUrlWithAFragmentIsAnInDocumentLink(string href)
+    {
+        var text = System.Text.Encoding.Latin1.GetString(Pdf("<head><base href=\"https://example.com/app/\"><title>T</title></head>"
+            + "<div id=\"total\">Total</div><p><a href=\"" + href + "\">Pay</a></p>"));
+        Assert.That(text, Does.Contain("/Dest /total"));
+        Assert.That(text, Does.Not.Contain("/URI"));
+    }
+
+    // Over-correction: another document of the same site keeps its fragment in a URI.
+    [Test]
+    public void AnotherDocumentWithAFragmentStaysAUri()
+    {
+        var text = System.Text.Encoding.Latin1.GetString(Pdf("<head><base href=\"https://example.com/app/\"><title>T</title></head>"
+            + "<div id=\"total\">Total</div><p><a href=\"pay#total\">Pay</a></p>"));
+        Assert.That(text, Does.Contain("/URI <" + Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes("https://example.com/app/pay#total")) + ">"));
+        Assert.That(text, Does.Not.Contain("/Dest"));
     }
 
     // Over-correction: without a base, with a relative base (which resolves against the unknown document
@@ -82,7 +105,6 @@ public sealed class BaseElementTests
     [TestCase("<head><base href=\"./app/\"><title>T</title></head>", "pay")]
     [TestCase("<head><base href=\"https://example.com/app/\"><title>T</title></head>", "//example.com/pay")]
     [TestCase("<head><base href=\"https://example.com/app/\"><title>T</title></head>", "%70ay")]
-    [TestCase("<head><title>T</title></head>", "#total")]
     public void RelativeLinksWithoutAnAbsoluteBaseStillFail(string head, string href)
     {
         var ex = Assert.Throws<FactsPdfException>(() => Pdf(head + "<p><a href=\"" + href + "\">Pay</a></p>"))!;

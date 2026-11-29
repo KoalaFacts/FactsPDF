@@ -380,6 +380,17 @@ public sealed class InlineSvgTests
         Assert.That(block.PaintBoxes.Single().Width, Is.EqualTo(36));
     }
 
+    // Absolute CSS units in SVG lengths are user units (CSS px) times their size: 1in = 96, 1pt = 4/3,
+    // 1pc = 16, 1cm = 96 / 2.54, 1mm = 96 / 25.4 and 4q = 1mm, as Chrome reads them.
+    [Test]
+    public void AbsoluteUnitsInSvgLengthsConvertToUserUnits()
+    {
+        Assert.That(Svg("<svg width='3pt' height='0.75pc'><rect width='0.25in' height='4' fill='red'/></svg>"),
+            Is.EqualTo(Svg("<svg width='4' height='12'><rect width='24' height='4' fill='red'/></svg>")));
+        Assert.That(Svg("<svg width='10mm' height='1cm'><rect width='40q' height='1mm' stroke='red' stroke-width='0.75pt'/></svg>"),
+            Is.EqualTo(Svg("<svg width='1cm' height='10mm'><rect width='1cm' height='4q' stroke='red' stroke-width='1'/></svg>")));
+    }
+
     // Failure codes -------------------------------------------------------------------------------
 
     [TestCase("<svg><text>Logo</text></svg>")]
@@ -412,6 +423,8 @@ public sealed class InlineSvgTests
     [TestCase("<svg><circle r='-1'/></svg>")]
     [TestCase("<svg><polygon points='0 0 1'/></svg>")]
     [TestCase("<svg><rect width='10%' height='1'/></svg>")]
+    [TestCase("<svg><rect width='1em' height='1'/></svg>")]
+    [TestCase("<svg><rect width='1vw' height='1'/></svg>")]
     [TestCase("<svg><path d='M0 0 L5'/></svg>")]
     [TestCase("<svg><path d='M0 0h1v1z' stroke-linejoin='arcs'/></svg>")]
     [TestCase("<svg><path d='M0 0h1v1z' fill='red !important'/></svg>")]

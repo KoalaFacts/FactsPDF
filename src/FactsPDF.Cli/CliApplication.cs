@@ -13,8 +13,8 @@ public static class CliApplication
         "Usage: FactsPDF.Cli --version\n" +
         "Browser-free business-report HTML/CSS subset (inline CSS and embedded <style> rules). Supply static TrueType fonts for simple Unicode/Chinese text.\n" +
         "--page-size selects A4 (default, 595.28 x 841.89pt) or US Letter (612 x 792pt); --landscape swaps the physical page axes.\n" +
-        "--page-width and --page-height must be supplied together, each 72-14400pt in pt/px/mm/cm/in; do not combine with --page-size or --landscape.\n" +
-        "--margin sets one uniform margin (0 or pt/px/mm/cm/in; default 36pt) in the selected physical page size.\n" +
+        "--page-width and --page-height must be supplied together, each 72-14400pt in pt/px/mm/cm/in/pc/q; do not combine with --page-size or --landscape.\n" +
+        "--margin sets one uniform margin (0 or pt/px/mm/cm/in/pc/q; default 36pt) in the selected physical page size.\n" +
         "--title/--author/--subject/--keywords set optional UTF-16 PDF Info metadata (1-1024 units each); only the page title element supplies a Title when --title is omitted.\n" +
         "A CSS @page rule (size, margins, top/bottom margin boxes) applies when these options are omitted; an option that disagrees with it fails FPDF1206.\n" +
         "Margin boxes cannot be combined with --page-furniture, --page-numbers, --header-text or --footer-text. No printer bleed or content scaling.\n" +
@@ -76,19 +76,19 @@ public static class CliApplication
                 else if (arg == "--page-width" && requestedPageWidth is null)
                 {
                     if (++i >= args.Length)
-                        throw new ArgumentException("--page-width requires a physical length in pt, px, mm, cm or in.");
+                        throw new ArgumentException("--page-width requires a physical length in pt, px, mm, cm, in, pc or q.");
                     requestedPageWidth = ParsePageDimension(args[i], "--page-width");
                 }
                 else if (arg == "--page-height" && requestedPageHeight is null)
                 {
                     if (++i >= args.Length)
-                        throw new ArgumentException("--page-height requires a physical length in pt, px, mm, cm or in.");
+                        throw new ArgumentException("--page-height requires a physical length in pt, px, mm, cm, in, pc or q.");
                     requestedPageHeight = ParsePageDimension(args[i], "--page-height");
                 }
                 else if (arg == "--margin" && requestedMargin is null)
                 {
                     if (++i >= args.Length)
-                        throw new ArgumentException("--margin requires 0 or a nonnegative length in pt, px, mm, cm or in.");
+                        throw new ArgumentException("--margin requires 0 or a nonnegative length in pt, px, mm, cm, in, pc or q.");
                     requestedMargin = ParseMargin(args[i]);
                 }
                 else if (arg == "--title" && title is null) title = ReadMetadataArgument(args, ref i, "--title");
@@ -384,18 +384,22 @@ public static class CliApplication
     private static double ParseMargin(string value)
     {
         if (value == "0") return 0;
+        // The CSS print units: 1pc = 12pt and 4q = 1mm (q is the only one-letter unit).
+        var unitLength = value.EndsWith("q", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
         double? scale = value.EndsWith("pt", StringComparison.OrdinalIgnoreCase) ? 1d
             : value.EndsWith("px", StringComparison.OrdinalIgnoreCase) ? 0.75d
             : value.EndsWith("mm", StringComparison.OrdinalIgnoreCase) ? 72d / 25.4d
             : value.EndsWith("cm", StringComparison.OrdinalIgnoreCase) ? 72d / 2.54d
             : value.EndsWith("in", StringComparison.OrdinalIgnoreCase) ? 72d
+            : value.EndsWith("pc", StringComparison.OrdinalIgnoreCase) ? 12d
+            : unitLength == 1 ? 72d / 25.4d / 4d
             : null;
-        if (!scale.HasValue || value.Length <= 2 ||
-            !double.TryParse(value.AsSpan(0, value.Length - 2),
+        if (!scale.HasValue || value.Length <= unitLength ||
+            !double.TryParse(value.AsSpan(0, value.Length - unitLength),
                 NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture, out var amount) ||
             !double.IsFinite(amount) || amount < 0)
-            throw new ArgumentException("--margin requires 0 or a nonnegative finite length in pt, px, mm, cm or in.");
+            throw new ArgumentException("--margin requires 0 or a nonnegative finite length in pt, px, mm, cm, in, pc or q.");
         var points = amount * scale.Value;
         if (!double.IsFinite(points) || points > 14_400)
             throw new ArgumentException("--margin exceeds the supported physical-page limit.");
@@ -412,11 +416,12 @@ public static class CliApplication
         // exactly 5080mm into 14400.000000000002pt and wrongly reject it.
         // Keeping rational units exact also ensures that values just outside
         // 72..14400pt are never admitted by an arbitrary epsilon.
-        var unit = value.Length > 2 ? value[^2..].ToLowerInvariant() : "";
-        if (!decimal.TryParse(value.AsSpan(0, Math.Max(0, value.Length - 2)),
+        var unitLength = value.EndsWith("q", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+        var unit = value.Length > unitLength ? value[^unitLength..].ToLowerInvariant() : "";
+        if (!decimal.TryParse(value.AsSpan(0, Math.Max(0, value.Length - unitLength)),
                 NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture, out var magnitude) || magnitude < 0)
-            throw new ArgumentException($"{option} requires a finite physical length in pt, px, mm, cm or in.");
+            throw new ArgumentException($"{option} requires a finite physical length in pt, px, mm, cm, in, pc or q.");
         decimal points;
         try
         {
@@ -427,7 +432,9 @@ public static class CliApplication
                 "mm" => magnitude * 360m / 127m,
                 "cm" => magnitude * 3600m / 127m,
                 "in" => magnitude * 72m,
-                _ => throw new ArgumentException($"{option} requires a finite physical length in pt, px, mm, cm or in.")
+                "pc" => magnitude * 12m,
+                "q" => magnitude * 90m / 127m,
+                _ => throw new ArgumentException($"{option} requires a finite physical length in pt, px, mm, cm, in, pc or q.")
             };
         }
         catch (OverflowException)

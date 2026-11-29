@@ -198,7 +198,6 @@ public sealed class ReportHyperlinksTests
     [TestCase("<a href='http://example.com'>Insecure</a>", "FPDF1103")]
     [TestCase("<a href='javascript:alert(1)'>Script</a>", "FPDF1103")]
     [TestCase("<a href='file:///secret'>Local path</a>", "FPDF1103")]
-    [TestCase("<a href='#page'>Local fragment</a>", "FPDF1103")]
     [TestCase("<a href='https://user:pass@example.com'>Credentials</a>", "FPDF1103")]
     [TestCase("<a href='https://example.com/%ZZ'>Broken escape</a>", "FPDF1103")]
     [TestCase("<a href='https://EXAMPLE.com/orders#section'>Not serialized as Chrome writes it</a>", "FPDF1103")]

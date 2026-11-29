@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
-/// <summary>HSL hue accepts every CSS angle unit (deg, grad, rad, turn) within ±3600 degrees.</summary>
+/// <summary>HSL hue accepts a number or every CSS angle unit (deg, grad, rad, turn), reduced modulo 360 degrees.</summary>
 [TestFixture]
 public sealed class HslHueUnitTests
 {
@@ -31,15 +31,10 @@ public sealed class HslHueUnitTests
     public void AngleUnitsPaintLikeTheEquivalentDegrees(string angle, string degrees) =>
         Assert.That(Render(Page(angle)), Is.EqualTo(Render(Page(degrees))));
 
-    [TestCase("color:hsl(10.01turn 60% 40%)")]
-    [TestCase("color:hsl(-10.01turn 60% 40%)")]
-    [TestCase("color:hsl(4001grad 60% 40%)")]
-    [TestCase("color:hsl(63rad 60% 40%)")]
-    [TestCase("color:hsl(1e30turn 60% 40%)")]
     [TestCase("color:hsl(1dpi 60% 40%)")]
     [TestCase("color:hsl(1ms 60% 40%)")]
     [TestCase("color:hsl(50% 60% 40%)")]
-    public void OutOfRangeOrNonAngleHueStillFails(string css)
+    public void NonAngleHueStillFails(string css)
     {
         using var stream = new MemoryStream();
         var error = Assert.Throws<FactsPdfException>(

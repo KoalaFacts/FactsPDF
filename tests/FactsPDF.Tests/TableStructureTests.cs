@@ -86,9 +86,9 @@ public sealed class TableStructureTests
     [TestCase("<th>A</th>")]
     public void MalformedStructureFailsBeforeDestinationChanges(string html) => Fails(html, "FPDF1101");
 
-    // A table start tag closes an open p, so the p's own end tag is then unmatched; a heading stays open
-    // around the table, which only an inline element in a block can be split around.
-    [TestCase("p")][TestCase("h1")]
+    // A heading stays open around a table start tag (only a p is closed by it), which only an inline
+    // element in a block could be split around.
+    [TestCase("h1")]
     public void TableDoesNotRepairOrNestInsideTextElements(string tag)
         => Fails($"<{tag}>" + One + $"</{tag}>", "FPDF1101");
 

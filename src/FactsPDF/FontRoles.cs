@@ -36,7 +36,7 @@ internal static class FontRoles
     {
         // Without a resolved family only the default chains apply: canonical weights keep one
         // cache entry per chain, as before font-family resolution existed.
-        if (style.Families is null)
+        if (style.Families is null or { IsEmpty: true })
             return new(null, style.Weight > 500 ? 700 : 400, style.Slant == FontSlant.Normal ? FontSlant.Normal : FontSlant.Italic, 100, style.FontSynthesis);
         return new(style.Families, style.Weight, style.Slant, style.Stretch, style.FontSynthesis);
     }

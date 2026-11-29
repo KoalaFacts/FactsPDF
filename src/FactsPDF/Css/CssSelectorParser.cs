@@ -151,8 +151,8 @@ internal static class CssSelectorParser
     // Pseudo-classes no printed page can satisfy: user actions, focus, links already visited, the URL fragment
     // target, fullscreen and modal state, open popovers, dialogs and details, media playback, interaction-driven
     // form validity, autofill, the shadow tree and custom element states, view transitions, and the states of
-    // scrollbar parts. Every element the reader accepts is a plain content element, so the form states are in
-    // the list too (see CssElementState).
+    // scrollbar parts. The form states in the list are matched by CssElementState.FormState before this set is
+    // read; they stay here for the pseudo-classes written after a pseudo-element, which never match.
     private static readonly FrozenSet<string> NeverMatching = new[]
     {
         "visited", "hover", "active", "focus", "focus-visible", "focus-within", "target", "target-current",
@@ -408,7 +408,7 @@ internal static class CssSelectorParser
         }
 
         // The pseudo-element at items[i] (after its colons). ::before and ::after, also written with one colon, are the
-        // renderer's generated boxes (returned); ::marker, ::first-line and ::first-letter are remembered as unsupported;
+        // renderer's generated boxes (returned); ::marker, ::first-line, ::first-letter and ::details-content are remembered as unsupported;
         // every other valid pseudo-element paints nothing on a printed page (None: the selector never matches).
         private CssPseudoElement PseudoElement(IReadOnlyList<CssSyntaxComponent> items, ref int i, int end, bool double_,
             ListKind kind, int depth, bool inHas, int colon, out bool friendly)
@@ -436,7 +436,8 @@ internal static class CssSelectorParser
             if (!double_ && !(name is "first-line" or "first-letter")) throw Invalid("Unknown pseudo-class.", colon);
             friendly = name.StartsWith("-webkit-", StringComparison.Ordinal) || PseudoClassFriendlyElements.Contains(name);
             chainablePseudoElement = name is "slotted" or "part" or "details-content";
-            if (name is "marker" or "first-line" or "first-letter") unsupportedPseudoElement = name;
+            // ::details-content is the box that holds a details' content: its styles would paint and lay out.
+            if (name is "marker" or "first-line" or "first-letter" or "details-content") unsupportedPseudoElement = name;
             return CssPseudoElement.None;
         }
 
@@ -512,6 +513,8 @@ internal static class CssSelectorParser
                     "read-only" => new(CssPseudoKind.ReadOnly),
                     "read-write" => new(CssPseudoKind.ReadWrite),
                     "defined" => new(CssPseudoKind.Always),
+                    "enabled" or "disabled" or "checked" or "required" or "optional" or "valid" or "invalid" or "default"
+                        or "indeterminate" or "placeholder-shown" => new(CssPseudoKind.FormState, Text: name),
                     _ when NeverMatching.Contains(name) => new(CssPseudoKind.Never),
                     _ => throw Invalid($"Unknown pseudo-class ':{ident.Token.Value}'.", colon)
                 };

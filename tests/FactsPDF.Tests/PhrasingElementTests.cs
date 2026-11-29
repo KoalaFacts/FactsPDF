@@ -33,9 +33,9 @@ public sealed class PhrasingElementTests
         });
     }
 
-    [TestCase("code", "")]
-    [TestCase("kbd", "")]
-    [TestCase("samp", "")]
+    [TestCase("code", "font-size:0.8125em")]
+    [TestCase("kbd", "font-size:0.8125em")]
+    [TestCase("samp", "font-size:0.8125em")]
     [TestCase("var", "font-style:italic")]
     [TestCase("cite", "font-style:italic")]
     [TestCase("dfn", "font-style:italic")]
@@ -56,8 +56,8 @@ public sealed class PhrasingElementTests
         const string source = "<style>code{color:#c00;font-weight:bold}.k kbd{text-decoration:underline}" +
             "cite{font-style:normal}</style>" +
             "<p class=k>A <kbd>A</kbd> A <code>A <var>A</var></code> A <cite>A</cite></p>";
-        const string oracle = "<p>A <span style='text-decoration:underline'>A</span> A " +
-            "<span style='color:#c00;font-weight:bold'>A <span style='font-style:italic'>A</span></span> " +
+        const string oracle = "<p>A <span style='text-decoration:underline;font-size:0.8125em'>A</span> A " +
+            "<span style='color:#c00;font-weight:bold;font-size:0.8125em'>A <span style='font-style:italic'>A</span></span> " +
             "A <span>A</span></p>";
         Assert.That(Pdf(source), Is.EqualTo(Pdf(oracle)));
     }
@@ -69,10 +69,10 @@ public sealed class PhrasingElementTests
             "<ul><li>A <samp>A</samp></li></ul>" +
             "<table style='width:140pt'><colgroup><col style='width:140pt'></colgroup><tbody><tr>" +
             "<td style='padding:3pt'>A <code>A</code> <dfn>A</dfn></td></tr></tbody></table>";
-        const string oracle = "<h2>A <span>A</span> A</h2><pre><span>A A\n  A</span></pre>" +
-            "<ul><li>A <span>A</span></li></ul>" +
+        const string oracle = "<h2>A <span style='font-size:0.8125em'>A</span> A</h2><pre><span>A A\n  A</span></pre>" +
+            "<ul><li>A <span style='font-size:0.8125em'>A</span></li></ul>" +
             "<table style='width:140pt'><colgroup><col style='width:140pt'></colgroup><tbody><tr>" +
-            "<td style='padding:3pt'>A <span>A</span> <span style='font-style:italic'>A</span></td></tr></tbody></table>";
+            "<td style='padding:3pt'>A <span style='font-size:0.8125em'>A</span> <span style='font-style:italic'>A</span></td></tr></tbody></table>";
         Assert.That(Pdf(source), Is.EqualTo(Pdf(oracle)));
     }
 
@@ -95,7 +95,7 @@ public sealed class PhrasingElementTests
 
     [TestCase("<p>A <code style='text-align:justify'>A</code></p>", "FPDF1201")]
     [TestCase("<p>A <var style='text-align-last:center'>A</var></p>", "FPDF1201")]
-    [TestCase("<code><div>Bad nesting</div></code>", "FPDF1101")]
+    [TestCase("<h2><code><div>Bad nesting</div></code></h2>", "FPDF1101")]
     [TestCase("<p><code>Unclosed</p>B", "FPDF1101")]
     [TestCase("<p><dfn datetime='x'>A</dfn></p>", "FPDF1103")]
     [TestCase("<p><ruby>A</ruby></p>", "FPDF1102")]

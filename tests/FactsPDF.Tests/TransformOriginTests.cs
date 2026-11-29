@@ -68,4 +68,16 @@ public sealed class TransformOriginTests
         Assert.That(error.Message, Does.Contain("transform-origin supports only one or two positions"));
         Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf(':') + 1));
     }
+    // On a transformed box the origin's viewport units resolve against the page area (300pt less two
+    // 20pt margins) and an ex or ch term against the element's font, in any position of the value.
+    [Test]
+    public void ViewportAndFontRelativeOriginsPivotTheTransform()
+    {
+        static string Box(string origin) =>
+            $"<div style='font-size:10pt;width:100pt;transform:rotate(10deg);transform-origin:{origin}'>A</div>";
+        Assert.That(Pdf(Box("10vw 0")), Is.EqualTo(Pdf(Box("26pt 0"))));
+        Assert.That(Pdf(Box("2ex 0")), Is.EqualTo(Pdf(Box("2ex 0ex"))));
+        Assert.That(Pdf(Box("2ex 0")), Is.Not.EqualTo(Pdf(Box("2pt 0"))));
+        Assert.That(Pdf(Box("1ch 3pt")), Is.EqualTo(Pdf(Box("1ch 3pt 0ch"))));
+    }
 }

@@ -61,18 +61,16 @@ public sealed class OpaqueHslCssTests
         Assert.That(Encoding.Latin1.GetString(Pdf(actual)), Does.Contain(" rg"));
     }
 
-    [TestCase("color:hsl(12,50%,101%)")]
-    [TestCase("color:hsl(12,-1%,50%)")]
     [TestCase("color:hsl(12,50,50%)")]
     [TestCase("color:hsl(12,50%,50)")]
     [TestCase("color:hsl(12,50%)")]
     [TestCase("color:hsl(12 50%, 50%)")]
-    [TestCase("color:hsl(12 50% 50% / none)")]
     [TestCase("color:hsla(12,50%,50%,.5s)")]
     [TestCase("color:hsla(12 50% 50% 1)")]
     [TestCase("color:hsl(1dpi,50%,50%)")]
-    [TestCase("color:hsl(3601,50%,50%)")]
-    [TestCase("color:hsl(calc(12),50%,50%)")]
+    [TestCase("color:hsl(none,50%,50%)")]
+    [TestCase("color:hsl(12 50%, 50%, 1)")]
+    [TestCase("color:hsl(from red h s l)")]
     [TestCase("color:hsl(12,50%,50%,1,1)")]
     public void UnsupportedHslSyntaxIsRejectedEvenInUnmatchedRulesAndPreservesOutput(string css)
         => Reject(css);

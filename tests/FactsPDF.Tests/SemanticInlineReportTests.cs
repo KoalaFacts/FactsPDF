@@ -140,11 +140,10 @@ public sealed class SemanticInlineReportTests
             $"<p><{tag} class='unused'>AB</{tag}></p>", "FPDF1201");
     }
 
-    [TestCase("<small style='font-size:999pt'>AB</small>", "FPDF1202")]
-    [TestCase("<p style='font-size:1pt'><small>AB</small></p>", "FPDF1202")]
+    [TestCase("<small style='font-size:-1pt'>AB</small>", "FPDF1202")]
     [TestCase("<del datetime='2026-11-01'>AB</del>", "FPDF1103")]
     [TestCase("<ins cite='https://example.com'>AB</ins>", "FPDF1103")]
-    [TestCase("<small><div>Bad nesting</div></small>", "FPDF1101")]
+    [TestCase("<h2><small><div>Bad nesting</div></small></h2>", "FPDF1101")]
     [TestCase("<p><u>Unclosed</p>", "FPDF1101")]
     [TestCase("<style>.absent{font-size:nope}</style><small>AB</small>", "FPDF1202")]
     public void InvalidValuesAndUnsupportedMarkupPreserveDestination(string html, string code)

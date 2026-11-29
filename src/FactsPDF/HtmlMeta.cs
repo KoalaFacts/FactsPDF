@@ -3,13 +3,17 @@ namespace FactsPDF;
 /// <summary>
 /// The meta element's attributes, judged as a browser's print output does. A meta element only
 /// names metadata a static render never reads, with the exceptions checked here: a character set
-/// other than UTF-8 would decode the source differently, <c>color-scheme</c> resolving to dark
-/// repaints the canvas and text, a refresh navigates away and a Content-Security-Policy can block
-/// the page's own styles. Those fail with FPDF1103; every other meta changes nothing.
+/// the reader does not decode would decode the source differently, <c>color-scheme</c> resolving to
+/// dark repaints the canvas and text, an immediate refresh navigates away before the page is printed
+/// and a Content-Security-Policy directive that governs styles, images, fonts or the base URL can
+/// block what the page shows. Those fail with FPDF1103; every other meta changes nothing (a refresh
+/// with a delay of a second or more, or one a browser ignores, fires only after the print; a policy
+/// for scripts, frames, connections and the like governs nothing a static render loads).
 /// </summary>
 internal static class HtmlMeta
 {
     private static readonly System.Buffers.SearchValues<char> CharsetEnd = System.Buffers.SearchValues.Create(" \t\n\f\r;");
+    private static readonly System.Buffers.SearchValues<char> AsciiWhitespace = System.Buffers.SearchValues.Create(" \t\n\f\r");
 
     /// <summary>What a meta color-scheme contributes: nothing, or the scheme its content resolves to
     /// (<see cref="ResolvesToDark"/>); an invalid content is ignored by a browser too.</summary>
@@ -30,13 +34,17 @@ internal static class HtmlMeta
         if (!attributes.TryGetValue("http-equiv", out var equiv)) return scheme;
         equiv = equiv.Trim();
         if (equiv.Equals("refresh", StringComparison.OrdinalIgnoreCase))
-            throw Unsupported("meta http-equiv=refresh navigates away from the page and is not supported.", token);
-        if (equiv.Equals("content-security-policy", StringComparison.OrdinalIgnoreCase)
+        {
+            if (content is not null && RefreshDelay(content) == 0)
+                throw Unsupported("meta http-equiv=refresh with a zero delay navigates away before the page is printed and is not supported.", token);
+        }
+        else if (equiv.Equals("content-security-policy", StringComparison.OrdinalIgnoreCase)
             || equiv.Equals("content-security-policy-report-only", StringComparison.OrdinalIgnoreCase))
         {
-            // The report-only policy blocks nothing; the enforced one can block inline styles and images.
-            if (equiv.Length == "content-security-policy".Length)
-                throw Unsupported("meta http-equiv=Content-Security-Policy can block the page's own styles and is not supported.", token);
+            // The report-only policy blocks nothing; the enforced one blocks only what its directives govern.
+            if (equiv.Length == "content-security-policy".Length && content is not null
+                && RenderDirective(content) is { } directive)
+                throw Unsupported($"meta http-equiv=Content-Security-Policy with '{directive}' can block the page's own styles, images, fonts or base URL and is not supported.", token);
         }
         else if (equiv.Equals("content-type", StringComparison.OrdinalIgnoreCase))
         {
@@ -51,6 +59,39 @@ internal static class HtmlMeta
     }
 
     private static FactsPdfException Unsupported(string message, HtmlToken token) => new("FPDF1103", message, token.Offset);
+
+    // The delay in seconds of a refresh content value (HTML's shared declarative refresh steps: leading
+    // ASCII digits, or zero when the value starts with a full stop), or null when a browser ignores it.
+    internal static long? RefreshDelay(string content)
+    {
+        var rest = content.AsSpan().TrimStart(" \t\n\f\r");
+        var digits = 0;
+        while (digits < rest.Length && char.IsAsciiDigit(rest[digits])) digits++;
+        if (digits == 0) return !rest.IsEmpty && rest[0] == '.' ? 0 : null;
+        var delay = 0L;
+        foreach (var digit in rest[..digits]) delay = Math.Min(delay * 10 + (digit - '0'), int.MaxValue);
+        return delay;
+    }
+
+    // The first directive of an enforced Content-Security-Policy that can change a static render: the
+    // policy for styles, images and fonts (and default-src, their fallback) or base-uri, which decides
+    // whether a base element resolves the page's URLs. Script, frame, connection, media, object, form,
+    // worker, manifest, reporting and upgrade directives (and unknown names, which a browser ignores)
+    // govern nothing a static render loads. Null when no directive matters.
+    internal static string? RenderDirective(string content)
+    {
+        foreach (var directive in content.Split(';'))
+        {
+            var text = directive.AsSpan().Trim(" \t\n\f\r");
+            if (text.IsEmpty) continue;
+            var end = text.IndexOfAny(AsciiWhitespace);
+            var name = (end < 0 ? text : text[..end]).ToString().ToLowerInvariant();
+            if (name is "default-src" or "style-src" or "style-src-elem" or "style-src-attr" or "img-src" or "font-src"
+                or "base-uri")
+                return name;
+        }
+        return null;
+    }
 
     // The charset a content-type value declares ("text/html; charset=x"), or null without one.
     private static string? CharsetOf(string content)

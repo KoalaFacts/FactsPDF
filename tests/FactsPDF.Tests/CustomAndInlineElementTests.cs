@@ -86,10 +86,17 @@ public sealed class CustomAndInlineElementTests
     public void BdoWithARightToLeftDirectionFails()
         => Assert.That(Fails("<p>A <bdo dir='rtl'>B</bdo></p>").Code, Is.EqualTo("FPDF1103"));
 
+    // A source without a srcset candidate is skipped, as Chrome skips it; the img draws its own image.
     [Test]
-    public void PictureDrawsItsFallbackImageAndIgnoresSource()
-        => Assert.That(Pdf("<p>A <picture><source srcset='logo.webp' type='image/webp'><source srcset='logo.png 1x' sizes='50vw'><img src='logo'></picture> B</p>"),
+    public void PictureWithoutAUsableSourceDrawsItsImg()
+        => Assert.That(Pdf("<p>A <picture><source src='other'><source srcset=' '><img src='logo'></picture> B</p>"),
             Is.EqualTo(Pdf("<p>A <img src='logo'> B</p>")));
+
+    // Chrome selects the first source with a candidate whose type it supports: a WebP source would be drawn.
+    [Test]
+    public void ASourceChromeWouldSelectForAnotherImageTypeFails()
+        => Assert.That(Fails("<p>A <picture><source srcset='logo.webp' type='image/webp'><img src='logo'></picture> B</p>").Code,
+            Is.EqualTo("FPDF1103"));
 
     [Test]
     public void SourceMediaConditionFails()
@@ -98,7 +105,7 @@ public sealed class CustomAndInlineElementTests
 
     [Test]
     public void SourceTrackAndAreaAreNotRendered()
-        => Assert.That(Pdf("<p>A <picture><source srcset='a'><track kind='captions'><img src='logo'></picture> <map name='m'><area shape='rect' coords='0,0,1,1'></map> B</p>"),
+        => Assert.That(Pdf("<p>A <picture><source srcset='logo'><track kind='captions'><img src='logo'></picture> <map name='m'><area shape='rect' coords='0,0,1,1'></map> B</p>"),
             Is.EqualTo(Pdf("<p>A <img src='logo'> <span></span> B</p>")));
 
     [TestCase("<style>source{display:block}</style><p><picture><source srcset='a'><img src='logo'></picture></p>")]
@@ -129,10 +136,20 @@ public sealed class CustomAndInlineElementTests
     public void FormClosesAnOpenParagraphLikeABlock()
         => Assert.That(Pdf("<p>A<form>B</form>"), Is.EqualTo(Pdf("<p>A</p><div>B</div>")));
 
+    // The parser ignores a form start tag while its form element pointer is set (until the next
+    // </form>, even after another end tag closed that form), attributes included; the first </form>
+    // closes the outer form and a later one is ignored.
+    [TestCase("<form><form>A</form></form>", "<div>A</div>")]
+    [TestCase("<form><form class=x style='color:#c00;padding:9pt' action=/y>A</form>B</form>", "<div>A</div>B")]
+    [TestCase("<div><form></div><form>C</form><p>D</p>", "<div><div></div></div>C<p>D</p>")]
+    [TestCase("<form>A</form><form>B</form>", "<div>A</div><div>B</div>")]
+    public void ANestedFormStartTagIsIgnored(string html, string equivalent)
+        => Assert.That(Pdf(html), Is.EqualTo(Pdf(equivalent)));
+
     [Test]
-    public void NestedFormsAndUnknownFormAttributesFail()
+    public void FormsNestedPastATableCellAndUnknownFormAttributesFail()
     {
-        Assert.That(Fails("<form><form>A</form></form>").Code, Is.EqualTo("FPDF1101"));
+        Assert.That(Fails("<form><table><tr><td></form><form>A</form></td></tr></table></form>").Code, Is.EqualTo("FPDF1101"));
         Assert.That(Fails("<form dir=rtl>A</form>").Code, Is.EqualTo("FPDF1103"));
     }
 

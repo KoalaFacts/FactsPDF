@@ -79,8 +79,10 @@ public sealed class RootRelativeTypographyTests
         var accepted = Read("<style>html{font-size:30pt}p{line-height:0.005rem}</style>" +
             "<html><body><p>AB</p></body></html>");
         Assert.That(accepted[0].Style.AbsoluteLineHeight, Is.EqualTo(0.15).Within(0.000001));
-        Reject("<style>html{font-size:12pt}p{line-height:0.005rem}</style>" +
+        // Any non-negative line height is valid, as in Chrome: the same rem on a 12pt root is 0.06pt.
+        var small = Read("<style>html{font-size:12pt}p{line-height:0.005rem}</style>" +
             "<html><body><p>AB</p></body></html>");
+        Assert.That(small[0].Style.AbsoluteLineHeight, Is.EqualTo(0.06).Within(0.000001));
     }
 
     [Test]
@@ -121,12 +123,7 @@ public sealed class RootRelativeTypographyTests
 
     [TestCase("font-size:0rem")]
     [TestCase("font-size:-1rem")]
-    [TestCase("font-size:1000rem")]
-    [TestCase("font-size:0.001rem")]
-    [TestCase("line-height:0rem")]
     [TestCase("line-height:-1rem")]
-    [TestCase("line-height:2000rem")]
-    [TestCase("line-height:0.001rem")]
     [TestCase("font-size:2ex")]
     [TestCase("width:1rex")]
     [TestCase("padding:2rex")]
@@ -139,7 +136,7 @@ public sealed class RootRelativeTypographyTests
     public void UnmatchedInvalidRootRelativeRulesStillFailClosed()
     {
         Reject("<style>#missing{font-size:-2rem}</style><p>AB</p>");
-        Reject("<style>#missing{line-height:2000rem}</style><p>AB</p>");
+        Reject("<style>#missing{line-height:-2rem}</style><p>AB</p>");
     }
 
     [Test]

@@ -127,7 +127,6 @@ public sealed class HorizontalRuleTests
         Assert.That(Layout(b).Single().Runs, Has.Count.EqualTo(2));
     }
 
-    [TestCase("<p>text<hr></p>", "FPDF1101")]
     [TestCase("<ul><hr></ul>", "FPDF1101")]
     [TestCase("<p><b>text<hr></b></p>", "FPDF1101")]
     [TestCase("<hr src='https://example.com/secret'>", "FPDF1103")]

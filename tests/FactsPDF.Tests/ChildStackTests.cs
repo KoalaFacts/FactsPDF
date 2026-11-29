@@ -86,7 +86,7 @@ public sealed class ChildStackTests
     }
 
     [TestCase("<div><p>A</p><div><p>B</p><blink>C</blink></div></div>", "FPDF1102")]
-    [TestCase("<div><p>A</p><p>B</p></p></div>", "FPDF1101")]
+    [TestCase("<div><p>A</p><h2><span><p>B</p></span></h2></div>", "FPDF1101")]
     [TestCase("<div><p>A</p><div><p><b>B</p></div>", "FPDF1101")]
     public void StackIsEmptyAfterAFailedRead(string html, string code)
     {

@@ -120,25 +120,19 @@ internal static class CssDeclarations
                 var keyword = InlineCss.KeywordFontSize(declaration.Value, parent.FontSize);
                 if (keyword.HasValue)
                 {
-                    var computed = keyword.Value;
-                    if (!double.IsFinite(computed) || computed is < 1 or > 144)
-                        throw new FactsPdfException("FPDF1202",
-                            "Computed keyword font-size must be between 1pt and 144pt.", declaration.Offset);
-                    style.FontSize = computed;
                     // smaller and larger scale the parent's size and keep its kind; the absolute
                     // keywords (medium ...) are keyword sizes.
                     style.FontSizeAbsolute = declaration.Value is "smaller" or "larger" && parent.FontSizeAbsolute;
+                    style.FontSize = InlineCss.ComputedFontSize(keyword.Value, declaration.Offset);
+                    style.SizeKeyword = InlineCss.FontSizeKeywordOf(declaration.Value);
                     return style;
                 }
-                var rem = InlineCss.RootRelativeScale(declaration.Value, declaration.Offset, 144);
+                var rem = InlineCss.RootRelativeScale(declaration.Value, declaration.Offset, double.MaxValue);
                 if (rem.HasValue)
                 {
-                    var computed = rootFontSize * rem.Value;
-                    if (!double.IsFinite(computed) || computed is < 1 or > 144)
-                        throw new FactsPdfException("FPDF1202",
-                            "Computed root-relative font-size must be between 1pt and 144pt.", declaration.Offset);
-                    style.FontSize = computed;
                     style.FontSizeAbsolute = parent.FontSizeAbsolute;
+                    style.FontSize = InlineCss.ComputedFontSize(rootFontSize * rem.Value, declaration.Offset);
+                    style.SizeKeyword = FontSizeKeyword.None;
                     return style;
                 }
                 var relative = InlineCss.RelativeFontSizeScale(declaration.Value, declaration.Offset);
@@ -146,37 +140,44 @@ internal static class CssDeclarations
                 {
                     // Relative to the actual computed parent, never the UA
                     // heading size multiplier or a previous losing declaration.
-                    var computed = parent.FontSize * relative.Value;
-                    if (!double.IsFinite(computed) || computed is < 1 or > 144)
-                        throw new FactsPdfException("FPDF1202",
-                            "Computed relative font-size must be between 1pt and 144pt.", declaration.Offset);
-                    style.FontSize = computed;
                     style.FontSizeAbsolute = parent.FontSizeAbsolute;
+                    style.FontSize = InlineCss.ComputedFontSize(parent.FontSize * relative.Value, declaration.Offset);
+                    style.SizeKeyword = FontSizeKeyword.None;
                     return style;
                 }
             }
             if (property == CssProperty.LineHeight)
             {
-                var rem = InlineCss.RootRelativeScale(declaration.Value, declaration.Offset, 1440);
+                var rem = InlineCss.RootRelativeScale(declaration.Value, declaration.Offset, double.MaxValue, allowZero: true);
                 if (rem.HasValue)
                 {
                     var computed = rootFontSize * rem.Value;
-                    if (!double.IsFinite(computed) || computed is < 0.1 or > 1440)
-                        throw new FactsPdfException("FPDF1202",
-                            "Computed root-relative line-height must be between 0.1pt and 1440pt.", declaration.Offset);
+                    if (!double.IsFinite(computed))
+                        throw new FactsPdfException("FPDF1202", "Computed root-relative line-height must be finite.", declaration.Offset);
                     style.AbsoluteLineHeight = computed;
+                    return style;
+                }
+                // ex and ch of the element's own first font, lh of the parent's line height and rlh of the
+                // root's (CssBoxValues.Metrics, set by the cascade), computed to points and inherited as such.
+                if (CssBoxValues.UsesFontMetricUnit(declaration.Value))
+                {
+                    style.AbsoluteLineHeight = CssBoxValues.Length(declaration.Value, declaration.Offset,
+                        rootFontSize, allowRem: true, elementFontSize: style.FontSize, allowEm: true).Value;
                     return style;
                 }
             }
             if (property is CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.TextIndent
                 && (declaration.Value.EndsWith("em", StringComparison.Ordinal) || CssBoxValues.UsesFontMetricUnit(declaration.Value)))
             {
-                // Compute the winner after font-size; inherit fixed-point metrics.
-                var value = CssBoxValues.Length(declaration.Value, declaration.Offset,
+                // Compute the winner after font-size; inherit fixed-point metrics. word-spacing may be
+                // negative (CssBoxValues lengths are not), so its sign is applied to the magnitude.
+                var negative = property == CssProperty.WordSpacing && declaration.Value.StartsWith('-');
+                var value = CssBoxValues.Length(negative ? declaration.Value[1..] : declaration.Value, declaration.Offset,
                     rootFontSize, allowRem: true, elementFontSize: style.FontSize, allowEm: true).Value;
-                if (property is CssProperty.LetterSpacing or CssProperty.WordSpacing && value > 1000)
+                if (negative) value = -value;
+                if (property == CssProperty.LetterSpacing && value > 1000)
                     throw new FactsPdfException("FPDF1202",
-                        "Computed letter/word spacing must be from 0pt to 1000pt.", declaration.Offset);
+                        "Computed letter spacing must be from 0pt to 1000pt.", declaration.Offset);
                 switch (property)
                 {
                     case CssProperty.LetterSpacing: style.LetterSpacing = value; break;
@@ -260,7 +261,7 @@ internal static class CssDeclarations
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
         {
-            case CssProperty.FontSize: style.FontSize = source.FontSize; style.FontSizeAbsolute = source.FontSizeAbsolute; break;
+            case CssProperty.FontSize: style.FontSize = source.FontSize; style.FontSizeAbsolute = source.FontSizeAbsolute; style.SizeKeyword = source.SizeKeyword; break;
             case CssProperty.FontWeight: style.Weight = source.Weight; break;
             case CssProperty.FontStyle: style.Slant = source.Slant; break;
             case CssProperty.FontStretch: style.Stretch = source.Stretch; break;

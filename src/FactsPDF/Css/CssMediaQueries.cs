@@ -14,11 +14,17 @@ namespace FactsPDF;
 /// the features <c>width</c>, <c>height</c>, <c>aspect-ratio</c> (with their <c>min-</c> and
 /// <c>max-</c> forms and the range syntax), <c>orientation</c>, <c>color</c> (boolean form),
 /// <c>monochrome</c>, <c>color-index</c> and <c>grid</c>, whose print values are fixed (a colour
-/// device without a palette or a character grid).</para>
+/// device without a palette or a character grid), and the discrete features whose value Chrome reports
+/// when it prints with no user preference set: <c>scripting</c> (<c>enabled</c>: Chrome prints with
+/// scripting on, and FactsPDF treats noscript as a scripting browser does), <c>update</c> (<c>none</c>, a
+/// printed page cannot change), <c>prefers-color-scheme</c> (<c>light</c>), <c>prefers-reduced-motion</c>,
+/// <c>prefers-contrast</c> and <c>prefers-reduced-transparency</c> (<c>no-preference</c>) and
+/// <c>forced-colors</c> (<c>none</c>). When the page area is read, it is the one the <c>@page</c> size and
+/// margins leave (see <c>CssStylesheets.Collect</c>).</para>
 /// <para>A malformed query (a structure the grammar does not allow, such as <c>screen or print</c>)
 /// is <c>not all</c>, as a browser treats it: <see cref="Outcome.Invalid"/> reports the first one so
 /// strict mode can fail and non-strict mode can warn. A media feature the evaluator does not model
-/// (<c>hover</c>, <c>resolution</c>, <c>prefers-color-scheme</c>, an unknown name, a
+/// (<c>hover</c>, <c>resolution</c>, <c>prefers-reduced-data</c>, an unknown name, a
 /// general-enclosed condition, a value it cannot compute) fails <c>FPDF1204</c> in both modes,
 /// because guessing its value could print a stylesheet Chrome does not.</para>
 /// </summary>
@@ -39,9 +45,8 @@ internal static class CssMediaQueries
     private static readonly FrozenSet<string> UnmodelledFeatures = new[]
     {
         "any-hover", "any-pointer", "hover", "pointer", "resolution", "min-resolution", "max-resolution",
-        "color-gamut", "dynamic-range", "video-dynamic-range", "forced-colors", "inverted-colors",
-        "prefers-color-scheme", "prefers-contrast", "prefers-reduced-motion", "prefers-reduced-data",
-        "prefers-reduced-transparency", "scripting", "update", "overflow-block", "overflow-inline",
+        "color-gamut", "dynamic-range", "video-dynamic-range", "inverted-colors",
+        "prefers-reduced-data", "overflow-block", "overflow-inline",
         "display-mode", "scan", "device-width", "min-device-width", "max-device-width", "device-height",
         "min-device-height", "max-device-height", "device-aspect-ratio", "min-device-aspect-ratio",
         "max-device-aspect-ratio", "-webkit-device-pixel-ratio", "-webkit-min-device-pixel-ratio",
@@ -49,6 +54,21 @@ internal static class CssMediaQueries
         "horizontal-viewport-segments", "vertical-viewport-segments", "navigation-controls",
         "min-color", "max-color",
     }.ToFrozenSet(StringComparer.Ordinal);
+
+    // Discrete features with a constant value when Chrome prints (no user preference, no forced colours, a
+    // static page with scripting on): the value and every keyword the feature takes. In the boolean form the
+    // feature is true unless its value is none or no-preference (Media Queries 5, section 2.4).
+    private static readonly FrozenDictionary<string, (string Value, string[] Keywords)> Constants =
+        new Dictionary<string, (string Value, string[] Keywords)>(StringComparer.Ordinal)
+        {
+            ["scripting"] = ("enabled", ["none", "initial-only", "enabled"]),
+            ["update"] = ("none", ["none", "slow", "fast"]),
+            ["prefers-color-scheme"] = ("light", ["light", "dark"]),
+            ["prefers-reduced-motion"] = ("no-preference", ["no-preference", "reduce"]),
+            ["prefers-contrast"] = ("no-preference", ["no-preference", "more", "less", "custom"]),
+            ["prefers-reduced-transparency"] = ("no-preference", ["no-preference", "reduce"]),
+            ["forced-colors"] = ("none", ["none", "active"]),
+        }.ToFrozenDictionary(StringComparer.Ordinal);
 
     private sealed class MalformedException(string message) : Exception(message);
 
@@ -187,6 +207,7 @@ internal static class CssMediaQueries
         if (content.Count == 1 && content[0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } boolean })
         {
             var name = boolean.Value.ToLowerInvariant();
+            if (Constants.TryGetValue(name, out var constant)) return constant.Value is not ("none" or "no-preference");
             var feature = Known(name, context);
             if (name.StartsWith("min-", StringComparison.Ordinal) || name.StartsWith("max-", StringComparison.Ordinal))
                 throw Unsupported($"The media feature ({boolean.Value}) needs a value.", context);
@@ -204,6 +225,14 @@ internal static class CssMediaQueries
             && content[1] is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Colon })
         {
             var name = plain.Value.ToLowerInvariant();
+            if (Constants.TryGetValue(name, out var constant))
+            {
+                var given = content.Count == 3 && content[2] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } ident }
+                    ? ident.Value.ToLowerInvariant() : null;
+                if (given is null || Array.IndexOf(constant.Keywords, given) < 0)
+                    throw Unsupported($"{name} takes {string.Join(", ", constant.Keywords)}.", context);
+                return given == constant.Value;
+            }
             var prefix = name.StartsWith("min-", StringComparison.Ordinal) ? -1 : name.StartsWith("max-", StringComparison.Ordinal) ? 1 : 0;
             var feature = Known(name, context);
             var value = content.GetRange(2, content.Count - 2);

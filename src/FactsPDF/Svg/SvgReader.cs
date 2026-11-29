@@ -480,18 +480,26 @@ internal static class SvgReader
         return new(Length(text, offset, "svg size", nonNegative: true) * 0.75);
     }
 
-    // A user-space length: a number, optionally in px (one user unit is one CSS px).
+    // A user-space length: a number, optionally with an absolute CSS unit (one user unit is one CSS px;
+    // 1in = 96px = 72pt = 6pc = 2.54cm = 25.4mm = 101.6q).
     private static double Length(string value, int offset, string attribute, bool nonNegative)
     {
         var text = value.AsSpan().Trim();
+        var scale = 1d;
         if (text.EndsWith("px", StringComparison.Ordinal)) text = text[..^2];
+        else if (text.EndsWith("pt", StringComparison.Ordinal)) { text = text[..^2]; scale = 96d / 72d; }
+        else if (text.EndsWith("pc", StringComparison.Ordinal)) { text = text[..^2]; scale = 16d; }
+        else if (text.EndsWith("in", StringComparison.Ordinal)) { text = text[..^2]; scale = 96d; }
+        else if (text.EndsWith("cm", StringComparison.Ordinal)) { text = text[..^2]; scale = 96d / 2.54d; }
+        else if (text.EndsWith("mm", StringComparison.Ordinal)) { text = text[..^2]; scale = 96d / 25.4d; }
+        else if (text.EndsWith("q", StringComparison.Ordinal)) { text = text[..^1]; scale = 96d / 25.4d / 4d; }
         var position = 0;
         var number = Scan(text, ref position, offset, attribute);
         if (position != text.Length)
-            throw new FactsPdfException("FPDF1103", $"SVG {attribute} must be a number of user units or px; other units and percentages are not supported.", offset);
+            throw new FactsPdfException("FPDF1103", $"SVG {attribute} must be a number of user units or an absolute length (px, pt, pc, in, cm, mm, q); relative units and percentages are not supported.", offset);
         if (nonNegative && number < 0)
             throw new FactsPdfException("FPDF1103", $"SVG {attribute} must not be negative.", offset);
-        return number;
+        return number * scale;
     }
 
     private static double Number(string value, int offset, string attribute)

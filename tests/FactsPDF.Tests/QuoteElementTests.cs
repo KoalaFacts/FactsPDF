@@ -55,7 +55,7 @@ public sealed class QuoteElementTests
         Assert.That(Pdf(Table("<q>AB</q>"), Supplied), Is.EqualTo(Pdf(Table("“AB”"), Supplied)));
     }
 
-    [TestCase("<q><p>Block</p></q>", "FPDF1101")]
+    [TestCase("<h2><q><p>Block</p></q></h2>", "FPDF1101")]
     [TestCase("<p><q><em>Open</p>B", "FPDF1101")]
     [TestCase("<q href='x'>A</q>", "FPDF1103")]
     [TestCase("<ruby>A</ruby>", "FPDF1102")]
