@@ -221,7 +221,10 @@ internal static class TextLines
             while (first.Scalar != 9 && end < line.Glyphs.Count && line.Glyphs[end].Kind == GlyphKind.Text && TextStyle.PaintsAlike(line.Glyphs[end].Style, first.Style)
                 && ReferenceEquals(line.Glyphs[end].Font, first.Font) && line.Glyphs[end].Scalar != 9
                 && line.Glyphs[end].Scalar != WordBreakOpportunity && line.Glyphs[end].Scalar != ZeroWidthNonJoiner
-                && !line.Glyphs[end].ShapeBreak
+                // A glyph inserted after shaping (a soft hyphen's hyphen, an ellipsis) starts a run of its own, so no
+                // kerning or ligature forms across it; a font without layout tables needs no boundary (same bytes as
+                // before shaping existed), and the run's own first glyph may start one.
+                && (end == start || !line.Glyphs[end].ShapeBreak || first.Font?.Layout is null)
                 && (structure is null || structure.HolderAt(line.Glyphs[end].SourceOffset) == structure.HolderAt(first.SourceOffset)))
             {
                 if ((end & 255) == 0) cancellation.ThrowIfCancellationRequested();
@@ -1218,7 +1221,7 @@ internal static class TextLines
                 {
                     // A length or percentage raises the box's baseline (a form control's text or part baseline, an
                     // image's bottom edge) above the line's.
-                    InlineAlignKind.Shift => (image.Baseline ?? height) + (align.IsPercent
+                    InlineAlignKind.Shift => (image is not null ? image.Baseline ?? height : block!.Baseline) + (align.IsPercent
                         ? align.Shift / 100 * LineHeight(glyph.Style, FontRoles.Chain(options, FontRoles.Role(glyph.Style), glyph.SourceOffset))
                         : align.Shift),
                     InlineAlignKind.Middle => (height + XHeight(glyph.Style, glyph.SourceOffset)) / 2,
