@@ -19,5 +19,22 @@ export const diagnosticEnglish = Object.freeze({
   'FPDF1202（其他取值）/ FPDF1201（inline设置）': 'FPDF1202 (other values) / FPDF1201 (inline setting)',
   'FPDF1202（不支持取值）/ FPDF1201（元素适用性）': 'FPDF1202 (unsupported value) / FPDF1201 (element applicability)',
   'FPDF1201（适用性）；既有排版/资源限制仍适用': 'FPDF1201 (applicability); existing layout/resource limits still apply',
-  'FPDF1001（模板/总输入）/ FPDF1302（几何）/ FPDF1304–1306（文字/模板）/ FPDF1401（显示预算）/ FPDF1504、FPDF1507（字体）；CLI 配置/参数错误返回 2': 'FPDF1001 (template/total input) / FPDF1302 (geometry) / FPDF1304–1306 (text/template) / FPDF1401 (display budget) / FPDF1504, FPDF1507 (fonts); CLI configuration/argument errors return 2'
+  'FPDF1001（模板/总输入）/ FPDF1302（几何）/ FPDF1304–1306（文字/模板）/ FPDF1401（显示预算）/ FPDF1504、FPDF1507（字体）；CLI 配置/参数错误返回 2': 'FPDF1001 (template/total input) / FPDF1302 (geometry) / FPDF1304–1306 (text/template) / FPDF1401 (display budget) / FPDF1504, FPDF1507 (fonts); CLI configuration/argument errors return 2',
+  'FPDF1507：无可合成的常规链；FPDF1504：链中缺字': 'FPDF1507: no regular chain to synthesize from; FPDF1504: missing glyph in the chain',
+  'FPDF1101（未闭合）': 'FPDF1101 (unclosed)',
+  'FPDF1101（名称含引号、尖括号、斜杠或等号）': 'FPDF1101 (name containing a quote, angle bracket, slash or equals sign)',
+  'FPDF1103 / FPDF1603 / FPDF1604 / FPDF1105（非严格模式警告）': 'FPDF1103 / FPDF1603 / FPDF1604 / FPDF1105 (warning in non-strict mode)',
+  'FPDF1202（非法取值）': 'FPDF1202 (invalid value)',
+  'FPDF1202（非法取值）/ FPDF1201（-x/-y 长手属性）': 'FPDF1202 (invalid value) / FPDF1201 (-x/-y longhands)',
+  'FPDF1202（text/border-area/非法取值）/ FPDF1201（不适用元素、百分比内边距）': 'FPDF1202 (text/border-area/invalid value) / FPDF1201 (inapplicable element, percentage padding)',
+  'FPDF1202（auto/非法取值）/ FPDF1302（段落无法容纳）': 'FPDF1202 (auto/invalid value) / FPDF1302 (paragraph cannot fit)',
+  'FPDF1202（非法取值/不支持的计数器样式）/ FPDF1201（list-item 修改、ol reversed）': 'FPDF1202 (invalid value/unsupported counter style) / FPDF1201 (list-item changes, ol reversed)',
+  'FPDF1302（溢出/0 宽度含内容的列）/ FPDF1202（非法取值）': 'FPDF1302 (overflow/zero-width column with content) / FPDF1202 (invalid value)',
+  'FPDF1202（页名）/ FPDF1204（@page 页名规则）': 'FPDF1202 (page name) / FPDF1204 (@page named-page rule)',
+  'FPDF1202（非法取值、calc()）': 'FPDF1202 (invalid value, calc())',
+  'FPDF1202（非法取值）/ FPDF1201（会使块变内联等）': 'FPDF1202 (invalid value) / FPDF1201 (would turn a block inline, and the like)',
+  'FPDF1202（其他属性不接受的取值）': 'FPDF1202 (values the other property does not accept)',
+  'FPDF1201 / FPDF1202（属性自身不支持的取值）': 'FPDF1201 / FPDF1202 (values the property itself does not support)',
+  'FPDF1105（非严格模式警告）': 'FPDF1105 (warning in non-strict mode)',
+  'FPDF1xxx（渲染失败时输出保持不变）': 'FPDF1xxx (output stays unchanged when rendering fails)'
 });

@@ -31,7 +31,7 @@ test('English details retain actual limits, diagnostics and source links',async(
   await page.goto(base+'#feature=css.letter-spacing');
   const dialog=page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('0–24pt');
+  await expect(dialog).toContainText('1000pt');
   await expect(dialog).toContainText('FPDF1202');
   for(const selector of ['.detail-head','.detail-scope','.limitation','.detail-grid','.evidence'])
     expect(await dialog.locator(selector).innerText()).not.toMatch(han);
@@ -60,10 +60,10 @@ test('explicit language choice survives refresh and translates the descriptions'
   await expect(page.getByRole('button',{name:'English',exact:true})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang','zh-CN');
   await page.getByRole('button',{name:'English',exact:true}).click();
-  await expect(page.locator('tbody .scope').first()).toContainText('actual clickable PDF /Link URI');
+  await expect(page.locator('tbody .scope').first()).toContainText('clickable PDF /Link URI');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang','en');
-  await expect(page.locator('tbody .scope').first()).toContainText('actual clickable PDF /Link URI');
+  await expect(page.locator('tbody .scope').first()).toContainText('clickable PDF /Link URI');
 });
 
 test('blocked preference storage does not prevent English startup or language switching',async({page})=>{
@@ -124,8 +124,8 @@ test('empty-result clearing keeps rows, empty state and pagination consistent ac
   // A real hash navigation creates a history entry; clear replaces that entry.
   await page.evaluate(()=>{location.hash='#q=FPDF1102';});
   await expect(empty).toHaveCount(0);
-  // FPDF1102 still rejects 42 unsupported HTML cases.
-  await expect(pager).toHaveText('Page 1 / 2 · 42 records');
+  // FPDF1102 still rejects 17 unsupported HTML cases.
+  await expect(pager).toHaveText('Page 1 / 1 · 17 records');
   await page.locator('.reset').click();await full();
   await page.goBack();
   await expect(search).toHaveValue('zz-no-such-feature-qa');
@@ -164,21 +164,21 @@ test('fixed-height PDF business cards show complete en-AU limits, not Chinese fa
   }
 });
 
-test('bounded report word-break appears in English with real PDF limits',async({page})=>{
+test('word-break appears in English as full support with its explicit failures',async({page})=>{
   await page.goto(base+'#feature=css.word-break');
   const detail=page.getByRole('dialog');
   await expect(detail).toBeVisible();
   await expect(detail).toContainText('break-all');
-  await expect(detail).toContainText('glyph');
-  await expect(detail).toContainText('FPDF1301/1302');
+  await expect(detail).toContainText('keep-all');
+  await expect(detail).toContainText('auto-phrase and manual fail FPDF1202');
   expect(await detail.innerText()).not.toMatch(han);
 });
 
-test('new attribute-selector operators are discoverable in English with explicit limits', async ({page}) => {
+test('attribute selectors are discoverable in English as Chrome 158 matching with explicit limits', async ({page}) => {
   await page.goto(base+'#feature=selector.attribute');
   const dialog=page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('[attr^=value]');
+  await expect(dialog).toContainText('Every attribute selector matches as Chrome 158 does');
   await expect(dialog).toContainText('ASCII');
   await expect(dialog).toContainText('FPDF1203');
   for (const selector of ['.detail-scope','.limitation','.evidence'])

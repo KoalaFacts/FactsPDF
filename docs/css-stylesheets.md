@@ -750,8 +750,7 @@ font sizing.
 
 The values change actual PDF text metrics, wrapping, line placement and
 page breaks. Existing `inherit/initial/unset`, supported element scopes and
-source-order cascade remain intact. Unsupported keywords and relative
-results below 1pt reject with `FPDF1202` (see the `font-size` row of the
+source-order cascade remain intact. Unsupported keywords and zero reject with `FPDF1202` (see the `font-size` row of the
 property table for the full range), preserving
 existing PDF bytes and output position. This is neither font family
 matching, an arbitrary `font` shorthand nor general CSS Fonts support.
@@ -2551,8 +2550,8 @@ Controlled report headings, paragraphs and inline spans can use a positive
 **computed font size of that element's actual parent** after the winning
 declaration is chosen in the existing cascade. It is not multiplied by the
 renderer heading's optional default size multiplier, nor by a losing
-declaration. Any positive calculated size is accepted (clamped to Chrome's 10000px); a result
-below 1pt from a relative parent fails `FPDF1202`.
+declaration. Any positive calculated size is accepted (clamped to Chrome's 10000px), below 1pt
+included: Chrome applies no minimum font size in print.
 Both inline and embedded stylesheet declarations work with the documented
 selector/importance/inheritance semantics; `inherit`, `initial` and `unset`
 retain their previous meanings.

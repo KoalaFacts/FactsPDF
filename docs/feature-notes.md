@@ -1039,8 +1039,8 @@ uses the documented fixed 7.2/9/10/12/14.4/18/24pt scale.
 `smaller` and `larger` compute from the parent font at 5/6 and 6/5.
 This works through existing cascade, `!important`, inherited text and
 actual PDF glyphs, wrapping and pagination, not merely CSS parsing.
-Unsupported values, zero and relative sizes computing below 1pt reject with
-`FPDF1202` and protect the previous PDF (see [the ranges](#font-size-line-height-and-word-spacing-ranges-as-in-chrome)). The `font` shorthand expands into
+Unsupported values and zero reject with
+`FPDF1202` (a relative size below 1pt paints at its computed size, as in Chrome) and protect the previous PDF (see [the ranges](#font-size-line-height-and-word-spacing-ranges-as-in-chrome)). The `font` shorthand expands into
 these longhands (see [the font shorthand](#the-font-shorthand)); no
 browser system-font selection is implied.
 

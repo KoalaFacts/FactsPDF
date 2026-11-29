@@ -416,6 +416,40 @@ Actual CI, independent review, human page approval and commercial
 distribution remain separate and must not be inferred from the audit.
 
 
+## 29 November 2026: compatibility audit of the R5dx to R5el features
+
+One snapshot (`audit-2026-11-29.compat-site-audit`, audited 2026-11-29) records the features
+merged since the user-agent stylesheet: the Native AOT platform matrix, Selectors 4 and CSS
+syntax recovery, sibling combinators, nesting, `@layer`, keyframes at time zero, math functions,
+viewport units and modern colours, twenty-four more HTML elements, the first form controls,
+twelve more CSS properties, overflow, clipping and line breaking, the re-audit quick fixes,
+Tagged PDF, the block and inline box models (main `c25b09b2785e2aecfe173664c2134bf821e9e9d4`),
+and the HTML tree builder, media queries and resources, paint effects and font families
+(the #410 merge commit `d34aef141fa3f062fe452e0b564c7daad4c16b6b`, the `last_audited_commit` of those
+rows). 204 stable-ID rows change status, scope, limitations, failure codes, test reference and
+audit commit/date; the other 214 rows keep their provenance. No status is lowered. Ten of the
+204 are cross-row corrections made while moving the site tests to the new data: `letter-spacing`
+takes the 1000pt bound `word-spacing` already records; the seven initial-value-only rows
+(`position`, `z-index`, `float`, `clear`, `background-image`, `text-shadow`, `filter`) no longer
+claim that overflow, visibility, opacity, box-shadow and transform accept only their initial value;
+`::before`/`::after` and `content` no longer call `:not(:empty)` unimplemented. Within the 194, the
+`script` row no longer calls `noscript` unsupported, CSS recovery names `@font-face` with
+`unicode-range` (not every `@font-face`) as unimplemented, `pre` keeps its `FPDF1305` control-character
+failure, and the math functions row no longer has a syntax-only stage. Where a
+proposal described only the new increment of a row that stays partial (the inline box model
+rows, `value.length.relative`, `css.font-size`, `css.word-spacing`, `css.height`, `html.body`),
+the earlier scope and limitations are kept and the increment is appended after a dated
+"2026-11-29 更新" marker that supersedes conflicting earlier text. `selector.nesting`, `attr.13`
+and `html.address`, proposed twice, combine both proposals so neither the nesting positions
+of the later Selectors 4 work nor the Tagged PDF alternate text is dropped. Totals move from
+full 45, partial 271, none 94, unknown 6, n/a 2 to full 84, partial 299, none 30, unknown 3,
+n/a 2 (418 records; `accepted_css_property_count` unchanged); the `FPDF1102` search now
+finds 17 records. Current dataset SHA-256:
+`83de05e3fd0abfbf8089144391bed5821391d169dfd84e68145151fd8cd74f42`; English layer
+`site/src/audit-english-compat-site-audit.mjs`, ordered source-text SHA-256
+`b86f6d4674139698bc7a64c80749a19fffe896424f3820ba3ff7a13aac41d99f` (1,023 strings). The
+entries below describe the state at their own dates.
+
 ## Cell lists, table placement and table width limits
 
 A candidate change replaces strings in place for the `html.ul`, `html.ol`, `html.li` and
