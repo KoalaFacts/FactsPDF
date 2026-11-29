@@ -10,7 +10,7 @@ test('loads the audited snapshot using local npm-built assets without console fa
   // The banner displays the current audited engine-source commit. Earlier
   // preformatted and spacing features keep their original historical commits
   // in the model tests; no prior binary is relabelled.
-  await expect(page.getByText('d34aef14',{exact:true}).first()).toBeVisible();
+  await expect(page.getByText('1be69735',{exact:true}).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 test('numeric font-weight describes real normal/bold role selection and limits',async({page})=>{
@@ -58,7 +58,7 @@ test('word-spacing is discoverable as actual PDF positioning with explicit rejec
   const details=page.getByRole('dialog');
   await expect(details).toBeVisible();
   await expect(details).toContainText('PDF TJ');
-  await expect(details).toContainText('24pt');
+  await expect(details).toContainText('无上限');
   await expect(details).toContainText('FPDF1202');
   await page.keyboard.press('Escape');
   await expect(details).not.toBeVisible();
@@ -81,8 +81,8 @@ test('computed line-height is discoverable with explicit supported bounds',async
   await expect(details).toBeVisible();
   await expect(details).toContainText('150%');
   await expect(details).toContainText('1.5rem');
-  await expect(details).toContainText('1440pt');
-  await expect(details).toContainText('calc()');
+  await expect(details).toContainText('数学函数');
+  await expect(details).toContainText('FPDF1302');
   await page.keyboard.press('Escape');
   await expect(details).not.toBeVisible();
 });
@@ -96,8 +96,8 @@ test('filters and detail links survive refresh without inventing versions',async
   const snapshot = JSON.parse(await readFile(new URL('../data/compatibility.json', import.meta.url)));
   const feature = snapshot.features.find(row => row.id === 'css.border-style');
   expect(feature.introduced_release).toBeNull();
-  expect(feature.last_audited_commit).toBe('7c813e9240d186fa7c57bd3736db8a453eb84109');
-  expect(feature.test_reference).toContain('/blob/4b5d6da3553579dad75dd00bfb041e1f3c200d90/tests/FactsPDF.Tests/ReportPatternedBorderTests.cs');
+  expect(feature.last_audited_commit).toBe('9c72911ab0ee2a49c31a95a2600e0a0e4b142156');
+  expect(feature.test_reference).toContain('/blob/9c72911ab0ee2a49c31a95a2600e0a0e4b142156/tests/FactsPDF.Tests/BorderBandTests.cs');
   await expect(page.getByRole('dialog').locator(`a[href="${feature.test_reference}"]`)).toHaveCount(1);
   await page.reload();await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).not.toBeVisible();
@@ -261,7 +261,7 @@ test('audited PDF text decoration can be searched and its limitations read',asyn
   await expect(page.getByRole('dialog')).toContainText('overline');
 });
 
-test('ASCII report casing shows real render limits and source-linked evidence',async({page})=>{
+test('Unicode report casing shows real render limits and source-linked evidence',async({page})=>{
   await page.goto(base+'#q=text-transform');
   // The persistent test browser locale is Chinese; select the translated
   // English snapshot before opening the modal (which traps outside clicks).
@@ -269,10 +269,10 @@ test('ASCII report casing shows real render limits and source-linked evidence',a
   await page.getByRole('button',{name:'text-transform',exact:true}).click();
   const details=page.getByRole('dialog');
   await expect(details).toBeVisible();
-  await expect(details).toContainText('ASCII');
+  await expect(details).toContainText('Unicode');
   await expect(details).toContainText('FPDF1305');
   await expect(details).toContainText('capitalize');
-  await expect(details).toContainText('ASCII letters');
+  await expect(details).toContainText('Final_Sigma');
   await expect(details).toContainText('FPDF1504');
   await page.keyboard.press('Escape');
   await expect(details).not.toBeVisible();
@@ -323,7 +323,8 @@ test('English lookup describes real bounded PDF list marker support',async({page
 });
 
 test('rounded quote/report cards show real source-painted PDF scope and explicit unsupported values',async({page})=>{
-  await page.goto('/FactsPDF/#q=border-radius');
+  // The plain border-radius search spans two pages since the border rows name it, so search by the stable ID.
+  await page.goto('/FactsPDF/#q=css.border-radius');
   await page.getByRole('button',{name:'English',exact:true}).click();
   await page.getByRole('button',{name:'border-radius',exact:true}).click();
   const detail=page.getByRole('dialog');
@@ -380,12 +381,12 @@ test('opaque HSL colours expose PDF scope and strict limits',async({page})=>{
  await page.goto('/FactsPDF/');await page.getByRole('button',{name:'English',exact:true}).click();
  await page.goto('/FactsPDF/#feature=css.color');
  const d=page.getByRole('dialog');await expect(d).toBeVisible();
- await expect(d).toContainText('HSL');await expect(d).toContainText('alpha');await expect(d).toContainText('percentage');
- // The colour record now cites the real currentColor PDF regression, not the
- // previous named-colour-only witness; retain named-colour coverage in scope.
- await expect(d.locator('a[href*="CurrentColorReportTests.cs"]')).toHaveCount(1);
+ await expect(d).toContainText('hsl()');await expect(d).toContainText('alpha');await expect(d).toContainText('percentage');
+ // Batch 4 (#413) cites the colour channel regression; named-colour and currentColor coverage stay in scope.
+ await expect(d.locator('a[href*="CssColorChannelTests.cs"]')).toHaveCount(1);
  await expect(d).toContainText('currentColor');
- await expect(d).toContainText('148 standard opaque CSS named colours');
+ await expect(d).toContainText('148 named colours');
+ await expect(d).toContainText('hsl(15 150% 50%)');
 });
 
 
@@ -408,14 +409,17 @@ test('new LTR border component CSS keeps exact historical PDF evidence after cur
   const {readFile}=await import('node:fs/promises');
   const snapshot=JSON.parse(await readFile(new URL('../data/compatibility.json',import.meta.url)));
   const border=snapshot.features.find(feature=>feature.id==='css.border');
-  expect(border.last_audited_commit).toBe('d4584c1f32d6aaa35939ff22f14a11093e92945b');
-  expect(border.test_reference).toBe('https://github.com/KoalaFacts/FactsPDF/blob/99328f071395d5d7cc1eedad9138f05ee118fb0f/tests/FactsPDF.Tests/LogicalBorderComponentTests.cs');
+  expect(border.last_audited_commit).toBe('9c72911ab0ee2a49c31a95a2600e0a0e4b142156');
+  expect(border.test_reference).toBe('https://github.com/KoalaFacts/FactsPDF/blob/9c72911ab0ee2a49c31a95a2600e0a0e4b142156/tests/FactsPDF.Tests/BorderBandTests.cs');
+  const historical='https://github.com/KoalaFacts/FactsPDF/blob/99328f071395d5d7cc1eedad9138f05ee118fb0f/tests/FactsPDF.Tests/LogicalBorderComponentTests.cs';
+  expect(border.sources).toContain(historical);
   await page.goto('/FactsPDF/#feature=css.border');
   const details=page.getByRole('dialog');
   await expect(details).toBeVisible();
-  // The historical PDF regression remains both the primary test reference and a cited source; last_audited_commit tracks the newer relative-width implementation.
-  // Both links must point to the exact historical regression, not the latest global commit.
-  await expect(details.locator(`a[href="${border.test_reference}"]`)).toHaveCount(2);
+  // Batch 3 (#411) moves the test reference to the border-band regression; the historical logical-border
+  // regression stays a cited source at its exact commit, not the latest global commit.
+  await expect(details.locator(`a[href="${border.test_reference}"]`)).toHaveCount(1);
+  await expect(details.locator(`a[href="${historical}"]`)).toHaveCount(1);
   await expect(page.locator('#detail-title')).toHaveText('border');
   await expect(details).toContainText('border-inline-width');
 });
