@@ -37,16 +37,21 @@ internal sealed class TableMarkup(TableNode node)
 
     internal void CheckChild(string parent, string name, int offset, bool insideCellBlock = false)
     {
-        // Inside a list in a cell the ordinary block rules apply, but never table parts.
+        // Inside a cell's block content the ordinary block rules apply, but never table parts (a whole
+        // nested table is checked by the reader, not here).
         if (Cell is not null && insideCellBlock)
         {
             if (IsTag(name)) throw Invalid("Unsupported table structure, placement or cell content.", offset);
             return;
         }
+        // A td or th holds any flow content directly: text, inline elements and replaced elements, p
+        // (flat cell text), and lists, panels, headings, pre, description lists and rules, which make the
+        // cell's content a block fragment. A caption holds text and inline elements only.
         var valid = Cell is not null
-            ? name is "p" or "img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button"
+            ? name is "p" or "img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button" or "hr"
+                || HtmlDocumentReader.CellBlockTag(name)
                 ? parent is "td" or "th"
-                : HtmlDocumentReader.InlineTag(name) || name == "br" || HtmlDocumentReader.VoidInlineTag(name) || HtmlDocumentReader.ListTag(name) && parent is "td" or "th"
+                : HtmlDocumentReader.InlineTag(name) || name == "br" || HtmlDocumentReader.VoidInlineTag(name)
             : parent switch
             {
                 "table" => name == "caption" && phase == Phase.NeedColumns && Node.Caption is null && Node.Columns.Count == 0
@@ -61,6 +66,9 @@ internal sealed class TableMarkup(TableNode node)
                 "tr" => row is not null && name is "th" or "td" && RemainingColumns > 0,
                 _ => false
             };
+        if (!valid && Cell is not null && ReferenceEquals(Cell, Node.Caption)
+            && (HtmlDocumentReader.CellBlockTag(name) || name is "p" or "hr"))
+            throw Invalid("A caption holds only text and inline elements; block content in a caption is not supported.", offset);
         if (!valid) throw Invalid("Unsupported table structure, placement or cell content.", offset);
     }
 

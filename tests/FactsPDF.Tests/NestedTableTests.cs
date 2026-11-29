@@ -145,7 +145,9 @@ public sealed class NestedTableTests
     public void ATableOutsideACellsDirectContentStillFails()
     {
         Fails("<table><caption><table><tr><td>A</td></tr></table></caption><tr><td>B</td></tr></table>", "FPDF1101");
-        Fails(Around("<ul><li><table><tr><td>A</td></tr></table></li></ul>"), "FPDF1101");
+        Fails(Around("<p>x<span><table><tr><td>A</td></tr></table></span></p>"), "FPDF1101");
+        // A table in a list item of a cell is block content now; a marked item that starts with it fails as anywhere.
+        Fails(Around("<ul><li><table><tr><td>A</td></tr></table></li></ul>"), "FPDF1201");
         Fails(Around("<p>x<table><tr><td>A</td></tr></table></p>"), "FPDF1101");
     }
 

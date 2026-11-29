@@ -188,7 +188,7 @@ internal sealed class DocumentStructure
                     structure.Close(element);
                     continue;
                 }
-                var cellList = tables > 0 && (cellLists > 0 || HtmlDocumentReader.ListTag(name) && Top(frames) is "td" or "th");
+                var cellList = tables > 0 && (cellLists > 0 || HtmlDocumentReader.CellBlockTag(name) && Top(frames) is "td" or "th");
                 if (cellList) cellLists++;
                 frames.Add(new(name, element, cellList));
                 if (name == "table") tables++;

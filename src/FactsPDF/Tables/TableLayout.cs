@@ -286,7 +286,7 @@ internal static class TableLayout
                 var pending = 0d;
                 var committed = 0d;
                 CheckHeight(height + cellEdges.Bottom, cell.SourceOffset);
-                // A cell with a list is laid out whole as one block-flow fragment (TableCellBlocks).
+                // A cell with block content is laid out whole as one block-flow fragment (TableCellBlocks).
                 if (TableCellBlocks.Has(cell))
                 {
                     rowHasBlock = true;
@@ -712,7 +712,7 @@ internal static class TableLayout
     // modelled here; fail rather than paint an approximation.
     // A list's lines would break between page fragments cell by cell; only whole rows move.
     private static FactsPdfException UnsplitListRow(int offset) => Geometry(
-        "A table row with a list or a nested table in a cell that must split across pages is not supported; only rows that fit a page move to the next page whole.", offset);
+        "A table row whose cell holds block content (a list, panel, heading, rule or nested table) and must split across pages is not supported; only rows that fit a page move to the next page whole.", offset);
 
     private static FactsPdfException UnsplitCollapsedRow(int offset) => Geometry(
         "border-collapse:collapse is not implemented for a table row that must split across pages.", offset);

@@ -133,11 +133,11 @@ public sealed class ReportDisplayTests
     public void UnmatchedDisplayRuleStillRejectsUnsupportedValues()
         => Reject("<style>.missing{display:inline-flex}</style><p>VALID</p>", "FPDF1202");
 
-    [TestCase("<span style='display:none'>A</span>")]
+    [TestCase("<table><tbody><tr><td style='display:none'>A</td></tr></tbody></table>")]
     [TestCase("<body style='display:none'><p>A</p></body>")]
-    [TestCase("<hr style='display:none'>")]
-    [TestCase("<ul><li><p style='display:none'>A</p></li></ul>")]
-    [TestCase("<table><colgroup><col style='width:100%'></colgroup><tbody><tr><td><p style='display:none'>A</p></td></tr></tbody></table>")]
+    [TestCase("<table><tbody style='display:none'><tr><td>A</td></tr></tbody></table>")]
+    [TestCase("<html style='display:none'><body><p>A</p></body></html>")]
+    [TestCase("<table><colgroup><col style='width:100%;display:none'></colgroup><tbody><tr><td>A</td></tr></tbody></table>")]
     public void UnsupportedElementContextsRejectDisplay(string html)
         => Reject(html, "FPDF1201");
 

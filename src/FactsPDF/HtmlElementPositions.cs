@@ -83,7 +83,7 @@ internal sealed class HtmlElementPositions
         var children = new List<(int Token, string Name)>();
         var typeCounts = new Dictionary<string, int>(StringComparer.Ordinal);
         var tables = 0; // open table elements: the reader implies no p end tag inside a table
-        var cellLists = 0; // open lists inside a table cell: the reader implies end tags there as outside tables
+        var cellLists = 0; // open block content inside a table cell: the reader implies end tags there as outside tables
         var next = 0;
 
         string? Top() => frames.Count > 0 ? frames[^1].Name : null;
@@ -147,8 +147,8 @@ internal sealed class HtmlElementPositions
                 if (Top() is { } item && HtmlDocumentReader.StartClosesListItem(item, name)) Close();
                 AddChild(t, name);
                 if (Void(name) || token.SelfClosing) continue;
-                // A list in a table cell (or any element inside one) is block content the reader builds a tree for.
-                var cellList = tables > 0 && (cellLists > 0 || HtmlDocumentReader.ListTag(name) && Top() is "td" or "th");
+                // A list or other flow block in a table cell (or any element inside one) is block content the reader builds a tree for.
+                var cellList = tables > 0 && (cellLists > 0 || HtmlDocumentReader.CellBlockTag(name) && Top() is "td" or "th");
                 if (cellList) cellLists++;
                 frames.Add(new(t, name, children.Count, cellList));
                 content.Add(false);
