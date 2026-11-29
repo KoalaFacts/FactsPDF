@@ -327,7 +327,7 @@ internal sealed class CssPageRules
             var family = box.Styles.Where(d => d.Property == CssProperty.FontFamily).OrderBy(d => d.Important).ThenBy(d => d.Order).LastOrDefault();
             var families = family is null || family.Value is "inherit" or "initial" or "unset" or "revert" or "revert-layer"
                 ? style.Families : Fonts?.Invoke().List(family.Value);
-            if (families is not null)
+            if (families is { IsEmpty: false })
                 throw new FactsPdfException("FPDF1201",
                     $"Page-margin box text uses only the default font chains, but its font-family resolves to {families.Names}; set font-family on the margin box to a family with no registered fonts, or use page furniture.",
                     family?.Offset ?? content.Offset);

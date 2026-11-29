@@ -232,12 +232,13 @@ public sealed class FontFamilyMatchingTests
     }
 
     [Test]
-    public void AnUnmappedMonospaceKeepsTheInheritedSize()
+    public void AnUnmappedMonospaceTakesChromesMonospaceSize()
     {
-        // Unmapped, monospace falls back to the default chain at the inherited size, as before.
+        // Unmapped, monospace draws from the default chain at Chrome's 13px monospace size (9.75pt), as
+        // Chrome prints code with its own monospace face.
         var runs = Runs(Pdf.Write().WithFonts(f => f.Regular(Regular)), "<p><code>A</code></p>");
         Assert.That(runs[0].Font, Is.SameAs(Regular));
-        Assert.That(runs[0].Style.FontSize, Is.EqualTo(12));
+        Assert.That(runs[0].Style.FontSize, Is.EqualTo(9.75));
     }
 
     [Test]

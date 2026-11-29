@@ -153,8 +153,11 @@ internal sealed class FontFamilyList
         this.families = families; this.names = names; IsGenericMonospaceOnly = genericMonospaceOnly;
     }
 
-    /// <summary>The list is exactly the generic <c>monospace</c>, mapped to a registered family (Chrome then sizes keyword font sizes from its monospace default).</summary>
+    /// <summary>The list is exactly the generic <c>monospace</c> (Chrome then sizes keyword font sizes from its monospace default), mapped or not.</summary>
     internal bool IsGenericMonospaceOnly { get; }
+
+    /// <summary>No entry resolved to faces: an unmapped generic monospace, which draws from the default chains.</summary>
+    internal bool IsEmpty => families.Length == 0;
 
     /// <summary>The family names that resolved, for messages.</summary>
     internal string Names => string.Join(", ", names);
@@ -277,7 +280,13 @@ internal sealed class FontFamilyResolver
             var key = FontFamilyNames.Fold(name);
             if (!quoted && FontFamilyNames.IsGeneric(key))
             {
-                if (!options.GenericFamilies.TryGetValue(key, out var mapped)) break;
+                // Exactly the generic monospace takes Chrome's 13px default size whether or not it is mapped:
+                // unmapped, its text draws from the default chains at that size.
+                if (!options.GenericFamilies.TryGetValue(key, out var mapped))
+                {
+                    monospaceOnly = key == "monospace" && entries.Count == 1;
+                    break;
+                }
                 if (Registered().TryGetValue(mapped, out var generic))
                 {
                     families.Add(generic); names.Add(name);
@@ -290,7 +299,7 @@ internal sealed class FontFamilyResolver
                 families.Add(faces); names.Add(name);
             }
         }
-        var list = families.Count == 0 ? null : new FontFamilyList([.. families], [.. names], monospaceOnly);
+        var list = families.Count == 0 && !monospaceOnly ? null : new FontFamilyList([.. families], [.. names], monospaceOnly);
         lists[value] = list;
         return list;
     }

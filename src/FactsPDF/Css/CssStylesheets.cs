@@ -2503,9 +2503,9 @@ internal sealed class CssStylesheets
     /// generic, so it keeps the proportional size, as in browsers.
     /// </summary>
     /// <remarks>
-    /// The rule follows the family list once monospace is mapped to a registered family: an unmapped
-    /// monospace falls back to the default chains, which keep the inherited size (FactsPDF has no
-    /// monospace face of its own). Chrome's table is for its 16px medium; with another configured
+    /// The rule follows the family list whether or not monospace is mapped to a registered family: an
+    /// unmapped monospace draws from the default chains at Chrome's monospace size, as Chrome sizes its
+    /// own monospace face. Chrome's table is for its 16px medium; with another configured
     /// base size there is no Chrome equivalent, and a size the rule would change fails.
     /// </remarks>
     private TextStyle ResolveFontFamily(TextStyle style, ref bool styleOwned, TextStyle parent, TextStyle initial,
