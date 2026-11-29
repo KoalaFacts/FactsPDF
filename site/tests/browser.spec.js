@@ -10,7 +10,7 @@ test('loads the audited snapshot using local npm-built assets without console fa
   // The banner displays the current audited engine-source commit. Earlier
   // preformatted and spacing features keep their original historical commits
   // in the model tests; no prior binary is relabelled.
-  await expect(page.getByText('c25b09b2',{exact:true}).first()).toBeVisible();
+  await expect(page.getByText('d34aef14',{exact:true}).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 test('numeric font-weight describes real normal/bold role selection and limits',async({page})=>{
@@ -46,7 +46,7 @@ test('bounded letter spacing shows real PDF behaviour and strict failure limits'
   const details=page.getByRole('dialog');
   await expect(details).toBeVisible();
   await expect(details).toContainText('PDF Tc');
-  await expect(details).toContainText('24pt');
+  await expect(details).toContainText('1000pt');
   await expect(details).toContainText('FPDF1202');
   await expect(details).toContainText('kerning');
   await page.keyboard.press('Escape');
@@ -420,19 +420,20 @@ test('new LTR border component CSS keeps exact historical PDF evidence after cur
   await expect(details).toContainText('border-inline-width');
 });
 
-test('partial attribute selectors are discoverable with explicit value and failure limits', async({page})=>{
+test('attribute selectors are discoverable as full Chrome 158 matching with explicit failure limits', async({page})=>{
   await page.goto(base+'#q=%5Battr%3Dvalue%5D');
   await page.getByRole('button',{name:'English',exact:true}).click();
   const row=page.getByRole('button',{name:/attr=value/});
   await row.click();
   const details=page.getByRole('dialog');
   await expect(details).toBeVisible();
-  await expect(details).toContainText('[attr]');
+  await expect(details).toContainText('[attr=value]');
   await expect(details).toContainText('data-*');
-  await expect(details).toContainText('specificity');
+  await expect(details).toContainText('Chrome 158');
   await expect(details).toContainText('ASCII');
-  await expect(details).toContainText('[attr^=value]');
+  await expect(details).toContainText('^=');
   await expect(details).toContainText('substring');
+  await expect(details).toContainText('FPDF1203');
   await page.keyboard.press('Escape');
   await expect(details).not.toBeVisible();
 });
