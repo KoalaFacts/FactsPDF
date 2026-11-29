@@ -150,7 +150,7 @@ public sealed class NonStrictCssTests
     [TestCase("@media (hover:hover){p{color:red}}")]
     [TestCase("p{display:var(--missing)}")]
     [TestCase(":root{--d:flex}p{display:var(--d)}")]
-    [TestCase("", "<style media='(prefers-color-scheme:dark)'>p{color:red}</style><p>x</p>", Description = "style media with an unmodelled feature")]
+    [TestCase("", "<style media='(prefers-reduced-data:reduce)'>p{color:red}</style><p>x</p>", Description = "style media with an unmodelled feature")]
     [TestCase("span{outline:1pt solid red}", "<p><span>x</span></p>")]
     public void ValidButUnsupportedCssFailsInBothModes(string css, string? body = null)
     {

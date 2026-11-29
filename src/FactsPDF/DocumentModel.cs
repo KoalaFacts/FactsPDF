@@ -387,6 +387,8 @@ internal sealed class LayoutPage
     internal List<ClipRegion> WritableClips => clips ??= [];
     /// <summary>The document's element structure, shared by every page; null for an untagged document.</summary>
     internal DocumentStructure? Structure { get; set; }
+    /// <summary>The targets of the document's in-document links, shared by every page; null when it has none.</summary>
+    internal LinkTargets? LinkTargets { get; set; }
     public List<PlacedText> Runs { get; } = [];
     public List<PaintedBox> PaintBoxes { get; } = [];
     public List<PlacedDisc> Discs { get; } = [];
@@ -862,6 +864,11 @@ internal sealed class DocumentRoot
     public bool Dark { get; set; }
     /// <summary>Whether a media query read the page area (width, height, aspect-ratio or orientation).</summary>
     public bool UsesPageAreaMedia { get; set; }
+    /// <summary>The page area (width, height in points) the media queries were evaluated against when
+    /// one read it; layout must print on a page that leaves the same area.</summary>
+    internal (double Width, double Height)? MediaPageArea { get; set; }
+    /// <summary>The targets of in-document links (href="#name"), or null when no link names one.</summary>
+    internal LinkTargets? LinkTargets { get; set; }
     /// <summary>The html element's computed text style, which the page context inherits; null without an html element.</summary>
     public TextStyle? RootStyle { get; set; }
     /// <summary>The html element's background-color, which a browser prints over each whole sheet; null without one.</summary>

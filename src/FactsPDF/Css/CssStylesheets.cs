@@ -107,6 +107,10 @@ internal sealed class CssStylesheets
     private bool usesStructure;
     private List<(int Token, string Name, HtmlToken Source)>? dropped;
 
+    /// <summary>The script, template and noscript elements collection dropped, each with the token index it
+    /// preceded: they are in the DOM (an in-document link can name one) but never get a box.</summary>
+    internal IReadOnlyList<(int Token, string Name, HtmlToken Source)>? Dropped => dropped;
+
     /// <summary>The text of the document's first title element, normalised as <c>document.title</c>
     /// is, or null when the page has no title element or its title is blank.</summary>
     internal string? DocumentTitle { get; private set; }
@@ -185,8 +189,14 @@ internal sealed class CssStylesheets
     /// the page again. The list is complete only when this method returns.
     /// </summary>
     internal static CssStylesheets Collect(string html, PdfOptions options, List<HtmlToken> tokens, CancellationToken token)
+        => Collect(html, options, tokens, token, null);
+
+    // mediaArea: the page area media queries read, when an @page size or margin found by a first pass
+    // changes it (see the end of this method); null reads the writer's page area.
+    private static CssStylesheets Collect(string html, PdfOptions options, List<HtmlToken> tokens, CancellationToken token,
+        (double Width, double Height)? mediaArea)
     {
-        var sheet = new CssStylesheets(options, token); var elements = 0;
+        var sheet = new CssStylesheets(options, token) { mediaAreaOverride = mediaArea }; var elements = 0;
         var depth = new HtmlDocumentReader.OpenElements(options.MaxDepth);
         // Sized once instead of doubling past the pooled capacity (each doubling copies every
         // reference so far). Within the element limit, so an input that fails it early pays for
@@ -332,12 +342,26 @@ internal sealed class CssStylesheets
         sheet.metaDark = metaSchemes.Find(scheme => scheme is HtmlMeta.Scheme.Light or HtmlMeta.Scheme.Dark) == HtmlMeta.Scheme.Dark;
         if (templates > 0) throw new FactsPdfException("FPDF1101", "template element is not closed.", templateOffset);
         shape.Finish(tokens, html.Length);
-        // Chrome evaluates page-area media features against the page area @page leaves; the
-        // evaluator reads the writer's page, so the two must not disagree.
-        if (sheet.pageAreaMediaOffset >= 0 && sheet.PageRules is { ChangesPageArea: true })
-            throw new FactsPdfException("FPDF1204",
-                "Media features that read the page area (width, height, aspect-ratio, orientation) are not supported together with an @page size or margin; set the page with the writer options instead.",
-                sheet.pageAreaMediaOffset);
+        // Chrome evaluates page-area media features against the page area the @page size and margins leave
+        // (the viewport vw and vh also resolve against). A first pass reads the writer's page; when its
+        // @page rules change the area, the stylesheets are collected again against that area. The area the
+        // second pass's @page rules leave must be the one its queries read: otherwise the page size depends
+        // on the queries that read it, which fails.
+        if (sheet.pageAreaMediaOffset >= 0)
+        {
+            var area = sheet.PageRules is { ChangesPageArea: true } rules ? PageArea(rules.Apply(options, null)) : PageArea(options);
+            if (mediaArea is null && sheet.PageRules is { ChangesPageArea: true })
+            {
+                ReturnPooled();
+                tokens.Clear();
+                return Collect(html, options, tokens, token, area);
+            }
+            if (mediaArea is { } used && !SameArea(used, area))
+                throw new FactsPdfException("FPDF1204",
+                    "The @page size or margins depend on media queries that read the page area (width, height, aspect-ratio, orientation); Chrome's result for such a cycle is not modelled.",
+                    sheet.pageAreaMediaOffset);
+            sheet.MediaAreaUsed = area;
+        }
         sheet.FinalizeLayers();
         return sheet;
     }
@@ -884,8 +908,20 @@ internal sealed class CssStylesheets
 
     private static readonly char[] HtmlSpace = [' ', '\t', '\n', '\f', '\r'];
 
-    // The page area the writer's options leave, which Chrome's print viewport is (see Viewport()).
-    private (double Width, double Height) MediaPageArea() => (options.ContentWidth, options.ContentHeight);
+    // The page area media queries read: the one the @page rules leave when a first pass found that they
+    // change it (see Collect), else the writer's, which Chrome's print viewport is (see Viewport()).
+    private (double Width, double Height) MediaPageArea() => mediaAreaOverride ?? PageArea(options);
+    private (double Width, double Height)? mediaAreaOverride;
+
+    /// <summary>The page area (points) the media queries read when one read it, else null: the page that
+    /// layout prints on must leave the same area.</summary>
+    internal (double Width, double Height)? MediaAreaUsed { get; private set; }
+
+    private static (double Width, double Height) PageArea(PdfOptions page) => (page.ContentWidth, page.ContentHeight);
+
+    /// <summary>Whether two page areas agree within the page geometry tolerance.</summary>
+    internal static bool SameArea((double Width, double Height) a, (double Width, double Height) b)
+        => Math.Abs(a.Width - b.Width) <= 0.001 && Math.Abs(a.Height - b.Height) <= 0.001;
 
     // Whether a media query list matches when printing. A malformed query is "not all": strict mode
     // fails, non-strict mode warns and lets the other queries decide.

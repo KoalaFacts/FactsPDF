@@ -76,11 +76,12 @@ internal static class UnicodePdfSerializer
             if (plan is not null && effects is not null)
                 throw new InvalidOperationException("Tagged PDF and paint effects cannot share the structure object range.");
             plan?.Finish(firstImage + images.ObjectCount + links.Count);
-            if (plan is null) Obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+            if (plan is null && !links.HasDestinations) Obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
             else
             {
                 page.Clear().Append("<< /Type /Catalog /Pages 2 0 R");
-                plan.AppendCatalogEntries(page);
+                plan?.AppendCatalogEntries(page);
+                links.AppendCatalogEntries(page, firstPage);
                 Obj(1, page.Append(" >>").ToString());
             }
             page.Clear().Append("<< /Type /Pages /Count ").Append(pages.Count).Append(" /Kids [");

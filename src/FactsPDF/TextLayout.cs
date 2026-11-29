@@ -46,10 +46,14 @@ internal static class TextLayout
         DocumentStructure.Active = document.Structure;
         try
         {
+            // A second layout (a page printed scaled down) records the targets of in-document links again.
+            document.LinkTargets?.ClearPositions();
             var pages = LayoutCore(BlockLayout.Steps(document, o, cancellation,
-                ListLayout.Prepare(document, o, cancellation)), o, cancellation);
+                ListLayout.Prepare(document, o, cancellation)), o, cancellation, targets: document.LinkTargets);
             if (document.Structure is { } structure)
                 foreach (var page in pages) page.Structure = structure;
+            if (document.LinkTargets is { } targets)
+                foreach (var page in pages) page.LinkTargets = targets;
             return pages;
         }
         finally { DocumentStructure.Active = previous; }
@@ -128,7 +132,7 @@ internal static class TextLayout
 
     private static List<LayoutPage> LayoutCore(IEnumerable<BlockLayoutStep> steps, PdfOptions o, CancellationToken cancellation,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>? resolved = null,
-        LayoutBudget? budget = null, FragmentEnd? end = null)
+        LayoutBudget? budget = null, FragmentEnd? end = null, LinkTargets? targets = null)
     {
         var pages = new List<LayoutPage> { new() };
         resolved ??= new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
@@ -657,6 +661,10 @@ internal static class TextLayout
                 // collapses out through the block's bottom edge.
                 var edgeTop = y + Gap();
                 if (scope.TopPending) scope = scope with { StartY = edgeTop, TopPending = false };
+                // The target of an in-document link: Chrome's named destination is the top-left corner of
+                // the element's border box (its first fragment), where the block now sits for good.
+                if (targets is not null && targets.IsTarget(scope.SourceOffset))
+                    targets.Place(scope.SourceOffset, scope.StartPage, scope.X, scope.StartY);
                 if (!scope.IsParagraph && (closing.PaddingBottom > 0 || scope.MinimumOuterHeight > 0 ||
                     scope.FixedOuterHeight.HasValue || scope.ClosesEdges))
                 {

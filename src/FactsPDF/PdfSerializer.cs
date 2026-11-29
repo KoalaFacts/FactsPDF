@@ -51,11 +51,12 @@ internal static class PdfSerializer
         try
         {
             Write("%PDF-1.7\n%FactsPDF\n");
-            if (plan is null) Object(1, "<< /Type /Catalog /Pages 2 0 R >>");
+            if (plan is null && !links.HasDestinations) Object(1, "<< /Type /Catalog /Pages 2 0 R >>");
             else
             {
                 contents.Append("<< /Type /Catalog /Pages 2 0 R");
-                plan.AppendCatalogEntries(contents);
+                plan?.AppendCatalogEntries(contents);
+                links.AppendCatalogEntries(contents, 4);
                 Object(1, contents.Append(" >>").ToString());
                 contents.Clear();
             }

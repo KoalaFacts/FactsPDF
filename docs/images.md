@@ -34,8 +34,27 @@ embedded once however often it is used; it counts against `MaxImageResources`
 and `MaxTotalImageBytes` together with the bound images (`FPDF1603`). Other
 media types, parameters, percent-encoded bodies (including percent escapes in
 base64), unpadded or invalid base64 fail `FPDF1103`; bytes the loader does not
-support fail with the loader's code. `srcset`, `sizes` and URL sources are not
-supported. NUnit: `LinkTargetAndDataImageTests.cs`.
+support fail with the loader's code. URL sources are not supported. NUnit:
+`LinkTargetAndDataImageTests.cs`.
+
+## srcset, picture and image maps
+
+The image an `img` draws is chosen as Chrome chooses it (HTML "select an image
+source"): inside a `picture`, the first `source` before the `img` whose
+`srcset` has a candidate; otherwise the `img`'s own `srcset`, which wins over
+`src`; otherwise `src`. A candidate is a resource name or a data URL, bound as
+for `src`. FactsPDF decides only what needs no device pixel ratio or viewport:
+
+| Case | Behaviour |
+| --- | --- |
+| `srcset` with one candidate, no descriptor or `1x` | Drawn exactly like that `src`; `sizes` is accepted and changes nothing, as for density candidates in Chrome |
+| `source` without `srcset` (or with only white space), `source src` | Skipped, as Chrome skips it |
+| `source type` | `image/png`, `image/jpeg` (and `image/jpg`, `image/pjpeg`, `image/x-png`), case-insensitive, select the source; any other type would be the one Chrome selects (WebP, AVIF, GIF, SVG ...) or need Chrome's MIME list, and fails `FPDF1103` |
+| Several candidates, `2x`, `100w`, a trailing comma | `FPDF1103`: Chrome picks by the device pixel ratio and the viewport |
+| `source media`, `width` or `height` on the selected source | `FPDF1103`: Chrome evaluates `media` for the screen it loaded the page on and again for print, and a selected source's dimensions replace the `img`'s |
+| `img usemap` | Accepted and ignored: Chrome paints the image unchanged and writes no link annotation for the map's areas |
+
+NUnit: `PictureSourceTests.cs`.
 
 ## Inline SVG
 
@@ -179,7 +198,8 @@ a paragraph, `span`, link or list item between words, or fill a table cell.
   work as for a block image; the padding, border and background paint with the
   image, above the block backgrounds. Margins, rounded corners and outlines on
   an inline image fail `FPDF1201`; use `display:block`.
-- **Links.** An image inside `<a href>` gets a link annotation covering its box.
+- **Links.** An image inside `<a href>` gets a link annotation covering its box
+  (a URI action, or a named destination for an in-document `#name` link).
 - **Pagination.** A line with a tall image moves to the next page as a unit; a
   line taller than a page fails `FPDF1302` at the image.
 - **Tables.** In automatic table layout an inline image needs a non-percentage
@@ -343,7 +363,7 @@ JPEG requires a first JFIF APP0, 8-bit SOF0, one complete interleaved sequential
 
 Progressive/multiscan, CMYK/RGB-coded JPEG, arithmetic/lossless, ICC/Adobe transforms, non-square density, thumbnails and unsupported markers fail explicitly. Exif may omit orientation or specify 1; rotations/flips fail. Only bounded TIFF IFD0 ranges and the orientation field are interpreted; child IFD semantics are not validated. COM and bounded supported metadata are retained in the original DCT stream. DeviceRGB/Gray output does not claim color management or full image sanitization.
 
-`img` is an inline replaced box by default (see [Inline images in line boxes](#inline-images-in-line-boxes)), and with `display:block` a void block at the root/body or inside ordinary supported containers, or a direct image item in a [table cell](tables.md#rich-and-spanning-cells). A block image's paragraph/inline/list ancestors, `</img>`, HTML width/height, srcset and CSS height are rejected. `alt` is never a fallback for a missing resource; the [tagged PDF](tagged-pdf.md) writes it as the figure's alternate text (`alt=""` marks a decorative image). Existing id/class/style selectors apply.
+`img` is an inline replaced box by default (see [Inline images in line boxes](#inline-images-in-line-boxes)), and with `display:block` a void block at the root/body or inside ordinary supported containers, or a direct image item in a [table cell](tables.md#rich-and-spanning-cells). A block image's paragraph/inline/list ancestors, `</img>`, HTML width/height and CSS height are rejected; `srcset` follows [srcset, picture and image maps](#srcset-picture-and-image-maps). `alt` is never a fallback for a missing resource; the [tagged PDF](tagged-pdf.md) writes it as the figure's alternate text (`alt=""` marks a decorative image). Existing id/class/style selectors apply.
 
 CSS width controls content width; percentages use the parent content width. Natural size uses 96 dpi (`pixels × .75pt`) regardless of density metadata. Height preserves the pixel aspect ratio. Padding, solid borders, background and currentColor work through the existing box model. Block images remain left-aligned; inline images follow `text-align`. Block cell images use their cell's text alignment and available content width, including any covered tracks from `colspan`. Paragraphs and images may share a cell as separate vertical items. No unrequested automatic shrinking, percentage/em/rem image height, object-fit, transforms, floats or text wrapping around images are implemented. Scoped physical image height is documented above.
 
