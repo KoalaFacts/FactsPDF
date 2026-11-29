@@ -46,8 +46,10 @@ internal static partial class FlexLayout
         public required List<GridCell> Cells;
     }
 
-    // The most tracks the growing (flow) axis of a grid may have: one row per item of a long list.
-    private const int MaxGridMajor = 100_000;
+    // The most tracks the growing (flow) axis of a grid may have (one row per item of a long list),
+    // and the most occupancy words auto-placement may scan or write.
+    private const int MaxGridMajor = 10_000;
+    private const long MaxPlacementWork = 20_000_000;
 
     private static BoxStyle ChildBox(BlockChild child) => child switch
     {
@@ -251,37 +253,65 @@ internal static partial class FlexLayout
             var minorPlacement = column ? rowPlacements[i] : columnPlacements[i];
             if (!minorPlacement.Definite) minorCount = Math.Max(minorCount, minorPlacement.Span);
         }
-        // Occupied cells as minor-axis intervals per major track, so a large span costs one entry per track.
-        var occupied = new Dictionary<int, List<(int Start, int End)>>();
+        // Occupied cells as one bitset over the minor axis per occupied major track (the minor axis
+        // has at most MaxTracks * 4 tracks). Every word scanned or written is charged to a work
+        // budget, so hostile placement fails with FPDF1302 instead of running long.
+        var occupied = new Dictionary<int, ulong[]>();
         var placedMajor = new int[cells.Count];
         var placedMinor = new int[cells.Count];
         var majorSpan = new int[cells.Count];
         var minorSpan = new int[cells.Count];
         var done = new bool[cells.Count];
+        long work = 0;
+        void Charge(long amount)
+        {
+            var before = work;
+            work += amount;
+            if (work > MaxPlacementWork)
+                throw new FactsPdfException("FPDF1302", "Grid auto-placement exceeds the supported amount of work.", offset);
+            if (before >> 16 != work >> 16) cancellation.ThrowIfCancellationRequested();
+        }
         void Bounds(int major, int minor, int majorLength, int minorLength)
         {
             if (major < 0 || minor < 0 || major + majorLength > MaxGridMajor || minor + minorLength > CssGridValues.MaxTracks * 4)
                 throw new FactsPdfException("FPDF1302", "The grid has more tracks than supported.", offset);
         }
-        bool Free(int major, int minor, int majorLength, int minorLength)
+        // -1 when the area is free, else the last minor index found occupied inside it (any start up
+        // to that index overlaps it too, so a search continues after it).
+        int Conflict(int major, int minor, int majorLength, int minorLength)
         {
             Bounds(major, minor, majorLength, minorLength);
+            var found = -1;
+            var end = minor + minorLength;
             for (var a = major; a < major + majorLength; a++)
             {
-                if (!occupied.TryGetValue(a, out var intervals)) continue;
-                foreach (var (start, end) in intervals)
-                    if (start < minor + minorLength && minor < end) return false;
+                if (!occupied.TryGetValue(a, out var bits)) { Charge(1); continue; }
+                for (var w = minor >> 6; w <= (end - 1) >> 6 && w < bits.Length; w++)
+                {
+                    Charge(1);
+                    var word = bits[w];
+                    if (word == 0) continue;
+                    var low = Math.Max(minor, w << 6) - (w << 6);
+                    var high = Math.Min(end, (w + 1) << 6) - (w << 6);
+                    var mask = (high == 64 ? ulong.MaxValue : (1UL << high) - 1) & ~((1UL << low) - 1);
+                    var hit = word & mask;
+                    if (hit != 0) found = Math.Max(found, (w << 6) + 63 - System.Numerics.BitOperations.LeadingZeroCount(hit));
+                }
             }
-            return true;
+            return found;
         }
         void Occupy(int i, int major, int minor)
         {
             Bounds(major, minor, majorSpan[i], minorSpan[i]);
             placedMajor[i] = major; placedMinor[i] = minor; done[i] = true;
+            var end = minor + minorSpan[i];
+            var words = ((end - 1) >> 6) + 1;
             for (var a = major; a < major + majorSpan[i]; a++)
             {
-                if (!occupied.TryGetValue(a, out var intervals)) occupied[a] = intervals = [];
-                intervals.Add((minor, minor + minorSpan[i]));
+                if (!occupied.TryGetValue(a, out var bits)) occupied[a] = bits = new ulong[words];
+                else if (bits.Length < words) { Array.Resize(ref bits, words); occupied[a] = bits; }
+                for (var c = minor; c < end; c++) bits[c >> 6] |= 1UL << (c & 63);
+                Charge(1 + minorSpan[i] / 64);
             }
         }
         for (var i = 0; i < cells.Count; i++)
@@ -314,7 +344,8 @@ internal static partial class FlexLayout
             cancellation.ThrowIfCancellationRequested();
             var major = majorPlacement.Start + majorShift;
             var minor = dense ? 0 : lockedCursor.GetValueOrDefault(major);
-            while (!Free(major, minor, majorSpan[i], minorSpan[i])) minor++;
+            for (var hit = Conflict(major, minor, majorSpan[i], minorSpan[i]); hit >= 0; hit = Conflict(major, minor, majorSpan[i], minorSpan[i]))
+                minor = hit + 1;
             Occupy(i, major, minor);
             lockedCursor[major] = minor + minorSpan[i];
             minorCount = Math.Max(minorCount, minor + minorSpan[i]);
@@ -332,22 +363,22 @@ internal static partial class FlexLayout
                 var minor = minorPlacement.Start + minorShift;
                 if (!dense && minor < cursorMinor) cursorMajor++;
                 cursorMinor = minor;
-                while (!Free(cursorMajor, minor, majorSpan[i], minorSpan[i])) cursorMajor++;
+                while (Conflict(cursorMajor, minor, majorSpan[i], minorSpan[i]) >= 0) cursorMajor++;
                 Occupy(i, cursorMajor, minor);
                 continue;
             }
-            var guard = 0;
             while (true)
             {
-                if (++guard > 10_000_000) throw new FactsPdfException("FPDF1302", "Grid auto-placement exceeds supported bounds.", offset);
                 if (cursorMinor + minorSpan[i] > minorCount)
                 {
                     cursorMajor++;
                     cursorMinor = 0;
+                    Charge(1);
                     continue;
                 }
-                if (Free(cursorMajor, cursorMinor, majorSpan[i], minorSpan[i])) break;
-                cursorMinor++;
+                var hit = Conflict(cursorMajor, cursorMinor, majorSpan[i], minorSpan[i]);
+                if (hit < 0) break;
+                cursorMinor = hit + 1;
             }
             Occupy(i, cursorMajor, cursorMinor);
             cursorMinor += minorSpan[i];
@@ -393,16 +424,13 @@ internal static partial class FlexLayout
         void Collapse(bool[] collapsed, bool autoFit, int start, int repeatStart, int repeatTracks, bool rowsAxis)
         {
             if (!autoFit) return;
-            for (var t = start + repeatStart; t < start + repeatStart + repeatTracks; t++)
+            var used = new bool[collapsed.Length];
+            foreach (var cell in cells)
             {
-                var used = false;
-                foreach (var cell in cells)
-                {
-                    var (s, span) = rowsAxis ? (cell.Row, cell.RowSpan) : (cell.Column, cell.ColumnSpan);
-                    if (t >= s && t < s + span) { used = true; break; }
-                }
-                collapsed[t] = !used;
+                var (first, span) = rowsAxis ? (cell.Row, cell.RowSpan) : (cell.Column, cell.ColumnSpan);
+                for (var t = first; t < first + span; t++) used[t] = true;
             }
+            for (var t = start + repeatStart; t < start + repeatStart + repeatTracks; t++) collapsed[t] = !used[t];
         }
         Collapse(collapsedColumns, style.GridColumns?.AutoFit == true, columnStart, columnRepeatStart, columnRepeatTracks, false);
         Collapse(collapsedRows, style.GridRows?.AutoFit == true, rowStart, rowRepeatStart, rowRepeatTracks, true);
@@ -875,10 +903,15 @@ internal static partial class FlexLayout
             rowGap = 0;
             return units;
         }
+        // Rows no item spans across form a group; cells are bucketed by their first row once.
         var groupEnd = new int[rowCount];
+        var byRow = new List<GridCell>?[rowCount];
         for (var r = 0; r < rowCount; r++) groupEnd[r] = r + 1;
         foreach (var cell in cells)
-            for (var r = cell.Row; r < cell.Row + cell.RowSpan - 1; r++) groupEnd[r] = Math.Max(groupEnd[r], cell.Row + cell.RowSpan);
+        {
+            groupEnd[cell.Row] = Math.Max(groupEnd[cell.Row], cell.Row + cell.RowSpan);
+            (byRow[cell.Row] ??= []).Add(cell);
+        }
         var start = 0;
         while (start < rowCount)
         {
@@ -887,14 +920,22 @@ internal static partial class FlexLayout
             for (var r = start; r < end; r++) end = Math.Max(end, groupEnd[r]);
             var top = rowStarts[start];
             var groupHeight = rowStarts[end - 1] + rowSize[end - 1] - top;
-            var items = new List<Item>();
-            foreach (var cell in cells)
-                if (cell.Row >= start && cell.Row < end)
-                {
-                    cell.Laid!.LineTop -= top;
-                    items.Add(cell.Laid);
-                }
-            if (plan.CollapsedRows.Skip(start).Take(end - start).All(c => c) && items.Count == 0) { start = end; continue; }
+            var groupCells = new List<GridCell>();
+            var allCollapsed = true;
+            for (var r = start; r < end; r++)
+            {
+                allCollapsed &= plan.CollapsedRows[r];
+                if (byRow[r] is { } rowCells) groupCells.AddRange(rowCells);
+            }
+            // Boxes paint in order-modified document order, as across the whole grid.
+            groupCells.Sort(static (a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Index.CompareTo(b.Index));
+            var items = new List<Item>(groupCells.Count);
+            foreach (var cell in groupCells)
+            {
+                cell.Laid!.LineTop -= top;
+                items.Add(cell.Laid);
+            }
+            if (allCollapsed && items.Count == 0) { start = end; continue; }
             var unit = Assemble(items, groupHeight, options, budget, cancellation);
             units.Add(end - start == 1 && items.Count > 0 ? Splittable(unit, items, options, resolved, budget, cancellation) : unit);
             start = end;

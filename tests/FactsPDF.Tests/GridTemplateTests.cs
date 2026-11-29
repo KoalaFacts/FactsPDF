@@ -275,4 +275,33 @@ public sealed class GridTemplateTests
             new PdfOptions { PageWidth = 2000, PageHeight = 500, Margin = 20 });
         Assert.That(Run(pages, "B").Baseline, Is.EqualTo(FirstBaseline - 14.4).Within(1e-9));
     }
+
+    // Auto-placement of many items with assorted spans stays linear enough to finish quickly: the
+    // layout observes the test's cancellation token, which CancelAfter trips.
+    [TestCase("row dense")]
+    [TestCase("row")]
+    [CancelAfter(20_000)]
+    public void ManyAutoPlacedItemsWithSpansFinishQuickly(string flow)
+    {
+        var html = new StringBuilder($"<div style='display:grid;grid-template-columns:repeat(12,10pt);grid-auto-flow:{flow}'>");
+        for (var i = 0; i < 2000; i++)
+        {
+            // Every third item is fixed to a column, which makes the sparse cursor collide often.
+            var column = i % 3 == 0 ? $"grid-column:{i % 12 + 1} / span {i % 4 + 1}" : $"grid-column:span {i % 5 + 1}";
+            html.Append($"<div style='{column};grid-row:span {i % 3 + 1}'></div>");
+        }
+        html.Append("</div>");
+        var token = TestContext.CurrentContext.CancellationToken;
+        var pages = TextLayout.Layout(HtmlDocumentReader.ReadTree(Neutral + html, Page, token), Page, token);
+        Assert.That(pages, Is.Not.Empty);
+    }
+
+    [Test]
+    public void MoreRowsThanTheGridLimitFail()
+    {
+        // Eleven auto-placed items each spanning 1000 rows need 11000 rows; the limit is 10000.
+        var html = new StringBuilder("<div style='display:grid'>");
+        for (var i = 0; i < 11; i++) html.Append("<div style='grid-row:span 1000'></div>");
+        Fails(html.Append("</div>").ToString(), "FPDF1302");
+    }
 }
