@@ -47,13 +47,13 @@ internal static class PdfPaintSerializer
                 if (disc.Kind is not (ListMarkerKind.Disc or ListMarkerKind.Circle))
                     throw new InvalidOperationException("Invalid vector list marker kind.");
                 // A stroked outline, not a white fill: the open centre leaves
-                // existing painted backgrounds visible. Inset the curve so
-                // the full stroke stays within the measured marker width.
+                // existing painted backgrounds visible. As Blink draws it, the
+                // 1px (0.75pt) stroke is centred on the symbol square's inscribed circle.
                 var hollow = disc.Kind == ListMarkerKind.Circle;
-                var radius = hollow ? r * 0.8 : r;
+                var radius = r;
                 var k = radius * 0.5522847498307936;
                 if (hollow)
-                    alpha.BeginPaint(output, color).AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number).Append(" RG ").AppendInvariant(r * 0.25, Number).Append(" w ").AppendInvariant(x + radius, Number).Append(' ').AppendInvariant(y, Number).Append(" m ");
+                    alpha.BeginPaint(output, color).AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number).Append(" RG 0.75 w ").AppendInvariant(x + radius, Number).Append(' ').AppendInvariant(y, Number).Append(" m ");
                 else
                     alpha.BeginPaint(output, color).AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number).Append(" rg ").AppendInvariant(x + r, Number).Append(' ').AppendInvariant(y, Number).Append(" m ");
                 output.AppendInvariant(x + radius, Number).Append(' ').AppendInvariant(y + k, Number).Append(' ').AppendInvariant(x + k, Number).Append(' ').AppendInvariant(y + radius, Number).Append(' ').AppendInvariant(x, Number).Append(' ').AppendInvariant(y + radius, Number).Append(" c ");

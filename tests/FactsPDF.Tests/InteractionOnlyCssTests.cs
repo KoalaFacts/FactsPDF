@@ -9,8 +9,8 @@ namespace FactsPDF.Tests;
 /// which ask for no ink skipping or face synthesis (the renderer does neither), and the legacy
 /// text-decoration-skip (and -webkit-) at none, auto or objects, since no atomic inline can sit
 /// in a line, and font-kerning at auto or none, since no glyph pair is ever kerned. quotes at
-/// auto, none, match-parent or pairs of strings is dropped, since no quotation mark is ever
-/// inserted (no q element or quote content is accepted). The
+/// auto, none, match-parent or pairs of strings changes nothing on a page without q elements or
+/// quote content (see QuoteElementTests for the marks it picks). The
 /// font-synthesis longhands (-weight, -style, -small-caps, -position) accept none like the
 /// shorthand. Every keyword value of them (and a CSS-wide keyword) is
 /// validated and dropped, so the page renders byte-identical to the page without them.

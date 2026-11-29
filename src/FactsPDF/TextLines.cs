@@ -840,7 +840,9 @@ internal static class TextLines
                 }
             }
             var (ascent, descent) = Metrics(paragraph.Style, paragraph.SourceOffset);
-            if (firstLine && firstMarker is { } marker)
+            // Every marker on the first line (an outer item's marker can share its nested list's first
+            // line) is an inline box of its own font and size on the line's baseline.
+            for (var marker = firstLine ? firstMarker : null; marker is not null; marker = marker.Outer)
             {
                 var (markerAscent, markerDescent) = Metrics(marker.Style, marker.SourceOffset);
                 if (marker.Text is null)

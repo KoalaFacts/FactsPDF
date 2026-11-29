@@ -139,7 +139,7 @@ internal sealed record CssCompound(string? Type, string[] Ids, string[] Classes,
 
 // The pseudo-element a selector ends in: generated ::before and ::after boxes (also written
 // :before and :after) are styled by their own rules, never the element's.
-internal enum CssPseudoElement { None, Before, After }
+internal enum CssPseudoElement { None, Before, After, Marker }
 
 internal sealed class CssSelector
 {

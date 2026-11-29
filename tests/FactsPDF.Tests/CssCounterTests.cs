@@ -114,11 +114,26 @@ public sealed partial class CssCounterTests
     }
 
     [Test]
-    public void ChangingTheListItemCounterFails()
+    public void ResettingTheListItemCounterFails()
     {
-        Assert.That(Failure(Base + "li{counter-increment:list-item 2}</style><ol><li>a</li></ol>").Code, Is.EqualTo("FPDF1201"));
         Assert.That(Failure(Base + "ol{counter-reset:list-item 4}</style><ol><li>a</li></ol>").Code, Is.EqualTo("FPDF1201"));
+        Assert.That(Failure(Base + "p{counter-increment:list-item 2}</style><p>a</p>").Code, Is.EqualTo("FPDF1201"));
         Assert.That(Failure(Base + "li::before{content:counter(list-item)}</style><ol reversed><li>a</li></ol>").Code, Is.EqualTo("FPDF1201"));
+    }
+
+    // Chrome's list-item-counter and list-item-before probes: a list item's own increment of list-item steps
+    // counter(list-item) as it steps the marker.
+    [Test]
+    public void AListItemsIncrementOfListItemStepsTheCounter()
+        => Assert.That(string.Join("|", Lines(Base + "li::before{content:'[' counter(list-item) '] '}li.b{counter-increment:list-item 5}</style><ol><li>a</li><li class='b'>b</li><li>c</li></ol>")),
+            Does.Contain("[1] a").And.Contain("[6] b").And.Contain("[7] c"));
+
+    // Chrome's counter-styles probe: counter() in lower-greek, upper-roman, decimal-leading-zero and lower-alpha at 23 to 25.
+    [Test]
+    public void PredefinedCounterStylesPrintLikeChrome()
+    {
+        var lines = Lines(Base + "body{counter-reset:x 22}p{counter-increment:x}p::before{content:counter(x, upper-roman) ' ' counter(x, decimal-leading-zero) ' ' counter(x, lower-alpha) ' '}</style><p>A</p><p>B</p><p>C</p>");
+        Assert.That(string.Join("|", lines), Does.Contain("XXIII 23 w A").And.Contain("XXIV 24 x B").And.Contain("XXV 25 y C"));
     }
 
     [Test]
@@ -189,7 +204,7 @@ public sealed partial class CssCounterTests
         Assert.That(Failure($"{Base}p{{{css}}}</style><p>x</p>").Code, Is.EqualTo("FPDF1202"));
 
     [TestCase("content:counter(n,disc)")]
-    [TestCase("content:counter(n,lower-greek)")]
+    [TestCase("content:counter(n,hebrew)")]
     [TestCase("content:counter()")]
     [TestCase("content:counters(n)")]
     [TestCase("content:counter(n,decimal,x)")]

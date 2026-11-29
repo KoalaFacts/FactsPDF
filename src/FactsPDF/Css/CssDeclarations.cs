@@ -19,6 +19,8 @@ internal enum CssProperty
     Opacity, Transform, TransformOrigin, BoxShadow,
     // The font matching inputs besides weight and style (inherited text properties, see FontRoles).
     FontStretch, FontFamily, FontSynthesisWeight, FontSynthesisStyle,
+    // quotes (inherited): the marks q elements and open-quote/close-quote content insert.
+    Quotes,
     // position, the four physical box offsets (inset and the logical insets expand into them) and z-index.
     Position, InsetTop, InsetRight, InsetBottom, InsetLeft, ZIndex,
     // The animation longhands the cascade carries (CssAnimations): lists of layers, applied as a
@@ -305,7 +307,7 @@ internal static class CssDeclarations
         or CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow
         or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
         or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
-        or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet
+        or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes
         or CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
         || IsPositionProperty(property)
         || CssFlexValues.IsFlexOrGridProperty(property);
@@ -552,6 +554,19 @@ internal static class CssDeclarations
                 CssProperty.CounterReset => current.Counters with { Reset = source is null ? list : source.Reset },
                 CssProperty.CounterIncrement => current.Counters with { Increment = source is null ? list : source.Increment },
                 _ => current.Counters with { Set = source is null ? list : source.Set }
+            };
+            return current;
+        }
+        if (property == CssProperty.Quotes)
+        {
+            // An inherited property: auto (the English marks) is null, none the empty string, pairs of strings
+            // their text joined by NUL after the leading quote the compiled value keeps.
+            current.Quotes = value switch
+            {
+                "inherit" or "unset" or "match-parent" => parent.Quotes,
+                "initial" or "auto" => null,
+                "none" => "",
+                _ => value[1..]
             };
             return current;
         }

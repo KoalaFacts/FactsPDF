@@ -1203,7 +1203,8 @@ internal sealed class CssStylesheets
         foreach (var selector in selectors)
         {
             usesStructure |= selector.UsesStructure;
-            if (selector.PseudoElement != CssPseudoElement.None) HasPseudoRules = true;
+            if (selector.PseudoElement is CssPseudoElement.Before or CssPseudoElement.After) HasPseudoRules = true;
+            if (selector.PseudoElement == CssPseudoElement.Marker) HasMarkerRules = true;
             var entry = new Rule(selector, declarations, layer);
             var last = selector.Rightmost;
             if (last.Ids.Length > 0) Add(ids, last.Ids[0], entry);
@@ -1249,6 +1250,8 @@ internal sealed class CssStylesheets
 
     /// <summary>Whether any rule selects a ::before or ::after pseudo-element.</summary>
     internal bool HasPseudoRules { get; private set; }
+    /// <summary>Whether any rule's selector ends in ::marker.</summary>
+    internal bool HasMarkerRules { get; private set; }
 
     /// <summary>
     /// The winning author <c>display</c> value of the element last on the path (rules and its style
@@ -1399,6 +1402,20 @@ internal sealed class CssStylesheets
                 if (X.Animation[slot] is not { } known || animated.Beats(known)) X.Animation[slot] = animated;
                 return;
             }
+            // ::marker applies only the font properties, color, content, the spacing properties and a few
+            // text properties (CSS Lists 3, section 3.1.1); Chrome ignores the others there, and so does the
+            // marker here. The text properties it applies that the marker does not model fail.
+            if (pseudo == CssPseudoElement.Marker && !MarkerProperty(declaration.Property))
+            {
+                if (declaration.Name != "all" && declaration.Property is CssProperty.TextTransform or CssProperty.WhiteSpaceCollapse
+                    or CssProperty.TextWrapMode or CssProperty.LineHeight or CssProperty.TextDecoration or CssProperty.TextDecorationColor
+                    or CssProperty.TextDecorationStyle or CssProperty.TextDecorationThickness or CssProperty.TextUnderlineOffset
+                    or CssProperty.TabSize or CssProperty.Hyphens or CssProperty.WordBreak or CssProperty.OverflowWrap or CssProperty.LineBreak)
+                    throw new FactsPdfException("FPDF1202",
+                        $"{declaration.Name} is not supported on ::marker; it takes color, content, the font properties, letter-spacing and word-spacing.",
+                        declaration.Offset);
+                return;
+            }
             // revert and revert-layer roll the author origin back: the winner is discarded after the
             // cascade, so nothing the element would apply needs checking here.
             if (declaration.Value is "revert" or "revert-layer")
@@ -1467,7 +1484,7 @@ internal sealed class CssStylesheets
             // records them, since a child may inherit them, but only an img has replaced content to
             // place (an inline svg ignores them as well).
             if (declaration.Property is CssProperty.ObjectFit or CssProperty.ObjectPosition or CssProperty.TableLayout
-                or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet)
+                or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes)
             {
                 var fitCandidate = new Winner(declaration, isInline, specificity); var fitOld = winners[(int)declaration.Property];
                 if (!fitOld.HasValue || fitCandidate.Beats(fitOld.Value)) winners[(int)declaration.Property] = fitCandidate;
@@ -2024,6 +2041,13 @@ internal sealed class CssStylesheets
             Own().MarkerKind = markerKind;
             box.MarkerInside = markerInside;
         }
+        // A string marker's text and quotes are inherited with the marker kind (the rarely set part of the box).
+        var markerString = markerKind == ListMarkerKind.String && listTypeHint is null ? parentBox.MarkerString : null;
+        if (box.MarkerString != markerString || box.Quotes != parentBox.Quotes)
+        {
+            Own().MarkerString = markerString;
+            box.Quotes = parentBox.Quotes;
+        }
         // An element whose box declarations, parent box, element name, root font size and computed
         // font size and colour match an earlier element's computes the same box, so it shares that
         // published (immutable) box instead of a private copy: every cell of a table column usually
@@ -2087,12 +2111,16 @@ internal sealed class CssStylesheets
                 if (box.Flex.Display != display) box.Flex = box.Flex with { Display = display };
             }
             else if (declaration.Property == CssProperty.ListStyleType)
+            {
                 Own().MarkerKind = declaration.Value switch
                 {
                     "inherit" or "unset" => parentBox.MarkerKind,
                     "initial" => ListMarkerKind.Disc,
                     _ => ListMarkerTypes.Parse(declaration.Value, declaration.Offset)
                 };
+                box.MarkerString = box.MarkerKind != ListMarkerKind.String ? null
+                    : declaration.Value is "inherit" or "unset" ? parentBox.MarkerString : declaration.Value;
+            }
             else if (declaration.Property == CssProperty.ListStylePosition)
                 Own().MarkerInside = declaration.Value switch
                 {
@@ -2821,6 +2849,11 @@ internal sealed class CssStylesheets
     // Mirrors the branches of Compute that assign the element's box rather than its text style.
     private static bool BoxSizingNoOpHost(string element) => HtmlDocumentReader.InlineTag(element)
         || element is "html" or "tr" or "thead" or "tbody" or "tfoot" or "colgroup";
+
+    // The properties ::marker applies that the marker models (CSS Lists 3, section 3.1.1).
+    private static bool MarkerProperty(CssProperty property) => property is CssProperty.Color or CssProperty.Content
+        or CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily
+        or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.LetterSpacing or CssProperty.WordSpacing;
 
     private static bool WritesBox(string element, CssProperty property) =>
         property is CssProperty.Display or CssProperty.ListStyleType or CssProperty.ListStylePosition

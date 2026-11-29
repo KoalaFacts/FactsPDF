@@ -155,6 +155,14 @@ internal static class CssSyntaxAdapter
                 {
                     ValidateInteractionOnly(name, node);
                     if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
+                    // quotes picks the marks q elements and open-quote/close-quote content insert: it cascades.
+                    if (name == "quotes")
+                    {
+                        var quotes = QuotesValue(node);
+                        if (quotes == "revert-layer") budget.UsesRevertLayer = true;
+                        output.Add(CssDeclaration.Create(CssProperty.Quotes, name, quotes, node.Important,
+                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    }
                     // An animation shows its time-zero keyframe state, so its longhands cascade (CssAnimations).
                     if (CssAnimations.IsCarried(name))
                         foreach (var (target, longhand, value) in CssAnimations.Expand(node, name))
@@ -209,7 +217,8 @@ internal static class CssSyntaxAdapter
                 }
                 // content: none, normal or one or more strings, the text of a ::before or ::after box.
                 // The strings are kept decoded and joined, after a leading quote that tells them from
-                // the keywords. Counters, attr(), url() and quotes fail.
+                // the keywords. counter(), counters(), attr() and the quote keywords are encoded items
+                // (CounterContent); url() fails.
                 if (name == "content")
                 {
                     CompileContent(node, budget, output);
@@ -262,6 +271,18 @@ internal static class CssSyntaxAdapter
                     if (fontValue == "revert-layer") budget.UsesRevertLayer = true;
                     output.Add(CssDeclaration.Create(property, name, fontValue, node.Important,
                         fixedOrder != 0 ? fixedOrder : budget.Declaration(fontOffset), fontOffset));
+                    continue;
+                }
+                // A string list-style-type (also in the list-style shorthand, with an optional inside or outside)
+                // is the marker's whole text, compiled as a leading quote and the decoded string.
+                if (name is "list-style-type" or "list-style" && StringListStyle(node, name) is { } listString)
+                {
+                    var stringOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                    output.Add(CssDeclaration.Create(CssProperty.ListStyleType, "list-style-type", "\"" + listString.Text,
+                        node.Important, stringOrder, node.Span.Start));
+                    if (name == "list-style")
+                        output.Add(CssDeclaration.Create(CssProperty.ListStylePosition, "list-style-position", listString.Position,
+                            node.Important, stringOrder, node.Span.Start));
                     continue;
                 }
                 // RGB and HSL functions are lowered to their equivalent hex colour
@@ -795,14 +816,14 @@ internal static class CssSyntaxAdapter
                     continue;
                 }
                 // List shorthands reset BOTH inherited marker type and position.
-                // Support only marker type plus optional inside/outside; never
-                // silently accept a URL, counter or arbitrary list-style image.
+                // Support only marker type (a keyword or a string) plus optional inside/outside; never
+                // silently accept a URL or list-style image.
                 if (name == "list-style")
                 {
                     if (terms.Count is < 1 or > 2 || valueTokens.Length != terms.Count ||
                         valueTokens.Any(t => t.Token.Kind != CssSyntaxTokenKind.Ident))
                         throw new FactsPdfException("FPDF1202",
-                            "list-style accepts one marker type and optional inside/outside.", node.Span.Start);
+                            "list-style accepts one marker type and optional inside/outside; list-style-image is not supported.", node.Span.Start);
                     if (terms.Count == 1 && Wide(terms[0]))
                     {
                         Emit(CssProperty.ListStyleType, terms[0], valueTokens[0].Token.Span.Start, "list-style-type");
@@ -1402,7 +1423,7 @@ internal static class CssSyntaxAdapter
         "position", "top", "right", "bottom", "left", "z-index",
         "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "color", "line-height", "text-align", "text-align-last",
         "border-collapse", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
-        "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "flex-direction",
+        "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
         "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
         "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
@@ -1500,8 +1521,7 @@ internal static class CssSyntaxAdapter
             or "font-synthesis-small-caps" or "font-synthesis-position"
             or "text-decoration-skip-ink" or "text-decoration-skip"
             or "font-kerning"
-            // Quotation marks are only inserted by q elements and open-quote/close-quote content,
-            // and neither is accepted, so no quote is ever drawn (see the keyword arm and pairs).
+            // Validated with the keyword arm and pairs below, then compiled for the cascade (QuotesValue).
             or "quotes"
         // Cell spacing at its initial value: separated cell boxes already touch (zero spacing),
         // so one or two zero lengths are validated and dropped; any other spacing fails.
@@ -2278,6 +2298,7 @@ internal static class CssSyntaxAdapter
         "text-transform" => CssProperty.TextTransform,
         "display" => CssProperty.Display,
         "content" => CssProperty.Content,
+        "quotes" => CssProperty.Quotes,
         "flex-direction" => CssProperty.FlexDirection, "flex-wrap" => CssProperty.FlexWrap,
         "justify-content" => CssProperty.JustifyContent, "align-items" => CssProperty.AlignItems,
         "align-self" => CssProperty.AlignSelf, "align-content" => CssProperty.AlignContent, "flex-grow" => CssProperty.FlexGrow,
@@ -2612,14 +2633,61 @@ internal static class CssSyntaxAdapter
         return node;
     }
 
+    // The string and position of a list-style-type or list-style declaration whose marker type is a string,
+    // or null when it holds no string (a keyword type is compiled with the other keywords).
+    private static (string Text, string Position)? StringListStyle(CssDeclarationNode node, string name)
+    {
+        string? text = null;
+        string? position = null;
+        foreach (var component in node.Values)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } literal } && text is null)
+            {
+                text = literal.Value;
+                continue;
+            }
+            if (name == "list-style" && position is null
+                && component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word }
+                && word.Value.ToLowerInvariant() is "inside" or "outside")
+            {
+                position = word.Value.ToLowerInvariant();
+                continue;
+            }
+            if (text is null && component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.String }) return null;
+            throw new FactsPdfException("FPDF1202", name == "list-style"
+                ? "list-style accepts one marker type and optional inside/outside; list-style-image is not supported."
+                : "list-style-type takes one keyword or one string.", component.Span.Start);
+        }
+        return text is null ? null : (text, position ?? "outside");
+    }
+
+    // The compiled value of a validated quotes declaration: its keyword in lower case, or a leading quote
+    // and the decoded strings joined by NUL (open and close of each level in turn).
+    private static string QuotesValue(CssDeclarationNode node)
+    {
+        var strings = new System.Text.StringBuilder();
+        var count = 0;
+        foreach (var component in node.Values)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } text })
+            {
+                strings.Append(count++ == 0 ? "\"" : "\0").Append(text.Value);
+                continue;
+            }
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word }) return word.Value.ToLowerInvariant();
+        }
+        return strings.ToString();
+    }
+
     private static void CompileContent(CssDeclarationNode node, CssBudget budget, List<CssDeclaration> output)
     {
-        // The items in order: literal text and counter references. Without a counter the value is the
-        // plain joined text; with one it is encoded (see CounterContent).
+        // The items in order: literal text, counter references, attr() and quotes. Strings alone are the
+        // plain joined text; with any other item the value is encoded (see CounterContent).
         var items = new List<(char Kind, string A, string B, string C)>();
         string? keyword = null;
-        var strings = 0;
-        var counters = false;
+        var encoded = false;
         var start = node.Span.Start;
         var first = true;
         for (var i = 0; i < node.Values.Count; i++)
@@ -2630,31 +2698,59 @@ internal static class CssSyntaxAdapter
             if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } literal } && keyword is null)
             {
                 items.Add(('T', literal.Value, "", ""));
-                strings++;
                 continue;
             }
-            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word } && strings == 0 && items.Count == 0 && keyword is null
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word } && items.Count == 0 && keyword is null
                 && word.Value.ToLowerInvariant() is "none" or "normal" or "inherit" or "initial" or "unset")
             {
                 keyword = word.Value.ToLowerInvariant();
+                continue;
+            }
+            // open-quote, close-quote, no-open-quote and no-close-quote insert (or only count) quotation marks.
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } quote } && keyword is null
+                && quote.Value.ToLowerInvariant() is "open-quote" or "close-quote" or "no-open-quote" or "no-close-quote")
+            {
+                items.Add(('Q', quote.Value.ToLowerInvariant() switch
+                {
+                    "open-quote" => "o", "close-quote" => "c", "no-open-quote" => "no", _ => "nc"
+                }, "", ""));
+                encoded = true;
                 continue;
             }
             if (component is CssFunctionComponent function && keyword is null
                 && function.Name.ToLowerInvariant() is "counter" or "counters")
             {
                 items.Add(CounterReference(function));
-                counters = true;
+                encoded = true;
+                continue;
+            }
+            // attr(name): the originating element's attribute as a string. The typed and fallback forms of
+            // CSS Values 5 (attr(name type, fallback)) are not supported.
+            if (component is CssFunctionComponent attr && keyword is null && attr.Name.Equals("attr", StringComparison.OrdinalIgnoreCase))
+            {
+                string? name = null;
+                foreach (var part in attr.Values)
+                {
+                    if (part is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+                    if (name is null && part is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } ident }) { name = ident.Value; continue; }
+                    throw new FactsPdfException("FPDF1202",
+                        "attr() supports only an attribute name; a type or fallback is not supported.", part.Span.Start);
+                }
+                if (name is null)
+                    throw new FactsPdfException("FPDF1202", "attr() needs an attribute name.", attr.Span.Start);
+                items.Add(('A', name.ToLowerInvariant(), "", ""));
+                encoded = true;
                 continue;
             }
             throw new FactsPdfException("FPDF1202",
-                "content supports only none, normal, strings, counter() and counters(); attr(), url() and quotes are not supported.",
+                "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported.",
                 component.Span.Start);
         }
         if (keyword is null && items.Count == 0)
             throw new FactsPdfException("FPDF1202", "Empty CSS declaration.", node.Span.Start);
         string value;
         if (keyword is not null) value = keyword;
-        else if (!counters)
+        else if (!encoded)
         {
             var text = new System.Text.StringBuilder();
             foreach (var item in items) text.Append(item.A);
@@ -2663,14 +2759,19 @@ internal static class CssSyntaxAdapter
         else
         {
             budget.UsesCounters = true;
-            var encoded = new System.Text.StringBuilder().Append(CounterContent.Marker);
+            var content = new System.Text.StringBuilder().Append(CounterContent.Marker);
             foreach (var (kind, a, b, c) in items)
             {
-                if (kind == 'T') CounterContent.AppendText(encoded, a);
-                else if (kind == 'C') CounterContent.AppendCounter(encoded, a, c);
-                else CounterContent.AppendCounters(encoded, a, b, c);
+                switch (kind)
+                {
+                    case 'T': CounterContent.AppendText(content, a); break;
+                    case 'C': CounterContent.AppendCounter(content, a, c); break;
+                    case 'S': CounterContent.AppendCounters(content, a, b, c); break;
+                    case 'A': CounterContent.AppendAttribute(content, a); break;
+                    default: CounterContent.AppendQuote(content, a); break;
+                }
             }
-            value = encoded.ToString();
+            value = content.ToString();
         }
         output.Add(CssDeclaration.Create(CssProperty.Content, "content", value,
             node.Important, budget.Declaration(start), start));
@@ -2712,7 +2813,7 @@ internal static class CssSyntaxAdapter
                 : throw new FactsPdfException("FPDF1202", "A counter style must be an identifier.", argument.Span.Start);
             if (!CounterStyles.Supported(style))
                 throw new FactsPdfException("FPDF1202",
-                    "counter styles supported are decimal, decimal-leading-zero, lower-alpha, lower-latin, upper-alpha, upper-latin, lower-roman, upper-roman and none.",
+                    $"counter styles supported are {CounterStyles.SupportedList}.",
                     argument.Span.Start);
         }
         return plural ? ('S', name, separator, style) : ('C', name, "", style);

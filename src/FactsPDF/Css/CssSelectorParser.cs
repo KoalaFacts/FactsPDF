@@ -167,8 +167,8 @@ internal static class CssSelectorParser
     }.ToFrozenSet(StringComparer.Ordinal);
 
     // The pseudo-elements Chrome 158 accepts without arguments (checked with CSSStyleSheet.replaceSync); every
-    // vendor-prefixed -webkit- name is accepted too. ::before and ::after are the renderer's generated boxes and
-    // ::marker, ::first-line and ::first-letter paint on a printed page, which the renderer does not model: they
+    // vendor-prefixed -webkit- name is accepted too. ::before, ::after and ::marker are the renderer's generated
+    // boxes, and ::first-line and ::first-letter paint on a printed page, which the renderer does not model: they
     // are valid and fail as unsupported. Every other one (selection, placeholder, backdrop, scrollbars, spelling
     // and grammar errors, view transitions, shadow parts and the like) paints nothing in a printed static
     // document, so its rules never match.
@@ -285,7 +285,7 @@ internal static class CssSelectorParser
             }
             // A valid pseudo-element the renderer paints but does not model fails, once the selector is known to be valid.
             if (unsupportedPseudoElement is { } unsupported)
-                throw Unsupported($"The ::{unsupported} pseudo-element is not supported (only ::before and ::after).", at);
+                throw Unsupported($"The ::{unsupported} pseudo-element is not supported (only ::before, ::after and ::marker).", at);
             var selector = new CssSelector(parts.ToArray(), at, pseudoElement);
             // A relative selector without a nesting selector is a descendant of the parent rule's element.
             if (top && nested && !relative && selector.NestingCount == 0)
@@ -407,8 +407,8 @@ internal static class CssSelectorParser
             throw Invalid($"The namespace prefix '{name}' is not declared by an @namespace rule.", prefix.Span.Start);
         }
 
-        // The pseudo-element at items[i] (after its colons). ::before and ::after, also written with one colon, are the
-        // renderer's generated boxes (returned); ::marker, ::first-line and ::first-letter are remembered as unsupported;
+        // The pseudo-element at items[i] (after its colons). ::before and ::after, also written with one colon, and
+        // ::marker are the renderer's generated boxes (returned); ::first-line and ::first-letter are remembered as unsupported;
         // every other valid pseudo-element paints nothing on a printed page (None: the selector never matches).
         private CssPseudoElement PseudoElement(IReadOnlyList<CssSyntaxComponent> items, ref int i, int end, bool double_,
             ListKind kind, int depth, bool inHas, int colon, out bool friendly)
@@ -425,6 +425,8 @@ internal static class CssSelectorParser
             if (depth > 0 || kind == ListKind.Relative) throw Invalid("A pseudo-element is not allowed here.", colon);
             if (!function && name is "before" or "after")
                 return name == "before" ? CssPseudoElement.Before : CssPseudoElement.After;
+            // ::marker styles a list item's marker box (its text style and content); only the double-colon form exists.
+            if (!function && double_ && name == "marker") return CssPseudoElement.Marker;
             if (function)
             {
                 if (!ValidFunctionalPseudoElement(name, (CssFunctionComponent)item, depth, inHas))
@@ -436,7 +438,7 @@ internal static class CssSelectorParser
             if (!double_ && !(name is "first-line" or "first-letter")) throw Invalid("Unknown pseudo-class.", colon);
             friendly = name.StartsWith("-webkit-", StringComparison.Ordinal) || PseudoClassFriendlyElements.Contains(name);
             chainablePseudoElement = name is "slotted" or "part" or "details-content";
-            if (name is "marker" or "first-line" or "first-letter") unsupportedPseudoElement = name;
+            if (name is "first-line" or "first-letter") unsupportedPseudoElement = name;
             return CssPseudoElement.None;
         }
 

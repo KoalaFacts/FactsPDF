@@ -22,8 +22,9 @@ internal static class HtmlDocumentReader
     // A ::before or ::after box whose style is computed but whose content is not yet known: its counters
     // are read when the box is placed (::before after its element opens, ::after when it closes), after
     // the counters its element and children changed. Result caches the realised box.
-    private sealed class PendingPseudo(bool block, string content, TextStyle style, BoxStyle box, int offset)
+    private sealed class PendingPseudo(bool block, string content, TextStyle style, BoxStyle box, int offset, HtmlAttributes attributes)
     {
+        internal readonly HtmlAttributes Attributes = attributes;
         internal readonly bool Block = block;
         internal readonly string Content = content;
         internal readonly TextStyle Style = style;
@@ -125,31 +126,11 @@ internal static class HtmlDocumentReader
             or "font-face-format" or "font-face-name" or "missing-glyph");
     }
 
-    // The quotation mark a q at this nesting level opens or closes (CSS quotes for English:
-    // the outer pair, then the inner pair for every deeper level). Text in the built-in font
-    // (normal text with no supplied font chain) is ASCII-only, so it gets the ASCII marks.
     // Index loops: LINQ over the frame list boxes its enumerator per call on .NET 8.
     private static bool AnyFrame(List<Frame> stack, Func<Frame, bool> predicate)
     {
         for (var i = 0; i < stack.Count; i++) if (predicate(stack[i])) return true;
         return false;
-    }
-
-    private static int CountFrames(List<Frame> stack, Func<Frame, bool> predicate)
-    {
-        var count = 0;
-        for (var i = 0; i < stack.Count; i++) if (predicate(stack[i])) count++;
-        return count;
-    }
-
-    private static string Quote(List<Frame> stack, bool open, PdfOptions options)
-    {
-        var outer = true;
-        for (var i = stack.Count - 2; i >= 0; i--)
-            if (stack[i].Name == "q") { outer = false; break; }
-        if (FontRoles.UsesBuiltInFont(options, stack[^1].Style))
-            return outer ? "\"" : "'";
-        return outer ? open ? "\u201C" : "\u201D" : open ? "\u2018" : "\u2019";
     }
 
     /// <summary>
@@ -365,6 +346,8 @@ internal static class HtmlDocumentReader
         var stack = new List<Frame> { new("#root", root, BoxStyle.Initial, null) };
         // CSS counters, tracked only when a stylesheet sets or prints one.
         var counterScopes = sheets.UsesCounters ? new CounterScopes() : null;
+        // The quote depth q elements and open-quote/close-quote content share in document order.
+        QuoteMarks? quoteMarks = null;
         var path = new List<CssElement>(); // Actual elements only; the synthetic document root is not selectable.
         var result = new DocumentRoot { PageRules = sheets.PageRules, Title = sheets.DocumentTitle, Dark = sheets.Dark, UsesPageAreaMedia = sheets.UsesPageAreaMedia };
         Paragraph? current = null;
@@ -526,7 +509,41 @@ internal static class HtmlDocumentReader
                 paragraph: false, block: block, offset, default, pseudo: pseudo, pseudoName: block ? "div" : "span");
             if (generatedStyle.FontSize is < 1 or > 144)
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
-            return new PendingPseudo(block, content, generatedStyle, generatedBox, offset);
+            return new PendingPseudo(block, content, generatedStyle, generatedBox, offset, path[^1].Attributes);
+        }
+        // The ::marker of the open element (the last entry of path): its text style, the item's with the
+        // marker's own color, font and spacing, and its content, or null when no ::marker rule changes either.
+        MarkerOverride? MarkerOf(TextStyle style, BoxStyle box, int? listValue, int offset)
+        {
+            var (_, content) = sheets.PseudoKeys(path, CssPseudoElement.Marker);
+            var (computed, _) = sheets.Compute(ElementDefaults(style, sharedDefaults), false, style, root, rootFontSize, box, path,
+                paragraph: false, block: false, offset, default, pseudo: CssPseudoElement.Marker, pseudoName: "span");
+            if (computed.FontSize is < 1 or > 144)
+                throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
+            string? text = null;
+            if (content is not null && content[0] == '"') text = content[1..];
+            else if (content == "none") text = "";
+            else if (content is not null && CounterContent.IsEncoded(content))
+            {
+                // counter(list-item) beside a value attribute would need Chrome's value semantics for the counter.
+                if (listValue.HasValue)
+                    throw new FactsPdfException("FPDF1201", "::marker content with counters on a list item with a value attribute is not supported.", offset);
+                counterScopes!.SetTop(stack.Count - 1);
+                text = CounterContent.Evaluate(content, counterScopes, offset, path[^1].Attributes,
+                    CounterContent.HasQuotes(content) ? Quotes(box, computed, offset) : null);
+            }
+            var restyled = computed.Color != style.Color || computed.FontSize != style.FontSize || computed.Weight != style.Weight
+                || computed.Slant != style.Slant || computed.Stretch != style.Stretch || !ReferenceEquals(computed.Families, style.Families)
+                || computed.FontSynthesis != style.FontSynthesis || computed.LetterSpacing != style.LetterSpacing
+                || computed.WordSpacing != style.WordSpacing;
+            if (text is null && !restyled) return null;
+            var markerStyle = !restyled ? style : style with
+            {
+                Color = computed.Color, FontSize = computed.FontSize, Weight = computed.Weight, Slant = computed.Slant,
+                Stretch = computed.Stretch, Families = computed.Families, FontSynthesis = computed.FontSynthesis,
+                LetterSpacing = computed.LetterSpacing, WordSpacing = computed.WordSpacing
+            };
+            return new MarkerOverride(markerStyle, text);
         }
         // Places a pseudo-element box: applies its own counter properties, evaluates its content against
         // the counters in scope (the stack's innermost frame is its originating element) and builds the
@@ -545,7 +562,8 @@ internal static class HtmlDocumentReader
                 {
                     counterScopes!.SetTop(stack.Count - 1);
                     counterScopes.Apply(pseudo.Box.Counters);
-                    text = CounterContent.Evaluate(pseudo.Content, counterScopes, pseudo.Offset);
+                    text = CounterContent.Evaluate(pseudo.Content, counterScopes, pseudo.Offset, pseudo.Attributes,
+                        CounterContent.HasQuotes(pseudo.Content) ? Quotes(pseudo.Box, pseudo.Style, pseudo.Offset) : null);
                     // A counter the pseudo-element nested under an outer one is out of scope after it.
                     counterScopes.Close(stack.Count - 1);
                 }
@@ -573,6 +591,16 @@ internal static class HtmlDocumentReader
             }
             return pseudo.Result = node;
         }
+        // The quote context set to the quotes and font of the box that inserts the next mark. quotes:auto
+        // picks the marks of the element's language (lang); FactsPDF has the English ones only, so auto in
+        // any other known language fails.
+        QuoteMarks Quotes(BoxStyle box, TextStyle style, int offset)
+        {
+            if (box.Quotes is null && ElementLanguage(path) is { Length: > 0 } language && !IsEnglish(language))
+                throw new FactsPdfException("FPDF1103",
+                    $"A quotation mark in language '{language}' would print that language's marks; only English (or no lang) is supported with quotes:auto.", offset);
+            return (quoteMarks ??= new QuoteMarks()).For(box.Quotes, FontRoles.UsesBuiltInFont(options, style));
+        }
         bool InHiddenSubtree()
         {
             for (var i = stack.Count - 1; i > 0; i--)
@@ -587,16 +615,23 @@ internal static class HtmlDocumentReader
             if (counterScopes is null) return;
             counterScopes.SetTop(stack.Count - 1);
             if (box.DisplayNone || InHiddenSubtree()) return;
+            // A list item's counter-increment and counter-set of list-item step and set its number, as in
+            // Chrome; any other element changing list-item, and counter-reset of it, is not supported.
+            var itemIncrement = false;
             foreach (var author in new[] { box.Counters.Reset, box.Counters.Increment, box.Counters.Set })
                 if (author is not null && Array.Exists(author, op => op.Name == "list-item"))
-                    throw new FactsPdfException("FPDF1201",
-                        "Changing the list-item counter with counter-reset, counter-increment or counter-set is not supported; list markers number themselves.", offset);
+                {
+                    if (name != "li" || ReferenceEquals(author, box.Counters.Reset))
+                        throw new FactsPdfException("FPDF1201",
+                            "Changing the list-item counter is supported only with counter-increment or counter-set on a list item.", offset);
+                    if (ReferenceEquals(author, box.Counters.Increment)) itemIncrement = true;
+                }
             if (name is "ol") counterScopes.Reset("list-item", (listStart ?? 1) - 1, listReversed);
             else if (name is "ul" or "menu") counterScopes.Reset("list-item", 0);
+            // Chrome numbers counter(list-item) by the ol start and one per li (or the li's own increment of
+            // list-item, which replaces the user-agent one); the li value attribute changes the marker only.
+            if (name == "li" && !itemIncrement) counterScopes.Increment("list-item", 1);
             counterScopes.Apply(box.Counters);
-            // Chrome numbers counter(list-item) by the ol start and one per li; the li value attribute
-            // changes the marker only.
-            if (name == "li") counterScopes.Increment("list-item", 1);
             // An element that opens no frame has no descendants for a nested counter to serve.
             if (name is "br" or "img" or "svg" or "hr" or "col") counterScopes.Close(stack.Count - 1);
         }
@@ -853,7 +888,8 @@ internal static class HtmlDocumentReader
                 AfterText();
                 if ((ParagraphTag(name) || Container(name)) && !stack[^1].Suppressed) Flush();
                 AfterBox();
-                if (name == "q") Add(Quote(stack, open: false, options), stack[^1].Style);
+                if (name == "q" && suppressed == 0)
+                    Add(Quotes(stack[^1].BoxStyle, stack[^1].Style, stack[^1].SourceOffset).Next("c"), stack[^1].Style);
                 if (stack[^1].Inline is { } endingBox) AddInlineBoxEdge(endingBox, false);
                 if (stack[^1].FlexItem) Flush();
                 if (name == "details")
@@ -916,8 +952,6 @@ internal static class HtmlDocumentReader
                     "Unsupported block/inline nesting: a block inside an inline element or a paragraph would split it into anonymous blocks (CSS 2.1 section 9.2.1.1), which is not implemented.", token.Offset);
             if (ListTag(stack[^1].Name) && name != "li" && !MetadataTag(name) || name == "li" && !ListTag(stack[^1].Name))
                 throw new FactsPdfException("FPDF1101", "li must be a direct child of ol/ul, whose only element children are li.", token.Offset);
-            if (ListTag(name) && CountFrames(stack, f => ListTag(f.Name)) >= 2)
-                throw new FactsPdfException("FPDF1101", "Lists support at most two nested levels.", token.Offset);
             if (ListTag(name)) result.HasLists = true;
             if (stack[^1].Name == "title" || (stack[^1].Name == "head" && name is not ("title" or "meta" or "link" or "base")))
                 throw new FactsPdfException("FPDF1101", "Unsupported head/title content.", token.Offset);
@@ -1024,7 +1058,10 @@ internal static class HtmlDocumentReader
                         token.Offset, cancellation);
                 else if (attribute == "start" && name == "ol")
                     listStart = ParseListOrdinal(value, token.Offset, cancellation);
-                else if (attribute == "value" && name == "li" && stack[^1].Name == "ol")
+                // start is an ol attribute: Chrome numbers a ul or menu from 1 whatever it says.
+                else if (attribute == "start" && name is "ul" or "menu") { }
+                // A list item's value sets its ordinal in any list (Chrome numbers a decimal ul or menu by it too).
+                else if (attribute == "value" && name == "li" && ListTag(stack[^1].Name))
                     listValue = ParseListOrdinal(value, token.Offset, cancellation);
                 else if (attribute == "reversed" && name == "ol")
                 {
@@ -1172,7 +1209,7 @@ internal static class HtmlDocumentReader
                 // A slot is display:contents: it generates no box, so no box property can show, a text
                 // decoration is not drawn on it, and as the child of a flex or grid container its content
                 // would become items of that container.
-                if (boxStyle with { MarkerKind = BoxStyle.Initial.MarkerKind, MarkerInside = false, BorderBoxSizing = false } != BoxStyle.Initial
+                if (boxStyle with { MarkerKind = BoxStyle.Initial.MarkerKind, MarkerInside = false, MarkerString = null, Quotes = null, BorderBoxSizing = false } != BoxStyle.Initial
                     || style.Decoration != parent.Decoration)
                     throw new FactsPdfException("FPDF1201",
                         "A slot is display:contents and draws no box: margins, padding, borders, backgrounds, sizes and text decorations on it are not supported.", token.Offset);
@@ -1346,7 +1383,7 @@ internal static class HtmlDocumentReader
             // and lays out like an explicit body. Directly in a flat table cell only a flow block other than
             // p opens a box, which makes the cell's content a block fragment.
             var boxed = BoxTag(name) && (table?.Cell is null || cellBlocks > 0 || CellBlockTag(name))
-                && !(implied && paintedBodyBox with { BorderBoxSizing = false } == BoxStyle.Initial);
+                && !(implied && paintedBodyBox with { BorderBoxSizing = false, Quotes = null } == BoxStyle.Initial);
             // A display:none element without a box (inline text, a flat cell paragraph) is suppressed: it
             // adds nothing and does not end the paragraph around it.
             var frameSuppressed = !boxed && (boxStyle.DisplayNone || suppressed > 0);
@@ -1363,7 +1400,12 @@ internal static class HtmlDocumentReader
                 // A paragraph element holds at most its own paragraph (block children are rejected
                 // or close it first), which the child list keeps in its first slot without an array.
                 children.Add(box);
+                if (name == "li" && sheets.HasMarkerRules && ListTag(stack[^1].Name) && !boxStyle.DisplayNone
+                    && MarkerOf(style, boxStyle, listValue, token.Offset) is { } marker)
+                    (result.MarkerStyles ??= new(ReferenceEqualityComparer.Instance))[box] = marker;
             }
+            if (firstSummary && sheets.HasMarkerRules && MarkerOf(style, boxStyle, null, token.Offset) is not null)
+                throw new FactsPdfException("FPDF1201", "::marker on a summary is not supported.", token.Offset);
             // Each inline child of a flex or grid container, and each run of text between them, is its own
             // item: close the anonymous paragraph before and after the inline element.
             // A suppressed inline child generates no item, so the text runs around it form one item.
@@ -1379,15 +1421,8 @@ internal static class HtmlDocumentReader
             if (frameSuppressed) suppressed++;
             if (box is not null && table?.Cell is not null) cellBlocks++;
             if (elementBox is not null) AddInlineBoxEdge(elementBox, true);
-            if (name == "q")
-            {
-                // quotes:auto picks the quotation marks of the element's language (lang); FactsPDF
-                // has the English ones only, so a q in any other known language fails.
-                if (ElementLanguage(path) is { Length: > 0 } language && !IsEnglish(language))
-                    throw new FactsPdfException("FPDF1103",
-                        $"q in language '{language}' would print that language's quotation marks; only English (or no lang) is supported.", token.Offset);
-                Add(Quote(stack, open: true, options), style);
-            }
+            // A q is wrapped in its quotes' marks (q::before and q::after are open-quote and close-quote).
+            if (name == "q" && suppressed == 0) Add(Quotes(boxStyle, style, token.Offset).Next("o"), style);
             if (name == "details") detailsStates.Add(new DetailsState { Open = detailsOpen });
             if (firstSummary)
             {
@@ -1593,6 +1628,10 @@ internal static class HtmlDocumentReader
         var end = value.Length;
         while (start < end && HtmlTokens.Space(value[start])) { cancellation.ThrowIfCancellationRequested(); start++; }
         while (end > start && HtmlTokens.Space(value[end - 1])) { cancellation.ThrowIfCancellationRequested(); end--; }
+        // A valid integer (HTML rules for parsing integers): an optional minus or plus sign, then digits.
+        // Zero and negative ordinals number like any other (Chrome prints "0." and "-2.").
+        var negative = start < end && value[start] == '-';
+        if (start < end && value[start] is '-' or '+') start++;
         var ordinal = 0;
         for (var i = start; i < end; i++)
         {
@@ -1600,13 +1639,13 @@ internal static class HtmlDocumentReader
             var digit = value[i] - '0';
             if (digit is < 0 or > 9 || ordinal > (ListMarkerTypes.MaxOrdinal - digit) / 10)
                 throw new FactsPdfException("FPDF1103",
-                    "List ordinals require positive ASCII decimal integers within the supported range.", offset);
+                    "List ordinals require ASCII decimal integers within -999999..999999.", offset);
             ordinal = ordinal * 10 + digit;
         }
-        if (ordinal == 0)
+        if (start == end)
             throw new FactsPdfException("FPDF1103",
-                "List ordinals require positive ASCII decimal integers within the supported range.", offset);
-        return ordinal;
+                "List ordinals require ASCII decimal integers within -999999..999999.", offset);
+        return negative ? -ordinal : ordinal;
     }
 
     private static int ParseColumnSpan(string value, int columns, int offset, CancellationToken cancellation)

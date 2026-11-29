@@ -123,13 +123,13 @@ public sealed class GeneratedContentTests
             Is.EqualTo(Pdf("<p>A</p>")));
 
     [TestCase("<style>p::before{content:counter(item,disc)}</style><p>A</p>", "FPDF1202")]
-    [TestCase("<style>p::before{content:attr(title)}</style><p>A</p>", "FPDF1202")]
+    [TestCase("<style>p::before{content:attr(title string)}</style><p>A</p>", "FPDF1202")]
     [TestCase("<style>p::before{content:url(a.png)}</style><p>A</p>", "FPDF1202")]
-    [TestCase("<style>p::before{content:open-quote}</style><p>A</p>", "FPDF1202")]
+    [TestCase("<style>p::before{content:attr(title, 'x')}</style><p>A</p>", "FPDF1202")]
     [TestCase("<style>.unused::after{content:\"a\" counters(x)}</style><p>A</p>", "FPDF1202")]
     [TestCase("<style>p::before{content:\"x\";display:inline-block}</style><p>A</p>", "FPDF1202")]
     [TestCase("<style>p::first-line{color:red}</style><p>A</p>", "FPDF1203")]
-    [TestCase("<style>p::marker{color:red}</style><p>A</p>", "FPDF1203")]
+    [TestCase("<style>p::first-letter{color:red}</style><p>A</p>", "FPDF1203")]
     [TestCase("<style>p::before::after{content:\"x\"}</style><p>A</p>", "FPDF1203")]
     [TestCase("<style>p::before span{color:red}</style><p>A</p>", "FPDF1203")]
     [TestCase("<style>p::before{content:\"x\";display:block}</style><p>A</p>", "FPDF1201")]

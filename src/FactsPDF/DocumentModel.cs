@@ -47,11 +47,19 @@ internal readonly record struct InlineVerticalAlign(InlineAlignKind Kind, double
 internal enum TextTransform { None, Uppercase, Lowercase, Capitalize }
 internal enum TextVisibility : byte { Visible, Hidden, Collapse }
 internal enum OverflowKind : byte { Visible, Hidden, Clip, Scroll, Auto }
-// This is the renderer's bounded outside-list marker selection, not CSS counters.
+// The computed list-style-type: a symbol (disc, circle, square), a predefined counter style the marker
+// prints its ordinal in (see CounterStyles), a string, or none.
 // Disclosure is the first summary of a details element: its user-agent marker, a triangle that
 // points right while the details is closed and down while it is open. Author CSS can only replace it
 // (list-style-type:none removes it); it is never written as a type name.
-internal enum ListMarkerKind { Disc, Circle, Square, Decimal, LowerAlpha, UpperAlpha, LowerRoman, UpperRoman, None, Disclosure }
+internal enum ListMarkerKind
+{
+    Disc, Circle, Square, Decimal, LowerAlpha, UpperAlpha, LowerRoman, UpperRoman, None, Disclosure,
+    DecimalLeadingZero, LowerGreek, Armenian, LowerArmenian, Georgian, CjkDecimal, CjkEarthlyBranch, CjkHeavenlyStem,
+    Hiragana, Katakana, HiraganaIroha, KatakanaIroha,
+    // A string list-style-type: BoxStyle.MarkerString is the marker's whole text.
+    String
+}
 // Each channel is held as one byte (n/255): every colour CSS gives FactsPDF is a byte per channel,
 // and A is the CSS alpha quantised to one byte, as Chrome's PDF backend stores paint alpha. Four
 // bytes keep a colour smaller than the three doubles it replaced, so alpha costs no style or
@@ -602,11 +610,17 @@ internal sealed record BoxStyle
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
-        PaintEffects Effects, BoxOffsets Offsets)
+        PaintEffects Effects, BoxOffsets Offsets, string? Quotes = null, string? MarkerString = null)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
     }
+    // quotes (inherited): null for auto, the empty string for none, else the open and close strings of
+    // each nesting level joined by NUL (see QuoteMarks).
+    // Assigned only on a change, so resetting an unset value keeps the box equal to one that never had it.
+    public string? Quotes { get => (rare ?? Rare.Default).Quotes; set { if (value != Quotes) rare = (rare ?? Rare.Default) with { Quotes = value }; } }
+    // The text of a string list-style-type (MarkerKind String); inherited with the marker kind.
+    public string? MarkerString { get => (rare ?? Rare.Default).MarkerString; set { if (value != MarkerString) rare = (rare ?? Rare.Default) with { MarkerString = value }; } }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     private Rare? rare;
@@ -743,24 +757,24 @@ internal sealed record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle
     // Bounded HTML ordered-list sequence metadata. These are parsed values,
     // never generated child nodes; a tree may be laid out repeatedly.
     // Packed into one int, so a block node is 56 bytes instead of 64: the reader sets a start
-    // only on an ol and a value only on an li, ordinals are at most ListMarkerTypes.MaxOrdinal
-    // (below 2^20), and the reversed flag is one more bit.
+    // only on an ol and a value only on an li, ordinals are within +-ListMarkerTypes.MaxOrdinal
+    // (stored shifted by MaxOrdinal, below 2^21), and the reversed flag is one more bit.
     private readonly int list;
-    private const int OrdinalMask = (1 << 20) - 1, StartFlag = 1 << 20, ValueFlag = 1 << 21, ReversedFlag = 1 << 22;
+    private const int OrdinalMask = (1 << 21) - 1, StartFlag = 1 << 21, ValueFlag = 1 << 22, ReversedFlag = 1 << 23;
     public int? ListStart { get => Ordinal(StartFlag); init => list = WithOrdinal(StartFlag, value); }
     public int? ListValue { get => Ordinal(ValueFlag); init => list = WithOrdinal(ValueFlag, value); }
     public bool ListReversed { get => (list & ReversedFlag) != 0; init => list = value ? list | ReversedFlag : list & ~ReversedFlag; }
 
-    private int? Ordinal(int flag) => (list & flag) != 0 ? list & OrdinalMask : null;
+    private int? Ordinal(int flag) => (list & flag) != 0 ? (list & OrdinalMask) - ListMarkerTypes.MaxOrdinal : null;
 
     private int WithOrdinal(int flag, int? ordinal)
     {
         if (ordinal is null) return (list & flag) != 0 ? list & ReversedFlag : list;
-        if (ordinal is < 1 or > ListMarkerTypes.MaxOrdinal)
+        if (ordinal is < -ListMarkerTypes.MaxOrdinal or > ListMarkerTypes.MaxOrdinal)
             throw new ArgumentOutOfRangeException(nameof(ordinal));
         if ((list & (StartFlag | ValueFlag) & ~flag) != 0)
             throw new InvalidOperationException("A block node holds either a list start or a list item value, not both.");
-        return (list & ReversedFlag) | flag | ordinal.Value;
+        return (list & ReversedFlag) | flag | (ordinal.Value + ListMarkerTypes.MaxOrdinal);
     }
 }
 
@@ -893,6 +907,8 @@ internal sealed class DocumentRoot
     /// <summary>The element structure Tagged PDF output is built from; null when tagging is off.</summary>
     internal DocumentStructure? Structure { get; set; }
     public bool HasLists { get; set; }
+    /// <summary>The ::marker of each list item that ::marker rules style, or null when no rule matched one.</summary>
+    internal Dictionary<BlockNode, MarkerOverride>? MarkerStyles { get; set; }
     /// <summary>The compiled <c>@page</c> rules, or null when the stylesheets have none.</summary>
     public CssPageRules? PageRules { get; set; }
     /// <summary>The first title element's text as a browser reports it (<c>document.title</c>), or null.</summary>
