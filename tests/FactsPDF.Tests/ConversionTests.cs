@@ -157,7 +157,8 @@ public sealed class ConversionTests
 
     [TestCase("<marquee>alert(1)</marquee>", "FPDF1102")]
     [TestCase("<img src='https://example.invalid/image.png'>", "FPDF1103")]
-    [TestCase("<table><tbody><tr><td>A</td></tr><tbody><tr><td>B</td></tr></tbody></table>", "FPDF1101")]
+    // Several tbody groups are valid (C12); a row with more cells than the first row sets is not.
+    [TestCase("<table><tbody><tr><td>A</td></tr><tr><td>A</td><td>B</td></tr></tbody></table>", "FPDF1101")]
     [TestCase("<math></math>", "FPDF1102")]
     [TestCase("<p style='display:inline-flex'>A</p>", "FPDF1202")]
     [TestCase("<p style='font-size:banana'>A</p>", "FPDF1202")]

@@ -440,6 +440,19 @@ internal static class HtmlDocumentReader
         // The current table cell holds flat text and images (no list box is open in it).
         bool FlatCell() => table?.Cell is not null && cellBlocks == 0;
 
+        // The parent a flat cell's child is checked against (TableMarkup.CheckChild): a block or replaced
+        // element inside inline elements written directly in the td or th is checked as the cell's own
+        // child, because the block splits those inline elements (SplitInlines) and stands in the cell's
+        // content like a block written there. A p keeps its own parent: a p inside an inline element of a
+        // cell is not split here.
+        string CellChildParent(string child)
+        {
+            if (!FlatCell() || child == "p" || !InlineTag(stack[^1].Name)) return stack[^1].Name;
+            var k = stack.Count - 1;
+            while (k > 0 && InlineTag(stack[k].Name)) k--;
+            return stack[k].Name is "td" or "th" ? stack[k].Name : stack[^1].Name;
+        }
+
         // The frame whose box holds the open inline content: the nearest block box (an atomic inline box
         // included), flat table cell or caption, or the root.
         int ContainingFrame()
@@ -1234,7 +1247,7 @@ internal static class HtmlDocumentReader
             // Metadata in a cell is cell content the user-agent sheet hides; anywhere else in a table
             // the parser would move it in front of the table (foster parenting), which is not reproduced.
             if (name != "table" && !(MetadataTag(name) && table?.Cell is not null))
-                table?.CheckChild(stack[^1].Name, name, token.Offset, cellBlocks > 0);
+                table?.CheckChild(CellChildParent(name), name, token.Offset, cellBlocks > 0);
             // A rule is a block: in a heading, a pre (or a p of a flat table cell) it would split that box
             // around itself, which is not implemented; inline elements around it are split (SplitInlines).
             // A table start tag closes an open p (the HTML parser, standards mode); any other text

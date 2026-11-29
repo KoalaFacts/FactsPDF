@@ -25,10 +25,12 @@ public sealed class BlockInInlineTests
     private static List<LayoutPage> Layout(string html)
         => TextLayout.Layout(HtmlDocumentReader.ReadTree(Reset + html, Page, default), Page, default);
 
+    // Untagged: these comparisons are about layout and paint, and a tagged PDF's structure tree records the
+    // element nesting (a div inside a div) that the flatter oracle lacks.
     private static byte[] Pdf(string html)
     {
         using var output = new MemoryStream();
-        PdfConverter.Convert(Reset + html, output, Page);
+        PdfConverter.Convert(Reset + html, output, Page with { Tagged = false });
         return output.ToArray();
     }
 
@@ -192,7 +194,7 @@ public sealed class BlockInInlineTests
         => Assert.That(Pdf("<div><span style='display:none'>A<div>B</div></span>A</div>"), Is.EqualTo(Pdf("<div>A</div>")));
 
     [TestCase("<h2>A<div>B</div>A</h2>", "FPDF1101")]
-    [TestCase("<pre>A<div>B</div>A</pre>", "FPDF1101")]
+    [TestCase("<pre style='font-size:10pt'>A<div>B</div>A</pre>", "FPDF1101")]
     [TestCase("<h3><span>A<div>B</div></span></h3>", "FPDF1101")]
     [TestCase("<div style='display:flex'><span>A<div>B</div></span></div>", "FPDF1101")]
     [TestCase("<div><span style='position:relative;left:2pt'>A<div>B</div></span></div>", "FPDF1201")]

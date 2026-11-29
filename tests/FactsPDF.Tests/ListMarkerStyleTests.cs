@@ -174,7 +174,9 @@ public sealed class ListMarkerStyleTests
         Assert.That(pages.Count, Is.GreaterThan(2));
         Assert.That(markers, Has.Length.EqualTo(18));
         Assert.That(markers.Select(m => m.Kind), Is.All.EqualTo(kind));
-        Assert.That(markers.All(m => Math.Abs(m.Radius - 0.15 * options.FontSize) < 0.000001), Is.True);
+        // C13 symbol side (ListLayout): ascent round(0.8 * 12pt * 4/3) = 13px, two thirds 8px, side
+        // (8 + 1) / 2 = 4px = 3pt, so the radius is 1.5pt.
+        Assert.That(markers.All(m => Math.Abs(m.Radius - 1.5) < 0.000001), Is.True);
         Assert.That(body, Has.Length.EqualTo(18));
         Assert.That(body.Select(r => r.X).Distinct().Count(), Is.EqualTo(1));
         Assert.That(markers.All(m => m.X + m.Radius < body[0].X - 3), Is.True);

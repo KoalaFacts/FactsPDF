@@ -50,7 +50,10 @@ public sealed class ImageCompositionTests
         Assert.That(pages[1].Images.Single().Top, Is.EqualTo(10));
         Assert.That(pages[1].Runs.Single().Text, Is.EqualTo("A"));
         Assert.That(pages[1].Runs.Single().Baseline, Is.EqualTo(17).Within(0.000001));
-        Assert.That(pages[1].Discs.Single().Y, Is.EqualTo(20).Within(0.000001));
+        // C13 symbol geometry (ListLayout): ascent round(0.8 * 10pt * 4/3) = 11px, two thirds 7px, side
+        // (7 + 1) / 2 = 4px = 3pt (radius 1.5pt), top 3 * (11 - 7) / 2 = 6px, so the square's top is 5px =
+        // 3.75pt above the baseline and its centre 17 + 3.75 - 1.5 = 19.25.
+        Assert.That(pages[1].Discs.Single().Y, Is.EqualTo(19.25).Within(0.000001));
     }
 
     [Test]

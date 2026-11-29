@@ -115,7 +115,10 @@ public sealed class TableLayoutTests
 
     [TestCase("zero-content-width")]
     public void AuthoredNegativeGeometryFixturesFailBeforeWriting(string name)
-        => TableStructureTests.Fails(Fixture(name), "FPDF1302");
+        // With the user-agent 2px border-spacing the columns no longer sum to the table width and C12 shares
+        // them out as Chrome does (the 10pt column grows to its min-content), so the fixed columns are kept
+        // with border-spacing:0, where 10pt less 8pt padding and 2pt border leaves no content width.
+        => TableStructureTests.Fails("<style>table{border-spacing:0}</style>" + Fixture(name), "FPDF1302");
 
     [TestCase("padding:50pt")] [TestCase("padding:49pt;border:1pt solid red")]
     public void CellMustHavePositiveContentWidth(string cellStyle)

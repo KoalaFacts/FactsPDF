@@ -431,7 +431,7 @@ public sealed class InlineSvgTests
     public void UnsupportedSvgAttributesAndValuesFailFpdf1103(string html) => Reject(html, "FPDF1103");
 
     [TestCase("<p>Logo <svg width='4' height='4' style='display:block'></svg></p>")]
-    [TestCase("<div><span><svg style='display:block'></svg></span></div>")]
+    [TestCase("<p><span><svg style='display:block'></svg></span></p>")]
     [TestCase("<ul><li><svg style='display:block'></svg></li></ul>")]
     [TestCase("<svg><g></svg>")]
     [TestCase("<svg><g></g></g></svg>")]

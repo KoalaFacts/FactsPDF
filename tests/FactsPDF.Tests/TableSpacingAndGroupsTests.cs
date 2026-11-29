@@ -13,7 +13,8 @@ public sealed class TableSpacingAndGroupsTests
     private static readonly PdfOptions Long = new() { Tagged = false, PageWidth = 300, PageHeight = 200, Margin = 20 };
 
     // The pack's geometry paint: the table box, the cell boxes and the spacing between them all show.
-    private const string Geometry = "html,body{margin:0}table{background:#fdd;border:1px solid #f00}td,th{border:1px solid #00f;background:#ddf}";
+    // Header cells are not bold, so the built-in font needs no bold font chain (FPDF1507).
+    private const string Geometry = "html,body{margin:0}table{background:#fdd;border:1px solid #f00}td,th{border:1px solid #00f;background:#ddf}th{font-weight:normal}";
     private static readonly Rgb TableFill = new(1, 0xdd / 255d, 0xdd / 255d);
     private static readonly Rgb CellFill = new(0xdd / 255d, 0xdd / 255d, 1);
     private static readonly Rgb RowFill = new(0xcc / 255d, 1, 0xcc / 255d);
@@ -270,7 +271,9 @@ public sealed class TableSpacingAndGroupsTests
     {
         var page = Layout(Geometry + "table{border-spacing:6px;empty-cells:hide}tr.r{background:#cfc}",
             "<table><tr><td>A1</td><td></td><td>&#160;</td><td><span></span></td><td><br></td></tr>"
-            + "<tr class='r'><td>A2</td><td> </td><td>C2</td><td>D2</td><td>E2</td></tr></table>").Single();
+            + "<tr class='r'><td>A2</td><td> </td><td>C2</td><td>D2</td><td>E2</td></tr></table>",
+            // The built-in font has no U+00A0 (FPDF1301): the fixture font has it, A, the digits and C, D, E.
+            Small with { Fonts = [PdfFont.FromBytes(FontFixture.Create(listDigits: true, extraScalars: "CDE".Select(c => (int)c)))] }).Single();
         // Painted with their own fill: A1, the no-break space, the span and the br cells, and A2, C2, D2, E2.
         Assert.That(Filled(page, CellFill), Has.Length.EqualTo(8));
         // The hidden white-space cell of the second row shows only the row background, over its border box.

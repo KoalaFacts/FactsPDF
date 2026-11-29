@@ -109,7 +109,8 @@ public sealed class InlineBlockTests
     public void TheLastLineBoxOfANestedBlockGivesTheBaseline()
     {
         // ib-baseline-block-child: the baseline is the nested block's line, not the box bottom (padding below it).
-        var page = Layout($"<p>A <span style='{Ib}'><div>B</div><div style='padding-bottom:6pt'>B</div></span> A</p>")[0];
+        // A div wraps the line: a div start tag closes an open p (HTML parsing), which would end the p before the box's content.
+        var page = Layout($"<div>A <span style='{Ib}'><div>B</div><div style='padding-bottom:6pt'>B</div></span> A</div>")[0];
         var runs = Runs(page);
         Assert.That(runs.Where(r => r.Text.Trim() == "A").Select(r => r.Baseline), Has.All.EqualTo(Baseline(20, Line + Ascent)).Within(1e-9));
     }
@@ -162,11 +163,11 @@ public sealed class InlineBlockTests
     public void ContentMarginsStayInsideTheBox()
     {
         // ib-block-children: the box is a block formatting context, so its blocks' margins never collapse
-        // through its edges, with or without padding.
-        var padded = Layout($"<p>A <span style='{Ib};padding:3pt;background:#ff0'><div style='margin:6pt 0'>B</div></span> A</p>")[0];
+        // through its edges, with or without padding. A div wraps the line (a div start tag would close a p).
+        var padded = Layout($"<div>A <span style='{Ib};padding:3pt;background:#ff0'><div style='margin:6pt 0'>B</div></span> A</div>")[0];
         Assert.That(Paint(padded).Single().Height, Is.EqualTo(3 + 6 + Line + 6 + 3).Within(1e-9));
         Assert.That(Runs(padded).Select(r => r.Baseline), Has.All.EqualTo(Baseline(20, 3 + 6 + Ascent)).Within(1e-9));
-        var bare = Layout($"<p>A <span style='{Ib};background:#ff0'><div style='margin:6pt 0'>B</div></span> A</p>")[0];
+        var bare = Layout($"<div>A <span style='{Ib};background:#ff0'><div style='margin:6pt 0'>B</div></span> A</div>")[0];
         Assert.That(Paint(bare).Single().Height, Is.EqualTo(6 + Line + 6).Within(1e-9));
         Assert.That(Runs(bare).Select(r => r.Baseline), Has.All.EqualTo(Baseline(20, 6 + Ascent)).Within(1e-9));
     }

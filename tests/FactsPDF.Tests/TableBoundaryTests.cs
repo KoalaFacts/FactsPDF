@@ -61,7 +61,9 @@ public sealed class TableBoundaryTests
     [TestCase("中文")] [TestCase("<br>中文")] [TestCase("UNBREAKABLELONGTEXT")]
     public void SpentBudgetRejectsNextCellBeforeGlyphOrWidthChecks(string next)
     {
-        var html = "<table style='width:20pt'><colgroup><col style='width:10pt'><col style='width:10pt'></colgroup><tbody><tr><td>A</td><td>" + next + "</td></tr></tbody></table>";
+        // border-spacing:0 keeps the authored 10pt columns fixed: with the user-agent 2px spacing they no
+        // longer sum to the width and C12 sizes them from the cells' min-content, which resolves glyphs first.
+        var html = "<table style='width:20pt;border-spacing:0'><colgroup><col style='width:10pt'><col style='width:10pt'></colgroup><tbody><tr><td>A</td><td>" + next + "</td></tr></tbody></table>";
         Fails(html, new() { Tagged = false, MaxDisplayCommands = 1 }, "FPDF1401");
     }
 
