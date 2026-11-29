@@ -88,7 +88,6 @@ public sealed class ImpliedDocumentElementTests
 
     [TestCase("<html><body><p>A</p></body></html><body class=late><p>B</p></body>")]
     [TestCase("<p>A</p><html lang=en><p>B</p>")]
-    [TestCase("<html><head></head><body><head id=h></head><p>A</p></body></html>")]
     public void RepeatedDocumentTagsWithAttributesFail(string html)
     {
         var error = Assert.Throws<FactsPdfException>(() => Pdf(html))!;
@@ -99,6 +98,9 @@ public sealed class ImpliedDocumentElementTests
     [TestCase("<html><body><p>A</p></body></html><body><p>B</p></body>", "<p>A</p><p>B</p>")]
     [TestCase("<div><body><p>A</p></body></div>", "<div><p>A</p></div>")]
     [TestCase("<p>A</p><head></head><html><p>B</p></html>", "<p>A</p><p>B</p>")]
+    // A repeated head start tag is ignored with its attributes (only html and body merge theirs).
+    [TestCase("<html><head></head><body><head id=h class=x></head><p>A</p></body></html>", "<p>A</p>")]
+    [TestCase("<body><head id=h><title>T</title></head><p>A</p></body>", "<body><title>T</title><p>A</p></body>")]
     public void RepeatedDocumentTagsWithoutAttributesAreIgnored(string html, string equivalent)
         => Assert.That(Pdf(html), Is.EqualTo(Pdf(equivalent)));
 }

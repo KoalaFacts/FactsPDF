@@ -169,7 +169,10 @@ Pages read with the tree the HTML parser builds (`HtmlTreeBuilderTests.cs`,
   cells, rows and row groups closed by the next table part, implied `tbody`,
   `tr` and `colgroup`, and every element still open at the end of the input.
   Stray end tags (`</div>` with nothing to close, `</img>`) are ignored as the
-  parser ignores them. Where the parser would reopen a formatting element in the
+  parser ignores them; `</p>` without an open `p` inserts an empty paragraph and
+  `</br>` is a `br`, as in Chrome. A nested `form` start tag (while the parser's
+  form element pointer is set) and a repeated `head` start tag are ignored with
+  their attributes. Where the parser would reopen a formatting element in the
   next block (`<p><b>A<div>`) or move content in front of a table, the page
   still fails `FPDF1101`.
 - All 2,231 named character references, legacy names without a semicolon,
@@ -222,7 +225,7 @@ Strict mode stays the default: every CSS construct FactsPDF does not render exac
 
 ### Print media queries, @supports and external stylesheets
 
-Stylesheets written for the web now print the way Chrome prints them. `@media` (and the `media` attribute of `style` and stylesheet `link` elements) is evaluated as Chrome evaluates it when printing: `print` and `all` match and `screen` does not, `not`/`only`/`and`/`or` combine conditions, and `width`, `height`, `aspect-ratio` (with `min-`/`max-` and the range syntax `(400px <= width < 700px)`) and `orientation` read the page area, while `color`, `monochrome`, `color-index` and `grid` take a colour page's fixed values. A responsive `@media (max-width:600px)` block therefore applies on an A4 page exactly when Chrome applies it, and a `@media screen` block is skipped instead of failing. `@supports` answers as Chrome's grammar does (true for a declaration FactsPDF compiles, false for one the specifications prove invalid). `<link rel="stylesheet">` and `@import` (with `layer`, `supports()` and media) apply stylesheets the caller supplies by their exact href with `WithStylesheet(href, css)` or `--stylesheet href=path`; nothing is ever downloaded. Media features whose print value is not modelled (`hover`, `resolution`, `prefers-*` …), undecidable `@supports` tests, `@container`, stylesheets that were not supplied and import cycles fail `FPDF1204` ([media queries](css-stylesheets.md#media-queries-supports-and-container), [external stylesheets](css-stylesheets.md#external-stylesheets-and-import), `MediaQueryTests.cs`, `SupportsRuleTests.cs`, `ExternalStylesheetTests.cs`).
+Stylesheets written for the web now print the way Chrome prints them. `@media` (and the `media` attribute of `style` and stylesheet `link` elements) is evaluated as Chrome evaluates it when printing: `print` and `all` match and `screen` does not, `not`/`only`/`and`/`or` combine conditions, and `width`, `height`, `aspect-ratio` (with `min-`/`max-` and the range syntax `(400px <= width < 700px)`) and `orientation` read the page area, while `color`, `monochrome`, `color-index` and `grid` take a colour page's fixed values. A responsive `@media (max-width:600px)` block therefore applies on an A4 page exactly when Chrome applies it, and a `@media screen` block is skipped instead of failing. `@supports` answers as Chrome's grammar does (true for a declaration FactsPDF compiles, false for one the specifications prove invalid). `<link rel="stylesheet">` and `@import` (with `layer`, `supports()` and media) apply stylesheets the caller supplies by their exact href with `WithStylesheet(href, css)` or `--stylesheet href=path`; nothing is ever downloaded. An `@container` size query never holds, since no element is a size container (`container-type` is always `normal`), and its block is dropped as Chrome drops it. Media features whose print value is not modelled (`hover`, `resolution`, `prefers-*` …), undecidable `@supports` tests, `@container` style and scroll-state queries, stylesheets that were not supplied and import cycles fail `FPDF1204` ([media queries](css-stylesheets.md#media-queries-supports-and-container), [external stylesheets](css-stylesheets.md#external-stylesheets-and-import), `MediaQueryTests.cs`, `SupportsRuleTests.cs`, `ExternalStylesheetTests.cs`).
 
 ### Print-only stylesheet rules for business reports (source-only)
 
@@ -763,7 +766,8 @@ script or a player would change fails explicitly instead of printing something e
   `FPDF1201` (a `display:contents` element has no box to paint), as does a slot directly in a flex or
   grid container.
 - **`form`** is a block like `div` (no margin); its submission attributes change nothing and a nested
-  `form` fails `FPDF1101` (the HTML parser ignores the inner start tag).
+  `form` start tag is ignored with its attributes, as the HTML parser ignores it (its content stays in
+  the outer form, and the first `</form>` closes the outer form).
 - **`wbr`** is a soft wrap opportunity with no glyph: the line breaker reads it as U+200B (also
   accepted literally) and may wrap after it, so `AAAA<wbr>BBBB` wraps where a long word cannot fit and
   stays on one line otherwise. Inside `white-space:nowrap` or `pre` text it fails `FPDF1201` (Chrome still
@@ -781,8 +785,12 @@ script or a player would change fails explicitly instead of printing something e
   with `open`, 1.059em wide on the baseline, in the summary's text colour; `list-style:none` removes
   it, other marker types and `list-style-position:outside` fail `FPDF1201`). A closed details prints its
   summary only; an open one prints the rest after it, and a second `summary` is a plain block. The
-  summary must be the first child: text or elements before it, and a details without one (which prints
-  a localized default label), fail `FPDF1101`; `details::before`/`::after` fail `FPDF1201`.
+  first `summary` child is shown first wherever it is written (text and elements before it are content
+  after it, and text on both sides joins); a details without a `summary` child shows the default
+  summary of its user-agent shadow tree, Chrome's en-US label "Details" after the marker, which author
+  rules never match and which inherits from the details. `details::before` precedes the summary and
+  `details::after` follows the content block; both show while the details is closed. `::details-content`
+  (the content box's own styles) fails `FPDF1203`.
 - **`fieldset`** (margins, padding and border colour come from the user-agent sheet, `UserAgentStyleSheet.cs`; the groove bands are drawn by the paint code) is a block with a 2px `groove` border in `ThreeDFace` (#f0f0f0, outer band darker),
   2px side margins and `0.35em 0.75em 0.625em` padding of the fieldset's own font size; author borders
   and padding replace them. Its `legend` is not supported (`FPDF1102`): a legend is drawn over the top
