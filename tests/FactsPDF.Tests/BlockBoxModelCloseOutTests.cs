@@ -132,6 +132,22 @@ public sealed class BlockBoxModelCloseOutTests
     [TestCase("<table><tr><td style='width:min-content'>A</td></tr></table>")]
     public void KeywordsOutsideBlockBoxesFailExplicitly(string html) => Fails(html, "FPDF1202");
 
+    [TestCase(40)]
+    [TestCase(100)]
+    public void DeeplyNestedContentSizedBoxesStayLinear(int depth)
+    {
+        // Each box is measured once per layout pass (FlexLayout.Intrinsic.Cache); measuring a box's
+        // content twice per level would take 2^depth steps and never finish.
+        var keywords = new[] { "min-content", "fit-content", "max-content" };
+        var html = string.Concat(Enumerable.Range(0, depth).Select(i => $"<div style='width:{keywords[i % 3]};padding-left:1pt'>"))
+            + "alpha beta" + string.Concat(Enumerable.Repeat("</div>", depth));
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var o = Page with { MaxDepth = 256 };
+        var pages = TextLayout.Layout(HtmlDocumentReader.ReadTree(Reset + html, o, limit.Token), o, limit.Token);
+        Assert.That(pages.SelectMany(page => page.Runs).Select(run => run.Text.Trim()), Is.EqualTo(new[] { "alpha", "beta" }),
+            "the innermost box is min-content wide only at every third level, so the words wrap");
+    }
+
     // ---- Percentage heights (css.height, css.min-height, css.max-height; pack h-pct-*)
 
     [Test]

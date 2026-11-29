@@ -52,6 +52,8 @@ internal static class BlockLayout
     {
         ArgumentNullException.ThrowIfNull(root);
         resolved ??= new();
+        // Created by the first box sized from its content, so a page without one allocates nothing.
+        FlexLayout.Intrinsic.Cache? intrinsic = null;
         var frames = new Stack<Frame>();
         if (root.FlexRootOffset >= 0)
             FlexLayout.CheckRootFlexNoOp(root, options, cancellation);
@@ -131,7 +133,7 @@ internal static class BlockLayout
                             MaxHeight = ResolveHeight(style.MaxHeight, frame.DefiniteHeight, node.SourceOffset)
                         };
                     (double Min, double Max)? contentSizes = NeedsContentSizes(style)
-                        ? ContentSizes(node, options, resolved, cancellation) : null;
+                        ? ContentSizes(node, options, resolved, cancellation, intrinsic ??= new(options)) : null;
                     var (marginLeft, _, width) = ResolveMargins(style, containing, node.SourceOffset, contentSizes);
                     var x = frame.X + marginLeft;
                     var markerRight = node.Name == "li" ? x - frame.MarkerGap : frame.MarkerRightX;
@@ -499,9 +501,10 @@ internal static class BlockLayout
     /// wrapper uses (the flex and table intrinsic sizes). Fails when the content has no content size.
     /// </summary>
     internal static (double Min, double Max) ContentSizes(BlockNode node, PdfOptions options,
-        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation,
+        FlexLayout.Intrinsic.Cache? cache = null)
     {
-        var (min, max) = FlexLayout.ContentSizes(node, options, resolved, cancellation);
+        var (min, max) = FlexLayout.ContentSizes(node, options, resolved, cancellation, cache);
         if (double.IsNaN(max) || !double.IsFinite(min) || !double.IsFinite(max))
             throw new FactsPdfException("FPDF1202",
                 "min-content, max-content and fit-content need content that can be sized from its content.", node.SourceOffset);

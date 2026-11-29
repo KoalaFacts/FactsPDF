@@ -1039,8 +1039,9 @@ internal static partial class FlexLayout
 
     // The content-box min-content and max-content widths of a block's children.
     internal static (double Min, double Max) ContentSizes(BlockNode node, PdfOptions options,
-        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
-        => Intrinsic.Content(node, options, resolved, cancellation);
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation,
+        Intrinsic.Cache? cache = null)
+        => Intrinsic.Content(node, options, resolved, cancellation, cache);
 
     /// <summary>
     /// html{display:flex} makes body its only flex item. A browser then sizes body to its
@@ -1110,8 +1111,29 @@ internal static partial class FlexLayout
     /// </summary>
     internal static class Intrinsic
     {
+        /// <summary>
+        /// The content sizes of the block boxes one layout pass has measured, so nested and repeated
+        /// measurements (a min-content box inside a fit-content box inside ...) measure each box once and
+        /// stay linear in the document size. Every fresh measurement is charged against the element limit.
+        /// </summary>
+        internal sealed class Cache(PdfOptions options)
+        {
+            private readonly Dictionary<BlockNode, (double Min, double Max)> sizes = new(ReferenceEqualityComparer.Instance);
+            private int measured;
+
+            internal bool TryGet(BlockNode node, out (double Min, double Max) size) => sizes.TryGetValue(node, out size);
+
+            internal void Add(BlockNode node, (double Min, double Max) size)
+            {
+                if (++measured > options.MaxElements)
+                    throw new FactsPdfException("FPDF1002", "Element limit exceeded while sizing boxes from their content.", node.SourceOffset);
+                sizes[node] = size;
+            }
+        }
+
         internal static (double Min, double Max) Of(BlockChild child, PdfOptions options,
-            Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
+            Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation,
+            Cache? cache = null)
         {
             cancellation.ThrowIfCancellationRequested();
             switch (child)
@@ -1152,9 +1174,12 @@ internal static partial class FlexLayout
                     var keywords = style.SizeKeywords;
                     double min, max;
                     double contentMin = 0, contentMax = 0;
-                    if (keywords.Any)
+                    // The box's content sizes, measured at most once per call (and once per pass with a cache):
+                    // measuring twice per level would grow exponentially with the nesting depth.
+                    var needsContent = keywords.Any || style.Width is not { IsPercent: false };
+                    if (needsContent)
                     {
-                        (contentMin, contentMax) = Content(node, options, resolved, cancellation);
+                        (contentMin, contentMax) = Content(node, options, resolved, cancellation, cache);
                         if (double.IsNaN(contentMax)) return (double.NaN, double.NaN);
                     }
                     // A sizing keyword contributes the content size it names (CSS Box Sizing 3, section 5):
@@ -1174,10 +1199,7 @@ internal static partial class FlexLayout
                     else if (style.Width is { IsPercent: false } width)
                         min = max = Math.Max(0, width.Value - sizing);
                     else
-                    {
-                        (min, max) = Content(node, options, resolved, cancellation);
-                        if (double.IsNaN(max)) return (double.NaN, double.NaN);
-                    }
+                        (min, max) = (contentMin, contentMax);
                     if (style.MaxWidth is { IsPercent: false } upper)
                     {
                         min = Math.Min(min, Math.Max(0, upper.Value - sizing));
@@ -1236,8 +1258,20 @@ internal static partial class FlexLayout
             => TableAutoLayout.Content(table, options, resolved, cancellation);
 
         internal static (double Min, double Max) Content(BlockNode node, PdfOptions options,
-            Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
+            Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation,
+            Cache? cache = null)
         {
+            if (cache is not null && cache.TryGet(node, out var known)) return known;
+            var size = Measure(node, options, resolved, cancellation, cache);
+            cache?.Add(node, size);
+            return size;
+        }
+
+        private static (double Min, double Max) Measure(BlockNode node, PdfOptions options,
+            Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation,
+            Cache? cache)
+        {
+            cancellation.ThrowIfCancellationRequested();
             double min = 0, max = 0;
             if (node.BoxStyle.IsGridContainer)
             {
@@ -1248,7 +1282,7 @@ internal static partial class FlexLayout
                 var columnMax = new double[tracks.Length];
                 for (var i = 0; i < node.Children.Count; i++)
                 {
-                    var (childMin, childMax) = Of(node.Children[i], options, resolved, cancellation);
+                    var (childMin, childMax) = Of(node.Children[i], options, resolved, cancellation, cache);
                     if (double.IsNaN(childMax)) return (double.NaN, double.NaN);
                     var column = i % tracks.Length;
                     columnMin[column] = Math.Max(columnMin[column], childMin);
@@ -1278,7 +1312,7 @@ internal static partial class FlexLayout
                 var gap = flex.ColumnGap is { IsPercent: false } fixedGap ? fixedGap.Value : 0;
                 for (var i = 0; i < node.Children.Count; i++)
                 {
-                    var (childMin, childMax) = Of(node.Children[i], options, resolved, cancellation);
+                    var (childMin, childMax) = Of(node.Children[i], options, resolved, cancellation, cache);
                     if (double.IsNaN(childMax)) return (double.NaN, double.NaN);
                     var spacing = i > 0 ? gap : 0;
                     if (column)
@@ -1294,7 +1328,7 @@ internal static partial class FlexLayout
             }
             foreach (var child in node.Children)
             {
-                var (childMin, childMax) = Of(child, options, resolved, cancellation);
+                var (childMin, childMax) = Of(child, options, resolved, cancellation, cache);
                 if (double.IsNaN(childMax)) return (double.NaN, double.NaN);
                 min = Math.Max(min, childMin);
                 max = Math.Max(max, childMax);
