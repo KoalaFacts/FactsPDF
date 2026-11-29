@@ -13,15 +13,27 @@ internal static class UnicodePdfSerializer
         internal int ObjectId => 3 + index * 6;
         internal string Resource => "F" + (index + 1).ToString(CultureInfo.InvariantCulture);
         internal Dictionary<int, ushort> Codes { get; } = [];
-        internal List<(int Scalar, ushort Glyph, double Width)> Characters { get; } = [];
+        // Code is the CID a character is shown by: a running number for TrueType (CIDToGIDMap maps it to
+        // the glyph); for CFF outlines, which have no CIDToGIDMap, the glyph index or, CID-keyed, its CID.
+        internal List<(int Scalar, ushort Glyph, double Width, ushort Code)> Characters { get; } = [];
+        private HashSet<ushort>? cffCodes;
         internal void Register(int scalar)
         {
             if (Codes.ContainsKey(scalar)) return;
             if (Characters.Count >= 65535) throw new FactsPdfException("FPDF1503", "Too many distinct scalars for a single embedded font resource.");
             var glyph = Font.GlyphFor(scalar);
             if (glyph == 0) throw new FactsPdfException("FPDF1504", "A used character has no glyph in its assigned font.");
-            Codes.Add(scalar, checked((ushort)(Characters.Count + 1)));
-            Characters.Add((scalar, glyph, Font.Width1000(glyph)));
+            if (Font.Cff is { } cff)
+            {
+                // Characters that share a glyph share its CID; the first names it in ToUnicode.
+                var cid = cff.CodeFor(glyph);
+                Codes.Add(scalar, cid);
+                if ((cffCodes ??= []).Add(cid)) Characters.Add((scalar, glyph, Font.Width1000(glyph), cid));
+                return;
+            }
+            var code = checked((ushort)(Characters.Count + 1));
+            Codes.Add(scalar, code);
+            Characters.Add((scalar, glyph, Font.Width1000(glyph), code));
         }
     }
     internal static PdfBuffer Build(List<LayoutPage> pages, PdfOptions o, CancellationToken cancellation)
@@ -90,7 +102,9 @@ internal static class UnicodePdfSerializer
             foreach (var use in fonts)
             {
                 cancellation.ThrowIfCancellationRequested(); var id = use.ObjectId; var font = use.Font;
-                var subset = o.SubsetFonts && font.AllowsSubsetting
+                // CFF outlines are embedded whole (FontFile3, subtype OpenType): there is no CFF subsetter.
+                var cff = font.Cff is not null;
+                var subset = o.SubsetFonts && font.AllowsSubsetting && !cff
                     ? TrueTypeSubsetter.Create(font, use.Characters.Select(c => c.Scalar).ToArray(), cancellation) : null;
                 var name = subset?.PostScriptName ?? font.PostScriptName;
                 ReadOnlySpan<byte> embeddedData = subset is null ? font.Data : subset.Bytes.AsSpan();
@@ -101,20 +115,33 @@ internal static class UnicodePdfSerializer
                     .Append(id + 1).Append(" 0 R] /ToUnicode ").Append(id + 4).Append(" 0 R >>\nendobj\n");
                 PdfAscii.Write(output, page, cancellation);
                 Begin(id + 1);
-                page.Clear().Append("<< /Type /Font /Subtype /CIDFontType2 /BaseFont /").Append(name)
-                    .Append(" /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ").Append(id + 2)
-                    .Append(" 0 R /CIDToGIDMap ").Append(id + 5).Append(" 0 R /DW 1000 /W [1 [");
-                for (var i = 0; i < use.Characters.Count; i++) (i > 0 ? page.Append(' ') : page).AppendInvariant(use.Characters[i].Width, Number);
-                PdfAscii.Write(output, page.Append("]] >>\nendobj\n"), cancellation);
+                page.Clear().Append("<< /Type /Font /Subtype /").Append(cff ? "CIDFontType0" : "CIDFontType2").Append(" /BaseFont /").Append(name)
+                    .Append(" /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ").Append(id + 2).Append(" 0 R");
+                if (cff)
+                {
+                    // One width per CID, in CID order.
+                    page.Append(" /DW 1000 /W [");
+                    var byCode = use.Characters.OrderBy(c => c.Code).ToArray();
+                    for (var i = 0; i < byCode.Length; i++)
+                        (i > 0 ? page.Append(' ') : page).Append(byCode[i].Code).Append(" [").AppendInvariant(byCode[i].Width, Number).Append(']');
+                    PdfAscii.Write(output, page.Append("] >>\nendobj\n"), cancellation);
+                }
+                else
+                {
+                    page.Append(" /CIDToGIDMap ").Append(id + 5).Append(" 0 R /DW 1000 /W [1 [");
+                    for (var i = 0; i < use.Characters.Count; i++) (i > 0 ? page.Append(' ') : page).AppendInvariant(use.Characters[i].Width, Number);
+                    PdfAscii.Write(output, page.Append("]] >>\nendobj\n"), cancellation);
+                }
                 Begin(id + 2);
                 page.Clear().Append("<< /Type /FontDescriptor /FontName /").Append(name).Append(" /Flags 4 /FontBBox [")
                     .AppendInvariant(font.XMin1000, Number).Append(' ').AppendInvariant(font.YMin1000, Number).Append(' ')
                     .AppendInvariant(font.XMax1000, Number).Append(' ').AppendInvariant(font.YMax1000, Number)
                     .Append("] /ItalicAngle ").AppendInvariant(font.ItalicAngle, Number).Append(" /Ascent ").AppendInvariant(font.Ascent1000, Number)
                     .Append(" /Descent ").AppendInvariant(font.Descent1000, Number).Append(" /CapHeight ").AppendInvariant(font.CapHeight1000, Number)
-                    .Append(" /StemV 80 /FontFile2 ").Append(id + 3).Append(" 0 R >>\nendobj\n");
+                    .Append(cff ? " /StemV 80 /FontFile3 " : " /StemV 80 /FontFile2 ").Append(id + 3).Append(" 0 R >>\nendobj\n");
                 PdfAscii.Write(output, page, cancellation);
-                var length1 = " /Filter /FlateDecode /Length1 " + embeddedData.Length.ToString(CultureInfo.InvariantCulture);
+                var length1 = cff ? " /Filter /FlateDecode /Subtype /OpenType"
+                    : " /Filter /FlateDecode /Length1 " + embeddedData.Length.ToString(CultureInfo.InvariantCulture);
                 if (subset is null)
                 {
                     var program = font.CompressedData(cancellation);
@@ -134,6 +161,12 @@ internal static class UnicodePdfSerializer
                 Write("<< /Length " + PdfAscii.ByteCount(page).ToString(CultureInfo.InvariantCulture) + " >>\nstream\n");
                 PdfAscii.Write(output, page, cancellation);
                 Write("\nendstream\nendobj\n");
+                if (cff)
+                {
+                    // A CIDFontType0 font takes no CIDToGIDMap; the object keeps the per-font numbering.
+                    Obj(id + 5, "<< >>");
+                    continue;
+                }
                 var map = new byte[(use.Characters.Count + 1) * 2];
                 for (var i = 0; i < use.Characters.Count; i++)
                 {
@@ -381,7 +414,7 @@ internal static class UnicodePdfSerializer
             text.Append(count).Append(" beginbfchar\n");
             for (var i = start; i < start + count; i++)
             {
-                text.Append('<').AppendHex(i + 1, 4).Append("> <");
+                text.Append('<').AppendHex(use.Characters[i].Code, 4).Append("> <");
                 var units = new Rune(use.Characters[i].Scalar).EncodeToUtf16(utf16);
                 for (var u = 0; u < units; u++) text.AppendHex(utf16[u], 4);
                 text.Append(">\n");

@@ -1127,6 +1127,8 @@ internal static class TextLines
             }
             resolved.Add((role, scalar), value);
         }
+        // Checked outside the cache: the opsz axis follows the font size, which the role does not hold.
+        if (value.Font?.Axes is not null) FontVariations.RequireDefaultInstance(value.Font, style, sourceOffset);
         return new(scalar, style, value.Font, value.Width, sourceOffset);
     }
 
@@ -1146,9 +1148,12 @@ internal static class TextLines
         // last of consecutive trailing newlines.
         private bool previousCarriageReturn;
         private bool afterText;
-        // An ASCII word can cross differently styled inline spans, even
-        // when one span explicitly resets text-transform to none.
-        private bool insideAsciiWord;
+        // The word boundary state capitalize reads: a word can cross differently styled inline spans,
+        // even when one span explicitly resets text-transform to none.
+        private CaseWordState words;
+        // The second and third scalars of a case mapping that expands (ß to SS), emitted after the first.
+        private int expandedSecond, expandedThird;
+        private TextRun? expandedRun;
         // A glyph read right after a pending collapsed space; it is resolved on the next
         // MoveNext so font diagnostics keep their order relative to the space.
         private int queuedScalar = -1;
@@ -1174,6 +1179,14 @@ internal static class TextLines
                 queuedScalar = -1; queuedRun = null;
                 return true;
             }
+            if (expandedSecond != 0)
+            {
+                Current = Resolve(expandedSecond, expandedRun!.Style, expandedRun.SourceOffset, options, resolved);
+                afterText = true;
+                expandedSecond = expandedThird; expandedThird = 0;
+                if (expandedSecond == 0) expandedRun = null;
+                return true;
+            }
             var runs = paragraph.Runs;
             while (runIndex < runs.Count)
             {
@@ -1187,7 +1200,7 @@ internal static class TextLines
                         previousCarriageReturn = false;
                         pendingSpace = null;
                         afterText = false;
-                        insideAsciiWord = false;
+                        words.Reset();
                         runIndex++;
                         Current = new Glyph(10, run.Style, null, 0, run.SourceOffset);
                         return true;
@@ -1215,7 +1228,7 @@ internal static class TextLines
                         // An atomic inline: a collapsed space before it is kept, one after it
                         // collapses as after text, and it ends any ASCII word.
                         previousCarriageReturn = false;
-                        insideAsciiWord = false;
+                        words.Reset();
                         var glyph = new Glyph(-(runIndex + 2), run.Style, null,
                             AtomGeometry(image.Image, containingWidth).OuterWidth, run.SourceOffset, GlyphKind.Atom);
                         runIndex++;
@@ -1253,7 +1266,7 @@ internal static class TextLines
                         {
                             pendingSpace = null;
                             afterText = false;
-                            insideAsciiWord = false;
+                            words.Reset();
                             Current = new Glyph(10, run.Style, null, 0, run.SourceOffset);
                             return true;
                         }
@@ -1264,35 +1277,17 @@ internal static class TextLines
                         throw new FactsPdfException("FPDF1305",
                             "Preformatted report text does not support control characters other than tab and newline.",
                             run.SourceOffset);
-                    // Scoped word definition: ASCII letters/digits form tokens;
-                    // punctuation, spaces and non-ASCII scalars delimit them.
-                    var wordCharacter = scalar is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9');
+                    // Every character moves the word boundary state, transformed or not (UAX #29).
+                    var startsWord = words.StartsWord(scalar);
+                    var expansion = default(CaseMapped);
                     if (run.Style.Transform != TextTransform.None)
                     {
-                        // ASCII-only case conversion is deterministic and cannot
-                        // expand a character or change the font's glyph count.
-                        // Do not silently misrender cased Unicode letters:
-                        // full casing/locale rules and shaping are out of scope.
-                        if (scalar > 127 &&
-                            (Rune.GetUnicodeCategory(rune) is
-                                (UnicodeCategory.LowercaseLetter or UnicodeCategory.UppercaseLetter or UnicodeCategory.TitlecaseLetter)
-                             // Unicode also maps some LetterNumber and OtherSymbol
-                             // scalars, e.g. Roman numerals and circled letters.
-                             // ASCII-only output must never leave those silently
-                             // unchanged when case conversion is requested.
-                             || Rune.ToUpperInvariant(rune) != rune
-                             || Rune.ToLowerInvariant(rune) != rune))
-                            throw new FactsPdfException("FPDF1305",
-                                "Non-ASCII cased text requires Unicode case conversion beyond the supported ASCII report subset.",
-                                run.SourceOffset);
-                        if (run.Style.Transform == TextTransform.Uppercase && scalar is >= 'a' and <= 'z')
-                            scalar -= 'a' - 'A';
-                        else if (run.Style.Transform == TextTransform.Lowercase && scalar is >= 'A' and <= 'Z')
-                            scalar += 'a' - 'A';
-                        else if (run.Style.Transform == TextTransform.Capitalize && !insideAsciiWord && scalar is >= 'a' and <= 'z')
-                            scalar -= 'a' - 'A';
+                        // Chrome's case conversion for the element's language; a few mappings expand
+                        // to two or three scalars, emitted one after another.
+                        expansion = UnicodeCaseMapping.Apply(run.Style.Transform, run.Style.CaseLanguage, scalar, startsWord,
+                            run.Text, textIndex - consumed, textIndex, run.SourceOffset);
+                        scalar = expansion.First;
                     }
-                    insideAsciiWord = wordCharacter;
                     if (scalar <= 127 && HtmlTokens.Space((char)scalar))
                     {
                         if (run.Style.PreserveSpaces)
@@ -1313,6 +1308,10 @@ internal static class TextLines
                     }
                     else
                     {
+                        if (expansion.Second != 0)
+                        {
+                            expandedSecond = expansion.Second; expandedThird = expansion.Third; expandedRun = run;
+                        }
                         if (pendingSpace.HasValue)
                         {
                             Current = pendingSpace.Value;

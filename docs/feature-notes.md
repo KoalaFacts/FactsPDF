@@ -593,7 +593,7 @@ No new installable preview, human reference approval or customer grant is implie
 
 ### Font families, generic families and @font-face
 
-CSS `font-family` now selects real faces. Register faces with `Faces` (by the family names in their name tables) or `Family` (by a name you choose), map `serif`, `sans-serif`, `monospace` and the other generic families to them with `Generic`, and bind the fonts an `@font-face` `src: url(...)` names with `WithFontResource` (CLI `--font-face`, `--font-family`, `--font-generic`, `--font-resource`). Within a family the CSS Fonts 4 matching algorithm picks the face by stretch, style and weight, so `font-weight` accepts any number from 1 to 1000 with the nine-step lookup, `bolder`/`lighter` follow the CSS table, `font-style: oblique` and `font-stretch` work, and the `font` shorthand sets all of them. `@font-face` takes `url()` resources, base64 `data:` URLs and `local()`, honours `format()` hints and weight, style and stretch ranges, and loads a face only when text uses it. Fonts load from TTF, WOFF, WOFF2 and TrueType collections. Where a family (or the default chains) lacks the bold or italic face a page asks for, FactsPDF synthesizes it as Chrome does: bold strokes the outline with the fill (PDF text render mode 2) at Skia's fake-bold width, italic skews the text matrix by a quarter, the text stays searchable and `font-synthesis` can forbid either. An unbound `@font-face` source fails `FPDF1508`, and `unicode-range`, metric overrides, CFF-outline, variable and color fonts fail explicitly ([font families and @font-face](font-styles.md#font-families-and-font-face), `FontFamilyMatchingTests`, `FontFaceRuleTests`, `FontContainerTests`).
+CSS `font-family` now selects real faces. Register faces with `Faces` (by the family names in their name tables) or `Family` (by a name you choose), map `serif`, `sans-serif`, `monospace` and the other generic families to them with `Generic`, and bind the fonts an `@font-face` `src: url(...)` names with `WithFontResource` (CLI `--font-face`, `--font-family`, `--font-generic`, `--font-resource`). Within a family the CSS Fonts 4 matching algorithm picks the face by stretch, style and weight, so `font-weight` accepts any number from 1 to 1000 with the nine-step lookup, `bolder`/`lighter` follow the CSS table, `font-style: oblique` and `font-stretch` work, and the `font` shorthand sets all of them. `@font-face` takes `url()` resources, base64 `data:` URLs and `local()`, honours `format()` hints and weight, style and stretch ranges, and loads a face only when text uses it. Fonts load from TTF, WOFF, WOFF2 and TrueType collections. Where a family (or the default chains) lacks the bold or italic face a page asks for, FactsPDF synthesizes it as Chrome does: bold strokes the outline with the fill (PDF text render mode 2) at Skia's fake-bold width, italic skews the text matrix by a quarter, the text stays searchable and `font-synthesis` can forbid either. An unbound `@font-face` source fails `FPDF1508`, and `unicode-range`, metric overrides, CFF2-outline and color fonts fail explicitly ([font families and @font-face](font-styles.md#font-families-and-font-face), `FontFamilyMatchingTests`, `FontFaceRuleTests`, `FontContainerTests`).
 
 ### Combined underline, overline and strike-through in actual PDFs (source-only)
 
@@ -1076,14 +1076,23 @@ with its [physical alignment oracle](../examples/report-logical-text-align-oracl
 and the [exact CSS contract](css-stylesheets.md#current-source-ltr-text-align-startend).
 This is current source only, not an updated package or distribution grant.
 
+### Monospace text size, CFF fonts and variable fonts
+
+Code samples print at Chrome's size: once `monospace` is mapped to a registered family, `pre`, `code`, `kbd`, `samp` and any element whose family list is exactly `monospace` take Chrome's 13px monospace default (13px medium, 14px large, 26px `code` in a 32px heading, back to 16px for a serif span inside `pre`), where they used to fail `FPDF1202` unless their size was absolute. OpenType fonts with CFF outlines (`.otf`, plain or CID-keyed, also as WOFF/WOFF2 or in a collection) now load, measure and print like TrueType fonts and embed whole as `FontFile3`. Variable TrueType fonts print their default instance wherever Chrome draws it; text Chrome would draw at another `wght`, `wdth`, `slnt`/`ital` or `opsz` value fails `FPDF1502` ([font families and @font-face](font-styles.md#font-families-and-font-face), `FontFamilyMatchingTests`, `CffAndVariableFontTests`).
+
+This is current source only, not an updated package or distribution grant.
+
+### Unicode text-transform
+
+`text-transform` now converts all Unicode letters as Chrome does: full case mappings with their expansions (`straße` prints `STRASSE`), Greek final sigma, the Turkish and Azerbaijani dotted and dotless i for `lang=tr`/`az`, and `capitalize` at Unicode word starts (`don't` prints `Don't`). Mappings that would need combining marks and Greek-language accent removal fail `FPDF1305` ([text-transform contract](css-stylesheets.md#current-source-ascii-report-text-transform), `TextTransformTests`).
+
 ### Current-source ASCII capitalized report labels
 
 `text-transform:capitalize` now formats English service-register labels as
 actual PDF glyphs before font selection, wrapping and pagination. Only the
 first lowercase ASCII letter in each ASCII letters/digits token is capitalized;
 punctuation starts another token while styled inline spans do not. Mixed-case
-remainder stays unchanged. Non-ASCII cased Unicode text fails explicitly
-rather than being silently transformed. See the
+remainder stays unchanged. (Superseded: see [Unicode text-transform](#unicode-text-transform).) See the
 [54-entry report](../examples/report-capitalized-register.html),
 [independently authored literal-case PDF oracle](../examples/report-capitalized-register-oracle.html)
 and [bounded CSS contract](css-stylesheets.md#current-source-ascii-report-text-transform).

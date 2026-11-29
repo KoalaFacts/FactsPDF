@@ -46,6 +46,12 @@ internal readonly record struct InlineVerticalAlign(InlineAlignKind Kind, double
 }
 internal enum TextTransform { None, Uppercase, Lowercase, Capitalize }
 internal enum TextVisibility : byte { Visible, Hidden, Collapse }
+/// <summary>
+/// The font-size keyword a size derives from (Blink's FontDescription::KeywordSize): an absolute-size
+/// keyword set here or inherited, or <see cref="None"/> for a length, percentage, em, rem, smaller or
+/// larger. The initial medium is the default value, so every constructed style starts at medium.
+/// </summary>
+internal enum FontSizeKeyword : byte { Medium, None, XxSmall, XSmall, Small, Large, XLarge, XxLarge, XxxLarge }
 internal enum OverflowKind : byte { Visible, Hidden, Clip, Scroll, Auto }
 // This is the renderer's bounded outside-list marker selection, not CSS counters.
 // Disclosure is the first summary of a details element: its user-agent marker, a triangle that
@@ -130,14 +136,16 @@ internal sealed record TextStyle
     /// <summary>
     /// Whether glyphs in these styles, drawn with the same font, paint identically and so share one
     /// placed run: the styles are equal, or differ only in the font matching inputs (weight, style,
-    /// stretch, family, font-synthesis), which have already chosen the font. Weights 600 and 800 both drawn with the
+    /// stretch, family, font-synthesis), the keyword the size came from or the case language, which have already chosen the font, size and glyphs. Weights 600 and 800 both drawn with the
     /// bold chain stay one run, as they did when the style held only a bold flag.
     /// </summary>
     internal static bool PaintsAlike(TextStyle a, TextStyle b)
     {
         if (a == b) return true;
-        if (a.Weight == b.Weight && a.Slant == b.Slant && a.Stretch == b.Stretch && ReferenceEquals(a.Families, b.Families) && a.FontSynthesis == b.FontSynthesis) return false;
-        return (a with { Weight = b.Weight, Slant = b.Slant, Stretch = b.Stretch, Families = b.Families, FontSynthesis = b.FontSynthesis }) == b;
+        if (a.Weight == b.Weight && a.Slant == b.Slant && a.Stretch == b.Stretch && ReferenceEquals(a.Families, b.Families) && a.FontSynthesis == b.FontSynthesis
+            && a.SizeKeyword == b.SizeKeyword && a.CaseLanguage == b.CaseLanguage) return false;
+        return (a with { Weight = b.Weight, Slant = b.Slant, Stretch = b.Stretch, Families = b.Families, FontSynthesis = b.FontSynthesis,
+            SizeKeyword = b.SizeKeyword, CaseLanguage = b.CaseLanguage }) == b;
     }
     public bool KeepWithNext { get; set; }
     public TextDecoration Decoration { get; set; }
@@ -147,6 +155,8 @@ internal sealed record TextStyle
     public double LetterSpacing { get; set; }
     public double WordSpacing { get; set; }
     public TextTransform Transform { get; set; }
+    /// <summary>The case rules text-transform follows: the language (lang) of the element, set only on text that transforms.</summary>
+    public CaseLanguage CaseLanguage { get; set; }
     public bool BreakWords { get; set; }
     public bool PreserveLineBreaks { get; set; }
     public bool PreserveSpaces { get; set; }
@@ -172,6 +182,11 @@ internal sealed record TextStyle
     /// the family becomes the generic monospace (to its 13px monospace default); an absolute one never.
     /// </summary>
     public bool FontSizeAbsolute { get => (flow & 0x80) != 0; set => Bit(0x80, value); }
+    /// <summary>
+    /// The absolute-size keyword the font size derives from, which Chrome looks up again in its 13px
+    /// monospace table when the family becomes (or stops being) exactly the generic monospace.
+    /// </summary>
+    public FontSizeKeyword SizeKeyword { get; set; }
     // The line breaking and visibility switches above, packed into one byte: a style is allocated per element.
     private byte flow;
     private void Bit(int bit, bool on) => flow = (byte)(on ? flow | bit : flow & ~bit);

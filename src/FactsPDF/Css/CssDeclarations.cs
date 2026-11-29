@@ -124,6 +124,7 @@ internal static class CssDeclarations
                     // keywords (medium ...) are keyword sizes.
                     style.FontSizeAbsolute = declaration.Value is "smaller" or "larger" && parent.FontSizeAbsolute;
                     style.FontSize = InlineCss.ComputedFontSize(keyword.Value, style.FontSizeAbsolute, declaration.Offset);
+                    style.SizeKeyword = InlineCss.FontSizeKeywordOf(declaration.Value);
                     return style;
                 }
                 var rem = InlineCss.RootRelativeScale(declaration.Value, declaration.Offset, double.MaxValue);
@@ -131,6 +132,7 @@ internal static class CssDeclarations
                 {
                     style.FontSizeAbsolute = parent.FontSizeAbsolute;
                     style.FontSize = InlineCss.ComputedFontSize(rootFontSize * rem.Value, style.FontSizeAbsolute, declaration.Offset);
+                    style.SizeKeyword = FontSizeKeyword.None;
                     return style;
                 }
                 var relative = InlineCss.RelativeFontSizeScale(declaration.Value, declaration.Offset);
@@ -140,6 +142,7 @@ internal static class CssDeclarations
                     // heading size multiplier or a previous losing declaration.
                     style.FontSizeAbsolute = parent.FontSizeAbsolute;
                     style.FontSize = InlineCss.ComputedFontSize(parent.FontSize * relative.Value, style.FontSizeAbsolute, declaration.Offset);
+                    style.SizeKeyword = FontSizeKeyword.None;
                     return style;
                 }
             }
@@ -258,7 +261,7 @@ internal static class CssDeclarations
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
         {
-            case CssProperty.FontSize: style.FontSize = source.FontSize; style.FontSizeAbsolute = source.FontSizeAbsolute; break;
+            case CssProperty.FontSize: style.FontSize = source.FontSize; style.FontSizeAbsolute = source.FontSizeAbsolute; style.SizeKeyword = source.SizeKeyword; break;
             case CssProperty.FontWeight: style.Weight = source.Weight; break;
             case CssProperty.FontStyle: style.Slant = source.Slant; break;
             case CssProperty.FontStretch: style.Stretch = source.Stretch; break;

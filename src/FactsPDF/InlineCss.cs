@@ -83,6 +83,7 @@ internal static class InlineCss
                 // an absolute-size keyword clears it; smaller and larger keep the inherited kind.
                 if (keywordSize is null) style.FontSizeAbsolute = true;
                 else if (value is not ("smaller" or "larger")) style.FontSizeAbsolute = false;
+                style.SizeKeyword = FontSizeKeywordOf(value);
                 break;
             case "color":
                 // The computed colour of currentColor is the inherited text
@@ -354,6 +355,44 @@ internal static class InlineCss
             throw Invalid("A relative font-size that computes below 1pt is not supported (Chrome's minimum logical font size is not modelled); use an absolute length.", offset);
         return Math.Min(size, MaxFontSize);
     }
+
+    /// <summary>The absolute-size keyword a font-size value names, or <see cref="FontSizeKeyword.None"/> (lengths, smaller, larger).</summary>
+    internal static FontSizeKeyword FontSizeKeywordOf(string value) => value switch
+    {
+        "xx-small" => FontSizeKeyword.XxSmall,
+        "x-small" => FontSizeKeyword.XSmall,
+        "small" => FontSizeKeyword.Small,
+        "medium" => FontSizeKeyword.Medium,
+        "large" => FontSizeKeyword.Large,
+        "x-large" => FontSizeKeyword.XLarge,
+        "xx-large" => FontSizeKeyword.XxLarge,
+        "xxx-large" or "-webkit-xxx-large" => FontSizeKeyword.XxxLarge,
+        _ => FontSizeKeyword.None
+    };
+
+    /// <summary>
+    /// Chrome's size in points for an absolute-size keyword, from Blink's strict-mode font size table:
+    /// the 16px row for proportional text and the 13px row (its default fixed font size) for text whose
+    /// family is exactly the generic monospace. xxx-large is 1.5 times xx-large in both rows.
+    /// </summary>
+    internal static double KeywordPoints(FontSizeKeyword keyword, bool monospace) => (keyword, monospace) switch
+    {
+        (FontSizeKeyword.XxSmall, _) => 6.75,
+        (FontSizeKeyword.XSmall, _) => 7.5,
+        (FontSizeKeyword.Small, false) => 9.75,
+        (FontSizeKeyword.Small, true) => 9,
+        (FontSizeKeyword.Medium, false) => 12,
+        (FontSizeKeyword.Medium, true) => 9.75,
+        (FontSizeKeyword.Large, false) => 13.5,
+        (FontSizeKeyword.Large, true) => 10.5,
+        (FontSizeKeyword.XLarge, false) => 18,
+        (FontSizeKeyword.XLarge, true) => 13.5,
+        (FontSizeKeyword.XxLarge, false) => 24,
+        (FontSizeKeyword.XxLarge, true) => 18,
+        (FontSizeKeyword.XxxLarge, false) => 36,
+        (FontSizeKeyword.XxxLarge, true) => 27,
+        _ => throw new ArgumentOutOfRangeException(nameof(keyword), keyword, "Not an absolute-size keyword.")
+    };
 
     // Unmatched rules are validated without assuming a synthetic computed root.
     internal static double? RootRelativeScale(string value, int offset, double maxFactor, bool allowZero = false)
