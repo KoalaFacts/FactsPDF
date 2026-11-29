@@ -123,17 +123,25 @@ internal static class TextLayout
         return offset;
     }
 
-    // Lays out a self-contained fragment (a flex item) on one page of the given options, sharing
-    // the caller's font cache and display-command budget; end receives where the fragment ends.
+    // Lays out a self-contained fragment (a flex or grid item, or the content of a multi-column
+    // container) on the pages of the given options, sharing the caller's font cache and
+    // display-command budget; end receives where the fragment ends. pageOffset (see LayoutCore)
+    // shortens chosen pages from the top.
     internal static List<LayoutPage> LayoutFragment(DocumentRoot fragment, PdfOptions o,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, LayoutBudget budget,
-        FragmentEnd end, CancellationToken cancellation)
+        FragmentEnd end, CancellationToken cancellation, Func<int, double>? pageOffset = null)
         => LayoutCore(BlockLayout.Steps(fragment, o, cancellation, ListLayout.Prepare(fragment, o, cancellation)),
-            o, cancellation, resolved, budget, end);
+            o, cancellation, resolved, budget, end, pageOffset: pageOffset);
 
+    // pageOffset, the per-page content height primitive: page i's content starts pageOffset(i) below
+    // the top margin, so the page holds that much less (a fragment that starts part-way down an outer
+    // page, or a column shorter than the others). Such a page counts as occupied, so content that
+    // does not fit it moves to the next page as it would below earlier content. Only the cursor's
+    // starting position changes: continuation slices of boxes still start at the top margin, and
+    // the caller clips them to the offset when it maps the pages back.
     private static List<LayoutPage> LayoutCore(IEnumerable<BlockLayoutStep> steps, PdfOptions o, CancellationToken cancellation,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>? resolved = null,
-        LayoutBudget? budget = null, FragmentEnd? end = null, LinkTargets? targets = null)
+        LayoutBudget? budget = null, FragmentEnd? end = null, LinkTargets? targets = null, Func<int, double>? pageOffset = null)
     {
         var pages = new List<LayoutPage> { new() };
         resolved ??= new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
@@ -141,7 +149,9 @@ internal static class TextLayout
         // (CSS 2 section 8.3.1), so siblings, a parent and its first or last child and an empty block
         // all share one. Padding and borders separate margins: a margin that padding or a border
         // keeps from collapsing with the next one is committed into the pending padding sums.
-        var y = o.MarginTop; var strut = 0d; var breakNext = false;
+        // The top of the content on page i (the top margin unless pageOffset shortens the page).
+        double PageTop(int index) => pageOffset is null ? o.MarginTop : o.MarginTop + Math.Max(0, pageOffset(index));
+        var y = PageTop(0); var strut = 0d; var breakNext = false;
         // The cursor is at the top of a page an unforced break started and nothing, not even padding,
         // has been placed yet: the margins that would collapse there adjoin the break and are truncated.
         var breakTop = false;
@@ -200,7 +210,7 @@ internal static class TextLayout
                 throw new FactsPdfException("FPDF1303", "Page limit exceeded.", sourceOffset);
             }
             breakForced?.Add(forced);
-            pages.Add(new()); y = o.MarginTop; strut = 0; closedBoxOccupied = false;
+            pages.Add(new()); y = PageTop(pages.Count - 1); strut = 0; closedBoxOccupied = false;
         }
         // Deferred margins on still-open ancestors must not count as page
         // content for a second explicit break on an otherwise empty page.
@@ -296,7 +306,7 @@ internal static class TextLayout
                     StartPage = pages.Count - 1,
                     // The block now starts a fresh page: nothing on it precedes the block.
                     RunStart = 0, DiscStart = 0, ImageStart = 0, BoxStart = 0, ClipStart = 0,
-                    StartY = o.MarginTop + leading + keptStrut,
+                    StartY = PageTop(pages.Count - 1) + leading + keptStrut,
                     // StartPage can be rebased for an unpainted continuation.
                     // Already occupied opening margins/padding belong to their
                     // original page, even when the box has not emitted text.
@@ -322,8 +332,10 @@ internal static class TextLayout
             }
             return leading + keptStrut;
         }
-        // Places one measured flex line or grid row whole at the cursor, after rowGap from the
-        // previous row of the same grid (dropped when the row starts a new page).
+        // Places one measured flex line or grid row at the cursor, after rowGap from the previous
+        // row of the same container (dropped when the row starts a new page). A row of short items
+        // that does not fit moves whole to the next page; any other row that does not fit is split
+        // between pages as a browser fragments its items (MeasuredFlex.Split), when it can be.
         void PlaceItemRow(MeasuredFlex measured, int sourceOffset, double rowGap)
         {
             // A container without items has no line; its box keeps any minimum height.
@@ -340,22 +352,49 @@ internal static class TextLayout
             }
             breakNext = false;
             var rowLead = Gap() + rowGap;
-            if (y + rowLead + measured.Height > bottom + 0.000001 && CurrentPageOccupied())
+            if (y + rowLead + measured.Height > bottom + 0.000001 && CurrentPageOccupied()
+                && (measured.KeepWhole || measured.Split is null))
             {
-                // A browser moves a row of short items whole to the next page but splits taller
-                // items between their lines or blocks; FactsPDF keeps every flex line and grid row whole.
                 if (!measured.KeepWhole && measured.Height <= bottom - o.MarginTop + 0.000001)
                     throw new FactsPdfException("FPDF1302",
-                        "A flex or grid row that does not fit the rest of the page would be split by a browser; FactsPDF keeps these rows whole, so only rows of single short items can move to the next page.",
+                        "A flex or grid row that does not fit the rest of the page would be split by a browser; FactsPDF splits only rows of block and text items with start or stretch alignment, and moves rows of single short items to the next page.",
                         sourceOffset);
                 NewPage(sourceOffset);
                 MoveUnconsumedBlocksToNewPage();
                 rowLead = Gap();
             }
             if (y + rowLead + measured.Height > bottom + 0.000001)
-                throw new FactsPdfException("FPDF1302",
-                    "A flex or grid row and its required leading decoration cannot fit on one page; these rows are not split across pages.",
-                    sourceOffset);
+            {
+                if (measured.Split is not { } split)
+                    throw new FactsPdfException("FPDF1302",
+                        "A flex or grid row and its required leading decoration cannot fit on one page, and its items cannot be split across pages.",
+                        sourceOffset);
+                var slices = split(Math.Max(0, bottom - y - rowLead), bottom - o.MarginTop);
+                // A fixed-height box does not fragment here, so a row holding one may still not fit.
+                if (y + rowLead + slices[0].Height > bottom + 0.000001)
+                    throw new FactsPdfException("FPDF1302",
+                        "A flex or grid row split between pages holds a box that cannot be split (a fixed height taller than the space left).",
+                        sourceOffset);
+                PlaceItemSlice(slices[0], rowLead);
+                for (var s = 1; s < slices.Count; s++)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                    NewPage(sourceOffset);
+                    MoveUnconsumedBlocksToNewPage();
+                    var lead = Gap();
+                    if (y + lead + slices[s].Height > bottom + 0.000001)
+                        throw new FactsPdfException("FPDF1302",
+                            "A split flex or grid row and the decoration repeated above it cannot fit on a page.", sourceOffset);
+                    PlaceItemSlice(slices[s], lead);
+                }
+                return;
+            }
+            PlaceItemSlice(measured, rowLead);
+        }
+
+        // Places one row (or one page slice of a split row) at the cursor after lead.
+        void PlaceItemSlice(MeasuredFlex measured, double rowLead)
+        {
             ResolveOpenTops(y + rowLead);
             y += rowLead;
             breakTop = false;

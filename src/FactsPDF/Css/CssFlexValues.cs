@@ -172,7 +172,9 @@ internal static class CssFlexValues
             case CssProperty.AlignContent:
                 flex.AlignContent = wide ? from.AlignContent : Lines(value, declaration.Offset); break;
             case CssProperty.JustifyContent:
-                flex.JustifyContent = wide ? from.JustifyContent : Justify(value, declaration.Offset); break;
+                flex.JustifyContent = wide ? from.JustifyContent : Justify(value, declaration.Offset);
+                flex.JustifySafe = wide ? from.JustifySafe : value.StartsWith("safe ", StringComparison.Ordinal);
+                break;
             case CssProperty.AlignItems:
                 flex.AlignItems = wide ? from.AlignItems : Align(value, declaration.Offset, self: false)!.Value; break;
             case CssProperty.AlignSelf:

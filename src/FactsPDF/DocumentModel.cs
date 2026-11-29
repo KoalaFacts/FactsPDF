@@ -717,6 +717,8 @@ internal sealed record FlexStyle
     public FlexWrapMode Wrap { get; set; }
     public FlexLineAlign AlignContent { get; set; }
     public FlexJustify JustifyContent { get; set; }
+    // justify-content with the safe keyword: an overflowing line falls back to start.
+    public bool JustifySafe { get; set; }
     public FlexAlign AlignItems { get; set; }
     // null is align-self:auto, which takes the container's align-items.
     public FlexAlign? AlignSelf { get; set; }
