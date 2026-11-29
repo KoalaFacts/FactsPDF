@@ -44,7 +44,8 @@ internal record TableCellText(Paragraph Paragraph) : TableCellContent
 /// the usual unpadded paragraph costs no extra field per cell.</summary>
 internal sealed record PaddedTableCellText(Paragraph Paragraph, BoxStyle Box) : TableCellText(Paragraph);
 internal sealed record TableCellImage(ImageNode Image) : TableCellContent;
-/// <summary>A list (with its items) in a cell: block content laid out as one fragment (a formatting-context root).</summary>
+/// <summary>A list, panel, heading, pre, description list, rule or nested table in a cell: block content
+/// laid out as one fragment (a formatting-context root).</summary>
 internal sealed record TableCellBlock(BlockNode Node) : TableCellContent;
 internal sealed record TableCell(TextStyle Style, BoxStyle BoxStyle, int SourceOffset, int ColumnSpan)
 {
@@ -95,6 +96,15 @@ internal struct TableCellContents : IReadOnlyList<TableCellContent>
             items = new TableCellContent[] { (TableCellContent)items!, content };
             count = 2;
         }
+    }
+
+    /// <summary>Removes the last item, which must exist.</summary>
+    internal void RemoveLast()
+    {
+        if (count == 0) throw new InvalidOperationException("The cell content list is empty.");
+        if (items is TableCellContent[] array) array[count - 1] = null!;
+        else items = null;
+        count--;
     }
 
     public readonly Enumerator GetEnumerator() => new(items, count);

@@ -1,7 +1,8 @@
 namespace FactsPDF;
 
 /// <summary>
-/// Table cells that hold a list. A cell is a formatting-context root, so its content is laid out as
+/// Table cells that hold block content: a list, a panel (div, section, blockquote, ...), a heading, pre,
+/// a description list, a rule or a nested table. A cell is a formatting-context root, so its content is laid out as
 /// one block-flow fragment at the cell's content width on one page: markers, list and item margins
 /// (collapsing among the cell's own blocks but never out of the cell), flex items, paragraphs and
 /// images then follow the ordinary block layout, and the fragment's height is the cell content's.
@@ -45,7 +46,7 @@ internal static class TableCellBlocks
                     // A flat cell aligns its images by the cell's text-align; a block fragment does not.
                     if (cell.Style.Alignment != TextAlignment.Left)
                         throw new FactsPdfException("FPDF1201",
-                            "An image in a table cell that also holds a list is supported only with left-aligned text.",
+                            "An image in a table cell that also holds block content is supported only with left-aligned text.",
                             image.Image.SourceOffset);
                     root.Add(image.Image);
                     break;
@@ -85,7 +86,7 @@ internal static class TableCellBlocks
         catch (FactsPdfException error) when (error.Code == "FPDF1303")
         {
             throw new FactsPdfException("FPDF1302",
-                "A table cell with a list or a nested table is taller than the usable page height; such cells are not split across pages.",
+                "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages.",
                 cell.SourceOffset);
         }
         return new(pages[0], usableHeight, Math.Max(0, end.RootBlockEnd));

@@ -165,13 +165,23 @@ internal sealed class ListLayout
                 }
                 else
                 {
-                    // Preserve the legacy outside-marker attachment and bytes.
+                    // Preserve the legacy outside-marker attachment and bytes. As in Chrome the marker
+                    // passes over blocks without a line (a rule) to the first line after them.
+                    var rule = false;
                     foreach (var descendant in Descendants(item.Children, cancellation))
                     {
                         if (descendant is BlockNode { Name: "ol" or "ul" or "menu" }) break;
                         if (descendant is TableNode leading) throw StartsWithTable(leading);
                         if (descendant is Paragraph leaf) { paragraph = leaf; break; }
+                        if (descendant is BlockNode { Name: "hr" }) rule = true;
                     }
+                    // With no line at all Chrome sets the marker at the item's top beside the rule and
+                    // makes the item as tall as the taller of the two, which a marker line before the
+                    // rule would not reproduce.
+                    if (paragraph is null && rule)
+                        throw new FactsPdfException("FPDF1201",
+                            "A list item with a marker that holds a rule and no text before a nested list is not supported: Chrome places its marker beside the rule. Add text or use list-style:none.",
+                            item.SourceOffset);
                 }
                 if (paragraph is null)
                 {

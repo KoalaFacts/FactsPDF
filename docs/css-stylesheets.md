@@ -232,7 +232,7 @@ Nothing about an element's default look lives anywhere else.
 | `blockquote`, `figure` | margin 1em above and below, 40px (30pt) left and right |
 | `dd` | margin-left 40px |
 | `ul`, `ol`, `menu` | margin 1em above and below (none when nested in a list), padding-left 40px (30pt); markers `disc` for `ul`/`menu`, `decimal` for `ol`, `circle` for a `ul`/`menu` nested in a list. The marker hangs outside the item, half an em left of its content; there is no extra gutter, so `ul{padding:0}` puts the text at the list's edge and the marker left of it |
-| `hr` | margin .5em above and below; a 1px border on all four sides painted as Chrome's inset shades (top and left `#9a9a9a`, bottom and right `#eee`), 1.5pt tall in all; `color:gray` |
+| `hr` | margin .5em above and below and `auto` left and right (a rule with a width is centred); a 1px border on all four sides painted as Chrome's inset shades (top and left `#9a9a9a`, bottom and right `#eee`), 1.5pt tall in all; `color:gray` |
 | `table` | `box-sizing:border-box`, `border-collapse:separate`, `text-indent:initial` (border-spacing 2px is not implemented) |
 | `td`, `th` | padding 1px; `vertical-align:middle`; `th` is also bold and centred |
 | `tr`, `thead`, `tbody`, `tfoot` | `vertical-align:middle` |
@@ -262,8 +262,8 @@ container's edge and the markers hang to its left, where earlier versions kept a
 Known differences from Chrome, each with its reason in
 `tests/fixtures/ua-defaults/known-differences.json` ([development](development.md#user-agent-defaults-against-chrome)):
 tables have no `border-spacing` geometry (Chrome's 2px between and around cells; zero is accepted),
-`hr` paints its inset border as flat edges of the two shades (author `border-style:inset`
-fails `FPDF1202`), `tfoot` is the last rows of the row group, `monospace` has no face of its own unless the caller maps it
+`hr` paints its inset border as flat edges of the two shades (an author `border-style:inset`
+draws [mitred bands](#double-groove-ridge-inset-and-outset-borders)), `tfoot` is the last rows of the row group, `monospace` has no face of its own unless the caller maps it
 (`code`, `kbd`, `samp` and `pre` carry the user-agent `font-family:monospace`, which falls back to the supplied default chain; mapped, it needs an absolute font size, see the font-family row), and `mark`, `sub` and `sup` are not supported.
 
 ## Bounded semantic inline marks for business reports
@@ -1111,8 +1111,9 @@ are not estimates. At page boundaries vertical strokes restart their pattern;
 top/bottom strokes appear only on first/last decorated fragments. There is
 no global dash continuity across pages or CSS background clipping.
 
-Only the supported patterns are painted. `double`, `hidden`, `groove`,
-`ridge`, `inset`, `outset`, arbitrary `border-image`,
+Only the supported patterns are painted. `hidden` is `none`; `double`,
+`groove`, `ridge`, `inset` and `outset` are
+[painted as mitred bands](#double-groove-ridge-inset-and-outset-borders). Arbitrary `border-image`,
 `border-radius` with dashed/dotted/asymmetric borders, invalid mixed shorthand terms and out-of-scope elements
 fail with existing `FPDF1201/1202`; impossible widths with `FPDF1302`,
 display-command limits with `FPDF1401`. Sub-millipoint patterned strokes
@@ -1127,6 +1128,52 @@ in `scripts/verify_native_feature_paths.py`; source NUnit cases separately
 check cascade, all sides, exact solid byte preservation, cross-page borders,
 resource limits and invalid values. That is scoped engineering evidence,
 **not** human page approval, release, or full CSS Borders conformance.
+
+## Double, groove, ridge, inset and outset borders
+
+`border-style`, its side longhands, the LTR logical style longhands and every `border` shorthand
+accept `double`, `groove`, `ridge`, `inset` and `outset` on every element whose borders are already
+painted: report panels, paragraphs and headings, inline boxes, list items, images and table cells
+in the separated border model. They print as Chrome prints them (Blink's box border painter,
+`BorderBands.cs`):
+
+- A box with such a side paints **every side** as a filled polygon between the outer and the inner
+  border edge, **mitred** along the diagonals from the outer to the inner corners (a solid side of
+  the same box too), so adjacent sides of different colours or shades meet on a diagonal as in
+  Chrome. Each band meets the adjacent side at the same fraction of that side's width, so the bands
+  of all four sides join into rings.
+- `double` is two stripes of the border colour, each round(width / 3) whole CSS pixels, at the
+  outer and at the inner edge (3px: 1px stripes and a 1px gap; 4px: 1px stripes, a 2px gap; 5px:
+  2px stripes, a 1px gap). Narrower than 3px it is solid, as in Blink.
+- `groove` and `ridge` are two halves, the outer one (width + 1) / 2 whole pixels: a groove paints
+  its outer half as `inset` and its inner half as `outset`, a ridge the reverse.
+- `inset` paints the top and left sides in the dark shade and the bottom and right sides in the
+  lit shade; `outset` the reverse.
+- The lit shade is the border colour and the dark shade its Blink `Color::Dark()` (every channel
+  scaled by (v - 0.33) / v, v the largest channel). Black and gray (`#808080`) print as `#eeeeee`
+  and `#9a9a9a`, as the iframe's and the hr's inset borders measured against Chrome.
+- A page fragment that continues a box has no top or bottom side and an inline box fragment that
+  continues on another line no left or right side; the sides beside them end square there.
+- The bands are artifacts in Tagged PDF, like every border, and each band is one display command.
+
+Still failing:
+
+- a `groove`, `ridge`, `inset` or `outset` side whose colour is not black, gray or an opaque light
+  colour with every channel at least `#ee` fails `FPDF1202`: Chrome substitutes `#eeeeee` for black
+  and gray but paints `#f0f0f0` with its own shade, and where it switches, and what it does with a
+  chromatic colour, is not measured yet (the fieldset's user-agent groove keeps any author colour,
+  as before);
+- a `double`, `groove` or `ridge` side that is not a whole number of CSS pixels wide (`2pt`,
+  `1pt`) fails `FPDF1202`: Chrome snaps such widths to whole pixels before splitting them, which
+  this engine does not do; `inset` and `outset` take any width;
+- a `dashed` or `dotted` side in the same box as one of these styles fails `FPDF1201`;
+- with `border-radius` they fail `FPDF1201` (rounded borders stay four equal solid sides);
+- in a `border-collapse:collapse` table they fail `FPDF1201`;
+- outlines stay `solid`, `dashed` and `dotted`: `outline-style` `double`, `groove`, `ridge`,
+  `inset`, `outset` and `auto` (Chrome's focus ring) fail `FPDF1202`.
+
+Pinned by `BorderBandTests.cs`; the fieldset's groove is now drawn by the same code
+(`DetailsSummaryFieldsetTests.cs`).
 
 ## Current-source inherited report text flow
 
@@ -1438,11 +1485,14 @@ remain separate merge gates; this is source, not a public binary release.
 
 ## Current-source HTML horizontal report rules
 
-A standalone void `<hr>` or `<hr />` in an ordinary report box now
-produces a **visible PDF separator**: a 1px border on all four sides in Chrome's
+A void `<hr>` or `<hr />` in any block context (ordinary flow, a report
+panel, a list item, a `dd`, a table cell) produces a **visible PDF
+separator**: a 1px border on all four sides in Chrome's
 inset shades (1.5pt tall in all) over the containing content width, with .5em outside margins
-above and below. Its box is really painted and affects following text
+above and below and, as in Chrome's user-agent sheet, `auto` inline margins,
+so a rule with a `width` is centred. Its box is really painted and affects following text
 positioning. The rule creates no text runs, new font resource or remote load.
+An `hr` start tag closes an open `p`, as the HTML parser does.
 
 A controlled rule accepts the existing scoped box `width`, `min-width`,
 `max-width`, `box-sizing`, `padding`, `background` and solid
@@ -1451,23 +1501,28 @@ A controlled rule accepts the existing scoped box `width`, `min-width`,
 `pt/px/mm/cm/in/%/rem/em` or `auto`. Only `font-size` is accepted
 from typography, as a scale for rule-local `em` values. The existing
 selector/inline cascade, importance and `inherit/initial/unset` apply.
-The rule's actual height is vertical padding plus effective top/bottom
-solid border widths. `border-top:none` removes the top edge of the default
-ink and `border:0` all of it; no minimum synthetic content height is added.
+The rule's actual height is its `height` or `min-height` (its content box;
+the box is empty, as Chrome's `overflow:hidden` rule is) plus vertical
+padding and effective top/bottom solid border widths. `border-top:none`
+removes the top edge of the default ink and `border:0` all of it; without a
+height no synthetic content height is added. `display:none` and the `hidden`
+attribute remove the rule; `display:block` changes nothing.
 
 A separator moves as one box to a fresh page if it cannot fit after prior
 report content. A rule too tall for a fresh page fails `FPDF1302`
 without altering any existing target PDF. Its painting is charged against
 display command limits and preserves containing panel fragments.
 
-`hr` is rejected inside paragraphs/headings, spans, lists or tables
-(`FPDF1101`), as are explicit `</hr>` closing tags; unrecognised
-attributes fail `FPDF1103`. Text-only declarations such as
-`text-align`, `font-weight` or `line-height` reject with
-`FPDF1201`. Negative/percentage vertical margins, unsupported functions
-and unsupported dashed/rounded border combinations fail `FPDF1201/1202`. This does not
-implement `height`, pseudo-elements, `display`,
-complex rules, table/inline separators or general CSS conformance.
+`hr` is rejected inside headings, `pre`, inline elements, a `p` of a flat
+table cell and a `caption` (it would split that box, block-in-inline is not
+implemented; `FPDF1101`), as are explicit `</hr>` closing tags; unrecognised
+attributes fail `FPDF1103`. A marked list item whose only content is a rule
+fails `FPDF1201` (Chrome sets the marker beside the rule). Text-only
+declarations such as `text-align`, `font-weight` or `line-height` reject with
+`FPDF1201`, as does `max-height`. Negative/percentage vertical margins,
+unsupported functions and unsupported dashed/rounded border combinations fail
+`FPDF1201/1202`. This does not implement pseudo-elements, complex rules or
+general CSS conformance.
 
 The [44-entry report](../examples/report-horizontal-rules.html) and
 [independent painted-div oracle](../examples/report-horizontal-rules-oracle.html)
@@ -1559,6 +1614,47 @@ splitting as described in [tables](tables.md#long-descriptions-across-pages).
 `tbody`, `tfoot`, `td`, `th` and `table` still fail `FPDF1201`;
 `avoid-page`, `avoid-column` and other values fail `FPDF1202`
 (`TableRowBreakInsideTests.cs`).
+
+## Relative positioning
+
+`position:relative` follows CSS 2.1 sections 9.3 and 9.4.3 and CSS Positioned Layout 3 as Chrome
+prints them, on paragraphs (`p`, `pre`, `h1`-`h6`), report panels (`div`, `section`, `article`,
+`header`, `footer`, `main`, `nav`, `aside`, `hgroup`, `search`, `blockquote`, `figure`,
+`figcaption`, `address`, `dl`, `dt`, `dd`) outside lists and tables, and `body`:
+
+- The box is laid out in the normal flow, then its text, list markers, images, backgrounds,
+  borders, outlines and clip regions (with everything its descendants paint) move by the offset.
+  Nothing around it moves: the next box starts where it would without the offset.
+- `top`, `right`, `bottom`, `left` take `auto`, a signed length (`px`, `pt`, `pc`, `in`, `cm`,
+  `mm`, `q`, `em`, `rem`, `ex`, `ch`, `lh`, `rlh`, `calc()`, `var()`) or, for `left` and
+  `right`, a percentage of the containing block's content width. `inset` takes one to four sides
+  (top, right, bottom, left, as for `margin`); `inset-block`/`inset-inline` one or two and their
+  `-start`/`-end` longhands map to top/bottom and left/right. Left wins over right and top over
+  bottom; one side alone moves the box by its opposite; `auto` on both sides is zero.
+- `z-index` takes `auto` or an integer. Positioned boxes paint above the in-flow content of their
+  stacking context, ordered by `z-index` and tree order; a FactsPDF page paints one layer in a
+  fixed order (backgrounds and borders in tree order, list markers, images, then text). A
+  positioned box is therefore accepted where its ink overlaps nothing, or only content it
+  already paints above (an earlier box's background, a later box's background under its text);
+  any other overlap, and any overlap of a box with a negative `z-index` (or inside one), fails
+  `FPDF1201` instead of printing a different stacking. Glyph ink is taken from 0.8em above to
+  0.25em below the baseline.
+- On a static box (any element not listed above, or a listed one without `position:relative`)
+  the offsets and `z-index` change nothing, as in Chrome: the PDF is byte-identical to the page
+  without them. A flex or grid item's negative `z-index` would paint it below its container and
+  fails `FPDF1201`. `html` accepts `position:relative`, any `z-index` and zero or `auto` offsets
+  (the root element is the root stacking context); a nonzero offset there fails `FPDF1201`.
+- `clear` (`none`, `left`, `right`, `both`, `inline-start`, `inline-end`) and the `br` element's
+  `clear` attribute lay out exactly as without them: `float` accepts only `none`, so no float
+  exists to clear.
+- Tagged PDF keeps a positioned box in document order in the structure tree.
+
+Still failing: `position:absolute`, `fixed` and `sticky` (`FPDF1202`); `position:relative` on
+inline text, list items, tables and table parts, images, inside flex or grid items and on
+pseudo-elements; a percentage `top` or `bottom` (it refers to the containing block's height); a
+nonzero offset on a box that spans pages (Chrome offsets each page fragment); an offset that moves
+the box's ink out of the page area; and the paint-order overlaps above (all `FPDF1201`). Pinned by
+`RelativePositioningTests`.
 
 ## Orphans and widows
 
@@ -1995,6 +2091,7 @@ Renderer initial values are the writer's base font size (`WithFonts(f => f.Size(
 | counter-reset, counter-increment, counter-set; `content` with `counter()` and `counters()` | Lists of counter names (case-sensitive) with optional integers, `none` and CSS-wide keywords, on any element and pseudo-element: reset, then increment, then set, in document order; a counter is in scope for its element, descendants and following siblings, a reset replaces a counter a sibling created, a reset under a counter of the same name nests inside it and goes out of scope with its element (Chrome's scoping), an increment or `counter()` without a counter creates one, and `display:none` elements count nothing. `counter(name, style?)` and `counters(name, separator, style?)` in `::before`/`::after` content, with `decimal`, `decimal-leading-zero`, `lower-alpha`/`lower-latin`, `upper-alpha`/`upper-latin`, `lower-roman`, `upper-roman` and `none` (other styles fail `FPDF1202`; out-of-range values print in decimal). The implicit `list-item` counter numbers `li` (and `ol start`); changing it with a counter property, or reading it in an `ol reversed`, fails `FPDF1201`. Pinned by `CssCounterTests` |
 | all | `initial`, `inherit`, `unset`, `revert` and `revert-layer` for every property the cascade models, at the shorthand's position (so a later longhand wins and an earlier one loses; `!important` as usual); custom properties, `direction` and `unicode-bidi` are untouched. `revert` and `revert-layer` work on every element. The other keywords change `display` to `inline` or the parent's, so they are accepted where that is what the element already is (inline text, replaced elements, blocks that inherit block display) and fail `FPDF1201` on a block, list item or table part that would become inline text; properties that show nowhere on the element are dropped, an inherited box property that inline text cannot draw fails. `font-family` is not modelled, so a browser's reset to the default family does not happen. Pinned by `AllShorthandTests` |
 | page | `auto` (initial) and CSS-wide keywords are accepted and change nothing; a page name fails `FPDF1202` (and `@page name {}` fails `FPDF1204`): every page has the one geometry and page furniture of the writer's options and the unnamed `@page` rule, so a named page's forced breaks, size and margins cannot be printed |
+| position, top, right, bottom, left, inset, inset-block, inset-inline, inset-block-start, inset-block-end, inset-inline-start, inset-inline-end, z-index, clear | `position:static` (initial) and `relative` on paragraphs, headings, report panels and `body` outside lists, tables and flex or grid items: the box is laid out where it stands and everything it paints moves by its offsets, the flow around it unchanged. The offsets take `auto`, signed lengths and (left and right) percentages of the containing block width; `inset` takes one to four sides like `margin`, the logical forms map to the physical sides of left-to-right horizontal writing; left wins over right and top over bottom. `z-index` takes `auto` or an integer. On a static box (every other element) the offsets and `z-index` change nothing, as in Chrome; `html` takes `relative` and zero or `auto` offsets. `clear` takes every keyword and lays out as `none`: no float exists to clear (`float` accepts only `none`). `absolute`, `fixed` and `sticky` fail `FPDF1202`; `relative` elsewhere, a percentage top or bottom, a nonzero offset on a box that spans pages or moves its ink off the page area, a positioned box whose paint overlaps other content in an order a one-layer PDF page cannot reproduce, and a negative `z-index` on a flex or grid item fail `FPDF1201`. [Exact contract](#relative-positioning) |
 | position, float, clear, overflow, overflow-x, overflow-y, visibility, z-index, text-shadow, filter, background-image, clip-path, backdrop-filter, mix-blend-mode, isolation, font-feature-settings (also `-webkit-`/`-moz-`), font-variation-settings, font-variant-ligatures, font-variant-numeric, font-stretch, font-optical-sizing, font-size-adjust, font-variant, font-variant-caps, font-variant-east-asian, font-variant-alternates, font-variant-position, font-language-override, font-variant-emoji, font-palette, text-emphasis, text-emphasis-style, direction, unicode-bidi, writing-mode, text-orientation, text-combine-upright, column-count, column-width, columns, column-gap, row-gap, gap, column-span, column-fill, column-rule, column-rule-style, text-overflow, line-clamp (and `-webkit-`), box-decoration-break (and `-webkit-`), rotate, scale, translate, perspective, transform-style, mask, mask-image (both also `-webkit-`), shape-outside, hanging-punctuation, hyphenate-character, text-spacing-trim, text-underline-position, background-attachment, background-blend-mode, background-origin, container-type, container, aspect-ratio, mask-repeat, mask-size, mask-origin, mask-clip, mask-mode, mask-composite, mask-type, animation-composition, animation-timeline, animation-range, animation-range-start, animation-range-end, scroll-timeline, scroll-timeline-name, scroll-timeline-axis, view-timeline, view-timeline-name, view-timeline-axis, view-timeline-inset, timeline-scope, view-transition-name, view-transition-class, anchor-name, anchor-scope, position-area, position-try, position-try-fallbacks, position-try-order, overlay, interpolate-size, reading-flow, field-sizing, dynamic-range-limit, caret, caret-animation, caret-shape, text-wrap-style, text-box, text-box-trim, text-box-edge, paint-order, math-style, math-shift, contain-intrinsic-size, contain-intrinsic-width, contain-intrinsic-height, contain-intrinsic-block-size, contain-intrinsic-inline-size, transform-box, top, right, bottom, left, inset, inset-block, inset-inline, inset-block-start, inset-block-end, inset-inline-start, inset-inline-end, border-image, border-image-source, border-collapse, border-spacing, empty-cells, caption-side, offset-path, offset-rotate, offset-anchor, initial-letter, text-emphasis-color, zoom, contain, content-visibility, line-break, text-justify, image-rendering | Initial value only, on any element: `position:static`, `float:none`, `clear:none`, `overflow*:visible`, `visibility:visible`, `z-index:auto`, `text-shadow`/`filter`/`background-image`/`clip-path`/`backdrop-filter:none`, `mix-blend-mode:normal`, `isolation:auto`, `font-feature-settings`/`font-variation-settings`/`font-variant-ligatures`/`font-variant-numeric`/`font-stretch:normal`, `font-optical-sizing:auto`, `font-size-adjust:none`, `font-variant`/`font-variant-caps`/`font-variant-east-asian`/`font-variant-alternates`/`font-variant-position:normal`, `font-language-override`/`font-variant-emoji`/`font-palette:normal`, `text-emphasis`/`text-emphasis-style:none`, `direction:ltr`, `unicode-bidi:normal`, `writing-mode:horizontal-tb`, `text-orientation:mixed`, `text-combine-upright:none`, `column-count`/`column-width`/`columns:auto`, `column-gap:normal`, `column-span`/`column-rule`/`column-rule-style:none`, `column-fill:balance`, `text-overflow:clip`, `line-clamp`/`-webkit-line-clamp:none`, `box-decoration-break`/`-webkit-box-decoration-break:slice`, `rotate`/`scale`/`translate`/`perspective:none`, `transform-style:flat`, `mask`/`mask-image`/`-webkit-mask`/`-webkit-mask-image`/`shape-outside:none`, `hanging-punctuation:none`, `hyphenate-character`/`text-underline-position:auto`, `text-spacing-trim:normal`, `background-attachment:scroll`, `background-blend-mode:normal`, `background-origin:padding-box`, `container-type:normal`, `container:none`, `aspect-ratio:auto`, `mask-repeat:repeat`, `mask-size:auto`, `mask-origin`/`mask-clip:border-box`, `mask-mode:match-source`, `mask-composite:add`, `mask-type:luminance`, `animation-composition:replace`, `animation-timeline`/`view-timeline-inset:auto`, `animation-range`/`animation-range-start`/`animation-range-end:normal`, `scroll-timeline`/`scroll-timeline-name`/`view-timeline`/`view-timeline-name`/`timeline-scope`/`view-transition-name`/`view-transition-class:none`, `scroll-timeline-axis`/`view-timeline-axis:block`, `anchor-name`/`anchor-scope`/`position-area`/`position-try`/`position-try-fallbacks`/`overlay:none`, `position-try-order:normal`, `interpolate-size:numeric-only`, `reading-flow:normal`, `field-sizing:fixed`, `dynamic-range-limit:no-limit`, `caret`/`caret-animation`/`caret-shape:auto`, `text-wrap-style`/`text-box-edge:auto`, `text-box-trim:none`, `text-box`/`paint-order`/`math-style`/`math-shift:normal`, `contain-intrinsic-size` and its `-width`/`-height`/`-block-size`/`-inline-size` longhands at `none`, `transform-box:view-box`, `top`/`right`/`bottom`/`left`/`inset` and the logical `inset-block`/`inset-inline` (with `-start`/`-end`) at `auto` (only `position:static` is accepted, so offsets never move a box), `border-image`/`border-image-source:none`, `border-collapse:separate` and `border-spacing` at one or two zero lengths (`0`, `0 0`; table cells already paint separate border boxes that touch without spacing, so `collapse` and non-zero spacing fail `FPDF1202`), `empty-cells:show` (empty cells already paint their background and borders) and `caption-side:top` (no `caption` element is accepted), `offset-path:none`, `offset-rotate`/`offset-anchor:auto` (no box is placed along a motion path), `initial-letter:normal` (no drop cap is drawn) and `text-emphasis-color:currentcolor` (no emphasis mark is painted), `zoom:normal` (or `1`/`100%`), `contain:none`, `content-visibility:visible`, `line-break`/`text-justify`/`image-rendering:auto` (and CSS-wide keywords, which compute to it). Normal flow already lays out exactly this, so the declaration is validated and dropped and the PDF bytes equal the undeclared page; common reset rules in stylesheets therefore no longer fail. Every other value (`position:absolute`, `float:left`, `overflow:hidden`, `visibility:hidden`, `z-index:1`, `text-shadow:1px 1px #ccc`, `background-image:url(…)`, `font-feature-settings:'tnum'`, `font-stretch:condensed`, `zoom:2`, `contain:layout`, `line-break:anywhere`, `background-attachment:fixed`, `container-type:inline-size`, `aspect-ratio:16 / 9`, `mask-size:cover`, ...) fails `FPDF1202`; no positioning, floats, clipping, hiding, stacking, text shadows, filters, background images, OpenType feature or variation-axis selection, optical sizing, aspect adjustment, font width selection, zoom, containment, content skipping, alternative line breaking or justification rules, image interpolation control, background blending, container queries or preferred aspect ratios are implemented ([`InitialValueNoOpTests`](../tests/FactsPDF.Tests/InitialValueNoOpTests.cs)) |
 | cursor, pointer-events, user-select (and its `-webkit-`/`-moz-`/`-ms-` spellings), resize, -webkit-user-drag, -webkit-touch-callout, -ms-overflow-style, speak, font-synthesis (and its `-weight`, `-style`, `-small-caps` and `-position` longhands), text-decoration-skip-ink, text-decoration-skip (and `-webkit-text-decoration-skip`), font-kerning, quotes | Any single keyword value, on any element: every CSS UI `cursor` keyword (`auto`, `default`, `pointer`, `text`, `not-allowed`, the `*-resize` cursors, ...), `pointer-events` (`auto`, `none` and the SVG keywords), `user-select` (`auto`, `text`, `none`, `contain`, `all`), `resize` (`none`, `both`, `horizontal`, `vertical`, `block`, `inline`), `-webkit-user-drag` (`auto`, `element`, `none`), `-webkit-touch-callout` (`default`, `none`) and `-ms-overflow-style` (`auto`, `none`, `scrollbar`, `-ms-autohiding-scrollbar`) and `speak` (`auto`, `never`, `always` and the CSS 2 aural `none`, `normal`, `spell-out` that icon-font stylesheets write), plus CSS-wide keywords. `text-decoration-skip-ink` accepts only `auto` or `none`, and `font-synthesis` and its four longhands only `none`: the renderer synthesizes no bold or italic face and never breaks an underline around descenders, which is what those values allow; `text-decoration-skip-ink:all` and other `font-synthesis` values (including `font-synthesis-weight:auto`) fail `FPDF1202`; the legacy `text-decoration-skip` (normalize.css 7 and Bootstrap 4 write `-webkit-text-decoration-skip:objects` on links) accepts `none`, `auto` or `objects`, since no image or other atomic inline can sit inside a line, while `ink`, `spaces`, `edges` and other values fail `FPDF1202`; `font-kerning` accepts only `auto` or `none`, since no glyph pair is ever kerned (no kern or GPOS data is read), while `font-kerning:normal` and other values fail `FPDF1202`; `quotes` accepts `auto`, `none`, `match-parent` or one or more pairs of strings, since no `q` element or `open-quote`/`close-quote` content is accepted and no quotation mark is ever inserted, while a single string and other values fail `FPDF1202`. They only change how a screen reacts to a pointer, a drag, a long press or a scrollbar, or how a screen reader speaks, or ask for nothing the renderer would do, so the declaration is validated and dropped and the PDF bytes equal the undeclared page. `-webkit-user-select`, `-moz-user-select` and `-ms-user-select` are aliases of `user-select`. Cursor images (`url(...)`), unknown keywords, several components and other prefixes (`-o-user-select`) still fail (`FPDF1202`, or `FPDF1201` for unknown names) ([`InteractionOnlyCssTests`](../tests/FactsPDF.Tests/InteractionOnlyCssTests.cs), [`ScreenGestureHintTests`](../tests/FactsPDF.Tests/ScreenGestureHintTests.cs)) |
 | font-family | A comma-separated list of family names (one string, or a sequence of identifiers) and generic families (`sans-serif`, `monospace`, `system-ui`, ...), any case, `!important` and CSS-wide keywords, on any element; validated and dropped. No font is ever discovered or matched by name: the supplied font chain (or the standard Courier fallback) is the only installed font, so every list falls back to it, as a browser does when none of the named families is installed, and the PDF is byte-identical to the page without it. `monospace` also uses that chain. Empty entries (`Arial,`), a string mixed with identifiers (`'Open' Sans`), lengths, functions such as `var()`, `default` and CSS-wide keywords inside a list fail `FPDF1202`. `@font-face` remains unsupported; the family part of the `font` shorthand is validated and dropped the same way. |
@@ -3152,77 +3249,138 @@ in `content`, and `display` other than `inline`, `block`, `flex` and `none`
 (`FPDF1203`); generated content on `hr`, `html`, `q` and table structure
 (`FPDF1201`). See [`GeneratedContentTests`](../tests/FactsPDF.Tests/GeneratedContentTests.cs).
 
-## Current-source single-line flex rows
+## Current-source flex containers
 
 `display:flex` lays out the children of an ordinary report panel (`div`,
 `section`, `article`, `header`, `footer`, `main`, `nav`, `aside`, `hgroup`,
 `search`, `blockquote`, `figure`, `figcaption`, `address`, `dl`, `dt`,
-`dd`), an `li` or `body` as **one row of flex items**, following CSS Flexible
-Box Layout §9 for a single-line, row-direction container:
+`dd`), an `li` or `body` as **flex items**, following CSS Flexible Box Layout
+§9 for every `flex-direction` (`row`, `row-reverse`, `column`,
+`column-reverse`) and `flex-wrap` (`nowrap`, `wrap`, `wrap-reverse`) value:
 
 - **Items.** Every child block, image and paragraph element is a flex item.
   Each inline child (`span`, `strong`, `a`, …) and each run of text between
   them becomes its own item, so `<li><span>Label</span><span>Value</span></li>`
   is a two-item row; whitespace-only text between items is dropped. A flex
   `li` is no longer a list item: it has no marker and is not numbered. A table
-  is a flex item of its own, sized by its width and content
+  is a flex item of its own in a row container, sized by its width and content
   ([tables as flex and grid items](tables.md#tables-as-flex-and-grid-items)).
-- **Main axis.** The flex base size comes from `flex-basis` (length,
+  Item margins never collapse.
+- **Main axis (row).** The flex base size comes from `flex-basis` (length,
   percentage of the container's content width, `em`/`rem`, `content`, or
   `auto`), else a definite `width`, else the item's max-content width measured
   with the same glyph advances, letter/word spacing and break opportunities the
   line wrapper uses. Items grow by `flex-grow` or shrink by `flex-shrink` ×
   base size through the flexible-length loop, clamped by `min-width`/
   `max-width` and by the automatic minimum (the min-content width, or a
-  smaller `width`). `auto` margins take the free space first; `justify-content`
-  then places the items: `normal`, `flex-start`, `start`, `left`, `stretch`,
-  `flex-end`, `end`, `right`, `center`, `space-between`, `space-around` and
-  `space-evenly`. `column-gap` (or the `gap` shorthand's second value) inserts
-  a fixed gap between items; `row-gap` has no effect on a single line. `order`
-  reorders items (stable for equal values). The `flex` shorthand accepts
-  `none`, `auto`, one number (grow, with shrink 1 and a `0%` basis), and
-  `grow shrink basis` in the CSS grammar; `flex-flow` accepts `row` and
-  `nowrap`.
-- **Cross axis.** Each item is laid out by the ordinary block layout at its
-  resolved width. The line is as tall as its tallest item (or the
-  baseline-aligned extent), or the container's `height`, or at least its
-  `min-height`. `align-items` and `align-self` accept `normal`/`stretch`
-  (a box or image without a `height` is laid out again at the line height),
-  `flex-start`/`start`/`self-start`, `flex-end`/`end`/`self-end`, `center` and
-  `baseline` (first text baselines; an item without text uses its border-box
-  bottom). `align-content` is validated and dropped: a single line fills the
-  container.
-- **Pagination.** A flex row is placed whole. When it does not fit the rest of
-  the page it moves to the next page only if every item is a single paragraph
-  of at most three lines — which a browser also moves whole under the default
-  `orphans`/`widows` of 2 — and otherwise fails `FPDF1302`, because a browser
-  would split taller items between pages. A row taller than a page, items that
-  cannot shrink to the container and items taller than a fixed-height container
-  fail `FPDF1302`.
+  smaller `width`; zero for an item with `overflow` `hidden`, `scroll` or
+  `auto`). `auto` margins take the free space first; `justify-content`
+  then places the items: `normal`, `stretch` and `flex-start` pack at the main
+  start (the right edge with `row-reverse`), `start` and `left` at the left
+  edge, `flex-end` at the main end, `end` and `right` at the right edge, and
+  `center`, `space-between`, `space-around` and `space-evenly` share the free
+  space; `safe` and `unsafe` are accepted before a position. `column-gap` (or
+  the `gap` shorthand's second value) inserts a fixed gap between items.
+  `order` reorders items (stable for equal values). The `flex` shorthand
+  accepts `none`, `auto`, one number (grow, with shrink 1 and a `0%` basis),
+  and `grow shrink basis` in the CSS grammar; `flex-flow` accepts a direction
+  and a wrap keyword in either order.
+- **Lines.** With `wrap` or `wrap-reverse`, items are collected into lines in
+  order: an item whose outer hypothetical size and the column gap no longer fit
+  starts a new line (a line always holds at least one item), and each line
+  resolves its flexible lengths on its own. Lines stack downwards with
+  `row-gap` between them (a percentage of an automatic height is zero), or
+  upwards with `wrap-reverse`. A multi-line container's free height — from its
+  `height` or `min-height` — is shared by `align-content`: `normal`/`stretch`
+  grow every line, `flex-start`/`flex-end` pack at the cross start or end
+  (swapped by `wrap-reverse`), `start`/`end` at the top or bottom, `center`
+  and the `space-*` values distribute it; `safe` and `unsafe` are accepted
+  before a position. A single-line (`nowrap`) container has one line filling
+  its height, so `align-content` does nothing there.
+- **Cross axis (row).** Each item is laid out by the ordinary block layout at
+  its resolved width. A line is as tall as its tallest item (or the
+  baseline-aligned extents). `align-items` and `align-self` accept
+  `normal`/`stretch` (a box or image without a `height` is laid out again at
+  the line height), `flex-start`/`flex-end` (the line's cross start and end,
+  swapped by `wrap-reverse`), `start`/`self-start` and `end`/`self-end` (top
+  and bottom), `center`, `anchor-center` (centre, as for any box that is not
+  absolutely positioned), `baseline`/`first baseline` (first text baselines;
+  an item without text uses its border-box bottom), `last baseline` (last text
+  baselines, the group flush with the line's bottom), and `safe`/`unsafe`
+  before a position (`safe` falls back to `start` when the item overflows its
+  line). With `wrap-reverse` a baseline-aligned group moves down until its
+  lowest margin edge meets the line's bottom.
+- **Column containers.** Items stack vertically with `row-gap` between them.
+  An item's width is its `width`, else the container's content width when it
+  is stretched (`align-self` `normal`/`stretch`, no `auto` side margin), else
+  its fit-content width, clamped by `min-width`/`max-width`; `align-items`
+  and `align-self` then place it horizontally (`baseline` behaves as
+  `flex-start` and `last baseline` as `flex-end`, since the baselines run
+  across this axis; `auto` side margins centre or push it). Its flex base
+  size is `flex-basis` (a percentage of an automatic height counts as the
+  content), else a definite `height`, else its content height at that width;
+  the automatic minimum is the content height (or a smaller `height`). The
+  container's main size is its `height`, else the items' sum clamped by
+  `min-height` and `max-height`, so `flex-grow` fills a `min-height` and
+  `justify-content` places items within a definite or minimum height.
+  `column-reverse` stacks items from the bottom. A multi-line column container
+  with a `height` wraps items into columns side by side, `column-gap` apart
+  and placed by `align-content`.
+- **Pagination.** The lines of a multi-line row container with an automatic
+  height, and the items of a column container with an automatic height, are
+  separate units: the page may break between them, and the gap at a break is
+  dropped. A unit that does not fit the rest of the page moves to the next page
+  only if each of its items is a single paragraph of at most three lines —
+  which a browser also moves whole under the default `orphans`/`widows` of 2 —
+  and otherwise fails `FPDF1302`, because a browser would split it. Every other
+  container is one unit: a single-line row, a container with a `height` or a
+  `min-height` that leaves free space, and any container whose visual order
+  differs from document order (`order`, `wrap-reverse`, `column-reverse`); a
+  browser would break such a container between lines or items, so when it
+  does not fit the rest of the page it fails `FPDF1302` unless it is one line
+  of short items. Units taller than a page, items that cannot shrink to the
+  container and items taller than a fixed-height container fail `FPDF1302`.
+- **Reading order.** Boxes paint in order-modified document order, while text,
+  list markers and figures are emitted in document order, so a Tagged PDF's
+  structure keeps the items in DOM order as a browser's reading order does.
 - **`html{display:flex}`** only centres a body narrower than a browser window.
-  It (with its `justify-content`, `align-items`, gaps and `width:100%`) is
-  accepted where `body` is the single item and its max-content width fills the
-  page, which makes it exactly the block layout; a narrower body fails
-  `FPDF1201`.
-- **Not supported:** `flex-wrap` other than `nowrap` and `flex-direction`
-  other than `row` (`FPDF1202`), `inline-flex` (`FPDF1202`), `display:flex` on
-  `p`/`pre`/headings, lists or inside tables, except on the items of a list in a
-  table cell (`FPDF1201`), `break-inside:avoid`
-  on a flex container (`FPDF1201`), percentage vertical margins on flex items
-  and a percentage `text-indent` in a content-sized item (`FPDF1201`).
+  It (with its `justify-content`, `align-items`, `align-content`,
+  `flex-direction`, `flex-wrap`, gaps and `width:100%`) is accepted where
+  `body` is the single item and its max-content width fills the page, which
+  makes it exactly the block layout; a narrower body fails `FPDF1201`.
+- **Not supported:** `inline-flex` (`FPDF1202`); `display:flex` on
+  `p`/`pre`/headings, lists or inside tables, except on the items of a list in
+  a table cell (`FPDF1201`); images and tables as items of a column container,
+  stretched items in a multi-line column container, `max-height` on a
+  multi-line column container with an automatic height, `last baseline` in a
+  `wrap-reverse` container, and content sizing of a multi-line column
+  container with a `height` (`FPDF1201`); baseline values of `align-content`
+  (`FPDF1202`); `break-inside:avoid` on a flex container (`FPDF1201`);
+  percentage vertical margins on flex items and a percentage `text-indent` in
+  a content-sized item (`FPDF1201`).
 
 Flex properties on elements that are not flex containers or items change
-nothing, as in a browser. See [`FlexLayoutTests`](../tests/FactsPDF.Tests/FlexLayoutTests.cs).
+nothing, as in a browser; `align-content` on any element other than an
+ordinary container element is validated and dropped. See
+[`FlexLayoutTests`](../tests/FactsPDF.Tests/FlexLayoutTests.cs) and
+[`FlexboxAlgorithmTests`](../tests/FactsPDF.Tests/FlexboxAlgorithmTests.cs).
 
 ## Current-source bounded report display suppression
 
-This source-only print-report subset accepts `display:none` and
-`display:block` (single identifier each; `display:flex` is described in
-[single-line flex rows](#current-source-single-line-flex-rows)) on ordinary `p`/`h1`–`h6`,
-`div`/`section`/`article` and `blockquote`, outside lists/tables.
-A winning `none` suppresses the entire parsed block subtree. `block`
-retains that element's existing block formatting. No other formatting
-context is implemented.
+This print-report subset accepts `display:none` on every element with a
+box or inline content of its own: paragraphs, headings, `pre`, report
+panels, `li`, `ul`/`ol`/`menu`, inline elements (`span`, `a`, `q`, `b` ...),
+`br`, `img`, `svg`, form controls, `hr` and `table`, in lists and table cells
+as well as in ordinary flow. `display:block` (single identifier;
+`display:flex` is described in
+[flex containers](#current-source-flex-containers)) is accepted
+on paragraphs, headings, `pre`, report panels and `hr` anywhere, where it
+changes nothing. A winning `none` suppresses the entire parsed subtree, and
+the text around a removed element joins as if it were absent (no paragraph
+boundary is left behind); a removed `li` is not numbered and a removed table
+leaves the paragraph around it to continue. The HTML `hidden` attribute is
+the user-agent rule `[hidden]{display:none}` on the same elements. No other
+formatting context is implemented.
 
 **CSS semantics:** Embedded `<style>` rules and inline declarations share
 the existing specificity, source-order and `!important` cascade. `display`
@@ -3233,9 +3391,10 @@ standard computed behavior would include unsupported inline formatting.
 Unknown `display` values (`inline`, `inline-flex`, `grid`, `contents`, etc.),
 multi-token values and functions also reject `FPDF1202`, including unmatched
 selectors. All applicable declarations are validated even if they lose the
-cascade. `html`/`body`, spans/emphasis, `img`, `hr`, all list/table
-structures and ordinary paragraphs/blocks *inside* lists or tables reject
-`FPDF1201` when they declare `display`.
+cascade. `display:none` on `html`/`body`, table rows, row groups, cells,
+captions, columns and svg content, and `display:block` on inline text,
+lists, list items and tables, reject `FPDF1201`; `hidden` on `html`, `body`,
+the table parts and `wbr` rejects `FPDF1103`.
 
 **Table parts:** report stylesheets often restate the table-part display
 values. Each table part accepts the one value that names what the table

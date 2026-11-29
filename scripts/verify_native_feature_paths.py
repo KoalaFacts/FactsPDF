@@ -1953,7 +1953,7 @@ def verify_native_logical_borders(executable, output, work):
     assert 'COMPLETE' in words, 'Logical border report truncated'
     invalid = work / 'logical-border-invalid.html'
     saved = output / 'logical-border-preserved.pdf'
-    for css in ('border-inline:1pt double red',
+    for css in ('border-inline:1pt wavy red',
                 'border-block:1pt solid rgba(2,3,4,5px)',
                 'border-inline-start:env(x) solid blue'):
         invalid.write_text('<style>.absent{' + css + '}</style><p>SAFE</p>', encoding='utf-8')
@@ -1995,7 +1995,7 @@ def verify_native_logical_border_components(executable, output, work):
     invalid = work / 'logical-component-invalid.html'
     saved = output / 'logical-component-preserved.pdf'
     for css in ('border-inline-width:1pt 2pt 3pt',
-                'border-block-style:solid double',
+                'border-block-style:solid wavy',
                 'border-inline-color:rgba(2,3,4,5px)',
                 'border-block-end-width:env(x)'):
         invalid.write_text('<style>.unmatched{' + css + '}</style><p>SAFE</p>', encoding='utf-8')

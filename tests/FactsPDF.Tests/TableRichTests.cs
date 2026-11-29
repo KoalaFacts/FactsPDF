@@ -93,7 +93,6 @@ public sealed class TableRichTests
         => Assert.That(TableLayoutTests.NLayout(Rich(content).Replace("<td>Z</td>", "<td></td>")).Single().PaintBoxes.Single().Height, Is.EqualTo(height));
     [TestCase("<p><p>A</p></p>")][TestCase("<span><p>A</p></span>")]
     [TestCase("<p><img src='logo' style='display:block'></p>")][TestCase("<span><img src='logo' style='display:block'></span>")]
-    [TestCase("<h1>A</h1>")][TestCase("<div>A</div>")][TestCase("<section>A</section>")]
     public void ParentRulesRejectWithoutOrdinaryParagraphRepair(string content)
         => TableStructureTests.Fails(Rich(content), "FPDF1101", TableImageTests.Options());
     [TestCase("width:auto")][TestCase("padding:5%")][TestCase("border:inherit")]

@@ -75,21 +75,15 @@ public sealed class FigureElementTests
         });
     }
 
-    [TestCase("<ul><li><figure>A</figure></li></ul>")]
-    [TestCase("<ol><li><p>x</p><figure>A</figure></li></ol>")]
-    public void AFigureInAListFailsWithItsOwnMessage(string html)
-    {
-        using var output = new MemoryStream();
-        var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, output, Page))!;
-        Assert.Multiple(() =>
-        {
-            Assert.That(ex.Code, Is.EqualTo("FPDF1101"));
-            Assert.That(ex.Message, Does.Contain("figure must be outside lists and tables."));
-            Assert.That(output.Length, Is.Zero);
-        });
-    }
+    // W9: a figure lays out in a list item and a table cell like a blockquote there (the same
+    // user-agent margins). Before, both failed FPDF1101.
+    [TestCase("<ul><li><figure>A</figure></li></ul>", "<ul><li><blockquote>A</blockquote></li></ul>")]
+    [TestCase("<ol><li><p>x</p><figure>A</figure></li></ol>", "<ol><li><p>x</p><blockquote>A</blockquote></li></ol>")]
+    [TestCase("<table><tr><td><figure>A</figure></td></tr></table>", "<table><tr><td><blockquote>A</blockquote></td></tr></table>")]
+    public void AFigureInAListOrCellRendersLikeABlockquote(string html, string blockquote)
+        => Assert.That(Pdf(html), Is.EqualTo(Pdf(blockquote)));
 
-    [TestCase("<table><tr><td><figure>A</figure></td></tr></table>", "FPDF1101")]
+    [TestCase("<table><caption><figure>A</figure></caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
     [TestCase("<p><span><figcaption>A</figcaption></span></p>", "FPDF1101")]
     [TestCase("<figure><b>A</figure>B", "FPDF1101")]
     [TestCase("<figure href='x'>A</figure>", "FPDF1103")]

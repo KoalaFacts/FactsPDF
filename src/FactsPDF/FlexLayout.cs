@@ -1,21 +1,30 @@
 namespace FactsPDF;
 
 /// <summary>
-/// One measured flex line, ready to place at a page cursor. X coordinates are on the page; tops
-/// are relative to the line's top; baselines and disc centres are relative PDF coordinates that
-/// the caller offsets by <c>PageHeight - lineTop</c>.
+/// One measured flex line (or a whole flex container, or one column item), ready to place at a
+/// page cursor. X coordinates are on the page; tops are relative to the unit's top; baselines and
+/// disc centres are relative PDF coordinates that the caller offsets by <c>PageHeight - lineTop</c>.
 /// </summary>
 internal sealed record MeasuredFlex(double Height, List<PlacedText> Runs, List<PaintedBox> PaintBoxes,
     List<PlacedImage> Images, List<PlacedDisc> Discs, bool KeepWhole);
 
 /// <summary>
-/// Single-line, row-direction flexbox (CSS Flexible Box Layout §9) for report flex containers:
-/// flex base sizes from flex-basis, width or max-content, the flexible-length resolution loop with
-/// min/max clamping and automatic minimum sizes, auto margins, justify-content, column-gap,
-/// align-items/align-self (stretch, start, end, center, baseline) and order. Each item's content
-/// is laid out by the ordinary block layout at its resolved width, on one page; a row is placed
-/// whole and is never split across pages.
+/// CSS Flexible Box Layout (§9) for report flex containers: every flex-direction and flex-wrap
+/// value; flex base sizes from flex-basis, the main size or the content; the flexible-length
+/// resolution loop with min/max clamping and automatic minimum sizes, per line; auto margins,
+/// justify-content, gaps, align-content, align-items/align-self (stretch, start, end, center,
+/// first and last baseline, safe positions) and order. Each item's content is laid out by the
+/// ordinary block layout at its resolved size, on one page.
 /// </summary>
+/// <remarks>
+/// Pagination: the lines of a multi-line row container with an automatic height, and the items of
+/// a column container with an automatic height, are separate units that the page may break
+/// between (a unit itself moves whole, as a browser moves a line of short items). Any container
+/// whose visual order differs from document order (order, wrap-reverse, column-reverse), or whose
+/// lines or items share a definite or minimum cross or main size, is one unit. Text, markers and
+/// figures are always emitted in document order, so the Tagged PDF reading order follows the DOM
+/// as a browser's does; boxes paint in order-modified document order.
+/// </remarks>
 internal static partial class FlexLayout
 {
     private const double Epsilon = 0.000001;
@@ -25,13 +34,19 @@ internal static partial class FlexLayout
         public required BlockChild Child;
         public required int SourceOffset;
         public required BoxStyle Box;
+        public int DomIndex; // position among the container's children
         public double MarginLeft, MarginRight, MarginTop, MarginBottom;
         public bool AutoLeft, AutoRight;
         public double Edges; // horizontal padding and borders
+        public double VerticalEdges; // vertical padding and borders (column containers)
         public double ContainerWidth; // what the item's percentages resolve against
-        public double Base, Hypothetical, Min, Max, Target;
+        public double Base, Hypothetical, Min, Max, Target; // main sizes, content box
+        public double MainExtra; // main-axis padding, borders and margins
         public bool Frozen;
-        public double OuterHeight, Baseline, CrossOffset;
+        public double LayoutWidth; // the content-box width the item is laid out at
+        public double ContentHeight; // a column item's content-box height at its laid-out width
+        public double OuterHeight, Baseline, LastBaseline, CrossOffset;
+        public double LineTop; // the top of the item's line (column: of its margin box) in its unit
         public double X; // the left edge of the item's margin box on the page
         public FlexAlign Align;
         public bool Unsplittable = true;
@@ -39,6 +54,8 @@ internal static partial class FlexLayout
         public ImageLayout.Geometry Image;
         public double ImageWidth, ImageHeight;
         public double Outer => Target + Edges + MarginLeft + MarginRight;
+        public double OuterCross => LayoutWidth + Edges + MarginLeft + MarginRight;
+        public double OuterMain => Target + MainExtra;
     }
 
     private sealed class FragmentOutput
@@ -47,164 +64,593 @@ internal static partial class FlexLayout
         public required double PageHeight;
     }
 
-    internal static MeasuredFlex Measure(LayoutFlexLine line, PdfOptions options,
+    /// <summary>Whether a measured unit holds nothing at all; the page cursor skips it.</summary>
+    internal static bool IsEmpty(MeasuredFlex measured) =>
+        measured.Height == 0 && measured.Runs.Count == 0 && measured.PaintBoxes.Count == 0 &&
+        measured.Images.Count == 0 && measured.Discs.Count == 0;
+
+    /// <summary>
+    /// Lays out a flex container's items and returns its placement units in page order, with the
+    /// gap the caller puts between consecutive units (dropped where a unit starts a new page).
+    /// </summary>
+    internal static List<MeasuredFlex> Measure(LayoutFlexLine line, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
-        LayoutBudget budget, CancellationToken cancellation)
+        LayoutBudget budget, CancellationToken cancellation, out double unitGap)
     {
         var container = line.Container;
         var flex = container.BoxStyle.Flex;
-        var width = line.ContentWidth;
-        var usableHeight = options.ContentHeight;
         var items = new List<Item>(container.Children.Count);
-        foreach (var child in container.Children)
+        for (var i = 0; i < container.Children.Count; i++)
         {
             cancellation.ThrowIfCancellationRequested();
-            items.Add(CreateItem(child, width, cancellation));
+            var item = CreateItem(container.Children[i], line.ContentWidth, cancellation);
+            item.DomIndex = i;
+            items.Add(item);
         }
         // order: a stable sort, so equal orders keep document order.
-        var ordered = items.Select((item, index) => (item, index))
-            .OrderBy(pair => pair.item.Box.Flex.Order).ThenBy(pair => pair.index).Select(pair => pair.item).ToList();
-        var gap = Checked(flex.ColumnGap?.Resolve(width) ?? 0, container.SourceOffset);
-        var available = width - gap * Math.Max(0, ordered.Count - 1);
+        var moved = false;
+        for (var i = 1; i < items.Count && !moved; i++)
+            moved = items[i].Box.Flex.Order < items[i - 1].Box.Flex.Order;
+        if (moved)
+            items.Sort(static (a, b) => a.Box.Flex.Order != b.Box.Flex.Order
+                ? a.Box.Flex.Order.CompareTo(b.Box.Flex.Order) : a.DomIndex.CompareTo(b.DomIndex));
+        return flex.Direction is FlexFlowDirection.Column or FlexFlowDirection.ColumnReverse
+            ? MeasureColumn(line, items, moved, options, resolved, budget, cancellation, out unitGap)
+            : MeasureRow(line, items, moved, options, resolved, budget, cancellation, out unitGap);
+    }
+
+    // A gap between lines (row containers) or items (column containers): a percentage resolves
+    // against the container's definite height, and against zero when the height is automatic.
+    private static double BlockGap(CssLength? gap, double? definiteHeight, int offset) =>
+        gap is not { } length ? 0
+        : length.IsPercent && definiteHeight is null ? 0
+        : Checked(length.Resolve(definiteHeight ?? 0), offset);
+
+    private static double? DefiniteHeight(BoxStyle box, double verticalEdges) =>
+        box.Height is { } height ? Math.Max(0, height.Value - (box.BorderBoxSizing ? verticalEdges : 0)) : null;
+
+    private static double MinimumHeight(BoxStyle box, double verticalEdges) =>
+        box.MinHeight is { } min ? Math.Max(0, min.Value - (box.BorderBoxSizing ? verticalEdges : 0)) : 0;
+
+    // A scroll container (overflow hidden, scroll or auto, not clip) has a zero automatic minimum size.
+    private static bool IsScrollContainer(BoxStyle box) =>
+        box.OverflowX is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
+        || box.OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto;
+
+    // Breaks items (in order-modified document order) into flex lines: an item starts a new line
+    // when its outer hypothetical main size and the gap no longer fit; a line always takes at
+    // least one item. A single-line container has one line.
+    private static List<List<Item>> CollectLines(List<Item> items, bool multiLine, double size, double gap)
+    {
+        var lines = new List<List<Item>>(multiLine ? 4 : 1);
+        if (!multiLine)
+        {
+            lines.Add(items);
+            return lines;
+        }
+        List<Item>? current = null;
+        var used = 0d;
+        foreach (var item in items)
+        {
+            var outer = item.Hypothetical + item.MainExtra;
+            if (current is null || used + gap + outer > size + Epsilon)
+            {
+                current = [];
+                lines.Add(current);
+                used = outer;
+            }
+            else used += gap + outer;
+            current.Add(item);
+        }
+        return lines;
+    }
+
+    // Free space along the main axis, as (leading, between) measured from the main start.
+    // reverse is a reverse flex direction (its main start is the physical end).
+    private static (double Leading, double Between) Distribute(FlexJustify justify, double free, int count,
+        bool reverse, bool column)
+    {
+        if (free <= 0) return (0d, 0d);
+        var atEnd = justify switch
+        {
+            FlexJustify.FlexEnd => true,
+            // start and left are the writing-mode start (the left or top edge): the main end of a
+            // reverse direction; right is the physical right of a row and the start of a column.
+            FlexJustify.Start or FlexJustify.Left => reverse,
+            FlexJustify.End => !reverse,
+            FlexJustify.Right => column ? reverse : !reverse,
+            _ => false
+        };
+        return justify switch
+        {
+            FlexJustify.Center => (free / 2, 0d),
+            FlexJustify.SpaceBetween => count > 1 ? (0d, free / (count - 1)) : (0d, 0d),
+            FlexJustify.SpaceAround => (free / count / 2, free / count),
+            FlexJustify.SpaceEvenly => (free / (count + 1), free / (count + 1)),
+            _ => (atEnd ? free : 0d, 0d)
+        };
+    }
+
+    // align-content: the cross offsets of the lines from the cross start (stretch grows them).
+    // reverse is wrap-reverse, whose cross start is the physical end.
+    private static void DistributeLines(FlexLineAlign align, double free, double[] cross, double[] offsets,
+        double gap, bool reverse)
+    {
+        var count = cross.Length;
+        double leading = 0, between = 0;
+        if (free > Epsilon)
+        {
+            switch (align)
+            {
+                case FlexLineAlign.Stretch:
+                    for (var i = 0; i < count; i++) cross[i] += free / count;
+                    break;
+                case FlexLineAlign.FlexEnd: leading = free; break;
+                case FlexLineAlign.Start: leading = reverse ? free : 0; break;
+                case FlexLineAlign.End: leading = reverse ? 0 : free; break;
+                case FlexLineAlign.Center: leading = free / 2; break;
+                case FlexLineAlign.SpaceBetween: between = count > 1 ? free / (count - 1) : 0; break;
+                case FlexLineAlign.SpaceAround: leading = free / count / 2; between = free / count; break;
+                case FlexLineAlign.SpaceEvenly: leading = between = free / (count + 1); break;
+            }
+        }
+        var position = leading;
+        for (var i = 0; i < count; i++)
+        {
+            offsets[i] = position;
+            position += cross[i] + gap + between;
+        }
+    }
+
+    private static MeasuredFlex Combine(List<List<Item>> lines, double height, PdfOptions options, LayoutBudget budget,
+        CancellationToken cancellation)
+    {
+        if (lines.Count == 1)
+            return Assemble(lines[0], height, options, budget, cancellation);
+        var all = new List<Item>();
+        foreach (var items in lines) all.AddRange(items);
+        // A browser breaks between the lines of a container that does not fit the page.
+        return Assemble(all, height, options, budget, cancellation, keepWhole: false);
+    }
+
+    private static MeasuredFlex MeasureRowLines(List<List<Item>> lines, double[] cross, double[] offsets, double height,
+        bool wrapReverse, PdfOptions options, LayoutBudget budget, CancellationToken cancellation)
+    {
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var top = wrapReverse ? height - offsets[i] - cross[i] : offsets[i];
+            foreach (var item in lines[i]) item.LineTop = top;
+        }
+        return Combine(lines, height, options, budget, cancellation);
+    }
+
+    private static List<MeasuredFlex> MeasureRow(LayoutFlexLine line, List<Item> ordered, bool moved, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        LayoutBudget budget, CancellationToken cancellation, out double unitGap)
+    {
+        var container = line.Container;
+        var containerBox = container.BoxStyle;
+        var flex = containerBox.Flex;
+        var offset = container.SourceOffset;
+        var width = line.ContentWidth;
+        var usableHeight = options.ContentHeight;
+        var reverse = flex.Direction == FlexFlowDirection.RowReverse;
+        var multiLine = flex.Wrap != FlexWrapMode.NoWrap;
+        var wrapReverse = flex.Wrap == FlexWrapMode.WrapReverse;
+        var gap = Checked(flex.ColumnGap?.Resolve(width) ?? 0, offset);
+        var definite = DefiniteHeight(containerBox, line.VerticalEdges);
+        var minimum = MinimumHeight(containerBox, line.VerticalEdges);
+        var lineGap = multiLine ? BlockGap(flex.RowGap, definite, offset) : 0;
 
         // Flex base and hypothetical main sizes (content-box widths).
         foreach (var item in ordered)
         {
             cancellation.ThrowIfCancellationRequested();
             SizeItem(item, width, options, resolved, cancellation);
+            item.MainExtra = item.Edges + item.MarginLeft + item.MarginRight;
+            item.Align = item.Box.Flex.AlignSelf ?? flex.AlignItems;
+            if (wrapReverse && item.Align == FlexAlign.LastBaseline)
+                throw new FactsPdfException("FPDF1201",
+                    "last baseline alignment in a wrap-reverse flex container is not supported.", item.SourceOffset);
         }
-        ResolveFlexibleLengths(ordered, available, cancellation);
-        var used = 0d;
-        foreach (var item in ordered) used += item.Outer;
-        var free = available - used;
-        if (free < -0.001)
-            throw new FactsPdfException("FPDF1302",
-                "Flex items cannot shrink below their minimum content widths to fit the flex container.", container.SourceOffset);
-        free = Math.Max(0, free);
-
-        // Main-axis placement: auto margins take the free space first, then justify-content.
-        var autoMargins = ordered.Sum(item => (item.AutoLeft ? 1 : 0) + (item.AutoRight ? 1 : 0));
-        if (autoMargins > 0 && free > 0)
+        var lines = CollectLines(ordered, multiLine, width, gap);
+        var cross = new double[lines.Count];
+        var ascents = new double[lines.Count];
+        for (var l = 0; l < lines.Count; l++)
         {
-            var share = free / autoMargins;
-            foreach (var item in ordered)
+            var items = lines[l];
+            var available = width - gap * Math.Max(0, items.Count - 1);
+            ResolveFlexibleLengths(items, available, cancellation);
+            var used = 0d;
+            foreach (var item in items) used += item.Outer;
+            var free = available - used;
+            if (free < -0.001)
+                throw new FactsPdfException("FPDF1302",
+                    "Flex items cannot shrink below their minimum content widths to fit the flex container.", offset);
+            free = Math.Max(0, free);
+
+            // Main-axis placement: auto margins take the free space first, then justify-content.
+            var autoMargins = 0;
+            foreach (var item in items) autoMargins += (item.AutoLeft ? 1 : 0) + (item.AutoRight ? 1 : 0);
+            if (autoMargins > 0 && free > 0)
             {
-                if (item.AutoLeft) item.MarginLeft = share;
-                if (item.AutoRight) item.MarginRight = share;
+                var share = free / autoMargins;
+                foreach (var item in items)
+                {
+                    if (item.AutoLeft) item.MarginLeft = share;
+                    if (item.AutoRight) item.MarginRight = share;
+                }
+                free = 0;
             }
-            free = 0;
-        }
-        var count = ordered.Count;
-        var (leading, between) = flex.JustifyContent switch
-        {
-            FlexJustify.End => (free, 0d),
-            FlexJustify.Center => (free / 2, 0d),
-            FlexJustify.SpaceBetween => count > 1 ? (0d, free / (count - 1)) : (0d, 0d),
-            FlexJustify.SpaceAround => (free / count / 2, free / count),
-            FlexJustify.SpaceEvenly => (free / (count + 1), free / (count + 1)),
-            _ => (0d, 0d)
-        };
+            var (leading, between) = Distribute(flex.JustifyContent, free, items.Count, reverse, column: false);
 
-        // Lay every item out at its resolved width to find its height and baseline.
-        var x = line.X + leading;
+            // Lay every item out at its resolved width to find its height and baselines.
+            var position = leading;
+            foreach (var item in items)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                item.X = reverse ? line.X + width - position - item.Outer : line.X + position;
+                position += item.Outer + gap + between;
+                item.LayoutWidth = item.Target;
+                LayoutItem(item, options, resolved, usableHeight, stretchedHeight: null, cancellation);
+            }
+            (cross[l], ascents[l]) = NaturalCross(items);
+        }
+
+        // Cross sizes: a single line fills the container's definite height (or its minimum); the
+        // lines of a multi-line container keep their own sizes and share any free space by
+        // align-content.
+        var offsets = new double[lines.Count];
+        double height;
+        var freeCross = 0d;
+        if (!multiLine)
+        {
+            if (definite is { } fixedHeight)
+            {
+                if (cross[0] > fixedHeight + Epsilon)
+                    throw new FactsPdfException("FPDF1302",
+                        "Flex items are taller than their fixed-height flex container.", offset);
+                cross[0] = fixedHeight;
+            }
+            else cross[0] = Math.Max(cross[0], minimum);
+            height = cross[0];
+        }
+        else
+        {
+            var content = lineGap * (lines.Count - 1);
+            foreach (var size in cross) content += size;
+            height = definite ?? Math.Max(content, minimum);
+            freeCross = height - content;
+            if (freeCross < -Epsilon)
+                throw new FactsPdfException("FPDF1302",
+                    "Flex lines are taller than their fixed-height flex container.", offset);
+            DistributeLines(flex.AlignContent, freeCross, cross, offsets, lineGap, wrapReverse);
+        }
+        for (var l = 0; l < lines.Count; l++)
+        {
+            if (cross[l] > usableHeight + Epsilon)
+                throw new FactsPdfException("FPDF1302",
+                    "A flex line is taller than the usable page height; flex lines are not split across pages.", offset);
+            AlignCross(lines[l], cross[l], ascents[l], options, resolved, usableHeight, cancellation, wrapReverse);
+        }
+
+        var result = new List<MeasuredFlex>(lines.Count);
+        // The lines of an automatic-height container in document order are page units of their own.
+        if (multiLine && lines.Count > 1 && !moved && !wrapReverse && definite is null && freeCross <= Epsilon)
+        {
+            for (var l = 0; l < lines.Count; l++) result.Add(Assemble(lines[l], cross[l], options, budget, cancellation));
+            unitGap = lineGap;
+            return result;
+        }
+        if (height > usableHeight + Epsilon)
+            throw new FactsPdfException("FPDF1302",
+                "A flex container whose lines a browser would keep together is taller than the usable page height.", offset);
+        result.Add(MeasureRowLines(lines, cross, offsets, height, wrapReverse, options, budget, cancellation));
+        unitGap = 0;
+        return result;
+    }
+
+    private static List<MeasuredFlex> MeasureColumn(LayoutFlexLine line, List<Item> ordered, bool moved, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        LayoutBudget budget, CancellationToken cancellation, out double unitGap)
+    {
+        var container = line.Container;
+        var containerBox = container.BoxStyle;
+        var flex = containerBox.Flex;
+        var offset = container.SourceOffset;
+        var width = line.ContentWidth;
+        var usableHeight = options.ContentHeight;
+        var reverse = flex.Direction == FlexFlowDirection.ColumnReverse;
+        var multiLine = flex.Wrap != FlexWrapMode.NoWrap;
+        var wrapReverse = flex.Wrap == FlexWrapMode.WrapReverse;
+        var definite = DefiniteHeight(containerBox, line.VerticalEdges);
+        var minimum = MinimumHeight(containerBox, line.VerticalEdges);
+        double? maximum = containerBox.MaxHeight is { } max
+            ? Math.Max(0, max.Value - (containerBox.BorderBoxSizing ? line.VerticalEdges : 0)) : null;
+        if (multiLine && definite is null && maximum is not null)
+            throw new FactsPdfException("FPDF1201",
+                "max-height on a multi-line column flex container with an automatic height is not supported.", offset);
+        var mainGap = BlockGap(flex.RowGap, definite, offset);
+        var crossGap = Checked(flex.ColumnGap?.Resolve(width) ?? 0, offset);
+
         foreach (var item in ordered)
         {
             cancellation.ThrowIfCancellationRequested();
             item.Align = item.Box.Flex.AlignSelf ?? flex.AlignItems;
-            item.X = x;
-            x += item.Outer + gap + between;
-            LayoutItem(item, options, resolved, usableHeight, stretchedHeight: null, cancellation);
+            SizeColumnItem(item, width, definite, multiLine, options, resolved, usableHeight, cancellation);
         }
 
-        // Cross size of the line: the tallest item, or the baseline-aligned extent, within the
-        // container's definite height or above its minimum height.
-        var (natural, maxAscent) = NaturalCross(ordered);
-        var containerBox = container.BoxStyle;
-        var verticalEdges = line.VerticalEdges;
-        double crossSize;
-        if (containerBox.Height is { } height)
-        {
-            crossSize = Math.Max(0, height.Value - (containerBox.BorderBoxSizing ? verticalEdges : 0));
-            if (natural > crossSize + Epsilon)
-                throw new FactsPdfException("FPDF1302",
-                    "Flex items are taller than their fixed-height flex container.", container.SourceOffset);
-        }
+        // Lines break only at a definite height; an automatic height holds every item in one line.
+        var lines = CollectLines(ordered, multiLine && definite is not null, definite ?? 0, mainGap);
+        double innerMain;
+        if (definite is { } fixedHeight) innerMain = fixedHeight;
         else
         {
-            var minimum = containerBox.MinHeight is { } min
-                ? Math.Max(0, min.Value - (containerBox.BorderBoxSizing ? verticalEdges : 0)) : 0;
-            crossSize = Math.Max(natural, minimum);
+            var sum = mainGap * Math.Max(0, ordered.Count - 1);
+            foreach (var item in ordered) sum += item.Hypothetical + item.MainExtra;
+            innerMain = Math.Max(minimum, maximum is { } cap ? Math.Min(sum, cap) : sum);
         }
-        if (crossSize > usableHeight + Epsilon)
+        var anyFree = false;
+        foreach (var items in lines)
+        {
+            var available = innerMain - mainGap * Math.Max(0, items.Count - 1);
+            ResolveFlexibleLengths(items, available, cancellation);
+            var used = 0d;
+            foreach (var item in items) used += item.OuterMain;
+            var free = available - used;
+            if (free < -0.001)
+                throw new FactsPdfException("FPDF1302",
+                    "Flex items cannot shrink below their content heights to fit the column flex container.", offset);
+            free = Math.Max(0, free);
+            anyFree |= free > Epsilon;
+            var (leading, between) = Distribute(flex.JustifyContent, free, items.Count, reverse, column: true);
+            var position = leading;
+            foreach (var item in items)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                item.LineTop = reverse ? innerMain - position - item.OuterMain : position;
+                position += item.OuterMain + mainGap + between;
+                // The item takes its used main size as a definite height.
+                if (Math.Abs(item.Target - item.ContentHeight) > Epsilon)
+                    LayoutItem(item, options, resolved, usableHeight, item.Target + item.VerticalEdges, cancellation,
+                        definiteHeight: true);
+            }
+        }
+
+        // Cross axis: a single line is the container's width; the lines of a multi-line container are
+        // as wide as their widest item and share the free width by align-content.
+        var cross = new double[lines.Count];
+        var offsets = new double[lines.Count];
+        if (!multiLine) cross[0] = width;
+        else
+        {
+            var content = crossGap * (lines.Count - 1);
+            for (var l = 0; l < lines.Count; l++)
+            {
+                foreach (var item in lines[l]) cross[l] = Math.Max(cross[l], item.OuterCross);
+                content += cross[l];
+            }
+            if (content > width + 0.001)
+                throw new FactsPdfException("FPDF1302",
+                    "The lines of a column flex container are wider than the container.", offset);
+            DistributeLines(flex.AlignContent, Math.Max(0, width - content), cross, offsets, crossGap, wrapReverse);
+        }
+        for (var l = 0; l < lines.Count; l++)
+        {
+            var lineLeft = line.X + (wrapReverse ? width - offsets[l] - cross[l] : offsets[l]);
+            foreach (var item in lines[l]) item.X = lineLeft + ColumnCrossOffset(item, cross[l], wrapReverse);
+        }
+
+        var result = new List<MeasuredFlex>(ordered.Count);
+        // The items of an automatic-height column in document order are page units of their own.
+        if (!multiLine && !moved && !reverse && definite is null && !anyFree)
+        {
+            var one = new List<Item>(1);
+            foreach (var item in ordered)
+            {
+                if (item.OuterMain > usableHeight + Epsilon)
+                    throw new FactsPdfException("FPDF1302",
+                        "A flex item is taller than the usable page height; flex items are not split across pages.", item.SourceOffset);
+                item.LineTop = 0;
+                one.Clear();
+                one.Add(item);
+                result.Add(Assemble(one, item.OuterMain, options, budget, cancellation));
+            }
+            unitGap = mainGap;
+            return result;
+        }
+        if (innerMain > usableHeight + Epsilon)
             throw new FactsPdfException("FPDF1302",
-                "A flex row is taller than the usable page height; flex rows are not split across pages.", container.SourceOffset);
-        AlignCross(ordered, crossSize, maxAscent, options, resolved, usableHeight, cancellation);
-        return Assemble(ordered, crossSize, options, budget, cancellation);
+                "A column flex container whose items a browser would keep together is taller than the usable page height.", offset);
+        var all = new List<Item>(ordered.Count);
+        foreach (var items in lines) all.AddRange(items);
+        result.Add(Assemble(all, innerMain, options, budget, cancellation, all.Count > 1 ? false : null));
+        unitGap = 0;
+        return result;
     }
 
-    // The line's natural cross size: its tallest item, or the extent of its baseline-aligned
-    // items, and the largest baseline among them.
+    // The horizontal offset of a column item's margin box in its line: cross auto margins take the
+    // free width, otherwise align-self places it (baselines run across the cross axis here, so
+    // first baseline is flex-start and last baseline flex-end).
+    private static double ColumnCrossOffset(Item item, double lineWidth, bool wrapReverse)
+    {
+        var free = lineWidth - item.OuterCross;
+        if (free > Epsilon && (item.AutoLeft || item.AutoRight))
+            return item.AutoLeft ? (item.AutoRight ? free / 2 : free) : 0;
+        var align = item.Align;
+        if (free < -Epsilon && align is FlexAlign.SafeCenter or FlexAlign.SafeEnd or FlexAlign.SafeFlexStart or FlexAlign.SafeFlexEnd)
+            return 0;
+        return align switch
+        {
+            FlexAlign.Start => 0,
+            FlexAlign.End or FlexAlign.SafeEnd => free,
+            FlexAlign.Center or FlexAlign.SafeCenter => free / 2,
+            FlexAlign.FlexEnd or FlexAlign.SafeFlexEnd or FlexAlign.LastBaseline => wrapReverse ? 0 : free,
+            // flex-start, first baseline and a stretch that cannot stretch (a definite width).
+            _ => wrapReverse ? free : 0
+        };
+    }
+
+    // A column item: its width (stretched, specified or fit-content), its content height at that
+    // width, and its flex base, hypothetical, minimum and maximum main sizes (content-box heights).
+    private static void SizeColumnItem(Item item, double width, double? definite, bool multiLine, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, double usableHeight,
+        CancellationToken cancellation)
+    {
+        if (item.Child is ImageNode or TableNode)
+            throw new FactsPdfException("FPDF1201",
+                "Images and tables are not supported as items of a column flex container.", item.SourceOffset);
+        var box = item.Box;
+        var offset = item.SourceOffset;
+        var flex = box.Flex;
+        item.ContainerWidth = width;
+        item.Edges = item.Child is BlockNode
+            ? Checked(box.PaddingLeft.Resolve(width), offset) + Checked(box.PaddingRight.Resolve(width), offset)
+                + box.BorderLeft.EffectiveWidth + box.BorderRight.EffectiveWidth
+            : 0;
+        item.VerticalEdges = item.Child is BlockNode ? BorderAndPaddingHeight(box, width) : 0;
+        var align = item.Align;
+        var sizing = box.BorderBoxSizing ? item.Edges : 0;
+        double WidthOf(CssLength length) => Math.Max(0, Checked(length.Resolve(width), offset) - sizing);
+        var available = Math.Max(0, width - item.MarginLeft - item.MarginRight - item.Edges);
+        var stretched = align == FlexAlign.Stretch && box.Width is null && !item.AutoLeft && !item.AutoRight;
+        if (stretched && multiLine)
+            throw new FactsPdfException("FPDF1201",
+                "A stretched item (align-self stretch with an automatic width) in a multi-line column flex container is not supported; give it a width or another align-self.",
+                offset);
+        double used;
+        if (box.Width is { } specified) used = WidthOf(specified);
+        else if (stretched) used = available;
+        else
+        {
+            var (min, max) = item.Child is BlockNode node ? ContentSizes(node, options, resolved, cancellation)
+                : Intrinsic.Of(item.Child, options, resolved, cancellation);
+            used = Math.Min(max, Math.Max(min, available));
+        }
+        if (box.MaxWidth is { } upper) used = Math.Min(used, WidthOf(upper));
+        if (box.MinWidth is { } lower) used = Math.Max(used, WidthOf(lower));
+        item.LayoutWidth = used;
+
+        // The content height at that width, without the item's own height constraints.
+        LayoutItem(item, options, resolved, usableHeight, stretchedHeight: null, cancellation, definiteHeight: true);
+        item.ContentHeight = Math.Max(0, item.OuterHeight - item.MarginTop - item.MarginBottom - item.VerticalEdges);
+        item.MainExtra = item.VerticalEdges + item.MarginTop + item.MarginBottom;
+        var verticalSizing = box.BorderBoxSizing ? item.VerticalEdges : 0;
+        double? HeightOf(CssLength? length) => length is not { } value ? null
+            : value.IsPercent && definite is null ? null
+            : (double?)Math.Max(0, Checked(value.Resolve(definite ?? 0), offset) - verticalSizing);
+        var specifiedHeight = HeightOf(box.Height);
+        // flex-basis (a percentage of an automatic height is content), else a definite height, else the content.
+        item.Base = flex.Basis is { } basis && !flex.BasisContent && HeightOf(basis) is { } basisHeight ? basisHeight
+            : !flex.BasisContent && flex.Basis is null && specifiedHeight is { } heightBasis ? heightBasis
+            : item.ContentHeight;
+        item.Max = HeightOf(box.MaxHeight) ?? double.PositiveInfinity;
+        if (HeightOf(box.MinHeight) is { } minHeight) item.Min = minHeight;
+        else if (IsScrollContainer(box)) item.Min = 0;
+        else
+        {
+            // The automatic minimum size: the content height, or the specified height when smaller.
+            var suggestion = item.ContentHeight;
+            if (specifiedHeight is { } specifiedMin) suggestion = Math.Min(suggestion, specifiedMin);
+            item.Min = Math.Min(suggestion, item.Max);
+        }
+        item.Hypothetical = Math.Max(item.Min, Math.Min(item.Max, item.Base));
+    }
+
+    // The line's natural cross size: its tallest item, or the extents of its first- and
+    // last-baseline-aligned items, and the largest first baseline among them.
     private static (double Natural, double MaxAscent) NaturalCross(List<Item> items)
     {
-        double natural = 0, maxAscent = 0, maxDescent = 0;
+        double natural = 0, maxAscent = 0, maxDescent = 0, lastAscent = 0, lastDescent = 0;
         foreach (var item in items)
         {
             natural = Math.Max(natural, item.OuterHeight);
-            if (item.Align != FlexAlign.Baseline) continue;
-            maxAscent = Math.Max(maxAscent, item.Baseline);
-            maxDescent = Math.Max(maxDescent, item.OuterHeight - item.Baseline);
+            if (item.Align == FlexAlign.Baseline)
+            {
+                maxAscent = Math.Max(maxAscent, item.Baseline);
+                maxDescent = Math.Max(maxDescent, item.OuterHeight - item.Baseline);
+            }
+            else if (item.Align == FlexAlign.LastBaseline)
+            {
+                lastAscent = Math.Max(lastAscent, item.LastBaseline);
+                lastDescent = Math.Max(lastDescent, item.OuterHeight - item.LastBaseline);
+            }
         }
-        return (Math.Max(natural, maxAscent + maxDescent), maxAscent);
+        return (Math.Max(natural, Math.Max(maxAscent + maxDescent, lastAscent + lastDescent)), maxAscent);
     }
 
-    // Cross-axis placement within the line; a stretched item is laid out again at the line's
-    // height so its own box (and any nested flex line) takes the definite size.
+    // Cross-axis placement within a row line; a stretched item is laid out again at the line's
+    // height so its own box (and any nested flex line) takes the definite size. wrapReverse swaps
+    // the line's cross start (flex-start) to its bottom; start and end stay top and bottom.
     private static void AlignCross(List<Item> items, double crossSize, double maxAscent, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
-        double usableHeight, CancellationToken cancellation)
+        double usableHeight, CancellationToken cancellation, bool wrapReverse = false)
     {
+        var lastDescent = 0d;
+        foreach (var item in items)
+            if (item.Align == FlexAlign.LastBaseline) lastDescent = Math.Max(lastDescent, item.OuterHeight - item.LastBaseline);
         foreach (var item in items)
         {
             cancellation.ThrowIfCancellationRequested();
-            switch (item.Align)
+            var free = crossSize - item.OuterHeight;
+            var align = item.Align;
+            // A safe alignment of an item that overflows its line falls back to start.
+            if (free < -Epsilon && align is FlexAlign.SafeCenter or FlexAlign.SafeEnd or FlexAlign.SafeFlexStart or FlexAlign.SafeFlexEnd)
+                align = FlexAlign.Start;
+            switch (align)
             {
                 case FlexAlign.Stretch:
-                    if (crossSize - item.OuterHeight > Epsilon && CanStretch(item))
+                    if (free > Epsilon && CanStretch(item))
+                    {
                         LayoutItem(item, options, resolved, usableHeight,
                             crossSize - item.MarginTop - item.MarginBottom, cancellation);
+                        item.CrossOffset = 0;
+                    }
+                    else item.CrossOffset = wrapReverse ? free : 0; // behaves as flex-start
                     break;
-                case FlexAlign.End: item.CrossOffset = crossSize - item.OuterHeight; break;
-                case FlexAlign.Center: item.CrossOffset = (crossSize - item.OuterHeight) / 2; break;
+                case FlexAlign.Start: item.CrossOffset = 0; break;
+                case FlexAlign.End or FlexAlign.SafeEnd: item.CrossOffset = free; break;
+                case FlexAlign.Center or FlexAlign.SafeCenter: item.CrossOffset = free / 2; break;
+                case FlexAlign.FlexStart or FlexAlign.SafeFlexStart: item.CrossOffset = wrapReverse ? free : 0; break;
+                case FlexAlign.FlexEnd or FlexAlign.SafeFlexEnd: item.CrossOffset = wrapReverse ? 0 : free; break;
                 case FlexAlign.Baseline: item.CrossOffset = maxAscent - item.Baseline; break;
+                case FlexAlign.LastBaseline: item.CrossOffset = crossSize - lastDescent - item.LastBaseline; break;
             }
         }
+        if (!wrapReverse) return;
+        // wrap-reverse flips the cross start: the baseline-aligned group keeps its shared baseline
+        // and moves down until its lowest margin edge meets the bottom of the line.
+        var after = double.PositiveInfinity;
+        foreach (var item in items)
+            if (item.Align == FlexAlign.Baseline) after = Math.Min(after, crossSize - item.CrossOffset - item.OuterHeight);
+        if (double.IsPositiveInfinity(after) || after <= 0) return;
+        foreach (var item in items)
+            if (item.Align == FlexAlign.Baseline) item.CrossOffset += after;
     }
 
-    // Assembles a line of laid-out items at their X positions and charges its display commands,
-    // item by item.
-    private static MeasuredFlex Assemble(List<Item> items, double crossSize, PdfOptions options,
-        LayoutBudget budget, CancellationToken cancellation)
+    // Assembles laid-out items at their positions and charges their display commands, item by
+    // item. Boxes paint in the given (order-modified document) order; text, markers and figures
+    // follow document order, the reading order Tagged PDF takes from the content order.
+    private static MeasuredFlex Assemble(List<Item> items, double height, PdfOptions options,
+        LayoutBudget budget, CancellationToken cancellation, bool? keepWhole = null)
     {
         var runs = new List<PlacedText>();
         var boxes = new List<PaintedBox>();
         var images = new List<PlacedImage>();
         var discs = new List<PlacedDisc>();
-        var keepWhole = true;
+        var whole = true;
         foreach (var item in items)
         {
             cancellation.ThrowIfCancellationRequested();
-            keepWhole &= item.Unsplittable;
-            var itemX = item.X + item.MarginLeft;
+            whole &= item.Unsplittable;
+            var top = item.LineTop + item.CrossOffset;
             if (item.Child is ImageNode imageNode)
             {
-                var top = item.CrossOffset + item.MarginTop;
-                var box = new PaintedBox(itemX, top, item.ImageWidth + item.Edges,
+                var box = new PaintedBox(item.X + item.MarginLeft, top + item.MarginTop, item.ImageWidth + item.Edges,
                     item.ImageHeight + item.Image.OuterHeight - item.Image.Height,
                     imageNode.BoxStyle, imageNode.Style.Color, 0, SourceOffset: imageNode.SourceOffset);
                 budget.Charge(imageNode.CommandCount + box.CommandCount, imageNode.SourceOffset, options);
                 if (box.CommandCount > 0) boxes.Add(box);
-                images.Add(new(imageNode.Image, itemX + item.Image.Left, top + item.Image.Top,
-                    item.ImageWidth, item.ImageHeight, imageNode.Vector, Placement: imageNode.Placement));
             }
             else if (item.Output is { } output)
             {
@@ -218,19 +664,49 @@ internal static partial class FlexLayout
                 foreach (var box in page.PaintBoxes) commands += box.CommandCount;
                 budget.Charge(commands, item.SourceOffset, options);
                 // The fragment was laid out with the item's left margin at x = 0 and its top at y = 0.
-                var dx = item.X;
-                var dy = item.CrossOffset;
-                foreach (var run in page.Runs)
-                    runs.Add(run with { X = run.X + dx, Baseline = run.Baseline - output.PageHeight - dy });
                 foreach (var box in page.PaintBoxes.OrderBy(box => box.Order))
-                    boxes.Add(box with { X = box.X + dx, Top = box.Top + dy });
-                foreach (var image in page.Images)
-                    images.Add(image with { X = image.X + dx, Top = image.Top + dy });
-                foreach (var disc in page.Discs)
-                    discs.Add(disc with { X = disc.X + dx, Y = disc.Y - output.PageHeight - dy });
+                    boxes.Add(box with { X = box.X + item.X, Top = box.Top + top });
             }
         }
-        return new(crossSize, runs, boxes, images, discs, keepWhole);
+        var content = DocumentOrder(items);
+        for (var i = 0; i < content.Count; i++)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            var item = content[i];
+            var top = item.LineTop + item.CrossOffset;
+            if (item.Child is ImageNode imageNode)
+            {
+                var itemX = item.X + item.MarginLeft;
+                var imageTop = top + item.MarginTop;
+                images.Add(new(imageNode.Image, itemX + item.Image.Left, imageTop + item.Image.Top,
+                    item.ImageWidth, item.ImageHeight, imageNode.Vector, Placement: imageNode.Placement));
+            }
+            else if (item.Output is { } output)
+            {
+                var page = output.Page;
+                var dx = item.X;
+                foreach (var run in page.Runs)
+                    runs.Add(run with { X = run.X + dx, Baseline = run.Baseline - output.PageHeight - top });
+                foreach (var image in page.Images)
+                    images.Add(image with { X = image.X + dx, Top = image.Top + top });
+                foreach (var disc in page.Discs)
+                    discs.Add(disc with { X = disc.X + dx, Y = disc.Y - output.PageHeight - top });
+            }
+        }
+        return new(height, runs, boxes, images, discs, keepWhole ?? whole);
+    }
+
+    // The items in document order: the same list when already in it.
+    private static List<Item> DocumentOrder(List<Item> items)
+    {
+        for (var i = 1; i < items.Count; i++)
+        {
+            if (items[i].DomIndex >= items[i - 1].DomIndex) continue;
+            var sorted = new List<Item>(items);
+            sorted.Sort(static (a, b) => a.DomIndex.CompareTo(b.DomIndex));
+            return sorted;
+        }
+        return items;
     }
 
     private static Item CreateItem(BlockChild child, double width, CancellationToken cancellation)
@@ -295,7 +771,7 @@ internal static partial class FlexLayout
 
     private static bool ParagraphTag(string name) => name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6";
 
-    // Flex base size, hypothetical main size and min/max main sizes, all content-box widths.
+    // Flex base size, hypothetical main size and min/max main sizes of a row item, all content-box widths.
     private static void SizeItem(Item item, double width, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
     {
@@ -345,6 +821,7 @@ internal static partial class FlexLayout
             : Content().Max;
         item.Max = box.MaxWidth is { } max ? ContentOf(max) : double.PositiveInfinity;
         if (box.MinWidth is { } min) item.Min = ContentOf(min);
+        else if (item.Child is not ImageNode && IsScrollContainer(box)) item.Min = 0;
         else
         {
             // The automatic minimum size: the content size suggestion (min-content), or the
@@ -356,12 +833,13 @@ internal static partial class FlexLayout
         item.Hypothetical = Math.Max(item.Min, Math.Min(item.Max, item.Base));
     }
 
-    // CSS Flexbox §9.7, on outer sizes: freeze inflexible items, then repeatedly distribute the
-    // remaining free space by grow factors or scaled shrink factors and freeze clamped items.
+    // CSS Flexbox §9.7, on outer main sizes (Target plus MainExtra): freeze inflexible items, then
+    // repeatedly distribute the remaining free space by grow factors or scaled shrink factors and
+    // freeze the items each round clamps.
     private static void ResolveFlexibleLengths(List<Item> items, double available, CancellationToken cancellation)
     {
         var hypothetical = 0d;
-        foreach (var item in items) hypothetical += item.Hypothetical + item.Edges + item.MarginLeft + item.MarginRight;
+        foreach (var item in items) hypothetical += item.Hypothetical + item.MainExtra;
         var grow = hypothetical < available;
         foreach (var item in items)
         {
@@ -372,40 +850,44 @@ internal static partial class FlexLayout
         double FreeSpace()
         {
             var sum = 0d;
-            foreach (var item in items)
-                sum += (item.Frozen ? item.Target : item.Base) + item.Edges + item.MarginLeft + item.MarginRight;
+            foreach (var item in items) sum += (item.Frozen ? item.Target : item.Base) + item.MainExtra;
             return available - sum;
         }
         var initialFree = FreeSpace();
         for (var round = 0; round <= items.Count; round++)
         {
             cancellation.ThrowIfCancellationRequested();
-            if (items.All(item => item.Frozen)) break;
+            double factors = 0, scaled = 0;
+            var unfrozen = 0;
+            foreach (var item in items)
+            {
+                if (item.Frozen) continue;
+                unfrozen++;
+                factors += grow ? item.Box.Flex.Grow : item.Box.Flex.Shrink;
+                scaled += item.Box.Flex.Shrink * item.Base;
+            }
+            if (unfrozen == 0) break;
             var remaining = FreeSpace();
-            var factors = items.Where(item => !item.Frozen)
-                .Sum(item => grow ? item.Box.Flex.Grow : item.Box.Flex.Shrink);
             if (factors < 1 && Math.Abs(initialFree * factors) < Math.Abs(remaining))
                 remaining = initialFree * factors;
-            if (grow)
+            foreach (var item in items)
             {
-                foreach (var item in items.Where(item => !item.Frozen))
-                    item.Target = item.Base + (factors > 0 ? remaining * item.Box.Flex.Grow / factors : 0);
-            }
-            else
-            {
-                var scaled = items.Where(item => !item.Frozen).Sum(item => item.Box.Flex.Shrink * item.Base);
-                foreach (var item in items.Where(item => !item.Frozen))
-                    item.Target = item.Base - (scaled > 0 ? Math.Abs(remaining) * item.Box.Flex.Shrink * item.Base / scaled : 0);
+                if (item.Frozen) continue;
+                item.Target = grow
+                    ? item.Base + (factors > 0 ? remaining * item.Box.Flex.Grow / factors : 0)
+                    : item.Base - (scaled > 0 ? Math.Abs(remaining) * item.Box.Flex.Shrink * item.Base / scaled : 0);
             }
             var violation = 0d;
-            foreach (var item in items.Where(item => !item.Frozen))
+            foreach (var item in items)
             {
+                if (item.Frozen) continue;
                 var clamped = Math.Max(Math.Max(0, item.Min), Math.Min(item.Max, item.Target));
                 violation += clamped - item.Target;
                 item.Hypothetical = clamped; // reused as the clamped target of this round
             }
-            foreach (var item in items.Where(item => !item.Frozen))
+            foreach (var item in items)
             {
+                if (item.Frozen) continue;
                 var minViolation = item.Hypothetical > item.Target + Epsilon;
                 var maxViolation = item.Hypothetical < item.Target - Epsilon;
                 if (Math.Abs(violation) <= Epsilon || violation > 0 && minViolation || violation < 0 && maxViolation)
@@ -419,28 +901,30 @@ internal static partial class FlexLayout
         item.Child is ImageNode image ? image.BoxStyle.Height is null
         : item.Child is TableNode || item.Child is BlockNode node && node.BoxStyle.Height is null;
 
-    // Lays the item out at its resolved width (and, when stretched, at a definite outer height
-    // without margins) and records its outer height, first baseline and output.
+    // Lays the item out at its LayoutWidth (and, when stretched, at a definite outer height
+    // without margins) and records its outer height, first and last baselines and output. With
+    // definiteHeight (column items) the item's own height, min-height and max-height give way: to
+    // stretchedHeight when one is given, else to the content (the content height measurement).
     private static void LayoutItem(Item item, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
-        double usableHeight, double? stretchedHeight, CancellationToken cancellation)
+        double usableHeight, double? stretchedHeight, CancellationToken cancellation, bool definiteHeight = false)
     {
         if (item.Child is ImageNode image)
         {
             var geometry = item.Image;
             var verticalEdges = geometry.OuterHeight - geometry.Height;
-            item.ImageWidth = item.Target;
+            item.ImageWidth = item.LayoutWidth;
             item.ImageHeight = stretchedHeight is { } stretched ? Math.Max(0, stretched - verticalEdges)
-                : image.BoxStyle.Height is not null || Math.Abs(item.Target - geometry.Width) <= Epsilon ? geometry.Height
-                : item.Target * image.RatioHeight / image.RatioWidth;
+                : image.BoxStyle.Height is not null || Math.Abs(item.LayoutWidth - geometry.Width) <= Epsilon ? geometry.Height
+                : item.LayoutWidth * image.RatioHeight / image.RatioWidth;
             if (item.ImageWidth <= 0 || item.ImageHeight <= 0)
                 throw new FactsPdfException("FPDF1302", "A flex item image needs a positive width and height.", image.SourceOffset);
             item.OuterHeight = item.ImageHeight + verticalEdges;
             // An image has no baseline: synthesize it from the bottom of its border box.
-            item.Baseline = item.OuterHeight;
+            item.Baseline = item.LastBaseline = item.OuterHeight;
             return;
         }
-        var outerWidth = item.Outer;
+        var outerWidth = item.OuterCross;
         var fragment = new DocumentRoot { HasLists = true };
         BlockNode? node = null;
         if (item.Child is BlockNode original)
@@ -449,7 +933,7 @@ internal static partial class FlexLayout
             var percentBasis = item.ContainerWidth;
             var sized = box with
             {
-                Width = new CssLength(item.Target),
+                Width = new CssLength(item.LayoutWidth),
                 BorderBoxSizing = false,
                 MinWidth = null,
                 MaxWidth = null,
@@ -463,7 +947,9 @@ internal static partial class FlexLayout
                 PaddingBottom = new CssLength(box.PaddingBottom.Resolve(percentBasis)),
                 Height = stretchedHeight is { } stretched
                     ? new CssLength(Math.Max(0, stretched - BorderAndPaddingHeight(box, percentBasis)))
-                    : box.Height,
+                    : definiteHeight ? null : box.Height,
+                MinHeight = definiteHeight ? null : box.MinHeight,
+                MaxHeight = definiteHeight ? null : box.MaxHeight,
             };
             node = new BlockNode(original.Name, original.Style, sized, original.SourceOffset);
             foreach (var child in original.Children) node.Add(child);
@@ -472,7 +958,7 @@ internal static partial class FlexLayout
         else if (item.Child is TableNode table)
             fragment.Children.Add(table with
             {
-                FixedOuterWidth = item.Target + item.Edges,
+                FixedOuterWidth = item.LayoutWidth + item.Edges,
                 // A browser stretches the table box itself (its rows grow) to the line height.
                 StretchHeight = stretchedHeight
             });
@@ -496,23 +982,28 @@ internal static partial class FlexLayout
         catch (FactsPdfException error) when (error.Code == "FPDF1303")
         {
             throw new FactsPdfException("FPDF1302",
-                "A flex item is taller than the usable page height; flex rows are not split across pages.", item.SourceOffset);
+                "A flex item is taller than the usable page height; flex items are not split across pages.", item.SourceOffset);
         }
         var page = pages[0];
         item.Output = new FragmentOutput { Page = page, PageHeight = usableHeight };
         item.OuterHeight = node is null || ParagraphTag(node.Name)
             ? end.EndY
             : Math.Max(0, end.RootBlockEnd) + item.MarginBottom;
-        // The first baseline: the topmost text baseline, else the bottom of the border box.
+        // The first and last baselines: the topmost and lowest text baselines, else the bottom of
+        // the border box.
         var first = double.PositiveInfinity;
+        var last = double.NegativeInfinity;
         var baselines = new HashSet<double>();
         foreach (var run in page.Runs)
         {
             var below = usableHeight - run.Baseline;
             first = Math.Min(first, below);
+            last = Math.Max(last, below);
             baselines.Add(Math.Round(below, 6));
         }
-        item.Baseline = double.IsPositiveInfinity(first) ? item.OuterHeight - item.MarginBottom : first;
+        var synthesized = item.OuterHeight - item.MarginBottom;
+        item.Baseline = double.IsPositiveInfinity(first) ? synthesized : first;
+        item.LastBaseline = double.IsNegativeInfinity(last) ? synthesized : last;
         // A browser keeps a single paragraph of up to three lines together (orphans and widows of
         // two) and never breaks inside an image; anything more could be split between pages.
         item.Unsplittable = Leaves(item.Child, cancellation) <= 1 && baselines.Count <= 3;
@@ -739,14 +1230,29 @@ internal static partial class FlexLayout
             }
             if (node.BoxStyle.IsFlexContainer)
             {
-                // A single-line flex container is as wide as its items side by side.
-                var gap = node.BoxStyle.Flex.ColumnGap is { IsPercent: false } fixedGap ? fixedGap.Value : 0;
+                // A single-line row container is as wide as its items side by side; a multi-line
+                // row can put each item on a line of its own (min-content); a column is as wide as
+                // its widest item. A multi-line column with a height has columns of items side by
+                // side whose count depends on that height, which is not implemented.
+                var flex = node.BoxStyle.Flex;
+                var column = flex.Direction is FlexFlowDirection.Column or FlexFlowDirection.ColumnReverse;
+                if (column && flex.Wrap != FlexWrapMode.NoWrap && node.BoxStyle.Height is not null)
+                    throw new FactsPdfException("FPDF1201",
+                        "A multi-line column flex container with a height cannot be sized from its content.", node.SourceOffset);
+                var wrap = flex.Wrap != FlexWrapMode.NoWrap;
+                var gap = flex.ColumnGap is { IsPercent: false } fixedGap ? fixedGap.Value : 0;
                 for (var i = 0; i < node.Children.Count; i++)
                 {
                     var (childMin, childMax) = Of(node.Children[i], options, resolved, cancellation);
                     if (double.IsNaN(childMax)) return (double.NaN, double.NaN);
                     var spacing = i > 0 ? gap : 0;
-                    min += childMin + spacing;
+                    if (column)
+                    {
+                        min = Math.Max(min, childMin);
+                        max = Math.Max(max, childMax);
+                        continue;
+                    }
+                    min = wrap ? Math.Max(min, childMin) : min + childMin + spacing;
                     max += childMax + spacing;
                 }
                 return (min, max);

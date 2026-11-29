@@ -165,7 +165,13 @@ public sealed class FlexLayoutTests
     [TestCase("center", 7.2)]
     [TestCase("flex-end", 14.4)]
     [TestCase("baseline", 0)]
+    [TestCase("first baseline", 0)]
+    [TestCase("last baseline", 14.4)]
     [TestCase("stretch", 0)]
+    [TestCase("self-end", 14.4)]
+    [TestCase("safe center", 7.2)]
+    [TestCase("unsafe flex-end", 14.4)]
+    [TestCase("anchor-center", 7.2)]
     public void AlignItemsPlacesShorterItemsInTheLine(string value, double drop)
     {
         var pages = Layout($"<div style='display:flex;align-items:{value}'><div>A<br>A</div><div>B</div></div>");
@@ -301,18 +307,20 @@ public sealed class FlexLayoutTests
     public void HtmlFlexCentringANarrowBodyFails()
         => Fails("<html style='display:flex;justify-content:center'><body><p>Short</p></body></html>", "FPDF1201");
 
-    [TestCase("<div style='display:flex;flex-wrap:wrap'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:flex;flex-direction:column'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:flex;flex-flow:row wrap'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:flex;flex-direction:column'><table><tr><td>A</td></tr></table></div>", "FPDF1201")]
+    [TestCase("<div style='display:flex;flex-flow:column wrap;height:100pt'><div>A</div></div>", "FPDF1201")]
+    [TestCase("<div style='display:flex;flex-wrap:wrap-reverse;align-items:last baseline'><div>A</div></div>", "FPDF1201")]
+    [TestCase("<div style='display:flex;flex-wrap:wrap;align-content:baseline'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:flex;flex-direction:sideways'><div>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:inline-flex'><div>A</div></div>", "FPDF1202")]
     [TestCase("<p style='display:flex'>A</p>", "FPDF1201")]
-    [TestCase("<div style='display:flex;justify-content:safe center'><div>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:flex;align-items:first baseline'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:flex;justify-content:safe space-between'><div>A</div></div>", "FPDF1202")]
+    [TestCase("<div style='display:flex;align-items:safe baseline'><div>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex'><div style='flex:1 auto 2'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex'><div style='flex-grow:-1'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex'><div style='order:1.5'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex;break-inside:avoid'><div>A</div></div>", "FPDF1201")]
-    [TestCase("<style>.unused{flex-direction:row-reverse}</style><p>A</p>", "FPDF1202")]
+    [TestCase("<style>.unused{flex-wrap:reverse}</style><p>A</p>", "FPDF1202")]
     public void UnsupportedFlexInputFailsWithoutOutput(string html, string code) => Fails(html, code);
 
     [TestCase("flex:none", 0, 0)]

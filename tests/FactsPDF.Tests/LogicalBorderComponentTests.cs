@@ -123,7 +123,7 @@ public sealed class LogicalBorderComponentTests
             "border-left-color:initial;border-bottom-width:inherit'>" +
             "<p style='margin:0'>INHERITED</p></blockquote></section>";
         Assert.That(Pdf(logical), Is.EqualTo(Pdf(physical)));
-        Reject("<style>.unused{border-inline-style:solid double}</style><p>SAFE</p>", "FPDF1202");
+        Reject("<style>.unused{border-inline-style:solid wavy}</style><p>SAFE</p>", "FPDF1202");
     }
 
     [Test]
@@ -162,7 +162,7 @@ public sealed class LogicalBorderComponentTests
     }
 
     [TestCase("border-inline-width:1pt 2pt 3pt")]
-    [TestCase("border-block-style:dashed double")]
+    [TestCase("border-block-style:dashed wavy")]
     [TestCase("border-inline-color:rgba(1,2,3,none)")]
     [TestCase("border-block-start-width:-2pt")]
     [TestCase("border-inline-end-color:linear-gradient(red,blue)")]

@@ -13,7 +13,8 @@ internal static class TextLayout
         double? FixedOuterHeight = null,
         bool TopPending = false, double CommittedStrut = 0, bool ClosesEdges = false,
         TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
-        int RunStart = 0, int DiscStart = 0, int ImageStart = 0, int BoxStart = 0)
+        int RunStart = 0, int DiscStart = 0, int ImageStart = 0, int BoxStart = 0,
+        RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0)
     {
         internal bool ClipX => Style.ClipsX;
         internal bool ClipY => Style.ClipsY;
@@ -26,7 +27,7 @@ internal static class TextLayout
     {
         public readonly List<BlockLayoutStep> Group = group;
         public readonly int SourceOffset = sourceOffset;
-        public int FirstPage, BreakCount, Commands, ContentEpoch, PaintOrder;
+        public int FirstPage, BreakCount, Commands, ContentEpoch, PaintOrder, Regions, Fragments;
         public int[] Counts = [];
         public OpenBlock[] Opened = [];
         public double Y, Strut, PendingTop, PendingClosed, RootBlockEnd;
@@ -162,6 +163,9 @@ internal static class TextLayout
         Stack<BlockLayoutStep>? replay = null; Stack<AvoidProbe>? probes = null; List<bool>? breakForced = null;
         BlockLayoutStep? probeStart = null; var limitWasForced = false;
         var contentEpoch = 0; var paintOrder = 0;
+        // The relatively positioned boxes laid out so far and their page fragments, checked once the
+        // pages are complete (CheckPositioned). Created by the first such box.
+        List<PositionedRegion>? regions = null; List<RegionFragment>? fragments = null;
         budget ??= new LayoutBudget();
         void EnsureDisplayCommands(int count, int sourceOffset)
         {
@@ -287,7 +291,7 @@ internal static class TextLayout
                     CommittedStrut = commits ? keptStrut : 0,
                     StartPage = pages.Count - 1,
                     // The block now starts a fresh page: nothing on it precedes the block.
-                    RunStart = 0, DiscStart = 0, ImageStart = 0, BoxStart = 0,
+                    RunStart = 0, DiscStart = 0, ImageStart = 0, BoxStart = 0, ClipStart = 0,
                     StartY = o.MarginTop + leading + keptStrut,
                     // StartPage can be rebased for an unpainted continuation.
                     // Already occupied opening margins/padding belong to their
@@ -454,7 +458,10 @@ internal static class TextLayout
                 {
                     var top = first ? scope.StartY : o.MarginTop;
                     var end = last ? finish : bottom;
-                    var (topDown, pdf) = CssEffects.Resolve(effects, scope.X, top, scope.Width, Math.Max(0, end - top), o.PageHeight, scope.SourceOffset);
+                    // A relatively positioned box has already been moved by its offset (PlaceRelative), and
+                    // its transform origin moves with it, as in Chrome.
+                    var (dx, dy) = scope.Relative is { Moves: true } shift ? (shift.Dx, shift.Dy) : (0d, 0d);
+                    var (topDown, pdf) = CssEffects.Resolve(effects, scope.X + dx, top + dy, scope.Width, Math.Max(0, end - top), o.PageHeight, scope.SourceOffset);
                     matrix = pdf;
                     CheckTransformed(page, topDown, runStart, discStart, imageStart, boxStart, scope.SourceOffset);
                 }
@@ -517,6 +524,47 @@ internal static class TextLayout
             if (maxX > o.PageWidth - o.MarginRight + 0.01)
                 throw new FactsPdfException("FPDF1302",
                     "A transform moves content past the right edge of the page area, where Chrome prints the page scaled down; not supported.", sourceOffset);
+        }
+        // A closing position:relative box (CSS 2.1 section 9.4.3): laid out where it stands, then
+        // everything it painted (its text, markers, images, boxes and clip regions) moves by its offset,
+        // leaving the flow around it as it was. Its page fragments are recorded for CheckPositioned.
+        void PlaceRelative(OpenBlock scope, RelativeShift relative)
+        {
+            var finalPage = pages.Count - 1;
+            if (relative.Moves)
+            {
+                if (scope.StartPage != finalPage)
+                    throw new FactsPdfException("FPDF1201",
+                        "A relatively positioned box with a nonzero offset must fit on one page; offsetting each page fragment is not supported.",
+                        scope.SourceOffset);
+                var page = pages[finalPage];
+                var dx = relative.Dx; var dy = relative.Dy;
+                // Text baselines and marker centres are in PDF space (y up); boxes, images and clips top-down.
+                for (var i = scope.RunStart; i < page.Runs.Count; i++)
+                    page.Runs[i] = page.Runs[i] with { X = page.Runs[i].X + dx, Baseline = page.Runs[i].Baseline - dy };
+                for (var i = scope.DiscStart; i < page.Discs.Count; i++)
+                    page.Discs[i] = page.Discs[i] with { X = page.Discs[i].X + dx, Y = page.Discs[i].Y - dy };
+                for (var i = scope.ImageStart; i < page.Images.Count; i++)
+                    page.Images[i] = page.Images[i] with { X = page.Images[i].X + dx, Top = page.Images[i].Top + dy };
+                for (var i = scope.BoxStart; i < page.PaintBoxes.Count; i++)
+                    page.PaintBoxes[i] = page.PaintBoxes[i] with { X = page.PaintBoxes[i].X + dx, Top = page.PaintBoxes[i].Top + dy };
+                for (var i = scope.ClipStart; i < page.Clips.Count; i++)
+                    page.WritableClips[i] = page.Clips[i] with { X = page.Clips[i].X + dx, Top = page.Clips[i].Top + dy };
+            }
+            regions ??= [];
+            fragments ??= [];
+            var id = regions.Count;
+            regions.Add(new PositionedRegion(scope.Order, relative.NegativeZ, relative.Moves, scope.SourceOffset));
+            // The positioned boxes recorded since this one opened lie inside it.
+            for (var i = scope.RegionStart; i < id; i++)
+                if (regions[i].Parent < 0) regions[i].Parent = id;
+            for (var p = scope.StartPage; p <= finalPage; p++)
+            {
+                var page = pages[p];
+                var first = p == scope.StartPage;
+                fragments.Add(new(id, p, first ? scope.RunStart : 0, page.Runs.Count, first ? scope.DiscStart : 0, page.Discs.Count,
+                    first ? scope.ImageStart : 0, page.Images.Count, first ? scope.BoxStart : 0, page.PaintBoxes.Count));
+            }
         }
         void Process(BlockLayoutStep step)
         {
@@ -619,6 +667,11 @@ internal static class TextLayout
                 // A formatting-context root (a flex or grid container, or the root of a flex item's own
                 // layout) keeps its children's margins inside, and so does padding or a border.
                 var closesEdges = begin.Style.HasItems || end is not null && opened.Count == 0;
+                // A flex or grid item is laid out on its own and copied into its row, which would lose
+                // the record of where its relatively positioned boxes paint.
+                if (begin.Relative is not null && end is not null)
+                    throw new FactsPdfException("FPDF1201",
+                        "position:relative inside a flex or grid item is not supported.", begin.SourceOffset);
                 var closesTop = begin.PaddingTop > 0 || closesEdges;
                 AddMargin(begin.MarginTop);
                 var start = y + pendingTopPadding + pendingClosedPadding + strut;
@@ -634,7 +687,8 @@ internal static class TextLayout
                     ClosesEdges: closesEdges,
                     Visibility: begin.Visibility, BottomEdges: begin.BottomEdges,
                     RunStart: pages[^1].Runs.Count, DiscStart: pages[^1].Discs.Count,
-                    ImageStart: pages[^1].Images.Count, BoxStart: pages[^1].PaintBoxes.Count));
+                    ImageStart: pages[^1].Images.Count, BoxStart: pages[^1].PaintBoxes.Count,
+                    Relative: begin.Relative, ClipStart: pages[^1].Clips.Count, RegionStart: regions?.Count ?? 0));
                 if (closesTop)
                 {
                     // Padding, a border or a formatting-context edge keeps this margin from
@@ -834,6 +888,7 @@ internal static class TextLayout
                             emittedPaint |= painted.CommandCount > 0;
                     }
                 }
+                if (scope.Relative is { } relative) PlaceRelative(scope, relative);
                 if (scope.Style.Effects.CreatesStackingContext)
                     AddEffectRegions(scope, closing.PaddingBottom, minimumExtra);
                 if (scope.ContentEpoch == contentEpoch && !scope.TopConsumed)
@@ -915,7 +970,17 @@ internal static class TextLayout
             }
             if (step is LayoutFlexLine flex)
             {
-                PlaceItemRow(FlexLayout.Measure(flex, o, resolved, budget, cancellation), flex.Container.SourceOffset, 0);
+                // Flex lines (or column items) are placed unit by unit; the gap between two units
+                // also stands for any empty unit between them.
+                var units = FlexLayout.Measure(flex, o, resolved, budget, cancellation, out var unitGap);
+                var lead = 0d;
+                for (var i = 0; i < units.Count; i++)
+                {
+                    if (i > 0) lead += unitGap;
+                    if (FlexLayout.IsEmpty(units[i])) continue;
+                    PlaceItemRow(units[i], flex.Container.SourceOffset, lead);
+                    lead = 0;
+                }
                 return;
             }
             if (step is LayoutGrid grid)
@@ -1428,7 +1493,8 @@ internal static class TextLayout
                 Commands = budget.DisplayCommands, RootBlockEnd = end?.RootBlockEnd ?? -1,
                 Y = y, Strut = strut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
                 BreakNext = breakNext, BreakTop = breakTop, FollowsKeptHeading = followsKeptHeading,
-                ClosedBoxOccupied = closedBoxOccupied, ContentEpoch = contentEpoch, PaintOrder = paintOrder
+                ClosedBoxOccupied = closedBoxOccupied, ContentEpoch = contentEpoch, PaintOrder = paintOrder,
+                Regions = regions?.Count ?? 0, Fragments = fragments?.Count ?? 0
             };
         }
         void Restore(AvoidProbe probe)
@@ -1462,6 +1528,8 @@ internal static class TextLayout
             y = probe.Y; strut = probe.Strut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
             breakNext = probe.BreakNext; breakTop = probe.BreakTop; followsKeptHeading = probe.FollowsKeptHeading;
             closedBoxOccupied = probe.ClosedBoxOccupied; contentEpoch = probe.ContentEpoch; paintOrder = probe.PaintOrder;
+            regions?.RemoveRange(probe.Regions, regions.Count - probe.Regions);
+            fragments?.RemoveRange(probe.Fragments, fragments.Count - probe.Fragments);
         }
         // The box does not stay where it is: it moves whole to the next page, where it is laid out
         // again and, if it is still too tall, breaks normally.
@@ -1515,7 +1583,154 @@ internal static class TextLayout
             }
         }
         if (end is not null) end.EndY = y + pendingTopPadding + pendingClosedPadding + strut;
+        if (regions is not null) CheckPositioned(pages, regions, fragments!, o);
         return pages;
+    }
+
+    // A relatively positioned box: its paint order (OpenBlock.Order), whether it or its z-index is
+    // negative, whether it moves, and the innermost positioned box it lies in (-1 for none).
+    private sealed class PositionedRegion(int order, bool negativeZ, bool moves, int sourceOffset)
+    {
+        public readonly int Order = order;
+        public readonly bool NegativeZ = negativeZ;
+        public readonly bool Moves = moves;
+        public readonly int SourceOffset = sourceOffset;
+        public int Parent = -1;
+    }
+
+    // What a positioned box painted on one page: index ranges of the page's runs, markers, images and boxes.
+    private readonly record struct RegionFragment(int Region, int Page, int RunStart, int RunEnd, int DiscStart, int DiscEnd,
+        int ImageStart, int ImageEnd, int BoxStart, int BoxEnd);
+
+    // An ink rectangle in top-down page points; Left > Right is empty.
+    private readonly record struct Ink(double Left, double Top, double Right, double Bottom)
+    {
+        internal static readonly Ink Empty = new(double.PositiveInfinity, double.PositiveInfinity, double.NegativeInfinity, double.NegativeInfinity);
+        internal bool IsEmpty => Left > Right || Top > Bottom;
+        internal Ink Union(Ink other) => other.IsEmpty ? this : IsEmpty ? other
+            : new(Math.Min(Left, other.Left), Math.Min(Top, other.Top), Math.Max(Right, other.Right), Math.Max(Bottom, other.Bottom));
+        // Edges that only touch do not overlap.
+        internal bool Overlaps(Ink other) => !IsEmpty && !other.IsEmpty
+            && Left < other.Right - 0.01 && other.Left < Right - 0.01 && Top < other.Bottom - 0.01 && other.Top < Bottom - 0.01;
+    }
+
+    // A run's glyphs, from 0.8em above to 0.25em below its baseline; a run of spaces without a decoration has no ink.
+    private static Ink RunInk(PlacedText run, double pageHeight)
+    {
+        if (run.Width <= 0 || run.Style.Decoration == TextDecoration.None && string.IsNullOrWhiteSpace(run.Text)) return Ink.Empty;
+        var baseline = pageHeight - run.Baseline;
+        return new(run.X, baseline - 0.8 * run.Style.FontSize, run.X + run.Width, baseline + 0.25 * run.Style.FontSize);
+    }
+
+    private static Ink DiscInk(PlacedDisc disc, double pageHeight) =>
+        new(disc.X - disc.Radius, pageHeight - disc.Y - disc.Radius, disc.X + 2 * disc.Radius, pageHeight - disc.Y + disc.Radius);
+
+    private static Ink ImageInk(PlacedImage image)
+    {
+        var ink = new Ink(image.X, image.Top, image.X + image.Width, image.Top + image.Height);
+        return image.Decoration is { } box ? ink.Union(BoxInk(box with { X = image.X + box.X, Top = image.Top + box.Top })) : ink;
+    }
+
+    // A box's background, borders and outline; a box that paints nothing has no ink.
+    private static Ink BoxInk(PaintedBox box)
+    {
+        if (box.CommandCount == 0) return Ink.Empty;
+        var outline = box.Style.Outline.EffectiveWidth > 0 ? Math.Max(0, box.Style.OutlineOffset + box.Style.Outline.EffectiveWidth) : 0;
+        return new(box.X - outline, box.Top - outline, box.X + box.Width + outline, box.Top + box.Height + outline);
+    }
+
+    // Chrome paints a relatively positioned box (z-index auto or not negative) after the in-flow content of
+    // its stacking context, positioned boxes in tree order, and one with a negative z-index before it. A
+    // FactsPDF page paints one layer in a fixed order: boxes (by paint order), list markers, images, then
+    // text. Both agree where nothing the box paints overlaps anything else on the page, and where every
+    // overlap already puts the positioned box on top (it paints later). Any other overlap fails; so does
+    // an offset that moves the box's ink out of the page area, which Chrome would clip at the page edge.
+    private static void CheckPositioned(List<LayoutPage> pages, List<PositionedRegion> regions, List<RegionFragment> fragments,
+        PdfOptions o)
+    {
+        foreach (var fragment in fragments)
+        {
+            var region = regions[fragment.Region];
+            var page = pages[fragment.Page];
+            var ink = Ink.Empty;
+            for (var i = fragment.RunStart; i < fragment.RunEnd; i++) ink = ink.Union(RunInk(page.Runs[i], o.PageHeight));
+            for (var i = fragment.DiscStart; i < fragment.DiscEnd; i++) ink = ink.Union(DiscInk(page.Discs[i], o.PageHeight));
+            for (var i = fragment.ImageStart; i < fragment.ImageEnd; i++) ink = ink.Union(ImageInk(page.Images[i]));
+            for (var i = fragment.BoxStart; i < fragment.BoxEnd; i++) ink = ink.Union(BoxInk(page.PaintBoxes[i]));
+            if (ink.IsEmpty) continue;
+            if (region.Moves && (ink.Left < o.MarginLeft - 0.01 || ink.Right > o.MarginLeft + o.ContentWidth + 0.01
+                || ink.Top < o.MarginTop - 0.01 || ink.Bottom > o.PageHeight - o.MarginBottom + 0.01))
+                throw new FactsPdfException("FPDF1201",
+                    "A relatively positioned box's offset moves its content outside the page area, which is not supported.",
+                    region.SourceOffset);
+            // A negative z-index on the box or on a positioned box it lies in paints it below in-flow content.
+            var below = false;
+            for (var r = fragment.Region; r >= 0 && !below; r = regions[r].Parent) below = regions[r].NegativeZ;
+            for (var i = 0; i < page.Runs.Count; i++)
+                if ((i < fragment.RunStart || i >= fragment.RunEnd) && RunInk(page.Runs[i], o.PageHeight) is var other && other.Overlaps(ink))
+                    Check(other, 3, i, Owner(fragments, fragment.Page, 3, i));
+            for (var i = 0; i < page.Discs.Count; i++)
+                if ((i < fragment.DiscStart || i >= fragment.DiscEnd) && DiscInk(page.Discs[i], o.PageHeight) is var other && other.Overlaps(ink))
+                    Check(other, 1, i, Owner(fragments, fragment.Page, 1, i));
+            for (var i = 0; i < page.Images.Count; i++)
+                if ((i < fragment.ImageStart || i >= fragment.ImageEnd) && ImageInk(page.Images[i]) is var other && other.Overlaps(ink))
+                    Check(other, 2, i, Owner(fragments, fragment.Page, 2, i));
+            for (var i = 0; i < page.PaintBoxes.Count; i++)
+                if ((i < fragment.BoxStart || i >= fragment.BoxEnd) && BoxInk(page.PaintBoxes[i]) is var other && other.Overlaps(ink))
+                    Check(other, 0, page.PaintBoxes[i].Order, Owner(fragments, fragment.Page, 0, i));
+
+            // other overlaps the box's ink; layer and sequence give the order FactsPDF paints it in (0 boxes
+            // by paint order, 1 markers, 2 images, 3 text, each by index) and owner the innermost positioned
+            // box it belongs to.
+            void Check(Ink other, int layer, int sequence, int owner)
+            {
+                // Content of the stacking context outside every positioned box, or of a positioned box this
+                // one lies in, is below this box in Chrome. Content of an unrelated positioned box or below
+                // a negative z-index is ordered in a way the single layer cannot follow: any overlap fails.
+                var related = owner < 0;
+                for (var r = regions[fragment.Region].Parent; r >= 0 && !related; r = regions[r].Parent) related = r == owner;
+                var anyOverlap = below || !related;
+                for (var i = fragment.RunStart; i < fragment.RunEnd; i++)
+                    Conflict(RunInk(page.Runs[i], o.PageHeight), 3, i);
+                for (var i = fragment.DiscStart; i < fragment.DiscEnd; i++)
+                    Conflict(DiscInk(page.Discs[i], o.PageHeight), 1, i);
+                for (var i = fragment.ImageStart; i < fragment.ImageEnd; i++)
+                    Conflict(ImageInk(page.Images[i]), 2, i);
+                for (var i = fragment.BoxStart; i < fragment.BoxEnd; i++)
+                    Conflict(BoxInk(page.PaintBoxes[i]), 0, page.PaintBoxes[i].Order);
+
+                void Conflict(Ink mine, int myLayer, int mySequence)
+                {
+                    if (!mine.Overlaps(other)) return;
+                    // FactsPDF paints this box's part first, so the other content would cover it.
+                    if (anyOverlap || myLayer < layer || myLayer == layer && mySequence < sequence)
+                        throw new FactsPdfException("FPDF1201",
+                            "A relatively positioned box overlaps other content in a paint order a PDF page with one layer cannot reproduce (Chrome paints positioned boxes above in-flow content and orders them by z-index); move it so nothing overlaps.",
+                            region.SourceOffset);
+                }
+            }
+        }
+    }
+
+    // The innermost positioned box whose fragment on the page holds the item (kind: 0 box, 1 marker,
+    // 2 image, 3 run), or -1. Positioned boxes nest, so the innermost is the one with the deepest nesting.
+    private static int Owner(List<RegionFragment> fragments, int page, int kind, int index)
+    {
+        var owner = -1; var narrowest = int.MaxValue;
+        foreach (var fragment in fragments)
+        {
+            if (fragment.Page != page) continue;
+            var (start, end) = kind switch
+            {
+                0 => (fragment.BoxStart, fragment.BoxEnd), 1 => (fragment.DiscStart, fragment.DiscEnd),
+                2 => (fragment.ImageStart, fragment.ImageEnd), _ => (fragment.RunStart, fragment.RunEnd)
+            };
+            // Nested fragments hold nested ranges of every kind: the narrowest one holding the item is innermost.
+            var span = (fragment.RunEnd - fragment.RunStart) + (fragment.DiscEnd - fragment.DiscStart)
+                + (fragment.ImageEnd - fragment.ImageStart) + (fragment.BoxEnd - fragment.BoxStart);
+            if (index >= start && index < end && span < narrowest) { owner = fragment.Region; narrowest = span; }
+        }
+        return owner;
     }
 
 }
