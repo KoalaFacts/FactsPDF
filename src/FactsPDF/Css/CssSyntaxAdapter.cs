@@ -1002,6 +1002,7 @@ internal static class CssSyntaxAdapter
                 var token = terms[0];
                 var tokenOffset = valueTokens[0].Token.Span.Start;
                 if (legacyPageBreak && token == "always") token = "page";
+                if (valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident) token = BreakValue(name, token);
                 // The background shorthand's "none" resets the image layer and leaves
                 // the initial colour, transparent: exactly the existing no-fill paint.
                 // background-color has no "none" value and still rejects it.
@@ -3163,6 +3164,32 @@ internal static class CssSyntaxAdapter
         3 => [parts[0], parts[1], parts[2], parts[1]],
         4 => parts,
         _ => throw new InvalidOperationException("Invalid shorthand arity.")
+    };
+
+    /// <summary>
+    /// Break values as Chrome prints them. Chrome 158 inserts no blank page for a page side, so
+    /// left, right, recto and verso break exactly like page (measured: <c>break-before:right</c>
+    /// after a first page prints two pages, never a blank one) and only choose the page's
+    /// <c>:left</c>/<c>:right</c> rules, which follow the page number anyway. avoid-page is avoid on
+    /// paged media. The column values act only inside a multi-column container, which a report never
+    /// has (column-count and column-width accept only auto), so they break and avoid nothing.
+    /// </summary>
+    internal static string BreakValue(string name, string token) => name switch
+    {
+        "break-before" or "break-after" => token switch
+        {
+            "left" or "right" or "recto" or "verso" => "page",
+            "avoid-page" => "avoid",
+            "column" or "avoid-column" => "auto",
+            _ => token
+        },
+        "break-inside" => token switch
+        {
+            "avoid-page" => "avoid",
+            "avoid-column" => "auto",
+            _ => token
+        },
+        _ => token
     };
 
     private static void ValidateComponent(string name, string token, int offset)

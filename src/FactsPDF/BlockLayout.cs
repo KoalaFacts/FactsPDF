@@ -226,11 +226,6 @@ internal static class BlockLayout
                             > usablePageHeight + 0.000001)
                         throw new FactsPdfException("FPDF1302",
                             "Empty report box and percentage outside margins cannot fit on a page.", node.SourceOffset);
-                    // A flex row is already kept whole on one page; a kept flex panel would also
-                    // need its padding and borders kept with it, which is not implemented.
-                    if (style.AvoidBreakInside && style.HasItems)
-                        throw new FactsPdfException("FPDF1201",
-                            "break-inside:avoid is not supported on a flex or grid container.", node.SourceOffset);
                     // Auto-sized implicit grid rows would stretch to a definite or minimum height.
                     if (style.IsGridContainer && (style.Height.HasValue || style.MinHeight.HasValue))
                         throw new FactsPdfException("FPDF1201",

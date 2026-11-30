@@ -110,7 +110,7 @@ internal sealed class TableMarkup(TableNode node)
                 row = new(phase == Phase.Header, offset, box.AvoidBreakInside)
                 {
                     Box = box, Color = style.Color, Group = groupIndex, GroupBox = groupBox, GroupColor = groupColor,
-                    IsFooter = phase == Phase.Footer
+                    IsFooter = phase == Phase.Footer, BreakBefore = box.BreakBefore, BreakAfter = box.BreakAfter
                 };
                 if (row.IsHeader) headerRows++;
                 else if (phase == Phase.Footer) footerRows++;

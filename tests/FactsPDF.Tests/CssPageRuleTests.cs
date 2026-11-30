@@ -240,8 +240,13 @@ public sealed class CssPageRuleTests
     }
 
     [TestCase("@page :first{margin:1cm}", "FPDF1204")]
+    [TestCase("@page :left{size:A5}", "FPDF1204")]
+    [TestCase("@page :right{margin-left:1cm}", "FPDF1204")]
+    [TestCase("@page : first{@top-left{content:'x'}}", "FPDF1204")]
+    [TestCase("@page :first:left{@top-left{content:'x'}}", "FPDF1204")]
+    [TestCase("@page :nth(1){@top-left{content:'x'}}", "FPDF1204")]
+    [TestCase("@page{@bottom-center{content:counter(chapter, upper-roman)}}", "FPDF1202")]
     [TestCase("@page cover{margin:1cm}", "FPDF1204")]
-    [TestCase("@page :left{@bottom-left{content:'x'}}", "FPDF1204")]
     [TestCase("@page;", "FPDF1204")]
     [TestCase("@page{p{color:red}}", "FPDF1204")]
     [TestCase("@page{@top-left-corner{content:'x'}}", "FPDF1204")]
@@ -268,8 +273,6 @@ public sealed class CssPageRuleTests
     [TestCase("@page{size:100pt 100pt;margin:50pt}", "FPDF1202")]
     [TestCase("@page{size:100pt 100pt;margin-left:60pt;margin-right:40pt}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:counter(page, upper-roman)}}", "FPDF1202")]
-    [TestCase("@page{@bottom-center{content:counter(section)}}", "FPDF1202")]
-    [TestCase("@page{@bottom-center{content:counter(PAGE)}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:counters(page, '.')}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:attr(title)}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:string(chapter)}}", "FPDF1202")]
@@ -279,6 +282,46 @@ public sealed class CssPageRuleTests
     [TestCase("@page{@bottom-center{content:'a\\A b'}}", "FPDF1305")]
     public void UnsupportedPageRuleFormsFailExplicitly(string css, string code)
         => Fails("<style>" + css + "</style><p>x</p>", code);
+
+    // C15 reference pack: page-left-right-boxes (page 1 is a right page), mb-first-none, named-specificity
+    // (:first beats a later @page), page-blank and blank-default-boxes (Chrome prints no blank page, so
+    // :blank never matches), mb-counter-custom (a document counter reads 0 in a margin box).
+    [Test]
+    public void PageSelectorsChooseTheMarginBoxesOfFirstLeftAndRightPages()
+    {
+        const string css = "<style>@page{@top-center{content:'T' counter(page)}}@page :first{@top-center{content:none}}"
+            + "@page :left{@top-left{content:'L'}}@page :right{@top-right{content:'R'}}@page :blank{size:A5;@top-center{content:'B'}}</style>";
+        const string body = "<p>One</p><p style='break-before:page'>Two</p><p style='break-before:page'>Three</p>";
+        var furniture = new PdfPageFurniture
+        {
+            Default = new() { HeaderCenter = new() { Template = "T{page}", FontSize = 12 }, HeaderRight = new() { Template = "R", FontSize = 12 } },
+            FirstPage = new() { HeaderRight = new() { Template = "R", FontSize = 12 } },
+            LeftPages = new() { HeaderCenter = new() { Template = "T{page}", FontSize = 12 }, HeaderLeft = new() { Template = "L", FontSize = 12 } },
+        };
+        Assert.That(Effective(css + body).PageFurniture, Is.EqualTo(furniture));
+        Assert.That(Pdf(css + body), Is.EqualTo(Pdf(body, new PdfOptions { PageFurniture = furniture })));
+    }
+
+    [Test]
+    public void PageSelectorsCascadeBySpecificityThenSourceOrder()
+    {
+        var effective = Effective("<style>@page :first{@top-center{content:'F'}}@page{@top-center{content:'D'}}"
+            + "@page :left{@top-center{content:'L';color:#c00}}@page{@top-center{color:#00c}}</style><p>x</p>");
+        Assert.That(effective.PageFurniture!.FirstPage!.HeaderCenter!.Template, Is.EqualTo("F"));
+        Assert.That(effective.PageFurniture.Default.HeaderCenter!.Template, Is.EqualTo("D"));
+        Assert.That(effective.PageFurniture.LeftPages!.HeaderCenter!.Template, Is.EqualTo("L"));
+        Assert.That(effective.PageFurniture.LeftPages.HeaderCenter.Color, Is.EqualTo(new PdfRgbColor(0xcc, 0, 0)), ":left beats a later @page");
+        Assert.That(effective.PageFurniture.Default.HeaderCenter.Color, Is.EqualTo(new PdfRgbColor(0, 0, 0xcc)));
+        var important = Effective("<style>@page{@top-center{content:'D' !important}}@page :first{@top-center{content:'F'}}</style><p>x</p>");
+        Assert.That(important.PageFurniture!.FirstPage!.HeaderCenter!.Template, Is.EqualTo("D"), "importance comes before specificity");
+    }
+
+    [Test]
+    public void DocumentCountersReadZeroInMarginBoxes()
+    {
+        var effective = Effective("<style>body{counter-reset:chap 4}@page{@top-center{content:'C' counter(chap) ' P' counter(page)}}</style><p>x</p>");
+        Assert.That(effective.PageFurniture!.Default.HeaderCenter!.Template, Is.EqualTo("C0 P{page}"));
+    }
 
     [Test]
     public void MarginBoxTextMustFitItsMargin()

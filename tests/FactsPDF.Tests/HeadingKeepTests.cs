@@ -101,11 +101,14 @@ public sealed class HeadingKeepTests
         => Assert.That(Pages("<style>h2{break-after:avoid!important}</style>" + Before(2) + "<h2 style='break-after:auto'>TITLE</h2><p>A<br>B</p>"),
             Is.EqualTo(new[] { "BEFORE,BEFORE", "TITLE,A,B" }));
 
+    // Outside the bounded heading keep (on a paragraph, or a heading in a list) break-after:avoid is the
+    // general avoid between boxes (PagedMediaBreakTests); with no break at the boundary it changes nothing.
     [TestCase("<p style='break-after:avoid'>A</p>")]
     [TestCase("<ul><li><div><h2 style='break-after:avoid'>A</h2><p>B</p></div></li></ul>")]
     [TestCase("<style>p{break-after:avoid}</style><p style='break-after:auto'>A</p>")]
-    public void UnsupportedApplicabilityFailsEvenWhenOverridden(string html)
-        => Fails(Reset + html, "FPDF1201", Page);
+    public void AvoidOutsideTheHeadingKeepIsTheGeneralAvoid(string html)
+        => Assert.That(TableLayoutTests.Pdf(Reset + html, Page),
+            Is.EqualTo(TableLayoutTests.Pdf(Reset + html.Replace("break-after:avoid", "break-after:auto"), Page)));
 
     [Test]
     public void ExactResourceLimitsAndAtomicFailureRemain()

@@ -2389,6 +2389,18 @@ follows. The library exposes the same value as `FactsPdfException.SourceOffset`.
 Source implemented at `306012538553815967d0e364ef95842648c446bb`; it is not part
 of the older retained private preview or a public binary.
 
+### Page breaks and page selectors (wave C15)
+
+`left`, `right`, `recto` and `verso` break like `page` (Chrome 158 prints no blank page), `avoid-page` is `avoid`, and
+the column values break nothing outside multi-column. `break-before:avoid` and `break-after:avoid` work between any
+blocks outside tables: when the page would break at the boundary, the unit before it moves to the next page, as Chrome
+takes the last earlier break. Lists, list items and table rows take forced breaks (the next page repeats the header);
+cell breaks are dropped and `break-inside:avoid` on a cell keeps its row; flex and grid containers take
+`break-inside:avoid`. `@page :first`, `:left` and `:right` choose the margin boxes of a page; `:blank` never matches.
+Unpainted blocks wider than the page now shrink it like painted ones. Details:
+[Break values, lists, rows and avoid](css-stylesheets.md#break-values-lists-rows-and-avoid) and
+[CSS @page](css-stylesheets.md#css-page-paper-margins-and-margin-boxes).
+
 ### Overflow, clipping and Chrome's line breaking (source implementation)
 
 Lines now break at the Unicode line breaking opportunities Chrome uses (UAX #14 with Chrome's tailoring: hyphen before a

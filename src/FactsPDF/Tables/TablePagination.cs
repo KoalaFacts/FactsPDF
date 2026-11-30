@@ -31,6 +31,8 @@ internal static class TablePagination
         while (end < bodyEnd)
         {
             cancellation.ThrowIfCancellationRequested();
+            // A forced break before a row ends the fragment once a row is placed in it.
+            if (end > startRow && table.Rows[end].BreakBefore) break;
             // Leading zero-height rows travel with the next occupied row;
             // trailing ones travel with the preceding row. Neither can create
             // an orphan header or detach bottom decoration from the last row.
@@ -53,9 +55,11 @@ internal static class TablePagination
                 if (groupEnd == bodyEnd) CheckCaptionBelow(table, next + footer + table.Bottom, available);
                 break;
             }
+            var forcedAfter = BreaksAfter(table, end, groupEnd);
             height = next;
             end = groupEnd;
             placed = true;
+            if (forcedAfter && end < bodyEnd) break;
         }
         height += footer;
         if (end == bodyEnd) height += Terminal(table);
@@ -70,6 +74,13 @@ internal static class TablePagination
             throw new FactsPdfException("FPDF1302",
                 "A caption-side:bottom caption that does not fit below its table's last row on the page is not supported.",
                 table.Rows[^1].SourceOffset);
+    }
+
+    // Whether a row of [start, end) has break-after:page.
+    private static bool BreaksAfter(MeasuredTable table, int start, int end)
+    {
+        for (var i = start; i < end; i++) if (table.Rows[i].BreakAfter) return true;
+        return false;
     }
 
     // freshStart: this fragment begins where a fresh page would place it, so breaking before a kept
@@ -104,6 +115,8 @@ internal static class TablePagination
             }
             var terminal = groupEnd == bodyEnd ? Terminal(table) : 0;
             var row = table.Rows[occupied];
+            // A forced break before a row ends the fragment once something is placed in it.
+            if (parts.Count > 0 && nextCursor.Continuation is null && table.Rows[index].BreakBefore) break;
             // The spacing of the zero-height rows travelling with this one, and of this row itself
             // (a continued row has none: it starts at the fragment's top or below the header).
             var continuing = nextCursor.Continuation is { IsFirstFragment: false };
@@ -121,9 +134,11 @@ internal static class TablePagination
                 }
                 for (var i = index; i < groupEnd; i++) parts.Add(new(i, null));
                 height += before + lead + row.Height + after + terminal;
+                var forced = BreaksAfter(table, index, groupEnd);
                 index = groupEnd;
                 nextCursor = new(index);
                 placed = true;
+                if (forced && index < bodyEnd) break;
                 continue;
             }
             var continuation = nextCursor.Continuation ?? new(new int[row.Cells.Length], true);
@@ -155,8 +170,10 @@ internal static class TablePagination
             }
             for (var i = occupied + 1; i < groupEnd; i++) parts.Add(new(i, null));
             height += after + terminal;
+            var forcedAfter = BreaksAfter(table, index, groupEnd);
             index = groupEnd;
             nextCursor = new(index);
+            if (forcedAfter && index < bodyEnd) break;
         }
         return new(parts, height + footer, nextCursor);
     }

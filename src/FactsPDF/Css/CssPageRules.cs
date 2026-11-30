@@ -36,10 +36,15 @@ internal sealed class CssPageRules
     private Cascaded<PageSize>? size;
     // Top, right, bottom, left.
     private readonly CssDeclaration?[] margins = new CssDeclaration?[4];
-    private readonly MarginBox?[] boxes = new MarginBox?[6];
+    // The six margin boxes of each page selector: @page, :first, :left and :right (Selector). A page's
+    // box cascades over the selectors that match it by importance, then specificity (:first above
+    // :left/:right above none, CSS Paged Media 3 section 4.2), then source order.
+    private readonly MarginBox?[][] boxes = [new MarginBox?[6], new MarginBox?[6], new MarginBox?[6], new MarginBox?[6]];
+    private const int Base = 0, First = 1, Left = 2, Right = 3;
+    private static readonly int[] Specificity = [0, 2, 1, 1];
 
     /// <summary>Whether any page-margin box (@top-left ... @bottom-right) was declared.</summary>
-    internal bool HasMarginBoxes => Array.Exists(boxes, box => box is not null);
+    internal bool HasMarginBoxes => Array.Exists(boxes, set => Array.Exists(set, box => box is not null));
     /// <summary>Whether a rule sets the page size or a margin, which changes the page area.</summary>
     internal bool ChangesPageArea => size is not null || Array.Exists(margins, m => m is not null);
 
@@ -50,10 +55,9 @@ internal sealed class CssPageRules
     {
         if (rule.Contents is null)
             throw new FactsPdfException("FPDF1204", "@page needs a declaration block.", rule.Span.Start);
-        if (HasPrelude(rule.Prelude))
-            throw new FactsPdfException("FPDF1204",
-                "Page selectors (:first, :left, :right, :blank) and named pages are not supported; use @page without a selector.",
-                rule.Span.Start);
+        // Chrome 158 inserts no blank page for left/right breaks (they break like page), so a :blank
+        // rule never matches a printed page: it is validated and kept nowhere.
+        var selector = Selector(rule.Prelude, rule.Span.Start);
         var marginNodes = new List<CssDeclarationNode>();
         foreach (var content in rule.Contents)
         {
@@ -62,6 +66,12 @@ internal sealed class CssPageRules
             {
                 case CssDeclarationNode declaration:
                     var name = declaration.Name.ToLowerInvariant();
+                    var geometry = name is "size" or "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left";
+                    if (selector < 0 && geometry) break;
+                    if (selector != Base && geometry)
+                        throw new FactsPdfException("FPDF1204",
+                            $"'{declaration.Name}' in a page selector rule (:first, :left, :right, :blank) would give pages different geometries, which is not supported; set the page size and margins in @page without a selector.",
+                            declaration.Span.Start);
                     if (name == "size")
                     {
                         var order = budget.Declaration(declaration.Span.Start);
@@ -77,7 +87,7 @@ internal sealed class CssPageRules
                             declaration.Span.Start);
                     break;
                 case CssAtRuleNode box:
-                    AddBox(box, budget);
+                    AddBox(box, budget, selector);
                     break;
                 default:
                     throw new FactsPdfException("FPDF1204",
@@ -97,7 +107,33 @@ internal sealed class CssPageRules
         }
     }
 
-    private void AddBox(CssAtRuleNode box, CssBudget budget)
+    // none | :first | :left | :right | :blank (-1, never printed). Page names are not supported.
+    private static int Selector(IReadOnlyList<CssSyntaxComponent> prelude, int offset)
+    {
+        var values = Values(prelude);
+        if (values.Count == 0) return Base;
+        var colon = -1;
+        for (var i = 0; i < prelude.Count && colon < 0; i++)
+            if (prelude[i] is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) colon = i;
+        // The pseudo-class name follows its colon directly.
+        if (values.Count == 2 && values[0] is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Colon }
+            && values[1] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } pseudo }
+            && colon + 1 < prelude.Count && ReferenceEquals(prelude[colon + 1], values[1]))
+        {
+            switch (pseudo.Value.ToLowerInvariant())
+            {
+                case "first": return First;
+                case "left": return Left;
+                case "right": return Right;
+                case "blank": return -1;
+            }
+        }
+        throw new FactsPdfException("FPDF1204",
+            "Named pages (@page name, the page property) and page selectors other than one of :first, :left, :right and :blank are not supported.",
+            offset);
+    }
+
+    private void AddBox(CssAtRuleNode box, CssBudget budget, int selector)
     {
         var name = box.Name.ToLowerInvariant();
         var index = Array.IndexOf(BoxNames, name);
@@ -107,7 +143,8 @@ internal sealed class CssPageRules
                 : $"@{box.Name} is not supported inside @page.", box.Span.Start);
         if (box.Contents is null || HasPrelude(box.Prelude))
             throw new FactsPdfException("FPDF1204", $"@{name} needs a declaration block and no prelude.", box.Span.Start);
-        var target = boxes[index] ??= new();
+        // A :blank box is validated into a throwaway box.
+        var target = selector < 0 ? new MarginBox() : (boxes[selector][index] ??= new());
         var styles = new List<CssDeclarationNode>();
         foreach (var content in box.Contents)
         {
@@ -236,18 +273,20 @@ internal sealed class CssPageRules
         return template.ToString();
     }
 
+    // counter(page) and counter(pages) in decimal. A document counter in a page-margin box reads 0 in
+    // Chrome (measured: body{counter-reset:chap 4} and content:counter(chap) prints "0"), because the
+    // page context has no element counters.
     private static string Counter(CssFunctionComponent function, int offset)
     {
         var arguments = Values(function.Values);
         if (arguments.Count is not (1 or 3)
             || arguments[0] is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } name }
-            || name.Value is not ("page" or "pages")
             || arguments.Count == 3 && (arguments[1] is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Comma }
                 || arguments[2] is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } style }
                 || !style.Value.Equals("decimal", StringComparison.OrdinalIgnoreCase)))
             throw new FactsPdfException("FPDF1202",
-                "Page-margin counters support only counter(page) and counter(pages), in decimal.", offset);
-        return name.Value == "page" ? "{page}" : "{pages}";
+                "Page-margin counters support only the decimal style.", offset);
+        return name.Value switch { "page" => "{page}", "pages" => "{pages}", _ => "0" };
     }
 
     private static FactsPdfException InvalidContent(int offset) => new("FPDF1202",
@@ -304,42 +343,12 @@ internal sealed class CssPageRules
             SideMargins = uniform ? null : new PageMargins(sides[0], sides[1], sides[2], sides[3]),
         };
 
-        var texts = new PdfPageText?[boxes.Length];
+        // Page 1 is a right page (left-to-right progression), so it takes @page, :right and :first;
+        // later pages alternate left and right.
         var firstBoxOffset = -1;
-        for (var i = 0; i < boxes.Length; i++)
-        {
-            if (boxes[i] is not { Content: { Value: { } template } content } box) continue;
-            if (firstBoxOffset < 0) firstBoxOffset = content.Offset;
-            if (template.Length > 1024)
-                throw new FactsPdfException("FPDF1001", $"@{BoxNames[i]} content exceeds 1024 UTF-16 units.", content.Offset);
-            var style = context with { };
-            foreach (var declaration in box.Styles.OrderBy(d => d.Important).ThenBy(d => d.Order))
-                // Every page-margin box property is inherited, so revert (rolling the author origin
-                // back) takes the page context's value, like inherit.
-                style = CssDeclarations.Apply(style, context, initial, declaration.Value is "revert" or "revert-layer"
-                    ? CssDeclaration.Create(declaration.Property, declaration.Name, "inherit", declaration.Important, declaration.Order, declaration.Offset)
-                    : declaration, paragraph: false, context.FontSize);
-            if (!(style.FontSize is > 0 and <= InlineCss.MaxFontSize))
-                throw new FactsPdfException("FPDF1202", "Page-margin font-size must be a positive size.", content.Offset);
-            // Margin-box text is drawn from the default font chains only. A family that resolves to
-            // registered or @font-face fonts (its own, or the root element's it inherits) would
-            // print in that face in Chrome, so it fails rather than printing the default face.
-            var family = box.Styles.Where(d => d.Property == CssProperty.FontFamily).OrderBy(d => d.Important).ThenBy(d => d.Order).LastOrDefault();
-            var families = family is null || family.Value is "inherit" or "initial" or "unset" or "revert" or "revert-layer"
-                ? style.Families : Fonts?.Invoke().List(family.Value);
-            if (families is { IsEmpty: false })
-                throw new FactsPdfException("FPDF1201",
-                    $"Page-margin box text uses only the default font chains, but its font-family resolves to {families.Names}; set font-family on the margin box to a family with no registered fonts, or use page furniture.",
-                    family?.Offset ?? content.Offset);
-            texts[i] = new PdfPageText
-            {
-                Template = template,
-                FontSize = style.FontSize,
-                Color = new(Channel(style.Color.R), Channel(style.Color.G), Channel(style.Color.B)),
-                Bold = style.Bold,
-                Italic = style.Italic,
-            };
-        }
+        var rightPages = Regions([Base, Right], context, initial, ref firstBoxOffset);
+        var leftPages = HasSelector(Left) || HasSelector(Right) ? Regions([Base, Left], context, initial, ref firstBoxOffset) : null;
+        var firstPage = HasSelector(First) ? Regions([Base, Right, First], context, initial, ref firstBoxOffset) : null;
         if (firstBoxOffset < 0) return options;
         if (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null || options.FooterText is not null)
             throw new FactsPdfException("FPDF1206",
@@ -347,14 +356,79 @@ internal sealed class CssPageRules
                 firstBoxOffset);
         return options with
         {
-            PageFurniture = new()
+            PageFurniture = new() { Default = rightPages, FirstPage = firstPage, LeftPages = leftPages }
+        };
+    }
+
+    private static bool Beats(Cascaded<string?> candidate, int specificity, Cascaded<string?> current, int currentSpecificity)
+        => candidate.Important != current.Important ? candidate.Important
+            : specificity != currentSpecificity ? specificity > currentSpecificity : candidate.Order >= current.Order;
+
+    private bool HasSelector(int selector) => Array.Exists(boxes[selector], box => box is not null);
+
+    // The six boxes of a page the given selectors match, each cascaded over those selectors.
+    private PdfPageFurnitureRegions Regions(int[] selectors, TextStyle context, TextStyle initial, ref int firstBoxOffset)
+    {
+        var texts = new PdfPageText?[BoxNames.Length];
+        for (var i = 0; i < texts.Length; i++)
+        {
+            Cascaded<string?>? content = null; var contentSpecificity = -1;
+            List<(CssDeclaration Declaration, int Specificity)>? styles = null;
+            foreach (var selector in selectors)
             {
-                Default = new()
+                if (boxes[selector][i] is not { } candidate) continue;
+                var specificity = Specificity[selector];
+                if (candidate.Content is { } own && (content is not { } current
+                        || Beats(own, specificity, current, contentSpecificity)))
                 {
-                    HeaderLeft = texts[0], HeaderCenter = texts[1], HeaderRight = texts[2],
-                    FooterLeft = texts[3], FooterCenter = texts[4], FooterRight = texts[5],
+                    content = own; contentSpecificity = specificity;
                 }
+                foreach (var declaration in candidate.Styles) (styles ??= []).Add((declaration, specificity));
             }
+            if (content is not { Value: { } template } winner) continue;
+            if (firstBoxOffset < 0) firstBoxOffset = winner.Offset;
+            texts[i] = Text(i, template, winner.Offset, styles, context, initial);
+        }
+        return new()
+        {
+            HeaderLeft = texts[0], HeaderCenter = texts[1], HeaderRight = texts[2],
+            FooterLeft = texts[3], FooterCenter = texts[4], FooterRight = texts[5],
+        };
+    }
+
+    private PdfPageText Text(int index, string template, int offset, List<(CssDeclaration Declaration, int Specificity)>? styles,
+        TextStyle context, TextStyle initial)
+    {
+        if (template.Length > 1024)
+            throw new FactsPdfException("FPDF1001", $"@{BoxNames[index]} content exceeds 1024 UTF-16 units.", offset);
+        List<CssDeclaration> ordered = styles is null ? [] : styles.OrderBy(d => d.Declaration.Important).ThenBy(d => d.Specificity)
+            .ThenBy(d => d.Declaration.Order).Select(d => d.Declaration).ToList();
+        var style = context with { };
+        foreach (var declaration in ordered)
+            // Every page-margin box property is inherited, so revert (rolling the author origin
+            // back) takes the page context's value, like inherit.
+            style = CssDeclarations.Apply(style, context, initial, declaration.Value is "revert" or "revert-layer"
+                ? CssDeclaration.Create(declaration.Property, declaration.Name, "inherit", declaration.Important, declaration.Order, declaration.Offset)
+                : declaration, paragraph: false, context.FontSize);
+        if (!(style.FontSize is > 0 and <= InlineCss.MaxFontSize))
+            throw new FactsPdfException("FPDF1202", "Page-margin font-size must be a positive size.", offset);
+        // Margin-box text is drawn from the default font chains only. A family that resolves to
+        // registered or @font-face fonts (its own, or the root element's it inherits) would
+        // print in that face in Chrome, so it fails rather than printing the default face.
+        var family = ordered.LastOrDefault(d => d.Property == CssProperty.FontFamily);
+        var families = family is null || family.Value is "inherit" or "initial" or "unset" or "revert" or "revert-layer"
+            ? style.Families : Fonts?.Invoke().List(family.Value);
+        if (families is { IsEmpty: false })
+            throw new FactsPdfException("FPDF1201",
+                $"Page-margin box text uses only the default font chains, but its font-family resolves to {families.Names}; set font-family on the margin box to a family with no registered fonts, or use page furniture.",
+                family?.Offset ?? offset);
+        return new PdfPageText
+        {
+            Template = template,
+            FontSize = style.FontSize,
+            Color = new(Channel(style.Color.R), Channel(style.Color.G), Channel(style.Color.B)),
+            Bold = style.Bold,
+            Italic = style.Italic,
         };
     }
 

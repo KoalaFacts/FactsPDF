@@ -63,6 +63,9 @@ internal sealed record MeasuredTableRow(double Top, double Height, bool IsHeader
     // The collapsed table's top border half above a header row, inside the row so that it repeats
     // with the header on every fragment, as in Chrome; the cells start below it.
     internal double Lead { get; init; }
+    // A forced page break before or after the row (break-before/break-after:page on its tr).
+    internal bool BreakBefore { get; init; }
+    internal bool BreakAfter { get; init; }
 
     internal int BoxStart { get; private set; }
     internal int BoxCount { get; private set; }
@@ -135,7 +138,15 @@ internal static class TableLayout
         if (footerRows == 0 || headerRows + footerRows == table.Rows.Count) return default;
         var natural = MeasureRows(item, options, resolved, static (_, _) => { }, static (_, _) => { }, freshSpace, null, cancellation);
         var usable = (freshSpace ?? new(options.ContentHeight, 0)).UsableHeight;
-        if (natural.Height <= usable + 0.000001) return default;
+        var bodyEnd = table.Rows.Count - footerRows;
+        var hasInnerBodyBreak = false;
+        for (var i = headerRows; i < bodyEnd; i++)
+            if (i > headerRows && table.Rows[i].BreakBefore || i < bodyEnd - 1 && table.Rows[i].BreakAfter)
+            {
+                hasInnerBodyBreak = true;
+                break;
+            }
+        if (natural.Height <= usable + 0.000001 && !hasInnerBodyBreak) return default;
         var footer = 0d;
         for (var i = natural.Rows.Count - footerRows; i < natural.Rows.Count; i++) footer += natural.Spacing + natural.Rows[i].Height;
         if (footer > options.ContentHeight / 4 + 0.000001) return default;
@@ -581,7 +592,7 @@ internal static class TableLayout
             if (canSplit && grid is not null) throw UnsplitCollapsedRow(row.SourceOffset);
             if (canSplit && rowHasBlock) throw UnsplitListRow(row.SourceOffset);
             var uncertain = !row.IsHeader && !repeatedFooter && !canSplit && rowHeight + bottomEdge > capacity + .000001;
-            if (uncertain && row.AvoidBreakInside && ambiguousAvoidOffset < 0) ambiguousAvoidOffset = row.SourceOffset;
+            if (uncertain && RowAvoidsBreak(row) && ambiguousAvoidOffset < 0) ambiguousAvoidOffset = row.SourceOffset;
             // When the complete row remains atomic, place its shorter cell
             // content within the shared painted row height. A fragmented body
             // row has independent cell cursors and cannot yet give middle/bottom
@@ -613,7 +624,12 @@ internal static class TableLayout
             }
             rows.Add(new(top - lead, rowHeight + lead, row.IsHeader, row.SourceOffset,
                 runStart, runs.Count - runStart, imageStart, images.Count - imageStart, cells, canSplit, isFirstBodyGroup,
-                !row.IsHeader && row.AvoidBreakInside) { Lead = lead });
+                !row.IsHeader && !repeatedFooter && RowAvoidsBreak(row))
+            {
+                Lead = lead,
+                BreakBefore = !row.IsHeader && !repeatedFooter && row.BreakBefore,
+                BreakAfter = !row.IsHeader && !repeatedFooter && row.BreakAfter
+            });
             rowBoxes.Add(null);
             rowImageBoxes.Add(imageBoxes.Count == 0 ? [] : imageBoxes.ToArray());
             if (uncertain) ambiguous.Add(rows.Count - 1);
@@ -764,6 +780,15 @@ internal static class TableLayout
 
     // The y of a horizontal grid line in table coordinates: the top of its row (below a header's
     // lead), or the bottom of the last row.
+    // A row is kept whole by break-inside:avoid on the tr (or its row group) or on any of its cells:
+    // Chrome moves the whole row when a cell must not break (measured with td{break-inside:avoid}).
+    private static bool RowAvoidsBreak(TableRow row)
+    {
+        if (row.AvoidBreakInside) return true;
+        foreach (var cell in row.Cells) if (cell.BoxStyle.AvoidBreakInside) return true;
+        return false;
+    }
+
     private static double LineY(List<MeasuredTableRow> rows, int line)
         => line == rows.Count ? rows[^1].Top + rows[^1].Height : rows[line].Top + rows[line].Lead;
 

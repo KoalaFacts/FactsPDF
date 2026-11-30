@@ -1757,6 +1757,7 @@ internal static class HtmlDocumentReader
                 {
                     ListStart = listStart, ListValue = listValue, ListReversed = listReversed
                 };
+                if (paintedBodyBox.AvoidBreakBefore || paintedBodyBox.AvoidBreakAfter) result.HasBreakAvoid = true;
                 // A paragraph element holds at most its own paragraph (block children are rejected
                 // or close it first), which the child list keeps in its first slot without an array.
                 // An atomic inline box goes into the paragraph around it instead.

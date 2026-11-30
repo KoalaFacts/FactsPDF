@@ -1915,7 +1915,9 @@ internal sealed class CssStylesheets
             // A table row and header group never split when they fit a fresh fragment, so tr and thead
             // keep avoid as a check in TableLayout. Cell content breaks by lines and units that never
             // move whole, and an inline box has no block extent to keep.
-            if (declaration.Property == CssProperty.BreakInside && subject is not ("tr" or "thead"))
+            // On a cell it keeps the whole row together, as Chrome prints it (measured: a row whose cell
+            // has break-inside:avoid moves whole to the next page, like tr).
+            if (declaration.Property == CssProperty.BreakInside && subject is not ("tr" or "thead" or "td" or "th"))
             {
                 if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
                         or "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "li" or "table"))
@@ -2043,9 +2045,12 @@ internal sealed class CssStylesheets
                 && HtmlDocumentReader.InlineTag(subject))
                 throw new FactsPdfException("FPDF1201", "text-align:justify/start/end cannot be declared on inline text.", declaration.Offset);
             // Fail explicitly on unsupported applicability even if another declaration wins later.
-            if (declaration.Property == CssProperty.BreakAfter && declaration.Value == "avoid" &&
-                (!HeadingKeep.IsHeading(subject) || AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li")))
-                throw new FactsPdfException("FPDF1201", "break-after:avoid is supported only on headings outside lists.", declaration.Offset);
+            // A table row takes forced breaks between rows; avoiding the break before or after a row
+            // would need a row-level keep, which the table pagination does not model.
+            if (subject == "tr" && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
+                && declaration.Value == "avoid")
+                throw new FactsPdfException("FPDF1202",
+                    "break-before/break-after:avoid is not supported on table rows; use auto or page.", declaration.Offset);
             // Report panels have real outside-the-border vertical margins.
             // Validate all matching declarations, even losing ones. Vertical
             // percentages and auto are not quietly reinterpreted as points;
@@ -2085,13 +2090,14 @@ internal sealed class CssStylesheets
             // Forced page breaks on a whole report section must open/close
             // at its box boundary, not be delayed until its first text leaf.
             // No break-inside, avoid for whole panels or list/table breaks.
+            // Lists and list items break like panels (Chrome measured: a list item with break-before:page
+            // starts the next page with its marker); panels inside lists too. A table row breaks between
+            // rows. A cell is neither a block in a block flow nor a row, so Chrome ignores its breaks
+            // (measured: td{break-before:page} prints one page); they are validated and dropped.
             var panelPageBreak = declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
-                && subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
-                && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                    or "td" or "th" or "thead" or "tbody" or "tfoot");
-            if (panelPageBreak && declaration.Value == "avoid")
-                throw new FactsPdfException("FPDF1202",
-                    "Report-panel page breaks support auto/page, not avoid.", declaration.Offset);
+                && (BreakBox(subject) && !AnyElement(path, e => e.Name is "table" or "tr"
+                        or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
+                    || subject is "tr" or "td" or "th");
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)
@@ -2436,19 +2442,24 @@ internal sealed class CssStylesheets
                     "bottom" => CellVerticalAlign.Bottom,
                     _ => throw new InvalidOperationException("Unvalidated table-cell vertical alignment.")
                 };
-            else if (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
+            else if ((BreakBox(subject) || subject == "tr")
                 && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
             {
+                // avoid is recorded after the cascade (AvoidBreakBefore/After); it forces nothing.
                 var value = declaration.Value switch
                 {
                     "page" => true,
-                    "auto" or "initial" or "unset" => false,
+                    "auto" or "initial" or "unset" or "avoid" => false,
                     "inherit" => declaration.Property == CssProperty.BreakBefore
                         ? parentBox.BreakBefore : parentBox.BreakAfter,
                     _ => throw new InvalidOperationException("Unvalidated report-panel page break.")
                 };
                 if (declaration.Property == CssProperty.BreakBefore) Own().BreakBefore = value;
                 else Own().BreakAfter = value;
+            }
+            else if (subject is "td" or "th" && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
+            {
+                // Chrome ignores forced breaks on a cell (validated above, dropped here).
             }
             else if (declaration.Property == CssProperty.BreakInside)
                 Own().AvoidBreakInside = declaration.Value switch
@@ -2582,6 +2593,23 @@ internal sealed class CssStylesheets
         if (boxChecked && !boxShared && !metricUnits && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
                 listTypeHint, BoxWrites(subject), winners[(int)CssProperty.VerticalAlign] is { UserAgent: true }, box);
+        // break-before/break-after:avoid, kept apart from the box cache (which keys box declarations
+        // only): paragraphs and headings take their forced breaks on the text style, so the flags are
+        // set here for every block that may carry them. Neither is inherited.
+        var avoidBefore = AvoidsBreak(winners[(int)CssProperty.BreakBefore], parentBox.AvoidBreakBefore);
+        var avoidAfter = AvoidsBreak(winners[(int)CssProperty.BreakAfter], parentBox.AvoidBreakAfter);
+        if (subject is "tr" or "td" or "th") avoidBefore = avoidAfter = false;
+        if (box.AvoidBreakBefore != avoidBefore || box.AvoidBreakAfter != avoidAfter)
+        {
+            box = box with { };
+            box.AvoidBreakBefore = avoidBefore;
+            box.AvoidBreakAfter = avoidAfter;
+        }
+        // A paragraph's break-after:avoid also marks its text style (KeepWithNext), which only the
+        // bounded heading keep reads (headings outside lists): elsewhere the box flag above is the avoid.
+        if (style.KeepWithNext && paragraph
+            && (!HeadingKeep.IsHeading(subject) || AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li")))
+            style = style with { KeepWithNext = false };
         // The fieldset's border is the sheet's 2px #f0f0f0 as a groove (two bands, the outer one darker,
         // as Chrome paints ThreeDFace), and the iframe's is its inset: the sheet gives the two tones as
         // border colours, which only fit black text and the sheet's own colours.
@@ -3239,10 +3267,23 @@ internal sealed class CssStylesheets
         or CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily
         or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.LetterSpacing or CssProperty.WordSpacing;
 
+    private static bool AvoidsBreak(Winner? winner, bool inherited) => winner?.Declaration.Value switch
+    {
+        "avoid" => true,
+        "inherit" => inherited,
+        _ => false
+    };
+
+    // The boxes whose forced breaks are box breaks (BoxStyle.BreakBefore/BreakAfter): report panels,
+    // lists and list items. Paragraphs and headings keep theirs on the text style.
+    private static bool BreakBox(string element) =>
+        element is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
+            or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "ol" or "ul" or "menu" or "li";
+
     private static bool WritesBox(string element, CssProperty property) =>
         property is CssProperty.Display or CssProperty.ListStyleType or CssProperty.ListStylePosition
             or CssProperty.VerticalAlign or CssProperty.BreakInside
-        || element is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
+        || (BreakBox(element) || element == "tr")
             && property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
         || CssDeclarations.IsBoxProperty(property)
         || element is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
