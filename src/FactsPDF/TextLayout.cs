@@ -41,9 +41,11 @@ internal static class TextLayout
         public AvoidProbe[] Probes = [], Armed = [];
         public BlockLayoutStep? Unit;
         public OpenBlock[] Opened = [];
-        public double Y, Strut, PendingTop, PendingClosed, RootBlockEnd;
+        public double Y, Strut, PendingTop, PendingClosed, RootBlockEnd, FirstLineBaseline, LastLineBaseline;
         public bool BreakNext, BreakTop, FollowsKeptHeading, ClosedBoxOccupied;
     }
+
+    [ThreadStatic] private static Dictionary<BlockNode, MarkerOverride>? activeMarkerStyles;
 
     // Marks where the steps of a probed box end.
     private sealed record AvoidEnd(AvoidProbe Probe) : BlockLayoutStep;
@@ -65,7 +67,9 @@ internal static class TextLayout
     {
         // Tagged PDF: line placement splits runs where the structural owner changes (see TextLines.AppendLine).
         var previous = DocumentStructure.Active;
+        var previousMarkerStyles = activeMarkerStyles;
         DocumentStructure.Active = document.Structure;
+        activeMarkerStyles = document.MarkerStyles;
         try
         {
             // A second layout (a page printed scaled down) records the targets of in-document links again.
@@ -80,7 +84,11 @@ internal static class TextLayout
                 foreach (var page in pages) page.LinkTargets = targets;
             return pages;
         }
-        finally { DocumentStructure.Active = previous; }
+        finally
+        {
+            DocumentStructure.Active = previous;
+            activeMarkerStyles = previousMarkerStyles;
+        }
     }
 
     // Compatibility path for existing font/layout tests.
@@ -181,8 +189,33 @@ internal static class TextLayout
     internal static List<LayoutPage> LayoutFragment(DocumentRoot fragment, PdfOptions o,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, LayoutBudget budget,
         FragmentEnd end, CancellationToken cancellation, Func<int, double>? pageOffset = null)
-        => LayoutCore(BlockLayout.Steps(fragment, o, cancellation, ListLayout.Prepare(fragment, o, cancellation), resolved, fragment: true),
-            o, cancellation, resolved, budget, end, pageOffset: pageOffset);
+    {
+        if (fragment.MarkerStyles is null && activeMarkerStyles is not null)
+            fragment.MarkerStyles = activeMarkerStyles;
+        var avoidBreaks = fragment.HasBreakAvoid || HasAvoidBreak(fragment.Children);
+        return LayoutCore(BlockLayout.Steps(fragment, o, cancellation, ListLayout.Prepare(fragment, o, cancellation), resolved, fragment: true),
+            o, cancellation, resolved, budget, end, avoidBreaks: avoidBreaks, pageOffset: pageOffset);
+    }
+
+    private static bool HasAvoidBreak(BlockChildList children)
+    {
+        for (var i = 0; i < children.Count; i++)
+        {
+            switch (children[i])
+            {
+                case BlockNode block:
+                    if (block.BoxStyle.AvoidBreakBefore || block.BoxStyle.AvoidBreakAfter
+                        || HasAvoidBreak(block.Children))
+                        return true;
+                    break;
+                case TableNode table:
+                    if (table.BoxStyle.AvoidBreakBefore || table.BoxStyle.AvoidBreakAfter)
+                        return true;
+                    break;
+            }
+        }
+        return false;
+    }
 
     // pageOffset, the per-page content height primitive: page i's content starts pageOffset(i) below
     // the top margin, so the page holds that much less (a fragment that starts part-way down an outer
@@ -466,31 +499,62 @@ internal static class TextLayout
             ResolveOpenTops(y + rowLead);
             y += rowLead;
             breakTop = false;
+            var page = pages[^1];
+            var runBase = page.Runs.Count;
+            var discBase = page.Discs.Count;
+            var imageBase = page.Images.Count;
+            var clipBase = page.Clips.Count;
             foreach (var run in measured.Runs)
             {
                 cancellation.ThrowIfCancellationRequested();
-                pages[^1].Runs.Add(run with { Baseline = o.PageHeight - y + run.Baseline });
+                page.Runs.Add(run with { Baseline = o.PageHeight - y + run.Baseline });
             }
+            if (end is not null) RecordPageRuns(runBase);
             foreach (var box in measured.PaintBoxes)
             {
                 cancellation.ThrowIfCancellationRequested();
-                pages[^1].PaintBoxes.Add(box with { Top = y + box.Top, Order = paintOrder++ });
+                page.PaintBoxes.Add(box with { Top = y + box.Top, Order = paintOrder++,
+                    Clip = box.Clip > 0 ? box.Clip + clipBase : 0 });
             }
             foreach (var rowImage in measured.Images)
             {
                 cancellation.ThrowIfCancellationRequested();
-                pages[^1].Images.Add(rowImage with { Top = y + rowImage.Top });
+                page.Images.Add(rowImage with { Top = y + rowImage.Top });
             }
             foreach (var disc in measured.Discs)
             {
                 cancellation.ThrowIfCancellationRequested();
-                pages[^1].Discs.Add(disc with { Y = o.PageHeight - y + disc.Y });
+                page.Discs.Add(disc with { Y = o.PageHeight - y + disc.Y });
+            }
+            if (measured.Clips is { Count: > 0 } measuredClips)
+            {
+                var clips = page.WritableClips;
+                foreach (var clip in measuredClips)
+                    clips.Add(FlexLayout.ShiftClip(clip, 0, y, clampTop: false,
+                        runBase, discBase, imageBase, clipBase));
             }
             y += measured.Height;
             pendingTopPadding = pendingClosedPadding = strut = 0;
             contentEpoch++;
             for (var i = 0; i < opened.Count; i++)
                 opened[i] = opened[i] with { HasOccupiedDescendant = true };
+        }
+        void RecordLineBaseline(double belowTop)
+        {
+            if (end is null) return;
+            if (double.IsNaN(end.FirstLineBaseline)) end.FirstLineBaseline = belowTop;
+            end.LastLineBaseline = belowTop;
+        }
+        void RecordPageRuns(int fromRun)
+        {
+            if (end is null) return;
+            var runs = pages[^1].Runs;
+            for (var r = fromRun; r < runs.Count; r++)
+            {
+                var belowTop = o.PageHeight - runs[r].Baseline;
+                if (double.IsNaN(end.FirstLineBaseline) || belowTop < end.FirstLineBaseline) end.FirstLineBaseline = belowTop;
+                if (double.IsNaN(end.LastLineBaseline) || belowTop > end.LastLineBaseline) end.LastLineBaseline = belowTop;
+            }
         }
         // The innermost room the paragraph's lines may use before a clipping fixed-height ancestor cuts them off.
         double ClipBottomLimit()
@@ -537,10 +601,9 @@ internal static class TextLayout
                 var region = new ClipRegion(clipX, clipTop, clipWidth, Math.Max(0, clipEnd - clipTop), scope.ClipX, scope.ClipY,
                     runStart, page.Runs.Count, discStart, page.Discs.Count, imageStart, page.Images.Count, radii);
                 var id = page.Clips.Count + 1;
-                foreach (var inner in page.Clips)
-                    if (inner.Parent == 0 && inner.RunStart >= runStart && inner.DiscStart >= discStart && inner.ImageStart >= imageStart
-                        && (inner.RunEnd > inner.RunStart || inner.DiscEnd > inner.DiscStart || inner.ImageEnd > inner.ImageStart))
-                        inner.Parent = id;
+                var clipStart = first ? scope.ClipStart : 0;
+                for (var c = clipStart; c < page.Clips.Count; c++)
+                    if (page.Clips[c].Parent == 0) page.Clips[c].Parent = id;
                 page.WritableClips.Add(region);
                 for (var b = boxStart; b < page.PaintBoxes.Count; b++)
                     if (page.PaintBoxes[b].Clip == 0) page.PaintBoxes[b] = page.PaintBoxes[b] with { Clip = id };
@@ -1467,11 +1530,13 @@ internal static class TextLayout
                 ResolveOpenTops(y + tableGap);
                 y += tableGap;
                 breakTop = false;
+                var tableRunBase = pages[^1].Runs.Count;
                 foreach (var run in measured.Runs)
                 {
                     cancellation.ThrowIfCancellationRequested();
                     pages[^1].Runs.Add(run with { X = table.X + run.X, Baseline = o.PageHeight - y + run.Baseline });
                 }
+                if (end is not null) RecordPageRuns(tableRunBase);
                 foreach (var box in measured.PaintBoxes)
                 {
                     cancellation.ThrowIfCancellationRequested();
@@ -1641,6 +1706,7 @@ internal static class TextLayout
                 { TextAlignment.Center => (lineWidth - line.Width) / 2,
                   TextAlignment.Right => lineWidth - line.Width, _ => 0 });
                 var baseline = o.PageHeight - y - line.Ascent;
+                RecordLineBaseline(y + line.Ascent);
                 // Inside markers consume first-line inline advance and end where its text starts; an
                 // outside marker ends where its item's border box starts. An outer item's marker that
                 // hangs on this first line of its nested list follows in the chain.
@@ -1723,6 +1789,8 @@ internal static class TextLayout
                 Armed = armed is { Count: > 0 } ? armed.ToArray() : [],
                 FirstPage = firstPage, Counts = counts, Opened = opened.ToArray(), BreakCount = breakForced!.Count,
                 Commands = budget.DisplayCommands, RootBlockEnd = end?.RootBlockEnd ?? -1,
+                FirstLineBaseline = end?.FirstLineBaseline ?? double.NaN,
+                LastLineBaseline = end?.LastLineBaseline ?? double.NaN,
                 Y = y, Strut = strut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
                 BreakNext = breakNext, BreakTop = breakTop, FollowsKeptHeading = followsKeptHeading,
                 ClosedBoxOccupied = closedBoxOccupied, ContentEpoch = contentEpoch, PaintOrder = paintOrder,
@@ -1762,7 +1830,12 @@ internal static class TextLayout
             if (armed is not null) { armed.Clear(); armed.AddRange(probe.Armed); }
             if (journal is not null && journal.Count > probe.JournalCount) journal.RemoveRange(probe.JournalCount, journal.Count - probe.JournalCount);
             budget.DisplayCommands = probe.Commands;
-            if (end is not null) end.RootBlockEnd = probe.RootBlockEnd;
+            if (end is not null)
+            {
+                end.RootBlockEnd = probe.RootBlockEnd;
+                end.FirstLineBaseline = probe.FirstLineBaseline;
+                end.LastLineBaseline = probe.LastLineBaseline;
+            }
             y = probe.Y; strut = probe.Strut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
             breakNext = probe.BreakNext; breakTop = probe.BreakTop; followsKeptHeading = probe.FollowsKeptHeading;
             closedBoxOccupied = probe.ClosedBoxOccupied; contentEpoch = probe.ContentEpoch; paintOrder = probe.PaintOrder;
@@ -2137,9 +2210,11 @@ internal sealed class LayoutBudget
     }
 }
 
-/// <summary>Where a fragment layout ended: its root box's border-box bottom and the flow cursor.</summary>
+/// <summary>Where a fragment layout ended: its root box's border-box bottom, flow cursor, and line baselines.</summary>
 internal sealed class FragmentEnd
 {
     public double RootBlockEnd = -1;
     public double EndY;
+    public double FirstLineBaseline = double.NaN;
+    public double LastLineBaseline = double.NaN;
 }

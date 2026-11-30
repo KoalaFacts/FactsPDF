@@ -148,4 +148,16 @@ public sealed class FlexFragmentationTests
         Assert.That(pages[0].PaintBoxes.Single().Top, Is.EqualTo(40).Within(1e-9));
         Assert.That(pages[0].Runs.Single(run => run.Text == "After").Baseline, Is.EqualTo(500 - 80 - 10.8).Within(1e-9));
     }
+
+    [Test]
+    public void OverflowHiddenInsideSplitFlexRowPreservesClipRegions()
+    {
+        var pages = Layout("<div style='height:100pt'></div><div style='display:flex'>"
+            + $"<div style='width:100pt'>{Lines("A", 8)}</div>"
+            + "<div style='overflow:hidden;width:80pt;height:20pt'><div style='background:#dddddd'>B<br>C</div></div></div>", Short);
+        Assert.That(pages, Has.Count.EqualTo(2));
+        Assert.That(pages[0].Clips, Has.Count.EqualTo(1));
+        Assert.That(pages[0].Clips[0].Top, Is.EqualTo(120).Within(1e-9));
+        Assert.That(pages[0].PaintBoxes.Single().Clip, Is.EqualTo(1));
+    }
 }

@@ -163,4 +163,18 @@ public sealed class ChromeBorderGeometryTests
     public void CornerRadiiTakeEmAndRem(string relative, string physical)
         => Assert.That(Content("<div style='background:#abc;border-radius:" + relative + "'>A</div>"),
             Is.EqualTo(Content("<div style='background:#abc;border-radius:" + physical + "'>A</div>")));
+
+    [TestCase("<style>div{font-size:12pt;border-radius:0.1em;border:1pt solid #000}</style><div>A</div>", "<div style='font-size:12pt;border-radius:1.2pt;border:1pt solid #000'>A</div>")]
+    [TestCase("<style>html{font-size:12pt}div{border-radius:0.1rem;border:1pt solid #000}</style><div>A</div>", "<style>html{font-size:12pt}</style><div style='border-radius:1.2pt;border:1pt solid #000'>A</div>")]
+    [TestCase("<div style='font-size:6pt;border-radius:10em;border:1pt solid #000'>A</div>", "<div style='font-size:6pt;border-radius:60pt;border:1pt solid #000'>A</div>")]
+    public void FontRelativeCornerRadiiValidatePhysicalBoundsAfterResolution(string relative, string physical)
+        => Assert.That(Content(relative), Is.EqualTo(Content(physical)));
+
+    [TestCase("<div style='font-size:12pt;border-radius:0.01em;border:1pt solid #000'>A</div>")]
+    [TestCase("<div style='font-size:12pt;border-radius:10em;border:1pt solid #000'>A</div>")]
+    public void OutOfRangeResolvedFontRelativeCornerRadiiFail(string html)
+    {
+        var error = Assert.Throws<FactsPdfException>(() => Content(html));
+        Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
+    }
 }

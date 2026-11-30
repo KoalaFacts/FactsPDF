@@ -76,6 +76,8 @@ internal static partial class FlexLayout
             var boxes = new List<PaintedBox>();
             var images = new List<PlacedImage>();
             var discs = new List<PlacedDisc>();
+            int[]? clipBases = null;
+            var clipCount = 0;
             var commands = 0;
             for (var i = 0; i < items.Count; i++)
             {
@@ -90,7 +92,7 @@ internal static partial class FlexLayout
                     {
                         var continued = root with
                         {
-                            Top = 0, Height = Math.Max(0, bottom), IsFirstFragment = false, IsLastFragment = final
+                            Top = 0, Height = Math.Max(0, bottom), IsFirstFragment = false, IsLastFragment = final, Clip = 0
                         };
                         commands += continued.CommandCount;
                         if (continued.CommandCount > 0) boxes.Add(continued);
@@ -101,10 +103,21 @@ internal static partial class FlexLayout
                 if (page.Effects.Count > 0)
                     throw new FactsPdfException("FPDF1201",
                         "opacity below 1 and transforms are not supported inside flex and grid items.", page.Effects[0].SourceOffset);
+                var clipBase = 0;
+                if (page.Clips.Count > 0)
+                {
+                    clipBase = clipCount;
+                    clipCount += page.Clips.Count;
+                    (clipBases ??= new int[items.Count])[i] = clipBase;
+                }
                 var ends = s == pages.Count - 1;
                 foreach (var box in page.PaintBoxes.OrderBy(box => box.Order))
                 {
-                    var placed = box with { X = box.X + item.X, Top = box.Top - shift };
+                    var placed = box with
+                    {
+                        X = box.X + item.X, Top = box.Top - shift,
+                        Clip = box.Clip > 0 ? box.Clip + clipBase : 0
+                    };
                     if (placed.Top < 0)
                         placed = placed with { Height = Math.Max(0, placed.Height + placed.Top), Top = 0 };
                     if (stretched && item.Child is BlockNode && box.SourceOffset == item.SourceOffset)
@@ -117,6 +130,7 @@ internal static partial class FlexLayout
                     boxes.Add(placed);
                 }
             }
+            ClipRegion[]? clips = clipCount > 0 ? new ClipRegion[clipCount] : null;
             foreach (var item in content)
             {
                 var index = items.IndexOf(item);
@@ -124,6 +138,9 @@ internal static partial class FlexLayout
                 if (s >= pages.Count) continue;
                 var page = pages[s];
                 var dx = item.X;
+                var runBase = runs.Count;
+                var discBase = discs.Count;
+                var imageBase = images.Count;
                 foreach (var run in page.Runs)
                 {
                     commands += 1 + TextDecorationCommands.Count(run.Style.Decoration) + (run.Style.LinkUri is null ? 0 : 1);
@@ -139,9 +156,17 @@ internal static partial class FlexLayout
                     commands++;
                     discs.Add(disc with { X = disc.X + dx, Y = disc.Y - fresh + shift });
                 }
+                if (page.Clips.Count > 0)
+                {
+                    var clipBase = clipBases![index];
+                    for (var c = 0; c < page.Clips.Count; c++)
+                        clips![clipBase + c] = ShiftClip(page.Clips[c], dx, -shift, clampTop: true,
+                            runBase, discBase, imageBase, clipBase);
+                }
             }
             budget.Charge(commands, items[0].SourceOffset, options);
-            slices.Add(new(heights[s], runs, boxes, images, discs, KeepWhole: false));
+            slices.Add(new(heights[s], runs, boxes, images, discs, KeepWhole: false,
+                Clips: clips is null ? null : [.. clips]));
         }
         return slices;
     }

@@ -233,4 +233,44 @@ public sealed class ListMarkerStyleTests
         Assert.That(actual.Sum(p => p.Discs.Count), Is.EqualTo(1));
         Assert.That(Pdf(source).Length, Is.GreaterThan(300));
     }
+
+    [Test]
+    public void MarkerStylesArePreservedInFragmentLayoutContainers()
+    {
+        const string style = "<style>li::marker{content:'X ';color:#c00}</style>";
+        var cases = new[]
+        {
+            style + "<p>A <span style='display:inline-block'><ul style='margin:0'><li>B</li></ul></span></p>",
+            style + "<table><tr><td><ul><li>B</li></ul></td></tr></table>",
+            style + "<div style='display:flex'><ul><li>B</li></ul></div>",
+            style + "<div style='display:grid'><ul><li>B</li></ul></div>",
+            style + "<div style='column-count:2'><ul><li>B</li></ul><div>C</div></div>",
+        };
+        foreach (var html in cases)
+        {
+            var marker = Layout(html, Page with { PageHeight = 400 })[0].Runs.Single(r => r.Text.Trim() == "X");
+            Assert.That(marker.Style.Color, Is.EqualTo(new Rgb(0.8, 0, 0)), html);
+        }
+    }
+
+    [Test]
+    public void MarkerMeasureCountsWordSpacing()
+    {
+        const string plain = "<ol style='list-style-type:\"A B \";padding-left:40pt'><li>Item</li></ol>";
+        const string spaced = "<style>li::marker{word-spacing:12pt}</style>" + plain;
+        var plainMarker = Layout(plain)[0].Runs.First(r => r.Text.TrimEnd() == "A B");
+        var spacedMarker = Layout(spaced)[0].Runs.First(r => r.Text.TrimEnd() == "A B");
+        Assert.That(spacedMarker.X, Is.LessThanOrEqualTo(plainMarker.X - 12 + 1e-6));
+    }
+
+    [Test]
+    public void NonCounterMarkerContentWorksOnListItemWithValueAttribute()
+    {
+        const string html = "<style>li.attr::marker{content:attr(data-label)}li.quote::marker{content:open-quote}</style>" +
+            "<ol><li class='attr' value='3' data-label='Step'>One</li><li class='quote' value='5'>Two</li></ol>";
+        var texts = Layout(html)[0].Runs.Select(r => r.Text).ToList();
+        Assert.That(texts, Does.Contain("Step"));
+        Assert.That(texts, Does.Contain("\""));
+        Fails("<style>li::marker{content:counter(list-item)}</style><ol><li value='3'>One</li></ol>", "FPDF1201");
+    }
 }

@@ -13,13 +13,19 @@ internal static class CssPaintValues
             _ => InlineCss.Color(value, offset)
         };
 
-    // Each corner radius is zero or a visible 0.25–72pt length: a physical length, or em (the element's
-    // font size) and rem (the root's) once the computed fonts are known (syntax validation passes none
-    // and checks the bound on the number alone). No percentages or elliptical slash syntax.
+    // Each corner radius is zero or a visible 0.25–72pt length: a physical length, or font-relative
+    // units once the computed fonts are known (syntax validation passes neither font size and checks
+    // syntax/sign/percent only, deferring the physical 0.25–72pt range check until resolution).
     internal static double BorderRadius(string value, int offset, double? rootFontSize = null, double? elementFontSize = null)
     {
         var length = CssBoxValues.Length(value, offset, rootFontSize, allowRem: true, elementFontSize, allowEm: true);
-        if (length.IsPercent || length.Value > 72 || length.Value is > 0 and < 0.25)
+        var unresolved = rootFontSize is null && (value.EndsWith("rem", StringComparison.Ordinal) || value.EndsWith("rlh", StringComparison.Ordinal))
+            || elementFontSize is null && !value.EndsWith("rem", StringComparison.Ordinal)
+                && (value.EndsWith("em", StringComparison.Ordinal)
+                    || value.EndsWith("ex", StringComparison.Ordinal)
+                    || value.EndsWith("ch", StringComparison.Ordinal)
+                    || value.EndsWith("lh", StringComparison.Ordinal));
+        if (length.IsPercent || !unresolved && (length.Value > 72 || length.Value is > 0 and < 0.25))
             throw new FactsPdfException("FPDF1202",
                 "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported.", offset);
         return length.Value;

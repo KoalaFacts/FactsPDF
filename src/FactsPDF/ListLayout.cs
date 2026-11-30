@@ -336,7 +336,7 @@ internal sealed class ListLayout
                     }
                     widths.Add((role, scalar), width);
                 }
-                total += width * style.FontSize / 1000 + style.LetterSpacing;
+                total += width * style.FontSize / 1000 + style.LetterSpacing + (scalar == 32 ? style.WordSpacing : 0);
             }
             // The marker is drawn by TextLines, which kerns and ligates it (Chrome kerns "T." in a marker too).
             if (fonts.Count > 0 && fonts[0].Layout is not null && text.EnumerateRunes().All(rune => fonts[0].GlyphFor(rune.Value) != 0))

@@ -358,4 +358,19 @@ public sealed class FlexLayoutTests
     [Test]
     public void EveryFlexItemChargesTheDisplayCommandBudget()
         => Fails("<div style='display:flex'><div>A</div><div>B</div></div>", "FPDF1401", Page with { MaxDisplayCommands = 1 });
+
+    [Test]
+    public void OverflowHiddenInsideReorderedFlexItemsPreservesClipRegions()
+    {
+        var page = Layout("<div style='display:flex'>"
+            + "<div style='overflow:hidden;width:50pt;height:14pt;order:2'><div style='background:#eee'>A</div></div>"
+            + "<div style='overflow:hidden;width:50pt;height:14pt;order:1'><div style='background:#ddd'>B</div></div></div>")[0];
+        Assert.That(page.Clips, Has.Count.EqualTo(2));
+        var boxA = page.PaintBoxes.Single(b => b.X == 70);
+        var boxB = page.PaintBoxes.Single(b => b.X == 20);
+        Assert.That(page.Clips[boxA.Clip - 1].X, Is.EqualTo(70).Within(1e-9));
+        Assert.That(page.Runs[page.Clips[boxA.Clip - 1].RunStart].Text, Is.EqualTo("A"));
+        Assert.That(page.Clips[boxB.Clip - 1].X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(page.Runs[page.Clips[boxB.Clip - 1].RunStart].Text, Is.EqualTo("B"));
+    }
 }

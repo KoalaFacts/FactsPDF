@@ -228,4 +228,16 @@ public sealed class KerningTests
         var text = runs.First(r => r.Text.StartsWith("AV", StringComparison.Ordinal));
         Assert.That(bar.X - text.X, Is.EqualTo(Px(82.484375)).Within(Snapped));
     }
+
+    [TestCase("word-break:break-all")]
+    [TestCase("overflow-wrap:break-word")]
+    public void BreakingALigaturePicksTheLongestReshapedPrefixThatFits(string wrapping)
+    {
+        var runs = Runs($"<p style=\"width:9pt;{wrapping}\">ffi</p>");
+        Assert.That(runs.Select(r => r.Text), Is.EqualTo(new[] { "ff", "i" }));
+        var beforeHead = Runs($"<p style=\"width:16pt;{wrapping}\">affi</p>");
+        Assert.That(beforeHead.Select(r => r.Text), Is.EqualTo(new[] { "aff", "i" }));
+        var fallBack = Runs($"<p style=\"width:9pt;{wrapping}\">affi</p>");
+        Assert.That(fallBack.Select(r => r.Text), Is.EqualTo(new[] { "a", "ff", "i" }));
+    }
 }

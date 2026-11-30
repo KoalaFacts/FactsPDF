@@ -717,7 +717,7 @@ internal static class HtmlDocumentReader
             else if (content is not null && CounterContent.IsEncoded(content))
             {
                 // counter(list-item) beside a value attribute would need Chrome's value semantics for the counter.
-                if (listValue.HasValue)
+                if (listValue.HasValue && CounterContent.HasCounters(content))
                     throw new FactsPdfException("FPDF1201", "::marker content with counters on a list item with a value attribute is not supported.", offset);
                 counterScopes!.SetTop(stack.Count - 1);
                 text = CounterContent.Evaluate(content, counterScopes, offset, path[^1].Attributes,

@@ -154,4 +154,26 @@ public sealed class GridLayoutTests
     [TestCase("<p style='display:grid'>A</p>", "FPDF1201")]
     [TestCase("<div style='display:grid'><div style='height:470pt'>A</div></div>", "FPDF1302")]
     public void UnsupportedGridInputFailsWithoutOutput(string html, string code) => Fails(html, code);
+
+    [Test]
+    public void OverflowHiddenInsideGridItemPreservesClipRegions()
+    {
+        var page = Layout("<div style='display:grid;grid-template-columns:60pt 60pt'>"
+            + "<div style='overflow:hidden;height:14pt'><div style='background:#eeeeee'>A</div></div><div>B</div></div>")[0];
+        Assert.That(page.Clips, Has.Count.EqualTo(1));
+        Assert.That(page.Clips[0].X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(page.PaintBoxes.Single().Clip, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void SpanningChildDoesNotExpandFlexibleTrackWithFixedMinimum()
+    {
+        var fixedMin = Layout("<div style='display:grid;width:100pt;grid-template-columns:minmax(0,1fr) 40pt'>"
+            + "<div style='grid-column:1 / span 2;width:200pt'>S</div><div>C1</div><div>C2</div></div>");
+        Assert.That(Run(fixedMin, "C2").X, Is.EqualTo(80).Within(1e-9));
+
+        var autoMin = Layout("<div style='display:grid;width:100pt;grid-template-columns:1fr 40pt'>"
+            + "<div style='grid-column:1 / span 2;width:200pt'>S</div><div>C1</div><div>C2</div></div>");
+        Assert.That(Run(autoMin, "C2").X, Is.EqualTo(180).Within(1e-9));
+    }
 }
