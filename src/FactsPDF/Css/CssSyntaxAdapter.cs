@@ -231,11 +231,17 @@ internal static class CssSyntaxAdapter
                     CompileContent(node, budget, output);
                     continue;
                 }
-                // grid-template-columns: one track per length, percentage, fr or auto, kept as written
-                // and resolved when the winner is computed.
-                if (name == "grid-template-columns")
+                // The grid properties (CssGridValues): validated, shorthands lowered to their longhands,
+                // and kept as normalised text resolved when the winner is computed.
+                if (CssGridValues.IsGridName(name))
                 {
-                    CompileGridColumns(node, budget, output);
+                    var gridAt = node.Span.Start;
+                    var gridOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(gridAt);
+                    foreach (var (longhand, gridValue) in CssGridValues.Compile(name, CssVariables.Text(node.Values, int.MaxValue), gridAt))
+                    {
+                        if (gridValue == "revert-layer") budget.UsesRevertLayer = true;
+                        output.Add(CssDeclaration.Create(Property(longhand, gridAt), longhand, gridValue, node.Important, gridOrder, gridAt));
+                    }
                     continue;
                 }
                 // counter-reset, counter-increment and counter-set: a list of counter names with optional
@@ -835,6 +841,13 @@ internal static class CssSyntaxAdapter
                     Emit(CssProperty.TextWrapMode, wrap, at, "text-wrap-mode");
                     continue;
                 }
+                // Multi-column properties (CssMultiColumnValues): columns and column-rule lower to their longhands.
+                if (CssMultiColumnValues.IsColumnName(name))
+                {
+                    foreach (var (target, longhand, columnValue) in CssMultiColumnValues.Compile(name, terms, node.Span.Start))
+                        Emit(target, columnValue, node.Span.Start, longhand);
+                    continue;
+                }
                 if (name is "flex" or "flex-flow" or "gap")
                 {
                     foreach (var longhand in CompileFlexShorthand(name, terms, valueTokens))
@@ -1296,12 +1309,6 @@ internal static class CssSyntaxAdapter
         "writing-mode" => "horizontal-tb",
         "text-orientation" => "mixed",
         "text-combine-upright" => "none",
-        // Multi-column resets at their initial value: the renderer lays every box out in one
-        // column, so no column count or width, the normal gap, no spanning, balanced fill and no
-        // column rule describe exactly that; column-count:2 and the rest still fail FPDF1202.
-        "column-count" or "column-width" or "columns" => "auto",
-        "column-span" or "column-rule" or "column-rule-style" => "none",
-        "column-fill" => "balance",
         // Overflow and fragment resets: no box clips its overflow (overflow stays visible), so
         // text-overflow:clip and line-clamp:none ask for nothing, and a box split across pages
         // already paints as slices, which is what box-decoration-break:slice describes.
@@ -1387,13 +1394,6 @@ internal static class CssSyntaxAdapter
         "contain" => "none",
         "content-visibility" => "visible",
         "text-justify" or "image-rendering" => "auto",
-        // Grid placement and implicit tracks at their initial values: items are auto-placed row by
-        // row into auto-sized implicit rows (grid-template-columns is laid out); explicit lines,
-        // spans, areas, dense packing and sized implicit tracks still fail FPDF1202.
-        "grid-template-rows" or "grid-template-areas" => "none",
-        "grid-auto-flow" => "row",
-        "grid-auto-rows" or "grid-auto-columns" or "grid-column" or "grid-row" or "grid-area"
-            or "grid-column-start" or "grid-column-end" or "grid-row-start" or "grid-row-end" => "auto",
         // Motion path, drop cap and emphasis colour resets: no box is ever placed along a path
         // (only transform:none and position:static are accepted), no first letter is enlarged
         // into a drop cap, and no emphasis mark is drawn (only text-emphasis:none is accepted),
@@ -1474,6 +1474,9 @@ internal static class CssSyntaxAdapter
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
         "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
+        "grid-template-rows", "grid-template-areas", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow",
+        "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end",
+        "column-count", "column-width", "column-rule-width", "column-rule-style", "column-rule-color", "column-span", "column-fill",
         "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
         "text-decoration-style", "text-decoration-thickness", "text-underline-offset", "border-top-left-radius",
         "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius", "margin-top",
@@ -2390,6 +2393,15 @@ internal static class CssSyntaxAdapter
         "column-gap" => CssProperty.ColumnGap, "row-gap" => CssProperty.RowGap, "order" => CssProperty.Order,
         "grid-template-columns" => CssProperty.GridTemplateColumns,
         "justify-items" => CssProperty.JustifyItems, "justify-self" => CssProperty.JustifySelf,
+        "grid-template-rows" or "grid-template" or "grid" => CssProperty.GridTemplateRows,
+        "grid-template-areas" => CssProperty.GridTemplateAreas,
+        "grid-auto-rows" => CssProperty.GridAutoRows, "grid-auto-columns" => CssProperty.GridAutoColumns,
+        "grid-auto-flow" => CssProperty.GridAutoFlow,
+        "grid-row-start" or "grid-row" or "grid-area" => CssProperty.GridRowStart, "grid-row-end" => CssProperty.GridRowEnd,
+        "grid-column-start" or "grid-column" => CssProperty.GridColumnStart, "grid-column-end" => CssProperty.GridColumnEnd,
+        "column-count" or "columns" => CssProperty.ColumnCount, "column-width" => CssProperty.ColumnWidth,
+        "column-rule-width" or "column-rule" => CssProperty.ColumnRuleWidth, "column-rule-style" => CssProperty.ColumnRuleStyle,
+        "column-rule-color" => CssProperty.ColumnRuleColor, "column-span" => CssProperty.ColumnSpan, "column-fill" => CssProperty.ColumnFill,
         // Shorthands, lowered to their longhands where they are compiled.
         "flex" => CssProperty.FlexGrow, "flex-flow" => CssProperty.FlexDirection, "gap" => CssProperty.RowGap,
         "list-style-type" or "list-style" => CssProperty.ListStyleType,
@@ -2956,36 +2968,6 @@ internal static class CssSyntaxAdapter
         return plural ? ('S', name, separator, style) : ('C', name, "", style);
     }
 
-    private static void CompileGridColumns(CssDeclarationNode node, CssBudget budget, List<CssDeclaration> output)
-    {
-        for (var i = 0; i < node.Values.Count; i++)
-            if (node.Values[i] is not CssTokenComponent)
-                throw new FactsPdfException("FPDF1202",
-                    "grid-template-columns supports lengths, percentages, fr and auto; repeat(), minmax(), fit-content() and named lines are not supported.",
-                    node.Values[i].Span.Start);
-        var terms = Terms(node);
-        if (terms.Count == 0) throw new FactsPdfException("FPDF1202", "Empty CSS declaration.", node.Span.Start);
-        var tokens = NonWhitespaceTokens(node.Values);
-        var start = tokens[0].Token.Span.Start;
-        if (terms.Count == 1 && (Wide(terms[0]) || terms[0] == "none"))
-        {
-            output.Add(CssDeclaration.Create(CssProperty.GridTemplateColumns, "grid-template-columns", terms[0],
-                node.Important, budget.Declaration(start), start));
-            return;
-        }
-        for (var i = 0; i < terms.Count; i++)
-        {
-            if (Wide(terms[i]) || terms[i] == "none")
-                throw new FactsPdfException("FPDF1202", "none and CSS-wide keywords must be the only grid-template-columns value.",
-                    tokens[i].Token.Span.Start);
-            _ = CssGridValues.Track(terms[i], tokens[i].Token.Span.Start);
-        }
-        if (terms.Count > CssGridValues.MaxTracks)
-            throw new FactsPdfException("FPDF1202", $"grid-template-columns supports at most {CssGridValues.MaxTracks} tracks.", start);
-        output.Add(CssDeclaration.Create(CssProperty.GridTemplateColumns, "grid-template-columns", string.Join(' ', terms),
-            node.Important, budget.Declaration(start), start));
-    }
-
     // Lowers flex, flex-flow and gap to their longhands through the normal cascade, so a later
     // longhand overrides one component and the shorthand resets every omitted one.
     private static List<(CssProperty Target, string Value, int Offset, string Name)> CompileFlexShorthand(string name,
@@ -3180,13 +3162,6 @@ internal static class CssSyntaxAdapter
         {
             "left" or "right" or "recto" or "verso" => "page",
             "avoid-page" => "avoid",
-            "column" or "avoid-column" => "auto",
-            _ => token
-        },
-        "break-inside" => token switch
-        {
-            "avoid-page" => "avoid",
-            "avoid-column" => "auto",
             _ => token
         },
         _ => token

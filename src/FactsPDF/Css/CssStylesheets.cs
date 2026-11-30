@@ -1826,6 +1826,17 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1201",
                         "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
             }
+            // A multi-column container is laid out on report panels and body outside tables (MultiColumnLayout).
+            else if (declaration.Property is CssProperty.ColumnCount or CssProperty.ColumnWidth
+                && declaration.Value is not ("auto" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"))
+            {
+                if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
+                        or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
+                        or "dl" or "dt" or "dd" or "body")
+                    || AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot"))
+                    throw new FactsPdfException("FPDF1201",
+                        "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.", declaration.Offset);
+            }
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
             else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) &&
@@ -2118,6 +2129,14 @@ internal sealed class CssStylesheets
             // grid container, as in a browser, so resets such as *{gap:normal} are dropped there.
             if (!block && declaration.Property is CssProperty.ColumnGap or CssProperty.RowGap
                 && declaration.Value is "normal" or "initial" or "unset" or "inherit")
+                return;
+            // Multi-column properties do nothing on an element that cannot be a multi-column container
+            // (only report panels and body can; another column count or width failed above), as in
+            // Chrome, so they are validated and dropped there.
+            if (declaration.Property is >= CssProperty.ColumnCount and <= CssProperty.ColumnFill
+                && subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
+                    or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
+                    or "dl" or "dt" or "dd" or "body"))
                 return;
             // In the separated border model Chrome paints no border on a row or row group (only cells and the
             // table have borders), so the declaration is validated and dropped, as it is there.
@@ -2449,7 +2468,7 @@ internal sealed class CssStylesheets
                 var value = declaration.Value switch
                 {
                     "page" => true,
-                    "auto" or "initial" or "unset" or "avoid" => false,
+                    "auto" or "initial" or "unset" or "avoid" or "column" or "avoid-column" => false,
                     "inherit" => declaration.Property == CssProperty.BreakBefore
                         ? parentBox.BreakBefore : parentBox.BreakAfter,
                     _ => throw new InvalidOperationException("Unvalidated report-panel page break.")
@@ -2464,8 +2483,8 @@ internal sealed class CssStylesheets
             else if (declaration.Property == CssProperty.BreakInside)
                 Own().AvoidBreakInside = declaration.Value switch
                 {
-                    "avoid" => true,
-                    "auto" or "initial" or "unset" => false,
+                    "avoid" or "avoid-page" => true,
+                    "auto" or "initial" or "unset" or "avoid-column" => false,
                     "inherit" => parentBox.AvoidBreakInside,
                     _ => throw new InvalidOperationException("Unvalidated break-inside.")
                 };
@@ -2598,12 +2617,16 @@ internal sealed class CssStylesheets
         // set here for every block that may carry them. Neither is inherited.
         var avoidBefore = AvoidsBreak(winners[(int)CssProperty.BreakBefore], parentBox.AvoidBreakBefore);
         var avoidAfter = AvoidsBreak(winners[(int)CssProperty.BreakAfter], parentBox.AvoidBreakAfter);
+        var columnBreak = winners[(int)CssProperty.BreakBefore]?.Declaration.Value is "column" or "avoid-column"
+            || winners[(int)CssProperty.BreakAfter]?.Declaration.Value is "column" or "avoid-column"
+            || winners[(int)CssProperty.BreakInside]?.Declaration.Value is "avoid-column" or "avoid-page";
         if (subject is "tr" or "td" or "th") avoidBefore = avoidAfter = false;
-        if (box.AvoidBreakBefore != avoidBefore || box.AvoidBreakAfter != avoidAfter)
+        if (box.AvoidBreakBefore != avoidBefore || box.AvoidBreakAfter != avoidAfter || box.HasColumnBreak != columnBreak)
         {
             box = box with { };
             box.AvoidBreakBefore = avoidBefore;
             box.AvoidBreakAfter = avoidAfter;
+            box.HasColumnBreak = columnBreak;
         }
         // A paragraph's break-after:avoid also marks its text style (KeepWithNext), which only the
         // bounded heading keep reads (headings outside lists): elsewhere the box flag above is the avoid.

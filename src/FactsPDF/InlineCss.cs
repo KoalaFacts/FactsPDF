@@ -502,7 +502,7 @@ internal static class InlineCss
 
     private static bool PageBreak(string value, int offset) => value switch
     {
-        "page" => true, "auto" => false, _ => throw Invalid("Only auto/page breaks are supported.", offset)
+        "page" => true, "auto" or "column" or "avoid-column" => false, _ => throw Invalid("Only auto/page breaks are supported.", offset)
     };
 
     internal static Rgb Color(string value, int offset)

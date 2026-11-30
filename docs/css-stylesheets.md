@@ -3414,46 +3414,100 @@ and is pinned by `BlockMarginCollapseTests`.
 
 ## Current-source grid columns
 
-`display:grid` on an ordinary report panel, an `li` or `body` places its
-children — child blocks, images, paragraphs, and each inline child and text
-run — row by row into the columns of `grid-template-columns`, creating
-auto-sized rows as needed (CSS Grid Layout with auto-placement only):
+`display:grid` on an ordinary report panel, an `li` or `body` lays its
+children — child blocks, images, tables, paragraphs, and each inline child and
+text run — out with CSS Grid Layout (levels 1 and 2 without subgrid), as Chrome
+prints it:
 
-- **Columns.** `grid-template-columns` takes one track per value: a length or
-  percentage of the container's content width (`em`/`rem` too), `Nfr` or
-  `auto`; `none` (the initial value) is one `auto` column. Widths follow the
-  track sizing algorithm for single-span items: `auto` and `fr` tracks start at
-  their items' min-content contributions, `auto` tracks then grow to their
-  max-content contributions, `fr` tracks share the space left (a track whose
-  minimum exceeds its share keeps its minimum), and with `justify-content`
-  `normal` (or `stretch`) any space still free stretches the `auto` tracks.
-  Other `justify-content` values place the columns (`start`, `end`, `center`,
+- **Explicit grid.** `grid-template-columns` and `grid-template-rows` take track
+  lists: lengths and percentages (`em`/`rem` too), `Nfr`, `auto`, `min-content`,
+  `max-content`, `minmax(min, max)`, `fit-content(length)`, `repeat(N, ...)`,
+  `repeat(auto-fill, ...)` and `repeat(auto-fit, ...)` of fixed sizes (as many
+  repetitions as fit the container, at least one; `auto-fit` collapses the
+  empty ones and their gaps), and `[line names]`. `grid-template-areas` names
+  rectangles of cells (`.` is an empty cell). The `grid-template` and `grid`
+  shorthands lower to these longhands (and `grid` to `grid-auto-*`).
+- **Placement.** `grid-row`, `grid-column` and `grid-area` (and the
+  `-start`/`-end` longhands) take line numbers (negative from the end), line
+  names (`name`, `name 2`, an area's `name-start`/`name-end`), `span N` and
+  `span name`; lines past the explicit grid create implicit tracks on either
+  side, sized by `grid-auto-rows`/`grid-auto-columns` (a list cycles).
+  The rest are auto-placed by `grid-auto-flow` `row` or `column`, sparse or
+  `dense`, in `order`-modified document order.
+- **Track sizing.** Columns, then rows from the items' heights at their column
+  widths, follow the track sizing algorithm: intrinsic tracks from their items'
+  min-content and max-content contributions, spanning items distributed over
+  the tracks they span by increasing span, items crossing flexible tracks into
+  those tracks, free space to tracks below their limits, `fr` tracks sharing
+  what is left (a track whose minimum exceeds its share keeps it; rows of an
+  automatic height take the largest ratio of their content), and with
+  `justify-content`/`align-content` `normal` or `stretch` the free space
+  stretching `auto` tracks. Fixed tracks wider than the container overflow it.
+- **Container size.** `height` gives the rows a definite size (`fr` rows,
+  stretching, percentage rows and gaps); `min-height` stretches `auto` rows;
+  `max-height` caps the box and the rows overflow it. `justify-content` and
+  `align-content` place the tracks (`start`, `end`, `center`,
   `space-between`, `space-around`, `space-evenly`).
-- **Gaps.** `column-gap` separates columns; `row-gap` separates rows (a
-  percentage row gap is zero, since the height is indefinite).
-- **Items.** `justify-items`/`justify-self` (`normal`, `stretch`, `start`,
-  `end`, `center`, `left`, `right`) place an item in its column: stretch fills
-  it unless the item has a `width`, the others use the fit-content width.
-  `align-items`/`align-self` place it in its row as in a flex line (`stretch`,
-  `start`, `end`, `center`, `baseline`). An image keeps its own size and starts
-  its area under the normal alignments. `order` changes the placement order. A
-  grid `li` is not a list item: no marker, not numbered.
-- **Pagination.** Each row is placed whole; a page may break between rows, and
-  the row gap at that break is dropped. A row that does not fit the rest of the
-  page moves to the next page when every item in it is a single paragraph of at
-  most three lines, and otherwise fails `FPDF1302`, like a flex row.
-- **Initial values accepted:** `grid-template-rows` and `grid-template-areas`
-  `none`, `grid-auto-flow:row`, `grid-auto-rows`/`grid-auto-columns` `auto`,
-  and `grid-column`, `grid-row`, `grid-area` and their `-start`/`-end`
-  longhands at `auto`.
-- **Not supported:** `repeat()`, `minmax()`, `fit-content()`,
-  `min-content`/`max-content` tracks, named lines, explicit placement, spans,
-  named areas, explicit rows, `dense` or column flow, sized implicit tracks and
-  `inline-grid` (`FPDF1202`); grid on `html`, paragraphs or inside tables, a
-  grid container with `height` or `min-height` and `break-inside:avoid` on one
-  (`FPDF1201`); columns whose fixed sizes and content
-  minimums cannot fit (`FPDF1302`). See
-  [`GridLayoutTests`](../tests/FactsPDF.Tests/GridLayoutTests.cs).
+- **Gaps.** `column-gap` and `row-gap`; a percentage row gap of an automatic
+  height resolves, as in Chrome, against the height computed without it.
+- **Items.** `justify-items`/`justify-self` and `align-items`/`align-self`
+  (`stretch`, `start`, `end`, `center`, `baseline`, `last baseline`, `safe`
+  positions) place an item in its area; an image keeps its size under the
+  normal alignment. A grid `li` is not a list item.
+- **Pagination.** Rows that no item spans across are separate units; a page may
+  break between them, and the row gap at the break is dropped. A row of short
+  items that does not fit moves to the next page; any other single row is split
+  between pages like a flex line (see above). A group of rows joined by a
+  spanning item, and a grid with a `height`, a `min-height` that leaves free
+  space, a `max-height` it reaches, distributed `align-content` space or a
+  percentage row gap of an automatic height, is one unit that moves or fails
+  `FPDF1302`.
+- **Limits.** At most 1000 tracks in a template, an item span of 1000 tracks,
+  4000 tracks across the flow and 10000 along it; an automatic repetition that
+  would exceed them, and hostile placement that would exceed the auto-placement
+  work budget, fail `FPDF1302`.
+- **Not supported:** `subgrid`, `masonry`, auto repetitions of flexible or
+  intrinsic tracks and line numbers beyond ±10000 (`FPDF1202`);
+  grid on `html`, paragraphs or inside tables (`FPDF1201`); vertical `auto` margins on items (`FPDF1202`, as everywhere).
+  See [`GridLayoutTests`](../tests/FactsPDF.Tests/GridLayoutTests.cs) and
+  [`GridTemplateTests`](../tests/FactsPDF.Tests/GridTemplateTests.cs).
+
+## Multi-column layout
+
+`column-count`, `column-width` or `columns` on a report panel or `body` lays its
+content out in columns (CSS Multi-column Layout 1), as Chrome prints it:
+
+- **Columns.** The count and width follow the specification: with only a count,
+  that many columns share the width; with a width, as many columns as fit (at
+  least one) stretch to fill it, capped by a count. `column-gap` separates them
+  (`normal` is 1em). Inside, content is laid out by ordinary block layout in
+  each column, so breaks between columns keep `orphans`, `widows`,
+  `break-inside:avoid` and heading keeps, a box split between columns paints as
+  slices, and the first child's top margin stays inside the container.
+- **Fill.** Columns are balanced to the smallest height that holds the content
+  (`column-fill:balance`, and `auto` without a height); with a `height`,
+  `column-fill:auto` fills each column in turn to that height and `balance`
+  balances within it.
+- **Spanners.** A direct child with `column-span:all` spans every column: the
+  columns before it are balanced above it and those after it below.
+- **Rules.** `column-rule` (and its `-width`, `-style`, `-color` longhands)
+  draws `solid`, `dashed`, `dotted` or `double` rules centred in the gaps, a
+  whole number of CSS pixels wide (2pt prints 1.5pt, as in Chrome), only before
+  a column that holds content; `none` and `hidden` draw nothing.
+- **Pagination.** A row of columns that does not fit the rest of the page fills
+  the space left, continues on full pages, and balances its last page; a
+  spanner moves whole.
+- **No-ops.** Column properties on a flex or grid container, and on elements
+  that cannot be multi-column containers, change nothing, as in Chrome.
+- **Not supported:** `column-span` with a number, `column-fill:balance-all`,
+  `columns` with a row gap, the rule styles `groove`, `ridge`, `inset` and
+  `outset` (`FPDF1202`); columns on paragraphs, headings, lists or inside tables,
+  a multi-column container inside another, a spanner below a direct child, a
+  forced page break inside columns, content overflowing a `height` or
+  `max-height` into extra columns, spanners together with a `height` or
+  `max-height`, and sizing a multi-column container from its content (`FPDF1201`);
+  content whose display commands exceed the document's limit (`FPDF1401`). See
+  [`MultiColumnLayoutTests`](../tests/FactsPDF.Tests/MultiColumnLayoutTests.cs).
 
 ## Current-source `::before` and `::after` generated content
 
@@ -3574,20 +3628,33 @@ and `display` other than `inline`, `block`, `flex` and `none`
   `column-reverse` stacks items from the bottom. A multi-line column container
   with a `height` wraps items into columns side by side, `column-gap` apart
   and placed by `align-content`.
-- **Pagination.** The lines of a multi-line row container with an automatic
-  height, and the items of a column container with an automatic height, are
-  separate units: the page may break between them, and the gap at a break is
-  dropped. A unit that does not fit the rest of the page moves to the next page
-  only if each of its items is a single paragraph of at most three lines —
-  which a browser also moves whole under the default `orphans`/`widows` of 2 —
-  and otherwise fails `FPDF1302`, because a browser would split it. Every other
-  container is one unit: a single-line row, a container with a `height` or a
-  `min-height` that leaves free space, and any container whose visual order
-  differs from document order (`order`, `wrap-reverse`, `column-reverse`); a
-  browser would break such a container between lines or items, so when it
-  does not fit the rest of the page it fails `FPDF1302` unless it is one line
-  of short items. Units taller than a page, items that cannot shrink to the
-  container and items taller than a fixed-height container fail `FPDF1302`.
+- **Pagination.** The lines of a row container with an automatic height (one
+  line or several), and the items of a column container with an automatic
+  height, are separate units: the page may break between them, and the gap at
+  a break is dropped. A unit that does not fit the rest of the page moves to
+  the next page when each of its items is a single paragraph of at most three
+  lines (as a browser moves it under the default `orphans`/`widows` of 2).
+  Otherwise a row line is split between pages as Chrome splits it: every item
+  is laid out again across the pages on its own (keeping its own orphans,
+  widows and breaks), the line's slice on the first page reaches the bottom of
+  that page, each later slice fills a page, and the last ends with the items
+  that reach it; a stretched item's box is extended to the end of every slice.
+  Splitting needs block and text items placed at the start of the line or
+  stretched: a line with an image or table item fails `FPDF1302`, a centred or
+  end-aligned item `FPDF1201`, and a fixed-height item (which never fragments)
+  taller than the space left `FPDF1302`. An item taller than a page is split the
+  same way. Every other container is one unit: a container with a `height` or
+  a `min-height` that leaves free space, a column container's items when they
+  do not fit, and any container whose visual order differs from document order
+  (`order`, `wrap-reverse`, `column-reverse`); when it does not fit the rest of
+  the page it fails `FPDF1302` unless it is one line of short items.
+- **Overflow.** Items that cannot shrink below their min-content widths
+  overflow the line, and a fixed-height single-line container's taller items
+  overflow it, placed as Chrome places them: `justify-content` and
+  `align-items` apply unsafely (`center` and `end` move items past the start
+  edge), `safe` falls back to `start`, and `space-between` to `flex-start`; a
+  line wider than the page shrinks the printed page as other overflow does.
+  `space-around` and `space-evenly` on an overflowing line fail `FPDF1302`.
 - **Reading order.** Boxes paint in order-modified document order, while text,
   list markers and figures are emitted in document order, so a Tagged PDF's
   structure keeps the items in DOM order as a browser's reading order does.
@@ -3596,15 +3663,14 @@ and `display` other than `inline`, `block`, `flex` and `none`
   `flex-direction`, `flex-wrap`, gaps and `width:100%`) is accepted where
   `body` is the single item and its max-content width fills the page, which
   makes it exactly the block layout; a narrower body fails `FPDF1201`.
-- **Not supported:** `inline-flex` (`FPDF1202`); `display:flex` on
+- **Not supported:** `display:flex` on
   `p`/`pre`/headings, lists or inside tables, except on the items of a list in
   a table cell (`FPDF1201`); images and tables as items of a column container,
   stretched items in a multi-line column container, `max-height` on a
   multi-line column container with an automatic height, `last baseline` in a
   `wrap-reverse` container, and content sizing of a multi-line column
   container with a `height` (`FPDF1201`); baseline values of `align-content`
-  (`FPDF1202`); `break-inside:avoid` on a flex container (`FPDF1201`);
-  percentage vertical margins on flex items and a percentage `text-indent` in
+  (`FPDF1202`); percentage vertical margins on flex items and a percentage `text-indent` in
   a content-sized item (`FPDF1201`).
 
 Flex properties on elements that are not flex containers or items change

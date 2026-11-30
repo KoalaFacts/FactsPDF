@@ -1,0 +1,171 @@
+namespace FactsPDF;
+
+/// <summary>
+/// Splitting a flex line or grid row between pages (CSS Fragmentation 3 applied to flex and grid
+/// rows, as Chrome prints them): when a row of items that are not all short does not fit the rest
+/// of the page, every item is laid out again across pages on its own, the first slice taking the
+/// space left on the page and each later slice a fresh page. Each item keeps the orphans, widows
+/// and break rules of ordinary block layout inside it. The row's slice on a page is as tall as the
+/// page (every slice but the last) or as its tallest item's last fragment; a stretched item's box
+/// is extended to the end of every slice of its row, as Chrome extends it.
+/// </summary>
+/// <remarks>
+/// Only rows of block and text items placed at the start of the row (start, flex-start, a
+/// baseline group at offset zero) or stretched are split; a row with an image or table item, or
+/// with an item that is centred or moved down, fails (FPDF1302, FPDF1201) where Chrome would split it.
+/// </remarks>
+internal static partial class FlexLayout
+{
+    // Attaches the split to a unit of one row; a unit of short items that fits a page is moved
+    // whole instead.
+    private static MeasuredFlex Splittable(MeasuredFlex unit, List<Item> items, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        LayoutBudget budget, CancellationToken cancellation)
+    {
+        if (unit.KeepWhole && unit.Height <= options.ContentHeight + Epsilon) return unit;
+        var charged = unit.Charged;
+        return unit with
+        {
+            Split = (first, fresh) => SplitRow(items, charged, first, fresh, options, resolved, budget, cancellation)
+        };
+    }
+
+    private static List<MeasuredFlex> SplitRow(List<Item> items, int charged, double first, double fresh, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        LayoutBudget budget, CancellationToken cancellation)
+    {
+        foreach (var item in items)
+        {
+            if (item.Child is ImageNode or TableNode)
+                throw new FactsPdfException("FPDF1302",
+                    "A flex or grid row with an image or table item does not fit the rest of the page; Chrome would split the row between pages, which is supported only for rows of block and text items.",
+                    item.SourceOffset);
+            if (Math.Abs(item.LineTop + item.CrossOffset) > Epsilon)
+                throw new FactsPdfException("FPDF1201",
+                    "A flex or grid row split between pages supports only items placed at the start of the row or stretched; this item is centred or moved down in its row.",
+                    item.SourceOffset);
+        }
+        // The unit is placed as these slices instead, which are charged below.
+        budget.DisplayCommands -= charged;
+        var offset = Math.Max(0, fresh - first);
+        var laid = new (List<LayoutPage> Pages, double End)[items.Count];
+        var count = 1;
+        for (var i = 0; i < items.Count; i++)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            laid[i] = LayoutItemPages(items[i], options, resolved, fresh, offset, cancellation);
+            count = Math.Max(count, laid[i].Pages.Count);
+        }
+        // Every slice but the last fills its page; the last ends with the items that reach it.
+        var heights = new double[count];
+        for (var s = 0; s < count - 1; s++) heights[s] = s == 0 ? first : fresh;
+        var last = 0d;
+        for (var i = 0; i < items.Count; i++)
+            if (laid[i].Pages.Count == count) last = Math.Max(last, laid[i].End - (count == 1 ? offset : 0));
+        heights[count - 1] = Math.Max(0, last);
+
+        var slices = new List<MeasuredFlex>(count);
+        var roots = new PaintedBox?[items.Count];
+        var content = DocumentOrder(items);
+        for (var s = 0; s < count; s++)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            var shift = s == 0 ? offset : 0;
+            var final = s == count - 1;
+            var runs = new List<PlacedText>();
+            var boxes = new List<PaintedBox>();
+            var images = new List<PlacedImage>();
+            var discs = new List<PlacedDisc>();
+            var commands = 0;
+            for (var i = 0; i < items.Count; i++)
+            {
+                var item = items[i];
+                var pages = laid[i].Pages;
+                var stretched = item.Align == FlexAlign.Stretch && CanStretch(item);
+                var bottom = heights[s] - (final ? item.MarginBottom : 0);
+                if (s >= pages.Count)
+                {
+                    // The item ended on an earlier page: its stretched box continues to the row's end.
+                    if (stretched && roots[i] is { } root)
+                    {
+                        var continued = root with
+                        {
+                            Top = 0, Height = Math.Max(0, bottom), IsFirstFragment = false, IsLastFragment = final
+                        };
+                        commands += continued.CommandCount;
+                        if (continued.CommandCount > 0) boxes.Add(continued);
+                    }
+                    continue;
+                }
+                var page = pages[s];
+                if (page.Effects.Count > 0)
+                    throw new FactsPdfException("FPDF1201",
+                        "opacity below 1 and transforms are not supported inside flex and grid items.", page.Effects[0].SourceOffset);
+                var ends = s == pages.Count - 1;
+                foreach (var box in page.PaintBoxes.OrderBy(box => box.Order))
+                {
+                    var placed = box with { X = box.X + item.X, Top = box.Top - shift };
+                    if (placed.Top < 0)
+                        placed = placed with { Height = Math.Max(0, placed.Height + placed.Top), Top = 0 };
+                    if (stretched && item.Child is BlockNode && box.SourceOffset == item.SourceOffset)
+                    {
+                        if (ends)
+                            placed = placed with { Height = Math.Max(placed.Height, bottom - placed.Top), IsLastFragment = final };
+                        roots[i] = placed;
+                    }
+                    commands += placed.CommandCount;
+                    boxes.Add(placed);
+                }
+            }
+            foreach (var item in content)
+            {
+                var index = items.IndexOf(item);
+                var pages = laid[index].Pages;
+                if (s >= pages.Count) continue;
+                var page = pages[s];
+                var dx = item.X;
+                foreach (var run in page.Runs)
+                {
+                    commands += 1 + TextDecorationCommands.Count(run.Style.Decoration) + (run.Style.LinkUri is null ? 0 : 1);
+                    runs.Add(run with { X = run.X + dx, Baseline = run.Baseline - fresh + shift });
+                }
+                foreach (var image in page.Images)
+                {
+                    commands++;
+                    images.Add(image with { X = image.X + dx, Top = image.Top - shift });
+                }
+                foreach (var disc in page.Discs)
+                {
+                    commands++;
+                    discs.Add(disc with { X = disc.X + dx, Y = disc.Y - fresh + shift });
+                }
+            }
+            budget.Charge(commands, items[0].SourceOffset, options);
+            slices.Add(new(heights[s], runs, boxes, images, discs, KeepWhole: false));
+        }
+        return slices;
+    }
+
+    // Lays an item out (unstretched) across pages of the given height, the first page shortened by
+    // firstOffset from the top; End is where it ends on its last page.
+    private static (List<LayoutPage> Pages, double End) LayoutItemPages(Item item, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        double fresh, double firstOffset, CancellationToken cancellation)
+    {
+        var (fragment, node) = BuildFragment(item, stretchedHeight: null, definiteHeight: false);
+        var fragmentOptions = options with
+        {
+            PageWidth = item.OuterCross,
+            PageHeight = fresh,
+            Margin = 0,
+            SideMargins = null,
+            // Charged slice by slice by the caller.
+            MaxDisplayCommands = int.MaxValue,
+        };
+        var end = new FragmentEnd();
+        var pages = TextLayout.LayoutFragment(fragment, fragmentOptions, resolved, new LayoutBudget(), end, cancellation,
+            index => index == 0 ? firstOffset : 0);
+        var finish = node is null || ParagraphTag(node.Name) ? end.EndY : Math.Max(0, end.RootBlockEnd) + item.MarginBottom;
+        return (pages, finish);
+    }
+}

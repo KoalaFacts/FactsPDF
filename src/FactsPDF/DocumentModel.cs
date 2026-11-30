@@ -670,7 +670,8 @@ internal sealed record BoxStyle
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
-        SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false)
+        SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
+        bool ColumnBreak = false)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -689,6 +690,8 @@ internal sealed record BoxStyle
     // A forced break-before/break-after:page is BreakBefore/BreakAfter.
     public bool AvoidBreakBefore { get => (rare ?? Rare.Default).AvoidBefore; set => rare = (rare ?? Rare.Default) with { AvoidBefore = value }; }
     public bool AvoidBreakAfter { get => (rare ?? Rare.Default).AvoidAfter; set => rare = (rare ?? Rare.Default) with { AvoidAfter = value }; }
+    // Column breaks (column, avoid-column) or break-inside:avoid-page: no-ops in normal flow, rejected inside multi-column.
+    internal bool HasColumnBreak { get => (rare ?? Rare.Default).ColumnBreak; set { if (value != HasColumnBreak) rare = (rare ?? Rare.Default) with { ColumnBreak = value }; } }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     private Rare? rare;
@@ -784,6 +787,8 @@ internal sealed record FlexStyle
     public FlexWrapMode Wrap { get; set; }
     public FlexLineAlign AlignContent { get; set; }
     public FlexJustify JustifyContent { get; set; }
+    // justify-content with the safe keyword: an overflowing line falls back to start.
+    public bool JustifySafe { get; set; }
     public FlexAlign AlignItems { get; set; }
     // null is align-self:auto, which takes the container's align-items.
     public FlexAlign? AlignSelf { get; set; }
@@ -796,8 +801,29 @@ internal sealed record FlexStyle
     public CssLength? ColumnGap { get; set; }
     public CssLength? RowGap { get; set; }
     public int Order { get; set; }
-    // Explicit grid columns; null is grid-template-columns:none (one implicit auto column).
-    public GridTrack[]? GridColumns { get; set; }
+    // The explicit grid: grid-template-columns and -rows (null is none) and grid-template-areas.
+    public GridTrackList? GridColumns { get; set; }
+    public GridTrackList? GridRows { get; set; }
+    public GridAreas? GridAreas { get; set; }
+    // grid-auto-columns and -rows (null is auto) and grid-auto-flow.
+    public GridTrackSize[]? GridAutoColumns { get; set; }
+    public GridTrackSize[]? GridAutoRows { get; set; }
+    public bool GridFlowColumn { get; set; }
+    public bool GridFlowDense { get; set; }
+    // A grid item's placement (grid-row-start/-end, grid-column-start/-end).
+    public GridLine RowStart { get; set; }
+    public GridLine RowEnd { get; set; }
+    public GridLine ColumnStart { get; set; }
+    public GridLine ColumnEnd { get; set; }
+    // Multi-column layout: column-count and column-width (null is auto), column-rule, column-span
+    // all and column-fill auto. The gap is ColumnGap (normal is 1em here).
+    public int? ColumnCount { get; set; }
+    public CssLength? ColumnWidth { get; set; }
+    public BorderEdge ColumnRule { get; set; } = BorderEdge.Initial;
+    public bool ColumnSpanAll { get; set; }
+    public bool ColumnFillAuto { get; set; }
+    // A multi-column container: a block container (not flex or grid) with a column count or width.
+    public bool IsMultiColumn => Display == BoxDisplay.Block && (ColumnCount is not null || ColumnWidth is not null);
     public FlexAlign JustifyItems { get; set; }
     // null is justify-self:auto, which takes the grid container's justify-items.
     public FlexAlign? JustifySelf { get; set; }
@@ -810,7 +836,10 @@ internal abstract record BlockChild;
 internal sealed record FlexLine(BlockNode Container, double VerticalEdges) : BlockChild;
 
 // The rows of a grid container, standing in for the container's children in block layout.
-internal sealed record GridRows(BlockNode Container) : BlockChild;
+internal sealed record GridRows(BlockNode Container, double VerticalEdges) : BlockChild;
+
+// The column content of a multi-column container, standing in for its children in block layout.
+internal sealed record ColumnRows(BlockNode Container, double VerticalEdges) : BlockChild;
 
 internal sealed record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
 {
