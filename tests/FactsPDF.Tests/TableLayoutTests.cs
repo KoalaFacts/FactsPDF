@@ -32,12 +32,12 @@ public sealed class TableLayoutTests
         var boxes = page.PaintBoxes;
         Assert.That(boxes, Has.Count.EqualTo(9));
         Assert.That(boxes.Select(b => b.X), Is.EqualTo(new double[] { 36, 116, 256, 36, 116, 256, 36, 116, 256 }));
-        Assert.That(boxes.Select(b => b.Top), Is.EqualTo(new double[] { 36, 36, 36, 64, 64, 64, 92, 92, 92 }));
+        Assert.That(boxes.Select(b => b.Top), Is.EqualTo(new double[] { 36, 36, 36, 63.5, 63.5, 63.5, 91, 91, 91 }));
         Assert.That(boxes.Select(b => b.Width), Is.EqualTo(new double[] { 80, 140, 260, 80, 140, 260, 80, 140, 260 }));
-        Assert.That(boxes.Select(b => b.Height), Is.EqualTo(new double[] { 28, 28, 28, 28, 28, 28, 46, 46, 46 }));
+        Assert.That(boxes.Select(b => b.Height), Is.EqualTo(new double[] { 27.5, 27.5, 27.5, 27.5, 27.5, 27.5, 45.5, 45.5, 45.5 }));
         Assert.That(page.Runs.Select(r => r.Text), Is.EqualTo(new[] { "ID", "Category", "Description", "R001", "Overview", "One complete row", "R002", "Detail", "First line", "Second line" }));
-        Assert.That(page.Runs.Select(r => r.X), Is.EqualTo(new double[] { 41, 121, 261, 41, 121, 261, 41, 121, 261, 261 }));
-        Assert.That(page.Runs[0].Baseline, Is.EqualTo(841.89 - 41 - 12.6).Within(0.000001));
+        Assert.That(page.Runs.Select(r => r.X), Is.EqualTo(new double[] { 40.75, 120.75, 260.75, 40.75, 120.75, 260.75, 40.75, 120.75, 260.75, 260.75 }));
+        Assert.That(page.Runs[0].Baseline, Is.EqualTo(841.89 - 40.75 - 12.6).Within(0.000001));
         Assert.That(page.Runs[^2].Baseline - page.Runs[^1].Baseline, Is.EqualTo(18).Within(0.000001));
         Assert.That(NPdf(Fixture("percentages")), Is.EqualTo(NPdf(Fixture("points"))));
     }
@@ -49,28 +49,28 @@ public sealed class TableLayoutTests
     {
         var page = NLayout("<div style='width:200pt;padding:3pt;border:2pt solid red'>"
             + Table(tableStyle: tableStyle, cellStyle: "padding:4pt;border:1pt solid blue", colStyle: colStyle) + "</div>").Single();
-        var cell = page.PaintBoxes.Single(b => b.X == 41);
+        var cell = page.PaintBoxes.Single(b => b.X == 40.5);
         Assert.That(cell.Width, Is.EqualTo(100).Within(0.000001));
-        Assert.That(page.Runs.Single().X, Is.EqualTo(46));
+        Assert.That(page.Runs.Single().X, Is.EqualTo(45.25));
     }
 
     [Test]
     public void AutoTableOuterBoxFillsParentWhileExplicitWidthIsTheBorderBox()
     {
         var automatic = NLayout("<div style='width:200pt'>" + Table(tableStyle: "padding:5pt;border:1pt solid red;background-color:white", cellStyle: "background-color:blue") + "</div>").Single();
-        Assert.That(automatic.PaintBoxes.Select(b => b.Width), Is.EqualTo(new double[] { 200, 188 }));
-        Assert.That(automatic.Runs.Single().X, Is.EqualTo(42));
+        Assert.That(automatic.PaintBoxes.Select(b => b.Width), Is.EqualTo(new double[] { 200, 188.5 }));
+        Assert.That(automatic.Runs.Single().X, Is.EqualTo(41.75));
         var explicitWidth = NLayout("<div style='width:200pt'>" + Table(tableStyle: "width:100pt;padding:5pt;border:1pt solid red;background-color:white", cellStyle: "background-color:blue") + "</div>").Single();
         // Chrome's user-agent sheet gives table box-sizing:border-box: the 100pt width includes padding and border.
-        Assert.That(explicitWidth.PaintBoxes.Select(b => b.Width), Is.EqualTo(new double[] { 100, 88 }));
+        Assert.That(explicitWidth.PaintBoxes.Select(b => b.Width), Is.EqualTo(new double[] { 100, 88.5 }));
     }
 
-    [TestCase("left", 42)] [TestCase("center", 83)] [TestCase("right", 124)]
+    [TestCase("left", 41.75)] [TestCase("center", 83)] [TestCase("right", 124.25)]
     public void CellPaddingPercentagesAndTextAlignmentUseTrackContent(string alignment, double x)
     {
         var page = NLayout(Table(tableStyle: "width:100pt;font-size:10pt;line-height:2", cellStyle: $"padding:5%;border:1pt solid red;text-align:{alignment}")).Single();
-        Assert.That(page.Runs.Single().X, Is.EqualTo(x)); // track100 - decoration12 - glyph6 = 82
-        Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(32));
+        Assert.That(page.Runs.Single().X, Is.EqualTo(x)); // track100 - decoration11.5 - glyph6 = 82.5
+        Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(31.5));
     }
 
     [Test]
@@ -79,13 +79,13 @@ public sealed class TableLayoutTests
         const string html = "<style>td{padding:2pt;border:1pt solid red}</style><table style='width:100pt;font-size:10pt;line-height:2'><colgroup><col style='width:50pt'><col style='width:50pt'></colgroup><tbody><tr><td>A B C D E</td><td>Z</td></tr></tbody></table>";
         var page = NLayout(html).Single();
         Assert.That(page.Runs.Select(r => r.Text), Is.EqualTo(new[] { "A B C D", "E", "Z" }));
-        Assert.That(page.PaintBoxes.Select(b => b.Height), Is.EqualTo(new double[] { 46, 46 }));
+        Assert.That(page.PaintBoxes.Select(b => b.Height), Is.EqualTo(new double[] { 45.5, 45.5 }));
         Assert.That(page.Runs[0].Baseline, Is.EqualTo(page.Runs[2].Baseline));
         Assert.That(page.PaintBoxes[0].X + page.PaintBoxes[0].Width, Is.EqualTo(page.PaintBoxes[1].X));
         Assert.That(page.PaintBoxes.Select(b => b.CommandCount), Is.EqualTo(new[] { 4, 4 }));
     }
 
-    [TestCase("", 6)] [TestCase("  \n ", 6)] [TestCase("<br>", 26)] [TestCase("<br><br>", 46)]
+    [TestCase("", 5.5)] [TestCase("  \n ", 5.5)] [TestCase("<br>", 25.5)] [TestCase("<br><br>", 45.5)]
     public void EmptyAndExplicitBreakCellsRetainExistingLineSemantics(string content, double height)
     {
         var page = NLayout(Table(content, cellStyle: "padding:2pt;border:1pt solid red")).Single();
@@ -134,25 +134,25 @@ public sealed class TableLayoutTests
     [Test]
     public void EntireTableMovesOnceAndExactEmptyPageFitSucceeds()
     {
-        var options = new PdfOptions { Tagged = false, PageHeight = 122, Margin = 10 };
+        var options = new PdfOptions { Tagged = false, PageHeight = 120.5, Margin = 10 };
         var pages = NLayout("<p style='margin-top:0;margin-bottom:0;font-size:10pt;line-height:2'>BEFORE</p>" + Fixture("points"), options);
         Assert.That(pages, Has.Count.EqualTo(2));
         Assert.That(pages[0].Runs.Select(r => r.Text), Is.EqualTo(new[] { "BEFORE" }));
         Assert.That(pages[0].PaintBoxes, Is.Empty);
         Assert.That(pages[1].PaintBoxes.Select(b => b.Top).Min(), Is.EqualTo(10));
-        Assert.That(pages[1].PaintBoxes.Select(b => b.Top + b.Height).Max(), Is.EqualTo(112));
+        Assert.That(pages[1].PaintBoxes.Select(b => b.Top + b.Height).Max(), Is.EqualTo(110.5));
         Assert.That(NLayout(Fixture("points"), options), Has.Count.EqualTo(1));
-        Assert.That(NLayout(Fixture("points"), options with { PageHeight = 121.99 }), Has.Count.EqualTo(2));
+        Assert.That(NLayout(Fixture("points"), options with { PageHeight = 120.49 }), Has.Count.EqualTo(2));
     }
 
     [Test]
     public void NewAncestorLeadingDecorationMovesWithTableAndMustFit()
     {
         var o = new PdfOptions { Tagged = false, PageHeight = 100, Margin = 10 };
-        var table = Table("A<br>B<br>C", cellStyle: "border:1pt solid blue"); // 62pt
+        var table = Table("A<br>B<br>C", cellStyle: "border:1pt solid blue"); // 61.5pt
         var pages = NLayout("<p style='margin-top:0;margin-bottom:0;font-size:10pt;line-height:2'>BEFORE</p><div style='padding:3pt;border:1pt solid red'>" + table + "</div>", o);
         Assert.That(pages, Has.Count.EqualTo(2));
-        Assert.That(pages[1].PaintBoxes.Single(b => b.X == 14).Top, Is.EqualTo(14));
+        Assert.That(pages[1].PaintBoxes.Single(b => b.X == 13.75).Top, Is.EqualTo(13.75));
         Assert.That(pages[1].PaintBoxes.Single(b => b.X == 10).Top, Is.EqualTo(10));
         TableStructureTests.Fails("<div style='padding-top:19pt'>" + table + "</div>", "FPDF1302", o);
     }

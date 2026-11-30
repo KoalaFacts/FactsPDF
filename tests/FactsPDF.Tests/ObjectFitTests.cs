@@ -112,8 +112,8 @@ public sealed partial class ObjectFitTests
         var pdf = Render("<img src='logo' style='display:block;width:100pt;height:100pt;padding:6pt;border:2pt solid #000;object-fit:cover'>");
         var match = Placement().Match(pdf);
         Assert.That(match.Success, Is.True);
-        // The clip is the 100pt content box inside 8pt of padding and border.
-        Assert.That(double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(28).Within(0.01));
+        // The clip is the 100pt content box inside 7.5pt of padding and border (2pt snaps to 1.5pt).
+        Assert.That(double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(27.5).Within(0.01));
         Assert.That(double.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture), Is.EqualTo(100).Within(0.01));
     }
 

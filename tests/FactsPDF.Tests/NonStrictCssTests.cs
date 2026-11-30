@@ -141,7 +141,7 @@ public sealed class NonStrictCssTests
     [TestCase("p{display:flex}")]
     [TestCase("p{font-style:oblique -10deg}")]
     [TestCase("p{transform:perspective(9px) rotateY(9deg)}")]
-    [TestCase("p{grid-template-areas:'a'}")]
+    [TestCase("p{column-span:2}")]
     [TestCase("p{background:url(x.png)}")]
     [TestCase("div{display:var(--missing, initial)}", "<div>x</div>")]
     [TestCase("p::first-line{color:red}")]

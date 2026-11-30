@@ -358,12 +358,10 @@ public sealed class SectionPageBreakTests
     [Test]
     public void UnsupportedBreakKindsAndTargetsRejectAndPreserveCustomerPdf()
     {
-        RejectAndRecover("<section style='page-break-before:left'>NO</section>", "FPDF1202");
-        RejectAndRecover("<section style='page-break-after:right'>NO</section>", "FPDF1202");
-        RejectAndRecover("<section style='break-after:avoid'>NO</section>", "FPDF1201");
-        RejectAndRecover("<section style='page-break-before:avoid'>NO</section>", "FPDF1202");
+        // Page sides, avoid and list breaks are supported since wave C15 (PagedMediaBreakTests).
         RejectAndRecover("<p>YES<span style='page-break-before:always'>NO</span></p>", "FPDF1201");
-        RejectAndRecover("<ol style='break-before:page'><li>NO</li></ol>", "FPDF1201");
+        RejectAndRecover("<table><tbody style='break-before:page'><tr><td>NO</td></tr></tbody></table>", "FPDF1201");
         RejectAndRecover("<section style='break-inside:left'>NO</section>", "FPDF1202");
+        RejectAndRecover("<section style='break-before:always'>NO</section>", "FPDF1202");
     }
 }

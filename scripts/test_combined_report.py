@@ -28,11 +28,11 @@ class CombinedReportTests(unittest.TestCase):
         gap = 11 - (1901 - 483) * 11 / 4096 + 2 * module.LIST_MARGIN
         self.assertEqual(module.row_groups(10, gap), [list(range(1, 11)), []])
         self.assertEqual([len(g) for g in module.row_groups(30, gap)], [10, 20, 0])
-        self.assertEqual([len(g) for g in module.row_groups(100, gap)], [10, 21, 21, 21, 21, 6])
+        self.assertEqual([len(g) for g in module.row_groups(100, gap)], [10, 22, 22, 22, 22, 2])
         # A block image (no gap) would keep one more row on the first page.
         self.assertEqual([len(g) for g in module.row_groups(30, 0)], [11, 19])
-        self.assertEqual(module.row_height(10), 54)
-        self.assertEqual(module.row_height(11), 32)
+        self.assertEqual(module.row_height(10), 53.5)
+        self.assertEqual(module.row_height(11), 31.5)
         self.assertEqual(module.reference_status(), 'pending-user-review')
 
 

@@ -135,7 +135,8 @@ public sealed class BlockGeometryTests
         Fails("<style>span{outline:1pt solid red}</style><span>A</span>", "FPDF1201");
         var painted = Box(HtmlDocumentReader.ReadTree(
             Reset + "<div style='border:1pt solid red'>A</div>", Page, default).Children.Single());
-        Assert.That(painted.BoxStyle.BorderTop.EffectiveWidth, Is.EqualTo(1),
+        // 1pt (1.33px) computes to 1px (0.75pt), as Chrome snaps border widths.
+        Assert.That(painted.BoxStyle.BorderTop.EffectiveWidth, Is.EqualTo(0.75),
             "M7 explicitly enables border on block elements.");
     }
 

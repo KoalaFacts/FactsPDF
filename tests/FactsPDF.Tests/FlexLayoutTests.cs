@@ -283,17 +283,32 @@ public sealed class FlexLayoutTests
     }
 
     [Test]
-    public void ARowABrowserWouldSplitFailsInsteadOfMoving()
-        => Fails("<div style='height:440pt'></div><div style='display:flex'><div>A<br>A<br>A<br>A</div><div>B</div></div>",
-            "FPDF1302");
+    public void ARowABrowserWouldSplitIsSplitBetweenPages()
+    {
+        // 20pt are left: the four-line item keeps two orphans, so all of it moves to page 2,
+        // while the one-line item stays at the bottom of page 1 (as Chrome splits each item).
+        var pages = Layout("<div style='height:440pt'></div><div style='display:flex'><div>A<br>A<br>A<br>A</div><div>B</div></div>");
+        Assert.That(pages, Has.Count.EqualTo(2));
+        Assert.That(Run(pages, "B").Baseline, Is.EqualTo(FirstBaseline - 440).Within(1e-9));
+        Assert.That(pages[0].Runs.Count(run => run.Text == "A"), Is.Zero);
+        Assert.That(pages[1].Runs.Count(run => run.Text == "A"), Is.EqualTo(4));
+        Assert.That(pages[1].Runs.First(run => run.Text == "A").Baseline, Is.EqualTo(FirstBaseline).Within(1e-9));
+    }
 
+    // A fixed-height box never fragments (as in block flow), so a row holding one taller than the
+    // page still fails where Chrome would slice the box.
     [Test]
-    public void ARowTallerThanThePageFails()
+    public void ARowWithAFixedHeightItemTallerThanThePageFails()
         => Fails("<div style='display:flex'><div style='height:470pt'>A</div></div>", "FPDF1302");
 
     [Test]
-    public void ItemsThatCannotShrinkToFitFail()
-        => Fails($"<div style='display:flex'><div>{new string('A', 20)}</div><div>{new string('B', 20)}</div></div>", "FPDF1302");
+    public void ItemsThatCannotShrinkToFitOverflowTheContainer()
+    {
+        // Each item keeps its 144pt min-content width; the second overflows the 260pt line.
+        var pages = Layout($"<div style='display:flex'><div>{new string('A', 20)}</div><div>{new string('B', 20)}</div></div>");
+        Assert.That(Run(pages, new string('A', 20)).X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(pages, new string('B', 20)).X, Is.EqualTo(164).Within(1e-9));
+    }
 
     [Test]
     public void HtmlFlexIsANoOpWhenTheBodyFillsThePage()
@@ -318,7 +333,6 @@ public sealed class FlexLayoutTests
     [TestCase("<div style='display:flex'><div style='flex:1 auto 2'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex'><div style='flex-grow:-1'>A</div></div>", "FPDF1202")]
     [TestCase("<div style='display:flex'><div style='order:1.5'>A</div></div>", "FPDF1202")]
-    [TestCase("<div style='display:flex;break-inside:avoid'><div>A</div></div>", "FPDF1201")]
     [TestCase("<style>.unused{flex-wrap:reverse}</style><p>A</p>", "FPDF1202")]
     public void UnsupportedFlexInputFailsWithoutOutput(string html, string code) => Fails(html, code);
 

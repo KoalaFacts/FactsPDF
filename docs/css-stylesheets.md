@@ -89,15 +89,24 @@ layout width, shift searchable text or change page count. Side outlines
 continue on page fragments, with top/bottom strokes only on first/last
 fragments. Default/none preserves existing PDF bytes.
 
-Widths are zero or 0.2–6pt; offsets 0–12pt. Both use physical
-pt/px/mm/cm/in/pc/q only. Solid/dashed/dotted/none and any supported colour,
-including [translucent colours](#translucent-colours), are accepted; negative, percentage, gradient and
-rounded-corner outlines reject, preserving output. Outside scoped panels no outline is ever painted,
-so resets that remove one (`a{outline:none}`, `img{outline:0}`,
-`outline-style:none|initial|unset`, any width, colour or offset) are dropped
-and leave the PDF bytes unchanged; an outline style that could paint there
-(`solid`, `dashed`, `dotted`, `inherit`) still fails `FPDF1201`
-(`OutlineNoneResetTests.cs`). This is not full CSS Outline.
+Paragraphs, headings and `pre` outside lists and tables take outlines too. Widths and offsets
+use physical pt/px/mm/cm/in/pc/q and are snapped to whole CSS pixels as Chrome computes them (see
+[border width snapping](#border-and-outline-width-snapping)); a width has no upper bound. A negative
+offset draws the outline inside the border box and stops at the box's centre on each axis (Chrome
+158: `-15px` on a 150x20px box insets it 15px and 10px); a negative offset that is not a whole number
+of pixels fails `FPDF1202`. `solid`, `dashed`, `dotted`, `double`, `groove`, `ridge`, `inset` and
+`outset` are accepted, with any supported colour including [translucent colours](#translucent-colours):
+Chrome paints the dashed and the banded styles as those borders of the outline box (the border box
+grown by the offset and the width), and so does FactsPDF, with the same
+[dashes and bands](#double-groove-ridge-inset-and-outset-borders). An outline that reaches past the
+sheet is cut off by the page, as in Chrome. Still failing: `outline-style:auto` (Chrome's focus
+ring) and `hidden` (`FPDF1202`), a groove, ridge, inset or outset outline in `currentcolor` (its
+Chrome shades are not measured, `FPDF1202`), em/rem/percentage widths and offsets (`FPDF1202`),
+outlines with rounded corners and outlines on lists, list items, tables, images and inline boxes
+(`FPDF1201`). Elsewhere no outline is ever painted, so resets that remove one (`a{outline:none}`,
+`img{outline:0}`, `outline-style:none|initial|unset`, any width, colour or offset) are dropped and
+leave the PDF bytes unchanged; an outline style that could paint there (any line style or
+`inherit`) still fails `FPDF1201` (`OutlineNoneResetTests.cs`).
 
 [44-record report](../examples/report-outlines.html),
 [independent longhand oracle](../examples/report-outlines-oracle.html),
@@ -594,14 +603,27 @@ them silently:
 - Without page options the CLI sets none, so a template's `@page` decides; the
   writer's defaults (A4, 36pt) apply to whatever `@page` leaves unset.
 
-Page selectors (`:first`, `:left`, `:right`, `:blank`) and named pages fail
-`FPDF1204`, as do the corner and side margin boxes (`@top-left-corner`,
+Page selectors choose the margin boxes of a page, as in Chrome. Page 1 is a right page
+(left-to-right progression) and the pages then alternate, so page 1 takes `@page`, `:right`
+and `:first`, even-numbered pages `@page` and `:left`, and the other odd pages `@page` and
+`:right`. Each box cascades over the rules that match the page by `!important`, then
+specificity (`:first` above `:left` and `:right` above no selector, CSS Paged Media 3
+section 4.2), then source order, so `@page :first{@top-center{content:none}}` removes the
+header from the first page only. Chrome 158 prints no blank page for a `left`, `right`,
+`recto` or `verso` break (they break like `page`), so a `:blank` rule never matches a
+printed page: it is validated and ignored. A page selector rule may hold only margin
+boxes: `size` or a margin in `:first`, `:left` or `:right` would give pages different
+geometries and fails `FPDF1204`. A counter other than `page` and `pages` in a margin box
+prints `0`, as in Chrome (the page context has no element counters).
+
+Named pages (`@page name`, the `page` property), other page selectors (`:nth()`, a
+selector list, two pseudo-classes) fail `FPDF1204`, as do the corner and side margin boxes (`@top-left-corner`,
 `@left-middle` and the others), other at-rules or nested rules inside `@page`,
 and an `@page` size or margin together with media features that read the page area. An `@page` inside a non-matching `@media` (`@media screen`) is ignored with its block. Other properties in `@page` (`padding`,
 `bleed`, `marks`, logical margins) or in a margin box (`text-align`,
 `vertical-align`, `width`, borders) fail `FPDF1201`. Other `size` forms,
-percentage or `auto` margins, margins that leave no page area, `counter()` of
-any other counter or style, `counters()`, `attr()`, `string()` and other
+percentage or `auto` margins, margins that leave no page area, `counter()` in
+another style than decimal, `counters()`, `attr()`, `string()` and other
 content values fail `FPDF1202`. `CssPageRuleTests.cs` pins byte equality with
 the equivalent writer options and furniture, cascade, inheritance, geometry,
 precedence and every failure.
@@ -936,6 +958,55 @@ Native AOT CLI/qpdf/Poppler gate; source ac6cec7000b308b403dd95abcd14441240b1f79
 No new private installable binary, reference-page approval, release, licence
 or customer access is implied. This is not full CSS Text conformance.
 
+## Block box sizing and overflow (wave C11)
+
+Measured against Chrome 158 print output (the c11 reference pack: 126 probe pages with DejaVu Sans) and
+pinned by `BlockBoxModelCloseOutTests.cs`. This section supersedes the narrower scopes of the fixed-height
+and minimum-height panel sections below where they disagree.
+
+- **Sizing keywords.** `width`, `min-width` and `max-width` take `min-content`, `max-content`,
+  `fit-content` and `stretch` (also `-webkit-min-content`, `-webkit-max-content`, `-webkit-fit-content` and
+  `-webkit-fill-available`) on block boxes: paragraphs, headings, `pre`, report panels, lists, list items,
+  `body` and rules. A keyword names the content-box width whatever `box-sizing` says: `min-content` is the
+  widest unbreakable piece, `max-content` the content on unbroken lines, `fit-content` max-content clamped to
+  the available width but never below min-content, and `stretch` fills the containing block less the
+  margins. Content is measured with the glyph widths the line wrapper uses, through nested blocks (their
+  margins, borders and padding), lists (with their marker padding), tables and flex and grid containers.
+  A keyword on a flex or grid item, an image, a table or a table part fails `FPDF1202`.
+- **Percentage heights.** `height`, `min-height` and `max-height` take percentages on block boxes. A
+  percentage refers to the containing block's content height when that height is definite (a length
+  height, or a percentage of a definite one, constrained by min-height and max-height); otherwise it
+  computes to `auto`, `0` or `none`, as in Chrome (`min-height` alone never makes a height definite). The
+  root's containing block is the page area, so `html,body{height:100%}` makes `height:50%` half the page
+  content height. `calc()` mixing a percentage and a length resolves the same way. Percentages on flex
+  and grid containers and items, inside a flex item or table cell without a definite ancestor height,
+  on images and on table cells and rows fail (`FPDF1201`/`FPDF1202`).
+- **max-height everywhere and `min-height:auto`.** `max-height` caps every block box (panels, paragraphs,
+  headings, lists, list items, `body`): content taller than the cap overflows it (or is clipped by
+  `overflow:hidden`/`clip`, adding no page) and what follows starts below the cap; `min-height` wins over
+  `max-height`, and both constrain `height`. `min-height:auto` is accepted (no minimum for a block). A
+  capped box whose content runs onto another page fails `FPDF1302`: Chrome ends the box at the cap and
+  continues the overflow on the next page while the following content stays on the earlier page.
+  `max-height` on flex and grid containers and items fails `FPDF1201`.
+- **Table cells and rows.** `height` on a `td`/`th` is a minimum height for its row (its content box plus
+  padding and borders, or its border box with `box-sizing:border-box`), and `height` on a `tr` is the
+  row's minimum height; the cell content keeps its vertical alignment. Chrome ignores `min-height` and
+  `max-height` on rows and cells, `width`, `min-width` and `max-width` on rows and row groups, and
+  `overflow` (and `overflow-clip-margin`) on rows, row groups and columns: those declarations are
+  validated and change nothing. Percentage cell and row heights fail `FPDF1202`; heights on tables and
+  row groups and min/max widths on cells, columns and captions still fail `FPDF1201`.
+- **Rounded clips and `overflow-clip-margin`.** A box with `border-radius` that clips both axes clips to
+  its inner rounded edge (each corner radius less the adjacent border widths, elliptical when they differ);
+  one clipping axis clips to straight edges, as in Chrome. `overflow-clip-margin` takes `content-box`,
+  `padding-box` or `border-box` and a non-negative length in either order: on an axis that computes to
+  `clip` it moves the clip edge to that box and outsets it by the length (rounded corners grow by the
+  length too); `hidden` ignores it. Percentages and other boxes fail `FPDF1202`.
+- **Still failing.** `overflow:scroll` and an overflowing `auto` axis fail `FPDF1201` (Chrome prints
+  platform-specific scrollbars). A fixed-height or minimum-height box is still moved whole to the next
+  page where Chrome would split it at the page end, and a fixed-height box whose content overflows across
+  a page fails `FPDF1302`. html width, padding and border, and table, row group and caption heights are
+  not implemented.
+
 ## Current-source fixed-height report panels
 
 **Exact scope:** Controlled `div`, `section`, `article`, `blockquote` report
@@ -1029,7 +1100,8 @@ outside lists/tables support the one-to-four-value physical `border-radius`
 shorthand. The physical `border-top-left-radius`,
 `border-top-right-radius`, `border-bottom-right-radius` and
 `border-bottom-left-radius` longhands each set one independent corner.
-Every value is zero or 0.25–72pt in `pt`, `px`, `mm`, `cm`, or `in`. Two values alternate opposite corners (TL/BR and TR/BL); three values
+Every value is zero or 0.25–72pt in `pt`, `px`, `mm`, `cm`, `in`, or `em` (the element's font
+size) and `rem` (the root's). Two values alternate opposite corners (TL/BR and TR/BL); three values
 assign TL, TR/BL, BR; four values assign TL, TR, BR, BL clockwise. Actual
 opaque PDF backgrounds and uniform solid border rings use separate cubic
 curves at each corner. Overlapping arcs are proportionally fitted to the
@@ -1046,7 +1118,7 @@ inheriting other values. Unmatched declarations and losing values are
 still validated. Output budget and destination protection remain active.
 
 Percentages, elliptical `/` radii (including two axes in one corner
-longhand), `em`/`rem`, box radii on table cells, images, lists or inline
+longhand), box radii on table cells, images, lists or inline
 elements, nonuniform/missing,
 dashed/dotted borders, CSS background clipping, full CSS Backgrounds &
 Borders and browser layout are **not** implemented; incompatible input
@@ -1189,8 +1261,8 @@ Border widths remain the existing nonnegative, bounded absolute values and
 thin/medium/thick; colours use the existing RGB (with alpha) and `currentcolor`
 rules. There is no new element applicability, font synthesis or layout mode.
 
-A nonzero dashed edge paints a PDF stroke with butt caps and an on/off
-pattern of three times the resolved border width each. A dotted edge uses
+A nonzero dashed edge paints Chrome's fitted dashes
+([dashed sides](#double-groove-ridge-inset-and-outset-borders)). A dotted edge uses
 round caps and a zero-approaching on segment with an off gap of twice the
 width, creating visible circular marks. Each stroke is contained in the
 existing border rectangle, charged as one display command, and enclosed
@@ -1206,9 +1278,9 @@ Only the supported patterns are painted. `hidden` is `none`; `double`,
 [painted as mitred bands](#double-groove-ridge-inset-and-outset-borders). Arbitrary `border-image`,
 `border-radius` with dashed/dotted/asymmetric borders, invalid mixed shorthand terms and out-of-scope elements
 fail with existing `FPDF1201/1202`; impossible widths with `FPDF1302`,
-display-command limits with `FPDF1401`. Sub-millipoint patterned strokes
-that would round to an invisible PDF linewidth fail `FPDF1302` instead
-of silently turning into a hairline. Invalid input never overwrites a
+display-command limits with `FPDF1401`. Border widths are snapped to whole
+CSS pixels first (a width below 1px is 1px), so no patterned stroke is thinner
+than 0.75pt. Invalid input never overwrites a
 previous PDF file; subsequent valid conversions recover normally.
 
 The [76-record multipage report](../examples/report-patterned-borders.html)
@@ -1219,6 +1291,15 @@ check cascade, all sides, exact solid byte preservation, cross-page borders,
 resource limits and invalid values. That is scoped engineering evidence,
 **not** human page approval, release, or full CSS Borders conformance.
 
+## Border and outline width snapping
+
+Chrome computes every border width and outline width in whole CSS pixels: a width between 0 and 1px
+becomes 1px and any other width is floored (measured in Chrome 158's print output, C10 reference
+pack `width-snap-*`). FactsPDF computes them the same way, in layout and in paint: `1pt` (1.33px)
+is 1px (0.75pt), `2pt` is 2px (1.5pt), `3pt` is exactly 4px, `0.5px` is 1px, `2.5px` is 2px, and
+`thin`/`medium`/`thick` stay 1px/3px/5px. A positive `outline-offset` is floored the same way. Text
+and boxes after a snapped border move accordingly (`ChromeBorderGeometryTests.cs`).
+
 ## Double, groove, ridge, inset and outset borders
 
 `border-style`, its side longhands, the LTR logical style longhands and every `border` shorthand
@@ -1227,11 +1308,12 @@ painted: report panels, paragraphs and headings, inline boxes, list items, image
 in the separated border model. They print as Chrome prints them (Blink's box border painter,
 `BorderBands.cs`):
 
-- A box with such a side paints **every side** as a filled polygon between the outer and the inner
-  border edge, **mitred** along the diagonals from the outer to the inner corners (a solid side of
-  the same box too), so adjacent sides of different colours or shades meet on a diagonal as in
-  Chrome. Each band meets the adjacent side at the same fraction of that side's width, so the bands
-  of all four sides join into rings.
+- A box with such a side, with a `dashed` side, or with solid sides of different colours (a
+  transparent side counts as its own colour) paints **every side** as a filled polygon between the
+  outer and the inner border edge, **mitred** along the diagonals from the outer to the inner corners,
+  so adjacent sides of different colours or shades meet on a diagonal as in Chrome. Each band meets
+  the adjacent side at the same fraction of that side's width, so the bands of all four sides join
+  into rings. A box whose painted sides share one colour and style keeps the plain rectangles.
 - `double` is two stripes of the border colour, each round(width / 3) whole CSS pixels, at the
   outer and at the inner edge (3px: 1px stripes and a 1px gap; 4px: 1px stripes, a 2px gap; 5px:
   2px stripes, a 1px gap). Narrower than 3px it is solid, as in Blink.
@@ -1239,31 +1321,35 @@ in the separated border model. They print as Chrome prints them (Blink's box bor
   its outer half as `inset` and its inner half as `outset`, a ridge the reverse.
 - `inset` paints the top and left sides in the dark shade and the bottom and right sides in the
   lit shade; `outset` the reverse.
-- The lit shade is the border colour and the dark shade its Blink `Color::Dark()` (every channel
-  scaled by (v - 0.33) / v, v the largest channel). Black and gray (`#808080`) print as `#eeeeee`
-  and `#9a9a9a`, as the iframe's and the hr's inset borders measured against Chrome.
+- The shades, measured in Chrome 158 for 26 colours (`shade-*`): a colour no further from black
+  than `#202020` (squared RGB distance) is first lightened with Blink's `Color::Light()` and is its
+  own dark shade; any other colour's dark shade is `Color::Dark()` (every channel scaled by
+  (v - 0.33) / v, v the largest channel). The lit shade is `Color::Light()` (channels scaled by
+  min(1, v + 0.33) / v; black becomes `#545454`) of that colour when it is further from white than
+  `#ececec`, else the colour itself. So black prints `#545454`/`#a8a8a8`, red `#ab0000`/`#ff0000`
+  and `#336699` `#172e45`/`#4f9eee`. A translucent colour keeps its alpha. A side whose colour is
+  `currentcolor` uses `#eeeeee` whatever the text colour (WebKit's legacy rule: `#9a9a9a`/`#eeeeee`).
 - A page fragment that continues a box has no top or bottom side and an inline box fragment that
   continues on another line no left or right side; the sides beside them end square there.
 - The bands are artifacts in Tagged PDF, like every border, and each band is one display command.
 
+A `dashed` side is dashes along its whole outer length, clipped to its mitred polygon: each dash is
+three widths long with a gap of two widths below 3px, two widths with a gap of one width from 3px,
+and the gap is stretched or shrunk to the nearer of the two dash counts that start and end the side
+with a dash (Blink's `SelectBestDashGap`; Chrome 158 prints a 3px dashed 206px side as 23 dashes with
+3.09px gaps). A side shorter than two dashes and a gap is solid. Each dashed side is one display
+command; a dashed border never fails for being thin or short.
+
 Still failing:
 
-- a `groove`, `ridge`, `inset` or `outset` side whose colour is not black, gray or an opaque light
-  colour with every channel at least `#ee` fails `FPDF1202`: Chrome substitutes `#eeeeee` for black
-  and gray but paints `#f0f0f0` with its own shade, and where it switches, and what it does with a
-  chromatic colour, is not measured yet (the fieldset's user-agent groove keeps any author colour,
-  as before);
-- a `double`, `groove` or `ridge` side that is not a whole number of CSS pixels wide (`2pt`,
-  `1pt`) fails `FPDF1202`: Chrome snaps such widths to whole pixels before splitting them, which
-  this engine does not do; `inset` and `outset` take any width;
-- a `dashed` or `dotted` side in the same box as one of these styles fails `FPDF1201`;
+- a `dotted` side in the same box as a `double`, `groove`, `ridge`, `inset` or `outset` side fails
+  `FPDF1201`; `dotted` sides keep their round-capped strokes, which differ from Chrome's square dots
+  below 4px;
 - with `border-radius` they fail `FPDF1201` (rounded borders stay four equal solid sides);
-- in a `border-collapse:collapse` table they fail `FPDF1201`;
-- outlines stay `solid`, `dashed` and `dotted`: `outline-style` `double`, `groove`, `ridge`,
-  `inset`, `outset` and `auto` (Chrome's focus ring) fail `FPDF1202`.
+- in a `border-collapse:collapse` table they fail `FPDF1201`.
 
-Pinned by `BorderBandTests.cs`; the fieldset's groove is now drawn by the same code
-(`DetailsSummaryFieldsetTests.cs`).
+Pinned by `BorderBandTests.cs`, `ChromeBorderGeometryTests.cs` and `ReportPatternedBorderTests.cs`;
+the fieldset's groove is drawn by the same code (`DetailsSummaryFieldsetTests.cs`).
 
 ## Current-source inherited report text flow
 
@@ -1671,11 +1757,16 @@ synthetic pages:
   and when taller than a page continues with its repeated header. A kept row
   keeps the behaviour in [Table rows](#table-rows).
 
-**Not supported:** `break-inside:avoid` on a flex or grid container (a flex
-or grid row is already kept whole), on inline elements, `tbody`, `tfoot`,
-`td`, `th` and other table parts, and anywhere inside a table cell, which
-break by cell lines (`FPDF1201`); other values such as `avoid-page` and
-`avoid-column` (`FPDF1202`). A kept box that cannot be placed even on a fresh
+A flex or grid container with `break-inside:avoid` moves whole like a panel
+(Chrome C15 pack `break-inside-flex`, `break-inside-grid`). On a `td` or `th` it
+keeps the whole row, exactly like the same declaration on the `tr` (Chrome moves
+the row: `break-inside-td`). `avoid-page` is `avoid` on paged media;
+`avoid-column` keeps nothing, because a report never has a multi-column
+container (`break-inside-avoid-page`, `break-inside-avoid-column`).
+
+**Not supported:** `break-inside:avoid` on inline elements, `tbody`, `tfoot`
+and anywhere inside a table cell, which break by cell lines (`FPDF1201`);
+`avoid-region` and other values (`FPDF1202`; Chrome rejects `avoid-region`). A kept box that cannot be placed even on a fresh
 page (a fixed `height` taller than the page, a row taller than the page that
 FactsPDF keeps whole) fails `FPDF1302`. A `break-after:avoid` heading before a
 kept box does not travel with it (Chrome moves the heading too); put the
@@ -1702,9 +1793,10 @@ declaration. A kept last row split only to carry the table's bottom
 padding/border fails `FPDF1302` at the row, because Chrome keeps it whole and
 paints that decoration past the page bottom. Rows without the declaration keep
 splitting as described in [tables](tables.md#long-descriptions-across-pages).
-`tbody`, `tfoot`, `td`, `th` and `table` still fail `FPDF1201`;
-`avoid-page`, `avoid-column` and other values fail `FPDF1202`
-(`TableRowBreakInsideTests.cs`).
+A `td` or `th` with `break-inside:avoid` keeps its row the same way. `tbody`,
+`tfoot` and `table` still fail `FPDF1201`; values other than `auto`, `avoid`,
+`avoid-page` (= `avoid`) and `avoid-column` (keeps nothing) fail `FPDF1202`
+(`TableRowBreakInsideTests.cs`, `PagedMediaBreakTests.cs`).
 
 ## Relative positioning
 
@@ -1822,8 +1914,8 @@ legacy declaration compete for the same physical break slot.
 .signoff { break-before: auto; }
 ```
 
-Not left/right/recto/verso, column boundaries, named pages or CSS Paged
-Media. `break-inside:avoid` is defined in [its own section](#break-inside-avoid). Unsupported values and
+See [Break values, lists, rows and avoid](#break-values-lists-rows-and-avoid) for the page-side
+values, list and row breaks and `avoid`. `break-inside:avoid` is defined in [its own section](#break-inside-avoid). Unsupported values and
 applicability reject with `FPDF1201/1202` before replacing a customer's
 PDF. Source `67566764419232585632d8ea6f2106aeeeff2f70` adds
 `SectionPageBreakTests.cs`, the
@@ -1833,6 +1925,48 @@ and a native qpdf/Poppler PDF geometry/page/text/failure witness.
 Real source implementation and a test route are not a new installable
 candidate, legal rights or human PDF approval. Check exact-head CI and
 independent review separately.
+
+## Break values, lists, rows and avoid
+
+Measured on the Chrome 158 C15 reference pack (headless `--print-to-pdf`):
+
+- **Page sides.** `left`, `right`, `recto` and `verso` (and the legacy
+  `page-break-before/after:left|right`) break exactly like `page`: Chrome 158
+  inserts no blank page to reach a page side (`break-right` prints two pages,
+  not three) and a side break on the first box breaks nothing. They only decide
+  which `@page :left`/`:right` rules apply, which follow the page number anyway.
+- **Column values.** `column` and `avoid-column` act only inside a multi-column
+  container, which a report never has, so they break and avoid nothing
+  (`break-column` prints one page). Chrome rejects `region`, `avoid-region`,
+  `all` and `always` on `break-before`/`break-after`; they fail `FPDF1202`
+  (`always` stays the legacy `page-break-*` synonym of `page`).
+- **Lists and rows.** `ul`, `ol`, `menu`, `li` and panels inside lists take
+  `break-before`/`break-after:page`; a list item starts the next page with its
+  marker. A `tr` takes them between rows: the fragment ends there and the next
+  page repeats the header; on the first body row the break is before the table
+  and on the last row after it (CSS Fragmentation 3 propagates a box's first and
+  last breaks to its parent's edges). Chrome ignores forced breaks on `td` and
+  `th`, so they are validated and dropped.
+- **avoid.** `break-before:avoid`, `break-after:avoid` and `avoid-page` work on
+  paragraphs, headings, panels, lists and list items outside tables. The
+  boundary includes the breaks of every box closing before it and every box
+  opening after it, so a last child's `break-after:avoid` reaches its parent's
+  end and a first child's `break-before:avoid` its parent's start. When the page
+  would break exactly there, FactsPDF breaks before the unit that precedes the
+  boundary instead, as Chrome takes the last earlier break that violates
+  nothing: a single-line block or a short paragraph moves to the next page with
+  what follows (`avoid-after-single`), only the last paragraph of a panel moves
+  (`avoid-after-panel`), and a chain of avoids moves together (`avoid-chain`).
+  A unit already at the top of its page stays, and the avoided break is taken
+  (`avoid-no-earlier`). A forced break wins over an avoid. When the unit before
+  the boundary would itself be broken by Chrome (a paragraph of `orphans` +
+  `widows` lines or more, a table, a flex or grid row, or content already split
+  across pages) the conversion fails `FPDF1302`. Headings with
+  `break-after:avoid` followed by a paragraph in the same container keep their
+  [bounded heading keep](heading-pagination.md); avoid on a `tr` fails
+  `FPDF1202`, and breaks on a paragraph in a table cell fail `FPDF1201`.
+
+Tests: `PagedMediaBreakTests.cs`.
 
 FactsPDF now accepts embedded CSS stylesheets in addition to inline styles. This is a bounded, strict implementation for controlled document templates, not full browser CSS. It does not add a new markup language or a browser dependency. The previous font, Unicode and optional subsetting paths are reused.
 
@@ -3280,46 +3414,100 @@ and is pinned by `BlockMarginCollapseTests`.
 
 ## Current-source grid columns
 
-`display:grid` on an ordinary report panel, an `li` or `body` places its
-children — child blocks, images, paragraphs, and each inline child and text
-run — row by row into the columns of `grid-template-columns`, creating
-auto-sized rows as needed (CSS Grid Layout with auto-placement only):
+`display:grid` on an ordinary report panel, an `li` or `body` lays its
+children — child blocks, images, tables, paragraphs, and each inline child and
+text run — out with CSS Grid Layout (levels 1 and 2 without subgrid), as Chrome
+prints it:
 
-- **Columns.** `grid-template-columns` takes one track per value: a length or
-  percentage of the container's content width (`em`/`rem` too), `Nfr` or
-  `auto`; `none` (the initial value) is one `auto` column. Widths follow the
-  track sizing algorithm for single-span items: `auto` and `fr` tracks start at
-  their items' min-content contributions, `auto` tracks then grow to their
-  max-content contributions, `fr` tracks share the space left (a track whose
-  minimum exceeds its share keeps its minimum), and with `justify-content`
-  `normal` (or `stretch`) any space still free stretches the `auto` tracks.
-  Other `justify-content` values place the columns (`start`, `end`, `center`,
+- **Explicit grid.** `grid-template-columns` and `grid-template-rows` take track
+  lists: lengths and percentages (`em`/`rem` too), `Nfr`, `auto`, `min-content`,
+  `max-content`, `minmax(min, max)`, `fit-content(length)`, `repeat(N, ...)`,
+  `repeat(auto-fill, ...)` and `repeat(auto-fit, ...)` of fixed sizes (as many
+  repetitions as fit the container, at least one; `auto-fit` collapses the
+  empty ones and their gaps), and `[line names]`. `grid-template-areas` names
+  rectangles of cells (`.` is an empty cell). The `grid-template` and `grid`
+  shorthands lower to these longhands (and `grid` to `grid-auto-*`).
+- **Placement.** `grid-row`, `grid-column` and `grid-area` (and the
+  `-start`/`-end` longhands) take line numbers (negative from the end), line
+  names (`name`, `name 2`, an area's `name-start`/`name-end`), `span N` and
+  `span name`; lines past the explicit grid create implicit tracks on either
+  side, sized by `grid-auto-rows`/`grid-auto-columns` (a list cycles).
+  The rest are auto-placed by `grid-auto-flow` `row` or `column`, sparse or
+  `dense`, in `order`-modified document order.
+- **Track sizing.** Columns, then rows from the items' heights at their column
+  widths, follow the track sizing algorithm: intrinsic tracks from their items'
+  min-content and max-content contributions, spanning items distributed over
+  the tracks they span by increasing span, items crossing flexible tracks into
+  those tracks, free space to tracks below their limits, `fr` tracks sharing
+  what is left (a track whose minimum exceeds its share keeps it; rows of an
+  automatic height take the largest ratio of their content), and with
+  `justify-content`/`align-content` `normal` or `stretch` the free space
+  stretching `auto` tracks. Fixed tracks wider than the container overflow it.
+- **Container size.** `height` gives the rows a definite size (`fr` rows,
+  stretching, percentage rows and gaps); `min-height` stretches `auto` rows;
+  `max-height` caps the box and the rows overflow it. `justify-content` and
+  `align-content` place the tracks (`start`, `end`, `center`,
   `space-between`, `space-around`, `space-evenly`).
-- **Gaps.** `column-gap` separates columns; `row-gap` separates rows (a
-  percentage row gap is zero, since the height is indefinite).
-- **Items.** `justify-items`/`justify-self` (`normal`, `stretch`, `start`,
-  `end`, `center`, `left`, `right`) place an item in its column: stretch fills
-  it unless the item has a `width`, the others use the fit-content width.
-  `align-items`/`align-self` place it in its row as in a flex line (`stretch`,
-  `start`, `end`, `center`, `baseline`). An image keeps its own size and starts
-  its area under the normal alignments. `order` changes the placement order. A
-  grid `li` is not a list item: no marker, not numbered.
-- **Pagination.** Each row is placed whole; a page may break between rows, and
-  the row gap at that break is dropped. A row that does not fit the rest of the
-  page moves to the next page when every item in it is a single paragraph of at
-  most three lines, and otherwise fails `FPDF1302`, like a flex row.
-- **Initial values accepted:** `grid-template-rows` and `grid-template-areas`
-  `none`, `grid-auto-flow:row`, `grid-auto-rows`/`grid-auto-columns` `auto`,
-  and `grid-column`, `grid-row`, `grid-area` and their `-start`/`-end`
-  longhands at `auto`.
-- **Not supported:** `repeat()`, `minmax()`, `fit-content()`,
-  `min-content`/`max-content` tracks, named lines, explicit placement, spans,
-  named areas, explicit rows, `dense` or column flow, sized implicit tracks and
-  `inline-grid` (`FPDF1202`); grid on `html`, paragraphs or inside tables, a
-  grid container with `height` or `min-height` and `break-inside:avoid` on one
-  (`FPDF1201`); columns whose fixed sizes and content
-  minimums cannot fit (`FPDF1302`). See
-  [`GridLayoutTests`](../tests/FactsPDF.Tests/GridLayoutTests.cs).
+- **Gaps.** `column-gap` and `row-gap`; a percentage row gap of an automatic
+  height resolves, as in Chrome, against the height computed without it.
+- **Items.** `justify-items`/`justify-self` and `align-items`/`align-self`
+  (`stretch`, `start`, `end`, `center`, `baseline`, `last baseline`, `safe`
+  positions) place an item in its area; an image keeps its size under the
+  normal alignment. A grid `li` is not a list item.
+- **Pagination.** Rows that no item spans across are separate units; a page may
+  break between them, and the row gap at the break is dropped. A row of short
+  items that does not fit moves to the next page; any other single row is split
+  between pages like a flex line (see above). A group of rows joined by a
+  spanning item, and a grid with a `height`, a `min-height` that leaves free
+  space, a `max-height` it reaches, distributed `align-content` space or a
+  percentage row gap of an automatic height, is one unit that moves or fails
+  `FPDF1302`.
+- **Limits.** At most 1000 tracks in a template, an item span of 1000 tracks,
+  4000 tracks across the flow and 10000 along it; an automatic repetition that
+  would exceed them, and hostile placement that would exceed the auto-placement
+  work budget, fail `FPDF1302`.
+- **Not supported:** `subgrid`, `masonry`, auto repetitions of flexible or
+  intrinsic tracks and line numbers beyond ±10000 (`FPDF1202`);
+  grid on `html`, paragraphs or inside tables (`FPDF1201`); vertical `auto` margins on items (`FPDF1202`, as everywhere).
+  See [`GridLayoutTests`](../tests/FactsPDF.Tests/GridLayoutTests.cs) and
+  [`GridTemplateTests`](../tests/FactsPDF.Tests/GridTemplateTests.cs).
+
+## Multi-column layout
+
+`column-count`, `column-width` or `columns` on a report panel or `body` lays its
+content out in columns (CSS Multi-column Layout 1), as Chrome prints it:
+
+- **Columns.** The count and width follow the specification: with only a count,
+  that many columns share the width; with a width, as many columns as fit (at
+  least one) stretch to fill it, capped by a count. `column-gap` separates them
+  (`normal` is 1em). Inside, content is laid out by ordinary block layout in
+  each column, so breaks between columns keep `orphans`, `widows`,
+  `break-inside:avoid` and heading keeps, a box split between columns paints as
+  slices, and the first child's top margin stays inside the container.
+- **Fill.** Columns are balanced to the smallest height that holds the content
+  (`column-fill:balance`, and `auto` without a height); with a `height`,
+  `column-fill:auto` fills each column in turn to that height and `balance`
+  balances within it.
+- **Spanners.** A direct child with `column-span:all` spans every column: the
+  columns before it are balanced above it and those after it below.
+- **Rules.** `column-rule` (and its `-width`, `-style`, `-color` longhands)
+  draws `solid`, `dashed`, `dotted` or `double` rules centred in the gaps, a
+  whole number of CSS pixels wide (2pt prints 1.5pt, as in Chrome), only before
+  a column that holds content; `none` and `hidden` draw nothing.
+- **Pagination.** A row of columns that does not fit the rest of the page fills
+  the space left, continues on full pages, and balances its last page; a
+  spanner moves whole.
+- **No-ops.** Column properties on a flex or grid container, and on elements
+  that cannot be multi-column containers, change nothing, as in Chrome.
+- **Not supported:** `column-span` with a number, `column-fill:balance-all`,
+  `columns` with a row gap, the rule styles `groove`, `ridge`, `inset` and
+  `outset` (`FPDF1202`); columns on paragraphs, headings, lists or inside tables,
+  a multi-column container inside another, a spanner below a direct child, a
+  forced page break inside columns, content overflowing a `height` or
+  `max-height` into extra columns, spanners together with a `height` or
+  `max-height`, and sizing a multi-column container from its content (`FPDF1201`);
+  content whose display commands exceed the document's limit (`FPDF1401`). See
+  [`MultiColumnLayoutTests`](../tests/FactsPDF.Tests/MultiColumnLayoutTests.cs).
 
 ## Current-source `::before` and `::after` generated content
 
@@ -3440,20 +3628,33 @@ and `display` other than `inline`, `block`, `flex` and `none`
   `column-reverse` stacks items from the bottom. A multi-line column container
   with a `height` wraps items into columns side by side, `column-gap` apart
   and placed by `align-content`.
-- **Pagination.** The lines of a multi-line row container with an automatic
-  height, and the items of a column container with an automatic height, are
-  separate units: the page may break between them, and the gap at a break is
-  dropped. A unit that does not fit the rest of the page moves to the next page
-  only if each of its items is a single paragraph of at most three lines —
-  which a browser also moves whole under the default `orphans`/`widows` of 2 —
-  and otherwise fails `FPDF1302`, because a browser would split it. Every other
-  container is one unit: a single-line row, a container with a `height` or a
-  `min-height` that leaves free space, and any container whose visual order
-  differs from document order (`order`, `wrap-reverse`, `column-reverse`); a
-  browser would break such a container between lines or items, so when it
-  does not fit the rest of the page it fails `FPDF1302` unless it is one line
-  of short items. Units taller than a page, items that cannot shrink to the
-  container and items taller than a fixed-height container fail `FPDF1302`.
+- **Pagination.** The lines of a row container with an automatic height (one
+  line or several), and the items of a column container with an automatic
+  height, are separate units: the page may break between them, and the gap at
+  a break is dropped. A unit that does not fit the rest of the page moves to
+  the next page when each of its items is a single paragraph of at most three
+  lines (as a browser moves it under the default `orphans`/`widows` of 2).
+  Otherwise a row line is split between pages as Chrome splits it: every item
+  is laid out again across the pages on its own (keeping its own orphans,
+  widows and breaks), the line's slice on the first page reaches the bottom of
+  that page, each later slice fills a page, and the last ends with the items
+  that reach it; a stretched item's box is extended to the end of every slice.
+  Splitting needs block and text items placed at the start of the line or
+  stretched: a line with an image or table item fails `FPDF1302`, a centred or
+  end-aligned item `FPDF1201`, and a fixed-height item (which never fragments)
+  taller than the space left `FPDF1302`. An item taller than a page is split the
+  same way. Every other container is one unit: a container with a `height` or
+  a `min-height` that leaves free space, a column container's items when they
+  do not fit, and any container whose visual order differs from document order
+  (`order`, `wrap-reverse`, `column-reverse`); when it does not fit the rest of
+  the page it fails `FPDF1302` unless it is one line of short items.
+- **Overflow.** Items that cannot shrink below their min-content widths
+  overflow the line, and a fixed-height single-line container's taller items
+  overflow it, placed as Chrome places them: `justify-content` and
+  `align-items` apply unsafely (`center` and `end` move items past the start
+  edge), `safe` falls back to `start`, and `space-between` to `flex-start`; a
+  line wider than the page shrinks the printed page as other overflow does.
+  `space-around` and `space-evenly` on an overflowing line fail `FPDF1302`.
 - **Reading order.** Boxes paint in order-modified document order, while text,
   list markers and figures are emitted in document order, so a Tagged PDF's
   structure keeps the items in DOM order as a browser's reading order does.
@@ -3462,15 +3663,14 @@ and `display` other than `inline`, `block`, `flex` and `none`
   `flex-direction`, `flex-wrap`, gaps and `width:100%`) is accepted where
   `body` is the single item and its max-content width fills the page, which
   makes it exactly the block layout; a narrower body fails `FPDF1201`.
-- **Not supported:** `inline-flex` (`FPDF1202`); `display:flex` on
+- **Not supported:** `display:flex` on
   `p`/`pre`/headings, lists or inside tables, except on the items of a list in
   a table cell (`FPDF1201`); images and tables as items of a column container,
   stretched items in a multi-line column container, `max-height` on a
   multi-line column container with an automatic height, `last baseline` in a
   `wrap-reverse` container, and content sizing of a multi-line column
   container with a `height` (`FPDF1201`); baseline values of `align-content`
-  (`FPDF1202`); `break-inside:avoid` on a flex container (`FPDF1201`);
-  percentage vertical margins on flex items and a percentage `text-indent` in
+  (`FPDF1202`); percentage vertical margins on flex items and a percentage `text-indent` in
   a content-sized item (`FPDF1201`).
 
 Flex properties on elements that are not flex containers or items change
@@ -3593,7 +3793,10 @@ and `word-break:break-word` break a word only when no earlier opportunity fits.
 **Overflow.** A word, line, box or image wider than its box overflows it instead of failing `FPDF1302`; a line always holds at
 least one unbreakable unit. Content that spills past the right edge of the page area prints scaled down, as in Chrome: the
 document is laid out again on a page as much wider as the overflow (at most 1.5 times) and printed at the original size
-(`PdfOptions.PrintShrink`). Overflow beyond that is cut off by the page. Page headers, footers and numbers cannot be combined
+(`PdfOptions.PrintShrink`). The overflow is Chrome's layout overflow, so the border box of every block counts whether it
+paints or not (an unpainted `div` 350pt wide on a 260pt page area prints at 260/350, like a painted one); a margin does not
+(`width:240pt;margin-right:60pt` fits), and nothing inside a box that clips (`overflow:hidden`) or transforms counts beyond
+that box (measured on the Chrome 158 C15 reference pack, `shrink-*` cases). Overflow beyond that is cut off by the page. Page headers, footers and numbers cannot be combined
 with a scaled page (`FPDF1302`). Zero-width spaces, joiners, the word joiner and variation selectors advance nothing and paint
 nothing; a zero-sized image keeps an empty box and paints nothing; supplementary Han (planes 2 and 3), CJK compatibility forms and the enclosed and radical blocks are accepted.
 

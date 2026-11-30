@@ -24,18 +24,18 @@ public sealed class TableRowFragmentationTests
         var html = ThreeCells(); var pages = Layout(html, Page);
         Assert.That(pages, Has.Count.EqualTo(3));
         Assert.That(pages.Select(p => p.Runs.Count(r => r.Text.StartsWith('L'))), Is.EqualTo(new[] { 5, 5, 2 }));
-        Assert.That(Baselines(pages[0], "L"), Is.EqualTo(new double[] { 34, 46, 58, 70, 82 }));
-        Assert.That(Baselines(pages[1], "L"), Is.EqualTo(new double[] { 33, 45, 57, 69, 81 }));
-        Assert.That(Baselines(pages[2], "L"), Is.EqualTo(new double[] { 33, 45 }));
+        Assert.That(Baselines(pages[0], "L"), Is.EqualTo(new double[] { 33.25, 45.25, 57.25, 69.25, 81.25 }));
+        Assert.That(Baselines(pages[1], "L"), Is.EqualTo(new double[] { 32.5, 44.5, 56.5, 68.5, 80.5 }));
+        Assert.That(Baselines(pages[2], "L"), Is.EqualTo(new double[] { 32.5, 44.5 }));
         Assert.That(pages.SelectMany(p => p.Runs).Where(r => r.Text.StartsWith('L')).Select(r => r.Text),
             Is.EqualTo(Enumerable.Range(1, 12).Select(i => $"L{i:00}")));
         Assert.That(pages.SelectMany(p => p.Runs).Count(r => r.Text == "ID"), Is.EqualTo(1));
         Assert.That(pages.SelectMany(p => p.Runs).Count(r => r.Text == "9"), Is.EqualTo(1));
-        Assert.That(pages.SelectMany(p => p.Runs).Where(r => r.Text.StartsWith('L')).Select(r => r.X), Is.All.EqualTo(51));
-        Assert.That(pages.Select(p => p.Runs.Single(r => r.Text == "HEAD").Baseline), Is.All.EqualTo(80));
+        Assert.That(pages.SelectMany(p => p.Runs).Where(r => r.Text.StartsWith('L')).Select(r => r.X), Is.All.EqualTo(50.75));
+        Assert.That(pages.Select(p => p.Runs.Single(r => r.Text == "HEAD").Baseline), Is.All.EqualTo(80.25));
         var cells = pages.Select(p => p.PaintBoxes.Where(b => b.Width == 120).Single()).ToArray();
-        Assert.That(cells.Select(b => b.Top), Is.EqualTo(new double[] { 24, 24, 24 }));
-        Assert.That(cells.Select(b => b.Top + b.Height), Is.EqualTo(new double[] { 85, 84, 49 }));
+        Assert.That(cells.Select(b => b.Top), Is.EqualTo(new double[] { 23.5, 23.5, 23.5 }));
+        Assert.That(cells.Select(b => b.Top + b.Height), Is.EqualTo(new double[] { 84.25, 83.5, 48.25 }));
         Assert.That(cells.Select(b => b.IsFirstFragment), Is.EqualTo(new[] { true, false, false }));
         Assert.That(cells.Select(b => b.IsLastFragment), Is.EqualTo(new[] { false, false, true }));
         Assert.That(Commands(pages), Is.EqualTo(68));
@@ -69,11 +69,11 @@ public sealed class TableRowFragmentationTests
         Assert.That(pages, Has.Count.EqualTo(2));
         Assert.That(pages[0].Images, Is.Empty);
         var placed = pages[1].Images.Single();
-        Assert.That(placed.Image, Is.SameAs(image)); Assert.That(placed.X, Is.EqualTo(13));
-        Assert.That(placed.Top, Is.EqualTo(25)); Assert.That(placed.Width, Is.EqualTo(24)); Assert.That(placed.Height, Is.EqualTo(24));
+        Assert.That(placed.Image, Is.SameAs(image)); Assert.That(placed.X, Is.EqualTo(12.75));
+        Assert.That(placed.Top, Is.EqualTo(24.75)); Assert.That(placed.Width, Is.EqualTo(24)); Assert.That(placed.Height, Is.EqualTo(24));
         Assert.That(pages[1].PaintBoxes.Single().Top, Is.EqualTo(22));
-        Assert.That(pages[1].PaintBoxes.Single().Height, Is.EqualTo(30));
-        Assert.That(pages[1].Runs.Single(r => r.Text == "TAIL").Baseline, Is.EqualTo(39));
+        Assert.That(pages[1].PaintBoxes.Single().Height, Is.EqualTo(29.5));
+        Assert.That(pages[1].Runs.Single(r => r.Text == "TAIL").Baseline, Is.EqualTo(39.5));
     }
 
     [TestCase(19, 2, 16)] [TestCase(20, 3, 20)]
@@ -83,7 +83,7 @@ public sealed class TableRowFragmentationTests
         var pages = Layout(html, Page);
         Assert.That(pages, Has.Count.EqualTo(count));
         Assert.That(pages.Select(p => p.Runs.Count), Is.EqualTo(bottom == 19 ? new[] { 3, 3 } : new[] { 3, 2, 1 }));
-        Assert.That(pages[^1].PaintBoxes.Single(b => b.Width == 100 && b.Style.BackgroundColor == new Rgb(1, 1, 1)).Top + pages[^1].PaintBoxes.Last().Height, Is.EqualTo(bottom == 19 ? 71 : 31));
+        Assert.That(pages[^1].PaintBoxes.Single(b => b.Width == 100 && b.Style.BackgroundColor == new Rgb(1, 1, 1)).Top + pages[^1].PaintBoxes.Last().Height, Is.EqualTo(bottom == 19 ? 70.75 : 30.75));
         Assert.That(Commands(pages), Is.EqualTo(commands));
         Assert.That(Pdf(html, Page with { MaxDisplayCommands = commands }), Is.EqualTo(Pdf(html, Page)));
         Fails(html, "FPDF1401", Page with { MaxDisplayCommands = commands - 1 });
@@ -117,7 +117,7 @@ public sealed class TableRowFragmentationTests
         var html = Pair("<p>A</p><p style='margin-top:100pt'>B</p>", "", rightStyle: "border-top:20pt solid red;border-bottom:20pt solid red;border-left:1pt solid red;border-right:1pt solid red;" + (background ? "background-color:blue" : ""), header: false);
         var pages = Layout(html, Page);
         Assert.That(pages, Has.Count.EqualTo(2));
-        Assert.That(pages.Select(p => p.PaintBoxes.Single().Height), Is.EqualTo(new double[] { 20, 20 }));
+        Assert.That(pages.Select(p => p.PaintBoxes.Single().Height), Is.EqualTo(new double[] { 19.5, 19.5 }));
         Assert.That(Commands(pages), Is.EqualTo(commands));
         Assert.That(Pdf(html, Page with { MaxDisplayCommands = commands }), Is.Not.Empty);
         Fails(html, "FPDF1401", Page with { MaxDisplayCommands = commands - 1 });
@@ -147,8 +147,8 @@ public sealed class TableRowFragmentationTests
     {
         var html = ThreeCells(130); var pages = Layout(html);
         Assert.That(pages, Has.Count.EqualTo(3));
-        Assert.That(pages.Select(p => p.Runs.Count(r => r.Text.StartsWith('L'))), Is.EqualTo(new[] { 62, 62, 6 }));
-        Assert.That(pages.Select(p => p.PaintBoxes.Single(b => b.Width == 120).Top + p.PaintBoxes.Single(b => b.Width == 120).Height), Is.EqualTo(new double[] { 795, 794, 123 }));
+        Assert.That(pages.Select(p => p.Runs.Count(r => r.Text.StartsWith('L'))), Is.EqualTo(new[] { 62, 63, 5 }));
+        Assert.That(pages.Select(p => p.PaintBoxes.Single(b => b.Width == 120).Top + p.PaintBoxes.Single(b => b.Width == 120).Height), Is.EqualTo(new double[] { 794.25, 805.5, 110.25 }));
         Assert.That(Commands(pages), Is.EqualTo(186));
         Assert.That(Pdf(html, new() { Tagged = false, MaxDisplayCommands = 186 }), Is.EqualTo(Pdf(html)));
         Fails(html, "FPDF1401", new() { Tagged = false, MaxDisplayCommands = 185 });
@@ -210,8 +210,8 @@ public sealed class TableRowFragmentationTests
         var html = TableLayoutTests.Table(Lines("A", 4) + "<img src='sample' style='display:block;width:24pt;padding:2pt;border:1pt solid red'>", "width:100pt;font-size:10pt;line-height:1.2;padding-bottom:10pt");
         var pages = Layout(html, options);
         Assert.That(pages, Has.Count.EqualTo(2)); Assert.That(pages[0].Images, Is.Empty);
-        Assert.That(pages[1].Images.Single().Top, Is.EqualTo(13));
-        Assert.That(pages[1].PaintBoxes.Single().Height, Is.EqualTo(30));
+        Assert.That(pages[1].Images.Single().Top, Is.EqualTo(12.75));
+        Assert.That(pages[1].PaintBoxes.Single().Height, Is.EqualTo(29.5));
         Assert.That(pages[1].Runs, Is.Empty);
     }
 
@@ -260,9 +260,9 @@ public sealed class TableRowFragmentationTests
         var pages = Layout(html, options);
         Assert.That(pages, Has.Count.EqualTo(2));
         Assert.That(pages.Select(p => p.PaintBoxes.Single().Width), Is.All.EqualTo(100));
-        Assert.That(pages.SelectMany(p => p.Runs).Where(r => r.Text.StartsWith('A')).Select(r => r.X), Is.All.EqualTo(16));
-        Assert.That(pages.SelectMany(p => p.Images).Single().Width, Is.EqualTo(44));
-        Assert.That(pages.SelectMany(p => p.Images).Single().X, Is.EqualTo(16));
+        Assert.That(pages.SelectMany(p => p.Runs).Where(r => r.Text.StartsWith('A')).Select(r => r.X), Is.All.EqualTo(15.75));
+        Assert.That(pages.SelectMany(p => p.Images).Single().Width, Is.EqualTo(44.25));
+        Assert.That(pages.SelectMany(p => p.Images).Single().X, Is.EqualTo(15.75));
     }
 
     [Test]

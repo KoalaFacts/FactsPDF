@@ -25,7 +25,7 @@ BORDER = (36/255, 68/255, 90/255)
 
 
 def reference_status(): return 'pending-user-review'
-def row_height(number): return 54 if number % 10 == 0 else 32
+def row_height(number): return 53.5 if number % 10 == 0 else 31.5
 
 
 # Chrome's user-agent margin on the (outer) ol: 1em at the 11pt body size, above and below.
@@ -48,13 +48,13 @@ def is_han(char):
 
 
 def row_groups(count, image_gap):
-    # Authored 362pt introduction, plus the list margins and the line gap under the inline chart image,
-    # + 32pt repeating header. Whole-row greedy fill.
-    groups = [[]]; top = 398 + image_gap + 32
+    # Authored 360pt introduction, plus the list margins and the line gap under the inline chart image,
+    # + 31.5pt repeating header (1pt borders snap to 0.75pt). Whole-row greedy fill.
+    groups = [[]]; top = 397 + image_gap + 31.5
     for number in range(1, count + 1):
         height = row_height(number)
         if top + height > H - 36:
-            groups.append([]); top = 36 + 32
+            groups.append([]); top = 36 + 31.5
         groups[-1].append(number); top += height
     if top + 68 > H - 36: groups.append([])  # closing heading + two lines
     return groups
@@ -206,43 +206,43 @@ def authored(count, sources, furniture=True, keep=True):
     def box(page, x, top, width, height, fill=None):
         def rect(x, y, w, h, color): rectangles[page].append((x, H-y-h, w, h, color))
         if fill is not None: rect(x, top, width, height, fill)
-        rect(x, top, width, 1, BORDER); rect(x, top+height-1, width, 1, BORDER)
-        rect(x, top+1, 1, height-2, BORDER); rect(x+width-1, top+1, 1, height-2, BORDER)
+        rect(x, top, width, 0.75, BORDER); rect(x, top+height-0.75, width, 0.75, BORDER)
+        rect(x, top+0.75, 0.75, height-1.5, BORDER); rect(x+width-0.75, top+0.75, 0.75, height-1.5, BORDER)
 
     line(0, 40, 36, '质量复核 / Quality review', 16, 'bold')
     line(0, 72, 36, f'REPORT-{count:03} 合成记录 / Synthetic records')
-    line(0, 103, 45, '', segments=[('状态 ', 'normal'), ('通过', 'bold'), (' / ', 'normal'),
+    line(0, 102.75, 44.75, '', segments=[('状态 ', 'normal'), ('通过', 'bold'), (' / ', 'normal'),
         ('Reviewed', 'italic'), (' / ', 'normal'), ('Priority', 'boldItalic')])
-    box(0, 36, 94, 523.28, 40, (238/255,244/255,250/255))
-    for text, top, x in [('核对记录 / Check records',134+LIST_MARGIN,LIST_INDENT),('保留证据 / Retain evidence',156+LIST_MARGIN,(LIST_INDENT+30)),('签署结论 / Sign decision',178+LIST_MARGIN,LIST_INDENT)]:
+    box(0, 36, 94, 523.28, 39.5, (238/255,244/255,250/255))
+    for text, top, x in [('核对记录 / Check records',133.5+LIST_MARGIN,LIST_INDENT),('保留证据 / Retain evidence',155.5+LIST_MARGIN,(LIST_INDENT+30)),('签署结论 / Sign decision',177.5+LIST_MARGIN,LIST_INDENT)]:
         if x == LIST_INDENT:
-            marker = '1.' if top == 134+LIST_MARGIN else '2.'
+            marker = '1.' if top == 133.5+LIST_MARGIN else '2.'
             line(0, top, x-ceil64(sources.advance(marker+' ', 'normal', 11)), marker)
         line(0, top, x, text)
-    line(0, 330+gap, 36, 'CHART-01 合成示意 / Synthetic chart')
-    line(0, 352+gap, 36, '记录明细 / Record details', 12, 'bold')
-    line(0, 376+gap, 36, '逐行核对 / Review every row')
+    line(0, 329+gap, 36, 'CHART-01 合成示意 / Synthetic chart')
+    line(0, 351+gap, 36, '记录明细 / Record details', 12, 'bold')
+    line(0, 375+gap, 36, '逐行核对 / Review every row')
     groups = row_groups(count, gap); final_top = 0; page_ends = []
     for page, rows in enumerate(groups):
-        top = 398+gap if page == 0 else 36
+        top = 397+gap if page == 0 else 36
         if rows:
-            for index, cells, height in [(0, ['ID','状态 / Status','说明 / Description'],32)] + [
+            for index, cells, height in [(0, ['ID','状态 / Status','说明 / Description'],31.5)] + [
                 (n, [f'R{n:03}', '通过 / Pass', f'检查 {n:03} / Check {n:03}'], row_height(n)) for n in rows]:
                 x = 36
                 for column, (width, text) in enumerate(zip((80,160,280),cells)):
                     box(page,x,top,width,height,(220/255,233/255,242/255) if index == 0 else (1,1,1))
                     role = 'bold' if index == 0 else 'normal'
                     # th defaults to text-align:center; td cells stay start-aligned.
-                    indent = (width-10-sources.advance(text,role,11))/2 if index == 0 else 0
-                    line(page,top+5,x+5+indent,text,role=role)
+                    indent = (width-9.5-sources.advance(text,role,11))/2 if index == 0 else 0
+                    line(page,top+4.75,x+4.75+indent,text,role=role)
                     if index and index % 10 == 0 and column == 2:
-                        line(page,top+27,x+5,f'NOTE-{index:03} 已复核 / reviewed')
+                        line(page,top+26.75,x+4.75,f'NOTE-{index:03} 已复核 / reviewed')
                     x += width
                 top += height
         final_top = top; page_ends.append(top)
     # The inline chart image paints its border with the line content, after every
     # block background and border of its page (CSS painting order, as in Chrome).
-    box(0, 36, 200 + 2 * LIST_MARGIN, 250, 130)
+    box(0, 36, 199.5 + 2 * LIST_MARGIN, 249.5, 129.5)
     final = len(pages)-1
     # The closing heading is kept with its two-line paragraph (break-after:avoid): they follow
     # the last row, or open a page of their own when they do not fit under it (row_groups).
@@ -264,7 +264,7 @@ def authored(count, sources, furniture=True, keep=True):
                 width = sources.advance(text,'normal',10)
                 line(page,0,(595.28-width)/2,text,10,baseline=expected_baseline(text,sources.metrics,H,top),color=(0,0,0))
     # The nested item's disc hangs on its first line, from the item's border box at LIST_INDENT + 30.
-    disc_baseline = H-156-LIST_MARGIN-sources.ascent('normal',11)
+    disc_baseline = H-155.5-LIST_MARGIN-sources.ascent('normal',11)
     return pages, rectangles, page_text, sources.disc_geometry(LIST_INDENT+30, disc_baseline)
 
 
@@ -356,7 +356,7 @@ def inspect(pdf,count,sources,jpeg,furniture=True,keep=True,raster=True):
             assert max(abs(a-b) for a,b in zip(color,INK))<.00051, 'disc color'
         assert len(images)==(1 if index==0 else 0), 'authored image count'
         for matrix,image in images:
-            assert matrix==[240,0,0,120,41,round(516.89-2*LIST_MARGIN,2)], 'authored image geometry'
+            assert matrix==[240,0,0,120,40.75,round(517.64-2*LIST_MARGIN,2)], 'authored image geometry'
             assert image['/Subtype']=='/Image' and image['/Filter']=='/DCTDecode' and image['/Width']==320 and image['/Height']==160, 'image format'
             assert image._data==jpeg.read_bytes(), 'original JPEG bytes'
             all_images.append(matrix)
@@ -371,10 +371,10 @@ def inspect(pdf,count,sources,jpeg,furniture=True,keep=True,raster=True):
         pngs=sorted(pdf.parent.glob(pdf.stem+'-*.png'));assert len(pngs)==len(expected),'raster page count'
         with Image.open(pngs[0]).convert('RGB') as image,Image.open(jpeg).convert('RGB') as original:
             for sx,sy in [(15,10),(304,10),(15,148),(304,148),(160,20)]:
-                pixel=image.getpixel((round((41+(sx+.5)*240/320)*96/72),round((205+2*LIST_MARGIN+(sy+.5)*120/160)*96/72)))
+                pixel=image.getpixel((round((40.75+(sx+.5)*240/320)*96/72),round((204.25+2*LIST_MARGIN+(sy+.5)*120/160)*96/72)))
                 assert max(abs(a-b) for a,b in zip(pixel,original.getpixel((sx,sy))))<=12,'rendered JPEG color/orientation'
             gap=sources.image_line_gap()+2*LIST_MARGIN
-            for x,y,color in [(38,96,(238,244,250)),(38,400+gap,(220,233,242)),(36.4,410+gap,(36,68,90))]:
+            for x,y,color in [(38,96,(238,244,250)),(38,399+gap,(220,233,242)),(36.35,409+gap,(36,68,90))]:
                 pixel=image.getpixel((int(x*96/72),int(y*96/72)))
                 assert max(abs(a-b) for a,b in zip(pixel,color))<=4,'rendered panel/table paint'
         result['pageImages']=[dict(page=i+1,file=p.name,sha256=sha(p.read_bytes())) for i,p in enumerate(pngs)]
@@ -394,7 +394,7 @@ def mutation_checks(pdf,count,sources,jpeg,out):
         'text-ctm':'text graphics transform','occluded-records':'painting after text','restored-text-color':'authored text color'}
     results=[]
     # First-page header cell fill, below the inline chart image's line gap.
-    header_cell=[36,H-398-sources.image_line_gap()-2*LIST_MARGIN-32,80,32]
+    header_cell=[36,H-397-sources.image_line_gap()-2*LIST_MARGIN-31.5,80,31.5]
     def is_header_cell(values,op):
         return op==b're' and all(abs(float(a)-b)<.002 for a,b in zip(values,header_cell))
     for mode in ['rewrite-control',*reasons]:

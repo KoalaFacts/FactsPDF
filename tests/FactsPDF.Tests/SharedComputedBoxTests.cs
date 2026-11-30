@@ -62,7 +62,8 @@ public sealed class SharedComputedBoxTests
         Assert.That(boxes[1], Is.SameAs(boxes[0]));
         Assert.That(boxes[2], Is.SameAs(boxes[0]));
         Assert.That(boxes[0].PaddingLeft.Value, Is.EqualTo(3));
-        Assert.That(boxes[0].BorderTop.EffectiveWidth, Is.EqualTo(0.5));
+        // 0.5pt (0.67px) computes to 1px.
+        Assert.That(boxes[0].BorderTop.EffectiveWidth, Is.EqualTo(0.75));
     }
 
     [TestCase("<div style=\"font-size:10pt;padding:1em\">A</div><div style=\"font-size:20pt;padding:1em\">B</div>", 10, 20)]

@@ -45,10 +45,10 @@ public sealed class ReportOutlineTests
             "outline-offset:3pt'><p>AB</p></section>";
         Assert.That(Pdf(a), Is.EqualTo(Pdf(b)));
         var box = Layout(a).Single().PaintBoxes.Single();
-        Assert.That(box.Style.Outline.EffectiveWidth, Is.EqualTo(2));
+        Assert.That(box.Style.Outline.EffectiveWidth, Is.EqualTo(1.5));
         Assert.That(box.Style.OutlineOffset, Is.EqualTo(3));
         var content = Encoding.Latin1.GetString(Pdf(a));
-        Assert.That(content, Does.Contain("1 J [0.001 4] 0 d"));
+        Assert.That(content, Does.Contain("1 J [0.001 3] 0 d"));
         Assert.That(content, Does.Contain(" S Q"));
         Assert.That(content, Does.Contain(" Tj ET"));
     }
@@ -71,8 +71,10 @@ public sealed class ReportOutlineTests
         Assert.That(o[0].PaintBoxes.Single().IsLastFragment, Is.False);
         Assert.That(o[1].PaintBoxes.Single().IsFirstFragment, Is.False);
         Assert.That(o[1].PaintBoxes.Single().IsLastFragment, Is.True);
+        // 2pt snaps to 2px (1.5pt): a dashed outline is 4.5pt dashes clipped to each side (BorderBands).
         var bytes = Encoding.Latin1.GetString(Pdf(outlined));
-        Assert.That(bytes, Does.Contain("[6 6] 0 d"));
+        Assert.That(bytes, Does.Contain(" l h W n "));
+        Assert.That(bytes, Does.Contain(" 4.5 1.5 re "));
     }
 
     [Test]
@@ -106,44 +108,29 @@ public sealed class ReportOutlineTests
         Assert.That(b.SelectMany(p => p.Runs).Select(r => (r.Text, r.X, r.Baseline)),
             Is.EqualTo(a.SelectMany(p => p.Runs).Select(r => (r.Text, r.X, r.Baseline))));
         var painted = b.SelectMany(p => p.PaintBoxes).Single(x =>
-            x.Style.Outline.EffectiveWidth == 2);
+            x.Style.Outline.EffectiveWidth == 1.5);
         Assert.That(painted.Top + painted.Height + painted.Style.OutlineOffset +
             painted.Style.Outline.EffectiveWidth, Is.LessThan(Page.PageHeight));
         Assert.That(Pdf(outlined).Length, Is.GreaterThan(100));
-        // An outline too tall even for the physical sheet must fail, not
+        // A box too tall even for the physical sheet must fail, not
         // silently clip or spill into the next page.
         Reject("<div style='padding-top:200pt;outline:2pt solid red'></div>", "FPDF1302");
     }
 
     [Test]
-    public void LargeOutlineOverhangCannotEscapeAnyPhysicalPageEdge()
+    public void AnOutlineReachingPastThePageEdgeIsCutOffByThePage()
     {
+        // Chrome paints the outline partly outside the sheet (C10 reference pack, outline-page-edge: a 10px
+        // outline at offset 10px around a box at the corner starts at -15px) and the page cuts it off;
+        // the page is not shrunk.
         var narrow = Page with { Margin = 10 };
-        const string html = "<div style='padding-top:125pt;outline:6pt solid red;" +
+        const string html = "<style>body{margin:0}</style><div style='padding-top:125pt;outline:6pt solid red;" +
             "outline-offset:12pt'></div>";
-        using var output = new MemoryStream();
-        output.Write("original-report"u8);
-        output.Position = 4;
-        var error = Assert.Throws<FactsPdfException>(() =>
-            PdfConverter.Convert(html, output, narrow));
-        Assert.That(error!.Code, Is.EqualTo("FPDF1302"));
-        Assert.That(output.ToArray(), Is.EqualTo("original-report"u8.ToArray()));
-        Assert.That(output.Position, Is.EqualTo(4));
-
-        var safe = narrow with { Margin = 20 };
-        const string inside = "<div style='width:190pt;padding-top:70pt;" +
-            "outline:6pt solid red;outline-offset:12pt'></div>";
-        var pages = Layout(inside, safe);
-        var painted = pages.Single().PaintBoxes.Single();
-        var overhang = painted.Style.OutlineOffset + painted.Style.Outline.EffectiveWidth;
-        Assert.Multiple(() =>
-        {
-            Assert.That(painted.X - overhang, Is.GreaterThanOrEqualTo(0));
-            Assert.That(painted.X + painted.Width + overhang, Is.LessThanOrEqualTo(safe.PageWidth));
-            Assert.That(painted.Top - overhang, Is.GreaterThanOrEqualTo(0));
-            Assert.That(painted.Top + painted.Height + overhang, Is.LessThanOrEqualTo(safe.PageHeight));
-        });
-        Assert.That(Pdf(inside, safe).Length, Is.GreaterThan(100));
+        var painted = Layout(html, narrow).Single().PaintBoxes.Single();
+        Assert.That(painted.X - painted.Style.OutlineOffset - painted.Style.Outline.EffectiveWidth, Is.LessThan(0));
+        var content = Encoding.Latin1.GetString(Pdf(html, narrow));
+        // The stroke's centre line is 12pt + 3pt outside the box at x = 10.
+        Assert.That(content, Does.Contain("RG 6 w 0 j -5 "));
     }
 
     [Test]
@@ -259,17 +246,17 @@ public sealed class ReportOutlineTests
             r.Text.StartsWith("Service record ", StringComparison.Ordinal)), Is.EqualTo(44));
         Assert.That(Pdf(source, a4), Is.EqualTo(Pdf(oracle, a4)));
         Assert.That(layout.SelectMany(p => p.PaintBoxes).Any(b =>
-            b.Style.Outline.EffectiveWidth == 2), Is.True);
+            b.Style.Outline.EffectiveWidth == 1.5), Is.True);
         // Actual page geometry must leave text clear of the *outside* outline:
         // without explicit clearance the last dotted stroke overlapped this
         // footer even though the engine correctly kept outline out of layout.
         var lastPanelPage = layout.FindLastIndex(p => p.PaintBoxes.Any(b =>
-            b.Style.Outline.EffectiveWidth == 2));
+            b.Style.Outline.EffectiveWidth == 1.5));
         var footerPage = layout.FindIndex(p => p.Runs.Any(r =>
             r.Text.Contains("REPORT COMPLETE", StringComparison.Ordinal)));
         Assert.That(footerPage, Is.EqualTo(lastPanelPage));
         var lastPanel = layout[footerPage].PaintBoxes.Single(b =>
-            b.Style.Outline.EffectiveWidth == 2);
+            b.Style.Outline.EffectiveWidth == 1.5);
         var footer = layout[footerPage].Runs.Single(r =>
             r.Text.Contains("REPORT COMPLETE", StringComparison.Ordinal));
         var bottomStrokeEdge = lastPanel.Top + lastPanel.Height +
@@ -286,7 +273,7 @@ public sealed class ReportOutlineTests
             "<p>AB</p></section>";
         var ttf = Encoding.Latin1.GetString(Pdf(html, fonts));
         Assert.That(ttf, Does.Contain("/ToUnicode"));
-        Assert.That(ttf, Does.Contain("[6 6] 0 d"));
+        Assert.That(ttf, Does.Contain(" 4.5 1.5 re "));
         using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
         using var output = new MemoryStream();
         using var diagnostics = new StringWriter();
@@ -294,17 +281,18 @@ public sealed class ReportOutlineTests
         Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new PdfOptions())));
     }
 
-    [TestCase("<section style='outline:12pt solid red'>AB</section>", "FPDF1202")]
-    [TestCase("<section style='outline-offset:20pt'>AB</section>", "FPDF1202")]
+    [TestCase("<section style='outline:2pt auto red'>AB</section>", "FPDF1202")]
+    [TestCase("<section style='outline-offset:-1.5px'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline-width:-1pt'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline-offset:5%'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline:2pt dashed dotted'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline:2pt 3pt solid'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline:2pt wavy red'>AB</section>", "FPDF1202")]
     [TestCase("<section style='border-radius:3pt;outline:2pt solid red'>AB</section>", "FPDF1201")]
-    [TestCase("<p style='outline:2pt solid red'>AB</p>", "FPDF1201")]
+    [TestCase("<ul><li style='outline:2pt solid red'>AB</li></ul>", "FPDF1201")]
     [TestCase("<table style='outline:2pt solid red'></table>", "FPDF1201")]
-    [TestCase("<style>.unmatched{outline:2pt groove red}</style><section>AB</section>", "FPDF1202")]
+    [TestCase("<style>.unmatched{outline:2pt auto red}</style><section>AB</section>", "FPDF1202")]
+    [TestCase("<section style='outline:3px groove'>AB</section>", "FPDF1202")]
     public void InvalidDeclarationsDoNotReplaceDestination(string html, string code)
         => Reject(html, code);
 

@@ -145,11 +145,11 @@ public sealed class InlineReplacedElementTests
     {
         var page = Page("<p style='margin:0'><img src='gray' style='padding:2pt;border:1pt solid red;background-color:white'></p>");
         var image = page.Images.Single();
-        Assert.That(image.X, Is.EqualTo(39).Within(1e-9));
-        Assert.That(image.Top, Is.EqualTo(39).Within(1e-9));
+        Assert.That(image.X, Is.EqualTo(38.75).Within(1e-9));
+        Assert.That(image.Top, Is.EqualTo(38.75).Within(1e-9));
         Assert.That(image.Decoration, Is.Not.Null);
         Assert.That((image.Decoration!.X, image.Decoration.Top, image.Decoration.Width, image.Decoration.Height),
-            Is.EqualTo((-3d, -3d, 54d, 30d)));
+            Is.EqualTo((-2.75d, -2.75d, 53.5d, 29.5d)));
         Assert.That(page.PaintBoxes, Is.Empty);
     }
 

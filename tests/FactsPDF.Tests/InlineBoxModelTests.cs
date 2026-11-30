@@ -43,13 +43,13 @@ public sealed class InlineBoxModelTests
         var runs = page.Runs.OrderBy(r => r.X).ToArray();
         Assert.That(runs.Select(r => r.Text), Is.EqualTo(new[] { "A", "B", "A" }));
         Assert.That(runs[0].X, Is.EqualTo(20).Within(0.001));
-        Assert.That(runs[1].X, Is.EqualTo(20 + 6 + 3 + 2 + 6).Within(0.001));
-        Assert.That(runs[2].X, Is.EqualTo(20 + 6 + 3 + 2 + 6 + 6 + 6 + 2 + 3).Within(0.001));
+        Assert.That(runs[1].X, Is.EqualTo(20 + 6 + 3 + 1.5 + 6).Within(0.001));
+        Assert.That(runs[2].X, Is.EqualTo(20 + 6 + 3 + 1.5 + 6 + 6 + 6 + 1.5 + 3).Within(0.001));
         var box = BoxPaint(page).Single();
         Assert.That(box.X, Is.EqualTo(20 + 6 + 3).Within(0.001), "the box starts after its left margin");
-        Assert.That(box.Width, Is.EqualTo(2 + 6 + 6 + 6 + 2).Within(0.001));
-        // The font box is 11 + 3 pixels (the ascent and descent rounded) and the borders add 2pt twice.
-        Assert.That(box.Height, Is.EqualTo(14 / PixelsPerPoint + 4).Within(0.001));
+        Assert.That(box.Width, Is.EqualTo(1.5 + 6 + 6 + 6 + 1.5).Within(0.001));
+        // The font box is 11 + 3 pixels (the ascent and descent rounded) and the borders add 1.5pt twice.
+        Assert.That(box.Height, Is.EqualTo(14 / PixelsPerPoint + 3).Within(0.001));
     }
 
     [Test]
@@ -157,9 +157,9 @@ public sealed class InlineBoxModelTests
         Assert.That(fragments[1].Decoration!.OmitLeftEdge, Is.True);
         Assert.That(fragments[1].Decoration!.OmitRightEdge, Is.False);
         // The first line holds the edge and one word; the second starts at the line's left edge.
-        Assert.That(fragments[0].Width, Is.EqualTo(1 + 5 + 18).Within(0.001));
+        Assert.That(fragments[0].Width, Is.EqualTo(0.75 + 5 + 18).Within(0.001));
         Assert.That(fragments[1].X, Is.EqualTo(20).Within(0.001));
-        Assert.That(fragments[1].Width, Is.EqualTo(18 + 5 + 1).Within(0.001));
+        Assert.That(fragments[1].Width, Is.EqualTo(18 + 5 + 0.75).Within(0.001));
     }
 
     [Test]

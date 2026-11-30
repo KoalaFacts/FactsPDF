@@ -159,9 +159,9 @@ public sealed class TableFlexGridItemTests
     {
         var pages = Layout($"<div style='{Start}'><div style='width:30pt'>L</div><table style='border-collapse:collapse'>" +
             "<tr><td style='border:2pt solid #000'>T1</td><td style='border:2pt solid #000'>T2</td></tr></table></div>");
-        // Columns of 12 + the two half borders of 1pt each = 14.
+        // Columns of 12 + two half borders of 0.75pt each (2pt snaps to 1.5pt) = 13.5.
         Assert.That(Run(pages, "T1").X, Is.GreaterThan(50));
-        Assert.That(Run(pages, "T2").X - Run(pages, "T1").X, Is.EqualTo(14).Within(1e-9));
+        Assert.That(Run(pages, "T2").X - Run(pages, "T1").X, Is.EqualTo(13.5).Within(1e-9));
     }
 
     [Test]

@@ -287,8 +287,6 @@ public sealed class BreakInsideAvoidTests
 
     [TestCase("<p>F</p><span style='break-inside:avoid'>NO</span>")]
     [TestCase("<table><tr><td><p style='break-inside:avoid'>NO</p></td></tr></table>")]
-    [TestCase("<div style='display:flex;break-inside:avoid'><div>NO</div></div>")]
-    [TestCase("<div style='display:grid;break-inside:avoid'><div>NO</div></div>")]
     [TestCase("<table><tbody style='break-inside:avoid'><tr><td>NO</td></tr></tbody></table>")]
     public void HostsWhoseBreaksCannotBeKeptWholeFail(string body)
         => RejectAndRecover(Doc(body), "FPDF1201");

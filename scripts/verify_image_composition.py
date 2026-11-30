@@ -22,7 +22,7 @@ def sha(data):
 
 
 CASES = [
-    {"name": "image-list-composition", "pages": 2, "image_page": 2, "image_x": 41,
+    {"name": "image-list-composition", "pages": 2, "image_page": 2, "image_x": 40.75,
      "tokens": [*[f"LEAD-{i:02d}" for i in range(1, 25)], "AUTO-AFTER", "AFTER-ONE", "NESTED-ONE", "AFTER-TWO", "AUTO-END"],
      "roles": {"LEAD-01": "DejaVuSans", "AUTO-AFTER": "DejaVuSans-Bold", "AFTER-TWO": "DejaVuSans-Oblique", "AUTO-END": "DejaVuSans-BoldOblique"}},
     {"name": "image-only-middle-page", "pages": 3, "image_page": 2, "image_x": 36,

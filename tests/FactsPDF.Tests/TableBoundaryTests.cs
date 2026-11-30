@@ -104,14 +104,14 @@ public sealed class TableBoundaryTests
         var pages = TableLayoutTests.Layout(html, o);
         Assert.That(pages, Has.Count.EqualTo(2));
         Assert.That(pages[0].Runs.Select(r => r.Text), Is.EqualTo(new[] { "1.", "BEFORE" }));
-        Assert.That(pages[0].Images.Single().Top, Is.EqualTo(35));
+        Assert.That(pages[0].Images.Single().Top, Is.EqualTo(34.75));
         Assert.That(pages[1].Runs.Select(r => r.Text), Is.EqualTo(new[] { "A", "B", "C", "AFTER" }));
-        var cell = pages[1].PaintBoxes.Single(b => b.X == 15);
-        Assert.That((cell.Top, cell.Height), Is.EqualTo((10d, 62d)));
-        Assert.That(pages[1].Runs[^1].Baseline, Is.EqualTo(45).Within(0.000001));
+        var cell = pages[1].PaintBoxes.Single(b => b.X == 14.75);
+        Assert.That((cell.Top, cell.Height), Is.EqualTo((10d, 61.5d)));
+        Assert.That(pages[1].Runs[^1].Baseline, Is.EqualTo(45.5).Within(0.000001));
         var first = pages[0].PaintBoxes.Single(); var last = pages[1].PaintBoxes.Single(b => b.X == 10);
         Assert.That((first.Top, first.Height, first.IsFirstFragment, first.IsLastFragment), Is.EqualTo((10d, 110d, true, false)));
-        Assert.That((last.Top, last.Height, last.IsFirstFragment, last.IsLastFragment), Is.EqualTo((10d, 87d, false, true)));
+        Assert.That((last.Top, last.Height, last.IsFirstFragment, last.IsLastFragment), Is.EqualTo((10d, 86.25d, false, true)));
         Assert.That(last.Order, Is.LessThan(cell.Order));
         Assert.That(TableLayoutTests.Pdf(html, o), Is.Not.Empty);
     }

@@ -372,12 +372,12 @@ public sealed class InlineSvgTests
             Is.EqualTo(Pdf(plain)));
         // An inline svg's padding, border and background travel with it as its decoration.
         var page = Layout("<svg width='40' height='20' style='padding:2pt;border:1pt solid red'></svg>").Single();
-        Assert.That(page.Images.Single().X, Is.EqualTo(39));
-        Assert.That(page.Images.Single().Decoration!.Width, Is.EqualTo(36));
+        Assert.That(page.Images.Single().X, Is.EqualTo(38.75));
+        Assert.That(page.Images.Single().Decoration!.Width, Is.EqualTo(35.5));
         Assert.That(page.PaintBoxes, Is.Empty);
         var block = Layout("<svg width='40' height='20' style='display:block;padding:2pt;border:1pt solid red'></svg>").Single();
-        Assert.That(block.Images.Single().X, Is.EqualTo(39));
-        Assert.That(block.PaintBoxes.Single().Width, Is.EqualTo(36));
+        Assert.That(block.Images.Single().X, Is.EqualTo(38.75));
+        Assert.That(block.PaintBoxes.Single().Width, Is.EqualTo(35.5));
     }
 
     // Absolute CSS units in SVG lengths are user units (CSS px) times their size: 1in = 96, 1pt = 4/3,

@@ -1,0 +1,220 @@
+using System.Text;
+using NUnit.Framework;
+
+namespace FactsPDF.Tests;
+
+// Break values, avoided breaks between boxes, forced breaks in lists and tables, break-inside on
+// flex and grid containers and table cells, and print shrink-to-fit of unpainted boxes (wave C15).
+// Every expected split is what Chrome 158 printed for the same structure (the C15 reference pack,
+// pages separated by '|'), on the eight-line page of OrphansWidowsTests: 200pt square, 20pt margins,
+// 20pt lines.
+public sealed class PagedMediaBreakTests
+{
+    private static readonly PdfOptions Page = new() { PageWidth = 200, PageHeight = 200, Margin = 20 };
+
+    private const string Base = "html,body{margin:0}p,li{margin:0;font-size:10pt;line-height:20pt}ul{margin:0;padding-left:20pt}"
+        + "td,th{font-size:10pt;line-height:20pt;padding:0;font-weight:normal}table{border-spacing:0}";
+
+    private static string P(string label, int lines, string style = "")
+        => $"<p{(style.Length == 0 ? "" : $" style='{style}'")}>"
+            + string.Join("<br>", Enumerable.Range(1, lines).Select(i => $"{label}{i}")) + "</p>";
+
+    private static string Div(string style, string body) => $"<div style='{style}'>{body}</div>";
+
+    private static string Doc(string css, string body)
+        => $"<!doctype html><html><head><style>{Base}{css}</style></head><body>{body}</body></html>";
+
+    private static string Split(string body, string css = "") => string.Join(" | ", TableLayoutTests.Layout(Doc(css, body), Page)
+        .Select(page => string.Join(' ', page.Runs.Select(run => run.Text))));
+
+    private static byte[] Pdf(string body, string css = "", PdfOptions? options = null) => TableLayoutTests.Pdf(Doc(css, body), options ?? Page);
+
+    private static FactsPdfException Rejects(string body, string code)
+    {
+        using var output = new MemoryStream();
+        output.Write("ORIGINAL"u8);
+        var error = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(Doc("", body), output, Page))!;
+        Assert.That(error.Code, Is.EqualTo(code), error.Message);
+        Assert.That(output.ToArray(), Is.EqualTo("ORIGINAL"u8.ToArray()));
+        return error;
+    }
+
+    // Chrome 158 prints no blank page for a page side: left, right, recto and verso break like page
+    // (break-right, break-left, break-recto, break-verso, legacy-pbb-left), and a side break on the
+    // first box breaks nothing (break-left-first, break-right-first).
+    [TestCase("break-before:left")]
+    [TestCase("break-before:right")]
+    [TestCase("break-before:recto")]
+    [TestCase("break-before:verso")]
+    [TestCase("page-break-before:left")]
+    [TestCase("page-break-before:right")]
+    public void PageSideBreaksBreakLikePageWithoutABlankPage(string declaration)
+    {
+        Assert.That(Split(P("A", 1) + P("B", 1, declaration)), Is.EqualTo("A1 | B1"));
+        Assert.That(Pdf(P("A", 1) + P("B", 1, declaration)), Is.EqualTo(Pdf(P("A", 1) + P("B", 1, "break-before:page"))));
+        Assert.That(Split(P("A", 1, declaration) + P("B", 1)), Is.EqualTo("A1 B1"));
+    }
+
+    [Test]
+    public void PageSideBreaksAfterAndOnPanelsBreakLikePage()
+    {
+        Assert.That(Split(P("A", 1, "break-after:right") + P("B", 1)), Is.EqualTo("A1 | B1"));
+        Assert.That(Split(P("A", 1, "break-after:left") + P("B", 1, "break-before:right")), Is.EqualTo("A1 | B1"),
+            "break-combined-right: two adjacent forced breaks make one page break");
+        Assert.That(Split(P("A", 1) + Div("break-before:right;background:#ddf", P("B", 1))), Is.EqualTo("A1 | B1"));
+    }
+
+    // break-column, avoid-column-value and break-inside-avoid-column: the column values act only in
+    // a multi-column container, which a report never has.
+    [Test]
+    public void ColumnBreakValuesBreakNothing()
+    {
+        Assert.That(Split(P("L", 2) + P("B", 1, "break-before:column")), Is.EqualTo("L1 L2 B1"));
+        Assert.That(Split(P("L", 7) + Div("break-after:avoid-column", P("A", 1)) + P("B", 1)), Is.EqualTo("L1 L2 L3 L4 L5 L6 L7 A1 | B1"));
+        Assert.That(Split(P("L", 6) + Div("break-inside:avoid-column", P("X", 1) + P("Y", 1) + P("Z", 1))),
+            Is.EqualTo("L1 L2 L3 L4 L5 L6 X1 Y1 | Z1"));
+    }
+
+    // break-inside-avoid-page: avoid-page is avoid on paged media.
+    [Test]
+    public void AvoidPageIsAvoid()
+    {
+        Assert.That(Split(P("L", 6) + Div("break-inside:avoid-page", P("X", 1) + P("Y", 1) + P("Z", 1))),
+            Is.EqualTo("L1 L2 L3 L4 L5 L6 | X1 Y1 Z1"));
+        Assert.That(Split(P("L", 7) + Div("break-after:avoid-page", P("A", 1)) + P("B", 1)), Is.EqualTo("L1 L2 L3 L4 L5 L6 L7 | A1 B1"));
+    }
+
+    // avoid-after-single, avoid-before, avoid-after-panel, avoid-chain, avoid-propagate-last,
+    // avoid-propagate-first, avoid-list-item: Chrome takes the last earlier break that violates
+    // nothing, which moves the unit before the avoided boundary (only the last paragraph of a panel).
+    public static IEnumerable<TestCaseData> AvoidedBoundaries()
+    {
+        TestCaseData Case(string name, string body, string chrome) => new TestCaseData(body, chrome).SetName(name);
+        yield return Case("AfterAvoidMovesTheBoxBefore", P("L", 7) + Div("break-after:avoid", P("A", 1)) + Div("", P("B", 1) + P("C", 1)),
+            "L1 L2 L3 L4 L5 L6 L7 | A1 B1 C1");
+        yield return Case("BeforeAvoidMovesTheBoxBefore", P("L", 7) + Div("", P("A", 1)) + Div("break-before:avoid", P("B", 1) + P("C", 1)),
+            "L1 L2 L3 L4 L5 L6 L7 | A1 B1 C1");
+        yield return Case("OnlyThePanelsLastParagraphMoves", P("L", 6) + Div("break-after:avoid", P("A", 1) + P("D", 1)) + Div("", P("B", 1)),
+            "L1 L2 L3 L4 L5 L6 A1 | D1 B1");
+        yield return Case("AChainMovesTogether", P("L", 6) + Div("break-after:avoid", P("A", 1)) + Div("break-after:avoid", P("D", 1)) + P("B", 1),
+            "L1 L2 L3 L4 L5 L6 | A1 D1 B1");
+        yield return Case("ALastChildsAvoidReachesItsParentsEnd", Div("", P("L", 7) + P("A", 1, "break-after:avoid")) + P("B", 1),
+            "L1 L2 L3 L4 L5 L6 L7 | A1 B1");
+        yield return Case("AFirstChildsAvoidReachesItsParentsStart", P("L", 7) + P("A", 1) + Div("", P("B", 1, "break-before:avoid") + P("C", 1)),
+            "L1 L2 L3 L4 L5 L6 L7 | A1 B1 C1");
+        yield return Case("AParagraphPairKeepsTogether", P("L", 6) + P("A", 2, "break-after:avoid") + P("B", 1),
+            "L1 L2 L3 L4 L5 L6 | A1 A2 B1");
+        yield return Case("ListItemsKeepTogether",
+            "<ul>" + string.Concat(Enumerable.Range(1, 7).Select(i => $"<li>I{i}</li>")) + "<li style='break-after:avoid'>A</li><li>B</li></ul>",
+            "I1 I2 I3 I4 I5 I6 I7 | A B");
+        yield return Case("ABoundaryThatFitsBreaksNothing", P("L", 5) + Div("break-after:avoid", P("A", 1)) + P("B", 1),
+            "L1 L2 L3 L4 L5 A1 B1");
+        // avoid-no-earlier: nothing precedes the unit on its page, so the avoided break is the last resort.
+        yield return Case("AUnitAtThePageTopKeepsItsPlace", Div("break-after:avoid", P("A", 1)) + P("B", 9),
+            "A1 B1 B2 B3 B4 B5 B6 B7 | B8 B9");
+    }
+
+    [TestCaseSource(nameof(AvoidedBoundaries))]
+    public void AvoidedBoundariesBreakWhereChromeBreaks(string body, string chrome) => Assert.That(Split(body), Is.EqualTo(chrome));
+
+    // avoid-vs-forced: a forced break wins over an avoid.
+    [Test]
+    public void AForcedBreakWinsOverAvoid()
+    {
+        Assert.That(Split(P("L", 3) + Div("break-after:avoid", P("A", 1)) + Div("break-before:page", P("B", 1))), Is.EqualTo("L1 L2 L3 A1 | B1"));
+    }
+
+    [Test]
+    public void AvoidWithoutABreakThereKeepsTheBytes()
+    {
+        var plain = P("L", 3) + Div("", P("A", 1)) + Div("", P("B", 1));
+        Assert.That(Pdf(P("L", 3) + Div("break-after:avoid", P("A", 1)) + Div("break-before:avoid", P("B", 1))), Is.EqualTo(Pdf(plain)));
+    }
+
+    // A break Chrome would take inside the unit before the boundary is not modelled.
+    [Test]
+    public void AvoidThatNeedsABreakInsideTheParagraphBeforeFails()
+    {
+        Rejects(P("L", 4) + P("A", 4, "break-after:avoid") + P("B", 1), "FPDF1302");
+    }
+
+    // break-before-li, break-after-li: list items break like panels and keep their markers.
+    [Test]
+    public void ListItemsTakeForcedBreaks()
+    {
+        Assert.That(Split("<ul><li>A</li><li style='break-before:page'>B</li><li>C</li></ul>"), Is.EqualTo("A | B C"));
+        Assert.That(Split("<ol><li style='break-after:page'>A</li><li>B</li></ol>"), Is.EqualTo("1. A | 2. B"));
+        Assert.That(Split(P("A", 1) + "<ul style='break-before:page'><li>B</li></ul>"), Is.EqualTo("A1 | B"));
+    }
+
+    private static string Rows(int count, int breakAt = -1, string declaration = "")
+        => string.Concat(Enumerable.Range(1, count).Select(i => i == breakAt ? $"<tr style='{declaration}'><td>R{i}</td></tr>" : $"<tr><td>R{i}</td></tr>"));
+
+    // break-before-tr, break-after-tr: a forced break between rows repeats the header on the next page.
+    [Test]
+    public void TableRowsTakeForcedBreaks()
+    {
+        Assert.That(Split("<table><thead><tr><th>H</th></tr></thead><tbody>" + Rows(4, 3, "break-before:page") + "</tbody></table>"),
+            Is.EqualTo("H R1 R2 | H R3 R4"));
+        Assert.That(Split("<table><tbody>" + Rows(4, 2, "break-after:page") + "</tbody></table>"), Is.EqualTo("R1 R2 | R3 R4"));
+        // At the table's edges the break is the table's own (CSS Fragmentation 3 propagation).
+        Assert.That(Split(P("A", 1) + "<table><tbody>" + Rows(2, 1, "break-before:page") + "</tbody></table>"), Is.EqualTo("A1 | R1 R2"));
+        Assert.That(Split("<table><tbody>" + Rows(2, 2, "break-after:page") + "</tbody></table>" + P("B", 1)), Is.EqualTo("R1 R2 | B1"));
+        Rejects("<table><tr style='break-before:avoid'><td>R</td></tr></table>", "FPDF1202");
+    }
+
+    // break-before-td: Chrome ignores forced breaks on a cell.
+    [Test]
+    public void CellBreaksAreValidatedAndDropped()
+    {
+        var plain = Pdf("<table><tr><td>A</td><td>C</td></tr></table>");
+        Assert.That(Pdf("<table><tr><td>A</td><td style='break-before:page'>C</td></tr></table>"), Is.EqualTo(plain));
+        Assert.That(Pdf("<table><tr><td style='page-break-after:always'>A</td><td>C</td></tr></table>"), Is.EqualTo(plain));
+    }
+
+    // break-inside-td: avoid on a cell keeps the whole row, like avoid on the tr.
+    [Test]
+    public void CellBreakInsideAvoidKeepsTheRow()
+    {
+        var tall = string.Join("<br>", Enumerable.Range(1, 9).Select(i => $"C{i}"));
+        var onCell = Pdf(P("L", 3) + $"<table><tr><td style='break-inside:avoid'>{tall}</td><td>D</td></tr></table>");
+        var onRow = Pdf(P("L", 3) + $"<table><tr style='break-inside:avoid'><td>{tall}</td><td>D</td></tr></table>");
+        Assert.That(onCell, Is.EqualTo(onRow));
+    }
+
+    // break-inside-flex, break-inside-grid: a flex or grid container with break-inside:avoid moves whole.
+    [Test]
+    public void FlexAndGridContainersTakeBreakInsideAvoid()
+    {
+        Assert.That(Split(P("L", 6) + Div("display:flex;break-inside:avoid", Div("", P("F", 3)) + Div("", P("G", 2)))),
+            Is.EqualTo("L1 L2 L3 L4 L5 L6 | F1 F2 F3 G1 G2"));
+        Assert.That(Split(P("L", 6) + Div("display:grid;grid-template-columns:1fr 1fr;break-inside:avoid", Div("", P("F", 3)) + Div("", P("G", 2)))),
+            Is.EqualTo("L1 L2 L3 L4 L5 L6 | F1 F2 F3 G1 G2"));
+    }
+
+    // Print shrink-to-fit (shrink-unpainted, shrink-margin-left, shrink-margin-right, shrink-nested-padding,
+    // shrink-overflow-hidden, shrink-empty): every block's border box counts, painted or not, but not its
+    // margin and not inside a clipping box.
+    private static readonly PdfOptions Wide = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };
+
+    private static string Content(string body) => Encoding.Latin1.GetString(Pdf(body, options: Wide));
+
+    [Test]
+    public void UnpaintedBoxesWiderThanThePageShrinkItLikePaintedOnes()
+    {
+        // 350pt on a 260pt page area prints at 260 / 350.
+        Assert.That(Content(Div("width:350pt", P("W", 1))), Does.Contain("q 0.7428571 0 0 0.7428571 0 0 cm"));
+        Assert.That(Content(Div("width:350pt;background:#ddf", P("W", 1))), Does.Contain("q 0.7428571 0 0 0.7428571 0 0 cm"));
+        Assert.That(Content(Div("width:350pt;height:10pt", "") + P("E", 1)), Does.Contain("q 0.7428571 0 0 0.7428571 0 0 cm"));
+        // A left margin moves the border box out: 60 + 240 = 300pt of 260pt.
+        Assert.That(Content(Div("width:240pt;margin-left:60pt", P("S", 1))), Does.Contain("q 0.8666667 0 0 0.8666667 0 0 cm"));
+        Assert.That(Content(Div("padding-left:40pt", Div("width:260pt", P("N", 1)))), Does.Contain("q 0.8666667 0 0 0.8666667 0 0 cm"));
+    }
+
+    [Test]
+    public void MarginsAndClippedBoxesDoNotShrinkThePage()
+    {
+        Assert.That(Content(Div("width:240pt;margin-right:60pt", P("M", 1))), Does.Not.Contain(" cm\n"));
+        Assert.That(Content(Div("overflow:hidden;width:200pt", Div("width:400pt", P("C", 1)))), Does.Not.Contain(" cm\n"));
+    }
+}

@@ -27,8 +27,8 @@ public sealed class TableAutoLayoutTests
     public void AutoWidthTableShrinksToItsColumnsMaxContent()
     {
         var cells = FirstRow(Table("<tr><td style='padding:2pt;border:1pt solid red'>AB</td><td>ABCD</td></tr><tr><td>A</td><td>A B C D E</td></tr>"));
-        // Column 1: "AB" 12 + padding 4 + borders 2 = 18. Column 2: "A B C D E" 9 glyphs = 54.
-        Assert.That(cells, Is.EqualTo(new[] { (36d, 18d), (54d, 54d) }));
+        // Column 1: "AB" 12 + padding 4 + borders 1.5 = 17.5. Column 2: "A B C D E" 9 glyphs = 54.
+        Assert.That(cells, Is.EqualTo(new[] { (36d, 17.5d), (53.5d, 54d) }));
     }
 
     [Test]

@@ -32,6 +32,6 @@ public sealed class BoxStyleSharingTests
         Assert.That(outer.BoxStyle.BorderTop.EffectiveWidth, Is.Zero);
         Assert.That(inner.BoxStyle.PaddingLeft.Value, Is.EqualTo(9));
         Assert.That(inner.BoxStyle.PaddingTop.Value, Is.EqualTo(4));
-        Assert.That(inner.BoxStyle.BorderTop.EffectiveWidth, Is.EqualTo(1));
+        Assert.That(inner.BoxStyle.BorderTop.EffectiveWidth, Is.EqualTo(0.75));
     }
 }

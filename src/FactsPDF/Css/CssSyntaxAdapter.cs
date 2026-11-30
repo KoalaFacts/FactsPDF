@@ -231,11 +231,17 @@ internal static class CssSyntaxAdapter
                     CompileContent(node, budget, output);
                     continue;
                 }
-                // grid-template-columns: one track per length, percentage, fr or auto, kept as written
-                // and resolved when the winner is computed.
-                if (name == "grid-template-columns")
+                // The grid properties (CssGridValues): validated, shorthands lowered to their longhands,
+                // and kept as normalised text resolved when the winner is computed.
+                if (CssGridValues.IsGridName(name))
                 {
-                    CompileGridColumns(node, budget, output);
+                    var gridAt = node.Span.Start;
+                    var gridOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(gridAt);
+                    foreach (var (longhand, gridValue) in CssGridValues.Compile(name, CssVariables.Text(node.Values, int.MaxValue), gridAt))
+                    {
+                        if (gridValue == "revert-layer") budget.UsesRevertLayer = true;
+                        output.Add(CssDeclaration.Create(Property(longhand, gridAt), longhand, gridValue, node.Important, gridOrder, gridAt));
+                    }
                     continue;
                 }
                 // counter-reset, counter-increment and counter-set: a list of counter names with optional
@@ -632,7 +638,7 @@ internal static class CssSyntaxAdapter
                             _ = CssPaintValues.OutlineWidth(word, tokenAt);
                             width = word; widthAt = tokenAt; seenWidth = true;
                         }
-                        else if (word is "solid" or "none" or "dashed" or "dotted")
+                        else if (CssPaintValues.IsOutlineStyle(word))
                         {
                             if (seenStyle) throw new FactsPdfException("FPDF1202", "Duplicate outline style.", tokenAt);
                             style = word; styleAt = tokenAt; seenStyle = true;
@@ -835,6 +841,13 @@ internal static class CssSyntaxAdapter
                     Emit(CssProperty.TextWrapMode, wrap, at, "text-wrap-mode");
                     continue;
                 }
+                // Multi-column properties (CssMultiColumnValues): columns and column-rule lower to their longhands.
+                if (CssMultiColumnValues.IsColumnName(name))
+                {
+                    foreach (var (target, longhand, columnValue) in CssMultiColumnValues.Compile(name, terms, node.Span.Start))
+                        Emit(target, columnValue, node.Span.Start, longhand);
+                    continue;
+                }
                 if (name is "flex" or "flex-flow" or "gap")
                 {
                     foreach (var longhand in CompileFlexShorthand(name, terms, valueTokens))
@@ -988,11 +1001,21 @@ internal static class CssSyntaxAdapter
                     Emit(CssProperty.OverflowY, terms[^1], valueTokens[^1].Token.Span.Start, "overflow-y");
                     continue;
                 }
+                // overflow-clip-margin takes a visual box keyword and a length, in either order.
+                if (name == "overflow-clip-margin" && terms.Count is 1 or 2)
+                {
+                    var joined = terms.Count == 1 ? terms[0] : terms[0] + " " + terms[1];
+                    if (!(terms.Count == 1 && Wide(terms[0])))
+                        _ = CssBoxValues.ClipMargin(joined, node.Span.Start);
+                    Emit(CssProperty.OverflowClipMargin, joined, valueTokens[0].Token.Span.Start, "overflow-clip-margin");
+                    continue;
+                }
                 if (terms.Count != 1)
                     throw new FactsPdfException("FPDF1202", "Expected one supported CSS value.", node.Span.Start);
                 var token = terms[0];
                 var tokenOffset = valueTokens[0].Token.Span.Start;
                 if (legacyPageBreak && token == "always") token = "page";
+                if (valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident) token = BreakValue(name, token);
                 // The background shorthand's "none" resets the image layer and leaves
                 // the initial colour, transparent: exactly the existing no-fill paint.
                 // background-color has no "none" value and still rejects it.
@@ -1286,12 +1309,6 @@ internal static class CssSyntaxAdapter
         "writing-mode" => "horizontal-tb",
         "text-orientation" => "mixed",
         "text-combine-upright" => "none",
-        // Multi-column resets at their initial value: the renderer lays every box out in one
-        // column, so no column count or width, the normal gap, no spanning, balanced fill and no
-        // column rule describe exactly that; column-count:2 and the rest still fail FPDF1202.
-        "column-count" or "column-width" or "columns" => "auto",
-        "column-span" or "column-rule" or "column-rule-style" => "none",
-        "column-fill" => "balance",
         // Overflow and fragment resets: no box clips its overflow (overflow stays visible), so
         // text-overflow:clip and line-clamp:none ask for nothing, and a box split across pages
         // already paints as slices, which is what box-decoration-break:slice describes.
@@ -1377,13 +1394,6 @@ internal static class CssSyntaxAdapter
         "contain" => "none",
         "content-visibility" => "visible",
         "text-justify" or "image-rendering" => "auto",
-        // Grid placement and implicit tracks at their initial values: items are auto-placed row by
-        // row into auto-sized implicit rows (grid-template-columns is laid out); explicit lines,
-        // spans, areas, dense packing and sized implicit tracks still fail FPDF1202.
-        "grid-template-rows" or "grid-template-areas" => "none",
-        "grid-auto-flow" => "row",
-        "grid-auto-rows" or "grid-auto-columns" or "grid-column" or "grid-row" or "grid-area"
-            or "grid-column-start" or "grid-column-end" or "grid-row-start" or "grid-row-end" => "auto",
         // Motion path, drop cap and emphasis colour resets: no box is ever placed along a path
         // (only transform:none and position:static are accepted), no first letter is enlarged
         // into a drop cap, and no emphasis mark is drawn (only text-emphasis:none is accepted),
@@ -1464,6 +1474,9 @@ internal static class CssSyntaxAdapter
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
         "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
+        "grid-template-rows", "grid-template-areas", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow",
+        "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end",
+        "column-count", "column-width", "column-rule-width", "column-rule-style", "column-rule-color", "column-span", "column-fill",
         "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
         "text-decoration-style", "text-decoration-thickness", "text-underline-offset", "border-top-left-radius",
         "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius", "margin-top",
@@ -1475,7 +1488,7 @@ internal static class CssSyntaxAdapter
         "border-bottom-style", "border-left-style", "border-top-color", "border-right-color",
         "border-bottom-color", "border-left-color", "table-layout", "object-fit", "object-position",
         "counter-reset", "counter-increment", "counter-set", "vertical-align",
-        "opacity", "transform", "transform-origin", "box-shadow"
+        "opacity", "transform", "transform-origin", "box-shadow", "overflow-clip-margin"
     ];
 
     private static void CompileAll(CssDeclarationNode node, CssBudget budget, int fixedOrder, List<CssDeclaration> output)
@@ -2358,6 +2371,7 @@ internal static class CssSyntaxAdapter
         "white-space" => CssProperty.WhiteSpaceCollapse, "white-space-collapse" => CssProperty.WhiteSpaceCollapse,
         "text-wrap-mode" => CssProperty.TextWrapMode, "text-wrap" => CssProperty.TextWrapMode, "tab-size" => CssProperty.TabSize,
         "line-break" => CssProperty.LineBreak, "visibility" => CssProperty.Visibility, "hyphens" => CssProperty.Hyphens, "overflow" => CssProperty.OverflowX, "overflow-x" => CssProperty.OverflowX, "overflow-y" => CssProperty.OverflowY,
+        "overflow-clip-margin" => CssProperty.OverflowClipMargin,
         "text-overflow" => CssProperty.TextOverflow, "overflow-wrap" => CssProperty.OverflowWrap,
         // Box offsets: horizontal-tb left-to-right writing (the only one laid out) maps the block
         // start and end to top and bottom and the inline start and end to left and right.
@@ -2379,6 +2393,15 @@ internal static class CssSyntaxAdapter
         "column-gap" => CssProperty.ColumnGap, "row-gap" => CssProperty.RowGap, "order" => CssProperty.Order,
         "grid-template-columns" => CssProperty.GridTemplateColumns,
         "justify-items" => CssProperty.JustifyItems, "justify-self" => CssProperty.JustifySelf,
+        "grid-template-rows" or "grid-template" or "grid" => CssProperty.GridTemplateRows,
+        "grid-template-areas" => CssProperty.GridTemplateAreas,
+        "grid-auto-rows" => CssProperty.GridAutoRows, "grid-auto-columns" => CssProperty.GridAutoColumns,
+        "grid-auto-flow" => CssProperty.GridAutoFlow,
+        "grid-row-start" or "grid-row" or "grid-area" => CssProperty.GridRowStart, "grid-row-end" => CssProperty.GridRowEnd,
+        "grid-column-start" or "grid-column" => CssProperty.GridColumnStart, "grid-column-end" => CssProperty.GridColumnEnd,
+        "column-count" or "columns" => CssProperty.ColumnCount, "column-width" => CssProperty.ColumnWidth,
+        "column-rule-width" or "column-rule" => CssProperty.ColumnRuleWidth, "column-rule-style" => CssProperty.ColumnRuleStyle,
+        "column-rule-color" => CssProperty.ColumnRuleColor, "column-span" => CssProperty.ColumnSpan, "column-fill" => CssProperty.ColumnFill,
         // Shorthands, lowered to their longhands where they are compiled.
         "flex" => CssProperty.FlexGrow, "flex-flow" => CssProperty.FlexDirection, "gap" => CssProperty.RowGap,
         "list-style-type" or "list-style" => CssProperty.ListStyleType,
@@ -2945,36 +2968,6 @@ internal static class CssSyntaxAdapter
         return plural ? ('S', name, separator, style) : ('C', name, "", style);
     }
 
-    private static void CompileGridColumns(CssDeclarationNode node, CssBudget budget, List<CssDeclaration> output)
-    {
-        for (var i = 0; i < node.Values.Count; i++)
-            if (node.Values[i] is not CssTokenComponent)
-                throw new FactsPdfException("FPDF1202",
-                    "grid-template-columns supports lengths, percentages, fr and auto; repeat(), minmax(), fit-content() and named lines are not supported.",
-                    node.Values[i].Span.Start);
-        var terms = Terms(node);
-        if (terms.Count == 0) throw new FactsPdfException("FPDF1202", "Empty CSS declaration.", node.Span.Start);
-        var tokens = NonWhitespaceTokens(node.Values);
-        var start = tokens[0].Token.Span.Start;
-        if (terms.Count == 1 && (Wide(terms[0]) || terms[0] == "none"))
-        {
-            output.Add(CssDeclaration.Create(CssProperty.GridTemplateColumns, "grid-template-columns", terms[0],
-                node.Important, budget.Declaration(start), start));
-            return;
-        }
-        for (var i = 0; i < terms.Count; i++)
-        {
-            if (Wide(terms[i]) || terms[i] == "none")
-                throw new FactsPdfException("FPDF1202", "none and CSS-wide keywords must be the only grid-template-columns value.",
-                    tokens[i].Token.Span.Start);
-            _ = CssGridValues.Track(terms[i], tokens[i].Token.Span.Start);
-        }
-        if (terms.Count > CssGridValues.MaxTracks)
-            throw new FactsPdfException("FPDF1202", $"grid-template-columns supports at most {CssGridValues.MaxTracks} tracks.", start);
-        output.Add(CssDeclaration.Create(CssProperty.GridTemplateColumns, "grid-template-columns", string.Join(' ', terms),
-            node.Important, budget.Declaration(start), start));
-    }
-
     // Lowers flex, flex-flow and gap to their longhands through the normal cascade, so a later
     // longhand overrides one component and the shorthand resets every omitted one.
     private static List<(CssProperty Target, string Value, int Offset, string Name)> CompileFlexShorthand(string name,
@@ -3155,6 +3148,25 @@ internal static class CssSyntaxAdapter
         _ => throw new InvalidOperationException("Invalid shorthand arity.")
     };
 
+    /// <summary>
+    /// Break values as Chrome prints them. Chrome 158 inserts no blank page for a page side, so
+    /// left, right, recto and verso break exactly like page (measured: <c>break-before:right</c>
+    /// after a first page prints two pages, never a blank one) and only choose the page's
+    /// <c>:left</c>/<c>:right</c> rules, which follow the page number anyway. avoid-page is avoid on
+    /// paged media. The column values act only inside a multi-column container, which a report never
+    /// has (column-count and column-width accept only auto), so they break and avoid nothing.
+    /// </summary>
+    internal static string BreakValue(string name, string token) => name switch
+    {
+        "break-before" or "break-after" => token switch
+        {
+            "left" or "right" or "recto" or "verso" => "page",
+            "avoid-page" => "avoid",
+            _ => token
+        },
+        _ => token
+    };
+
     private static void ValidateComponent(string name, string token, int offset)
     {
         if (name == "font-size")
@@ -3231,9 +3243,9 @@ internal static class CssSyntaxAdapter
         }
         else if (name == "break-inside")
         {
-            if (token is not ("auto" or "avoid"))
+            if (token is not ("auto" or "avoid" or "avoid-page" or "avoid-column"))
                 throw new FactsPdfException("FPDF1202",
-                    "Report break-inside accepts only auto or avoid.", offset);
+                    "Report break-inside accepts only auto, avoid, avoid-page or avoid-column.", offset);
         }
         else if (name == "vertical-align")
         {
@@ -3279,41 +3291,33 @@ internal static class CssSyntaxAdapter
             if (token is not ("content-box" or "border-box"))
                 throw new FactsPdfException("FPDF1202", "box-sizing requires content-box or border-box.", offset);
         }
-        else if (name == "width") { _ = CssBoxValues.Width(token, offset); }
+        // width, min-width and max-width also take the sizing keywords (min-content, max-content,
+        // fit-content, stretch); heights take percentages, which refer to the containing block's height.
+        else if (name == "width")
+        {
+            if (CssBoxValues.SizeKeyword(token) == SizeKeyword.None) _ = CssBoxValues.Width(token, offset);
+        }
         else if (name == "min-width")
         {
-            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "auto" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None)
+                _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "max-width")
         {
-            if (token != "none") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "none" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None)
+                _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "min-height")
         {
-            var length = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
-            if (length.IsPercent)
-                throw new FactsPdfException("FPDF1202",
-                    "Report panel min-height requires a nonnegative physical, em or rem length.", offset);
+            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "max-height")
         {
-            if (token != "none")
-            {
-                var length = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
-                if (length.IsPercent)
-                    throw new FactsPdfException("FPDF1202",
-                        "Image max-height requires a bounded physical length or none.", offset);
-            }
+            if (token != "none") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "height")
         {
-            if (token != "auto")
-            {
-                var length = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
-                if (length.IsPercent)
-                    throw new FactsPdfException("FPDF1202",
-                        "Height accepts only auto or a bounded physical length (em/rem are panel-only).", offset);
-            }
+            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name is "margin-left" or "margin-right")
         {

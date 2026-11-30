@@ -1717,6 +1717,10 @@ internal sealed class CssStylesheets
             // content generates boxes only for ::before and ::after; on an element it changes
             // nothing (as in a browser), so the validated value is dropped there.
             if (declaration.Property == CssProperty.Content && pseudo == CssPseudoElement.None) return;
+            // Declarations Chrome ignores on table parts (measured, Chrome reference pack c11): overflow on a row,
+            // row group or column clips nothing; width, min-width and max-width do not size a row or row group;
+            // min-height and max-height do not size a row or cell. Each value is validated and dropped.
+            if (TablePartNoOp(subject, declaration.Property)) return;
             // A tfoot's row-group display decides whether its rows repeat per page fragment, so it
             // takes part in the cascade (TableNode.FooterRowGroup); every other table-part value is dropped.
             if (TablePartDisplay(declaration) && subject is not ("img" or "svg") && !FooterDisplay(subject, declaration)) return;
@@ -1822,17 +1826,28 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1201",
                         "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
             }
+            // A multi-column container is laid out on report panels and body outside tables (MultiColumnLayout).
+            else if (declaration.Property is CssProperty.ColumnCount or CssProperty.ColumnWidth
+                && declaration.Value is not ("auto" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"))
+            {
+                if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
+                        or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
+                        or "dl" or "dt" or "dd" or "body")
+                    || AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot"))
+                    throw new FactsPdfException("FPDF1201",
+                        "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.", declaration.Offset);
+            }
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
             else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) &&
                 !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
-            // Outlines use report-panel paint geometry only, never table,
-            // list, image or inline formatting contexts.
+            // Outlines use report-box paint geometry only (panels, paragraphs, headings and pre),
+            // never table, list, image or inline formatting contexts.
             if (declaration.Property is (CssProperty.OutlineWidth or CssProperty.OutlineStyle
                     or CssProperty.OutlineColor or CssProperty.OutlineOffset) &&
-                (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd") ||
+                (subject is not ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd") ||
                  AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
                      or "td" or "th" or "thead" or "tbody" or "tfoot")))
             {
@@ -1840,12 +1855,12 @@ internal sealed class CssStylesheets
                 // remove an outline that is never painted outside report panels. Elsewhere
                 // outline-style can only be none, so no outline exists to paint and every
                 // already validated outline declaration that cannot make one is dropped.
-                // A style that could paint (solid, dashed, dotted, inherit) still fails.
+                // A style that could paint (any line style or inherit) still fails.
                 if (declaration.Property != CssProperty.OutlineStyle
                     || declaration.Value is "none" or "initial" or "unset")
                     return;
                 throw new FactsPdfException("FPDF1201",
-                    "Outlines apply only to ordinary report panels outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
+                    "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
                     declaration.Offset);
             }
             // Rounded paint is deliberately scoped to ordinary report boxes, not
@@ -1860,29 +1875,60 @@ internal sealed class CssStylesheets
                      or "td" or "th" or "thead" or "tbody" or "tfoot")))
                 throw new FactsPdfException("FPDF1201",
                     "border-radius is supported only on ordinary report boxes outside lists and tables.", declaration.Offset);
-            // Panels consume their bounded min-height/height; direct JPEG/PNG
-            // images additionally consume vertical limits in ImageLayout.Resolve.
-            // Check every matching declaration, not only the cascade winner.
+            // Block boxes (paragraphs, headings, pre, report panels, lists, list items, body) take height,
+            // min-height and max-height, including percentages of a definite containing block height, which
+            // BlockLayout resolves; html takes them as the basis of its children's percentages; rules take
+            // them; direct images take lengths; a table cell or row takes a length height (its minimum row
+            // height). Check every matching declaration, not only the cascade winner.
             if (declaration.Property is (CssProperty.MinHeight or CssProperty.Height or CssProperty.MaxHeight))
             {
+                var percent = declaration.Value is not ("auto" or "none" or "inherit" or "initial" or "unset")
+                    && CssBoxValues.TryLength(declaration.Value, out var heightLength, out _, 16, allowRem: true, 16, allowEm: true)
+                    && heightLength.IsPercent;
                 var imageHeight = subject is "img" or "svg";
-                var panelHeight = declaration.Property != CssProperty.MaxHeight
-                    && subject is ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
-                        or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
-                    && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                        or "td" or "th" or "thead" or "tbody" or "tfoot");
-                // A rule has no content, so height and min-height only size its empty content box (Chrome's
-                // hr is overflow:hidden), wherever the rule stands.
-                var ruleHeight = subject == "hr" && declaration.Property != CssProperty.MaxHeight;
-                if (!imageHeight && !panelHeight && !ruleHeight)
+                if (imageHeight && percent)
+                    throw new FactsPdfException("FPDF1202",
+                        "Percentage heights are not supported on images.", declaration.Offset);
+                var blockHeight = (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))
+                    && subject is not ("form" or "details" or "summary" or "fieldset")
+                    && !AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot");
+                var cellHeight = declaration.Property == CssProperty.Height && subject is "td" or "th" or "tr";
+                if (cellHeight && percent)
+                    throw new FactsPdfException("FPDF1202",
+                        "Percentage heights on table cells and rows are not supported; use a length.", declaration.Offset);
+                // A rule has no content, so its heights only size its empty content box (Chrome's hr is
+                // overflow:hidden), wherever the rule stands.
+                var ruleHeight = subject == "hr";
+                if (!imageHeight && !blockHeight && !cellHeight && !ruleHeight)
                     throw new FactsPdfException("FPDF1201",
-                        "Height limits apply only to scoped report panels, rules (not max-height) or direct images (max-height: images only).", declaration.Offset);
+                        "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows.", declaration.Offset);
+                // A flex or grid item is sized by its container, which resolves only length heights and
+                // min-heights; its max-height is not part of the flex and grid sizing implemented here.
+                if (percent && parentBox.HasItems)
+                    throw new FactsPdfException("FPDF1201",
+                        "Percentage heights on flex and grid items are not supported; use a length.", declaration.Offset);
+                if (declaration.Property == CssProperty.MaxHeight && parentBox.HasItems && !imageHeight
+                    && declaration.Value is not ("none" or "initial" or "unset"))
+                    throw new FactsPdfException("FPDF1201",
+                        "max-height on a flex or grid item is not supported.", declaration.Offset);
             }
+            // The sizing keywords size a block box from its content (min-content, max-content, fit-content) or
+            // fill its containing block (stretch). Flex and grid items, images, tables and table parts take
+            // their widths from their own layout, which does not resolve the keywords.
+            if (declaration.Property is CssProperty.Width or CssProperty.MinWidth or CssProperty.MaxWidth
+                && CssBoxValues.SizeKeyword(declaration.Value) != SizeKeyword.None
+                && (!(HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject == "hr")
+                    || subject is "html" or "form" or "details" or "summary" or "fieldset" || parentBox.HasItems))
+                throw new FactsPdfException("FPDF1202",
+                    $"{declaration.Name}:{declaration.Value} is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items.",
+                    declaration.Offset);
             // break-inside:avoid moves a block box laid out by the page flow whole to the next page.
             // A table row and header group never split when they fit a fresh fragment, so tr and thead
             // keep avoid as a check in TableLayout. Cell content breaks by lines and units that never
             // move whole, and an inline box has no block extent to keep.
-            if (declaration.Property == CssProperty.BreakInside && subject is not ("tr" or "thead"))
+            // On a cell it keeps the whole row together, as Chrome prints it (measured: a row whose cell
+            // has break-inside:avoid moves whole to the next page, like tr).
+            if (declaration.Property == CssProperty.BreakInside && subject is not ("tr" or "thead" or "td" or "th"))
             {
                 if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
                         or "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "li" or "table"))
@@ -2010,9 +2056,12 @@ internal sealed class CssStylesheets
                 && HtmlDocumentReader.InlineTag(subject))
                 throw new FactsPdfException("FPDF1201", "text-align:justify/start/end cannot be declared on inline text.", declaration.Offset);
             // Fail explicitly on unsupported applicability even if another declaration wins later.
-            if (declaration.Property == CssProperty.BreakAfter && declaration.Value == "avoid" &&
-                (!HeadingKeep.IsHeading(subject) || AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li")))
-                throw new FactsPdfException("FPDF1201", "break-after:avoid is supported only on headings outside lists.", declaration.Offset);
+            // A table row takes forced breaks between rows; avoiding the break before or after a row
+            // would need a row-level keep, which the table pagination does not model.
+            if (subject == "tr" && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
+                && declaration.Value == "avoid")
+                throw new FactsPdfException("FPDF1202",
+                    "break-before/break-after:avoid is not supported on table rows; use auto or page.", declaration.Offset);
             // Report panels have real outside-the-border vertical margins.
             // Validate all matching declarations, even losing ones. Vertical
             // percentages and auto are not quietly reinterpreted as points;
@@ -2052,13 +2101,14 @@ internal sealed class CssStylesheets
             // Forced page breaks on a whole report section must open/close
             // at its box boundary, not be delayed until its first text leaf.
             // No break-inside, avoid for whole panels or list/table breaks.
+            // Lists and list items break like panels (Chrome measured: a list item with break-before:page
+            // starts the next page with its marker); panels inside lists too. A table row breaks between
+            // rows. A cell is neither a block in a block flow nor a row, so Chrome ignores its breaks
+            // (measured: td{break-before:page} prints one page); they are validated and dropped.
             var panelPageBreak = declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
-                && subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
-                && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                    or "td" or "th" or "thead" or "tbody" or "tfoot");
-            if (panelPageBreak && declaration.Value == "avoid")
-                throw new FactsPdfException("FPDF1202",
-                    "Report-panel page breaks support auto/page, not avoid.", declaration.Offset);
+                && (BreakBox(subject) && !AnyElement(path, e => e.Name is "table" or "tr"
+                        or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
+                    || subject is "tr" or "td" or "th");
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)
@@ -2080,6 +2130,14 @@ internal sealed class CssStylesheets
             if (!block && declaration.Property is CssProperty.ColumnGap or CssProperty.RowGap
                 && declaration.Value is "normal" or "initial" or "unset" or "inherit")
                 return;
+            // Multi-column properties do nothing on an element that cannot be a multi-column container
+            // (only report panels and body can; another column count or width failed above), as in
+            // Chrome, so they are validated and dropped there.
+            if (declaration.Property is >= CssProperty.ColumnCount and <= CssProperty.ColumnFill
+                && subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
+                    or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
+                    or "dl" or "dt" or "dd" or "body"))
+                return;
             // In the separated border model Chrome paints no border on a row or row group (only cells and the
             // table have borders), so the declaration is validated and dropped, as it is there.
             if (!parent.CollapseBorders && subject is "tr" or "thead" or "tbody" or "tfoot"
@@ -2090,8 +2148,12 @@ internal sealed class CssStylesheets
             if (!block && CssDeclarations.IsBoxProperty(declaration.Property)
                 && !(inlineBox && InlineBoxProperty(declaration.Property))
                 // overflow and text-overflow do nothing on an inline box, as in a browser; table parts need their own geometry.
-                && !(declaration.Property is CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow
+                && !(declaration.Property is CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow or CssProperty.OverflowClipMargin
                     && subject is not ("table" or "thead" or "tbody" or "tfoot" or "tr" or "td" or "th" or "caption" or "col" or "colgroup"))
+                // A row's height is its minimum height (TableLayout); html's heights are the basis of
+                // its children's percentage heights (DocumentRoot.RootBox).
+                && !(declaration.Property == CssProperty.Height && subject == "tr")
+                && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight && subject == "html")
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
@@ -2399,13 +2461,14 @@ internal sealed class CssStylesheets
                     "bottom" => CellVerticalAlign.Bottom,
                     _ => throw new InvalidOperationException("Unvalidated table-cell vertical alignment.")
                 };
-            else if (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
+            else if ((BreakBox(subject) || subject == "tr")
                 && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
             {
+                // avoid is recorded after the cascade (AvoidBreakBefore/After); it forces nothing.
                 var value = declaration.Value switch
                 {
                     "page" => true,
-                    "auto" or "initial" or "unset" => false,
+                    "auto" or "initial" or "unset" or "avoid" or "column" or "avoid-column" => false,
                     "inherit" => declaration.Property == CssProperty.BreakBefore
                         ? parentBox.BreakBefore : parentBox.BreakAfter,
                     _ => throw new InvalidOperationException("Unvalidated report-panel page break.")
@@ -2413,11 +2476,15 @@ internal sealed class CssStylesheets
                 if (declaration.Property == CssProperty.BreakBefore) Own().BreakBefore = value;
                 else Own().BreakAfter = value;
             }
+            else if (subject is "td" or "th" && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
+            {
+                // Chrome ignores forced breaks on a cell (validated above, dropped here).
+            }
             else if (declaration.Property == CssProperty.BreakInside)
                 Own().AvoidBreakInside = declaration.Value switch
                 {
-                    "avoid" => true,
-                    "auto" or "initial" or "unset" => false,
+                    "avoid" or "avoid-page" => true,
+                    "auto" or "initial" or "unset" or "avoid-column" => false,
                     "inherit" => parentBox.AvoidBreakInside,
                     _ => throw new InvalidOperationException("Unvalidated break-inside.")
                 };
@@ -2545,6 +2612,27 @@ internal sealed class CssStylesheets
         if (boxChecked && !boxShared && !metricUnits && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
                 listTypeHint, BoxWrites(subject), winners[(int)CssProperty.VerticalAlign] is { UserAgent: true }, box);
+        // break-before/break-after:avoid, kept apart from the box cache (which keys box declarations
+        // only): paragraphs and headings take their forced breaks on the text style, so the flags are
+        // set here for every block that may carry them. Neither is inherited.
+        var avoidBefore = AvoidsBreak(winners[(int)CssProperty.BreakBefore], parentBox.AvoidBreakBefore);
+        var avoidAfter = AvoidsBreak(winners[(int)CssProperty.BreakAfter], parentBox.AvoidBreakAfter);
+        var columnBreak = winners[(int)CssProperty.BreakBefore]?.Declaration.Value is "column" or "avoid-column"
+            || winners[(int)CssProperty.BreakAfter]?.Declaration.Value is "column" or "avoid-column"
+            || winners[(int)CssProperty.BreakInside]?.Declaration.Value is "avoid-column" or "avoid-page";
+        if (subject is "tr" or "td" or "th") avoidBefore = avoidAfter = false;
+        if (box.AvoidBreakBefore != avoidBefore || box.AvoidBreakAfter != avoidAfter || box.HasColumnBreak != columnBreak)
+        {
+            box = box with { };
+            box.AvoidBreakBefore = avoidBefore;
+            box.AvoidBreakAfter = avoidAfter;
+            box.HasColumnBreak = columnBreak;
+        }
+        // A paragraph's break-after:avoid also marks its text style (KeepWithNext), which only the
+        // bounded heading keep reads (headings outside lists): elsewhere the box flag above is the avoid.
+        if (style.KeepWithNext && paragraph
+            && (!HeadingKeep.IsHeading(subject) || AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li")))
+            style = style with { KeepWithNext = false };
         // The fieldset's border is the sheet's 2px #f0f0f0 as a groove (two bands, the outer one darker,
         // as Chrome paints ThreeDFace), and the iframe's is its inset: the sheet gives the two tones as
         // border colours, which only fit black text and the sheet's own colours.
@@ -2563,20 +2651,37 @@ internal sealed class CssStylesheets
         }
         else if (uaSubject == "iframe-borderless" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true })
             box = box with { BorderTop = BorderEdge.Initial, BorderRight = BorderEdge.Initial, BorderBottom = BorderEdge.Initial, BorderLeft = BorderEdge.Initial };
-        else if (uaSubject == "iframe" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true } && box.BorderTop.EffectiveWidth > 0
-            && (style.Color != new Rgb(0, 0, 0) || winners[(int)CssProperty.BorderTopColor] is { UserAgent: false }))
-            throw new FactsPdfException("FPDF1201",
-                "An iframe's default inset border is drawn only with black text and no border-color; set border-style or border:none to draw it another way.",
-                elementOffset);
-        // Double, groove, ridge, inset and outset sides are painted as mitred bands (BorderBands); a
-        // rounded box with them already failed above.
-        if (BorderBands.Applies(box))
+        // The iframe's user-agent border is Chrome's 2px inset: its currentcolor two tones are #9a9a9a and
+        // #eeeeee whatever the text colour (the sheet's colours), and an author colour is shaded as inset.
+        else if (uaSubject == "iframe")
         {
-            CheckBandedSide(box.BorderTop, style.Color, CssProperty.BorderTopStyle, CssProperty.BorderTopWidth, CssProperty.BorderTopColor, elementOffset);
-            CheckBandedSide(box.BorderRight, style.Color, CssProperty.BorderRightStyle, CssProperty.BorderRightWidth, CssProperty.BorderRightColor, elementOffset);
-            CheckBandedSide(box.BorderBottom, style.Color, CssProperty.BorderBottomStyle, CssProperty.BorderBottomWidth, CssProperty.BorderBottomColor, elementOffset);
-            CheckBandedSide(box.BorderLeft, style.Color, CssProperty.BorderLeftStyle, CssProperty.BorderLeftWidth, CssProperty.BorderLeftColor, elementOffset);
+            BorderEdge Inset(BorderEdge edge, CssProperty style, CssProperty color) =>
+                winners[(int)style] is { UserAgent: true } && winners[(int)color] is { UserAgent: false } && edge.Pattern == BorderPattern.Solid
+                    ? edge with { Pattern = BorderPattern.Inset } : edge;
+            box = box with
+            {
+                BorderTop = Inset(box.BorderTop, CssProperty.BorderTopStyle, CssProperty.BorderTopColor),
+                BorderRight = Inset(box.BorderRight, CssProperty.BorderRightStyle, CssProperty.BorderRightColor),
+                BorderBottom = Inset(box.BorderBottom, CssProperty.BorderBottomStyle, CssProperty.BorderBottomColor),
+                BorderLeft = Inset(box.BorderLeft, CssProperty.BorderLeftStyle, CssProperty.BorderLeftColor)
+            };
         }
+        // Double, groove, ridge, inset and outset sides are painted as mitred bands (BorderBands); a
+        // rounded box with them already failed above. A dotted side cannot join them.
+        if (BorderBands.HasBandedSide(box))
+        {
+            CheckBandedSide(box.BorderTop, CssProperty.BorderTopStyle, elementOffset);
+            CheckBandedSide(box.BorderRight, CssProperty.BorderRightStyle, elementOffset);
+            CheckBandedSide(box.BorderBottom, CssProperty.BorderBottomStyle, elementOffset);
+            CheckBandedSide(box.BorderLeft, CssProperty.BorderLeftStyle, elementOffset);
+        }
+        // An outline is painted as the borders of the outline box, except that the two-tone colour Chrome
+        // uses for a currentcolor groove, ridge, inset or outset outline is not measured.
+        if (box.Outline.EffectiveWidth > 0 && box.Outline.Color is null
+            && box.Outline.Pattern is BorderPattern.Groove or BorderPattern.Ridge or BorderPattern.Inset or BorderPattern.Outset)
+            throw new FactsPdfException("FPDF1202",
+                "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured.",
+                winners[(int)CssProperty.OutlineColor]?.Declaration.Offset ?? winners[(int)CssProperty.OutlineStyle]?.Declaration.Offset ?? elementOffset);
         // The HTML hidden attribute is the user-agent rule [hidden]{display:none}, below every author
         // declaration, so an author display:block still shows the element. Applied after the box cache
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
@@ -2585,32 +2690,14 @@ internal sealed class CssStylesheets
         return (style, box);
     }
 
-    // One side of a box with a banded side. Every side then paints as mitred bands, which a dashed or
-    // dotted stroke cannot join. A double, groove or ridge splits its width in whole CSS pixels as
-    // Chrome does after snapping the width, which this engine does not do, so its width must be whole
-    // pixels; a groove, ridge, inset or outset needs a colour whose two Chrome shades are measured.
-    // The fieldset's user-agent groove keeps the colour and width an author gives it.
-    private void CheckBandedSide(BorderEdge edge, Rgb ink, CssProperty styleProperty, CssProperty widthProperty,
-        CssProperty colorProperty, int elementOffset)
+    // One side of a box with a banded side. Every side then paints as a mitred polygon; a dashed side
+    // is its dashes clipped to one (BorderBands), but the dots of a dotted side are not.
+    private void CheckBandedSide(BorderEdge edge, CssProperty styleProperty, int elementOffset)
     {
-        if (edge.EffectiveWidth <= 0) return;
-        var styleWinner = winners[(int)styleProperty];
-        var at = styleWinner?.Declaration.Offset ?? elementOffset;
-        if (edge.Pattern is BorderPattern.Dashed or BorderPattern.Dotted)
-            throw new FactsPdfException("FPDF1201",
-                "A dashed or dotted border side cannot share a box with a double, groove, ridge, inset or outset side.", at);
-        if (!edge.Banded || styleWinner is { UserAgent: true }) return;
-        if (edge.Pattern is BorderPattern.Double or BorderPattern.Groove or BorderPattern.Ridge
-            && !BorderBands.IsWholePixels(edge.EffectiveWidth))
-            throw new FactsPdfException("FPDF1202",
-                "A double, groove or ridge border must be a whole number of CSS pixels wide (3px is 2.25pt); Chrome snaps other widths first.",
-                winners[(int)widthProperty]?.Declaration.Offset ?? at);
-        var color = edge.Color ?? ink;
-        if (edge.Pattern is not BorderPattern.Double && !edge.Transparent && !color.IsInvisible
-            && !BorderBands.HasVerifiedShades(color))
-            throw new FactsPdfException("FPDF1202",
-                "A groove, ridge, inset or outset border is supported in black, gray (#808080) or a light colour with every channel at least #ee, whose Chrome shades are verified.",
-                winners[(int)colorProperty]?.Declaration.Offset ?? at);
+        if (edge.EffectiveWidth <= 0 || edge.Pattern != BorderPattern.Dotted) return;
+        throw new FactsPdfException("FPDF1201",
+            "A dotted border side cannot share a box with a double, groove, ridge, inset or outset side.",
+            winners[(int)styleProperty]?.Declaration.Offset ?? elementOffset);
     }
     // The elements display:none removes (see Compute): everything with a box or inline content of its own
     // but html and body; table parts and svg content are none of these names.
@@ -2708,10 +2795,11 @@ internal sealed class CssStylesheets
         // A list marker shows only on a list item, and a list item lies directly in a list.
         if (property is CssProperty.ListStyleType or CssProperty.ListStylePosition
             && subject is not ("ol" or "ul" or "menu" or "li")) return true;
-        // Height limits apply to report panels and images only; elsewhere even auto and none are rejected.
+        // Height limits apply to block boxes, rules and images; elsewhere even auto and none are rejected.
         // initial and unset give those, and inherit gives the parent's limit, which must then be none.
         if (property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight
-            && !(subject is "img" or "svg" || property != CssProperty.MaxHeight && ReportPanel(subject)))
+            && !(subject is "img" or "svg" or "hr" || HtmlDocumentReader.ParagraphTag(subject)
+                || HtmlDocumentReader.Container(subject) && subject is not ("html" or "form" or "details" or "summary" or "fieldset")))
         {
             var inherited = property switch
             {
@@ -3054,6 +3142,17 @@ internal sealed class CssStylesheets
                 allowRem: true, elementFontSize: 16, allowEm: true) && length.Value == 0;
     }
 
+    // The declarations Chrome ignores on table parts (Chrome reference pack c11: ovf-tr-tbody, tw-tr-width,
+    // h-td-minmax, h-tr-minmax): overflow on rows, row groups and columns, widths on rows and row groups,
+    // and min-height/max-height on rows and cells.
+    private static bool TablePartNoOp(string subject, CssProperty property) =>
+        property is CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.OverflowClipMargin
+            && subject is "tr" or "thead" or "tbody" or "tfoot" or "col" or "colgroup"
+        || property is CssProperty.Width or CssProperty.MinWidth or CssProperty.MaxWidth
+            && subject is "tr" or "thead" or "tbody" or "tfoot"
+        || property is CssProperty.MinHeight or CssProperty.MaxHeight
+            && subject is "tr" or "td" or "th";
+
     // The box properties an inline element lays out as an inline box (InlineBox).
     private static bool InlineBoxProperty(CssProperty property) =>
         property is >= CssProperty.PaddingTop and <= CssProperty.PaddingLeft or CssProperty.BackgroundColor
@@ -3191,10 +3290,23 @@ internal sealed class CssStylesheets
         or CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily
         or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.LetterSpacing or CssProperty.WordSpacing;
 
+    private static bool AvoidsBreak(Winner? winner, bool inherited) => winner?.Declaration.Value switch
+    {
+        "avoid" => true,
+        "inherit" => inherited,
+        _ => false
+    };
+
+    // The boxes whose forced breaks are box breaks (BoxStyle.BreakBefore/BreakAfter): report panels,
+    // lists and list items. Paragraphs and headings keep theirs on the text style.
+    private static bool BreakBox(string element) =>
+        element is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
+            or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "ol" or "ul" or "menu" or "li";
+
     private static bool WritesBox(string element, CssProperty property) =>
         property is CssProperty.Display or CssProperty.ListStyleType or CssProperty.ListStylePosition
             or CssProperty.VerticalAlign or CssProperty.BreakInside
-        || element is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
+        || (BreakBox(element) || element == "tr")
             && property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
         || CssDeclarations.IsBoxProperty(property)
         || element is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"

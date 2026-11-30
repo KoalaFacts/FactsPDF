@@ -54,21 +54,21 @@ def inspect(pdf, case, raster=True):
         for i in range(next_id, next_id + count): expected += [f'R{i:03}', '记录' if case['bilingual'] else 'Record']
         assert compact(''.join(tokens)) == compact(''.join(expected)), 'page text/order/header'
         # Inspect the actual filled cell rectangles, independently of text extraction.
-        cells = [r['rect'] for r in rectangles(page, reader) if r['rect'][2] in (80,400) and abs(r['rect'][3]-28)<.00001]
+        cells = [r['rect'] for r in rectangles(page, reader) if r['rect'][2] in (80,400) and abs(r['rect'][3]-27.5)<.00001]
         top = 36 + (case['lead'] * 20 if index == 0 else 0)
         expected_cells = []
         for row in range(count + int(case['header'])):
-            expected_cells += [[36, round(841.89-top-28*row-28,5),80,28], [116,round(841.89-top-28*row-28,5),400,28]]
+            expected_cells += [[36, round(841.89-top-27.5*row-27.5,5),80,27.5], [116,round(841.89-top-27.5*row-27.5,5),400,27.5]]
         assert [[round(v,5) for v in r] for r in cells] == expected_cells, 'whole row cell geometry'
         for word in page_words[index]:
             assert 35.98 <= word['xMin'] < word['xMax'] <= 516.02, 'text horizontal bounds'
             assert 35.98 <= word['yMin'] < word['yMax'] <= 805.91, 'text vertical bounds'
         # Each row's exact text must remain in its own padded cell on this page.
         for row in range(count + int(case['header'])):
-            row_top = top + 28*row
+            row_top = top + 27.5*row
             for col, (x, width) in enumerate([(36,80),(116,400)]):
                 cell_words = [w for w in page_words[index] if x <= (w['xMin']+w['xMax'])/2 < x+width
-                              and row_top <= (w['yMin']+w['yMax'])/2 < row_top+28]
+                              and row_top <= (w['yMin']+w['yMax'])/2 < row_top+27.5]
                 value = ('ID' if col == 0 else 'DESCRIPTION') if case['header'] and row == 0 else (
                     f'R{next_id+row-int(case["header"]):03}' if col == 0 else ('记录' if case['bilingual'] else 'Record'))
                 assert compact(''.join(w['text'] for w in cell_words)) == compact(value), 'cell text'
@@ -78,8 +78,8 @@ def inspect(pdf, case, raster=True):
                     left, right = min(w['xMin'] for w in cell_words), max(w['xMax'] for w in cell_words)
                     assert abs((left+right)/2-(x+width/2))<.05, 'header text centred'
                 else:
-                    assert abs(cell_words[0]['xMin']-(x+5))<.02, 'cell text origin'
-                assert all(w['xMax'] <= x+width-4.98 for w in cell_words), 'cell text bounds'
+                    assert abs(cell_words[0]['xMin']-(x+4.75))<.02, 'cell text origin'
+                assert all(w['xMax'] <= x+width-4.73 for w in cell_words), 'cell text bounds'
         next_id += count
     assert next_id == case['count'] + 1
     if raster: run(tool('pdftoppm'), '-png', '-r', '72', pdf, pdf.with_suffix(''))
@@ -100,7 +100,7 @@ def mutations(pdf, case, out):
         for values, op in stream.operations:
             if mode == 'missing-header' and op == b'Tj' and str(values[0]) == 'ID':
                 values[0] = type(values[0])('XX'); changed=True; break
-            if mode == 'displaced-row' and op == b'Tm' and abs(float(values[4])-41)<.01:
+            if mode == 'displaced-row' and op == b'Tm' and abs(float(values[4])-40.75)<.01:
                 id_matrices += 1
                 if id_matrices == 2:
                     values[4] = FloatObject(50); changed=True; break

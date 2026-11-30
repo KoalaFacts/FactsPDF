@@ -21,7 +21,7 @@ export const tableCases = [
     phraseRoles, rows, tracks: [70, 130, 300], tableX: 36, tablePage: 1, captureTop: true },
   { name: 'tables-page-movement', html: readFileSync(new URL('../../examples/tables-page-movement.html', import.meta.url), 'utf8'), pages: 2,
     text: '整表换页 / Whole-table movement ' + before + ' ' + text + ' AFTER-ONE 表格之后的第一项 / First item after the table. AFTER-TWO 顺序与缩进保持不变 / Order and indentation remain intact. MOVE-END 表格完整位于下一页。The whole table starts on the next page.',
-    phraseRoles, rows, tracks: [70, 130, 300], tableX: 41, tablePage: 2, tableTop: 36, captureTop: true },
+    phraseRoles, rows, tracks: [70, 130, 300], tableX: 40.75, tablePage: 2, tableTop: 36, captureTop: true },
 ];
 export const tableAscii = { name: 'tables-points', html: readFileSync(new URL('../../tests/fixtures/tables-e1/points.html', import.meta.url), 'utf8'),
   text: 'ID Category Description R001 Overview One complete row R002 Detail First line Second line', pages: 1, fonts: false, ignoreLayoutWhitespace: true };

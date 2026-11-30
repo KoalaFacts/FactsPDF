@@ -34,17 +34,17 @@ def create(directory):
               '</style>')
     columns = '<colgroup><col style="width:120pt"><col style="width:180pt"></colgroup>'
     cases = []
-    for alignment, x in [('left', 45), ('center', 63), ('right', 81)]:
+    for alignment, x in [('left', 44.5), ('center', 63), ('right', 81.5)]:
         background = (243, 234, 215) if alignment == 'center' else (32, 64, 96)
         image_style = ' style="background-color:#f3ead7"' if alignment == 'center' else ''
         html = (common + '<table>' + columns + '<tbody><tr>'
                 f'<td class="logo" style="text-align:{alignment}">\n<img src="sample"{image_style}>\n</td>'
                 '<td>ACME<br>DETAILS</td></tr></tbody></table>')
         cases.append({'name': alignment, 'html': html, 'pages': 1,
-                      'images': [{'page': 0, 'x': x, 'top': 45, 'width': 66, 'height': 34,
+                      'images': [{'page': 0, 'x': x, 'top': 44.5, 'width': 66, 'height': 34,
                                   'background': list(background)}],
-                      'text': [{'page': 0, 'value': 'ACME', 'x': 162, 'baseline': 790.89},
-                               {'page': 0, 'value': 'DETAILS', 'x': 162, 'baseline': 778.89}]})
+                      'text': [{'page': 0, 'value': 'ACME', 'x': 161.75, 'baseline': 791.14},
+                               {'page': 0, 'value': 'DETAILS', 'x': 161.75, 'baseline': 779.14}]})
     movement = json.loads(json.dumps(cases[0]))
     movement.update(name='whole-table-move', pages=2)
     movement['html'] = ('<p style="font-size:10pt;line-height:2;margin-top:0;margin-bottom:0">'
@@ -58,10 +58,10 @@ def create(directory):
                         for n in range(1, 46)) + '</tbody></table>')
     cases.append({'name': 'repeated-header', 'html': repeat, 'pages': 3,
                   # th centres its inline image by default, like the explicit text-align:center case.
-                  'images': [{'page': page, 'x': 63, 'top': 45, 'width': 66, 'height': 34,
+                  'images': [{'page': page, 'x': 63, 'top': 44.5, 'width': 66, 'height': 34,
                               'background': [32, 64, 96]} for page in range(3)],
-                  # Centred th text: 14 Courier glyphs of 6pt in the 168pt content box from x=162.
-                  'text': [{'page': page, 'value': 'BRANDED HEADER', 'x': 162 + (168 - 14 * 6) / 2, 'baseline': 790.89}
+                  # Centred th text: 14 Courier glyphs of 6pt in the 168.5pt content box from x=161.75.
+                  'text': [{'page': page, 'value': 'BRANDED HEADER', 'x': 161.75 + (168.5 - 14 * 6) / 2, 'baseline': 791.14}
                            for page in range(3)], 'rowsPerPage': [22, 22, 1]})
     manifest = {'image': image, 'cases': cases}
     (directory / 'table-images.json').write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
@@ -142,9 +142,9 @@ def inspect(path, case, image, *, qpdf=None, raster=True):
                                             for c, bg in zip(rgba[at:at + 3], expected['background']))
                             pixel(expected['x'] + (sx + .5) * 2, expected['top'] + (sy + .5) * 2, blended)
                             checked += 1
-                    # Padding/background and border must remain above the cell background.
+                    # Padding/background and border (0.75pt outside 2pt padding) must remain above the cell background.
                     pixel(expected['x'] - 1, expected['top'] + 10, expected['background'])
-                    pixel(expected['x'] - 2.5, expected['top'] + 10, (204, 85, 0))
+                    pixel(expected['x'] - 2.375, expected['top'] + 10, (204, 85, 0))
     assert len(object_ids) == len(mask_ids) == 1, 'repeated header did not reuse its image/mask identity'
     if 'rowsPerPage' in case:
         assert [text for _, text in rows] == [f'ROW-{n:03}' for n in range(1, 46)], 'body row loss/order/duplication'

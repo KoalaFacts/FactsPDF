@@ -53,6 +53,17 @@ internal enum TextVisibility : byte { Visible, Hidden, Collapse }
 /// </summary>
 internal enum FontSizeKeyword : byte { Medium, None, XxSmall, XSmall, Small, Large, XLarge, XxLarge, XxxLarge }
 internal enum OverflowKind : byte { Visible, Hidden, Clip, Scroll, Auto }
+// An intrinsic or extrinsic sizing keyword of width, min-width or max-width (CSS Box Sizing 3/4):
+// min-content, max-content, fit-content and stretch (-webkit-fill-available). None: a length, auto or none.
+internal enum SizeKeyword : byte { None, MinContent, MaxContent, FitContent, Stretch }
+// The width keywords of one box; the matching CssLength property is null while a keyword is set.
+internal readonly record struct SizeKeywords(SizeKeyword Width, SizeKeyword MinWidth, SizeKeyword MaxWidth)
+{
+    internal bool Any => Width != SizeKeyword.None || MinWidth != SizeKeyword.None || MaxWidth != SizeKeyword.None;
+}
+// overflow-clip-margin (CSS Overflow 3/4): the box edge an overflow:clip box clips to and how far beyond it.
+internal enum ClipMarginBox : byte { PaddingBox, ContentBox, BorderBox }
+internal readonly record struct OverflowClipMargin(ClipMarginBox Box, double Length);
 // The computed list-style-type: a symbol (disc, circle, square), a predefined counter style the marker
 // prints its ordinal in (see CounterStyles), a string, or none.
 // Disclosure is the first summary of a details element: its user-agent marker, a triangle that
@@ -414,8 +425,17 @@ internal sealed record PlacedImage(PdfImage? Image, double X, double Top, double
 /// that clips what it holds: the page's runs, list markers and images in the given index ranges and the
 /// paint boxes that name it. Parent is the enclosing region's number plus one, or 0.
 /// </summary>
+// The elliptical corner radii of a rounded clip path (horizontal X, vertical Y), in points.
+internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, double TopRightX, double TopRightY,
+    double BottomRightX, double BottomRightY, double BottomLeftX, double BottomLeftY)
+{
+    internal bool Any => TopLeftX > 0 && TopLeftY > 0 || TopRightX > 0 && TopRightY > 0
+        || BottomRightX > 0 && BottomRightY > 0 || BottomLeftX > 0 && BottomLeftY > 0;
+}
+
+// Radii: the rounded corners of a box that clips both axes and has border-radius (default: a rectangle).
 internal sealed record ClipRegion(double X, double Top, double Width, double Height, bool ClipX, bool ClipY,
-    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd)
+    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, CornerRadii Radii = default)
 {
     public int Parent { get; set; }
 }
@@ -435,6 +455,8 @@ internal sealed class LayoutPage
     public List<PaintedBox> PaintBoxes { get; } = [];
     public List<PlacedDisc> Discs { get; } = [];
     public List<PlacedImage> Images { get; } = [];
+    /// <summary>The right-most border-box edge of the blocks laid out on the page, painted or not (print shrink).</summary>
+    internal double LayoutRight { get; set; } = double.NegativeInfinity;
     // Created by the first box with opacity below 1 or a transform, so a page without one allocates no list.
     private List<EffectRegion>? effects;
     private static readonly List<EffectRegion> NoEffects = [];
@@ -511,9 +533,10 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
                   + (style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? 1 : 0)
                 : 0;
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
-        var outline = (width > 0 && height > 0 && style.Outline.EffectiveWidth > 0 ? 1 : 0)
+        var outline = BorderBands.OutlineCommandCount(style, width, height, isFirstFragment, isLastFragment)
             + (width > 0 && height > 0 ? style.Effects.Shadows?.Length ?? 0 : 0);
-        // A box with a double, groove, ridge, inset or outset side paints every side as mitred bands.
+        // A box with a double, groove, ridge, inset, outset or dashed side, or sides of different colours,
+        // paints every side as a mitred polygon.
         if (BorderBands.Applies(style))
             return outline + (width > 0 && height > 0 && style.BackgroundColor.HasValue ? 1 : 0)
                 + BorderBands.CountCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge);
@@ -614,12 +637,12 @@ internal sealed record BoxStyle
     // content width; the constrained measure follows box-sizing.
     public CssLength? MinWidth { get; set; }
     public CssLength? MaxWidth { get; set; }
-    // Nonnegative minimum content-box height, or border-box with box-sizing.
-    // Only ordinary report panels consume it during PDF page placement.
+    // Nonnegative minimum content-box height, or border-box with box-sizing. A percentage refers to the
+    // containing block's definite height and computes to zero without one (BlockLayout).
     public CssLength? MinHeight { get; set; }
-    // Only explicitly bound images consume a physical maximum height.
+    // Maximum height of block boxes and images; a percentage of an indefinite height is none.
     public CssLength? MaxHeight { get; set; }
-    // Fixed, non-fragmented report panels reject overflow instead of clipping.
+    // Fixed block height; a percentage of an indefinite containing block height is auto.
     public CssLength? Height { get; set; }
     // Explicit before/after page boundaries for ordinary report panels.
     // These never inherit unless the winning CSS keyword is inherit.
@@ -646,7 +669,9 @@ internal sealed record BoxStyle
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
-        PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null)
+        PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
+        SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
+        bool ColumnBreak = false)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -657,6 +682,16 @@ internal sealed record BoxStyle
     public string? Quotes { get => (rare ?? Rare.Default).Quotes; set { if (value != Quotes) rare = (rare ?? Rare.Default) with { Quotes = value }; } }
     // The text of a string list-style-type (MarkerKind String); inherited with the marker kind.
     public string? MarkerString { get => (rare ?? Rare.Default).MarkerString; set { if (value != MarkerString) rare = (rare ?? Rare.Default) with { MarkerString = value }; } }
+    // min-content, max-content, fit-content or stretch on width, min-width and max-width; not inherited.
+    public SizeKeywords SizeKeywords { get => (rare ?? Rare.Default).Sizing; set => rare = (rare ?? Rare.Default) with { Sizing = value }; }
+    // overflow-clip-margin; consumed only where an axis computes to clip; not inherited.
+    public OverflowClipMargin OverflowClipMargin { get => (rare ?? Rare.Default).ClipMargin; set => rare = (rare ?? Rare.Default) with { ClipMargin = value }; }
+    // break-before:avoid and break-after:avoid (with avoid-page, which is the same on paged media); not inherited.
+    // A forced break-before/break-after:page is BreakBefore/BreakAfter.
+    public bool AvoidBreakBefore { get => (rare ?? Rare.Default).AvoidBefore; set => rare = (rare ?? Rare.Default) with { AvoidBefore = value }; }
+    public bool AvoidBreakAfter { get => (rare ?? Rare.Default).AvoidAfter; set => rare = (rare ?? Rare.Default) with { AvoidAfter = value }; }
+    // Column breaks (column, avoid-column) or break-inside:avoid-page: no-ops in normal flow, rejected inside multi-column.
+    internal bool HasColumnBreak { get => (rare ?? Rare.Default).ColumnBreak; set { if (value != HasColumnBreak) rare = (rare ?? Rare.Default) with { ColumnBreak = value }; } }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     private Rare? rare;
@@ -752,6 +787,8 @@ internal sealed record FlexStyle
     public FlexWrapMode Wrap { get; set; }
     public FlexLineAlign AlignContent { get; set; }
     public FlexJustify JustifyContent { get; set; }
+    // justify-content with the safe keyword: an overflowing line falls back to start.
+    public bool JustifySafe { get; set; }
     public FlexAlign AlignItems { get; set; }
     // null is align-self:auto, which takes the container's align-items.
     public FlexAlign? AlignSelf { get; set; }
@@ -764,8 +801,29 @@ internal sealed record FlexStyle
     public CssLength? ColumnGap { get; set; }
     public CssLength? RowGap { get; set; }
     public int Order { get; set; }
-    // Explicit grid columns; null is grid-template-columns:none (one implicit auto column).
-    public GridTrack[]? GridColumns { get; set; }
+    // The explicit grid: grid-template-columns and -rows (null is none) and grid-template-areas.
+    public GridTrackList? GridColumns { get; set; }
+    public GridTrackList? GridRows { get; set; }
+    public GridAreas? GridAreas { get; set; }
+    // grid-auto-columns and -rows (null is auto) and grid-auto-flow.
+    public GridTrackSize[]? GridAutoColumns { get; set; }
+    public GridTrackSize[]? GridAutoRows { get; set; }
+    public bool GridFlowColumn { get; set; }
+    public bool GridFlowDense { get; set; }
+    // A grid item's placement (grid-row-start/-end, grid-column-start/-end).
+    public GridLine RowStart { get; set; }
+    public GridLine RowEnd { get; set; }
+    public GridLine ColumnStart { get; set; }
+    public GridLine ColumnEnd { get; set; }
+    // Multi-column layout: column-count and column-width (null is auto), column-rule, column-span
+    // all and column-fill auto. The gap is ColumnGap (normal is 1em here).
+    public int? ColumnCount { get; set; }
+    public CssLength? ColumnWidth { get; set; }
+    public BorderEdge ColumnRule { get; set; } = BorderEdge.Initial;
+    public bool ColumnSpanAll { get; set; }
+    public bool ColumnFillAuto { get; set; }
+    // A multi-column container: a block container (not flex or grid) with a column count or width.
+    public bool IsMultiColumn => Display == BoxDisplay.Block && (ColumnCount is not null || ColumnWidth is not null);
     public FlexAlign JustifyItems { get; set; }
     // null is justify-self:auto, which takes the grid container's justify-items.
     public FlexAlign? JustifySelf { get; set; }
@@ -778,7 +836,10 @@ internal abstract record BlockChild;
 internal sealed record FlexLine(BlockNode Container, double VerticalEdges) : BlockChild;
 
 // The rows of a grid container, standing in for the container's children in block layout.
-internal sealed record GridRows(BlockNode Container) : BlockChild;
+internal sealed record GridRows(BlockNode Container, double VerticalEdges) : BlockChild;
+
+// The column content of a multi-column container, standing in for its children in block layout.
+internal sealed record ColumnRows(BlockNode Container, double VerticalEdges) : BlockChild;
 
 internal sealed record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
 {
@@ -947,6 +1008,8 @@ internal sealed class DocumentRoot
     public bool HasLists { get; set; }
     /// <summary>The ::marker of each list item that ::marker rules style, or null when no rule matched one.</summary>
     internal Dictionary<BlockNode, MarkerOverride>? MarkerStyles { get; set; }
+    /// <summary>Whether a box has break-before:avoid or break-after:avoid, so layout watches its breaks.</summary>
+    internal bool HasBreakAvoid { get; set; }
     /// <summary>The compiled <c>@page</c> rules, or null when the stylesheets have none.</summary>
     public CssPageRules? PageRules { get; set; }
     /// <summary>The first title element's text as a browser reports it (<c>document.title</c>), or null.</summary>
@@ -962,6 +1025,8 @@ internal sealed class DocumentRoot
     internal LinkTargets? LinkTargets { get; set; }
     /// <summary>The html element's computed text style, which the page context inherits; null without an html element.</summary>
     public TextStyle? RootStyle { get; set; }
+    /// <summary>The html element's computed box; its heights are the basis of body's percentage heights. Null without an html element.</summary>
+    internal BoxStyle? RootBox { get; set; }
     /// <summary>The html element's background-color, which a browser prints over each whole sheet; null without one.</summary>
     public Rgb? CanvasColor { get; set; }
     // Source offset of an html element computed as display:flex, or -1. Layout accepts it only

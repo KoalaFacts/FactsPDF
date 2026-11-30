@@ -80,14 +80,19 @@ public sealed class HeadingKeepTests
         => Assert.That(Pages(Before(2) + Heading() + "<p><br></p><p>A</p>"),
             Is.EqualTo(new[] { "BEFORE,BEFORE", "TITLE,A" }));
 
-    [TestCase("<h2>OTHER</h2><p>A</p>")]
-    [TestCase("<div><p>A<br>B</p></div>")]
     [TestCase("")]
     public void BoundaryDoesNotSearchForAnotherParagraph(string suffix)
     {
         var html = Reset + Before(3) + Heading() + suffix;
         Assert.That(TableLayoutTests.Pdf(html, Page), Is.EqualTo(TableLayoutTests.Pdf(html.Replace("break-after:avoid;", ""), Page)));
     }
+
+    // With C15's general break-after:avoid between blocks outside tables, a heading with break-after:avoid
+    // followed by another heading or a div moves with it instead of breaking between them.
+    [TestCase("<h2>OTHER</h2><p>A</p>", "BEFORE,BEFORE,BEFORE | TITLE,OTHER,A")]
+    [TestCase("<div><p>A<br>B</p></div>", "BEFORE,BEFORE,BEFORE | TITLE,A,B")]
+    public void HeadingBreakAfterAvoidMovesWithNonParagraphBlock(string suffix, string expected)
+        => Assert.That(string.Join(" | ", Pages(Before(3) + Heading() + suffix)), Is.EqualTo(expected));
 
     [TestCase("auto")] [TestCase("initial")] [TestCase("unset")] [TestCase("inherit")]
     public void CascadeCanResetKeep(string value)
@@ -101,11 +106,14 @@ public sealed class HeadingKeepTests
         => Assert.That(Pages("<style>h2{break-after:avoid!important}</style>" + Before(2) + "<h2 style='break-after:auto'>TITLE</h2><p>A<br>B</p>"),
             Is.EqualTo(new[] { "BEFORE,BEFORE", "TITLE,A,B" }));
 
+    // Outside the bounded heading keep (on a paragraph, or a heading in a list) break-after:avoid is the
+    // general avoid between boxes (PagedMediaBreakTests); with no break at the boundary it changes nothing.
     [TestCase("<p style='break-after:avoid'>A</p>")]
     [TestCase("<ul><li><div><h2 style='break-after:avoid'>A</h2><p>B</p></div></li></ul>")]
     [TestCase("<style>p{break-after:avoid}</style><p style='break-after:auto'>A</p>")]
-    public void UnsupportedApplicabilityFailsEvenWhenOverridden(string html)
-        => Fails(Reset + html, "FPDF1201", Page);
+    public void AvoidOutsideTheHeadingKeepIsTheGeneralAvoid(string html)
+        => Assert.That(TableLayoutTests.Pdf(Reset + html, Page),
+            Is.EqualTo(TableLayoutTests.Pdf(Reset + html.Replace("break-after:avoid", "break-after:auto"), Page)));
 
     [Test]
     public void ExactResourceLimitsAndAtomicFailureRemain()
@@ -145,8 +153,8 @@ public sealed class HeadingKeepTests
         var pages = TableLayoutTests.Layout(Reset + html, Page);
         Assert.That(pages[0].PaintBoxes, Is.Empty);
         Assert.That(pages[1].Runs.Select(r => r.Text), Is.EqualTo(new[] { "TITLE", "A", "B" }));
-        Assert.That(pages[1].PaintBoxes.Select(b => b.Top), Is.EqualTo(new[] { 10d, 41d }));
-        Assert.That(pages[1].PaintBoxes.Select(b => b.Height), Is.EqualTo(new[] { 26d, 46d }));
+        Assert.That(pages[1].PaintBoxes.Select(b => b.Top), Is.EqualTo(new[] { 10d, 40.5d }));
+        Assert.That(pages[1].PaintBoxes.Select(b => b.Height), Is.EqualTo(new[] { 25.5d, 45.5d }));
     }
 
     [TestCase("h2")]
@@ -190,9 +198,9 @@ public sealed class HeadingKeepTests
             + Heading(extra: "margin-top:8pt") + "<p>A<br>B</p></div>", Page);
         Assert.That(pages[0].PaintBoxes, Is.Empty);
         Assert.That(pages[1].PaintBoxes.Single().Top, Is.EqualTo(10));
-        // The heading's 8pt margin lies below the div's padding and border, so it does not adjoin
-        // the page break and stays: 63 is 8pt lower than the heading without it.
-        Assert.That(pages[1].Runs[0].Baseline, Is.EqualTo(63));
+        // The heading's 8pt margin lies below the div's padding and border (0.75pt), so it does not adjoin
+        // the page break and stays: 63.25 is 8pt lower than the heading without it.
+        Assert.That(pages[1].Runs[0].Baseline, Is.EqualTo(63.25));
     }
 
     [TestCase("break-before:page")] [TestCase("break-after:page")]

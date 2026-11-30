@@ -48,10 +48,10 @@ public sealed class BorderBoxSizingTests
     public void BorderBoxIncludesPaddingAndBordersInWidthAndActualTextPosition()
     {
         const string border = "<section style='box-sizing:border-box;width:160pt;padding:10pt;border:2pt solid blue;background:#f0f6fa'>Service reference</section>";
-        const string content = "<section style='width:136pt;padding:10pt;border:2pt solid blue;background:#f0f6fa'>Service reference</section>";
+        const string content = "<section style='width:137pt;padding:10pt;border:2pt solid blue;background:#f0f6fa'>Service reference</section>";
         Assert.That(Pdf(border), Is.EqualTo(Pdf(content)));
         var page = Layout(border).Single();
-        Assert.That(page.Runs.Single().X, Is.EqualTo(32).Within(.00001));
+        Assert.That(page.Runs.Single().X, Is.EqualTo(31.5).Within(.00001));
         var paint = page.PaintBoxes.Single(x => x.Style.BackgroundColor.HasValue);
         Assert.That(paint.X, Is.EqualTo(20).Within(.00001));
         Assert.That(paint.Width, Is.EqualTo(160).Within(.00001));
@@ -61,18 +61,18 @@ public sealed class BorderBoxSizingTests
     public void PercentWidthAndPaddingResolveAgainstContainingContentWidth()
     {
         // 260pt containing width: width 50%=130 outer, two 10%=26pt
-        // padding sides and two 2pt borders leave exactly 74pt of content.
+        // padding sides and two 2pt (snapped 1.5pt) borders leave 75pt of content.
         const string border = "<div style='box-sizing:border-box;width:50%;padding:0 10%;border:2pt solid red;background:blue'>TOTAL</div>";
-        const string content = "<div style='width:74pt;padding:0 10%;border:2pt solid red;background:blue'>TOTAL</div>";
+        const string content = "<div style='width:75pt;padding:0 10%;border:2pt solid red;background:blue'>TOTAL</div>";
         Assert.That(Pdf(border), Is.EqualTo(Pdf(content)));
-        Assert.That(Layout(border).Single().Runs.Single().X, Is.EqualTo(48).Within(.00001));
+        Assert.That(Layout(border).Single().Runs.Single().X, Is.EqualTo(47.5).Within(.00001));
     }
 
     [Test]
     public void HorizontalAutoMarginsCenterTheOuterBorderBox()
     {
         const string border = "<p style='box-sizing:border-box;width:160pt;margin:0 auto;padding:10pt;border:2pt solid blue;background:red'>Summary</p>";
-        const string content = "<p style='width:136pt;margin:0 50pt;padding:10pt;border:2pt solid blue;background:red'>Summary</p>";
+        const string content = "<p style='width:137pt;margin:0 50pt;padding:10pt;border:2pt solid blue;background:red'>Summary</p>";
         Assert.That(Pdf(border), Is.EqualTo(Pdf(content)));
         Assert.That(Layout(border).Single().PaintBoxes.Single().X, Is.EqualTo(70).Within(.00001));
     }
@@ -103,7 +103,7 @@ public sealed class BorderBoxSizingTests
         var options = Page with { PageHeight = 155 };
         const string body = "<p style='margin:0'>Line 01<br>Line 02<br>Line 03<br>Line 04<br>Line 05<br>Line 06<br>Line 07<br>Line 08<br>Line 09</p>";
         var border = "<section style='box-sizing:border-box;width:160pt;padding:4pt;border:1pt solid blue;background:#f0f6fa'>" + body + "</section>";
-        var content = "<section style='width:150pt;padding:4pt;border:1pt solid blue;background:#f0f6fa'>" + body + "</section>";
+        var content = "<section style='width:150.5pt;padding:4pt;border:1pt solid blue;background:#f0f6fa'>" + body + "</section>";
         Assert.That(Pdf(border, options), Is.EqualTo(Pdf(content, options)));
         var pages = Layout(border, options);
         Assert.That(pages.Count, Is.GreaterThan(1));
@@ -156,9 +156,9 @@ public sealed class BorderBoxSizingTests
     public void TableWidthIncludesPaddingAndBordersAsInChromesUserAgentSheet()
     {
         // The user-agent sheet gives table box-sizing:border-box; content-box is the authored opt-out.
-        var contentBox = Pdf(Table("box-sizing:content-box;width:186pt;padding:5pt;border:2pt solid red", "186pt"));
-        Assert.That(Pdf(Table("width:200pt;padding:5pt;border:2pt solid red", "186pt")), Is.EqualTo(contentBox));
-        Assert.That(Pdf(Table("box-sizing:border-box;width:200pt;padding:5pt;border:2pt solid red", "186pt")), Is.EqualTo(contentBox));
+        var contentBox = Pdf(Table("box-sizing:content-box;width:187pt;padding:5pt;border:2pt solid red", "187pt"));
+        Assert.That(Pdf(Table("width:200pt;padding:5pt;border:2pt solid red", "187pt")), Is.EqualTo(contentBox));
+        Assert.That(Pdf(Table("box-sizing:border-box;width:200pt;padding:5pt;border:2pt solid red", "187pt")), Is.EqualTo(contentBox));
     }
 
     [TestCase("*{box-sizing:border-box}")]

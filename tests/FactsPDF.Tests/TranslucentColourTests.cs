@@ -69,9 +69,10 @@ public sealed class TranslucentColourTests
             "<ul style='list-style-type:circle;color:rgba(0,128,0,0.6)'><li>C</li></ul>" +
             "<ul style='list-style-type:square;color:rgba(0,128,0,0.6)'><li>D</li></ul>");
         Assert.That(pdf, Does.Contain("/A99 << /CA 0.6 /ca 0.6 >>"));
-        Assert.That(Regex.Count(pdf, @"q /A99 gs 0 0\.502 0 RG"), Is.EqualTo(4 + 1 + 1 + 1),
-            "Four dashed edges, the outline, the dotted underline and the circle marker stroke.");
-        Assert.That(Regex.Count(pdf, @"q /A99 gs 0 0\.502 0 rg"), Is.EqualTo(2), "The disc and square markers fill.");
+        Assert.That(Regex.Count(pdf, @"q /A99 gs 0 0\.502 0 RG"), Is.EqualTo(1 + 1 + 1),
+            "The outline, the dotted underline and the circle marker stroke.");
+        Assert.That(Regex.Count(pdf, @"q /A99 gs 0 0\.502 0 rg"), Is.EqualTo(4 + 2),
+            "Four dashed edges plus the disc and square markers fill.");
     }
 
     [Test]

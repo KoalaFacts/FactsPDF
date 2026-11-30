@@ -27,7 +27,7 @@ public sealed class TableEmptyPlacementReviewTests
         var pages = TableLayoutTests.NLayout(before + TableLayoutTests.Table("") + visible, Page);
         Assert.That(pages, Has.Count.EqualTo(2));
         Assert.That(pages[0].PaintBoxes, Is.Empty);
-        Assert.That(pages[1].PaintBoxes.Single(b => b.Style.BackgroundColor.HasValue).Top, Is.EqualTo(painted ? 21 : 20));
+        Assert.That(pages[1].PaintBoxes.Single(b => b.Style.BackgroundColor.HasValue).Top, Is.EqualTo(painted ? 20.75 : 20));
     }
 
     [TestCase(false)] [TestCase(true)]

@@ -54,8 +54,8 @@ public sealed class RoundedReportPanelTests
         var page = Layout(source).Single();
         var paint = page.PaintBoxes.Single();
         Assert.That(paint.CommandCount, Is.EqualTo(2), "One actual background path and one actual even-odd border ring.");
-        Assert.That(paint.Width, Is.EqualTo(180).Within(0.00001));
-        Assert.That(page.Runs.Single().X, Is.EqualTo(30).Within(0.00001));
+        Assert.That(paint.Width, Is.EqualTo(179).Within(0.00001));
+        Assert.That(page.Runs.Single().X, Is.EqualTo(29.5).Within(0.00001));
         var pdf = Encoding.ASCII.GetString(Pdf(source));
         Assert.That(pdf.Split(" c ").Length - 1, Is.GreaterThanOrEqualTo(8), "Outer and inner real cubic curves.");
         Assert.That(pdf, Does.Contain(" f Q\n").And.Contain("f* Q\n"));

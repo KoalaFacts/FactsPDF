@@ -45,4 +45,6 @@ public sealed record PdfPageFurniture
     public PdfPageFurnitureRegions Default { get; init; } = new();
     /// <summary>Optional regions for page 1 only; when set, they replace all six default regions on that page.</summary>
     public PdfPageFurnitureRegions? FirstPage { get; init; }
+    /// <summary>Regions for the left (even-numbered) pages, from CSS <c>@page :left</c>/<c>:right</c>; null uses <see cref="Default"/>.</summary>
+    internal PdfPageFurnitureRegions? LeftPages { get; init; }
 }

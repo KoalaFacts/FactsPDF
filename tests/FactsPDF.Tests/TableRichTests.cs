@@ -16,11 +16,11 @@ public sealed class TableRichTests
     {
         var page = TableLayoutTests.NLayout(Rich("A", span: span, suffix: "<tr><td style='border:1pt solid blue'>B</td><td>C</td><td>D</td></tr>")).Single();
         Assert.That(page.PaintBoxes.Select(b => b.Width), Is.EqualTo(new[] { 100d, 40 }));
-        Assert.That(page.PaintBoxes[0].Height, Is.EqualTo(22));
-        Assert.That(page.PaintBoxes[1].Top, Is.EqualTo(58));
+        Assert.That(page.PaintBoxes[0].Height, Is.EqualTo(21.5));
+        Assert.That(page.PaintBoxes[1].Top, Is.EqualTo(57.5));
         Assert.That(page.PaintBoxes[1].X + page.PaintBoxes[1].Width, Is.EqualTo(76));
-        Assert.That(page.Runs.Select(r => r.X), Is.EqualTo(new[] { 41d, 136, 37, 76, 136 }));
-        Assert.That(841.89 - page.Runs[0].Baseline, Is.EqualTo(50).Within(0.000001));
+        Assert.That(page.Runs.Select(r => r.X), Is.EqualTo(new[] { 40.75d, 136, 36.75, 76, 136 }));
+        Assert.That(841.89 - page.Runs[0].Baseline, Is.EqualTo(49.75).Within(0.000001));
     }
     [TestCase("")][TestCase("0")][TestCase("000")][TestCase("4")][TestCase("+2")][TestCase("-1")]
     [TestCase("2.0")][TestCase("２")][TestCase("٢")][TestCase("2 0")][TestCase("\u00a02")]
@@ -71,24 +71,24 @@ public sealed class TableRichTests
     public void ParagraphMarginsCollapseWithLiteralFortyFivePointRow()
     {
         var page = TableLayoutTests.NLayout(Rich("<p style='margin-top:2pt;margin-bottom:6pt'>A</p><p style='margin-top:4pt;margin-bottom:3pt'>B</p>")).Single();
-        Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(45));
-        Assert.That(page.Runs.Take(2).Select(r => 841.89 - r.Baseline), Is.EqualTo(new[] { 52d, 70 }).Within(0.000001));
+        Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(44.5));
+        Assert.That(page.Runs.Take(2).Select(r => 841.89 - r.Baseline), Is.EqualTo(new[] { 51.75d, 69.75 }).Within(0.000001));
     }
-    [TestCase("left", 44)][TestCase("center", 63.5)][TestCase("right", 83)]
+    [TestCase("left", 43.5)][TestCase("center", 63.375)][TestCase("right", 83.25)]
     public void ParagraphImageParagraphUsesSpanPercentagesAndLiteralGeometry(string align, double pixelX)
     {
         var page = TableLayoutTests.NLayout(Rich("<p>A</p><img src='logo' style='display:block;width:50%;padding:2pt;border:1pt solid blue;text-align:left'><p>B</p>", Edges + ";text-align:" + align), TableImageTests.Options()).Single();
-        Assert.That(page.PaintBoxes.Select(b => b.Height), Is.EqualTo(new[] { 78.5, 28.5 }));
-        Assert.That(page.PaintBoxes.Select(b => b.Width), Is.EqualTo(new[] { 100d, 51 }));
-        var image = page.Images.Single(); Assert.That(image.X, Is.EqualTo(pixelX)); Assert.That(image.Top, Is.EqualTo(64));
-        Assert.That(image.Width, Is.EqualTo(45)); Assert.That(image.Height, Is.EqualTo(22.5));
-        Assert.That(page.Runs.Take(2).Select(r => 841.89 - r.Baseline), Is.EqualTo(new[] { 50d, 98.5 }).Within(0.000001));
+        Assert.That(page.PaintBoxes.Select(b => b.Height), Is.EqualTo(new[] { 77.625, 28.125 }));
+        Assert.That(page.PaintBoxes.Select(b => b.Width), Is.EqualTo(new[] { 100d, 50.75 }));
+        var image = page.Images.Single(); Assert.That(image.X, Is.EqualTo(pixelX)); Assert.That(image.Top, Is.EqualTo(63.5));
+        Assert.That(image.Width, Is.EqualTo(45.25)); Assert.That(image.Height, Is.EqualTo(22.625));
+        Assert.That(page.Runs.Take(2).Select(r => 841.89 - r.Baseline), Is.EqualTo(new[] { 49.75d, 97.875 }).Within(0.000001));
         Assert.That(page.PaintBoxes[0].Order, Is.LessThan(page.PaintBoxes[1].Order));
     }
-    [TestCase("<p></p>", 18)][TestCase("<p> \n </p><p></p>", 18)]
-    [TestCase("<p style='margin-top:11pt;margin-bottom:7pt'></p>", 21)]
-    [TestCase(" \n ", 10)][TestCase("<span></span><b> </b>", 10)][TestCase("<br>", 22)]
-    [TestCase("<p>A</p><p style='margin-top:20pt;margin-bottom:7pt'></p><p>B</p>", 62)]
+    [TestCase("<p></p>", 17.5)][TestCase("<p> \n </p><p></p>", 17.5)]
+    [TestCase("<p style='margin-top:11pt;margin-bottom:7pt'></p>", 20.5)]
+    [TestCase(" \n ", 9.5)][TestCase("<span></span><b> </b>", 9.5)][TestCase("<br>", 21.5)]
+    [TestCase("<p>A</p><p style='margin-top:20pt;margin-bottom:7pt'></p><p>B</p>", 61.5)]
     public void EmptyParagraphMarginsFoldWithoutPhantomLines(string content, double height)
         => Assert.That(TableLayoutTests.NLayout(Rich(content).Replace("<td>Z</td>", "<td></td>")).Single().PaintBoxes.Single().Height, Is.EqualTo(height));
     [TestCase("<p><img src='logo' style='display:block'></p>")]
@@ -113,7 +113,7 @@ public sealed class TableRichTests
     {
         var options = TableImageTests.Options() with { Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
         var html = TableLayoutTests.Neutral + OldParagraphMargin + "<table style='width:200pt;font-size:10pt;line-height:1.2'>" + Cols + "<thead><tr><th colspan='2' style='" + Edges + "'><p> </p><p></p><img src='logo' style='display:block'></th><th></th></tr></thead><tbody><tr><td colspan='3'>A</td></tr></tbody></table>";
-        Assert.That(TableLayoutTests.NLayout(html, options).Single().PaintBoxes.Single().Height, Is.EqualTo(30));
+        Assert.That(TableLayoutTests.NLayout(html, options).Single().PaintBoxes.Single().Height, Is.EqualTo(29.5));
         Assert.That(TableLayoutTests.NPdf(html, options), Is.Not.Empty);
         Assert.That(HtmlDocumentReader.Read(TableLayoutTests.Table(""), new(), default), Has.Count.EqualTo(1));
         Assert.That(HtmlDocumentReader.Read(TableLayoutTests.Table("<img src='logo' style='display:block'>"), options, default), Is.Empty);
@@ -159,8 +159,8 @@ public sealed class TableRichTests
     public void SpannedPercentPaddingUsesCompleteTrackWidth()
     {
         var page = TableLayoutTests.NLayout(Rich("A", "padding:4%;border:1pt solid red")).Single();
-        Assert.That(page.Runs[0].X, Is.EqualTo(41));
-        Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(22));
+        Assert.That(page.Runs[0].X, Is.EqualTo(40.75));
+        Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(21.5));
     }
 
     [Test]
@@ -200,7 +200,7 @@ public sealed class TableRichTests
         var html = RichHeader(); var pages = TableLayoutTests.NLayout(html, options);
         Assert.That(pages, Has.Count.EqualTo(3));
         Assert.That(pages.SelectMany(p => p.Runs).Select(r => r.Text), Is.EqualTo(new[] { "H", "N", "R1", "R2", "H", "N", "R3", "R4", "H", "N", "R5" }));
-        Assert.That(pages.SelectMany(p => p.Images).Select(i => i.Top), Is.EqualTo(new[] { 27d, 27, 27 }));
+        Assert.That(pages.SelectMany(p => p.Images).Select(i => i.Top), Is.EqualTo(new[] { 26.75d, 26.75, 26.75 }));
         Assert.That(pages.SelectMany(p => p.Images).All(i => ReferenceEquals(i.Image, options.Images["logo"])), Is.True);
         // Each cell paints background+four borders; three header and five body cells.
         // Eleven text runs and three repeated image draws complete the exact budget.

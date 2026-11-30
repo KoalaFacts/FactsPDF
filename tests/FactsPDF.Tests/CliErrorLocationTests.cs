@@ -38,8 +38,8 @@ public sealed class CliErrorLocationTests
     [TestCase("<h1 style=\"font-weight:normal\">Title</h1>\n<p>ok</p>\n  <p>中</p>", 3, 3)]
     [TestCase("<p>ok</p>\n<p>i<br>\n  <span style='line-height:1000pt'>y</span></p>", 3, 3)]
     [TestCase("<p>ok</p>\n\n <p style='line-height:1000pt'>i</p>", 3, 2)]
-    [TestCase("<p>ok</p>\n  <div style='border:0.0005pt dashed black'>x</div>", 2, 3)]
-    [TestCase("<p>ok</p>\n<table style='width:80pt'><colgroup><col style='width:100%'></colgroup><tbody><tr>\n <td style='border:0.0005pt dotted black'>x</td></tr></tbody></table>", 3, 2)]
+    [TestCase("<p>ok</p>\n  <div style='border-left:1pt dotted black;height:0.0001pt;width:10pt'></div>", 2, 3)]
+    [TestCase("<p>ok</p>\n<table style='width:80pt;border-spacing:0'><colgroup><col style='width:100%'></colgroup><tbody><tr>\n <td style='padding:0.0001pt 0 0;border-left:1pt dotted black'></td></tr></tbody></table>", 3, 2)]
     public void TextPhaseDiagnosticsReportTheLineAndColumnOfTheirElement(string html, int line, int column)
     {
         var core = CoreError(html);

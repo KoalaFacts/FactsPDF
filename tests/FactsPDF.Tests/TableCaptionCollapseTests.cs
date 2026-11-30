@@ -109,23 +109,23 @@ public sealed class TableCaptionCollapseTests
         var page = TableLayoutTests.Layout(Table("table{border-collapse:collapse}td{border:2pt solid #000;background-color:#c00}",
             "<tr><td>A</td><td>B</td></tr>")).Single();
         var cells = page.PaintBoxes.Where(box => box.Style.BackgroundColor == Red).ToArray();
-        // The table's layout border is half the outer border (1pt), and its 100pt width includes those
-        // halves as in Chrome, so the two 50pt columns share 98pt.
-        Assert.That(cells.Select(cell => cell.X), Is.EqualTo(new double[] { 37, 86 }));
-        Assert.That(cells.Select(cell => cell.Width), Is.EqualTo(new double[] { 49, 49 }));
-        Assert.That(cells[0].Top, Is.EqualTo(37));
+        // The table's layout border is half the outer border (0.75pt from snapped 1.5pt), and its 100pt
+        // width includes those halves as in Chrome, so the two columns share 98.5pt.
+        Assert.That(cells.Select(cell => cell.X), Is.EqualTo(new double[] { 36.75, 86 }));
+        Assert.That(cells.Select(cell => cell.Width), Is.EqualTo(new double[] { 49.25, 49.25 }));
+        Assert.That(cells[0].Top, Is.EqualTo(36.75));
         var vertical = Vertical(page);
-        Assert.That(vertical.Select(box => box.X), Is.EqualTo(new double[] { 36, 85, 134 }));
-        Assert.That(vertical.All(box => box.Width == 2), Is.True, "each shared border is painted once, full width");
+        Assert.That(vertical.Select(box => box.X), Is.EqualTo(new double[] { 36, 85.25, 134.5 }));
+        Assert.That(vertical.All(box => box.Width == 1.5), Is.True, "each shared border is painted once, full width");
         var horizontal = Horizontal(page);
         Assert.That(horizontal, Has.Length.EqualTo(4));
-        Assert.That(horizontal.Select(box => box.Top).Distinct(), Is.EqualTo(new double[] { 36, cells[0].Top + cells[0].Height - 1 }));
+        Assert.That(horizontal.Select(box => box.Top).Distinct(), Is.EqualTo(new double[] { 36, cells[0].Top + cells[0].Height - 0.75 }));
         Assert.That(horizontal[0].X, Is.EqualTo(36), "a horizontal border reaches over half the vertical one");
-        Assert.That(horizontal[0].Width, Is.EqualTo(51));
+        Assert.That(horizontal[0].Width, Is.EqualTo(50.75));
     }
 
-    [TestCase("table{border:3pt solid #f00}td{border:1pt solid #000}", 3, 1)]
-    [TestCase("table{border:1pt solid #f00}td{border:1pt dashed #000}", 1, 1)]
+    [TestCase("table{border:3pt solid #f00}td{border:1pt solid #000}", 3, 0.75)]
+    [TestCase("table{border:1pt solid #f00}td{border:1pt dashed #000}", 0.75, 0.75)]
     public void WiderAndSolidBordersWinTheOuterEdge(string style, double outer, double inner)
     {
         var page = TableLayoutTests.Layout(Table("table{border-collapse:collapse}" + style, "<tr><td>A</td><td>B</td></tr>")).Single();
@@ -150,7 +150,7 @@ public sealed class TableCaptionCollapseTests
     {
         var page = TableLayoutTests.Layout(Table("table{border-collapse:collapse;border:4pt solid #f00}td{border:1pt solid #000}td.a{border-left:hidden}",
             "<tr><td class=a>A</td><td>B</td></tr>")).Single();
-        Assert.That(Vertical(page).Select(box => box.Width), Is.EqualTo(new double[] { 1, 4 }));
+        Assert.That(Vertical(page).Select(box => box.Width), Is.EqualTo(new double[] { 0.75, 3.75 }));
     }
 
     [Test]
@@ -162,7 +162,7 @@ public sealed class TableCaptionCollapseTests
             Rows(2) + "<tr class=last><td>L</td><td>V</td></tr>", head: "<thead><tr><th>Id</th><th>Value</th></tr></thead>")).Single();
         var lines = Horizontal(page).GroupBy(box => box.Top).Select(group => (group.First().Height, group.First().TextColor)).ToArray();
         Assert.That(lines, Has.Length.EqualTo(4), "header bottom, two light rules and the last row's rule");
-        Assert.That(lines[0].Height, Is.EqualTo(2));
+        Assert.That(lines[0].Height, Is.EqualTo(1.5));
         Assert.That(lines[1], Is.EqualTo((0.75, new Rgb(0xd8 / 255d, 0xde / 255d, 0xe9 / 255d))));
         Assert.That(lines[3], Is.EqualTo((1.5, new Rgb(0xae / 255d, 0x0f / 255d, 0x1a / 255d))));
     }
@@ -178,9 +178,9 @@ public sealed class TableCaptionCollapseTests
         var pages = TableLayoutTests.Layout(Table("table{border-collapse:collapse}td{border-top:2pt solid #000}", Rows(120)));
         Assert.That(pages, Has.Count.GreaterThan(1));
         var lastOnFirst = Horizontal(pages[0]).OrderBy(box => box.Top).Last();
-        Assert.That(lastOnFirst.Height, Is.EqualTo(1), "the upper half below the fragment's last row");
+        Assert.That(lastOnFirst.Height, Is.EqualTo(0.75), "the upper half below the fragment's last row");
         var firstOnSecond = Horizontal(pages[1]).OrderBy(box => box.Top).First();
-        Assert.That(firstOnSecond.Height, Is.EqualTo(1), "the lower half above the continuation's first row");
+        Assert.That(firstOnSecond.Height, Is.EqualTo(0.75), "the lower half above the continuation's first row");
         Assert.That(firstOnSecond.Top, Is.EqualTo(36));
     }
 
@@ -193,7 +193,7 @@ public sealed class TableCaptionCollapseTests
         foreach (var page in pages)
         {
             var top = Horizontal(page).OrderBy(box => box.Top).First();
-            Assert.That((top.Top, top.Height, top.TextColor), Is.EqualTo((36d, 4d, new Rgb(0, 0, 1))));
+            Assert.That((top.Top, top.Height, top.TextColor), Is.EqualTo((36d, 3.75d, new Rgb(0, 0, 1))));
         }
     }
 

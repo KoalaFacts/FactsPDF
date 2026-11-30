@@ -298,6 +298,20 @@ function shapingRefusal(base: RunResult, head: RunResult): boolean {
     /FPDF1305: Chrome shapes /.test(head.stderr);
 }
 
+const outlineOutsideFailure = /^FPDF1302: Report outline extends outside the physical PDF page\.$/m;
+const scaledDownFurnitureFailure = /^FPDF1302: Content wider than the page prints scaled down, which page headers, footers and numbers do not support\.$/m;
+
+/** Whether both runs hit decorated bottom overflow at different box positions or border snapping shifts between content scaling and decorated/outline overflow. */
+function boxBorderLayoutChanged(base: RunResult, head: RunResult): boolean {
+  if (base.exitCode !== 3 || head.exitCode !== 3 || base.pdf !== null || head.pdf !== null) return false;
+  const b = base.stderr.replace(/\r\n/g, '\n');
+  const h = head.stderr.replace(/\r\n/g, '\n');
+  return decoratedFailure.test(b) && decoratedFailure.test(h)
+    || outlineOutsideFailure.test(b) && scaledDownFurnitureFailure.test(h)
+    || decoratedFailure.test(b) && scaledDownFurnitureFailure.test(h)
+    || scaledDownFurnitureFailure.test(b) && decoratedFailure.test(h);
+}
+
 /** Whether one side renders and the other fails only at a decorated box's bottom edge. */
 function decoratedOverflow(rendered: RunResult, failed: RunResult): boolean {
   return rendered.exitCode === 0 && rendered.pdf !== null && failed.exitCode === 3 && failed.pdf === null &&
@@ -372,7 +386,7 @@ export function classifyDifferences(base: RunResult, head: RunResult, newExample
   }
   if (!newExample && boldChainFailure(base, head)) kinds.push('ua-stylesheet');
   if (!newExample && (rendered || overflowChanged(base, head))) kinds.push('overflow-and-line-breaking');
-  if (!newExample && (rendered || refusalLifted(base, head))) kinds.push('block-box-model');
+  if (!newExample && (rendersDifferently(base, head) || refusalLifted(base, head) || boxBorderLayoutChanged(base, head))) kinds.push('block-box-model');
   if (!newExample && styleSynthesized(base, head)) kinds.push('synthesized-font-style');
   if (!newExample && (rendered || shapingRefusal(base, head))) kinds.push('text-kerning');
   if (kinds.length > 0 || base.exitCode !== head.exitCode || base.exitCode === 0 || base.pdf !== null || head.pdf !== null) {

@@ -88,7 +88,7 @@ authoritative CSS contract, see [CSS stylesheets](css-stylesheets.md).
 
 ### Initial-value reset declarations
 
-Stylesheets copied from report templates often reset layout properties the engine does not implement. `float:none`, `overflow`/`overflow-x`/`overflow-y:visible`, `visibility:visible` and `text-shadow`/`filter`/`background-image`/`clip-path`/`backdrop-filter:none`, `mix-blend-mode:normal`, `isolation:auto`, `font-feature-settings` (also `-webkit-`/`-moz-`)/`font-variation-settings`/`font-variant-ligatures`/`font-variant-numeric`/`font-stretch:normal`, `font-optical-sizing:auto`, `font-size-adjust:none` (Tailwind preflight puts the first two on `html`), `font-variant` and its `-caps`/`-east-asian`/`-alternates`/`-position` longhands at `normal` (email and print template resets), `font-language-override`/`font-variant-emoji`/`font-palette:normal` and `text-emphasis`/`text-emphasis-style:none` (no language glyph forms, emoji switches, palettes or emphasis marks are applied), `direction:ltr`, `unicode-bidi:normal`, `writing-mode:horizontal-tb`, `text-orientation:mixed` and `text-combine-upright:none` (only left-to-right horizontal text is laid out; `direction:rtl`, `writing-mode:vertical-rl` and other values fail `FPDF1202`), `column-count`/`column-width`/`columns:auto`, `column-gap`/`row-gap`/`gap:normal`, `column-span`/`column-rule`/`column-rule-style:none` and `column-fill:balance` (every box is one column and no flex or grid container exists; `column-count:2` and `gap:1rem` fail `FPDF1202`), `text-overflow:clip`, `line-clamp`/`-webkit-line-clamp:none` and `box-decoration-break`/`-webkit-box-decoration-break:slice` (nothing clips overflow and split boxes already paint as slices; `ellipsis` and `clone` fail `FPDF1202`), `rotate`/`scale`/`translate`/`perspective:none`, `transform-style:flat` and `mask`/`mask-image`/`-webkit-mask`/`-webkit-mask-image`/`shape-outside:none` (nothing is transformed, masked or shaped; `rotate:45deg`, `preserve-3d` and `url()` fail `FPDF1202`), `hanging-punctuation:none`, `hyphenate-character`/`text-underline-position:auto` and `text-spacing-trim:normal` (nothing hangs, hyphenates automatically or trims CJK spacing, and underlines sit where the renderer puts them; `first`, `'-'`, `trim-start` and `under` fail `FPDF1202`), `background-attachment:scroll`, `background-blend-mode:normal`, `background-origin:padding-box`, `container-type:normal` and `container:none` (no background image is painted and no container query is evaluated; `fixed`, `multiply`, `content-box` and `inline-size` fail `FPDF1202`), `aspect-ratio:auto` and the mask longhands at their initial values (`mask-repeat:repeat`, `mask-size:auto`, `mask-origin`/`mask-clip:border-box`, `mask-mode:match-source`, `mask-composite:add`, `mask-type:luminance`; images keep their pixel ratio and no mask is applied, so `16 / 9`, `no-repeat`, `cover` and `alpha` fail `FPDF1202`), the animation timeline and view-transition resets (`animation-composition:replace`, `animation-timeline`/`view-timeline-inset:auto`, `animation-range`/`animation-range-start`/`animation-range-end:normal`, `scroll-timeline`/`scroll-timeline-name`/`view-timeline`/`view-timeline-name`/`timeline-scope`/`view-transition-name`/`view-transition-class:none`, `scroll-timeline-axis`/`view-timeline-axis:block`; no animation runs and the page is never scrolled or navigated, so `animation-timeline:scroll()`, named timelines and `view-transition-name:header` fail `FPDF1202`), the anchor positioning and top-layer resets (`anchor-name`/`anchor-scope`/`position-area`/`position-try`/`position-try-fallbacks`/`overlay:none`, `position-try-order:normal`; every box stays in normal flow and nothing reaches a top layer, so `anchor-name:--tip`, `position-area:top center`, `position-try:flip-block` and `overlay:auto` fail `FPDF1202`), the screen and UI resets (`interpolate-size:numeric-only`, `reading-flow:normal`, `field-sizing:fixed`, `dynamic-range-limit:no-limit`, `caret`/`caret-animation`/`caret-shape:auto`; nothing animates, no caret is drawn, form fields keep fixed sizing and colours stay standard range, so `interpolate-size:allow-keywords`, `field-sizing:content` and `caret-shape:block` fail `FPDF1202`), the text box and paint resets (`text-wrap-style`/`text-box-edge:auto`, `text-box-trim:none`, `text-box`/`paint-order`/`math-style`/`math-shift:normal`; lines break greedily, line boxes are never trimmed, glyphs carry no stroke and no MathML layout runs, so `text-wrap-style:balance`, `text-box-trim:trim-both` and `paint-order:stroke` fail `FPDF1202`), the intrinsic-size and transform-box resets (`contain-intrinsic-size` and its `-width`/`-height`/`-block-size`/`-inline-size` longhands at `none`, `transform-box:view-box`; size containment and transforms never apply, so `contain-intrinsic-size:auto 300px` and `transform-box:fill-box` fail `FPDF1202`), box offsets (`top`, `right`, `bottom`, `left`, `inset` and the logical insets) at `auto` and `border-image`/`border-image-source:none` (offsets never move a `position:static` box and no border image is painted; `top:0` or `border-image:url(a.png) 30` fail `FPDF1202`), `border-collapse:separate` (`border-spacing`, `empty-cells` and `caption-side` are now laid out, see [tables](tables.md#border-spacing-and-empty-cells)), `offset-path:none`, `offset-rotate`/`offset-anchor:auto`, `initial-letter:normal` and `text-emphasis-color:currentcolor` (no box follows a motion path, no drop cap is drawn and no emphasis mark is painted; `offset-rotate:90deg`, `initial-letter:3` and `text-emphasis-color:red` fail `FPDF1202`), `zoom:normal`/`1`/`100%` (old clearfix rules), `contain:none`, `content-visibility:visible` and `line-break`/`text-justify`/`image-rendering:auto`, plus CSS-wide keywords, are now accepted on any element and change nothing: the PDF is byte-identical to the page without them. Any other value of these properties still fails with `FPDF1202`, also in unmatched rules; positioning, floats, clipping, hiding, stacking (other than [paint effects](#paint-effects-opacity-transforms-and-box-shadows)), text shadows, filters, background images, OpenType features, variation axes, optical sizing, aspect adjustment, font width selection, zoom, containment, content skipping, alternative line breaking or justification and image interpolation control are not implemented ([property scope](css-stylesheets.md#property-scope), `InitialValueNoOpTests.cs`).
+Stylesheets copied from report templates often reset layout properties the engine does not implement. `float:none`, `overflow`/`overflow-x`/`overflow-y:visible`, `visibility:visible` and `text-shadow`/`filter`/`background-image`/`clip-path`/`backdrop-filter:none`, `mix-blend-mode:normal`, `isolation:auto`, `font-feature-settings` (also `-webkit-`/`-moz-`)/`font-variation-settings`/`font-variant-ligatures`/`font-variant-numeric`/`font-stretch:normal`, `font-optical-sizing:auto`, `font-size-adjust:none` (Tailwind preflight puts the first two on `html`), `font-variant` and its `-caps`/`-east-asian`/`-alternates`/`-position` longhands at `normal` (email and print template resets), `font-language-override`/`font-variant-emoji`/`font-palette:normal` and `text-emphasis`/`text-emphasis-style:none` (no language glyph forms, emoji switches, palettes or emphasis marks are applied), `direction:ltr`, `unicode-bidi:normal`, `writing-mode:horizontal-tb`, `text-orientation:mixed` and `text-combine-upright:none` (only left-to-right horizontal text is laid out; `direction:rtl`, `writing-mode:vertical-rl` and other values fail `FPDF1202`), `column-gap`/`row-gap`/`gap:normal` (no flex, grid or multi-column container exists there; `gap:1rem 2rem 3rem` fails `FPDF1202`; the column properties are now laid out, see [multi-column layout](css-stylesheets.md#multi-column-layout)), `text-overflow:clip`, `line-clamp`/`-webkit-line-clamp:none` and `box-decoration-break`/`-webkit-box-decoration-break:slice` (nothing clips overflow and split boxes already paint as slices; `ellipsis` and `clone` fail `FPDF1202`), `rotate`/`scale`/`translate`/`perspective:none`, `transform-style:flat` and `mask`/`mask-image`/`-webkit-mask`/`-webkit-mask-image`/`shape-outside:none` (nothing is transformed, masked or shaped; `rotate:45deg`, `preserve-3d` and `url()` fail `FPDF1202`), `hanging-punctuation:none`, `hyphenate-character`/`text-underline-position:auto` and `text-spacing-trim:normal` (nothing hangs, hyphenates automatically or trims CJK spacing, and underlines sit where the renderer puts them; `first`, `'-'`, `trim-start` and `under` fail `FPDF1202`), `background-attachment:scroll`, `background-blend-mode:normal`, `background-origin:padding-box`, `container-type:normal` and `container:none` (no background image is painted and no container query is evaluated; `fixed`, `multiply`, `content-box` and `inline-size` fail `FPDF1202`), `aspect-ratio:auto` and the mask longhands at their initial values (`mask-repeat:repeat`, `mask-size:auto`, `mask-origin`/`mask-clip:border-box`, `mask-mode:match-source`, `mask-composite:add`, `mask-type:luminance`; images keep their pixel ratio and no mask is applied, so `16 / 9`, `no-repeat`, `cover` and `alpha` fail `FPDF1202`), the animation timeline and view-transition resets (`animation-composition:replace`, `animation-timeline`/`view-timeline-inset:auto`, `animation-range`/`animation-range-start`/`animation-range-end:normal`, `scroll-timeline`/`scroll-timeline-name`/`view-timeline`/`view-timeline-name`/`timeline-scope`/`view-transition-name`/`view-transition-class:none`, `scroll-timeline-axis`/`view-timeline-axis:block`; no animation runs and the page is never scrolled or navigated, so `animation-timeline:scroll()`, named timelines and `view-transition-name:header` fail `FPDF1202`), the anchor positioning and top-layer resets (`anchor-name`/`anchor-scope`/`position-area`/`position-try`/`position-try-fallbacks`/`overlay:none`, `position-try-order:normal`; every box stays in normal flow and nothing reaches a top layer, so `anchor-name:--tip`, `position-area:top center`, `position-try:flip-block` and `overlay:auto` fail `FPDF1202`), the screen and UI resets (`interpolate-size:numeric-only`, `reading-flow:normal`, `field-sizing:fixed`, `dynamic-range-limit:no-limit`, `caret`/`caret-animation`/`caret-shape:auto`; nothing animates, no caret is drawn, form fields keep fixed sizing and colours stay standard range, so `interpolate-size:allow-keywords`, `field-sizing:content` and `caret-shape:block` fail `FPDF1202`), the text box and paint resets (`text-wrap-style`/`text-box-edge:auto`, `text-box-trim:none`, `text-box`/`paint-order`/`math-style`/`math-shift:normal`; lines break greedily, line boxes are never trimmed, glyphs carry no stroke and no MathML layout runs, so `text-wrap-style:balance`, `text-box-trim:trim-both` and `paint-order:stroke` fail `FPDF1202`), the intrinsic-size and transform-box resets (`contain-intrinsic-size` and its `-width`/`-height`/`-block-size`/`-inline-size` longhands at `none`, `transform-box:view-box`; size containment and transforms never apply, so `contain-intrinsic-size:auto 300px` and `transform-box:fill-box` fail `FPDF1202`), box offsets (`top`, `right`, `bottom`, `left`, `inset` and the logical insets) at `auto` and `border-image`/`border-image-source:none` (offsets never move a `position:static` box and no border image is painted; `top:0` or `border-image:url(a.png) 30` fail `FPDF1202`), `border-collapse:separate` (`border-spacing`, `empty-cells` and `caption-side` are now laid out, see [tables](tables.md#border-spacing-and-empty-cells)), `offset-path:none`, `offset-rotate`/`offset-anchor:auto`, `initial-letter:normal` and `text-emphasis-color:currentcolor` (no box follows a motion path, no drop cap is drawn and no emphasis mark is painted; `offset-rotate:90deg`, `initial-letter:3` and `text-emphasis-color:red` fail `FPDF1202`), `zoom:normal`/`1`/`100%` (old clearfix rules), `contain:none`, `content-visibility:visible` and `line-break`/`text-justify`/`image-rendering:auto`, plus CSS-wide keywords, are now accepted on any element and change nothing: the PDF is byte-identical to the page without them. Any other value of these properties still fails with `FPDF1202`, also in unmatched rules; positioning, floats, clipping, hiding, stacking (other than [paint effects](#paint-effects-opacity-transforms-and-box-shadows)), text shadows, filters, background images, OpenType features, variation axes, optical sizing, aspect adjustment, font width selection, zoom, containment, content skipping, alternative line breaking or justification and image interpolation control are not implemented ([property scope](css-stylesheets.md#property-scope), `InitialValueNoOpTests.cs`).
 
 ### Interaction-only declarations
 
@@ -548,16 +548,31 @@ and [Native AOT geometry/recovery evidence](../scripts/verify_native_feature_pat
 separated table cells included. A box with such a side paints every side as a filled polygon
 mitred at the corners, as Chrome does: `double` is two stripes of round(width / 3) whole pixels
 (solid below 3px), `groove` and `ridge` two halves with the outer one (width + 1) / 2 pixels,
-`inset` and `outset` one band dark on the top and left or on the bottom and right. The shades are
-the colour and Blink's `Color::Dark()`; black and gray print as `#eeeeee` and `#9a9a9a`.
-A two-tone style in another colour than black, gray or a light colour (every channel at least
-`#ee`) fails `FPDF1202` until Chrome's shades for it are measured; a `double`, `groove` or
-`ridge` that is not a whole number of pixels wide fails `FPDF1202` (Chrome snaps it first);
-mixing with a dashed or dotted side, `border-radius` and collapsed tables fail `FPDF1201`;
-outlines stay solid, dashed and dotted (`outline-style:auto` fails `FPDF1202`). See
+`inset` and `outset` one band dark on the top and left or on the bottom and right. The shades
+follow Chrome's formula for every colour (measured for 26 colours in Chrome 158): Blink's
+`Color::Dark()` and `Color::Light()`, with colours near black lightened first and colours near
+white kept as their own lit shade; a `currentcolor` two-tone side prints `#9a9a9a`/`#eeeeee`.
+Mixing with a dotted side, `border-radius` and collapsed tables fail `FPDF1201`. See
 [the contract](css-stylesheets.md#double-groove-ridge-inset-and-outset-borders) and
 `BorderBandTests.cs`.
 No public binary or customer distribution rights follow from this source change.
+
+### Border widths, dashes, mitres and outlines as Chrome prints them
+
+Border and outline widths are computed in whole CSS pixels as Chrome computes them (below 1px is
+1px, anything else is floored: `1pt` prints 0.75pt wide, `2pt` 1.5pt), in layout and in paint, and
+a positive `outline-offset` is floored the same way. Dashed sides are Chrome's fitted dashes
+(three widths long with two-width gaps below 3px, two and one from 3px, the gap fitted so each
+side starts and ends with a dash, solid when the side is too short) clipped to the side's mitred
+polygon, so a dashed side can share a box with double, groove, ridge, inset and outset sides and
+no dashed border fails for being thin or short. Solid sides of different colours meet along the
+corner diagonals. Outlines take any width, negative whole-pixel offsets (stopping at the box's
+centre), the `double`, `groove`, `ridge`, `inset` and `outset` styles, and paragraphs, headings and
+`pre`; an outline past the sheet's edge is cut off by the page. `border-radius` takes `em` and
+`rem`. Still failing: `outline-style:auto` and outlines on lists, tables, images and inline boxes
+or with rounded corners; percentage and elliptical radii; dotted sides keep their round dots. See
+[width snapping](css-stylesheets.md#border-and-outline-width-snapping) and
+`ChromeBorderGeometryTests.cs`.
 
 ### Independent CSS corner-radius longhands (source-only)
 
@@ -867,8 +882,8 @@ script or a player would change fails explicitly instead of printing something e
   `width` and `height` attributes (300 by 150 CSS px by default) and keeps that ratio when CSS gives one
   dimension; `video` and `iframe` take `width` and `height` (px or percent) as CSS hints, each
   independent and defaulting to 300px and 150px; an `iframe` also has its `inset` border (2px, #eee and
-  its darker shade, `frameborder="0"` or `border:0` removes it) and fails `FPDF1201` with another text
-  colour or `border-color` on that inset border. Their children are never rendered. A `video` with
+  its darker shade whatever the text colour, `frameborder="0"` or `border:0` removes it); an author
+  `border-color` on that inset border is shaded as Chrome shades an `inset` border. Their children are never rendered. A `video` with
   `controls`, `src`, `poster` or a `source`, an `iframe` with `src`, `srcdoc` or `scrolling`, and a
   `canvas` size that is not a positive integer fail `FPDF1103`; FactsPDF runs no scripts, so a canvas a script
   would draw prints blank. An **`embed`** without `src` prints nothing (with `src` or `type`:
@@ -878,7 +893,7 @@ script or a player would change fails explicitly instead of printing something e
   text and grows the line box and the ruby's width to fit it, which needs inline layout with
   per-segment ascent and width that the line breaker does not have.
 
-The iframe's `inset` still comes only from those defaults; the fieldset's `groove` is drawn by the
+The iframe's `inset` keeps its default tones unless an author colour is given; the fieldset's `groove` is drawn by the
 same mitred bands as an author `border-style: groove` (see the double, groove, ridge, inset and
 outset borders note)
 (`CustomAndInlineElementTests.cs`, `WordBreakElementTests.cs`, `HiddenElementTests.cs`,
@@ -1527,6 +1542,19 @@ blocks/paragraphs/headings; table and inline sizing stay separate; image constra
 See [CSS scope](css-stylesheets.md#current-source-bounded-report-minmax-widths)
 and the [runnable report](../examples/report-width-constraints.html).
 
+### Block box sizing and overflow (wave C11)
+
+`width:min-content|max-content|fit-content|stretch` (and the `-webkit-` spellings) size block boxes from
+their content or fill their containing block; `height`, `min-height` and `max-height` take percentages of a
+definite containing block height (the page area at the root), `max-height` caps every block box and
+`min-height:auto` is accepted; `td`/`th`/`tr` `height` sets the row's minimum height; rounded boxes clip to
+their inner radius and `overflow-clip-margin` moves the clip edge of an `overflow:clip` axis. Declarations
+Chrome ignores on table parts (row and cell min/max heights, row widths, row and column overflow) are
+accepted and change nothing. Measured against Chrome 158 (the c11 reference pack); see the
+[contract](css-stylesheets.md#block-box-sizing-and-overflow-wave-c11) and `BlockBoxModelCloseOutTests.cs`.
+The fixed-height and minimum-height notes below predate this wave: their exclusions of percentages,
+`max-height`, lists and paragraphs no longer apply.
+
 ### Fixed-height report cards (source-only)
 
 Invoices, inspection reports and status summaries can now use `height:85pt`
@@ -1983,11 +2011,44 @@ This source feature is not a public NuGet/CLI release or a new private binary.
 
 Label/value lists written as
 `display:grid;grid-template-columns:1fr auto;gap:12pt;align-items:start`
-now render: auto-placed items fill fixed, percentage, `fr` and `auto`
+render: auto-placed items fill fixed, percentage, `fr` and `auto`
 columns row by row, with the auto column as wide as its widest value and the
-`fr` column taking the rest. Pages break between rows. `repeat()`, `minmax()`
-and explicit placement fail `FPDF1202`. See the
+`fr` column taking the rest. Pages break between rows. See the
 [grid contract](css-stylesheets.md#current-source-grid-columns).
+
+### Grid templates, placement and areas
+
+Dashboard and card layouts written for the web now print as Chrome prints them:
+`grid-template-columns:repeat(auto-fill,minmax(80pt,1fr))` card walls,
+`grid-template-areas:'head head' 'side main'` page skeletons with
+`grid-area:head`, `grid-column:1/-1` headers, `span 2` tiles,
+`grid-auto-flow:dense` packing, `grid-template-rows:30pt 1fr` with a `height`,
+named lines, `fit-content()`, `min-content`/`max-content`, `grid-auto-rows`
+and the `grid`/`grid-template` shorthands. Tracks are sized by the full CSS
+Grid track sizing algorithm, spanning items included; a row that does not fit
+the page is split between pages as Chrome splits it. `subgrid`, `masonry` and
+`inline-grid` still fail. See the
+[grid contract](css-stylesheets.md#current-source-grid-columns).
+
+### Multi-column text
+
+Newsletters, glossaries and address lists written with `column-count:2`,
+`column-width:12em` or `columns` print in balanced columns with the normal 1em
+gap, `column-rule` lines, `column-span:all` headings across the columns and
+`column-fill:auto` in a fixed height; a long column text fills each page and
+balances the last. Nested multi-column containers, forced page breaks inside
+columns and overflow columns fail `FPDF1201`. See the
+[multi-column contract](css-stylesheets.md#multi-column-layout).
+
+### Flex rows split between pages and overflowing flex lines
+
+A flex row whose items do not all fit the rest of the page is now split between
+pages as Chrome splits it, each item continuing at the top of the next page and
+stretched item boxes reaching every slice's end, instead of failing `FPDF1302`;
+an item taller than a page is split the same way. Items that cannot shrink
+overflow their line, placed by `justify-content` and `align-items` as in Chrome
+(`safe` positions fall back to start). See the
+[flex contract](css-stylesheets.md#current-source-flex-containers).
 
 ### Current-source `::before` and `::after` generated content
 
@@ -2360,6 +2421,18 @@ past `MaxPages`, and the existing resource `Hint:` line still
 follows. The library exposes the same value as `FactsPdfException.SourceOffset`.
 Source implemented at `306012538553815967d0e364ef95842648c446bb`; it is not part
 of the older retained private preview or a public binary.
+
+### Page breaks and page selectors (wave C15)
+
+`left`, `right`, `recto` and `verso` break like `page` (Chrome 158 prints no blank page), `avoid-page` is `avoid`, and
+the column values break nothing outside multi-column. `break-before:avoid` and `break-after:avoid` work between any
+blocks outside tables: when the page would break at the boundary, the unit before it moves to the next page, as Chrome
+takes the last earlier break. Lists, list items and table rows take forced breaks (the next page repeats the header);
+cell breaks are dropped and `break-inside:avoid` on a cell keeps its row; flex and grid containers take
+`break-inside:avoid`. `@page :first`, `:left` and `:right` choose the margin boxes of a page; `:blank` never matches.
+Unpainted blocks wider than the page now shrink it like painted ones. Details:
+[Break values, lists, rows and avoid](css-stylesheets.md#break-values-lists-rows-and-avoid) and
+[CSS @page](css-stylesheets.md#css-page-paper-margins-and-margin-boxes).
 
 ### Overflow, clipping and Chrome's line breaking (source implementation)
 

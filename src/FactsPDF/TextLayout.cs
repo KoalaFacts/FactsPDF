@@ -14,8 +14,11 @@ internal static class TextLayout
         bool TopPending = false, double CommittedStrut = 0, bool ClosesEdges = false,
         TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
         int RunStart = 0, int DiscStart = 0, int ImageStart = 0, int BoxStart = 0,
-        RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0)
+        RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0,
+        double? MaximumOuterHeight = null)
     {
+        // The border-box height a max-height box is capped at (never below its minimum), or null.
+        internal double? MaximumCap => MaximumOuterHeight is { } maximum ? Math.Max(maximum, MinimumOuterHeight) : null;
         internal bool ClipX => Style.ClipsX;
         internal bool ClipY => Style.ClipsY;
         internal bool AutoX => Style.AutoX;
@@ -29,6 +32,14 @@ internal static class TextLayout
         public readonly int SourceOffset = sourceOffset;
         public int FirstPage, BreakCount, Commands, ContentEpoch, PaintOrder, Regions, Fragments;
         public int[] Counts = [];
+        // Avoided breaks between boxes (break-before/break-after:avoid): Serial orders captures, so a
+        // restore cancels every probe taken after it; a boundary probe keeps the unit before the boundary
+        // (Group), the active probes and armed boundaries at its capture, and the journal position.
+        public int Serial, JournalCount, JournalStart, BoundaryPage, UnitLines;
+        public bool Boundary, Cancelled, Split;
+        public int[] BoundaryCounts = [];
+        public AvoidProbe[] Probes = [], Armed = [];
+        public BlockLayoutStep? Unit;
         public OpenBlock[] Opened = [];
         public double Y, Strut, PendingTop, PendingClosed, RootBlockEnd;
         public bool BreakNext, BreakTop, FollowsKeptHeading, ClosedBoxOccupied;
@@ -36,6 +47,16 @@ internal static class TextLayout
 
     // Marks where the steps of a probed box end.
     private sealed record AvoidEnd(AvoidProbe Probe) : BlockLayoutStep;
+
+    // Marks an avoided break between the unit a boundary probe holds and the next box: from here until
+    // something is placed, an unforced page break would be the avoided one.
+    private sealed record AvoidBoundary(AvoidProbe Probe) : BlockLayoutStep;
+
+    // Unwinds layout to the boundary probe whose avoided break was about to be taken.
+    private sealed class BoundaryViolation(AvoidProbe probe) : Exception
+    {
+        public readonly AvoidProbe Probe = probe;
+    }
 
     // M6 resolves content widths and X positions from the nested tree, while
     // glyphs and pagination remain text-based. Traverse lazily without flattening
@@ -49,8 +70,10 @@ internal static class TextLayout
         {
             // A second layout (a page printed scaled down) records the targets of in-document links again.
             document.LinkTargets?.ClearPositions();
+            var resolved = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
             var pages = LayoutCore(BlockLayout.Steps(document, o, cancellation,
-                ListLayout.Prepare(document, o, cancellation)), o, cancellation, targets: document.LinkTargets);
+                ListLayout.Prepare(document, o, cancellation), resolved), o, cancellation, resolved,
+                targets: document.LinkTargets, avoidBreaks: document.HasBreakAvoid);
             if (document.Structure is { } structure)
                 foreach (var page in pages) page.Structure = structure;
             if (document.LinkTargets is { } targets)
@@ -71,6 +94,8 @@ internal static class TextLayout
         var right = double.NegativeInfinity;
         foreach (var page in pages)
         {
+            // Blocks inside a transform or a clipping box are not recorded (RecordLayoutRight).
+            if (page.Effects.Exists(region => region.Transform is not null)) right = Math.Max(right, page.LayoutRight);
             if (page.Effects.Exists(region => region.Transform is not null))
             {
                 // Content a transform moves overflows where it is painted, which layout checked
@@ -96,6 +121,7 @@ internal static class TextLayout
                     if (!Moved(page, i, r => (r.DiscStart, r.DiscEnd))) right = Math.Max(right, page.Discs[i].X + page.Discs[i].Radius);
                 continue;
             }
+            right = Math.Max(right, page.LayoutRight);
             foreach (var run in page.Runs) right = Math.Max(right, run.X + run.Width);
             foreach (var box in page.PaintBoxes) if (box.Width > 0 && box.Height > 0) right = Math.Max(right, box.X + box.Width);
             foreach (var image in page.Images) right = Math.Max(right, image.X + image.Width);
@@ -103,6 +129,31 @@ internal static class TextLayout
         }
         return right;
     }
+
+    // Forced row breaks of a measured table: whether one falls between two body rows, and whether
+    // the first body row breaks before itself or the last row after itself.
+    private static (bool Inner, bool First, bool Last) RowBreaks(MeasuredTable table)
+    {
+        var firstBody = table.BodyStart;
+        var bodyEnd = table.BodyEnd;
+        var inner = false;
+        for (var i = firstBody; i < bodyEnd; i++)
+            if (i > firstBody && table.Rows[i].BreakBefore || i < bodyEnd - 1 && table.Rows[i].BreakAfter) inner = true;
+        return (inner, firstBody < bodyEnd && table.Rows[firstBody].BreakBefore,
+            bodyEnd > firstBody && table.Rows[bodyEnd - 1].BreakAfter);
+    }
+
+    // The element a unit's failures name.
+    private static int UnitOffset(BlockLayoutStep step) => step switch
+    {
+        LayoutParagraph paragraph => paragraph.Paragraph.SourceOffset,
+        LayoutImage image => image.Node.SourceOffset,
+        LayoutTable table => table.Node.SourceOffset,
+        LayoutFlexLine line => line.Container.SourceOffset,
+        LayoutColumns columns => columns.Container.SourceOffset,
+        LayoutGrid grid => grid.Container.SourceOffset,
+        _ => -1
+    };
 
     // The element whose line height is largest on the line is the one to change.
     private static int TallestGlyphOffset(TextLines.Line line, int fallback)
@@ -123,17 +174,26 @@ internal static class TextLayout
         return offset;
     }
 
-    // Lays out a self-contained fragment (a flex item) on one page of the given options, sharing
-    // the caller's font cache and display-command budget; end receives where the fragment ends.
+    // Lays out a self-contained fragment (a flex or grid item, or the content of a multi-column
+    // container) on the pages of the given options, sharing the caller's font cache and
+    // display-command budget; end receives where the fragment ends. pageOffset (see LayoutCore)
+    // shortens chosen pages from the top.
     internal static List<LayoutPage> LayoutFragment(DocumentRoot fragment, PdfOptions o,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, LayoutBudget budget,
-        FragmentEnd end, CancellationToken cancellation)
-        => LayoutCore(BlockLayout.Steps(fragment, o, cancellation, ListLayout.Prepare(fragment, o, cancellation)),
-            o, cancellation, resolved, budget, end);
+        FragmentEnd end, CancellationToken cancellation, Func<int, double>? pageOffset = null)
+        => LayoutCore(BlockLayout.Steps(fragment, o, cancellation, ListLayout.Prepare(fragment, o, cancellation), resolved, fragment: true),
+            o, cancellation, resolved, budget, end, pageOffset: pageOffset);
 
+    // pageOffset, the per-page content height primitive: page i's content starts pageOffset(i) below
+    // the top margin, so the page holds that much less (a fragment that starts part-way down an outer
+    // page, or a column shorter than the others). Such a page counts as occupied, so content that
+    // does not fit it moves to the next page as it would below earlier content. Only the cursor's
+    // starting position changes: continuation slices of boxes still start at the top margin, and
+    // the caller clips them to the offset when it maps the pages back.
     private static List<LayoutPage> LayoutCore(IEnumerable<BlockLayoutStep> steps, PdfOptions o, CancellationToken cancellation,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>? resolved = null,
-        LayoutBudget? budget = null, FragmentEnd? end = null, LinkTargets? targets = null)
+        LayoutBudget? budget = null, FragmentEnd? end = null, LinkTargets? targets = null,
+        bool avoidBreaks = false, Func<int, double>? pageOffset = null)
     {
         var pages = new List<LayoutPage> { new() };
         resolved ??= new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
@@ -141,7 +201,9 @@ internal static class TextLayout
         // (CSS 2 section 8.3.1), so siblings, a parent and its first or last child and an empty block
         // all share one. Padding and borders separate margins: a margin that padding or a border
         // keeps from collapsing with the next one is committed into the pending padding sums.
-        var y = o.MarginTop; var strut = 0d; var breakNext = false;
+        // The top of the content on page i (the top margin unless pageOffset shortens the page).
+        double PageTop(int index) => pageOffset is null ? o.MarginTop : o.MarginTop + Math.Max(0, pageOffset(index));
+        var y = PageTop(0); var strut = 0d; var breakNext = false;
         // The cursor is at the top of a page an unforced break started and nothing, not even padding,
         // has been placed yet: the margins that would collapse there adjoin the break and are truncated.
         var breakTop = false;
@@ -166,6 +228,13 @@ internal static class TextLayout
         // first such box, so documents without one allocate nothing for it.
         Stack<BlockLayoutStep>? replay = null; Stack<AvoidProbe>? probes = null; List<bool>? breakForced = null;
         BlockLayoutStep? probeStart = null; var limitWasForced = false;
+        // break-before/break-after:avoid (only when the document has one): the boundaries armed since
+        // the last page break, the steps processed since (to lay them out again when a unit moves), the
+        // boundary probes not yet resolved, the headings the bounded heading keep handles itself, and
+        // the line count of the last paragraph.
+        List<AvoidProbe>? armed = null; List<BlockLayoutStep>? journal = null; List<AvoidProbe>? boundaries = null;
+        List<BoxStyle>? keptHeadingBoxes = null; List<BlockLayoutStep>? look = null;
+        var captureSerial = 0; var lastParagraphLines = 0;
         var contentEpoch = 0; var paintOrder = 0;
         // The relatively positioned boxes laid out so far and their page fragments, checked once the
         // pages are complete (CheckPositioned). Created by the first such box.
@@ -194,13 +263,22 @@ internal static class TextLayout
         // The page limit names the element whose content needed the extra page.
         void NewPage(int sourceOffset, bool forced = false)
         {
+            if (armed is { Count: > 0 })
+            {
+                // Only the innermost boundary can still be untouched: any outer one has the units after
+                // it on this page. A forced break is honoured over an avoid.
+                if (!forced && Untouched(armed[^1])) throw new BoundaryViolation(armed[^1]);
+                foreach (var done in armed) boundaries!.Remove(done);
+                armed.Clear();
+            }
+            if (journal is not null && (probes?.Count ?? 0) == 0 && (boundaries?.Count ?? 0) == 0) journal.Clear();
             if (pages.Count >= o.MaxPages)
             {
                 limitWasForced = forced;
                 throw new FactsPdfException("FPDF1303", "Page limit exceeded.", sourceOffset);
             }
             breakForced?.Add(forced);
-            pages.Add(new()); y = o.MarginTop; strut = 0; closedBoxOccupied = false;
+            pages.Add(new()); y = PageTop(pages.Count - 1); strut = 0; closedBoxOccupied = false;
         }
         // Deferred margins on still-open ancestors must not count as page
         // content for a second explicit break on an otherwise empty page.
@@ -296,7 +374,7 @@ internal static class TextLayout
                     StartPage = pages.Count - 1,
                     // The block now starts a fresh page: nothing on it precedes the block.
                     RunStart = 0, DiscStart = 0, ImageStart = 0, BoxStart = 0, ClipStart = 0,
-                    StartY = o.MarginTop + leading + keptStrut,
+                    StartY = PageTop(pages.Count - 1) + leading + keptStrut,
                     // StartPage can be rebased for an unpainted continuation.
                     // Already occupied opening margins/padding belong to their
                     // original page, even when the box has not emitted text.
@@ -322,8 +400,10 @@ internal static class TextLayout
             }
             return leading + keptStrut;
         }
-        // Places one measured flex line or grid row whole at the cursor, after rowGap from the
-        // previous row of the same grid (dropped when the row starts a new page).
+        // Places one measured flex line or grid row at the cursor, after rowGap from the previous
+        // row of the same container (dropped when the row starts a new page). A row of short items
+        // that does not fit moves whole to the next page; any other row that does not fit is split
+        // between pages as a browser fragments its items (MeasuredFlex.Split), when it can be.
         void PlaceItemRow(MeasuredFlex measured, int sourceOffset, double rowGap)
         {
             // A container without items has no line; its box keeps any minimum height.
@@ -340,22 +420,49 @@ internal static class TextLayout
             }
             breakNext = false;
             var rowLead = Gap() + rowGap;
-            if (y + rowLead + measured.Height > bottom + 0.000001 && CurrentPageOccupied())
+            if (y + rowLead + measured.Height > bottom + 0.000001 && CurrentPageOccupied()
+                && (measured.KeepWhole || measured.Split is null))
             {
-                // A browser moves a row of short items whole to the next page but splits taller
-                // items between their lines or blocks; FactsPDF keeps every flex line and grid row whole.
                 if (!measured.KeepWhole && measured.Height <= bottom - o.MarginTop + 0.000001)
                     throw new FactsPdfException("FPDF1302",
-                        "A flex or grid row that does not fit the rest of the page would be split by a browser; FactsPDF keeps these rows whole, so only rows of single short items can move to the next page.",
+                        "A flex or grid row that does not fit the rest of the page would be split by a browser; FactsPDF splits only rows of block and text items with start or stretch alignment, and moves rows of single short items to the next page.",
                         sourceOffset);
                 NewPage(sourceOffset);
                 MoveUnconsumedBlocksToNewPage();
                 rowLead = Gap();
             }
             if (y + rowLead + measured.Height > bottom + 0.000001)
-                throw new FactsPdfException("FPDF1302",
-                    "A flex or grid row and its required leading decoration cannot fit on one page; these rows are not split across pages.",
-                    sourceOffset);
+            {
+                if (measured.Split is not { } split)
+                    throw new FactsPdfException("FPDF1302",
+                        "A flex or grid row and its required leading decoration cannot fit on one page, and its items cannot be split across pages.",
+                        sourceOffset);
+                var slices = split(Math.Max(0, bottom - y - rowLead), bottom - o.MarginTop);
+                // A fixed-height box does not fragment here, so a row holding one may still not fit.
+                if (y + rowLead + slices[0].Height > bottom + 0.000001)
+                    throw new FactsPdfException("FPDF1302",
+                        "A flex or grid row split between pages holds a box that cannot be split (a fixed height taller than the space left).",
+                        sourceOffset);
+                PlaceItemSlice(slices[0], rowLead);
+                for (var s = 1; s < slices.Count; s++)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                    NewPage(sourceOffset);
+                    MoveUnconsumedBlocksToNewPage();
+                    var lead = Gap();
+                    if (y + lead + slices[s].Height > bottom + 0.000001)
+                        throw new FactsPdfException("FPDF1302",
+                            "A split flex or grid row and the decoration repeated above it cannot fit on a page.", sourceOffset);
+                    PlaceItemSlice(slices[s], lead);
+                }
+                return;
+            }
+            PlaceItemSlice(measured, rowLead);
+        }
+
+        // Places one row (or one page slice of a split row) at the cursor after lead.
+        void PlaceItemSlice(MeasuredFlex measured, double rowLead)
+        {
             ResolveOpenTops(y + rowLead);
             y += rowLead;
             breakTop = false;
@@ -390,8 +497,20 @@ internal static class TextLayout
         {
             var limit = double.PositiveInfinity;
             for (var i = 0; i < opened.Count; i++)
-                if (opened[i].ClipY && opened[i].FixedOuterHeight is { } height && !opened[i].TopPending)
-                    limit = Math.Min(limit, opened[i].StartY + height - opened[i].BottomEdges);
+                if (opened[i].ClipY && (opened[i].FixedOuterHeight ?? opened[i].MaximumCap) is { } height && !opened[i].TopPending)
+                {
+                    // overflow-clip-margin moves the bottom clip edge of an overflow:clip axis (see ClipShape).
+                    var style = opened[i].Style;
+                    var margin = style.OverflowClipMargin;
+                    var bottomBorder = style.BorderBottom.EffectiveWidth;
+                    var extension = style.OverflowY != OverflowKind.Clip ? 0 : margin.Box switch
+                    {
+                        ClipMarginBox.BorderBox => bottomBorder,
+                        ClipMarginBox.ContentBox => -Math.Max(0, opened[i].BottomEdges - bottomBorder),
+                        _ => 0
+                    } + margin.Length;
+                    limit = Math.Min(limit, opened[i].StartY + height - opened[i].BottomEdges + extension);
+                }
             return limit;
         }
         // Clips what a closing overflow box holds to its padding box, one region per page it spans.
@@ -414,8 +533,9 @@ internal static class TextLayout
                 var imageStart = first ? scope.ImageStart : 0; var boxStart = first ? scope.BoxStart : 0;
                 if (page.Runs.Count == runStart && page.Discs.Count == discStart && page.Images.Count == imageStart
                     && page.PaintBoxes.Count == boxStart) continue;
-                var region = new ClipRegion(x, top, width, Math.Max(0, end - top), scope.ClipX, scope.ClipY,
-                    runStart, page.Runs.Count, discStart, page.Discs.Count, imageStart, page.Images.Count);
+                var (clipX, clipTop, clipWidth, clipEnd, radii) = ClipShape(scope, x, top, width, end, first, last);
+                var region = new ClipRegion(clipX, clipTop, clipWidth, Math.Max(0, clipEnd - clipTop), scope.ClipX, scope.ClipY,
+                    runStart, page.Runs.Count, discStart, page.Discs.Count, imageStart, page.Images.Count, radii);
                 var id = page.Clips.Count + 1;
                 foreach (var inner in page.Clips)
                     if (inner.Parent == 0 && inner.RunStart >= runStart && inner.DiscStart >= discStart && inner.ImageStart >= imageStart
@@ -435,6 +555,54 @@ internal static class TextLayout
                             throw new FactsPdfException("FPDF1201", "A box that scrolls (overflow:auto, or hidden beside a visible axis) prints a scrollbar when its content overflows; not supported.", scope.SourceOffset);
                 }
             }
+        }
+        // The clip rectangle of one page fragment of an overflow box (Chrome reference pack c11): the padding box,
+        // moved to the box overflow-clip-margin names and outset by its length on each axis that computes to clip
+        // (hidden ignores it), with the border radii of that box when both axes clip (one clipping axis clips
+        // to straight edges). Only the first fragment has the top corners and only the last the bottom ones.
+        (double X, double Top, double Width, double End, CornerRadii Radii) ClipShape(OpenBlock scope,
+            double x, double top, double width, double end, bool first, bool last)
+        {
+            var style = scope.Style;
+            double bLeft = style.BorderLeft.EffectiveWidth, bRight = style.BorderRight.EffectiveWidth;
+            double bTop = style.BorderTop.EffectiveWidth, bBottom = style.BorderBottom.EffectiveWidth;
+            double pTop = Math.Max(0, scope.Top - bTop), pBottom = Math.Max(0, scope.BottomEdges - bBottom);
+            var margin = style.OverflowClipMargin;
+            var marginX = style.OverflowX == OverflowKind.Clip;
+            var marginY = style.OverflowY == OverflowKind.Clip;
+            var applies = marginX || marginY;
+            double pLeft = 0, pRight = 0;
+            if (applies && margin.Box == ClipMarginBox.ContentBox)
+            {
+                if (style.PaddingLeft.IsPercent || style.PaddingRight.IsPercent)
+                    throw new FactsPdfException("FPDF1201",
+                        "overflow-clip-margin:content-box with a percentage horizontal padding is not supported.", scope.SourceOffset);
+                pLeft = style.PaddingLeft.Value; pRight = style.PaddingRight.Value;
+            }
+            // How far the reference box lies outside the padding box on each side, plus the length.
+            double Side(double border, double padding) => !applies ? 0 : margin.Box switch
+            {
+                ClipMarginBox.BorderBox => border,
+                ClipMarginBox.ContentBox => -padding,
+                _ => 0
+            } + margin.Length;
+            double left = marginX ? Side(bLeft, pLeft) : 0, right = marginX ? Side(bRight, pRight) : 0;
+            double above = marginY && first ? Side(bTop, pTop) : 0, below = marginY && last ? Side(bBottom, pBottom) : 0;
+            var radii = default(CornerRadii);
+            if (scope.ClipX && scope.ClipY && style.HasRoundedCorners)
+            {
+                // The outer radius less the border (padding box), and less the padding too (content box), then
+                // plus the margin length; never negative.
+                var shift = applies ? margin.Length : 0;
+                double Inner(double radius, double border, double padding) => Math.Max(0, radius - (!applies || margin.Box == ClipMarginBox.PaddingBox
+                    ? border : margin.Box == ClipMarginBox.ContentBox ? border + padding : 0) + (radius > 0 ? shift : 0));
+                radii = new(
+                    first ? Inner(style.CornerRadius, bLeft, pLeft) : 0, first ? Inner(style.CornerRadius, bTop, pTop) : 0,
+                    first ? Inner(style.CornerTopRightRadius, bRight, pRight) : 0, first ? Inner(style.CornerTopRightRadius, bTop, pTop) : 0,
+                    last ? Inner(style.CornerBottomRightRadius, bRight, pRight) : 0, last ? Inner(style.CornerBottomRightRadius, bBottom, pBottom) : 0,
+                    last ? Inner(style.CornerBottomLeftRadius, bLeft, pLeft) : 0, last ? Inner(style.CornerBottomLeftRadius, bBottom, pBottom) : 0);
+            }
+            return (x - left, top - above, Math.Max(0, width + left + right), end + below, radii);
         }
         // Records the stacking context of a closing box with opacity below 1 or a transform: one region per
         // page it spans, holding everything the box painted there (see EffectRegion). A transform applies to
@@ -570,11 +738,25 @@ internal static class TextLayout
                     first ? scope.ImageStart : 0, page.Images.Count, first ? scope.BoxStart : 0, page.PaintBoxes.Count));
             }
         }
+        // Chrome shrinks a page whose layout overflow passes the page area, painted or not: every block's
+        // border box counts (not its margin), except inside a box that clips or transforms its content
+        // (measured: an unpainted 400pt-wide div on a 260pt area prints scaled like a painted one;
+        // width:240pt;margin-right:60pt does not shrink; overflow:hidden around it does not).
+        void RecordLayoutRight(double right)
+        {
+            for (var i = 0; i < opened.Count; i++)
+                if (opened[i].ClipX || opened[i].Style.Effects.Transform is not null) return;
+            if (right > pages[^1].LayoutRight) pages[^1].LayoutRight = right;
+        }
         void Process(BlockLayoutStep step)
         {
             cancellation.ThrowIfCancellationRequested();
             if (step is LayoutHeadingGroup group)
             {
+                if (avoidBreaks)
+                    for (var i = group.Start; i < group.End; i++)
+                        if (group.Children[i] is BlockNode { Name: "h1" or "h2" or "h3" or "h4" or "h5" or "h6" } heading)
+                            (keptHeadingBoxes ??= []).Add(heading.BoxStyle);
                 var first = (BlockNode)group.Children[group.Start];
                 if (!breakNext && !first.Style.BreakBefore && CurrentPageOccupied() &&
                     HeadingKeep.ShouldMove(group, o, bottom - y, strut, pendingTopPadding, pendingClosedPadding,
@@ -596,6 +778,7 @@ internal static class TextLayout
                 // border-box fragment, even when it is empty or unpainted.
                 // Only real prior page content warrants an extra page: deferred
                 // top margins alone cannot produce a phantom leading page.
+                RecordLayoutRight(begin.X + begin.OuterWidth);
                 var forcePanelBreak = begin.Style.BreakBefore;
                 if (forcePanelBreak || breakNext && (begin.Style.HasLayoutPaint ||
                     begin.MinimumOuterHeight > 0 || begin.FixedOuterHeight.HasValue || begin.PaddingTop > 0 ||
@@ -692,7 +875,8 @@ internal static class TextLayout
                     Visibility: begin.Visibility, BottomEdges: begin.BottomEdges,
                     RunStart: pages[^1].Runs.Count, DiscStart: pages[^1].Discs.Count,
                     ImageStart: pages[^1].Images.Count, BoxStart: pages[^1].PaintBoxes.Count,
-                    Relative: begin.Relative, ClipStart: pages[^1].Clips.Count, RegionStart: regions?.Count ?? 0));
+                    Relative: begin.Relative, ClipStart: pages[^1].Clips.Count, RegionStart: regions?.Count ?? 0,
+                    MaximumOuterHeight: begin.MaximumOuterHeight));
                 if (closesTop)
                 {
                     // Padding, a border or a formatting-context edge keeps this margin from
@@ -719,6 +903,27 @@ internal static class TextLayout
                 // the element's border box (its first fragment), where the block now sits for good.
                 if (targets is not null && targets.IsTarget(scope.SourceOffset))
                     targets.Place(scope.SourceOffset, scope.StartPage, scope.X, scope.StartY);
+                // A max-height box whose content is taller than its maximum ends at the maximum, exactly like a
+                // fixed-height box: its content overflows (or is clipped) and what follows starts below the box.
+                // Chrome caps such a box even when the cap falls on an earlier page than its content's end,
+                // and lets the overflow run on over the next pages while the following content stays on the
+                // earlier page; that needs placement on an earlier page, which is not supported.
+                if (scope.MaximumCap is { } cap && !scope.FixedOuterHeight.HasValue)
+                {
+                    var lastPage = pages.Count - 1;
+                    var contentEnd = Math.Max(scope.StartPage == lastPage ? scope.StartY + scope.Top : o.MarginTop,
+                        y + pendingTopPadding + pendingClosedPadding) + closing.PaddingBottom;
+                    var natural = scope.StartPage == lastPage ? contentEnd - scope.StartY
+                        : bottom - scope.StartY + (lastPage - scope.StartPage - 1) * (bottom - o.MarginTop) + contentEnd - o.MarginTop;
+                    if (natural > cap + 0.000001)
+                    {
+                        if (scope.StartPage != lastPage)
+                            throw new FactsPdfException("FPDF1302",
+                                "A max-height box whose content runs onto another page cannot be capped: Chrome ends the box at its maximum and continues the overflowing content on the next page while what follows stays on the earlier page, which is not supported.",
+                                scope.SourceOffset);
+                        scope = scope with { FixedOuterHeight = cap };
+                    }
+                }
                 if (!scope.IsParagraph && (closing.PaddingBottom > 0 || scope.MinimumOuterHeight > 0 ||
                     scope.FixedOuterHeight.HasValue || scope.ClosesEdges))
                 {
@@ -781,13 +986,13 @@ internal static class TextLayout
                     // A paint-only outline must not promote an otherwise valid
                     // empty/padded panel into an extra page. The unpainted panel
                     // can consume its deferred padding within the physical
-                    // sheet's bottom margin. Permit the same geometry only
-                    // while the *whole* outside stroke remains on that sheet;
-                    // ordinary filled/bordered boxes keep their stricter
-                    // content-area bound, including all legacy failures.
+                    // sheet's bottom margin (its outline is cut off at the sheet's
+                    // edge, as Chrome prints it); ordinary filled/bordered boxes
+                    // keep their stricter content-area bound, including all
+                    // legacy failures.
                     var physicalPaintBottom = !scope.Style.HasLayoutPaint &&
                         scope.Style.Outline.EffectiveWidth > 0
-                        ? o.PageHeight - scope.Style.OutlineOffset - scope.Style.Outline.EffectiveWidth
+                        ? o.PageHeight
                         : bottom;
                     // The first page's border-box origin and the last page's
                     // cursor use different page-local coordinate systems.
@@ -838,17 +1043,7 @@ internal static class TextLayout
                         var fragmentTop = isFirst ? scope.StartY : o.MarginTop;
                         var fragmentEnd = isLast ? finish : bottom;
                         var height = Math.Max(0, fragmentEnd - fragmentTop);
-                        // An outline-only solid continuation has no lower cap.
-                        // Its open vertical strokes end at the line centre plus
-                        // half a stroke, not at the full joined-corner overhang.
-                        // The final fragment still has its bottom cap and keeps
-                        // the original full-width physical-sheet bound.
                         var fragmentPaintBottom = physicalPaintBottom;
-                        if (!isLast && !scope.Style.HasLayoutPaint &&
-                            scope.Style.Outline.EffectiveWidth > 0 &&
-                            scope.Style.Outline.Pattern == BorderPattern.Solid)
-                            fragmentPaintBottom = o.PageHeight - scope.Style.OutlineOffset -
-                                scope.Style.Outline.EffectiveWidth / 2;
                         if (fragmentEnd < fragmentTop - 0.000001 ||
                             fragmentTop < o.MarginTop - 0.000001 ||
                             fragmentEnd > fragmentPaintBottom + 0.000001)
@@ -857,33 +1052,8 @@ internal static class TextLayout
                         var painted = new PaintedBox(scope.X, fragmentTop, scope.Width, height,
                             scope.Style, scope.TextColor, scope.Order,
                             IsFirstFragment: isFirst, IsLastFragment: isLast, SourceOffset: scope.SourceOffset);
-                        // Outlines are ink outside the measured box. Allow an
-                        // outline-only empty panel to extend past the printable
-                        // bottom margin, but never off the physical PDF sheet.
-                        // Check all four stroke edges, including join width:
-                        // the final PDF painter has no clipping compensation.
-                        var outlineWidth = painted.Style.Outline.EffectiveWidth;
-                        if (painted.Width > 0 && painted.Height > 0 && outlineWidth > 0)
-                        {
-                            var overhang = painted.Style.OutlineOffset + outlineWidth;
-                            // A joined solid corner fills the outer quadrant
-                            // by a full stroke width. On continuation pages,
-                            // however, the missing top/bottom cap leaves an
-                            // open, butt-capped vertical segment: it extends
-                            // only half a stroke past its centreline. Keep
-                            // conservative full-width bounds for dashed/dotted.
-                            var solid = painted.Style.Outline.Pattern == BorderPattern.Solid;
-                            var topOverhang = painted.Style.OutlineOffset +
-                                (solid && !painted.IsFirstFragment ? outlineWidth / 2 : outlineWidth);
-                            var bottomOverhang = painted.Style.OutlineOffset +
-                                (solid && !painted.IsLastFragment ? outlineWidth / 2 : outlineWidth);
-                            if (painted.X - overhang < -0.000001 ||
-                                painted.X + painted.Width + overhang > o.PageWidth + 0.000001 ||
-                                painted.Top - topOverhang < -0.000001 ||
-                                painted.Top + painted.Height + bottomOverhang > o.PageHeight + 0.000001)
-                                throw new FactsPdfException("FPDF1302",
-                                    "Report outline extends outside the physical PDF page.", scope.SourceOffset);
-                        }
+                        // Outlines are ink outside the measured box: Chrome paints one that reaches past
+                        // the sheet's edge and the page cuts it off, as the PDF page does.
                         // visibility:hidden keeps the box's room but paints nothing.
                         if (scope.Visibility == TextVisibility.Visible)
                         {
@@ -991,6 +1161,13 @@ internal static class TextLayout
                 }
                 return;
             }
+            if (step is LayoutColumns multiColumn)
+            {
+                // Column rows and spanners, each placed (and split between pages) like a flex line.
+                foreach (var unit in FlexLayout.MeasureColumns(multiColumn, o, resolved, budget, cancellation))
+                    PlaceItemRow(unit, multiColumn.Container.SourceOffset, 0);
+                return;
+            }
             if (step is LayoutGrid grid)
             {
                 var rows = FlexLayout.MeasureGrid(grid, o, resolved, budget, cancellation, out var rowGap);
@@ -1012,6 +1189,10 @@ internal static class TextLayout
                 // visible content, just as an empty undecorated block does.
                 if (measured.Height == 0 && measured.Runs.Count == 0 && measured.PaintBoxes.Count == 0 && measured.Images.Count == 0)
                     return;
+                // A forced break before the first body row is a break before the table, and one after
+                // the last row a break after it (CSS Fragmentation 3: breaks propagate to the table's edges).
+                var (rowBreaks, firstRowBreak, lastRowBreak) = RowBreaks(measured);
+                if (firstRowBreak) breakNext = true;
                 if (breakNext)
                 {
                     if (HasRetainedPageContent())
@@ -1023,7 +1204,7 @@ internal static class TextLayout
                 breakNext = false;
                 AddMargin(table.MarginTop);
                 var tableGap = Gap();
-                if (measured.Height > bottom - o.MarginTop + 0.000001)
+                if (measured.Height > bottom - o.MarginTop + 0.000001 || rowBreaks)
                 {
                     var headerRows = measured.HeaderRows;
                     var bodyEnd = measured.BodyEnd;
@@ -1258,12 +1439,16 @@ internal static class TextLayout
                         first = false;
                         if (!last)
                         {
-                            NewPage(table.Node.SourceOffset);
-                            MoveUnconsumedBlocksToNewPage();
+                            // A fragment that ends at a row's forced break starts the next page by force.
+                            var forcedRowBreak = measured.Rows[fragment.EndRow].BreakBefore
+                                || fragment.EndRow > 0 && measured.Rows[fragment.EndRow - 1].BreakAfter;
+                            NewPage(table.Node.SourceOffset, forced: forcedRowBreak);
+                            MoveUnconsumedBlocksToNewPage(forced: forcedRowBreak);
                             tableGap = Gap();
                         }
                     }
                     strut = table.MarginBottom;
+                    if (lastRowBreak) breakNext = true;
                     return;
                 }
                 if (y + tableGap + measured.Height > bottom + 0.000001 && CurrentPageOccupied())
@@ -1310,6 +1495,7 @@ internal static class TextLayout
                 followsKeptHeading = false;
                 for (var i = 0; i < opened.Count; i++)
                     opened[i] = opened[i] with { HasOccupiedDescendant = true };
+                if (lastRowBreak) breakNext = true;
                 return;
             }
             var item = (LayoutParagraph)step;
@@ -1494,6 +1680,7 @@ internal static class TextLayout
             }
             while (lines.MoveNext());
             strut = paragraph.Style.MarginAfter; breakNext = paragraph.Style.BreakAfter;
+            lastParagraphLines = lineIndex;
             followsKeptHeading = paragraph.Style.KeepWithNext;
         }
 
@@ -1532,6 +1719,8 @@ internal static class TextLayout
             }
             return new(group, sourceOffset)
             {
+                Serial = ++captureSerial, JournalCount = journal?.Count ?? 0,
+                Armed = armed is { Count: > 0 } ? armed.ToArray() : [],
                 FirstPage = firstPage, Counts = counts, Opened = opened.ToArray(), BreakCount = breakForced!.Count,
                 Commands = budget.DisplayCommands, RootBlockEnd = end?.RootBlockEnd ?? -1,
                 Y = y, Strut = strut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
@@ -1565,7 +1754,13 @@ internal static class TextLayout
                 pages[i].Images.RemoveRange(probe.Counts[k + 3], pages[i].Images.Count - probe.Counts[k + 3]);
             }
             opened.Clear(); opened.AddRange(probe.Opened);
-            breakForced!.RemoveRange(probe.BreakCount, breakForced.Count - probe.BreakCount);
+            if (breakForced!.Count > probe.BreakCount) breakForced.RemoveRange(probe.BreakCount, breakForced.Count - probe.BreakCount);
+            // Boundaries taken after this capture describe a layout that no longer exists.
+            if (boundaries is not null)
+                for (var i = boundaries.Count - 1; i >= 0; i--)
+                    if (boundaries[i].Serial > probe.Serial) { boundaries[i].Cancelled = true; boundaries.RemoveAt(i); }
+            if (armed is not null) { armed.Clear(); armed.AddRange(probe.Armed); }
+            if (journal is not null && journal.Count > probe.JournalCount) journal.RemoveRange(probe.JournalCount, journal.Count - probe.JournalCount);
             budget.DisplayCommands = probe.Commands;
             if (end is not null) end.RootBlockEnd = probe.RootBlockEnd;
             y = probe.Y; strut = probe.Strut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
@@ -1579,18 +1774,154 @@ internal static class TextLayout
         void MoveBoxToNextPage(AvoidProbe probe)
         {
             Restore(probe);
+            // Queued before the break: the break may unwind to an avoided boundary before the box
+            // (BoundaryViolation), which then lays the box out again after the unit it moves.
+            for (var i = probe.Group.Count - 1; i >= 0; i--) replay!.Push(probe.Group[i]);
             NewPage(probe.SourceOffset);
             MoveUnconsumedBlocksToNewPage();
-            for (var i = probe.Group.Count - 1; i >= 0; i--) replay!.Push(probe.Group[i]);
         }
         // A break-inside:avoid box that is not the first thing on its page.
         static bool AvoidsBreak(BlockLayoutStep step) => step is BeginBlock { Style.AvoidBreakInside: true }
             or LayoutTable { Node.BoxStyle.AvoidBreakInside: true };
-        while (NextStep() is { } step)
+        // The steps a break may not fall right after: a leaf that lays out content of its own.
+        static bool IsUnit(BlockLayoutStep step) => step is LayoutParagraph or LayoutImage or LayoutTable
+            or LayoutFlexLine or LayoutColumns or LayoutGrid;
+        // Whether nothing has been placed since the boundary was armed, on the page it was armed on.
+        bool Untouched(AvoidProbe probe)
+        {
+            if (probe.BoundaryPage != pages.Count - 1) return false;
+            var page = pages[^1];
+            return page.Runs.Count == probe.BoundaryCounts[0] && page.PaintBoxes.Count == probe.BoundaryCounts[1]
+                && page.Discs.Count == probe.BoundaryCounts[2] && page.Images.Count == probe.BoundaryCounts[3];
+        }
+        // Before laying out a unit, looks at the steps that follow it: the closings of the boxes it ends
+        // and the openings of the boxes the next content starts. A break there is avoided when one of
+        // the closing boxes has break-after:avoid or one of the opening boxes break-before:avoid (which
+        // is how CSS Fragmentation 3 propagates a first child's break-before and a last child's
+        // break-after to the parent's edges). Then the unit is captured and the boundary is marked.
+        void WatchBoundary(BlockLayoutStep unit, int sourceOffset)
+        {
+            look ??= [];
+            look.Clear();
+            var avoid = false; var closing = 0; var trail = 0;
+            while (NextStep() is { } next)
+            {
+                if (next is AvoidBoundary { Probe.Cancelled: true }) continue;
+                if (next is EndBlock && closing < opened.Count)
+                {
+                    var scope = opened[opened.Count - 1 - closing++];
+                    if (scope.Style.AvoidBreakAfter && !IsKeptHeading(scope.Style)) avoid = true;
+                    look.Add(next); trail++;
+                    continue;
+                }
+                // A box that ends here and keeps its inside together decides about itself first.
+                if (next is AvoidEnd) { look.Add(next); trail++; continue; }
+                look.Add(next);
+                break;
+            }
+            // The lead: the boxes opening before the next content, and that content.
+            replay ??= new();
+            while (look.Count > trail && look[^1] is BeginBlock or LayoutHeadingGroup)
+            {
+                if (look[^1] is BeginBlock { Style.AvoidBreakBefore: true }) avoid = true;
+                if (NextStep() is not { } next) break;
+                if (next is AvoidEnd or AvoidBoundary) { replay.Push(next); break; }
+                look.Add(next);
+            }
+            if (look.Count > trail && look[^1] is LayoutTable { Node.BoxStyle.AvoidBreakBefore: true }) avoid = true;
+            if (!avoid)
+            {
+                for (var i = look.Count - 1; i >= 0; i--) replay.Push(look[i]);
+                return;
+            }
+            breakForced ??= [];
+            var group = new List<BlockLayoutStep>(trail + 1) { unit };
+            for (var i = 0; i < trail; i++) group.Add(look[i]);
+            var probe = Capture(group, sourceOffset);
+            probe.Boundary = true; probe.Unit = unit;
+            probe.Probes = probes is { Count: > 0 } ? probes.ToArray() : [];
+            (boundaries ??= []).Add(probe);
+            for (var i = look.Count - 1; i >= trail; i--) replay.Push(look[i]);
+            replay.Push(new AvoidBoundary(probe));
+            for (var i = trail - 1; i >= 0; i--) replay.Push(look[i]);
+        }
+        bool IsKeptHeading(BoxStyle style)
+        {
+            if (keptHeadingBoxes is null) return false;
+            foreach (var kept in keptHeadingBoxes) if (ReferenceEquals(kept, style)) return true;
+            return false;
+        }
+        // The unit and the closings after it are laid out: the boundary is reached.
+        void Arm(AvoidProbe probe)
+        {
+            if (probe.Cancelled) return;
+            var capturePage = probe.FirstPage + probe.Counts.Length / 5 - 1;
+            if (pages.Count - 1 > capturePage)
+            {
+                var page = pages[capturePage]; var k = (capturePage - probe.FirstPage) * 5;
+                // The unit moved whole to a new page: nothing of it precedes the boundary on the page it
+                // started on, there is no earlier break to take, and the avoided one is the last resort.
+                if (page.Runs.Count == probe.Counts[k] && page.PaintBoxes.Count == probe.Counts[k + 1]
+                    && page.Discs.Count == probe.Counts[k + 2] && page.Images.Count == probe.Counts[k + 3])
+                {
+                    boundaries!.Remove(probe);
+                    return;
+                }
+                probe.Split = true;
+            }
+            var current = pages[^1];
+            probe.BoundaryPage = pages.Count - 1;
+            probe.BoundaryCounts = [current.Runs.Count, current.PaintBoxes.Count, current.Discs.Count, current.Images.Count];
+            probe.UnitLines = probe.Unit is LayoutParagraph ? lastParagraphLines : 0;
+            probe.JournalStart = journal?.Count ?? 0;
+            (armed ??= []).Add(probe);
+        }
+        // The break at an armed boundary is about to be taken. Chrome takes the last earlier break that
+        // violates nothing instead (measured with avoid-after-single, avoid-after-panel and avoid-chain):
+        // before the unit when the unit has no break of its own, a one-line block, an image or a paragraph
+        // shorter than orphans + widows lines. A unit with breaks of its own (a longer paragraph, a unit
+        // already split, a table, flex line or grid) would be broken inside, which is not modelled.
+        void Resolve(AvoidProbe probe)
+        {
+            while (true)
+            {
+                try
+                {
+                    var control = probe.Unit is LayoutParagraph unitParagraph
+                        ? LineBreakControl.Of(unitParagraph.Paragraph.Style) : default;
+                    if (probe.Split || probe.Unit is LayoutTable or LayoutFlexLine or LayoutColumns or LayoutGrid
+                        || probe.Unit is LayoutParagraph && probe.UnitLines >= control.Orphans + control.Widows)
+                        throw new FactsPdfException("FPDF1302",
+                            "break-before/break-after:avoid would move the page break inside the content before it (a paragraph of orphans + widows lines or more, a table, a flex or grid row, or content already split across pages), which is not supported; only a break before a short paragraph, an image or a one-line block is.",
+                            probe.SourceOffset);
+                    List<BlockLayoutStep> again = journal is null ? [] : journal.GetRange(probe.JournalStart, journal.Count - probe.JournalStart);
+                    Restore(probe);
+                    // The probes opened since the capture are gone with the layout they watched.
+                    if (probes is not null)
+                    {
+                        foreach (var later in probes)
+                            if (Array.IndexOf(probe.Probes, later) < 0) later.Cancelled = true;
+                        probes.Clear();
+                        for (var i = probe.Probes.Length - 1; i >= 0; i--) probes.Push(probe.Probes[i]);
+                    }
+                    boundaries!.Remove(probe);
+                    probeStart = null;
+                    replay ??= new();
+                    for (var i = again.Count - 1; i >= 0; i--) replay.Push(again[i]);
+                    for (var i = probe.Group.Count - 1; i >= 0; i--) replay.Push(probe.Group[i]);
+                    NewPage(probe.SourceOffset);
+                    MoveUnconsumedBlocksToNewPage();
+                    return;
+                }
+                catch (BoundaryViolation outer) { probe = outer.Probe; }
+            }
+        }
+        void Run(BlockLayoutStep step)
         {
             if (step is AvoidEnd avoidEnd)
             {
                 var probe = avoidEnd.Probe;
+                if (probe.Cancelled) return;
                 probes!.Pop();
                 // The first break inside the box decides: a forced one is honoured where it falls, an
                 // unforced one (or a bottom edge that does not fit) is avoided by moving the box.
@@ -1599,7 +1930,12 @@ internal static class TextLayout
                     : pendingClosedPadding > probe.PendingClosed && y + pendingClosedPadding > bottom + 0.000001;
                 if (firstBreakAvoidable) MoveBoxToNextPage(probe);
                 else if (probes.Count == 0) breakForced.Clear();
-                continue;
+                return;
+            }
+            if (step is AvoidBoundary boundary)
+            {
+                Arm(boundary.Probe);
+                return;
             }
             if (ReferenceEquals(step, probeStart)) probeStart = null;
             else if (AvoidsBreak(step) && CurrentPageOccupied())
@@ -1611,7 +1947,12 @@ internal static class TextLayout
                 (replay ??= new()).Push(new AvoidEnd(probe));
                 for (var i = probe.Group.Count - 1; i >= 0; i--) replay.Push(probe.Group[i]);
                 probeStart = step;
-                continue;
+                return;
+            }
+            if (avoidBreaks)
+            {
+                if (IsUnit(step) && CurrentPageOccupied()) WatchBoundary(step, UnitOffset(step));
+                (journal ??= []).Add(step);
             }
             try { Process(step); }
             catch (FactsPdfException failure) when (probes is { Count: > 0 }
@@ -1621,9 +1962,14 @@ internal static class TextLayout
                 // by moving (to a page that then names the box), unless a forced break came first.
                 var probe = probes.Pop();
                 if (breakForced!.Count > probe.BreakCount && breakForced[probe.BreakCount]) throw;
-                while (replay!.Pop() is not AvoidEnd) { }
+                while (replay!.Pop() is not AvoidEnd popped || !ReferenceEquals(popped.Probe, probe)) { }
                 MoveBoxToNextPage(probe);
             }
+        }
+        while (NextStep() is { } step)
+        {
+            try { Run(step); }
+            catch (BoundaryViolation violation) { Resolve(violation.Probe); }
         }
         if (end is not null) end.EndY = y + pendingTopPadding + pendingClosedPadding + strut;
         if (regions is not null) CheckPositioned(pages, regions, fragments!, o);

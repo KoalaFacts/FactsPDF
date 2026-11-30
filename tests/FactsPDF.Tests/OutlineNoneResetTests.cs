@@ -3,10 +3,10 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// Outlines are painted only on ordinary report panels. Everywhere else outline-style can only
-/// be none, so resets such as a{outline:none}, img{outline:0} or p{outline-style:none} remove
-/// an outline that never exists: they are dropped and the PDF bytes equal the page without them.
-/// Any outline that could paint outside a panel still fails FPDF1201.
+/// Outlines are painted only on ordinary report panels, paragraphs, headings and pre. Everywhere else
+/// outline-style can only be none, so resets such as a{outline:none}, img{outline:0} or
+/// li{outline-style:none} remove an outline that never exists: they are dropped and the PDF bytes
+/// equal the page without them. Any outline that could paint elsewhere still fails FPDF1201.
 /// </summary>
 [TestFixture]
 public sealed class OutlineNoneResetTests
@@ -61,13 +61,13 @@ public sealed class OutlineNoneResetTests
         Assert.That(Pdf("<style>p{outline:none}</style>" + panel), Is.EqualTo(Pdf(panel)));
     }
 
-    [TestCase("<p style='outline:1pt solid red'>A</p>")]
-    [TestCase("<p style='outline-style:dashed'>A</p>")]
-    [TestCase("<p style='outline-style:inherit'>A</p>")]
-    [TestCase("<p style='outline:inherit'>A</p>")]
+    [TestCase("<ul><li style='outline:1pt solid red'>A</li></ul>")]
+    [TestCase("<ul><li style='outline-style:dashed'>A</li></ul>")]
+    [TestCase("<ul><li style='outline-style:inherit'>A</li></ul>")]
+    [TestCase("<ul><li style='outline:inherit'>A</li></ul>")]
     [TestCase("<p>A <span style='outline:thin dotted'>B</span></p>")]
     [TestCase("<style>td{outline:solid}</style><table style='width:120pt'><colgroup><col style='width:120pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>")]
-    [TestCase("<style>p{outline:none} p{outline-style:solid}</style><p>A</p>")]
+    [TestCase("<style>li{outline:none} li{outline-style:solid}</style><ul><li>A</li></ul>")]
     public void OutlineThatCouldPaintOutsideAPanelStillFails(string html)
     {
         var error = Assert.Throws<FactsPdfException>(() => Pdf(html));
@@ -77,7 +77,7 @@ public sealed class OutlineNoneResetTests
 
     [TestCase("<p style='outline:none none'>A</p>")]
     [TestCase("<p style='outline:red blue'>A</p>")]
-    [TestCase("<p style='outline-style:double'>A</p>")]
+    [TestCase("<p style='outline-style:hidden'>A</p>")]
     [TestCase("<p style='outline:url(x)'>A</p>")]
     public void MalformedOutlineStillFailsValidation(string html)
     {

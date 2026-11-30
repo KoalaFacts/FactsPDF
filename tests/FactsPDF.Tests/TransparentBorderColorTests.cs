@@ -42,12 +42,12 @@ public sealed class TransparentBorderColorTests
     [Test]
     public void TransparentBorderTakesItsWidthAndPaintsLikePadding()
     {
-        var transparent = Render("<div style='background:#abc;border:4pt solid transparent'>A</div>");
-        var padded = Render("<div style='background:#abc;padding:4pt'>A</div>");
+        var transparent = Render("<div style='background:#abc;border:3pt solid transparent'>A</div>");
+        var padded = Render("<div style='background:#abc;padding:3pt'>A</div>");
         Assert.That(transparent, Is.EqualTo(padded),
             "A transparent edge must shift content like padding and paint only the background.");
-        var box = Block("<div style='border:4pt solid transparent'>A</div>").BoxStyle;
-        Assert.That(box.BorderTop.EffectiveWidth, Is.EqualTo(4));
+        var box = Block("<div style='border:3pt solid transparent'>A</div>").BoxStyle;
+        Assert.That(box.BorderTop.EffectiveWidth, Is.EqualTo(3));
         Assert.That(box.BorderTop.Transparent, Is.True);
     }
 
@@ -71,7 +71,7 @@ public sealed class TransparentBorderColorTests
         Assert.That(box.BorderBottom.Transparent, Is.False);
 
         var sheet = Render("<style>div{border:4pt dashed transparent;background:#abc}</style><div>A</div>");
-        Assert.That(sheet, Is.EqualTo(Render("<div style='background:#abc;padding:4pt'>A</div>")),
+        Assert.That(sheet, Is.EqualTo(Render("<div style='background:#abc;padding:3.75pt'>A</div>")),
             "Patterned transparent edges paint nothing either.");
     }
 
@@ -94,7 +94,7 @@ public sealed class TransparentBorderColorTests
         var child = (BlockNode)parent.Children.Single();
         Assert.That(child.BoxStyle.BorderTop.Transparent, Is.True);
         Assert.That(Render(html), Is.EqualTo(Render(
-            "<section style='padding:2pt'><div style='padding:2pt'>A</div></section>")),
+            "<section style='padding:1.5pt'><div style='padding:1.5pt'>A</div></section>")),
             "Neither box paints its edges.");
     }
 
@@ -102,7 +102,7 @@ public sealed class TransparentBorderColorTests
     public void RoundedPanelWithTransparentRingPaintsOnlyItsBackground()
     {
         var pdf = Render("<div style='border-radius:6pt;border:2pt solid transparent;background:#abc'>A</div>");
-        Assert.That(pdf, Is.EqualTo(Render("<div style='border-radius:6pt;padding:2pt;background:#abc'>A</div>")),
+        Assert.That(pdf, Is.EqualTo(Render("<div style='border-radius:6pt;padding:1.5pt;background:#abc'>A</div>")),
             "Only the rounded background is filled; no ring.");
         Fails("<div style='border-radius:6pt;border:2pt solid red;border-top-color:transparent'>A</div>", "FPDF1201");
     }

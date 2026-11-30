@@ -42,10 +42,11 @@ public sealed class BoxPaintingTests
             "border-bottom:4pt solid currentColor;border-left:7pt solid #a0601c'>A</div>";
         var box = Block(html);
         Assert.That(box.BoxStyle.BackgroundColor, Is.EqualTo(new Rgb(0xaa / 255d, 0xbb / 255d, 0xcc / 255d)));
+        // Widths snap down to whole CSS pixels: 6pt = 8px, 5pt -> 6px, 4pt -> 5px, 7pt -> 9px.
         Assert.That(box.BoxStyle.BorderTop.EffectiveWidth, Is.EqualTo(6));
-        Assert.That(box.BoxStyle.BorderRight.EffectiveWidth, Is.EqualTo(5));
-        Assert.That(box.BoxStyle.BorderBottom.EffectiveWidth, Is.EqualTo(4));
-        Assert.That(box.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(7));
+        Assert.That(box.BoxStyle.BorderRight.EffectiveWidth, Is.EqualTo(4.5));
+        Assert.That(box.BoxStyle.BorderBottom.EffectiveWidth, Is.EqualTo(3.75));
+        Assert.That(box.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(6.75));
         Assert.That(box.BoxStyle.BorderTop.Color, Is.EqualTo(new Rgb(1, 0, 0)));
         Assert.That(box.BoxStyle.BorderBottom.Color, Is.Null, "currentColor is resolved against final computed text color.");
     }
@@ -82,7 +83,7 @@ public sealed class BoxPaintingTests
             "border-right:2pt solid blue'>A</div>";
         var tree = HtmlDocumentReader.ReadTree(html, Options, default);
         var pages = TextLayout.Layout(tree, Options, default);
-        Assert.That(pages[0].Runs.Single().X, Is.EqualTo(34).Within(0.00001));
+        Assert.That(pages[0].Runs.Single().X, Is.EqualTo(33.75).Within(0.00001));
         
     }
 
@@ -119,7 +120,7 @@ public sealed class BoxPaintingTests
             "border-left:5pt solid #ff0000'>X</div>");
         Assert.That(new[] { box.BoxStyle.BorderTop.EffectiveWidth, box.BoxStyle.BorderRight.EffectiveWidth,
             box.BoxStyle.BorderBottom.EffectiveWidth, box.BoxStyle.BorderLeft.EffectiveWidth },
-            Is.EqualTo(new[] { 1d, 0d, 3d, 5d }));
+            Is.EqualTo(new[] { 0.75d, 0d, 3d, 4.5d }));
     }
 
     [Test]
@@ -192,7 +193,7 @@ public sealed class BoxPaintingTests
             Options with { MaxDisplayCommands = 2 });
 
     [TestCase("background-color:linear-gradient(red,blue)", "FPDF1202")]
-    [TestCase("border:3px groove red", "FPDF1202")]
+    [TestCase("outline:3px groove", "FPDF1202")]
     [TestCase("border-width:2%", "FPDF1202")]
     [TestCase("border:2pt solid #xyz", "FPDF1202")]
     [TestCase("border:1pt solid 2pt", "FPDF1202")]
