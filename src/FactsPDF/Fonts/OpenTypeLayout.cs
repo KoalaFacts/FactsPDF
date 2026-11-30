@@ -284,7 +284,7 @@ internal sealed class FontLayout
 
     // Whether a lookup's flags make it step over a glyph: tails and default-ignorables always, and the
     // GDEF base, ligature and mark classes the flags name.
-    private bool Skipped(Span<ShapeSlot> slots, int k, ushort flag)
+    private bool Skipped(ReadOnlySpan<ShapeSlot> slots, int k, ushort flag)
     {
         var flags = slots[k].Flags;
         if ((flags & (ShapeSlot.Tail | ShapeSlot.Skip)) != 0) return true;
@@ -294,20 +294,20 @@ internal sealed class FontLayout
     }
 
     // The next glyph a substitution sees: a non-joiner is seen (and matches nothing, so it blocks).
-    private int NextSubstitution(Span<ShapeSlot> slots, int from, ushort flag)
+    private int NextSubstitution(ReadOnlySpan<ShapeSlot> slots, int from, ushort flag)
     {
         for (var k = from + 1; k < slots.Length; k++) if (!Skipped(slots, k, flag)) return k;
         return -1;
     }
 
-    private int PreviousSubstitution(Span<ShapeSlot> slots, int from, ushort flag)
+    private int PreviousSubstitution(ReadOnlySpan<ShapeSlot> slots, int from, ushort flag)
     {
         for (var k = from - 1; k >= 0; k--) if (!Skipped(slots, k, flag)) return k;
         return -1;
     }
 
     // The next glyph a positioning sees: kerning steps over a non-joiner.
-    private int NextPosition(Span<ShapeSlot> slots, int from, ushort flag)
+    private int NextPosition(ReadOnlySpan<ShapeSlot> slots, int from, ushort flag)
     {
         for (var k = from + 1; k < slots.Length; k++)
             if (!Skipped(slots, k, flag) && (slots[k].Flags & ShapeSlot.NonJoiner) == 0) return k;
@@ -328,10 +328,10 @@ internal sealed class FontLayout
         }
     }
 
-    private void Replace(Span<ShapeSlot> slots, int i, ushort glyph)
+    private void Replace(ref ShapeSlot slot, ushort glyph)
     {
-        slots[i].Glyph = glyph;
-        slots[i].Advance1000 = font.Width1000(glyph);
+        slot.Glyph = glyph;
+        slot.Advance1000 = font.Width1000(glyph);
     }
 
     // Applies a substitution lookup at glyph i: 0 when nothing applies, 1 when a glyph changed, 2 when a
@@ -356,7 +356,7 @@ internal sealed class FontLayout
                         Need(format == 2 && index < U16(t, subtable + 4), "Invalid single substitution subtable.");
                         replacement = U16(t, subtable + 6 + 2 * index);
                     }
-                    Replace(slots, i, replacement);
+                    Replace(ref slots[i], replacement);
                     return 1;
                 }
                 case 4:
@@ -381,7 +381,7 @@ internal sealed class FontLayout
                             if (matches) matched[c - 1] = j;
                         }
                         if (!matches) continue;
-                        Replace(slots, i, U16(t, ligature));
+                        Replace(ref slots[i], U16(t, ligature));
                         for (var c = 0; c < components - 1; c++)
                         {
                             ref var tail = ref slots[matched[c]];
@@ -610,8 +610,8 @@ internal sealed class FontLayout
                 record1 = st + 16 + (class1 * count2 + class2) * (size1 + size2);
                 record2 = record1 + size1;
             }
-            ApplyValue(t, format1, record1, slots, i, lookup.Type);
-            ApplyValue(t, format2, record2, slots, j, lookup.Type);
+            ApplyValue(t, format1, record1, ref slots[i], lookup.Type);
+            ApplyValue(t, format2, record2, ref slots[j], lookup.Type);
             return format2 != 0 ? j : i;
         }
         return i;
@@ -620,14 +620,14 @@ internal sealed class FontLayout
     // A value record's horizontal advance goes to the glyph's kerning. Placements and vertical advances would
     // move a glyph off its pen position, which this renderer does not draw, so a non-zero one fails. Device
     // tables are ignored: Chrome shapes print text unhinted.
-    private void ApplyValue(ReadOnlySpan<byte> t, ushort format, int at, Span<ShapeSlot> slots, int index, int type)
+    private void ApplyValue(ReadOnlySpan<byte> t, ushort format, int at, ref ShapeSlot slot, int type)
     {
         if (format == 0) return;
         var p = at;
-        if ((format & 1) != 0) { if (S16(t, p) != 0) throw Unsupported("glyph placement", type, slots[index].Scalar); p += 2; }
-        if ((format & 2) != 0) { if (S16(t, p) != 0) throw Unsupported("glyph placement", type, slots[index].Scalar); p += 2; }
-        if ((format & 4) != 0) { slots[index].Kern1000 += S16(t, p) * scale; p += 2; }
-        if ((format & 8) != 0 && S16(t, p) != 0) throw Unsupported("vertical advance adjustment", type, slots[index].Scalar);
+        if ((format & 1) != 0) { if (S16(t, p) != 0) throw Unsupported("glyph placement", type, slot.Scalar); p += 2; }
+        if ((format & 2) != 0) { if (S16(t, p) != 0) throw Unsupported("glyph placement", type, slot.Scalar); p += 2; }
+        if ((format & 4) != 0) { slot.Kern1000 += S16(t, p) * scale; p += 2; }
+        if ((format & 8) != 0 && S16(t, p) != 0) throw Unsupported("vertical advance adjustment", type, slot.Scalar);
     }
 
     // ---- Legacy kern table ----
@@ -639,8 +639,9 @@ internal sealed class FontLayout
             if (Skipped(slots, i, 0) || (slots[i].Flags & ShapeSlot.NonJoiner) != 0) continue;
             var j = NextPosition(slots, i, 0);
             if (j < 0) return;
-            var value = LegacyPair(slots[i].Glyph, slots[j].Glyph, slots[i].Scalar);
-            if (value != 0) slots[i].Kern1000 += value * scale;
+            ref var slot = ref slots[i];
+            var value = LegacyPair(slot.Glyph, slots[j].Glyph, slot.Scalar);
+            if (value != 0) slot.Kern1000 += value * scale;
         }
     }
 

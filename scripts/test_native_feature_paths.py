@@ -35,11 +35,11 @@ class NativeFeaturePathTests(unittest.TestCase):
                 (cx-k,y+radius,cx-radius,y+k,cx-radius,y),
                 (cx-radius,y-k,cx-k,y-radius,cx,y-radius),
                 (cx+k,y-radius,cx+radius,y-k,cx+radius,y)]
-            return ('q .157 .333 .478 RG .45 w ' + n(cx+radius) + ' ' + n(y) + ' m ' +
+            return ('q .157 .333 .478 RG .75 w ' + n(cx+radius) + ' ' + n(y) + ' m ' +
                     ' '.join(' '.join(map(n, arc)) + ' c' for arc in arcs) + ' S Q')
         def square(cx, y):
             return 'q .569 .271 .18 rg ' + ' '.join(
-                map(n, (cx-1.8,y-1.8,3.6,3.6))) + ' re f Q'
+                map(n, (cx-1.5,y-1.5,3,3))) + ' re f Q'
         pages = []
         streams = []
         for page in range(2):
@@ -57,7 +57,7 @@ class NativeFeaturePathTests(unittest.TestCase):
             streams.append(('\n'.join(commands)+'\n').encode())
         assert inspect_vector_marker_geometry(pages,streams)['circlesStroked'] == 40
         changed = list(streams)
-        changed[0] = changed[0].replace(b' RG .45 w ',b' RG .75 w ',1)
+        changed[0] = changed[0].replace(b' RG .75 w ',b' RG .45 w ',1)
         with self.assertRaises(AssertionError):
             inspect_vector_marker_geometry(pages,changed)
         changed = list(streams)

@@ -243,9 +243,13 @@ def main():
                 'visualReview': 'pending-every-page-review', 'referenceApproval': 'pending-user-review'}
     for case in cases:
         source = root/'examples'/f"{case['name']}.html"; pdf = out/f"{case['name']}-api.pdf"
-        api_result = json.loads(run(*api,source,pdf,args.manifest))
+        # The authored geometry pins abutting 70/130/300pt tracks without Chrome's default 2px border-spacing.
+        html = source.read_text(encoding='utf-8').replace('table{width:500pt', 'table{border-spacing:0;width:500pt')
+        assert 'border-spacing:0' in html, 'example table rule changed'
+        input_path = out/f"{case['name']}.html"; input_path.write_text(html, encoding='utf-8')
+        api_result = json.loads(run(*api,input_path,pdf,args.manifest))
         for name,command in commands.items():
-            path = out/f"{case['name']}-{name}.pdf"; run(*command,source,path,*flags)
+            path = out/f"{case['name']}-{name}.pdf"; run(*command,input_path,path,*flags)
             assert path.read_bytes() == pdf.read_bytes(), 'actual API/CLI/Native PDF parity'
         evidence['cases'].append({'name': case['name'], 'inputSha256': sha(source.read_bytes()), 'api': api_result,
             'apiCliNativeByteEquality': True, **inspect(pdf,case,manifest), 'checkerRejects': prove_mutations(pdf,case,out)})

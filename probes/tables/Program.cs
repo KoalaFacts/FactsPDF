@@ -34,7 +34,7 @@ using (var continued = new MemoryStream())
 foreach (var (name, input, settings, expected) in new[]
 {
     ("shape", "<table></table>", options, "FPDF1101"),
-    ("width", simple.Replace("width:100%", "width:99%"), options, "FPDF1302"),
+    ("width", simple.Replace("width:100pt", "width:1000pt"), options, "FPDF1302"),
     ("colspan", simple.Replace("<td>", "<td colspan='0'>"), options, "FPDF1103"),
     ("cell-css", simple.Replace("<td>", "<td style='margin:4pt'>"), options, "FPDF1201"),
     // Bold is synthesized from the normal fonts as Chrome does; only a document with no supplied font fails.

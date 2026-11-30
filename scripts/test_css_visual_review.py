@@ -27,6 +27,8 @@ class VisualReviewTests(unittest.TestCase):
         self.assertIn("café", fixture)
         self.assertIn("résumé", fixture)
 
-    def test_chrome_reference_disables_ligatures_and_kerning(self):
-        self.assertIn('"liga" 0', BROWSER_NORMALIZATION)
-        self.assertIn('"clig" 0', BROWSER_NORMALIZATION)
+    def test_chrome_reference_keeps_ligatures_and_kerning(self):
+        self.assertNotIn('"liga" 0', BROWSER_NORMALIZATION)
+        self.assertNotIn('"clig" 0', BROWSER_NORMALIZATION)
+        self.assertNotIn('font-kerning: none', BROWSER_NORMALIZATION)
+        self.assertIn('DejaVu Sans', BROWSER_NORMALIZATION)
