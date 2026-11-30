@@ -672,7 +672,7 @@ internal static partial class FlexLayout
         var boxes = new List<PaintedBox>();
         var images = new List<PlacedImage>();
         var discs = new List<PlacedDisc>();
-        int[]? clipBases = null;
+        Dictionary<int, int>? clipBases = null;
         var clipCount = 0;
         var whole = true;
         var charged = 0;
@@ -708,14 +708,19 @@ internal static partial class FlexLayout
                 {
                     clipBase = clipCount;
                     clipCount += page.Clips.Count;
-                    (clipBases ??= new int[items.Count])[i] = clipBase;
+                    (clipBases ??= [])[i] = clipBase;
                 }
                 // The fragment was laid out with the item's left margin at x = 0 and its top at y = 0.
                 foreach (var box in page.PaintBoxes.OrderBy(box => box.Order))
                     boxes.Add(box with { X = box.X + item.X, Top = box.Top + top, Clip = box.Clip > 0 ? box.Clip + clipBase : 0 });
             }
         }
-        ClipRegion[]? clips = clipCount > 0 ? new ClipRegion[clipCount] : null;
+        List<ClipRegion>? clips = null;
+        if (clipCount > 0)
+        {
+            clips = new List<ClipRegion>(clipCount);
+            for (var c = 0; c < clipCount; c++) clips.Add(null!);
+        }
         var content = DocumentOrder(items);
         for (var i = 0; i < content.Count; i++)
         {
@@ -752,8 +757,7 @@ internal static partial class FlexLayout
                 }
             }
         }
-        return new(height, runs, boxes, images, discs, keepWhole ?? whole, Charged: charged,
-            Clips: clips is null ? null : [.. clips]);
+        return new(height, runs, boxes, images, discs, keepWhole ?? whole, Charged: charged, Clips: clips);
     }
 
     // The items in document order: the same list when already in it.

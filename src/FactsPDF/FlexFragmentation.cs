@@ -76,7 +76,7 @@ internal static partial class FlexLayout
             var boxes = new List<PaintedBox>();
             var images = new List<PlacedImage>();
             var discs = new List<PlacedDisc>();
-            int[]? clipBases = null;
+            Dictionary<int, int>? clipBases = null;
             var clipCount = 0;
             var commands = 0;
             for (var i = 0; i < items.Count; i++)
@@ -108,7 +108,7 @@ internal static partial class FlexLayout
                 {
                     clipBase = clipCount;
                     clipCount += page.Clips.Count;
-                    (clipBases ??= new int[items.Count])[i] = clipBase;
+                    (clipBases ??= [])[i] = clipBase;
                 }
                 var ends = s == pages.Count - 1;
                 foreach (var box in page.PaintBoxes.OrderBy(box => box.Order))
@@ -130,7 +130,12 @@ internal static partial class FlexLayout
                     boxes.Add(placed);
                 }
             }
-            ClipRegion[]? clips = clipCount > 0 ? new ClipRegion[clipCount] : null;
+            List<ClipRegion>? clips = null;
+            if (clipCount > 0)
+            {
+                clips = new List<ClipRegion>(clipCount);
+                for (var c = 0; c < clipCount; c++) clips.Add(null!);
+            }
             foreach (var item in content)
             {
                 var index = items.IndexOf(item);
@@ -165,8 +170,7 @@ internal static partial class FlexLayout
                 }
             }
             budget.Charge(commands, items[0].SourceOffset, options);
-            slices.Add(new(heights[s], runs, boxes, images, discs, KeepWhole: false,
-                Clips: clips is null ? null : [.. clips]));
+            slices.Add(new(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips));
         }
         return slices;
     }
