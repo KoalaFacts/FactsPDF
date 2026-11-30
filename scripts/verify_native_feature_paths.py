@@ -292,10 +292,13 @@ def inspect_vector_marker_geometry(pages, streams):
                 assert all(abs(actual - expected) < .002 for actual, expected in
                            zip((red, green, blue), (40/255, 85/255, 122/255))), \
                     'Circle marker inherited colour differs'
+                # Chrome's circle marker (wave C13 reference pack): a 1px ring whose size follows the font's
+                # ascent in whole pixels; the radius is read from the path's first arc.
                 stroke = float(parts[5])
-                assert abs(stroke - .45) < .002, 'Circle stroke must be one quarter of 1.8pt marker radius'
+                assert abs(stroke - .75) < .002, "Circle stroke must be Chrome's 1px (0.75pt) ring"
                 start_x, centre_y = map(float, parts[7:9])
-                radius = 1.44
+                radius = start_x - float(parts[14])
+                assert 0.5 < radius < 6, ('Circle marker radius out of range', radius)
                 centre_x = start_x - radius
                 k = radius * .5522847498307936
                 expected_arcs = (
@@ -313,7 +316,7 @@ def inspect_vector_marker_geometry(pages, streams):
                     assert parts[index] == b'c', 'Incomplete hollow circle cubic path'
                     index += 1
                 assert parts[index:] == [b'S', b'Q'], 'Circle must be stroke-only'
-                painted['CIR'].append((centre_x, centre_y, 1.8))
+                painted['CIR'].append((centre_x, centre_y, radius))
             elif len(parts) == 12 and parts[:1] == [b'q'] and parts[4:5] == [b'rg'] \
                     and parts[-3:] == [b're', b'f', b'Q']:
                 red, green, blue = map(float, parts[1:4])
@@ -321,9 +324,10 @@ def inspect_vector_marker_geometry(pages, streams):
                            zip((red, green, blue), (145/255, 69/255, 46/255))), \
                     'Square marker inherited colour differs'
                 left, bottom, side_w, side_h = map(float, parts[5:9])
-                assert abs(side_w-3.6) < .002 and abs(side_h-3.6) < .002, \
-                    'Square must be one filled 3.6pt by 3.6pt marker'
-                painted['SQR'].append((left + side_w/2, bottom + side_h/2, 1.8))
+                # Chrome's square marker: whole CSS pixels on a side, sized from the font's ascent (C13).
+                assert abs(side_w-side_h) < .002 and abs(side_w/.75 - round(side_w/.75)) < .002 and 1.5 <= side_w <= 9, \
+                    ('Square must be one filled whole-pixel square marker', side_w, side_h)
+                painted['SQR'].append((left + side_w/2, bottom + side_h/2, side_w/2))
         for kind in groups:
             rows = expected_rows[kind]
             marks = sorted(painted[kind], key=lambda marker: height-marker[1])
@@ -418,9 +422,10 @@ def verify_native_list_continuations(executable, output, work):
         name = f'RC-D{index:02d}'
         assert sum(box[0] == name for _, box in words) == 1, ('Missing marker-free entry', name)
     for name, html, code in (
-        ('zero', '<ol start="0"><li>A</li></ol>', 'FPDF1103'),
-        ('reverse-underflow', '<ol reversed start="1"><li>A</li><li>B</li></ol>', 'FPDF1103'),
-        ('wrong-target', '<ul><li value="4">A</li></ul>', 'FPDF1103'),
+        # Zero, negative and ul ordinals print as in Chrome (wave C13); out-of-range ones still fail.
+        ('huge-start', '<ol start="10000000"><li>A</li></ol>', 'FPDF1103'),
+        ('huge-negative-value', '<ol><li value="-10000000">A</li></ol>', 'FPDF1103'),
+        ('non-numeric-start', '<ol start="x"><li>A</li></ol>', 'FPDF1103'),
         ('duplicate-position', '<ol style="list-style:circle inside outside"><li>A</li></ol>', 'FPDF1202'),
     ):
         bad = output / f'list-control-{name}.html'

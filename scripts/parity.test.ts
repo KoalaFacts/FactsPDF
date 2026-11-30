@@ -334,12 +334,8 @@ test('text-kerning explains changed glyph positions and shaping refusals', () =>
   const after = ok('%PDF-1.7 [<0001> 63.964844 <0002>] TJ');
   assert.ok(kinds(before, after).includes('text-kerning'), 'kerned text renders differently');
   assert.ok(!kinds(before, after, true).includes('text-kerning'), 'a new example is not an existing one');
-  assert.ok(!kinds(before, { ...after, stderr: 'warning
-' }).includes('text-kerning'), 'changed diagnostics are not a shaping difference');
-  const refused = { exitCode: 3, stderr: 'FPDF1305: Chrome shapes "of" together with the text next to it.
-Location: line 1, column 4.
-', pdf: null };
+  assert.ok(!kinds(before, { ...after, stderr: 'warning\n' }).includes('text-kerning'), 'changed diagnostics are not a shaping difference');
+  const refused = { exitCode: 3, stderr: 'FPDF1305: Chrome shapes "of" together with the text next to it.\nLocation: line 1, column 4.\n', pdf: null };
   assert.ok(kinds(before, refused).includes('text-kerning'), 'a ligature across differently painted elements now fails');
-  assert.ok(!kinds(before, { ...refused, stderr: 'FPDF1305: U+0301 needs text processing.
-' }).includes('text-kerning'), 'another FPDF1305 is not this kind');
+  assert.ok(!kinds(before, { ...refused, stderr: 'FPDF1305: U+0301 needs text processing.\n' }).includes('text-kerning'), 'another FPDF1305 is not this kind');
 });
