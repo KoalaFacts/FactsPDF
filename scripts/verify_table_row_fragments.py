@@ -136,9 +136,10 @@ def create(directory):
             for x,width in [(margin,40),(margin+40,120),(margin+160,40)]:
                 rectangles += box(page,x,margin+13.5,width,ends[page]-margin-13.5,first=page==0,last=page==2)
             if page < 2:
+                below = min(ends[page] + 1, table_end - .25)
                 witnesses += [mark(margin + 50, ends[page] - 1, CELL, page),
-                              mark(margin + 50, ends[page] + 1, TABLE, page),
-                              mark(margin + 40.375, ends[page] + 1, TABLE, page,
+                              mark(margin + 50, below, TABLE, page),
+                              mark(margin + 40.375, below, TABLE, page,
                                    'cell side stops at occupied extent')]
             witnesses += [mark(margin + 40.375, margin + 3, CELL, page, 'header spans tracks'),
                           mark(margin + 160.375, margin + 3, CELL, page, 'header spans tracks')]

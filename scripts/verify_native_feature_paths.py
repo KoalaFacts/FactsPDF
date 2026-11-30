@@ -1095,7 +1095,7 @@ def verify_native_minimum_height(executable, output, work):
     bad = output / 'minimum-height-invalid.html'
     retained = output / 'minimum-height-preserved.pdf'
     for html, code in (
-        ('<section style="min-height:15%">Invalid</section>', b'FPDF1202'),
+        ('<section style="min-height:env(x)">Invalid</section>', b'FPDF1202'),
         ('<table style="min-height:10pt"><colgroup><col style="width:100pt"></colgroup><tbody><tr><td>A</td></tr></tbody></table>', b'FPDF1201'),
         ('<section style="min-height:30000pt">Invalid</section>', b'FPDF1202'),
     ):
@@ -1139,8 +1139,8 @@ def verify_native_fixed_height(executable, output, work):
     invalid = work / 'fixed-height-invalid.html'
     retained = output / 'fixed-height-preserved.pdf'
     for html, code in (
-        ('<section style="height:30%">Invalid</section>', b'FPDF1202'),
-        ('<p style="max-height:40pt">Invalid</p>', b'FPDF1201'),
+        ('<section style="height:-5pt">Invalid</section>', b'FPDF1202'),
+        ('<table style="height:90pt"><tr><td>A</td></tr></table>', b'FPDF1201'),
     ):
         invalid.write_text(html, encoding='utf-8')
         retained.write_bytes(b'previous customer PDF')
@@ -1200,15 +1200,15 @@ def verify_native_section_page_breaks(executable, output, work):
     invalid = work / 'section-breaks-invalid.html'
     preserved = output / 'section-breaks-preserved.pdf'
     for rejected in (
-        "<section style='page-break-before:left'>NO</section>",
-        "<section style='page-break-after:right'>NO</section>",
-        "<ol style='break-before:page'><li>NO</li></ol>",
+        "<section style='break-before:always'>NO</section>",
+        "<section style='break-after:always'>NO</section>",
+        "<table><tbody style='break-before:page'><tr><td>NO</td></tr></tbody></table>",
     ):
         invalid.write_text(rejected, encoding='utf-8')
         preserved.write_bytes(b'previous customer PDF')
         failure = subprocess.run([str(executable), str(invalid), str(preserved), '--overwrite'],
                                  cwd=work, capture_output=True, timeout=120)
-        diagnostic = b'FPDF1201' if rejected.startswith('<ol') else b'FPDF1202'
+        diagnostic = b'FPDF1201' if rejected.startswith('<table') else b'FPDF1202'
         assert failure.returncode == 3 and diagnostic in failure.stderr and not failure.stdout, (
             'Invalid native section boundary was accepted', rejected, failure.returncode, failure.stderr)
         assert preserved.read_bytes() == b'previous customer PDF', 'Invalid section break damaged original PDF'
@@ -1297,7 +1297,7 @@ def verify_native_image_height_limits(executable, output, work, logo):
         ('<img src=logo style="max-height:50%">', b'FPDF1202'),
         ('<img src=logo style="min-height:-2rem">', b'FPDF1202'),
         ('<img src=logo style="min-height:999pt">', b'FPDF1302'),
-        ('<section style="max-height:40pt">Invalid</section>', b'FPDF1201'),
+        ('<table style="max-height:30pt"><tr><td>A</td></tr></table>', b'FPDF1201'),
     ):
         invalid.write_text(markup, encoding='utf-8')
         retained.write_bytes(b'previous customer PDF')
