@@ -204,4 +204,46 @@ public sealed class MultiColumnLayoutTests
         Assert.That(error!.Code, Is.EqualTo("FPDF1401"));
         Assert.That(output.Length, Is.Zero);
     }
+
+    [Test]
+    public void MaxPagesCountsPhysicalPagesInsteadOfColumns()
+    {
+        var html = "<div style='column-count:2'>" + Lines(30) + "</div>";
+        var pages = Layout(html, Short with { MaxPages = 2 });
+        Assert.That(pages, Has.Count.EqualTo(2));
+        using var output = new MemoryStream();
+        var error = Assert.Throws<FactsPdfException>(() =>
+            PdfConverter.Convert(Neutral + html, output, Short with { MaxPages = 1 }));
+        Assert.That(error!.Code, Is.EqualTo("FPDF1303"));
+    }
+
+    [Test]
+    public void OverflowHiddenInsideColumnsPreservesClipRegions()
+    {
+        var pages = Layout("<div style='column-count:2'><div style='overflow:hidden;width:100pt;height:20pt'><div style='background:#eee'>A<br>B</div></div><div>C<br>D</div></div>");
+        Assert.That(pages[0].Clips, Has.Count.EqualTo(1));
+        var clip = pages[0].Clips[0];
+        Assert.That(clip.RunEnd - clip.RunStart, Is.EqualTo(2));
+        Assert.That(pages[0].PaintBoxes[0].Clip, Is.EqualTo(1));
+        Assert.That(clip.X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(clip.Width, Is.EqualTo(100).Within(1e-9));
+
+        var split = Layout("<div style='height:140pt'></div><div style='column-count:2'>"
+            + "<div style='overflow:hidden;height:14pt'><div style='background:#eee'>A</div></div>"
+            + Lines(14, start: 2) + "</div>", Short);
+        Assert.That(split, Has.Count.EqualTo(2));
+        Assert.That(split[0].Clips, Has.Count.EqualTo(1));
+        Assert.That(split[0].Clips[0].Top, Is.EqualTo(160).Within(1e-9));
+        Assert.That(split[0].PaintBoxes[0].Clip, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AvoidBreakAfterInsideColumnsKeepsHeadingWithNextBlock()
+    {
+        var pages = Layout("<div style='column-count:2;height:30pt;column-fill:auto'>"
+            + "<p>Intro</p><p style='break-after:avoid'>H</p><p>Body</p></div>");
+        Assert.That(Run(pages, "Intro").X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(pages, "H").X, Is.EqualTo(156).Within(1e-9));
+        Assert.That(Run(pages, "Body").X, Is.EqualTo(156).Within(1e-9));
+    }
 }

@@ -313,4 +313,29 @@ public sealed class InlineBlockTests
     [TestCase("<style>span{--d:inline-block;display:var(--d)}</style><p>A<span>B</span></p>", "FPDF1202")]
     [TestCase("<table><tr><td><span style='display:inline-flex'>A</span></td></tr></table>", "FPDF1201")]
     public void WhatTheLineCannotPlaceFailsExplicitly(string html, string code) => Reject(html, code);
+
+    [Test]
+    public void InlineBlockEndingWithAnImageOnlyLineAlignsOnThatLineBoxBaseline()
+    {
+        var options = Page with
+        {
+            Images = new Dictionary<string, PdfImage> { ["pic"] = PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420")) },
+        };
+        var page = Layout($"<p>A <span style='{Ib}'>B<br><img src='pic' style='width:20pt;height:20pt'></span> A</p>", options)[0];
+        var runs = Runs(page);
+        var aRuns = runs.Where(r => r.Text.Trim() == "A").ToArray();
+        var bRun = runs.Single(r => r.Text == "B");
+        Assert.That(aRuns, Has.Length.EqualTo(2));
+        Assert.That(aRuns.Select(r => r.Baseline), Has.All.EqualTo(Baseline(20, Line + 20)).Within(1e-9));
+        Assert.That(bRun.Baseline - aRuns[0].Baseline, Is.EqualTo(Line + 20 - Ascent).Within(1e-9));
+    }
+
+    [Test]
+    public void VerticalAlignOnAChildSpanDoesNotSkewInlineBlockBaseline()
+    {
+        var page = Layout($"<p>A <span style='{Ib}'><span style='vertical-align:6pt'>B</span></span> A</p>")[0];
+        var runs = Runs(page);
+        Assert.That(runs.Where(r => r.Text.Trim() == "A").Select(r => r.Baseline), Has.All.EqualTo(Baseline(20, Ascent + 6)).Within(1e-9));
+        Assert.That(runs.Single(r => r.Text == "B").Baseline, Is.EqualTo(Baseline(20)).Within(1e-9));
+    }
 }

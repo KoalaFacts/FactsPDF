@@ -185,19 +185,11 @@ internal static class InlineBlocks
                 "opacity below 1, transforms and relative positioning inside an inline-block, inline-flex or inline-grid box are not supported.",
                 page.Effects[0].SourceOffset);
         var outerHeight = Math.Max(0, end.RootBlockEnd) + marginBottom;
-        // The last (inline-block) or first (inline-flex, inline-grid) text baseline below the margin box
-        // top; without one, the bottom margin edge.
-        var first = double.PositiveInfinity;
-        var last = double.NegativeInfinity;
-        foreach (var placed in page.Runs)
-        {
-            var below = usableHeight - placed.Baseline;
-            first = Math.Min(first, below);
-            last = Math.Max(last, below);
-        }
+        // The last (inline-block) or first (inline-flex, inline-grid) line-box baseline below the
+        // margin box top; without one, the bottom margin edge.
         var baseline = box.HasItems
-            ? double.IsPositiveInfinity(first) ? outerHeight : first
-            : double.IsNegativeInfinity(last) ? outerHeight : last;
+            ? double.IsNaN(end.FirstLineBaseline) ? outerHeight : end.FirstLineBaseline
+            : double.IsNaN(end.LastLineBaseline) ? outerHeight : end.LastLineBaseline;
         var laid = new Laid
         {
             ContainingWidth = containingWidth,

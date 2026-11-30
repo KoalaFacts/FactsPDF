@@ -63,6 +63,21 @@ internal static class CounterContent
         return false;
     }
 
+    /// <summary>Whether an encoded content value holds a counter() or counters() item.</summary>
+    internal static bool HasCounters(string value)
+    {
+        var at = 1;
+        while (at < value.Length)
+        {
+            var kind = value[at++];
+            var colon = value.IndexOf(':', at);
+            var length = int.Parse(value.AsSpan(at, colon - at), CultureInfo.InvariantCulture);
+            if (kind is 'C' or 'S') return true;
+            at = colon + 1 + length;
+        }
+        return false;
+    }
+
     /// <summary>
     /// Evaluates an encoded content value against the counters in scope, the originating element's
     /// attributes (attr() of a missing attribute is the empty string, names match ASCII case-insensitively

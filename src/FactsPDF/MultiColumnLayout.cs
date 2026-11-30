@@ -159,7 +159,7 @@ internal static partial class FlexLayout
         // null when it does not fit maxPages columns. Every trial layout is counted, so balancing
         // stays within MaxBalanceTrials layouts of this content.
         var trials = 0;
-        List<LayoutPage>? Fit(double pageHeight, int maxPages, Func<int, double>? pageOffset)
+        List<LayoutPage>? Fit(double pageHeight, int maxPages, Func<int, double>? pageOffset, bool rethrowPageLimit = false)
         {
             cancellation.ThrowIfCancellationRequested();
             if (++trials > MaxBalanceTrials)
@@ -174,7 +174,7 @@ internal static partial class FlexLayout
                 return TextLayout.LayoutFragment(fragment, fragmentOptions, resolved, new LayoutBudget(), new FragmentEnd(),
                     cancellation, pageOffset);
             }
-            catch (FactsPdfException error) when (error.Code is "FPDF1303" or "FPDF1302")
+            catch (FactsPdfException error) when (error.Code == "FPDF1302" || !rethrowPageLimit && error.Code == "FPDF1303")
             {
                 return null;
             }
@@ -253,7 +253,8 @@ internal static partial class FlexLayout
         {
             budget.DisplayCommands -= charged;
             var shortFirst = Math.Max(0, fresh - first);
-            var unbalanced = Fit(fresh, options.MaxPages, index => index < count ? shortFirst : 0)
+            var maxColumns = options.MaxPages <= int.MaxValue / count ? options.MaxPages * count : int.MaxValue;
+            var unbalanced = Fit(fresh, maxColumns, index => index < count ? shortFirst : 0, rethrowPageLimit: true)
                 ?? throw new FactsPdfException("FPDF1302", "Multi-column content cannot be split between pages.", offset);
             var rows = (unbalanced.Count + count - 1) / count;
             if (rows <= 1)
@@ -303,6 +304,7 @@ internal static partial class FlexLayout
         var boxes = new List<PaintedBox>();
         var images = new List<PlacedImage>();
         var discs = new List<PlacedDisc>();
+        List<ClipRegion>? clips = null;
         var commands = 0;
         var filled = new bool[count];
         for (var k = 0; k < count && first + k < pages.Count; k++)
@@ -335,10 +337,14 @@ internal static partial class FlexLayout
                     "opacity below 1 and transforms are not supported inside multi-column containers.", page.Effects[0].SourceOffset);
             var shift = pageOffset(index);
             var dx = x + k * (width + gap);
+            var runBase = runs.Count;
+            var discBase = discs.Count;
+            var imageBase = images.Count;
+            var clipBase = clips?.Count ?? 0;
             foreach (var box in page.PaintBoxes.OrderBy(box => box.Order))
             {
                 // A continuation slice starts at the top margin, above a shortened column: clip it.
-                var placed = box with { X = box.X + dx, Top = box.Top - shift };
+                var placed = box with { X = box.X + dx, Top = box.Top - shift, Clip = box.Clip > 0 ? box.Clip + clipBase : 0 };
                 if (placed.Top < 0) placed = placed with { Height = Math.Max(0, placed.Height + placed.Top), Top = 0 };
                 commands += placed.CommandCount;
                 boxes.Add(placed);
@@ -358,8 +364,15 @@ internal static partial class FlexLayout
                 commands++;
                 discs.Add(disc with { X = disc.X + dx, Y = disc.Y - pageHeight + shift });
             }
+            if (page.Clips.Count > 0)
+            {
+                clips ??= [];
+                foreach (var clip in page.Clips)
+                    clips.Add(FlexLayout.ShiftClip(clip, dx, -shift, clampTop: true,
+                        runBase, discBase, imageBase, clipBase));
+            }
         }
         budget.Charge(commands, offset, options);
-        return new(sliceHeight, runs, boxes, images, discs, KeepWhole: false, Charged: commands);
+        return new(sliceHeight, runs, boxes, images, discs, KeepWhole: false, Charged: commands, Clips: clips);
     }
 }

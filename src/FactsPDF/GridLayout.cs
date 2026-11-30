@@ -548,8 +548,13 @@ internal static partial class FlexLayout
         var crossing = items.Where(SpansFlexible).ToList();
         if (crossing.Count > 0)
         {
-            DistributeFlexible(crossing, item => maxContent ? item.Max : item.Minimum);
-            DistributeFlexible(crossing, item => item.Min);
+            DistributeFlexible(crossing, t => Used(tracks[t].Min, available).IsIntrinsic,
+                item => maxContent ? item.Max : item.Minimum);
+            DistributeFlexible(crossing, t => Used(tracks[t].Min, available).Kind is GridBreadthKind.MinContent or GridBreadthKind.MaxContent,
+                item => item.Min);
+            DistributeFlexible(crossing, t => Used(tracks[t].Min, available).Kind == GridBreadthKind.MaxContent
+                    || maxContent && Used(tracks[t].Min, available).Kind == GridBreadthKind.Auto,
+                item => item.Max);
         }
         for (var t = 0; t < count; t++)
         {
@@ -697,7 +702,7 @@ internal static partial class FlexLayout
             }
         }
 
-        void DistributeFlexible(List<Contribution> group, Func<Contribution, double> contribution)
+        void DistributeFlexible(List<Contribution> group, Func<int, bool> match, Func<Contribution, double> contribution)
         {
             var planned = new double[count];
             foreach (var item in group)
@@ -708,7 +713,7 @@ internal static partial class FlexLayout
                 {
                     if (collapsed[t]) continue;
                     used += size[t];
-                    if (Flexible(t)) targets.Add(t);
+                    if (Flexible(t) && match(t)) targets.Add(t);
                 }
                 var extra = contribution(item) - used - SpanGaps(collapsed, item.Start, item.Span, gap);
                 if (extra <= Epsilon || targets.Count == 0) continue;

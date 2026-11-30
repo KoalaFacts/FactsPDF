@@ -11,7 +11,8 @@ namespace FactsPDF;
 /// charged to the budget, refunded when it is split instead.
 internal sealed record MeasuredFlex(double Height, List<PlacedText> Runs, List<PaintedBox> PaintBoxes,
     List<PlacedImage> Images, List<PlacedDisc> Discs, bool KeepWhole,
-    Func<double, double, List<MeasuredFlex>>? Split = null, int Charged = 0);
+    Func<double, double, List<MeasuredFlex>>? Split = null, int Charged = 0,
+    List<ClipRegion>? Clips = null);
 
 /// <summary>
 /// CSS Flexible Box Layout (§9) for report flex containers: every flex-direction and flex-wrap
@@ -645,6 +646,22 @@ internal static partial class FlexLayout
             if (item.Align == FlexAlign.Baseline) item.CrossOffset += after;
     }
 
+    internal static ClipRegion ShiftClip(ClipRegion clip, double dx, double dy, bool clampTop,
+        int runBase, int discBase, int imageBase, int clipBase)
+    {
+        var top = clip.Top + dy;
+        var height = clip.Height;
+        if (clampTop && top < 0) { height = Math.Max(0, height + top); top = 0; }
+        return new ClipRegion(clip.X + dx, top, clip.Width, height, clip.ClipX, clip.ClipY,
+            clip.RunStart + runBase, clip.RunEnd + runBase,
+            clip.DiscStart + discBase, clip.DiscEnd + discBase,
+            clip.ImageStart + imageBase, clip.ImageEnd + imageBase,
+            clip.Radii)
+        {
+            Parent = clip.Parent > 0 ? clip.Parent + clipBase : 0
+        };
+    }
+
     // Assembles laid-out items at their positions and charges their display commands, item by
     // item. Boxes paint in the given (order-modified document) order; text, markers and figures
     // follow document order, the reading order Tagged PDF takes from the content order.
@@ -655,10 +672,13 @@ internal static partial class FlexLayout
         var boxes = new List<PaintedBox>();
         var images = new List<PlacedImage>();
         var discs = new List<PlacedDisc>();
+        Dictionary<int, int>? clipBases = null;
+        var clipCount = 0;
         var whole = true;
         var charged = 0;
-        foreach (var item in items)
+        for (var i = 0; i < items.Count; i++)
         {
+            var item = items[i];
             cancellation.ThrowIfCancellationRequested();
             whole &= item.Unsplittable;
             var top = item.LineTop + item.CrossOffset;
@@ -683,10 +703,23 @@ internal static partial class FlexLayout
                 foreach (var box in page.PaintBoxes) commands += box.CommandCount;
                 budget.Charge(commands, item.SourceOffset, options);
                 charged += commands;
+                var clipBase = 0;
+                if (page.Clips.Count > 0)
+                {
+                    clipBase = clipCount;
+                    clipCount += page.Clips.Count;
+                    (clipBases ??= [])[i] = clipBase;
+                }
                 // The fragment was laid out with the item's left margin at x = 0 and its top at y = 0.
                 foreach (var box in page.PaintBoxes.OrderBy(box => box.Order))
-                    boxes.Add(box with { X = box.X + item.X, Top = box.Top + top });
+                    boxes.Add(box with { X = box.X + item.X, Top = box.Top + top, Clip = box.Clip > 0 ? box.Clip + clipBase : 0 });
             }
+        }
+        List<ClipRegion>? clips = null;
+        if (clipCount > 0)
+        {
+            clips = new List<ClipRegion>(clipCount);
+            for (var c = 0; c < clipCount; c++) clips.Add(null!);
         }
         var content = DocumentOrder(items);
         for (var i = 0; i < content.Count; i++)
@@ -705,15 +738,26 @@ internal static partial class FlexLayout
             {
                 var page = output.Page;
                 var dx = item.X;
+                var runBase = runs.Count;
+                var discBase = discs.Count;
+                var imageBase = images.Count;
                 foreach (var run in page.Runs)
                     runs.Add(run with { X = run.X + dx, Baseline = run.Baseline - output.PageHeight - top });
                 foreach (var image in page.Images)
                     images.Add(image with { X = image.X + dx, Top = image.Top + top });
                 foreach (var disc in page.Discs)
                     discs.Add(disc with { X = disc.X + dx, Y = disc.Y - output.PageHeight - top });
+                if (page.Clips.Count > 0)
+                {
+                    var itemIndex = ReferenceEquals(content, items) ? i : items.IndexOf(item);
+                    var clipBase = clipBases![itemIndex];
+                    for (var c = 0; c < page.Clips.Count; c++)
+                        clips![clipBase + c] = ShiftClip(page.Clips[c], dx, top, clampTop: false,
+                            runBase, discBase, imageBase, clipBase);
+                }
             }
         }
-        return new(height, runs, boxes, images, discs, keepWhole ?? whole, Charged: charged);
+        return new(height, runs, boxes, images, discs, keepWhole ?? whole, Charged: charged, Clips: clips);
     }
 
     // The items in document order: the same list when already in it.

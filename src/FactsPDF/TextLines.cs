@@ -756,9 +756,10 @@ internal static class TextLines
                 if (!hangs) fit = total;
             }
             if (end < 0) { end = all.Count; next = all.Count; }
-            // A break inside a ligature splits it: both sides are shaped again on their own, as Chrome does.
-            var unsafeEnd = soft && end < all.Count && UnsafeBreak(end);
-            if (unsafeEnd && all[end].LigatureTail) SplitLigature(end);
+            // A break inside (or right before) a ligature reconsiders split positions after shaping
+            // the prefix on its own, as Chrome's ShapingLineBreaker does.
+            var unsafeEnd = soft && end < all.Count && ResolveLigatureBreak(start, ref end, ref next,
+                lastBreak, previousBreak, overflowingHyphen, capacity, offset);
             // The line is glyphs [start, end): copy them, fixing each tab's advance to its stop, and drop the
             // collapsible spaces at its end.
             current.Clear();
@@ -847,14 +848,97 @@ internal static class TextLines
 
         // Splits the ligature a line break falls inside: the glyphs before the break are shaped on their own (with
         // the glyph that kerns into them), and shaping starts again at the break for the next line.
-        private void SplitLigature(int end)
+        private void SplitLigature(int end, int start)
         {
             var head = end - 1;
-            while (head > 0 && (all[head].LigatureTail || all[head].Kind == GlyphKind.Text && IsInvisible(all[head].Scalar))) head--;
-            var from = KernCarrier(head) is var carrier && carrier >= 0 && TextShaping.SameFont(all[carrier], all[head]) ? carrier : head;
+            while (head > start && (all[head].LigatureTail || all[head].Kind == GlyphKind.Text && IsInvisible(all[head].Scalar))) head--;
+            var from = KernCarrier(head) is var carrier && carrier >= start && TextShaping.SameFont(all[carrier], all[head]) ? carrier : head;
             ShapingChunker.ShapeRange(all, from, end);
             chunker.Restart(end);
             chunker.Advance(all, readerDone);
+        }
+
+        // Reconsiders a break inside (or right before) a ligature: reshapes legal split positions from
+        // longest to shortest, picking the longest prefix whose reshaped width fits `capacity`, or backing
+        // up to an earlier break opportunity when even the shortest split overflows.
+        private bool ResolveLigatureBreak(int start, ref int end, ref int next, int lastBreak,
+            int previousBreak, int overflowingHyphen, double capacity, double offset)
+        {
+            var head = -1;
+            if (all[end].Kind == GlyphKind.Text && all[end].LigatureTail)
+            {
+                head = end - 1;
+                while (head > start && (all[head].LigatureTail || all[head].Kind == GlyphKind.Text && IsInvisible(all[head].Scalar))) head--;
+            }
+            else
+            {
+                var candidateHead = all[end].Kind == GlyphKind.Text && IsInvisible(all[end].Scalar) ? NextText(end) : end;
+                if (candidateHead >= 0 && all[candidateHead].Kind == GlyphKind.Text && !all[candidateHead].LigatureTail)
+                {
+                    var probe = candidateHead + 1;
+                    while (Has(probe) && all[probe].Kind == GlyphKind.Text && IsInvisible(all[probe].Scalar)) probe++;
+                    if (Has(probe) && all[probe].Kind == GlyphKind.Text && all[probe].LigatureTail) head = candidateHead;
+                }
+            }
+            if (head < 0) return UnsafeBreak(end);
+            var lastTail = -1;
+            for (var probe = head + 1; Has(probe) && all[probe].Kind == GlyphKind.Text
+                && (all[probe].LigatureTail || IsInvisible(all[probe].Scalar)); probe++)
+                if (all[probe].LigatureTail) lastTail = probe;
+            if (lastTail < 0) return UnsafeBreak(end);
+            var ligEnd = lastTail + 1;
+            var from = KernCarrier(head) is var carrier && carrier >= start && TextShaping.SameFont(all[carrier], all[head])
+                ? carrier : head;
+            bool IsLegalInsideLigature(int k)
+            {
+                var glyph = all[k];
+                if (glyph.Kind == GlyphKind.Text && IsInvisible(glyph.Scalar)) return false;
+                if (MayWrapBefore(k)) return true;
+                return lastBreak <= start && overflowingHyphen <= start && k > start
+                    && glyph.Kind != GlyphKind.BoxEnd && (glyph.Style.EmergencyBreak || glyph.Style.BreakAnywhere);
+            }
+            bool FitsLine(int splitEnd)
+            {
+                var prev = PrevText(splitEnd);
+                var extra = prev >= start && all[prev].Scalar == 0xAD ? HyphenWidth(all[prev]) : 0d;
+                var w = 0d;
+                var nonHanging = 0d;
+                for (var g = start; g < splitEnd; g++)
+                {
+                    var glyph = all[g];
+                    var advance = glyph.Scalar == 9 ? Advance(glyph, offset + w) : glyph.Width;
+                    w += advance;
+                    if (!Hangs(glyph)) nonHanging = w;
+                }
+                return nonHanging + extra <= capacity;
+            }
+            var mutated = false;
+            for (var k = ligEnd - 1; k > head; k--)
+            {
+                if (!IsLegalInsideLigature(k)) continue;
+                ShapingChunker.ShapeRange(all, from, k);
+                mutated = true;
+                if (!FitsLine(k)) continue;
+                end = k;
+                next = k;
+                chunker.Restart(end);
+                chunker.Advance(all, readerDone);
+                return true;
+            }
+            if (end == head)
+            {
+                if (mutated) { chunker.Restart(from); chunker.Advance(all, readerDone); }
+                return UnsafeBreak(end);
+            }
+            if (head > start && previousBreak > start && previousBreak <= head)
+            {
+                end = previousBreak;
+                next = previousBreak;
+                if (mutated) { chunker.Restart(from); chunker.Advance(all, readerDone); }
+                return UnsafeBreak(end);
+            }
+            SplitLigature(end, start);
+            return true;
         }
 
         // The width of the unbreakable segment that starts at glyph `start`, without its hanging spaces.
