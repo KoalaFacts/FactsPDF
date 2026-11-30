@@ -89,15 +89,24 @@ layout width, shift searchable text or change page count. Side outlines
 continue on page fragments, with top/bottom strokes only on first/last
 fragments. Default/none preserves existing PDF bytes.
 
-Widths are zero or 0.2–6pt; offsets 0–12pt. Both use physical
-pt/px/mm/cm/in/pc/q only. Solid/dashed/dotted/none and any supported colour,
-including [translucent colours](#translucent-colours), are accepted; negative, percentage, gradient and
-rounded-corner outlines reject, preserving output. Outside scoped panels no outline is ever painted,
-so resets that remove one (`a{outline:none}`, `img{outline:0}`,
-`outline-style:none|initial|unset`, any width, colour or offset) are dropped
-and leave the PDF bytes unchanged; an outline style that could paint there
-(`solid`, `dashed`, `dotted`, `inherit`) still fails `FPDF1201`
-(`OutlineNoneResetTests.cs`). This is not full CSS Outline.
+Paragraphs, headings and `pre` outside lists and tables take outlines too. Widths and offsets
+use physical pt/px/mm/cm/in/pc/q and are snapped to whole CSS pixels as Chrome computes them (see
+[border width snapping](#border-and-outline-width-snapping)); a width has no upper bound. A negative
+offset draws the outline inside the border box and stops at the box's centre on each axis (Chrome
+158: `-15px` on a 150x20px box insets it 15px and 10px); a negative offset that is not a whole number
+of pixels fails `FPDF1202`. `solid`, `dashed`, `dotted`, `double`, `groove`, `ridge`, `inset` and
+`outset` are accepted, with any supported colour including [translucent colours](#translucent-colours):
+Chrome paints the dashed and the banded styles as those borders of the outline box (the border box
+grown by the offset and the width), and so does FactsPDF, with the same
+[dashes and bands](#double-groove-ridge-inset-and-outset-borders). An outline that reaches past the
+sheet is cut off by the page, as in Chrome. Still failing: `outline-style:auto` (Chrome's focus
+ring) and `hidden` (`FPDF1202`), a groove, ridge, inset or outset outline in `currentcolor` (its
+Chrome shades are not measured, `FPDF1202`), em/rem/percentage widths and offsets (`FPDF1202`),
+outlines with rounded corners and outlines on lists, list items, tables, images and inline boxes
+(`FPDF1201`). Elsewhere no outline is ever painted, so resets that remove one (`a{outline:none}`,
+`img{outline:0}`, `outline-style:none|initial|unset`, any width, colour or offset) are dropped and
+leave the PDF bytes unchanged; an outline style that could paint there (any line style or
+`inherit`) still fails `FPDF1201` (`OutlineNoneResetTests.cs`).
 
 [44-record report](../examples/report-outlines.html),
 [independent longhand oracle](../examples/report-outlines-oracle.html),
@@ -1029,7 +1038,8 @@ outside lists/tables support the one-to-four-value physical `border-radius`
 shorthand. The physical `border-top-left-radius`,
 `border-top-right-radius`, `border-bottom-right-radius` and
 `border-bottom-left-radius` longhands each set one independent corner.
-Every value is zero or 0.25–72pt in `pt`, `px`, `mm`, `cm`, or `in`. Two values alternate opposite corners (TL/BR and TR/BL); three values
+Every value is zero or 0.25–72pt in `pt`, `px`, `mm`, `cm`, `in`, or `em` (the element's font
+size) and `rem` (the root's). Two values alternate opposite corners (TL/BR and TR/BL); three values
 assign TL, TR/BL, BR; four values assign TL, TR, BR, BL clockwise. Actual
 opaque PDF backgrounds and uniform solid border rings use separate cubic
 curves at each corner. Overlapping arcs are proportionally fitted to the
@@ -1046,7 +1056,7 @@ inheriting other values. Unmatched declarations and losing values are
 still validated. Output budget and destination protection remain active.
 
 Percentages, elliptical `/` radii (including two axes in one corner
-longhand), `em`/`rem`, box radii on table cells, images, lists or inline
+longhand), box radii on table cells, images, lists or inline
 elements, nonuniform/missing,
 dashed/dotted borders, CSS background clipping, full CSS Backgrounds &
 Borders and browser layout are **not** implemented; incompatible input
@@ -1189,8 +1199,8 @@ Border widths remain the existing nonnegative, bounded absolute values and
 thin/medium/thick; colours use the existing RGB (with alpha) and `currentcolor`
 rules. There is no new element applicability, font synthesis or layout mode.
 
-A nonzero dashed edge paints a PDF stroke with butt caps and an on/off
-pattern of three times the resolved border width each. A dotted edge uses
+A nonzero dashed edge paints Chrome's fitted dashes
+([dashed sides](#double-groove-ridge-inset-and-outset-borders)). A dotted edge uses
 round caps and a zero-approaching on segment with an off gap of twice the
 width, creating visible circular marks. Each stroke is contained in the
 existing border rectangle, charged as one display command, and enclosed
@@ -1206,9 +1216,9 @@ Only the supported patterns are painted. `hidden` is `none`; `double`,
 [painted as mitred bands](#double-groove-ridge-inset-and-outset-borders). Arbitrary `border-image`,
 `border-radius` with dashed/dotted/asymmetric borders, invalid mixed shorthand terms and out-of-scope elements
 fail with existing `FPDF1201/1202`; impossible widths with `FPDF1302`,
-display-command limits with `FPDF1401`. Sub-millipoint patterned strokes
-that would round to an invisible PDF linewidth fail `FPDF1302` instead
-of silently turning into a hairline. Invalid input never overwrites a
+display-command limits with `FPDF1401`. Border widths are snapped to whole
+CSS pixels first (a width below 1px is 1px), so no patterned stroke is thinner
+than 0.75pt. Invalid input never overwrites a
 previous PDF file; subsequent valid conversions recover normally.
 
 The [76-record multipage report](../examples/report-patterned-borders.html)
@@ -1219,6 +1229,15 @@ check cascade, all sides, exact solid byte preservation, cross-page borders,
 resource limits and invalid values. That is scoped engineering evidence,
 **not** human page approval, release, or full CSS Borders conformance.
 
+## Border and outline width snapping
+
+Chrome computes every border width and outline width in whole CSS pixels: a width between 0 and 1px
+becomes 1px and any other width is floored (measured in Chrome 158's print output, C10 reference
+pack `width-snap-*`). FactsPDF computes them the same way, in layout and in paint: `1pt` (1.33px)
+is 1px (0.75pt), `2pt` is 2px (1.5pt), `3pt` is exactly 4px, `0.5px` is 1px, `2.5px` is 2px, and
+`thin`/`medium`/`thick` stay 1px/3px/5px. A positive `outline-offset` is floored the same way. Text
+and boxes after a snapped border move accordingly (`ChromeBorderGeometryTests.cs`).
+
 ## Double, groove, ridge, inset and outset borders
 
 `border-style`, its side longhands, the LTR logical style longhands and every `border` shorthand
@@ -1227,11 +1246,12 @@ painted: report panels, paragraphs and headings, inline boxes, list items, image
 in the separated border model. They print as Chrome prints them (Blink's box border painter,
 `BorderBands.cs`):
 
-- A box with such a side paints **every side** as a filled polygon between the outer and the inner
-  border edge, **mitred** along the diagonals from the outer to the inner corners (a solid side of
-  the same box too), so adjacent sides of different colours or shades meet on a diagonal as in
-  Chrome. Each band meets the adjacent side at the same fraction of that side's width, so the bands
-  of all four sides join into rings.
+- A box with such a side, with a `dashed` side, or with solid sides of different colours (a
+  transparent side counts as its own colour) paints **every side** as a filled polygon between the
+  outer and the inner border edge, **mitred** along the diagonals from the outer to the inner corners,
+  so adjacent sides of different colours or shades meet on a diagonal as in Chrome. Each band meets
+  the adjacent side at the same fraction of that side's width, so the bands of all four sides join
+  into rings. A box whose painted sides share one colour and style keeps the plain rectangles.
 - `double` is two stripes of the border colour, each round(width / 3) whole CSS pixels, at the
   outer and at the inner edge (3px: 1px stripes and a 1px gap; 4px: 1px stripes, a 2px gap; 5px:
   2px stripes, a 1px gap). Narrower than 3px it is solid, as in Blink.
@@ -1239,31 +1259,35 @@ in the separated border model. They print as Chrome prints them (Blink's box bor
   its outer half as `inset` and its inner half as `outset`, a ridge the reverse.
 - `inset` paints the top and left sides in the dark shade and the bottom and right sides in the
   lit shade; `outset` the reverse.
-- The lit shade is the border colour and the dark shade its Blink `Color::Dark()` (every channel
-  scaled by (v - 0.33) / v, v the largest channel). Black and gray (`#808080`) print as `#eeeeee`
-  and `#9a9a9a`, as the iframe's and the hr's inset borders measured against Chrome.
+- The shades, measured in Chrome 158 for 26 colours (`shade-*`): a colour no further from black
+  than `#202020` (squared RGB distance) is first lightened with Blink's `Color::Light()` and is its
+  own dark shade; any other colour's dark shade is `Color::Dark()` (every channel scaled by
+  (v - 0.33) / v, v the largest channel). The lit shade is `Color::Light()` (channels scaled by
+  min(1, v + 0.33) / v; black becomes `#545454`) of that colour when it is further from white than
+  `#ececec`, else the colour itself. So black prints `#545454`/`#a8a8a8`, red `#ab0000`/`#ff0000`
+  and `#336699` `#172e45`/`#4f9eee`. A translucent colour keeps its alpha. A side whose colour is
+  `currentcolor` uses `#eeeeee` whatever the text colour (WebKit's legacy rule: `#9a9a9a`/`#eeeeee`).
 - A page fragment that continues a box has no top or bottom side and an inline box fragment that
   continues on another line no left or right side; the sides beside them end square there.
 - The bands are artifacts in Tagged PDF, like every border, and each band is one display command.
 
+A `dashed` side is dashes along its whole outer length, clipped to its mitred polygon: each dash is
+three widths long with a gap of two widths below 3px, two widths with a gap of one width from 3px,
+and the gap is stretched or shrunk to the nearer of the two dash counts that start and end the side
+with a dash (Blink's `SelectBestDashGap`; Chrome 158 prints a 3px dashed 206px side as 23 dashes with
+3.09px gaps). A side shorter than two dashes and a gap is solid. Each dashed side is one display
+command; a dashed border never fails for being thin or short.
+
 Still failing:
 
-- a `groove`, `ridge`, `inset` or `outset` side whose colour is not black, gray or an opaque light
-  colour with every channel at least `#ee` fails `FPDF1202`: Chrome substitutes `#eeeeee` for black
-  and gray but paints `#f0f0f0` with its own shade, and where it switches, and what it does with a
-  chromatic colour, is not measured yet (the fieldset's user-agent groove keeps any author colour,
-  as before);
-- a `double`, `groove` or `ridge` side that is not a whole number of CSS pixels wide (`2pt`,
-  `1pt`) fails `FPDF1202`: Chrome snaps such widths to whole pixels before splitting them, which
-  this engine does not do; `inset` and `outset` take any width;
-- a `dashed` or `dotted` side in the same box as one of these styles fails `FPDF1201`;
+- a `dotted` side in the same box as a `double`, `groove`, `ridge`, `inset` or `outset` side fails
+  `FPDF1201`; `dotted` sides keep their round-capped strokes, which differ from Chrome's square dots
+  below 4px;
 - with `border-radius` they fail `FPDF1201` (rounded borders stay four equal solid sides);
-- in a `border-collapse:collapse` table they fail `FPDF1201`;
-- outlines stay `solid`, `dashed` and `dotted`: `outline-style` `double`, `groove`, `ridge`,
-  `inset`, `outset` and `auto` (Chrome's focus ring) fail `FPDF1202`.
+- in a `border-collapse:collapse` table they fail `FPDF1201`.
 
-Pinned by `BorderBandTests.cs`; the fieldset's groove is now drawn by the same code
-(`DetailsSummaryFieldsetTests.cs`).
+Pinned by `BorderBandTests.cs`, `ChromeBorderGeometryTests.cs` and `ReportPatternedBorderTests.cs`;
+the fieldset's groove is drawn by the same code (`DetailsSummaryFieldsetTests.cs`).
 
 ## Current-source inherited report text flow
 

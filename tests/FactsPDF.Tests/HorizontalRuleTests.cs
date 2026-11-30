@@ -67,7 +67,8 @@ public sealed class HorizontalRuleTests
         var box = Layout(actual).Single().PaintBoxes.Single();
         Assert.That(box.X, Is.EqualTo(88).Within(0.000001));
         Assert.That(box.Width, Is.EqualTo(124).Within(0.000001));
-        Assert.That(box.Height, Is.EqualTo(6).Within(0.000001));
+        // The 2pt top border computes to 2px (1.5pt), as Chrome snaps border widths.
+        Assert.That(box.Height, Is.EqualTo(5.5).Within(0.000001));
     }
 
     [Test]
@@ -96,7 +97,7 @@ public sealed class HorizontalRuleTests
         Assert.That(pages[1].PaintBoxes, Has.Count.EqualTo(1));
         // The rule's 15pt top margin adjoins the unforced page break and is truncated.
         Assert.That(pages[1].PaintBoxes[0].Top, Is.EqualTo(20).Within(0.000001));
-        Assert.That(pages[1].PaintBoxes[0].Height, Is.EqualTo(2).Within(0.000001));
+        Assert.That(pages[1].PaintBoxes[0].Height, Is.EqualTo(1.5).Within(0.000001));
         Assert.That(pages.SelectMany(p => p.Runs).Any(r => r.Text == "AFTER-RULE"), Is.True);
         Assert.That(Render(html, options), Has.Length.GreaterThan(100));
     }

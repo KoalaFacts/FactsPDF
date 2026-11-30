@@ -632,7 +632,7 @@ internal static class CssSyntaxAdapter
                             _ = CssPaintValues.OutlineWidth(word, tokenAt);
                             width = word; widthAt = tokenAt; seenWidth = true;
                         }
-                        else if (word is "solid" or "none" or "dashed" or "dotted")
+                        else if (CssPaintValues.IsOutlineStyle(word))
                         {
                             if (seenStyle) throw new FactsPdfException("FPDF1202", "Duplicate outline style.", tokenAt);
                             style = word; styleAt = tokenAt; seenStyle = true;

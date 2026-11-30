@@ -74,7 +74,8 @@ public sealed class ReportPrintSpacingTests
         var div = (BlockNode)tree.Children.Single();
         Assert.That(div.BoxStyle.Width!.Value.Value, Is.EqualTo(144).Within(0.00001));
         Assert.That(div.BoxStyle.PaddingLeft.Value, Is.EqualTo(18).Within(0.00001));
-        Assert.That(div.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(72d / 2.54d * 0.25d).Within(0.00001));
+        // 0.25cm is 9.45px, snapped to 9px.
+        Assert.That(div.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(6.75).Within(0.00001));
         var runs = TextLayout.Layout(tree, Page, default)[0].Runs;
         Assert.That(runs.Select(x => x.Text), Is.EqualTo(new[] { "ITEM", "TAIL" }));
         Assert.That(runs[0].X, Is.EqualTo(20 + 18 + 72d / 2.54d * 0.25d).Within(0.00001));

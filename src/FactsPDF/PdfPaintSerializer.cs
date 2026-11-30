@@ -275,21 +275,33 @@ internal static class PdfPaintSerializer
         var edge = box.Style.Outline;
         if (edge.EffectiveWidth <= 0 || box.Width <= 0 || box.Height <= 0) return;
         var thickness = edge.EffectiveWidth;
-        var gap = box.Style.OutlineOffset + thickness / 2;
-        var xLeft = box.X - gap;
-        var xRight = box.X + box.Width + gap;
-        var yTop = pageHeight - box.Top + gap;
-        var yBottom = pageHeight - box.Top - box.Height - gap;
+        var (offsetX, offsetY) = BorderBands.OutlineOffsets(box.Style, box.Width, box.Height);
+        // Chrome paints a dashed, double, groove, ridge, inset or outset outline as those borders of the
+        // outline box: the border box grown by the offset and the outline width.
+        if (edge.Pattern is not (BorderPattern.Solid or BorderPattern.Dotted))
+        {
+            var growX = offsetX + thickness;
+            var growY = offsetY + thickness;
+            var ring = new PaintedBox(box.X - growX, box.Top - growY, box.Width + 2 * growX, box.Height + 2 * growY,
+                BorderBands.OutlineRing(edge, box.TextColor), box.TextColor, box.Order,
+                box.IsFirstFragment, box.IsLastFragment, box.SourceOffset);
+            BandedBorders(output, ring, pageHeight, maxOutputBytes, ref alpha);
+            return;
+        }
+        // The stroke's centre line: a negative offset never takes the outline past the box's centre.
+        var gapX = offsetX + thickness / 2;
+        var gapY = offsetY + thickness / 2;
+        var xLeft = box.X - gapX;
+        var xRight = box.X + box.Width + gapX;
+        var yTop = pageHeight - box.Top + gapY;
+        var yBottom = pageHeight - box.Top - box.Height - gapY;
         if (!double.IsFinite(xLeft + xRight + yTop + yBottom))
             throw new FactsPdfException("FPDF1302", "Invalid report outline geometry.", box.SourceOffset);
         var ink = edge.Color ?? box.TextColor;
         if (ink.IsInvisible) return;
         alpha.BeginPaint(output, ink).AppendInvariant(ink.R, Number).Append(' ').AppendInvariant(ink.G, Number).Append(' ')
             .AppendInvariant(ink.B, Number).Append(" RG ").AppendInvariant(thickness, Number).Append(" w ");
-        if (edge.Pattern == BorderPattern.Dashed)
-            output.Append('[').AppendInvariant(3 * thickness, Number).Append(' ')
-                .AppendInvariant(3 * thickness, Number).Append("] 0 d ");
-        else if (edge.Pattern == BorderPattern.Dotted)
+        if (edge.Pattern == BorderPattern.Dotted)
             output.Append("1 J [0.001 ").AppendInvariant(2 * thickness, Number).Append("] 0 d ");
         else if (edge.Pattern != BorderPattern.Solid)
             throw new InvalidOperationException("Invalid outline pattern.");
@@ -323,8 +335,8 @@ internal static class PdfPaintSerializer
         }
         else
         {
-            // Dashed/dotted paths intentionally remain separate: their dash
-            // phase and rounded caps restart at each scoped report-panel edge.
+            // Dotted paths intentionally remain separate: their dash phase
+            // and rounded caps restart at each scoped report-panel edge.
             output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
                 .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ")
                 .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
@@ -580,12 +592,13 @@ internal static class PdfPaintSerializer
 
     private enum Side { Top, Right, Bottom, Left }
 
-    // Every side of a box with a double, groove, ridge, inset or outset side, as Chrome paints them:
-    // each side is a filled polygon between the outer and the inner border edge, mitred along the
-    // diagonals from the outer to the inner corners, in one band or two (BorderBands). A band meets
-    // each adjacent side at the same fraction of that side's width, so the bands join into rings.
-    // A continued page fragment has no top or bottom side and an inline fragment no left or right
-    // side; the adjacent sides then end square there. Counted by BorderBands.CountCommands.
+    // Every side of a box whose sides paint as mitred polygons (BorderBands.Applies), as Chrome paints
+    // them: each side is a filled polygon between the outer and the inner border edge, mitred along the
+    // diagonals from the outer to the inner corners, in one band or two; a dashed side is its dashes
+    // clipped to that polygon. A band meets each adjacent side at the same fraction of that side's
+    // width, so the bands join into rings. A continued page fragment has no top or bottom side and an
+    // inline fragment no left or right side; the adjacent sides then end square there. Counted by
+    // BorderBands.CountCommands.
     private static void BandedBorders(StringBuilder output, PaintedBox box, double pageHeight,
         int maxOutputBytes, ref PdfAlphaStates alpha)
     {
@@ -605,10 +618,15 @@ internal static class PdfPaintSerializer
         double thickness, double before, double after, double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha)
     {
         if (thickness <= 0 || edge.Transparent) return;
-        if (edge.Pattern is BorderPattern.Dashed or BorderPattern.Dotted)
-            throw new InvalidOperationException("A dashed or dotted side cannot share a box with a banded border.");
-        var color = edge.Color ?? box.TextColor;
+        if (edge.Pattern == BorderPattern.Dotted)
+            throw new InvalidOperationException("A dotted side cannot share a box with mitred sides.");
+        var color = BorderBands.BaseInk(edge, box.TextColor);
         if (color.IsInvisible) return;
+        if (edge.Pattern == BorderPattern.Dashed)
+        {
+            DashedSide(output, box, side, thickness, before, after, color, pageHeight, maxOutputBytes, ref alpha);
+            return;
+        }
         var (outerEnd, innerStart) = BorderBands.Split(edge.Pattern, thickness, own: true);
         // A side that paints as one band (solid, or a double narrower than 3px) is mitred against the whole
         // adjacent widths, as Chrome strokes such a border; a split side mitres each band against the same
@@ -625,6 +643,43 @@ internal static class PdfPaintSerializer
                 pageHeight, maxOutputBytes, ref alpha);
     }
 
+    // A dashed side as Chrome prints it (BorderBands.Dashes): dashes along the side's whole outer length,
+    // from its left or top end, clipped to the side's mitred polygon; a side too short for two dashes
+    // and a gap is the solid polygon. One filled path.
+    private static void DashedSide(StringBuilder output, PaintedBox box, Side side, double thickness,
+        double before, double after, Rgb ink, double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha)
+    {
+        var horizontal = side is Side.Top or Side.Bottom;
+        var length = horizontal ? box.Width : box.Height;
+        var (dash, gap, count) = BorderBands.Dashes(thickness, length);
+        if (count == 0)
+        {
+            Band(output, box, side, (0, thickness), (0, before), (0, after), ink, pageHeight, maxOutputBytes, ref alpha);
+            return;
+        }
+        var (x0, y0, x1, y1, x2, y2, x3, y3) = Quad(box, side, (0, thickness), (0, before), (0, after), pageHeight);
+        alpha.BeginPaint(output, ink).AppendInvariant(ink.R, Number).Append(' ').AppendInvariant(ink.G, Number).Append(' ')
+            .AppendInvariant(ink.B, Number).Append(" rg ")
+            .AppendInvariant(x0, Number).Append(' ').AppendInvariant(y0, Number).Append(" m ")
+            .AppendInvariant(x1, Number).Append(' ').AppendInvariant(y1, Number).Append(" l ")
+            .AppendInvariant(x2, Number).Append(' ').AppendInvariant(y2, Number).Append(" l ")
+            .AppendInvariant(x3, Number).Append(' ').AppendInvariant(y3, Number).Append(" l h W n ");
+        var upper = pageHeight - box.Top;
+        var lower = upper - box.Height;
+        for (var i = 0; i < count; i++)
+        {
+            var start = i * (dash + gap);
+            var end = Math.Min(length, start + dash);
+            if (horizontal)
+                AppendRect(output, box.X + start, side == Side.Top ? upper - thickness : lower, end - start, thickness);
+            else
+                AppendRect(output, side == Side.Left ? box.X : box.X + box.Width - thickness, upper - end, thickness, end - start);
+            if (output.Length > maxOutputBytes)
+                throw new FactsPdfException("FPDF1401", "PDF dashed border exceeds MaxOutputBytes.", box.SourceOffset);
+        }
+        output.Append("f Q\n");
+    }
+
     // One band of a side, from depth.From to depth.To measured inwards from the outer edge; its ends
     // are mitred between the same depths of the side before it (left of a horizontal side, top of a
     // vertical one) and of the side after it.
@@ -633,6 +688,22 @@ internal static class PdfPaintSerializer
         int maxOutputBytes, ref PdfAlphaStates alpha)
     {
         if (ink.IsInvisible) return;
+        var (x0, y0, x1, y1, x2, y2, x3, y3) = Quad(box, side, depth, before, after, pageHeight);
+        alpha.BeginPaint(output, ink).AppendInvariant(ink.R, Number).Append(' ').AppendInvariant(ink.G, Number).Append(' ')
+            .AppendInvariant(ink.B, Number).Append(" rg ")
+            .AppendInvariant(x0, Number).Append(' ').AppendInvariant(y0, Number).Append(" m ")
+            .AppendInvariant(x1, Number).Append(' ').AppendInvariant(y1, Number).Append(" l ")
+            .AppendInvariant(x2, Number).Append(' ').AppendInvariant(y2, Number).Append(" l ")
+            .AppendInvariant(x3, Number).Append(' ').AppendInvariant(y3, Number).Append(" l h f Q\n");
+        if (output.Length > maxOutputBytes)
+            throw new FactsPdfException("FPDF1401", "PDF border band exceeds MaxOutputBytes.", box.SourceOffset);
+    }
+
+    // The four PDF corners of a band (see Band), in path order.
+    private static (double X0, double Y0, double X1, double Y1, double X2, double Y2, double X3, double Y3) Quad(
+        PaintedBox box, Side side, (double From, double To) depth, (double From, double To) before,
+        (double From, double To) after, double pageHeight)
+    {
         var left = box.X;
         var right = box.X + box.Width;
         // PDF y grows upwards: the layout top of the box is the larger PDF y.
@@ -660,14 +731,7 @@ internal static class PdfPaintSerializer
         }
         if (!double.IsFinite(x0 + y0 + x1 + y1 + x2 + y2 + x3 + y3))
             throw new InvalidOperationException("Invalid border band geometry.");
-        alpha.BeginPaint(output, ink).AppendInvariant(ink.R, Number).Append(' ').AppendInvariant(ink.G, Number).Append(' ')
-            .AppendInvariant(ink.B, Number).Append(" rg ")
-            .AppendInvariant(x0, Number).Append(' ').AppendInvariant(y0, Number).Append(" m ")
-            .AppendInvariant(x1, Number).Append(' ').AppendInvariant(y1, Number).Append(" l ")
-            .AppendInvariant(x2, Number).Append(' ').AppendInvariant(y2, Number).Append(" l ")
-            .AppendInvariant(x3, Number).Append(' ').AppendInvariant(y3, Number).Append(" l h f Q\n");
-        if (output.Length > maxOutputBytes)
-            throw new FactsPdfException("FPDF1401", "PDF border band exceeds MaxOutputBytes.", box.SourceOffset);
+        return (x0, y0, x1, y1, x2, y2, x3, y3);
     }
 
     private static void Rect(StringBuilder output, Rgb color, double x, double top,

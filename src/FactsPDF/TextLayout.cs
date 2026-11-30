@@ -781,13 +781,13 @@ internal static class TextLayout
                     // A paint-only outline must not promote an otherwise valid
                     // empty/padded panel into an extra page. The unpainted panel
                     // can consume its deferred padding within the physical
-                    // sheet's bottom margin. Permit the same geometry only
-                    // while the *whole* outside stroke remains on that sheet;
-                    // ordinary filled/bordered boxes keep their stricter
-                    // content-area bound, including all legacy failures.
+                    // sheet's bottom margin (its outline is cut off at the sheet's
+                    // edge, as Chrome prints it); ordinary filled/bordered boxes
+                    // keep their stricter content-area bound, including all
+                    // legacy failures.
                     var physicalPaintBottom = !scope.Style.HasLayoutPaint &&
                         scope.Style.Outline.EffectiveWidth > 0
-                        ? o.PageHeight - scope.Style.OutlineOffset - scope.Style.Outline.EffectiveWidth
+                        ? o.PageHeight
                         : bottom;
                     // The first page's border-box origin and the last page's
                     // cursor use different page-local coordinate systems.
@@ -838,17 +838,7 @@ internal static class TextLayout
                         var fragmentTop = isFirst ? scope.StartY : o.MarginTop;
                         var fragmentEnd = isLast ? finish : bottom;
                         var height = Math.Max(0, fragmentEnd - fragmentTop);
-                        // An outline-only solid continuation has no lower cap.
-                        // Its open vertical strokes end at the line centre plus
-                        // half a stroke, not at the full joined-corner overhang.
-                        // The final fragment still has its bottom cap and keeps
-                        // the original full-width physical-sheet bound.
                         var fragmentPaintBottom = physicalPaintBottom;
-                        if (!isLast && !scope.Style.HasLayoutPaint &&
-                            scope.Style.Outline.EffectiveWidth > 0 &&
-                            scope.Style.Outline.Pattern == BorderPattern.Solid)
-                            fragmentPaintBottom = o.PageHeight - scope.Style.OutlineOffset -
-                                scope.Style.Outline.EffectiveWidth / 2;
                         if (fragmentEnd < fragmentTop - 0.000001 ||
                             fragmentTop < o.MarginTop - 0.000001 ||
                             fragmentEnd > fragmentPaintBottom + 0.000001)
@@ -857,33 +847,8 @@ internal static class TextLayout
                         var painted = new PaintedBox(scope.X, fragmentTop, scope.Width, height,
                             scope.Style, scope.TextColor, scope.Order,
                             IsFirstFragment: isFirst, IsLastFragment: isLast, SourceOffset: scope.SourceOffset);
-                        // Outlines are ink outside the measured box. Allow an
-                        // outline-only empty panel to extend past the printable
-                        // bottom margin, but never off the physical PDF sheet.
-                        // Check all four stroke edges, including join width:
-                        // the final PDF painter has no clipping compensation.
-                        var outlineWidth = painted.Style.Outline.EffectiveWidth;
-                        if (painted.Width > 0 && painted.Height > 0 && outlineWidth > 0)
-                        {
-                            var overhang = painted.Style.OutlineOffset + outlineWidth;
-                            // A joined solid corner fills the outer quadrant
-                            // by a full stroke width. On continuation pages,
-                            // however, the missing top/bottom cap leaves an
-                            // open, butt-capped vertical segment: it extends
-                            // only half a stroke past its centreline. Keep
-                            // conservative full-width bounds for dashed/dotted.
-                            var solid = painted.Style.Outline.Pattern == BorderPattern.Solid;
-                            var topOverhang = painted.Style.OutlineOffset +
-                                (solid && !painted.IsFirstFragment ? outlineWidth / 2 : outlineWidth);
-                            var bottomOverhang = painted.Style.OutlineOffset +
-                                (solid && !painted.IsLastFragment ? outlineWidth / 2 : outlineWidth);
-                            if (painted.X - overhang < -0.000001 ||
-                                painted.X + painted.Width + overhang > o.PageWidth + 0.000001 ||
-                                painted.Top - topOverhang < -0.000001 ||
-                                painted.Top + painted.Height + bottomOverhang > o.PageHeight + 0.000001)
-                                throw new FactsPdfException("FPDF1302",
-                                    "Report outline extends outside the physical PDF page.", scope.SourceOffset);
-                        }
+                        // Outlines are ink outside the measured box: Chrome paints one that reaches past
+                        // the sheet's edge and the page cuts it off, as the PDF page does.
                         // visibility:hidden keeps the box's room but paints nothing.
                         if (scope.Visibility == TextVisibility.Visible)
                         {

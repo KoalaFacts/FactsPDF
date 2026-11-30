@@ -85,10 +85,16 @@ public sealed class ReplacedBoxElementTests
         Assert.That(solid, Does.Not.Contain("0.604 0.604 0.604 rg"));
     }
 
-    [TestCase("<p>A <iframe style='color:#c00'></iframe></p>")]
-    [TestCase("<p>A <iframe style='border-color:#c00'></iframe></p>")]
-    public void AnIframeInsetBorderWithAnotherColourFails(string html)
-        => Assert.That(Fails(html).Code, Is.EqualTo("FPDF1201"));
+    [Test]
+    public void AnIframeInsetBorderKeepsItsTonesWhateverTheTextColourAndShadesAnAuthorColour()
+    {
+        // Chrome's currentcolor inset prints #9a9a9a/#eeeeee for any text colour (C10 reference pack,
+        // shade-inset); an author border-color is shaded as inset: #cc0000 is #780000 over #ff0000.
+        Assert.That(Pdf("<p>A <iframe style='color:#c00'></iframe></p>"), Is.EqualTo(Pdf("<p>A <iframe></iframe></p>")));
+        var shaded = Encoding.Latin1.GetString(Pdf("<p>A <iframe style='border-color:#c00'></iframe></p>"));
+        Assert.That(shaded, Does.Contain("0.471 0 0 rg"));
+        Assert.That(shaded, Does.Contain("1 0 0 rg"));
+    }
 
     [Test]
     public void AnIframeWithAnAuthorBorderStyleAndColourIsDrawnLikeAnyBox()

@@ -42,10 +42,11 @@ public sealed class BoxPaintingTests
             "border-bottom:4pt solid currentColor;border-left:7pt solid #a0601c'>A</div>";
         var box = Block(html);
         Assert.That(box.BoxStyle.BackgroundColor, Is.EqualTo(new Rgb(0xaa / 255d, 0xbb / 255d, 0xcc / 255d)));
+        // Widths snap down to whole CSS pixels: 6pt = 8px, 5pt -> 6px, 4pt -> 5px, 7pt -> 9px.
         Assert.That(box.BoxStyle.BorderTop.EffectiveWidth, Is.EqualTo(6));
-        Assert.That(box.BoxStyle.BorderRight.EffectiveWidth, Is.EqualTo(5));
-        Assert.That(box.BoxStyle.BorderBottom.EffectiveWidth, Is.EqualTo(4));
-        Assert.That(box.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(7));
+        Assert.That(box.BoxStyle.BorderRight.EffectiveWidth, Is.EqualTo(4.5));
+        Assert.That(box.BoxStyle.BorderBottom.EffectiveWidth, Is.EqualTo(3.75));
+        Assert.That(box.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(6.75));
         Assert.That(box.BoxStyle.BorderTop.Color, Is.EqualTo(new Rgb(1, 0, 0)));
         Assert.That(box.BoxStyle.BorderBottom.Color, Is.Null, "currentColor is resolved against final computed text color.");
     }

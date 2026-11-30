@@ -466,7 +466,7 @@ internal static class CssDeclarations
                 CssProperty.BorderTopRightRadius => from.CornerTopRightRadius,
                 CssProperty.BorderBottomRightRadius => from.CornerBottomRightRadius,
                 _ => from.CornerBottomLeftRadius
-            } : CssPaintValues.BorderRadius(value, declaration.Offset);
+            } : CssPaintValues.BorderRadius(value, declaration.Offset, rootFontSize, elementFontSize);
             switch (property)
             {
                 case CssProperty.BorderTopLeftRadius: current.CornerRadius = radius; break;
@@ -481,7 +481,7 @@ internal static class CssDeclarations
             var corners = wide
                 ? (from.CornerRadius, from.CornerTopRightRadius,
                     from.CornerBottomRightRadius, from.CornerBottomLeftRadius)
-                : CssPaintValues.BorderRadii(value, declaration.Offset);
+                : CssPaintValues.BorderRadii(value, declaration.Offset, rootFontSize, elementFontSize);
             {
                 current.CornerRadius = corners.Item1;
                 current.CornerTopRightRadius = corners.Item2;
