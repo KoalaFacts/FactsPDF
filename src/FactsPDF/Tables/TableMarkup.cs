@@ -3,20 +3,24 @@ namespace FactsPDF;
 /// <summary>Strict table shape validation; no HTML table repair.</summary>
 /// <remarks>
 /// An optional <c>caption</c> comes first. Columns come from one <c>colgroup</c> of <c>col</c> elements or, without a <c>colgroup</c>, from
-/// the cells of the first row; every later row must cover the same number of columns. The row groups are an optional one-row
-/// <c>thead</c> before the <c>tbody</c>, one <c>tbody</c> and one <c>tfoot</c>, each at most once and with at least a <c>tbody</c>
-/// or a <c>tfoot</c> row. A <c>tfoot</c> may come before the <c>tbody</c> in the source: like a browser, the table lays its rows out
-/// after the body rows.
+/// the cells of the first row; every later row must cover the same number of columns. Any number of <c>thead</c>, <c>tbody</c> and
+/// <c>tfoot</c> row groups follow in any order, with at least one row in all. As in Chrome (CSS 2.1 section 17.2), the first <c>thead</c> is
+/// the table's header group, laid out before every other row and repeated on each page fragment; the first <c>tfoot</c> is the footer
+/// group, laid out after every other row (repeated on each fragment unless its display is <c>table-row-group</c>, see TableLayout);
+/// every other group is a body group in source order.
 /// </remarks>
 internal sealed class TableMarkup(TableNode node)
 {
-    /// <summary>The most columns a table may have, explicit or taken from its first row.</summary>
-    internal const int MaxColumns = 16;
+    /// <summary>The most columns a table may have, explicit or taken from its first row (HTML's own colspan limit).</summary>
+    internal const int MaxColumns = 1000;
     // NeedColumns: before any column or row group; BetweenGroups: no group open after the first one closed.
     private enum Phase { NeedColumns, Columns, AfterColumns, Header, Body, Footer, BetweenGroups }
-    private bool sawHeader, sawBody, sawFooter;
+    private bool sawHeader, sawFooter;
     private Phase phase;
     private int headerRows, bodyRows, footerRows;
+    // The open cell had an element child (a span, br or image): Chrome's empty-cells test counts
+    // only cells with no content but collapsible white space as empty.
+    private bool cellHasElement;
     private int coveredColumns;
     private TableRow? row;
     // The backgrounds of the open row group and row, painted under cells without their own.
@@ -39,6 +43,7 @@ internal sealed class TableMarkup(TableNode node)
     {
         // Inside a cell's block content the ordinary block rules apply, but never table parts (a whole
         // nested table is checked by the reader, not here).
+        if (Cell is not null) cellHasElement = true;
         if (Cell is not null && insideCellBlock)
         {
             if (IsTag(name)) throw Invalid("Unsupported table structure, placement or cell content.", offset);
@@ -56,12 +61,9 @@ internal sealed class TableMarkup(TableNode node)
             {
                 "table" => name == "caption" && phase == Phase.NeedColumns && Node.Caption is null && Node.Columns.Count == 0
                     || name == "colgroup" && phase == Phase.NeedColumns
-                    || name == "thead" && phase is Phase.NeedColumns or Phase.AfterColumns or Phase.BetweenGroups && !sawHeader && !sawBody
-                    || name == "tbody" && phase is Phase.NeedColumns or Phase.AfterColumns or Phase.BetweenGroups && !sawBody
-                    || name == "tfoot" && phase is Phase.NeedColumns or Phase.AfterColumns or Phase.BetweenGroups && !sawFooter,
+                    || name is "thead" or "tbody" or "tfoot" && phase is Phase.NeedColumns or Phase.AfterColumns or Phase.BetweenGroups,
                 "colgroup" => name == "col" && Node.Columns.Count < MaxColumns,
-                "thead" => name == "tr" && headerRows == 0,
-                "tbody" or "tfoot" => name == "tr",
+                "thead" or "tbody" or "tfoot" => name == "tr",
                 // Any row may hold th and td cells, as in HTML (label/value rows: th then td).
                 "tr" => row is not null && name is "th" or "td" && RemainingColumns > 0,
                 _ => false
@@ -77,8 +79,8 @@ internal sealed class TableMarkup(TableNode node)
         switch (name)
         {
             case "caption":
-                // Laid out above the table at the table's width (TableLayout); its own width,
-                // margins and caption-side:bottom are not implemented.
+                // Laid out above (or with caption-side:bottom below) the table at the table's width
+                // (TableLayout); its own width and margins are not implemented.
                 if (box.Width is not null)
                     throw new FactsPdfException("FPDF1201", "caption width is not supported; a caption takes its table's width.", offset);
                 Cell = new(style, box, offset, 1);
@@ -86,20 +88,22 @@ internal sealed class TableMarkup(TableNode node)
                 break;
             case "colgroup": phase = Phase.Columns; break;
             case "col": Node.Columns.Add(new(box.Width, offset)); break;
+            // Only the first thead is the header and the first tfoot the footer; a later one is a body group.
             case "thead":
                 if (phase == Phase.NeedColumns) countingColumns = true;
                 OpenGroup(style, box);
-                phase = Phase.Header; break;
+                phase = sawHeader ? Phase.Body : Phase.Header; break;
             case "tbody":
                 if (phase == Phase.NeedColumns) countingColumns = true;
                 OpenGroup(style, box);
                 phase = Phase.Body; break;
-            // Footer rows are ordinary body rows placed after the tbody rows (End("table") moves
-            // them there when the source puts the tfoot first); they are not repeated per page.
+            // Footer rows are placed after every other row (End("table") moves them there); they repeat
+            // on each page fragment unless the tfoot is display:table-row-group.
             case "tfoot":
                 if (phase == Phase.NeedColumns) countingColumns = true;
                 OpenGroup(style, box);
-                phase = Phase.Footer; break;
+                if (!sawFooter) Node.FooterRowGroup = box.RowGroupFooter;
+                phase = sawFooter ? Phase.Body : Phase.Footer; break;
             case "tr":
                 coveredColumns = 0;
                 rowBackground = box.BackgroundColor;
@@ -117,11 +121,12 @@ internal sealed class TableMarkup(TableNode node)
                 if (columnSpan > RemainingColumns)
                     throw Invalid("Cell span exceeds the remaining table columns.", offset);
                 coveredColumns += columnSpan;
-                // With separated borders and no spacing a row's cells cover the row exactly, so a
-                // row or group background painted under them shows only through cells without
-                // their own: the same paint as giving those cells the background.
+                // Chrome paints a row or group background behind each cell box only, never in the
+                // border-spacing between cells (chrome-ref c12 spacing-row-bg), so it shows only
+                // through cells without their own: the same paint as giving those cells the background.
                 if (box.BackgroundColor is null && (rowBackground ?? groupBackground) is { } inherited)
                     box = box with { BackgroundColor = inherited };
+                cellHasElement = false;
                 Cell = new(style, box, offset, columnSpan);
                 row!.Cells.Add(Cell);
                 break;
@@ -138,16 +143,12 @@ internal sealed class TableMarkup(TableNode node)
                 if (Node.Columns.Count == 0) throw Invalid("colgroup requires at least one explicit column.", offset);
                 phase = Phase.AfterColumns; break;
             case "thead":
-                if (headerRows != 1) throw Invalid("thead requires exactly one row.", offset);
-                sawHeader = true;
+                if (phase == Phase.Header) sawHeader = true;
                 phase = Phase.BetweenGroups; break;
             case "tbody":
-                if (bodyRows == 0) throw Invalid("tbody requires at least one row.", offset);
-                sawBody = true;
                 phase = Phase.BetweenGroups; break;
             case "tfoot":
-                if (footerRows == 0) throw Invalid("tfoot requires at least one row.", offset);
-                sawFooter = true;
+                if (phase == Phase.Footer) sawFooter = true;
                 phase = Phase.BetweenGroups; break;
             case "tr":
                 if (countingColumns)
@@ -161,34 +162,80 @@ internal sealed class TableMarkup(TableNode node)
                     throw Invalid("Every table row must cover the table's column count.", offset);
                 row = null; break;
             case "td": case "th":
+                if (!Node.Style.CollapseBorders && TableSpacing.HideEmptyCells(Cell!.Style) && IsEmpty(Cell))
+                    HideEmptyCell();
                 // Retain the legacy empty-text projection, but no phantom text
                 // item for image-only cells or rich cells with actual items.
                 if (Cell!.Contents.Count == 0)
                     Cell.Contents.Add(new TableCellText(new Paragraph(Cell.Style, Cell.SourceOffset)));
                 Cell = null; break;
             case "table":
-                if (phase != Phase.BetweenGroups || bodyRows + footerRows == 0)
-                    throw Invalid("table requires an optional caption, an optional colgroup, an optional one-row thead before the tbody, and a nonempty tbody or tfoot (each row group at most once).", offset);
-                MoveFooterLast();
+                if (phase != Phase.BetweenGroups || headerRows + bodyRows + footerRows == 0)
+                    throw Invalid("table requires an optional caption, an optional colgroup, then thead, tbody and tfoot row groups holding at least one row.", offset);
+                // A table of header rows alone has nothing to repeat them over: they are its rows.
+                if (bodyRows + footerRows == 0)
+                    for (var i = 0; i < Node.Rows.Count; i++) Node.Rows[i] = Node.Rows[i] with { IsHeader = false };
+                OrderGroups();
                 if (Node.Style.CollapseBorders) TableBorderCollapse.Apply(Node);
                 break;
         }
     }
 
-    // A tfoot written before the tbody (or thead) is laid out after the body rows, as in a browser;
-    // every other row keeps its source order, and the rows of one group stay together.
-    private void MoveFooterLast()
+    // The header rows come first and the footer rows last, as in a browser (CSS 2.1 section 17.2), whatever
+    // the source order; every other row keeps its source order, and the rows of one group stay together.
+    private void OrderGroups()
     {
         var rows = Node.Rows;
-        var misplaced = false;
-        for (var i = 1; i < rows.Count && !misplaced; i++)
-            misplaced = rows[i - 1].IsFooter && !rows[i].IsFooter;
-        if (!misplaced) return;
-        var ordered = new List<TableRow>(rows.Count);
-        foreach (var row in rows) if (!row.IsFooter) ordered.Add(row);
-        foreach (var row in rows) if (row.IsFooter) ordered.Add(row);
+        var ordered = true;
+        for (var i = 1; i < rows.Count && ordered; i++)
+            ordered = Rank(rows[i - 1]) <= Rank(rows[i]);
+        if (ordered) return;
+        var sorted = new List<TableRow>(rows.Count);
+        for (var rank = 0; rank < 3; rank++)
+            foreach (var row in rows) if (Rank(row) == rank) sorted.Add(row);
         rows.Clear();
-        rows.AddRange(ordered);
+        rows.AddRange(sorted);
+        static int Rank(TableRow row) => row.IsHeader ? 0 : row.IsFooter ? 2 : 1;
+    }
+
+    // Chrome's empty cell: no element child and no text but collapsible white space (a no-break space,
+    // an empty span or a br is content; chrome-ref c12 empty-cells-hide-nbsp).
+    private bool IsEmpty(TableCell cell)
+    {
+        if (cellHasElement) return false;
+        foreach (var content in cell.Contents)
+            if (content is not TableCellText text || TextLines.HasTextContent(text.Paragraph, CancellationToken.None)
+                || text.Paragraph.Style.PreserveLineBreaks && HasNewline(text.Paragraph))
+                return false;
+        return true;
+
+        static bool HasNewline(Paragraph paragraph)
+        {
+            foreach (var run in paragraph.Runs)
+                if (run.IsBreak || run.Text.Contains('\n')) return true;
+            return false;
+        }
+    }
+
+    // empty-cells:hide in the separated model: the empty cell paints neither its background nor its
+    // borders, which keep their width; a row or group background is still painted behind it, over
+    // its whole border box (chrome-ref c12 empty-cells-hide).
+    private void HideEmptyCell()
+    {
+        var cell = Cell!;
+        var box = cell.BoxStyle;
+        var hidden = box with
+        {
+            BackgroundColor = rowBackground ?? groupBackground,
+            BorderTop = Unpainted(box.BorderTop), BorderRight = Unpainted(box.BorderRight),
+            BorderBottom = Unpainted(box.BorderBottom), BorderLeft = Unpainted(box.BorderLeft)
+        };
+        var replacement = new TableCell(cell.Style, hidden, cell.SourceOffset, cell.ColumnSpan);
+        foreach (var content in cell.Contents) replacement.Contents.Add(content);
+        row!.Cells[^1] = replacement;
+        Cell = replacement;
+
+        static BorderEdge Unpainted(BorderEdge edge) => edge.EffectiveWidth > 0 ? edge with { Transparent = true } : edge;
     }
 
     private void OpenGroup(TextStyle style, BoxStyle box)

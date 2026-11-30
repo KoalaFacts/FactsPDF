@@ -52,7 +52,7 @@ public sealed class OverflowWrapTests
     {
         // Only the p declaration opts in; td/table CSS sizing remains the
         // existing fixed-column contract, not general intrinsic table layout.
-        const string html = "<table style='width:60pt'><colgroup><col style='width:60pt'></colgroup>" +
+        const string html = "<table style='border-spacing:0;width:60pt'><colgroup><col style='width:60pt'></colgroup>" +
             "<tbody><tr><td><p style='overflow-wrap:break-word'>ABCDEFGHIJKLMNOPQRSTUVWXYZ</p></td></tr></tbody></table>";
         var page = Page with { PageWidth = 220, PageHeight = 400 };
         var lines = Lines(html, page);

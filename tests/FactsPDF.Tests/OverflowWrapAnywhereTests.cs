@@ -24,7 +24,7 @@ public sealed class OverflowWrapAnywhereTests
         => TableLayoutTests.Layout(html, page ?? Page);
 
     private static string Table(string cellStyle, string cell, string stylesheet = "")
-        => stylesheet + "<table class=ledger style='width:200pt;font-size:10pt'>" +
+        => stylesheet + "<table class=ledger style='border-spacing:0;width:200pt;font-size:10pt'>" +
             "<colgroup><col style='width:60pt'><col style='width:140pt'></colgroup>" +
             "<thead><tr><th style='font-weight:normal'>KEY</th><th style='font-weight:normal'>MEMO</th></tr></thead>" +
             $"<tbody><tr><td style='{cellStyle}'>{cell}</td><td>Settled</td></tr></tbody></table>";
@@ -80,7 +80,7 @@ public sealed class OverflowWrapAnywhereTests
         var rows = string.Concat(Enumerable.Range(1, 40).Select(i =>
             $"<tr><td>INV{i:000}-{Code}</td><td>Settlement {i:000} for the quarter</td></tr>"));
         string Ledger(string value) => $"<style>.ledger td{{overflow-wrap:{value}}}</style>" +
-            "<table class=ledger style='width:200pt;font-size:10pt'>" +
+            "<table class=ledger style='border-spacing:0;width:200pt;font-size:10pt'>" +
             "<colgroup><col style='width:60pt'><col style='width:140pt'></colgroup>" +
             "<thead><tr><th style='font-weight:normal'>KEY</th><th style='font-weight:normal'>MEMO</th></tr></thead><tbody>" + rows + "</tbody></table>";
         var anywhere = Ledger("anywhere");

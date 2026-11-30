@@ -1260,8 +1260,8 @@ def main():
                 raise AssertionError('Hidden report content leaked into the PDF: ' + forbidden)
         bad, existing = temp / 'bad.html', temp / 'existing.pdf'
         for html, code in (
-            ("<section style='display:inline-flex'>BAD</section>", b'FPDF1202'),
-            ("<style>.unused{display:inline-grid}</style><p>GOOD</p>", b'FPDF1202'),
+            ("<p style='display:inline-flex'>BAD</p>", b'FPDF1202'),
+            ("<style>.unused{display:ruby}</style><p>GOOD</p>", b'FPDF1202'),
             ("<body style='display:none'><p>BAD</p></body>", b'FPDF1201'),
             ("<section style='display:none'><img src=unknown /></section>", b'FPDF1604')
         ):

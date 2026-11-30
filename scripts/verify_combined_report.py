@@ -4,6 +4,7 @@ No generated reference images or corpus-generator expectations are consumed.
 import argparse
 import io
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -30,10 +31,20 @@ def row_height(number): return 54 if number % 10 == 0 else 32
 # Chrome's user-agent margin on the (outer) ol: 1em at the 11pt body size, above and below.
 # The nested ul has none. List items move by one margin, everything after the list by two.
 LIST_MARGIN = 11
-# Chrome's user-agent padding-left of 40px (30pt) on every ol and ul indents the items; the marker hangs
-# half an em (5.5pt at 11pt) left of the item's content. The body margin is authored zero.
+# Chrome's user-agent padding-left of 40px (30pt) on every ol and ul indents the items. The body margin is
+# authored zero. Marker geometry is Chrome's (wave C13): an outside text marker's box is its string with the
+# suffix space ("1. ") rounded up to Blink's 1/64 px layout unit, ending at the item's border-box left edge;
+# a disc is Blink's whole-pixel symbol square (see disc_geometry).
 LIST_INDENT = 36 + 30
-MARKER_GAP = 5.5
+PX = 4 / 3  # CSS pixels per point
+
+
+def ceil64(points):
+    return math.ceil(points * PX * 64 - 1e-6) / 64 / PX
+
+
+def is_han(char):
+    return 0x2E80 <= ord(char) <= 0x9FFF or 0xF900 <= ord(char) <= 0xFAFF or ord(char) >= 0x20000
 
 
 def row_groups(count, image_gap):
@@ -56,6 +67,7 @@ class Sources:
         self.by_path = {f['path']: f['postscript'] for f in manifest['fonts']}
         self.metrics = font_metrics(manifest['roles']['normal'])
         self.outlines = {}
+        self.kerns = {}
 
     def font(self, role, char):
         return next(self.by_path[p] for p in self.manifest['roles'][role]
@@ -64,6 +76,74 @@ class Sources:
     def width(self, name, char, size):
         font = self.fonts[name]
         return font['hmtx'][font.getBestCmap()[ord(char)]][0] * size / font['head'].unitsPerEm
+
+    def kern(self, name, left, right, size):
+        """Pair kerning between two adjacent characters of one font run, read from the source font as
+        HarfBuzz (Chrome) applies it: the GPOS kern feature's pair adjustments for the script's default
+        language system, or the legacy kern table when the font has no GPOS."""
+        key = (name, left, right)
+        if key not in self.kerns:
+            self.kerns[key] = self._kern_units(self.fonts[name], left, right)
+        return self.kerns[key] * size / self.fonts[name]['head'].unitsPerEm
+
+    @staticmethod
+    def _kern_units(font, left, right):
+        cmap = font.getBestCmap(); first, second = cmap[ord(left)], cmap[ord(right)]
+        if 'GPOS' not in font:
+            if 'kern' not in font: return 0
+            return sum(t.kernTable.get((first, second), 0) for t in font['kern'].kernTables if hasattr(t, 'kernTable'))
+        gpos = font['GPOS'].table
+        if not gpos.ScriptList or not gpos.FeatureList or not gpos.LookupList: return 0
+        scripts = {r.ScriptTag: r.Script for r in gpos.ScriptList.ScriptRecord}
+        script = scripts.get('hani' if is_han(left) or is_han(right) else 'latn') or scripts.get('DFLT')
+        if script is None or script.DefaultLangSys is None: return 0
+        features = gpos.FeatureList.FeatureRecord
+        lookups = sorted({index for f in script.DefaultLangSys.FeatureIndex if features[f].FeatureTag == 'kern'
+                          for index in features[f].Feature.LookupListIndex})
+        total = 0
+        for index in lookups:
+            lookup = gpos.LookupList.Lookup[index]
+            for sub in lookup.SubTable:
+                if lookup.LookupType == 9:
+                    if sub.ExtensionLookupType != 2: break
+                    sub = sub.ExtSubTable
+                elif lookup.LookupType != 2: break
+                if first not in sub.Coverage.glyphs: continue
+                if sub.Format == 1:
+                    pairs = sub.PairSet[sub.Coverage.glyphs.index(first)].PairValueRecord
+                    record = next((r for r in pairs if r.SecondGlyph == second), None)
+                    if record is None: continue
+                    total += getattr(record.Value1, 'XAdvance', 0) or 0
+                else:
+                    class1 = sub.ClassDef1.classDefs.get(first, 0); class2 = sub.ClassDef2.classDefs.get(second, 0)
+                    if class1 >= sub.Class1Count or class2 >= sub.Class2Count: continue
+                    total += getattr(sub.Class1Record[class1].Class2Record[class2].Value1, 'XAdvance', 0) or 0
+                break  # the first subtable that applies ends the lookup
+        return total
+
+    def advance(self, text, role, size):
+        """A one-style text's advance: glyph widths plus the kerning between adjacent same-font characters."""
+        total = 0; previous = None
+        for char in text:
+            name = self.font(role, char)
+            if previous is not None and previous[0] == name: total += self.kern(name, previous[1], char, size)
+            total += self.width(name, char, size); previous = (name, char)
+        return total
+
+    def ascent_ratio(self, role):
+        font = self.fonts[self.by_path[self.manifest['roles'][role][0]]]
+        os2 = font['OS/2']; typo = os2.version >= 4 and os2.fsSelection & 128
+        return (os2.sTypoAscender if typo else font['hhea'].ascent) / font['head'].unitsPerEm
+
+    def disc_geometry(self, item_left, baseline, size=11):
+        """Blink's disc: from the marker font's ascent in whole pixels (a), a square of (a*2/3 + 1) / 2 px whose
+        top is 3 * (a - a*2/3) / 2 px below the ascent line (integer division), set a*2/3 + 7 px left of the
+        item's border box; the disc is its inscribed circle. Returns centre x, centre y and radius in points."""
+        ascent = math.floor(self.ascent_ratio('normal') * size * PX + .5)
+        two_thirds = ascent * 2 // 3
+        side = (two_thirds + 1) // 2; top = 3 * (ascent - two_thirds) // 2
+        radius = side / PX / 2
+        return item_left - (two_thirds + 7) / PX + radius, baseline + (ascent - top) / PX - radius, radius
 
     def ascent(self, role, size):
         font = self.fonts[self.by_path[self.manifest['roles'][role][0]]]
@@ -115,9 +195,13 @@ def authored(count, sources, furniture=True, keep=True):
         y = baseline if baseline is not None else H-top-max(sources.ascent(r, size) for r in {role, *[r for _, r in segments]})
         page_text[page].append(''.join(t for t, _ in segments))
         for text, selected_role in segments:
+            previous = None
             for char in text:
                 font = sources.font(selected_role, char)
+                # Adjacent characters of one font kern (Chrome's default font-kerning in print).
+                if previous is not None and previous[0] == font: x += sources.kern(font, previous[1], char, size)
                 pages[page].append((char, font, size, x, y, color)); x += sources.width(font, char, size)
+                previous = (font, char)
 
     def box(page, x, top, width, height, fill=None):
         def rect(x, y, w, h, color): rectangles[page].append((x, H-y-h, w, h, color))
@@ -133,8 +217,7 @@ def authored(count, sources, furniture=True, keep=True):
     for text, top, x in [('核对记录 / Check records',134+LIST_MARGIN,LIST_INDENT),('保留证据 / Retain evidence',156+LIST_MARGIN,(LIST_INDENT+30)),('签署结论 / Sign decision',178+LIST_MARGIN,LIST_INDENT)]:
         if x == LIST_INDENT:
             marker = '1.' if top == 134+LIST_MARGIN else '2.'
-            width = sum(sources.width(sources.font('normal', c), c, 11) for c in marker)
-            line(0, top, x-MARKER_GAP-width, marker)
+            line(0, top, x-ceil64(sources.advance(marker+' ', 'normal', 11)), marker)
         line(0, top, x, text)
     line(0, 330+gap, 36, 'CHART-01 合成示意 / Synthetic chart')
     line(0, 352+gap, 36, '记录明细 / Record details', 12, 'bold')
@@ -150,7 +233,7 @@ def authored(count, sources, furniture=True, keep=True):
                     box(page,x,top,width,height,(220/255,233/255,242/255) if index == 0 else (1,1,1))
                     role = 'bold' if index == 0 else 'normal'
                     # th defaults to text-align:center; td cells stay start-aligned.
-                    indent = (width-10-sum(sources.width(sources.font(role,c),c,11) for c in text))/2 if index == 0 else 0
+                    indent = (width-10-sources.advance(text,role,11))/2 if index == 0 else 0
                     line(page,top+5,x+5+indent,text,role=role)
                     if index and index % 10 == 0 and column == 2:
                         line(page,top+27,x+5,f'NOTE-{index:03} 已复核 / reviewed')
@@ -178,10 +261,11 @@ def authored(count, sources, furniture=True, keep=True):
     if furniture:
         for page in range(len(pages)):
             for text, top in [(HEADER,True),(f'{FOOTER} | {page+1}',False)]:
-                width = sum(sources.width(sources.font('normal', c),c,10) for c in text)
+                width = sources.advance(text,'normal',10)
                 line(page,0,(595.28-width)/2,text,10,baseline=expected_baseline(text,sources.metrics,H,top),color=(0,0,0))
-    disc_y = H-156-LIST_MARGIN-sources.ascent('normal',11)+3.3
-    return pages, rectangles, page_text, ((LIST_INDENT+30)-MARKER_GAP-1.65, disc_y, 1.65)
+    # The nested item's disc hangs on its first line, from the item's border box at LIST_INDENT + 30.
+    disc_baseline = H-156-LIST_MARGIN-sources.ascent('normal',11)
+    return pages, rectangles, page_text, sources.disc_geometry(LIST_INDENT+30, disc_baseline)
 
 
 def painted(page, reader):
@@ -189,11 +273,11 @@ def painted(page, reader):
     for values, op in ContentStream(page.get_contents(),reader).operations:
         # Tagged PDF marked content (BMC, BDC, EMC) does not change what is painted.
         if op in (b'BMC',b'BDC',b'EMC'): continue
-        assert op in (b'q',b'Q',b'rg',b'cm',b're',b'm',b'c',b'f',b'n',b'Do',b'BT',b'ET',b'Tf',b'Tm',b'Tj'), 'unexpected painting operator '+repr(op)
+        assert op in (b'q',b'Q',b'rg',b'cm',b're',b'm',b'c',b'f',b'n',b'Do',b'BT',b'ET',b'Tf',b'Tm',b'Tj',b'TJ'), 'unexpected painting operator '+repr(op)
         if op == b'q': stack.append((color,matrix.copy()))
         elif op == b'Q': color,matrix=stack.pop()
         elif op == b'rg': color=tuple(map(float,values))
-        elif op in (b'BT',b'Tj'):
+        elif op in (b'BT',b'Tj',b'TJ'):
             assert matrix == [1,0,0,1,0,0], 'text graphics transform'
             seen_text=True
         elif op == b'cm':
@@ -222,20 +306,26 @@ def actual_chars(page, reader, cache, sources):
         maps[key]=cache[identity]
     result=[]; matrix=None; font=None; size=None; color=(0,0,0); stack=[]
     for values,op in ContentStream(page.get_contents(),reader).operations:
-        assert op not in (b'Tr',b'Tz',b'TJ',b'Td',b'TD',b'T*'), 'unexpected text transform'
+        # TJ shows kerned text (its numbers move the next glyph); rendering modes, scaling and relative moves
+        # would synthesize style or place text outside the authored model.
+        assert op not in (b'Tr',b'Tz',b'Td',b'TD',b'T*'), 'unexpected text transform'
         if op == b'q': stack.append((color,font,size))
         elif op == b'Q': color,font,size=stack.pop()
         elif op == b'rg': color=tuple(map(float,values))
         elif op == b'Tf': font=maps[values[0]];size=float(values[1])
         elif op == b'Tm':
             matrix=list(map(float,values));assert matrix[:4]==[1,0,0,1], 'text matrix'
-        elif op == b'Tj':
-            raw=values[0].original_bytes if hasattr(values[0],'original_bytes') else bytes(values[0])
-            assert len(raw)%2 == 0, 'CID encoding'
+        elif op in (b'Tj',b'TJ'):
             name,cmap=font;x,y=matrix[4:]
-            for i in range(0,len(raw),2):
-                char=cmap[int.from_bytes(raw[i:i+2],'big')]
-                result.append((char,name,size,x,y,color));x+=sources.width(name,char,size)
+            for item in (values[0] if op == b'TJ' else [values[0]]):
+                if isinstance(item,(int,float)):
+                    # A kerning adjustment in thousandths of the font size, subtracted from the next position.
+                    x-=float(item)*size/1000;continue
+                raw=item.original_bytes if hasattr(item,'original_bytes') else bytes(item)
+                assert len(raw)%2 == 0, 'CID encoding'
+                for i in range(0,len(raw),2):
+                    char=cmap[int.from_bytes(raw[i:i+2],'big')]
+                    result.append((char,name,size,x,y,color));x+=sources.width(name,char,size)
     assert not stack, 'unfinished text graphics state'
     return result
 
@@ -317,12 +407,16 @@ def mutation_checks(pdf,count,sources,jpeg,out):
         for i,(v,op) in enumerate(ops):
             if op==b'BT': start=i;text='';font=None
             elif op==b'Tf':font=v[0]
-            elif op==b'Tj':
-                raw=v[0].original_bytes if hasattr(v[0],'original_bytes') else bytes(v[0])
-                text+=''.join(mappings[font][1][int.from_bytes(raw[j:j+2],'big')] for j in range(0,len(raw),2))
+            elif op in (b'Tj',b'TJ'):
+                for item in (v[0] if op==b'TJ' else [v[0]]):
+                    if isinstance(item,(int,float)):continue  # kerning adjustment
+                    raw=item.original_bytes if hasattr(item,'original_bytes') else bytes(item)
+                    text+=''.join(mappings[font][1][int.from_bytes(raw[j:j+2],'big')] for j in range(0,len(raw),2))
             elif op==b'ET':blocks.append((start,i+1,text))
         def block(text):return next(b for b in blocks if b[2]==text)
-        def at(block,operator):return next(i for i in range(block[0],block[1]) if ops[i][1]==operator)
+        def at(block,operator):
+            operators=(b'Tj',b'TJ') if operator==b'Tj' else (operator,)
+            return next(i for i in range(block[0],block[1]) if ops[i][1] in operators)
         if mode in ('missing-record','missing-repeated-header','missing-marker'):
             b=block({'missing-record':'R001','missing-repeated-header':'ID','missing-marker':'1.'}[mode]);del ops[b[0]:b[1]]
         elif mode=='duplicate-record':
@@ -339,7 +433,8 @@ def mutation_checks(pdf,count,sources,jpeg,out):
             resource=next(key for key,(name,_) in mappings.items() if name=='DejaVuSans') if mode=='wrong-font-role' else ops[tf][0][0]
             inverse={char:code for code,char in mappings[resource][1].items()};text=b[2] if mode=='wrong-font-role' else FOOTER+' | 1'
             from pypdf.generic import ByteStringObject
-            ops[tf][0][0]=resource;ops[tj][0][0]=ByteStringObject(b''.join(inverse[c].to_bytes(2,'big') for c in text))
+            # Replace the shown text (Tj or kerned TJ) with one unkerned string in the other resource.
+            ops[tf][0][0]=resource;ops[tj]=([ByteStringObject(b''.join(inverse[c].to_bytes(2,'big') for c in text))],b'Tj')
         elif mode=='missing-disc':
             i=next(i for i,(_,op) in enumerate(ops) if op==b'c');j=next(j for j in range(i,len(ops)) if ops[j][1]==b'f');ops[j]=([],b'n')
         elif mode=='missing-image':ops[:]=[(v,op) for v,op in ops if op!=b'Do']
@@ -433,9 +528,14 @@ def main():
         # The 30-row report leaves room for the closing heading alone under its last row.
         for variant in (['positive','body','auto'] if count==30 else ['positive','body']):
             name=f'report-{count}-{variant}';enabled=variant!='body'
-            input_path=source
-            if variant=='auto':
-                input_path=out/(name+'.html');input_path.write_text(source.read_text().replace('break-after:avoid','break-after:auto'))
+            # The authored model pins the record table's 80/160/280pt cells abutting at x=36. Chrome's default
+            # 2px border-spacing leaves those authored columns 6pt too wide for the 520pt table, so Chrome (and
+            # FactsPDF) shrink them by automatic layout from content minimums, which this model does not author;
+            # the inspected copy therefore sets border-spacing:0. Spacing has its own table evidence.
+            html=source.read_text().replace('table{width:520pt','table{border-spacing:0;width:520pt')
+            assert 'border-spacing:0' in html,'combined example table rule changed'
+            if variant=='auto':html=html.replace('break-after:avoid','break-after:auto')
+            input_path=out/(name+'.html');input_path.write_text(html)
             pdf=out/(name+'-api.pdf');meta=json.loads(run(args.dotnet,args.api_dll,input_path,pdf,args.manifest,jpeg,'on' if enabled else 'off'))
             for entry,command in entries.items():
                 path=out/(name+'-'+entry+'.pdf');run(*command,input_path,path,*common,*(furniture if enabled else []))
@@ -480,7 +580,7 @@ def main():
             evidence['negativeCases'].append(dict(mode=mode,entry=entry,code=code,stdoutEmpty=True,existingPreserved=True,newAbsent=True))
     for entry,command in entries.items():
         path=out/f'recovery-{entry}.pdf'
-        run(*command,root/'examples/combined-report-10.html',path,*common,*furniture)
+        run(*command,out/'report-10-positive.html',path,*common,*furniture)
         assert path.read_bytes()==(out/'report-10-positive-native.pdf').read_bytes(),'recovery byte equality'
     evidence['positivePages']=sum(c['pages'] for c in evidence['cases'] if c['variant']=='positive')
     evidence['allGeneratedVariantPages']=sum(c['pages'] for c in evidence['cases'])

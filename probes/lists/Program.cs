@@ -19,9 +19,11 @@ File.WriteAllBytes(args[1], pdf);
 var errors = new List<object>();
 foreach (var (name, input, settings, expected) in new[]
 {
-    ("third-level", "<ol><li><ul><li><ol></ol></li></ul></li></ol>", options, "FPDF1101"),
+    // Lists nest past two levels and number from zero or below as in Chrome (wave C13; rendered below);
+    // text directly in a list and ordinals outside -999999..999999 still fail.
+    ("third-level-text", "<ol><li><ul><li><ol>Loose text</ol></li></ul></li></ol>", options, "FPDF1101"),
     ("orphan", "<li>A</li>", options, "FPDF1101"),
-    ("attribute", "<ol start='0'><li>A</li></ol>", options, "FPDF1103"),
+    ("attribute", "<ol start='1000000'><li>A</li></ol>", options, "FPDF1103"),
     // list-style-type is now a recognized, bounded property. An unsupported
     // marker VALUE must fail FPDF1202 (rather than the old unknown-property
     // FPDF1201); keep checking the exact diagnostic and untouched destination.
@@ -41,6 +43,17 @@ foreach (var (name, input, settings, expected) in new[]
         errors.Add(new { name, code = error.Code, sourceOffset = error.SourceOffset, outputUnchanged = true });
     }
 }
+var rendered = new List<string>();
+foreach (var (name, input) in new[]
+{
+    ("third-level", "<ol><li>A<ul><li>B<ol><li>C<ul><li>D</li></ul></li></ol></li></ul></li></ol>"),
+    ("zero-start", "<ol start='0'><li>A</li></ol>"),
+    ("negative-value", "<ol><li value='-2'>A</li></ol>")
+})
+{
+    if (!Convert(input, options).AsSpan().StartsWith("%PDF-"u8)) throw new InvalidOperationException("Expected a PDF: " + name);
+    rendered.Add(name);
+}
 using (var output = new MemoryStream())
 {
     output.Write("sentinel"u8); output.Position = 2;
@@ -52,5 +65,5 @@ using (var output = new MemoryStream())
     }
 }
 if (!Convert(html, options).AsSpan().SequenceEqual(pdf)) throw new InvalidOperationException("Success/failure/success differs");
-Console.WriteLine(JsonSerializer.Serialize(new { bytes = pdf.Length, errors, recoveryByteEquality = true }));
+Console.WriteLine(JsonSerializer.Serialize(new { bytes = pdf.Length, errors, rendered, recoveryByteEquality = true }));
 return 0;

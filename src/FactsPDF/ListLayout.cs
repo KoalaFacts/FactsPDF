@@ -1,30 +1,66 @@
-using System.Globalization;
-using System.Text;
-
 namespace FactsPDF;
 
-internal sealed record ListMarker(string? Text, TextStyle Style, double Width, int SourceOffset, ListMarkerKind Kind, bool Inside = false);
+/// <summary>
+/// One list item's marker as laid out (CSS Lists 3 with Chrome's geometry). <paramref name="Text"/> is the
+/// painted marker string ("1.", "a.", the string of a string type or ::marker content, without the trailing
+/// spaces that end the marker box but paint nothing), or null for a symbol (disc, circle, square). The marker box ends where the item's border box starts
+/// (outside) or where the item's first-line text starts (inside); <paramref name="Lead"/> is the distance
+/// from that end back to where the marker is painted from: the text's advance rounded up to Chrome's
+/// 1/64 px layout unit, or for a symbol outside, the symbol's offset from the box end (its size from the
+/// font's whole-pixel ascent, as Blink's list marker draws it), and inside, the advance the symbol
+/// takes on the line. <paramref name="Width"/> is the text advance or the symbol's side,
+/// <paramref name="Rise"/> the symbol's top above the baseline. A marker that an item hangs on a line
+/// inside a nested list (<paramref name="Deferred"/>) is placed from its own item's edge, carried in
+/// <see cref="RightX"/>; <paramref name="Outer"/> chains a second marker on the same line.
+/// </summary>
+internal sealed record ListMarker(string? Text, TextStyle Style, double Width, int SourceOffset, ListMarkerKind Kind,
+    bool Inside, double Lead, double Rise, BlockNode Item, bool Deferred = false, ListMarker? Outer = null)
+{
+    /// <summary>The x where a deferred marker's box ends (its item's border-box left), or NaN for the line's own item.</summary>
+    internal double RightX { get; init; } = double.NaN;
+}
 
-// Explicit bounded CSS marker kinds. No generated content, counter CSS, or
-// network/font inference. The index is local to each list; li may override the
-// inherited type without changing its siblings' counter positions.
+/// <summary>A list item's ::marker as the cascade computed it: its text style, and its content evaluated
+/// (null for normal, the empty string for none or an empty string).</summary>
+internal sealed record MarkerOverride(TextStyle Style, string? Text);
+
+// The predefined list-style-type values FactsPDF prints. The index is local to each list; li may override
+// the inherited type without changing its siblings' counter positions.
 internal static class ListMarkerTypes
 {
     internal const int MaxOrdinal = 999_999;
 
+    internal const string SupportedTypes =
+        "disc, circle, square, decimal, decimal-leading-zero, lower/upper-alpha, lower/upper-latin, lower/upper-roman, lower-greek, " +
+        "armenian, upper/lower-armenian, georgian, cjk-decimal, cjk-earthly-branch, cjk-heavenly-stem, hiragana, katakana, " +
+        "hiragana-iroha, katakana-iroha, a string or none";
+
+    /// <summary>Parses a compiled list-style-type value: a keyword, or a string written as a leading quote and its text.</summary>
     internal static ListMarkerKind Parse(string value, int offset) => value switch
     {
+        _ when value.Length > 0 && value[0] == '"' => ListMarkerKind.String,
         "disc" => ListMarkerKind.Disc,
         "circle" => ListMarkerKind.Circle,
         "square" => ListMarkerKind.Square,
         "decimal" => ListMarkerKind.Decimal,
-        "lower-alpha" => ListMarkerKind.LowerAlpha,
-        "upper-alpha" => ListMarkerKind.UpperAlpha,
+        "decimal-leading-zero" => ListMarkerKind.DecimalLeadingZero,
+        "lower-alpha" or "lower-latin" => ListMarkerKind.LowerAlpha,
+        "upper-alpha" or "upper-latin" => ListMarkerKind.UpperAlpha,
         "lower-roman" => ListMarkerKind.LowerRoman,
         "upper-roman" => ListMarkerKind.UpperRoman,
+        "lower-greek" => ListMarkerKind.LowerGreek,
+        "armenian" or "upper-armenian" => ListMarkerKind.Armenian,
+        "lower-armenian" => ListMarkerKind.LowerArmenian,
+        "georgian" => ListMarkerKind.Georgian,
+        "cjk-decimal" => ListMarkerKind.CjkDecimal,
+        "cjk-earthly-branch" => ListMarkerKind.CjkEarthlyBranch,
+        "cjk-heavenly-stem" => ListMarkerKind.CjkHeavenlyStem,
+        "hiragana" => ListMarkerKind.Hiragana,
+        "katakana" => ListMarkerKind.Katakana,
+        "hiragana-iroha" => ListMarkerKind.HiraganaIroha,
+        "katakana-iroha" => ListMarkerKind.KatakanaIroha,
         "none" => ListMarkerKind.None,
-        _ => throw new FactsPdfException("FPDF1202",
-            "list-style-type supports disc, circle, square, decimal, lower/upper-alpha, lower/upper-roman or none.", offset)
+        _ => throw new FactsPdfException("FPDF1202", $"list-style-type supports {SupportedTypes}.", offset)
     };
 
     // The HTML rendering section's presentational hints for the type attribute: ol[type="1"],
@@ -59,71 +95,84 @@ internal static class ListMarkerTypes
         }, offset);
     }
 
-    internal static string? MarkerText(ListMarkerKind kind, int ordinal, int offset)
+    /// <summary>The counter style a counter marker kind prints in, or null for a symbol, a string or none.</summary>
+    internal static string? CounterStyle(ListMarkerKind kind) => kind switch
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ordinal);
-        return kind switch
-        {
-            ListMarkerKind.Disc or ListMarkerKind.Circle or ListMarkerKind.Square or ListMarkerKind.None => null,
-            ListMarkerKind.Decimal => ordinal.ToString(CultureInfo.InvariantCulture) + ".",
-            ListMarkerKind.LowerAlpha => Alphabetic(ordinal, false) + ".",
-            ListMarkerKind.UpperAlpha => Alphabetic(ordinal, true) + ".",
-            ListMarkerKind.LowerRoman => Roman(ordinal, offset).ToLowerInvariant() + ".",
-            ListMarkerKind.UpperRoman => Roman(ordinal, offset) + ".",
-            _ => throw new InvalidOperationException("Unknown list marker.")
-        };
-    }
+        ListMarkerKind.Decimal => "decimal",
+        ListMarkerKind.DecimalLeadingZero => "decimal-leading-zero",
+        ListMarkerKind.LowerAlpha => "lower-alpha",
+        ListMarkerKind.UpperAlpha => "upper-alpha",
+        ListMarkerKind.LowerRoman => "lower-roman",
+        ListMarkerKind.UpperRoman => "upper-roman",
+        ListMarkerKind.LowerGreek => "lower-greek",
+        ListMarkerKind.Armenian => "armenian",
+        ListMarkerKind.LowerArmenian => "lower-armenian",
+        ListMarkerKind.Georgian => "georgian",
+        ListMarkerKind.CjkDecimal => "cjk-decimal",
+        ListMarkerKind.CjkEarthlyBranch => "cjk-earthly-branch",
+        ListMarkerKind.CjkHeavenlyStem => "cjk-heavenly-stem",
+        ListMarkerKind.Hiragana => "hiragana",
+        ListMarkerKind.Katakana => "katakana",
+        ListMarkerKind.HiraganaIroha => "hiragana-iroha",
+        ListMarkerKind.KatakanaIroha => "katakana-iroha",
+        _ => null
+    };
 
-    private static string Alphabetic(int ordinal, bool upper)
+    /// <summary>
+    /// The marker string of an item: the ordinal in the kind's counter style followed by the style's
+    /// suffix ("3. ", "iv. ", "三、"), the string of a string type, or null for a symbol and none.
+    /// </summary>
+    internal static string? MarkerText(ListMarkerKind kind, int ordinal, int offset, string? markerString = null)
     {
-        var chars = new StringBuilder(8);
-        while (ordinal > 0)
-        {
-            ordinal--;
-            chars.Insert(0, (char)((upper ? 'A' : 'a') + ordinal % 26));
-            ordinal /= 26;
-        }
-        return chars.ToString();
-    }
-
-    private static string Roman(int ordinal, int offset)
-    {
-        // The classic Roman subset is unambiguous only for 1..3999.
-        if (ordinal > 3999)
-            throw new FactsPdfException("FPDF1202",
-                "Roman list marker exceeds the supported 1..3999 range.", offset);
-        var result = new StringBuilder(16);
-        foreach (var (value, label) in new (int Value, string Label)[]
-        {
-            (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
-            (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
-            (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")
-        })
-        {
-            while (ordinal >= value)
-            {
-                result.Append(label);
-                ordinal -= value;
-            }
-        }
-        return result.ToString();
+        if (kind == ListMarkerKind.String) return markerString ?? "";
+        if (CounterStyle(kind) is not { } style) return null;
+        return CounterStyles.Format(ordinal, style, offset) + CounterStyles.Suffix(style);
     }
 }
 
 /// <summary>Per-layout marker metadata. Parsed trees remain reusable and unmodified.</summary>
 internal sealed class ListLayout
 {
+    private const double PixelsPerPoint = 4d / 3;
     private readonly Dictionary<Paragraph, ListMarker> markers = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<BlockNode, IReadOnlyList<BlockChild>> children = new(ReferenceEqualityComparer.Instance);
+    // Items whose marker hangs on a line inside a nested list, and their border-box left once laid out.
+    private HashSet<BlockNode>? deferredItems;
+    private Dictionary<BlockNode, double>? itemRights;
 
-    internal ListMarker? Marker(Paragraph paragraph) => markers.GetValueOrDefault(paragraph);
+    internal ListMarker? Marker(Paragraph paragraph) =>
+        markers.TryGetValue(paragraph, out var marker) ? deferredItems is null ? marker : Resolve(marker) : null;
     internal IReadOnlyList<BlockChild> Children(BlockNode node) => children.GetValueOrDefault(node) ?? node.Children;
+
+    /// <summary>Records where a list item's border box starts, for a marker it hangs on a nested list's line.</summary>
+    internal void EnterItem(BlockNode item, double borderLeft)
+    {
+        if (deferredItems is not null && deferredItems.Contains(item))
+            (itemRights ??= new(ReferenceEqualityComparer.Instance))[item] = borderLeft;
+    }
+
+    private ListMarker Resolve(ListMarker marker)
+    {
+        var outer = marker.Outer is null ? null : Resolve(marker.Outer);
+        if (!marker.Deferred && ReferenceEquals(outer, marker.Outer)) return marker;
+        var right = marker.Deferred && itemRights is not null && itemRights.TryGetValue(marker.Item, out var x) ? x : marker.RightX;
+        return marker with { Outer = outer, RightX = right };
+    }
+
+    // A second marker on a line (an outer item's marker on the first line of its nested list) goes after
+    // the line's own one in the chain; the innermost item's marker is the line's own.
+    private void Attach(Paragraph paragraph, ListMarker marker)
+    {
+        if (markers.TryGetValue(paragraph, out var existing)) markers[paragraph] = marker with { Outer = existing };
+        else markers.Add(paragraph, marker);
+    }
 
     internal static ListLayout? Prepare(DocumentRoot root, PdfOptions options, CancellationToken cancellation)
     {
         if (!root.HasLists) return null;
         var result = new ListLayout();
         var widths = new Dictionary<(FontRole Role, int Scalar), double>();
+        var styles = new Dictionary<TextStyle, TextStyle>(ReferenceEqualityComparer.Instance);
         foreach (var child in Descendants(root.Children, cancellation))
         {
             if (child is not BlockNode list || list.Name is not ("ol" or "ul" or "menu")) continue;
@@ -134,25 +183,72 @@ internal sealed class ListLayout
             var listItems = 0;
             for (var index = 0; index < list.Children.Count; index++)
                 if (!((BlockNode)list.Children[index]).BoxStyle.HasItems) listItems++;
-            long ordinal = list.ListStart ?? (list.ListReversed ? listItems : 1);
+            // The list-item counter before the first item: the ol start (or for reversed, one past the item
+            // count) less one step. Each item steps it by one (minus one when reversed), or by its own
+            // counter-increment of list-item, then counter-set of list-item and the value attribute set it.
+            var reversed = list.ListReversed;
+            long counter = reversed ? (list.ListStart ?? listItems) + 1L : (list.ListStart ?? 1) - 1L;
             for (var index = 0; index < list.Children.Count; index++)
             {
                 cancellation.ThrowIfCancellationRequested();
                 var item = (BlockNode)list.Children[index];
                 if (item.BoxStyle.HasItems) continue;
-                if (item.ListValue.HasValue) ordinal = item.ListValue.Value;
-                if (ordinal < 1 || ordinal > ListMarkerTypes.MaxOrdinal)
+                var ops = item.BoxStyle.Counters;
+                var increment = ListItemValue(ops.Increment);
+                var set = ListItemValue(ops.Set);
+                if (reversed && (increment.HasValue || set.HasValue))
+                    throw new FactsPdfException("FPDF1201",
+                        "counter-increment or counter-set of list-item on an item of a reversed ol is not supported.", item.SourceOffset);
+                counter += increment ?? (reversed ? -1 : 1);
+                if (set.HasValue) counter = set.Value;
+                if (item.ListValue.HasValue) counter = item.ListValue.Value;
+                if (counter < -ListMarkerTypes.MaxOrdinal || counter > ListMarkerTypes.MaxOrdinal)
                     throw new FactsPdfException("FPDF1103",
-                        "Ordered-list numbering exceeds the supported positive range.", item.SourceOffset);
-                var itemOrdinal = (int)ordinal;
-                ordinal += list.ListReversed ? -1 : 1;
+                        "List numbering exceeds the supported range -999999..999999.", item.SourceOffset);
+                var itemOrdinal = (int)counter;
                 var kind = item.BoxStyle.MarkerKind;
-                // list-style:none suppresses painting only, never counting.
-                if (kind == ListMarkerKind.None) continue;
-                var text = ListMarkerTypes.MarkerText(kind, itemOrdinal, item.SourceOffset);
-                var width = text is null ? 0.3 * item.Style.FontSize : Measure(text, item.Style, item.SourceOffset);
+                MarkerOverride? custom = null;
+                root.MarkerStyles?.TryGetValue(item, out custom);
+                string? text;
+                if (custom?.Text is { } content) text = content;
+                else
+                {
+                    // list-style:none suppresses painting only, never counting.
+                    if (kind == ListMarkerKind.None) continue;
+                    if (kind == ListMarkerKind.Disclosure)
+                        throw new FactsPdfException("FPDF1201",
+                            "The disclosure marker is supported only on a details summary.", item.SourceOffset);
+                    text = ListMarkerTypes.MarkerText(kind, itemOrdinal, item.SourceOffset, item.BoxStyle.MarkerString?[1..]);
+                }
+                // An empty marker string generates no marker box (Chrome leaves the line as without one).
+                if (text is { Length: 0 }) continue;
+                var style = MarkerStyle(custom?.Style ?? item.Style, styles);
+                var inside = item.BoxStyle.MarkerInside;
+                ListMarker marker;
+                if (text is not null)
+                {
+                    // The suffix's trailing space is part of the marker box but has no ink: the painted run is
+                    // the text before it, so a marker run reads "1." as before.
+                    var width = Ceil64(Measure(text, style, item.SourceOffset));
+                    marker = new(text.TrimEnd(' '), style, width, item.SourceOffset, kind, inside, width, 0, item);
+                }
+                else
+                {
+                    // Blink's symbol marker: a square of (ascent * 2/3 + 1) / 2 whole pixels whose top is
+                    // 3 * (ascent - ascent * 2/3) / 2 pixels below the marker's ascent line, set ascent * 2/3
+                    // + 7 pixels left of the item's border box outside, and at the line start inside, where it
+                    // takes its size plus one pixel plus one em (in 1/64 px units, rounded down).
+                    var pixels = style.FontSize * PixelsPerPoint;
+                    var ascent = (int)AscentPixels(style, item.SourceOffset);
+                    var twoThirds = ascent * 2 / 3;
+                    var side = (twoThirds + 1) / 2;
+                    var top = 3 * (ascent - twoThirds) / 2;
+                    var lead = inside ? Floor64(side + 1 + pixels) : (twoThirds + 7) / PixelsPerPoint;
+                    marker = new(null, style, side / PixelsPerPoint, item.SourceOffset, kind, inside, lead,
+                        (ascent - top) / PixelsPerPoint, item);
+                }
                 Paragraph? paragraph = null;
-                if (item.BoxStyle.MarkerInside)
+                if (inside)
                 {
                     // An inside marker belongs to the item's own first inline
                     // paragraph, never to a block child's independent box.
@@ -165,12 +261,13 @@ internal sealed class ListLayout
                 }
                 else
                 {
-                    // Preserve the legacy outside-marker attachment and bytes. As in Chrome the marker
-                    // passes over blocks without a line (a rule) to the first line after them.
+                    // As in Chrome the marker passes over blocks without a line (a rule) to the first line
+                    // after them, and into a nested list that starts the item, whose first line it shares.
                     var rule = false;
+                    var nested = false;
                     foreach (var descendant in Descendants(item.Children, cancellation))
                     {
-                        if (descendant is BlockNode { Name: "ol" or "ul" or "menu" }) break;
+                        if (descendant is BlockNode { Name: "ol" or "ul" or "menu" }) nested = true;
                         if (descendant is TableNode leading) throw StartsWithTable(leading);
                         if (descendant is Paragraph leaf) { paragraph = leaf; break; }
                         if (descendant is BlockNode { Name: "hr" }) rule = true;
@@ -180,8 +277,13 @@ internal sealed class ListLayout
                     // rule would not reproduce.
                     if (paragraph is null && rule)
                         throw new FactsPdfException("FPDF1201",
-                            "A list item with a marker that holds a rule and no text before a nested list is not supported: Chrome places its marker beside the rule. Add text or use list-style:none.",
+                            "A list item with a marker that holds a rule and no text is not supported: Chrome places its marker beside the rule. Add text or use list-style:none.",
                             item.SourceOffset);
+                    if (paragraph is not null && nested)
+                    {
+                        marker = marker with { Deferred = true };
+                        (result.deferredItems ??= new(ReferenceEqualityComparer.Instance)).Add(item);
+                    }
                 }
                 if (paragraph is null)
                 {
@@ -191,23 +293,32 @@ internal sealed class ListLayout
                     for (var i = 0; i < item.Children.Count; i++) view.Add(item.Children[i]);
                     result.children.Add(item, view);
                 }
-                result.markers.Add(paragraph, new(text, item.Style, width, item.SourceOffset, kind, item.BoxStyle.MarkerInside));
+                result.Attach(paragraph, marker);
             }
         }
         return result;
 
+        double AscentPixels(TextStyle style, int offset)
+        {
+            var fonts = FontRoles.Chain(options, FontRoles.Role(style), offset);
+            var ratio = fonts.Count == 0 ? 0.8 : fonts[0].Ascent1000 / 1000;
+            return Math.Round(ratio * style.FontSize * PixelsPerPoint, MidpointRounding.AwayFromZero);
+        }
+
         double Measure(string text, TextStyle style, int offset)
         {
-            // TextLines.Wrap applies text-transform before glyph resolution. Measure those *same
-            // rendered glyphs*: otherwise lower-alpha + text-transform:uppercase can reserve the
-            // narrow advance of 'a.' then overflow when painting the wider 'A.'.
-            var paintedText = UnicodeCaseMapping.Transform(text, style.Transform, style.CaseLanguage, offset);
+            // ::marker has text-transform:none in Chrome's user-agent sheet, so the generated string is
+            // painted as it is. TextLines paints the same glyphs with the inherited letter-spacing (Tc)
+            // after every character, the suffix's space included, so the measure adds it as well.
             var role = FontRoles.Role(style);
             var fonts = FontRoles.Chain(options, role, offset);
             var total = 0d;
-            foreach (var scalar in paintedText)
+            for (var i = 0; i < text.Length; i++)
             {
                 cancellation.ThrowIfCancellationRequested();
+                int scalar = text[i];
+                if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+                    scalar = char.ConvertToUtf32(text[i], text[++i]);
                 if (!widths.TryGetValue((role, scalar), out var width))
                 {
                     if (fonts.Count == 0) width = 600;
@@ -220,19 +331,42 @@ internal sealed class ListLayout
                             if (glyph != 0) { chosen = font; break; }
                         }
                         if (chosen is null)
-                            throw new FactsPdfException("FPDF1504", $"No supplied {FontRoles.Name(role)} font contains list marker U+{(int)scalar:X4}.", offset);
+                            throw new FactsPdfException("FPDF1504", $"No supplied {FontRoles.Name(role)} font contains list marker U+{scalar:X4}.", offset);
                         width = chosen.Width1000(glyph);
                     }
                     widths.Add((role, scalar), width);
                 }
-                // Text markers are later rendered by TextLines using Tc;
-                // the allocated list gutter must measure the same advance or
-                // inherited tracking can move the marker into the item text.
                 total += width * style.FontSize / 1000 + style.LetterSpacing;
             }
+            // The marker is drawn by TextLines, which kerns and ligates it (Chrome kerns "T." in a marker too).
+            if (fonts.Count > 0 && fonts[0].Layout is not null && text.EnumerateRunes().All(rune => fonts[0].GlyphFor(rune.Value) != 0))
+                total += TextShaping.AdvanceChange(fonts[0], style, text);
             return total;
         }
     }
+
+    // The marker's text style: the item's (or its ::marker's) with the user-agent ::marker rules Chrome
+    // applies, text-transform:none and white-space:pre (spaces kept, no wrap), and no first-line indent.
+    private static TextStyle MarkerStyle(TextStyle source, Dictionary<TextStyle, TextStyle> cache)
+    {
+        if (cache.TryGetValue(source, out var style)) return style;
+        style = source with { Transform = TextTransform.None, FirstLineIndent = default, PreserveSpaces = true, NoWrap = true };
+        cache.Add(source, style);
+        return style;
+    }
+
+    private static int? ListItemValue(CounterOp[]? ops)
+    {
+        if (ops is null) return null;
+        int? value = null;
+        foreach (var op in ops) if (op.Name == "list-item") value = (value ?? 0) + op.Value;
+        return value;
+    }
+
+    // Chrome's layout unit is 1/64 px: a marker's inline size is its text advance rounded up to one, and
+    // an inside symbol's advance is rounded down.
+    internal static double Ceil64(double points) => Math.Ceiling(points * PixelsPerPoint * 64 - 1e-6) / 64 / PixelsPerPoint;
+    private static double Floor64(double pixels) => Math.Floor(pixels * 64 + 1e-6) / 64 / PixelsPerPoint;
 
     // A browser aligns the marker of a list item that starts with a block in a way that is not modelled.
     private static FactsPdfException StartsWithTable(TableNode table) => new("FPDF1201",

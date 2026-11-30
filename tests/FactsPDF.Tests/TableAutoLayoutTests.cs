@@ -8,7 +8,7 @@ public sealed class TableAutoLayoutTests
 {
     // The widths below are plain glyph arithmetic, so the user-agent body margin and cell padding
     // are reset and th is not bold.
-    private const string Cells = "<style>body{margin:0}td,th{padding:0;vertical-align:top;background-color:#eef3f7}th{font-weight:normal}</style>";
+    private const string Cells = "<style>body{margin:0}table{border-spacing:0}td,th{padding:0;vertical-align:top;background-color:#eef3f7}th{font-weight:normal}</style>";
 
     private static string Table(string rows, string tableStyle = "font-size:10pt", string head = "")
         => $"{Cells}<table style='{tableStyle}'>{head}<tbody>{rows}</tbody></table>";
@@ -254,16 +254,17 @@ public sealed class TableAutoLayoutTests
     [TestCase("<tbody><tr><td>A</td></tr><tr><td>A</td><td>B</td></tr></tbody>")]
     [TestCase("<thead><tr><th>A</th></tr></thead><tbody><tr><td>A</td><td>B</td></tr></tbody>")]
     [TestCase("<tbody><tr></tr></tbody>")]
-    [TestCase("<tbody><tr><td colspan=17>A</td></tr></tbody>")]
+    [TestCase("<tbody><tr><td colspan=1001>A</td></tr></tbody>")]
     public void FirstRowSetsTheColumnCountForEveryRow(string content)
         => TableStructureTests.Fails($"<table>{content}</table>", content.Contains("colspan", StringComparison.Ordinal) ? "FPDF1103" : "FPDF1101");
 
     [Test]
-    public void FirstRowAcceptsSixteenColumnsButNotSeventeen()
+    public void FirstRowAcceptsUpToAThousandColumns()
     {
+        // C12 raised the column limit from 16 to TableMarkup.MaxColumns (1000).
         string Row(int cells) => "<table><tbody><tr>" + string.Concat(Enumerable.Repeat("<td>A</td>", cells)) + "</tr></tbody></table>";
-        Assert.That(TableLayoutTests.Layout(Row(16)).Single().Runs, Has.Count.EqualTo(16));
-        TableStructureTests.Fails(Row(17), "FPDF1101");
+        Assert.That(TableLayoutTests.Layout(Row(17)).Single().Runs, Has.Count.EqualTo(17));
+        TableStructureTests.Fails(Row(1001), "FPDF1101");
     }
 
     [Test]

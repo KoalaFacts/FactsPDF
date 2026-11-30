@@ -158,9 +158,10 @@ public sealed class LetterSpacingTests
         var marker = runs.Single(run => run.Text == "1.");
         var item = runs.Single(run => run.Text == "A");
         Assert.That(marker.Width, Is.EqualTo(20.4).Within(0.001));
-        // The marker ends 0.5em (6pt) before the item at 20 page + 6 body + 30 list padding.
-        Assert.That(marker.X, Is.EqualTo(56 - 6 - 20.4).Within(0.001));
-        Assert.That(item.X - (marker.X + marker.Width), Is.EqualTo(6).Within(0.001),
+        // The marker box "1. " is three tracked glyphs (3 * (7.2 + 3) = 30.6pt, rounded up to 1/64 px) and ends
+        // at the item at 20 page + 6 body + 30 list padding, as Chrome's li-letter-spacing probe moves it.
+        Assert.That(marker.X, Is.EqualTo(56 - ListLayout.Ceil64(30.6)).Within(0.001));
+        Assert.That(item.X - (marker.X + marker.Width), Is.EqualTo(ListLayout.Ceil64(30.6) - 20.4).Within(0.001),
             "An inherited tracked decimal marker must not intrude into item content.");
         Assert.That(Encoding.Latin1.GetString(Pdf("<ol style='letter-spacing:3pt'><li>A</li></ol>")),
             Does.Contain("3 Tc"));

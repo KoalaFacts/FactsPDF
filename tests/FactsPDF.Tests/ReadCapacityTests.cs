@@ -91,7 +91,10 @@ public sealed class ReadCapacityTests
         Assert.That((onlyReversed.ListStart, onlyReversed.ListReversed), Is.EqualTo(((int?)null, true)));
         Assert.Throws<InvalidOperationException>(() => _ = new BlockNode("ol", Style, BoxStyle.Initial, 0) { ListStart = 2, ListValue = 3 });
         Assert.Throws<ArgumentOutOfRangeException>(() => _ = new BlockNode("ol", Style, BoxStyle.Initial, 0) { ListStart = 1_000_000 });
-        Assert.Throws<ArgumentOutOfRangeException>(() => _ = new BlockNode("li", Style, BoxStyle.Initial, 0) { ListValue = 0 });
+        // C13: ordinals take -999999..999999 (value=0 and negative values are valid, as in Chrome).
+        Assert.That(new BlockNode("li", Style, BoxStyle.Initial, 0) { ListValue = 0 }.ListValue, Is.EqualTo(0));
+        Assert.That(new BlockNode("li", Style, BoxStyle.Initial, 0) { ListValue = -999_999 }.ListValue, Is.EqualTo(-999_999));
+        Assert.Throws<ArgumentOutOfRangeException>(() => _ = new BlockNode("li", Style, BoxStyle.Initial, 0) { ListValue = -1_000_000 });
     }
 
     [Test]

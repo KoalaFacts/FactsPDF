@@ -10,7 +10,7 @@ public sealed class TableCellTextFlowTests
 
     private static string Cell(string declarations, string contents, string? stylesheet = null)
         => "<html><body>" + (stylesheet ?? "") +
-            "<table style='width:180pt;font-size:10pt'>" +
+            "<table style='border-spacing:0;width:180pt;font-size:10pt'>" +
             "<colgroup><col style='width:60pt'><col style='width:120pt'></colgroup>" +
             "<thead><tr><th style='font-weight:normal;padding:2pt'>KEY</th><th style='font-weight:normal;padding:2pt'>NOTES</th></tr></thead>" +
             "<tbody><tr><td style='padding:2pt'>R01</td>" +

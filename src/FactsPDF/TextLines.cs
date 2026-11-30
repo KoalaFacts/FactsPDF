@@ -18,9 +18,17 @@ internal static class TextLines
     // like an atom's and Width1000 holds the width of its edges in points, but line breaking sees
     // through it (the break analysis runs over the text and atoms alone).
     internal enum GlyphKind : byte { Text, Atom, BoxStart, BoxEnd }
+    // Shaping (ShapingChunker) fills GlyphId with the glyph drawn, Width1000 with its advance (zero for a
+    // LigatureTail, a character joined into the ligature glyph before it) and Kern1000 with the kerning
+    // Chrome adds after it (HarfBuzz puts a pair's adjustment on the first glyph's advance). ShapeBreak
+    // marks a glyph inserted after shaping (a soft hyphen's hyphen, an ellipsis), shaped on its own. The
+    // kerning is a float and the two marks share a byte, so a glyph stays 40 bytes.
     internal readonly record struct Glyph(int Scalar, TextStyle Style, PdfFont? Font, double Width1000, int SourceOffset = -1,
-        GlyphKind Kind = GlyphKind.Text)
+        GlyphKind Kind = GlyphKind.Text, ushort GlyphId = 0, float Kern1000 = 0, byte Shaping = 0)
     {
+        internal const byte TailMark = 1, BreakMark = 2;
+        internal bool LigatureTail => (Shaping & TailMark) != 0;
+        internal bool ShapeBreak => (Shaping & BreakMark) != 0;
         internal bool IsAtom => Kind == GlyphKind.Atom;
         internal bool IsBoxEdge => Kind >= GlyphKind.BoxStart;
         internal bool IsFixedWidth => Kind != GlyphKind.Text;
@@ -28,12 +36,20 @@ internal static class TextLines
         // PDF Tc adds fixed character spacing after each shown glyph, across
         // ASCII and embedded CID TrueType font runs. Layout must count the
         // identical advance before wrapping, centring or underlining.
-        public double Width => IsFixedWidth ? Width1000 : Style.FontSize * Width1000 / 1000 + Style.LetterSpacing
+        public double Width => IsFixedWidth ? Width1000 : Style.FontSize * (Width1000 + Kern1000) / 1000 + Style.LetterSpacing
             + (Scalar == 32 ? Style.WordSpacing : 0);
+        /// <summary>The kerning after this glyph in points.</summary>
+        internal double Kern => Style.FontSize * Kern1000 / 1000;
     }
     // An inline image placed on a line: its geometry and the height of its outer box's top above
     // the line's baseline, in the line's glyph order.
-    internal readonly record struct InlineAtom(ImageNode Node, ImageLayout.Geometry Geometry, double Top, string? LinkUri);
+    // An inline-block's atom has no image node: Block holds its laid-out content and Geometry its margin box.
+    internal readonly record struct InlineAtom(ImageNode? Node, ImageLayout.Geometry Geometry, double Top, string? LinkUri,
+        InlineBlocks.Laid? Block = null)
+    {
+        internal int SourceOffset => Node?.SourceOffset ?? Block!.SourceOffset;
+        internal InlineVerticalAlign Align => Node?.BoxStyle.InlineAlign ?? Block!.Align;
+    }
     // Glyph and atom storage is borrowed until the next MoveNext. Each consumer copies
     // every placed text run before advancing; the iterator reuses its glyph storage.
     // One line's piece of an inline box: its baseline Shift above the line's baseline (negative lowers
@@ -45,6 +61,9 @@ internal static class TextLines
         internal InlineBox Box;
         internal double Shift, Ascent, Descent, MarginLeft, MarginRight, PaddingTop, PaddingBottom;
         internal bool Continued;
+        // The piece starts a box that a block split earlier in the paragraph flow (an InlineBoxRun
+        // continuation): like a continued piece it has no left margin, border or padding.
+        internal bool Continuation;
         internal double Relative, SubAscent, SubDescent;
         internal int Parent, Root;
         internal bool Deferred;
@@ -79,7 +98,8 @@ internal static class TextLines
     /// </summary>
     internal static void AppendLine(Line line, double x, double baseline, List<PlacedText> target,
         Action<int, int> charge, CancellationToken cancellation, int sourceOffset = -1,
-        List<PlacedImage>? images = null, double topOrigin = 0, RunKind kind = RunKind.Content)
+        List<PlacedImage>? images = null, double topOrigin = 0, RunKind kind = RunKind.Content,
+        List<PlacedDisc>? discs = null)
     {
         // Tagged PDF: a run ends where the structural owner of its glyphs changes, so every run belongs to
         // one structure element. Without a structure runs coalesce by style and font alone.
@@ -102,7 +122,7 @@ internal static class TextLines
             var fragment = line.Fragments![index];
             var box = fragment.Box;
             if (box.Style.Visibility != TextVisibility.Visible) return;
-            var omitLeft = fragment.Continued;
+            var omitLeft = fragment.Continued || fragment.Continuation;
             var boxLeft = omitLeft ? left : left + fragment.MarginLeft;
             var boxRight = continues ? right : right - fragment.MarginRight;
             var baselineY = baseline + fragment.Shift;
@@ -149,10 +169,18 @@ internal static class TextLines
                 x += hidden; start = stop;
                 continue;
             }
+            if (first.IsAtom && line.Atoms![atom].Block is { } block)
+            {
+                var placedBlock = line.Atoms[atom++];
+                InlineBlocks.Place(block, x, baseline + placedBlock.Top, topOrigin, target, images, discs, charge, cancellation);
+                x += first.Width;
+                start++;
+                continue;
+            }
             if (first.IsAtom)
             {
                 var placed = line.Atoms![atom++];
-                var node = placed.Node;
+                var node = placed.Node!;
                 if (node.Style.Visibility != TextVisibility.Visible) { x += first.Width; start++; continue; }
                 if (images is null) throw new InvalidOperationException("A line with inline images needs an image target.");
                 var geometry = placed.Geometry;
@@ -177,8 +205,10 @@ internal static class TextLines
                 start++;
                 continue;
             }
-            // A word break opportunity has no ink and no advance: it only ended the line segment.
-            if (first.Scalar == WordBreakOpportunity) { start++; continue; }
+            // A word break opportunity has no ink and no advance: it only ended the line segment. A zero width
+            // non-joiner ends a run too, so the run's text, shaped on its own when it is written, cannot form the
+            // ligature it prevents.
+            if (first.Scalar is WordBreakOpportunity or ZeroWidthNonJoiner) { start++; continue; }
             // Charge each real decoration path before retaining the run;
             // a combined underline/strike/overline uses up to three commands.
             charge(1 + TextDecorationCommands.Count(first.Style.Decoration)
@@ -190,7 +220,11 @@ internal static class TextLines
             }
             while (first.Scalar != 9 && end < line.Glyphs.Count && line.Glyphs[end].Kind == GlyphKind.Text && TextStyle.PaintsAlike(line.Glyphs[end].Style, first.Style)
                 && ReferenceEquals(line.Glyphs[end].Font, first.Font) && line.Glyphs[end].Scalar != 9
-                && line.Glyphs[end].Scalar != WordBreakOpportunity
+                && line.Glyphs[end].Scalar != WordBreakOpportunity && line.Glyphs[end].Scalar != ZeroWidthNonJoiner
+                // A glyph inserted after shaping (a soft hyphen's hyphen, an ellipsis) starts a run of its own, so no
+                // kerning or ligature forms across it; a font without layout tables needs no boundary (same bytes as
+                // before shaping existed), and the run's own first glyph may start one.
+                && (end == start || !line.Glyphs[end].ShapeBreak || first.Font?.Layout is null)
                 && (structure is null || structure.HolderAt(line.Glyphs[end].SourceOffset) == structure.HolderAt(first.SourceOffset)))
             {
                 if ((end & 255) == 0) cancellation.ThrowIfCancellationRequested();
@@ -211,6 +245,7 @@ internal static class TextLines
                 });
             // Only default-ignorable characters: nothing to paint, just their (zero) advance.
             if (text.Length == 0) { x += width; start = end; continue; }
+            if (first.Scalar != 9 && first.Font?.Layout is not null) CheckShapedRun(line.Glyphs, start, end, text, first, sourceOffset);
             // Page furniture is appended after layout, when no structure is active, and is an artifact all the same.
             var runBaseline = baseline + shift;
             var owner = kind == RunKind.Artifact ? RunOwner.Artifact : structure is null ? RunOwner.Unowned : kind switch
@@ -230,6 +265,43 @@ internal static class TextLines
 
     [ThreadStatic] private static List<(int Fragment, double Left, int ImageIndex)>? OpenFragments;
 
+    internal const int ZeroWidthNonJoiner = 0x200C;
+
+    // The PDF writer shapes each run's text on its own (TextShaping.ShapeRun), so the run must shape alone exactly as
+    // it did in the paragraph: the same glyphs, ligatures and kerning between its glyphs (the last glyph's kerning
+    // reaches the next run, whose position already holds it). They differ only where Chrome shapes across an
+    // element boundary that paints differently, most often a ligature such as "fi" whose letters have different
+    // colours or links: Chrome draws the joined glyph in the first element's style, which a run cannot express.
+    private static void CheckShapedRun(List<Glyph> glyphs, int start, int end, string text, Glyph first, int sourceOffset)
+    {
+        var alone = TextShaping.ShapeRun(first.Font!, first.Style, text);
+        var k = 0;
+        var previous = -1;
+        var matches = true;
+        for (var i = start; i < end && matches; i++)
+        {
+            var glyph = glyphs[i];
+            if (IsInvisible(glyph.Scalar)) continue;
+            if (k >= alone.Count) { matches = false; break; }
+            var shaped = alone[k];
+            matches = (glyph.GlyphId == 0 || glyph.GlyphId == shaped.GlyphId) && glyph.LigatureTail == shaped.LigatureTail
+                && (previous < 0 || glyphs[previous].Kern1000 == alone[k - 1].Kern1000);
+            previous = i; k++;
+        }
+        // A ligature that the next run's first letter joins ends this run with a glyph the run cannot show alone.
+        for (var i = end; matches && i < glyphs.Count; i++)
+        {
+            if (glyphs[i].Kind == GlyphKind.Text && IsInvisible(glyphs[i].Scalar)) continue;
+            if (glyphs[i].IsBoxEdge && glyphs[i].Width1000 == 0) continue;
+            matches = !(glyphs[i].Kind == GlyphKind.Text && glyphs[i].LigatureTail);
+            break;
+        }
+        if (matches) return;
+        throw new FactsPdfException("FPDF1305",
+            $"Chrome shapes \"{text}\" together with the text next to it across an element boundary that paints differently (a ligature such as \"fi\" whose letters have different styles or links, or kerning that differs alone); FactsPDF cannot draw that glyph in two styles. Put U+200C ZERO WIDTH NON-JOINER (&zwnj;) between the letters, or give both sides the same style.",
+            first.SourceOffset >= 0 ? first.SourceOffset : sourceOffset);
+    }
+
     /// <summary>
     /// Ends a line that overflows its box (text-overflow:ellipsis) with an ellipsis: the glyphs that fit beside
     /// it stay. Chrome draws U+2026 where the font has it and three full stops otherwise.
@@ -241,10 +313,11 @@ internal static class TextLines
         if (glyphs.Count == 0) return line;
         var style = glyphs[^1].Style;
         Glyph[] ellipsis;
-        try { ellipsis = [Resolve(0x2026, style, sourceOffset, options, resolved)]; }
+        // Chrome shapes the ellipsis on its own, after the text it ends.
+        try { ellipsis = [Resolve(0x2026, style, sourceOffset, options, resolved) with { Shaping = Glyph.BreakMark }]; }
         catch (FactsPdfException failure) when (failure.Code is "FPDF1504" or "FPDF1301")
         {
-            var stop = Resolve('.', style, sourceOffset, options, resolved);
+            var stop = Resolve('.', style, sourceOffset, options, resolved) with { Shaping = Glyph.BreakMark };
             ellipsis = [stop, stop, stop];
         }
         var ellipsisWidth = ellipsis.Sum(glyph => glyph.Width);
@@ -254,6 +327,17 @@ internal static class TextLines
         {
             width -= glyphs[^1].Width;
             glyphs.RemoveAt(glyphs.Count - 1);
+        }
+        // The text now ends before the ellipsis, so its last glyph loses the kerning to what followed it.
+        for (var g = glyphs.Count - 1; g >= 0; g--)
+        {
+            if (glyphs[g].IsBoxEdge || glyphs[g].Kind == GlyphKind.Text && IsInvisible(glyphs[g].Scalar)) continue;
+            if (glyphs[g].Kind == GlyphKind.Text && glyphs[g].Kern1000 != 0)
+            {
+                width -= glyphs[g].Kern;
+                glyphs[g] = glyphs[g] with { Kern1000 = 0 };
+            }
+            break;
         }
         glyphs.AddRange(ellipsis);
         return line with { Width = width + ellipsisWidth };
@@ -266,8 +350,10 @@ internal static class TextLines
         foreach (var run in paragraph.Runs)
         {
             cancellation.ThrowIfCancellationRequested();
-            if (run is InlineImageRun) return true;
-            if (run is InlineBoxRun { IsStart: true } boxRun && boxRun.Box.HasHorizontalEdge) return true;
+            if (run is InlineImageRun or InlineBlockRun) return true;
+            // A continuation start has no start edge; the end of a split box has only its end edge.
+            if (run is InlineBoxRun { IsStart: true, Continuation: false } boxRun && boxRun.Box.HasHorizontalEdge) return true;
+            if (run is InlineBoxRun { IsStart: false } endRun && endRun.Box.HasEndEdge) return true;
             if (run.IsBreak) continue;
             foreach (var character in run.Text)
             {
@@ -372,6 +458,10 @@ internal static class TextLines
         private bool firstLine;
         private GlyphReader reader;
         private bool readerDone;
+        // Kerning and ligatures (TextShaping), and whether the current line began at a safe break (one that
+        // split no kerned pair or ligature), which decides whether Chrome may move an overflowing break back.
+        private ShapingChunker chunker;
+        private bool lineStartSafe;
 
         private Line Current { get; set; }
 
@@ -416,7 +506,7 @@ internal static class TextLines
             atoms?.Clear();
             fragments.Clear(); openBoxes.Clear(); boxStack.Clear(); atomShifts.Clear();
             paragraph = null!; options = null!; resolved = null!; firstMarker = null;
-            Current = default; cancellation = default; reader = default;
+            Current = default; cancellation = default; reader = default; chunker = default;
             if (all.Capacity <= MaxPooledGlyphs && current.Capacity <= MaxPooledGlyphs) pooled = this;
         }
 
@@ -466,6 +556,8 @@ internal static class TextLines
             analyzedCount = 0;
             next = 0;
             readerDone = false;
+            chunker = default;
+            lineStartSafe = true;
             reader = new GlyphReader(paragraph, options, resolved, containingWidth, cancellation);
             var style = paragraph.Style;
             analyzer.Reset(style.LineBreak,
@@ -493,6 +585,7 @@ internal static class TextLines
                 else readerDone = true;
             }
             analyzer.Append(chunk[..added], readerDone, cancellation);
+            chunker.Advance(all, readerDone);
         }
 
         // The opportunity before glyph i: the analyzer's, except that break-spaces gives one after every preserved
@@ -532,10 +625,10 @@ internal static class TextLines
             return -1;
         }
 
-        // Whether glyph `index` exists, with its break decision final.
+        // Whether glyph `index` exists, with its break decision and its shaping final.
         private bool Has(int index)
         {
-            while (!readerDone && !Final(index)) Fill();
+            while (!readerDone && (!Final(index) || index >= chunker.Shaped)) Fill();
             return index < all.Count;
         }
 
@@ -560,6 +653,7 @@ internal static class TextLines
             while (remove < drop && (analyzed[remove] < 0 || analyzed[remove] < droppedTexts)) remove++;
             all.RemoveRange(0, remove);
             analyzed.RemoveRange(0, remove);
+            chunker.Rebase(remove);
             for (var j = 0; j < analyzed.Count; j++) if (analyzed[j] >= 0) analyzed[j] -= droppedTexts;
             analyzedCount -= droppedTexts;
             next -= remove;
@@ -602,6 +696,9 @@ internal static class TextLines
             var fit = 0d;      // width up to the last glyph that cannot hang
             var total = 0d;    // width including hanging spaces
             var lastBreak = -1;
+            // The break opportunity before the last one, and the line's width without hanging spaces at the last.
+            var previousBreak = -1;
+            var lastBreakFit = 0d;
             // The first soft hyphen whose hyphen does not fit: where nothing fits, Chrome still breaks there.
             var overflowingHyphen = -1;
             var end = -1;
@@ -624,7 +721,11 @@ internal static class TextLines
                 if (i > start && MayWrapBefore(i))
                 {
                     var before = all[PrevText(i)];
-                    if (before.Scalar != 0xAD || fit + HyphenWidth(before) <= capacity) lastBreak = i;
+                    if (before.Scalar != 0xAD || fit + HyphenWidth(before) <= capacity)
+                    {
+                        if (lastBreak > start) previousBreak = lastBreak;
+                        lastBreak = i; lastBreakFit = fit;
+                    }
                     else if (overflowingHyphen < 0) overflowingHyphen = i;
                 }
                 var advance = Advance(glyph, offset + total);
@@ -632,7 +733,19 @@ internal static class TextLines
                 var candidate = hangs ? fit : total + advance;
                 if (!glyph.Style.NoWrap && candidate > capacity)
                 {
-                    if (lastBreak > start) { end = lastBreak; next = lastBreak; soft = true; break; }
+                    if (lastBreak > start)
+                    {
+                        // Chrome measures with the kerning across the break and then shapes the line's end again,
+                        // which drops that kerning; when the line then overflows it moves back one opportunity,
+                        // unless no safe break lies between the line's start and this break (ShapingLineBreaker
+                        // then reshapes the whole line and keeps it).
+                        var chosen = lastBreak;
+                        if (previousBreak > start && UnsafeBreak(lastBreak) && SafeBreakBefore(start, lastBreak)
+                            && KernCarrier(lastBreak) is var carrier && carrier >= start && !Hangs(all[carrier])
+                            && lastBreakFit - all[carrier].Kern > capacity)
+                            chosen = previousBreak;
+                        end = chosen; next = chosen; soft = true; break;
+                    }
                     if (overflowingHyphen > start) { end = overflowingHyphen; next = overflowingHyphen; soft = true; break; }
                     if (i > start && glyph.Kind != GlyphKind.BoxEnd && (glyph.Style.EmergencyBreak || glyph.Style.BreakAnywhere))
                     {
@@ -643,6 +756,9 @@ internal static class TextLines
                 if (!hangs) fit = total;
             }
             if (end < 0) { end = all.Count; next = all.Count; }
+            // A break inside a ligature splits it: both sides are shaped again on their own, as Chrome does.
+            var unsafeEnd = soft && end < all.Count && UnsafeBreak(end);
+            if (unsafeEnd && all[end].LigatureTail) SplitLigature(end);
             // The line is glyphs [start, end): copy them, fixing each tab's advance to its stop, and drop the
             // collapsible spaces at its end.
             current.Clear();
@@ -658,6 +774,20 @@ internal static class TextLines
                 current.Add(glyph);
                 width += glyph.Width;
             }
+            // The kerning of the line's last glyph pointed at the next line's first one: the line's end is shaped
+            // without it.
+            for (var g = current.Count - 1; g >= 0; g--)
+            {
+                var glyph = current[g];
+                if (glyph.Kind == GlyphKind.Text && IsInvisible(glyph.Scalar) || glyph.IsBoxEdge && glyph.Width1000 == 0) continue;
+                if (glyph.Kind == GlyphKind.Text && glyph.Kern1000 != 0)
+                {
+                    width -= glyph.Kern;
+                    current[g] = glyph with { Kern1000 = 0 };
+                }
+                break;
+            }
+            lineStartSafe = !unsafeEnd;
             // A soft hyphen that ends the line becomes a visible hyphen.
             var hyphenAt = soft && end > start ? PrevText(end) : -1;
             if (hyphenAt >= start && all[hyphenAt].Scalar == 0xAD)
@@ -686,6 +816,47 @@ internal static class TextLines
             return soft;
         }
 
+        // The glyph whose kerning reaches glyph i: the nearest one before it, stepping over default-ignorable
+        // characters and zero-width inline box edges as shaping does; -1 when that is no text.
+        private int KernCarrier(int i)
+        {
+            for (var j = i - 1; j >= 0; j--)
+            {
+                var glyph = all[j];
+                if (glyph.Kind == GlyphKind.Text && IsInvisible(glyph.Scalar) || glyph.IsBoxEdge && glyph.Width1000 == 0) continue;
+                return glyph.Kind == GlyphKind.Text ? j : -1;
+            }
+            return -1;
+        }
+
+        // Whether a break before glyph i splits shaped text: a kerned pair or a ligature (HarfBuzz's unsafe to break).
+        private bool UnsafeBreak(int i)
+        {
+            if (all[i].Kind == GlyphKind.Text && all[i].LigatureTail) return true;
+            var carrier = KernCarrier(i);
+            return carrier >= 0 && all[carrier].Kern1000 != 0;
+        }
+
+        // Whether a safe break lies at the line's start or between it and glyph `end` (Chrome's first safe offset).
+        private bool SafeBreakBefore(int start, int end)
+        {
+            if (lineStartSafe) return true;
+            for (var k = start + 1; k < end; k++) if (!UnsafeBreak(k)) return true;
+            return false;
+        }
+
+        // Splits the ligature a line break falls inside: the glyphs before the break are shaped on their own (with
+        // the glyph that kerns into them), and shaping starts again at the break for the next line.
+        private void SplitLigature(int end)
+        {
+            var head = end - 1;
+            while (head > 0 && (all[head].LigatureTail || all[head].Kind == GlyphKind.Text && IsInvisible(all[head].Scalar))) head--;
+            var from = KernCarrier(head) is var carrier && carrier >= 0 && TextShaping.SameFont(all[carrier], all[head]) ? carrier : head;
+            ShapingChunker.ShapeRange(all, from, end);
+            chunker.Restart(end);
+            chunker.Advance(all, readerDone);
+        }
+
         // The width of the unbreakable segment that starts at glyph `start`, without its hanging spaces.
         private double FirstSegmentWidth(int start)
         {
@@ -701,10 +872,11 @@ internal static class TextLines
         // The hyphen a line that breaks at a soft hyphen ends with: U+2010 where the font has it, else a hyphen-minus.
         private Glyph HyphenGlyph(Glyph softHyphen)
         {
-            try { return Resolve(0x2010, softHyphen.Style, softHyphen.SourceOffset, options, resolved); }
+            // Chrome shapes the hyphen on its own, after the line's text.
+            try { return Resolve(0x2010, softHyphen.Style, softHyphen.SourceOffset, options, resolved) with { Shaping = Glyph.BreakMark }; }
             catch (FactsPdfException failure) when (failure.Code is "FPDF1504" or "FPDF1301")
             {
-                return Resolve('-', softHyphen.Style, softHyphen.SourceOffset, options, resolved);
+                return Resolve('-', softHyphen.Style, softHyphen.SourceOffset, options, resolved) with { Shaping = Glyph.BreakMark };
             }
         }
 
@@ -719,8 +891,11 @@ internal static class TextLines
             var firstLineOfText = true;
             var firstSegment = true;
             var lineStarted = false;
-            void EndSegment()
+            void EndSegment(int before = -1)
             {
+                // A segment that ends at a break inside shaped text is measured without the kerning across it.
+                if (before > 0 && KernCarrier(before) is var carrier && carrier >= 0 && !Hangs(all[carrier]) && all[carrier].Kern1000 != 0)
+                    segment -= all[carrier].Kern;
                 if (segment > 0)
                 {
                     min = Math.Max(min, firstLineOfText && firstSegment ? segment + indent : segment);
@@ -743,10 +918,14 @@ internal static class TextLines
                 var advance = Advance(glyph, line);
                 if (!glyph.Style.NoWrap && i > 0 && all[i - 1].Scalar != 10
                     && (glyph.Style.BreakAnywhere || glyph.Style.BreakWordsByWordBreak || MayWrapBefore(i)))
-                    EndSegment();
+                    EndSegment(i);
                 line += advance;
                 if (Hangs(glyph)) { hanging += advance; continue; }
-                segment += hanging + advance; hanging = 0;
+                // An inline-block of automatic width contributes its min-content outer width to the
+                // min-content size and its max-content outer width (the glyph's advance) to the max-content size.
+                var minAdvance = glyph.IsAtom && paragraph.Runs[glyph.AtomRun] is InlineBlockRun blockRun
+                    ? InlineBlocks.MinOuterWidth(blockRun, options, resolved, cancellation) : advance;
+                segment += hanging + minAdvance; hanging = 0;
                 // A preserved space is painted and can wrap on its own, so a line must hold one.
                 if (glyph.Scalar == 32) min = Math.Max(min, firstLineOfText && firstSegment ? advance + indent : advance);
             }
@@ -840,7 +1019,9 @@ internal static class TextLines
                 }
             }
             var (ascent, descent) = Metrics(paragraph.Style, paragraph.SourceOffset);
-            if (firstLine && firstMarker is { } marker)
+            // Every marker on the first line (an outer item's marker can share its nested list's first
+            // line) is an inline box of its own font and size on the line's baseline.
+            for (var marker = firstLine ? firstMarker : null; marker is not null; marker = marker.Outer)
             {
                 var (markerAscent, markerDescent) = Metrics(marker.Style, marker.SourceOffset);
                 if (marker.Text is null)
@@ -889,7 +1070,10 @@ internal static class TextLines
             foreach (var glyph in current)
             {
                 if (glyph.Kind == GlyphKind.BoxStart)
-                    PushBox(((InlineBoxRun)paragraph.Runs[glyph.AtomRun]).Box, false);
+                {
+                    var startRun = (InlineBoxRun)paragraph.Runs[glyph.AtomRun];
+                    PushBox(startRun.Box, false, startRun.Continuation);
+                }
                 else if (glyph.Kind == GlyphKind.BoxEnd)
                 {
                     if (boxStack.Count > 0) boxStack.RemoveAt(boxStack.Count - 1);
@@ -950,7 +1134,7 @@ internal static class TextLines
                 }
             }
 
-            void PushBox(InlineBox box, bool continued)
+            void PushBox(InlineBox box, bool continued, bool continuation = false)
             {
                 var parent = boxStack.Count > 0 ? boxStack[^1] : -1;
                 var deferred = box.Align.Kind is InlineAlignKind.Top or InlineAlignKind.Bottom;
@@ -961,7 +1145,7 @@ internal static class TextLines
                 {
                     Box = box, Ascent = fontAscent, Descent = fontDescent, MarginLeft = edges.MarginLeft,
                     MarginRight = edges.MarginRight, PaddingTop = edges.PaddingTop, PaddingBottom = edges.PaddingBottom,
-                    Continued = continued, Parent = parent, Deferred = deferred,
+                    Continued = continued, Continuation = continuation, Parent = parent, Deferred = deferred,
                     Root = deferred ? index : parent >= 0 ? fragments[parent].Root : -1,
                     Relative = deferred ? 0 : (parent >= 0 ? fragments[parent].Relative : 0) + OwnShift(box),
                 });
@@ -1026,22 +1210,30 @@ internal static class TextLines
             {
                 if (!glyph.IsAtom) continue;
                 var raise = hasBoxes ? atomShifts[atomIndex++] : 0;
-                var image = ((InlineImageRun)paragraph.Runs[glyph.AtomRun]).Image;
-                var geometry = AtomGeometry(image, available);
+                var atomRun = paragraph.Runs[glyph.AtomRun];
+                var image = (atomRun as InlineImageRun)?.Image;
+                var block = atomRun is InlineBlockRun blockRun ? InlineBlocks.Layout(blockRun, available, options, resolved, cancellation) : null;
+                var geometry = image is not null ? AtomGeometry(image, available)
+                    : new ImageLayout.Geometry(0, 0, block!.OuterWidth, block.OuterHeight, block.OuterWidth, block.OuterHeight);
                 var height = geometry.OuterHeight;
-                var align = image.BoxStyle.InlineAlign;
+                var align = image?.BoxStyle.InlineAlign ?? block!.Align;
                 var top = align.Kind switch
                 {
                     // A length or percentage raises the box's baseline (a form control's text or part baseline, an
                     // image's bottom edge) above the line's.
-                    InlineAlignKind.Shift => (image.Baseline ?? height) + (align.IsPercent
+                    InlineAlignKind.Shift => (image is not null ? image.Baseline ?? height : block!.Baseline) + (align.IsPercent
                         ? align.Shift / 100 * LineHeight(glyph.Style, FontRoles.Chain(options, FontRoles.Role(glyph.Style), glyph.SourceOffset))
                         : align.Shift),
                     InlineAlignKind.Middle => (height + XHeight(glyph.Style, glyph.SourceOffset)) / 2,
                     InlineAlignKind.TextTop => FontBox(glyph.Style, glyph.SourceOffset).Ascent,
                     InlineAlignKind.TextBottom => height - FontBox(glyph.Style, glyph.SourceOffset).Descent,
-                    // A form control aligns its own text baseline, not its bottom edge, to the line's baseline.
-                    _ => image.Baseline ?? height,
+                    // sub and super lower or raise the box's baseline as they shift inline text (Blink's
+                    // parent font size / 5 or / 3 plus one pixel; measured on inline-blocks in Chrome 158).
+                    InlineAlignKind.Sub => (image is not null ? image.Baseline ?? height : block!.Baseline) - SubSuperShift(glyph.Style, 5),
+                    InlineAlignKind.Super => (image is not null ? image.Baseline ?? height : block!.Baseline) + SubSuperShift(glyph.Style, 3),
+                    // A form control aligns its own text baseline, not its bottom edge, to the line's baseline;
+                    // an inline-block its last line box's baseline (or its bottom margin edge, see InlineBlocks).
+                    _ => image is not null ? image.Baseline ?? height : block!.Baseline,
                 };
                 if (align.Kind is InlineAlignKind.Top or InlineAlignKind.Bottom) deferred = true;
                 else
@@ -1050,19 +1242,19 @@ internal static class TextLines
                     ascent = Math.Max(ascent, top);
                     descent = Math.Max(descent, height - top);
                 }
-                atoms.Add(new(image, geometry, top, glyph.Style.LinkUri));
+                atoms.Add(new(image, geometry, top, glyph.Style.LinkUri, block));
             }
             if (!deferred) return (ascent, descent);
             for (var i = 0; i < atoms.Count; i++)
             {
-                var kind = atoms[i].Node.BoxStyle.InlineAlign.Kind;
+                var kind = atoms[i].Align.Kind;
                 var height = atoms[i].Geometry.OuterHeight;
                 if (kind == InlineAlignKind.Top && height > ascent + descent) descent = height - ascent;
                 else if (kind == InlineAlignKind.Bottom && height > ascent + descent) ascent = height - descent;
             }
             for (var i = 0; i < atoms.Count; i++)
             {
-                var kind = atoms[i].Node.BoxStyle.InlineAlign.Kind;
+                var kind = atoms[i].Align.Kind;
                 if (kind == InlineAlignKind.Top) atoms[i] = atoms[i] with { Top = ascent };
                 else if (kind == InlineAlignKind.Bottom) atoms[i] = atoms[i] with { Top = atoms[i].Geometry.OuterHeight - descent };
             }
@@ -1094,6 +1286,8 @@ internal static class TextLines
     {
         var glyphs = new List<Glyph>(text.Length);
         foreach (var rune in text.EnumerateRunes()) glyphs.Add(Resolve(rune.Value, style, sourceOffset, options, resolved));
+        // Chrome kerns and ligates a control's text like any other.
+        ShapingChunker.ShapeRange(glyphs, 0, glyphs.Count);
         return glyphs;
     }
 
@@ -1212,7 +1406,8 @@ internal static class TextLines
                         // An inline box edge takes room but is no text: a collapsed space before it stays
                         // before it, and it neither ends a word nor starts the text after it.
                         var edges = boxRun.Box.Resolve(containingWidth);
-                        var edge = new Glyph(-(runIndex + 2), run.Style, null, boxRun.IsStart ? edges.Start : edges.End,
+                        var edge = new Glyph(-(runIndex + 2), run.Style, null,
+                            boxRun.IsStart ? (boxRun.Continuation ? 0 : edges.Start) : edges.End,
                             run.SourceOffset, boxRun.IsStart ? GlyphKind.BoxStart : GlyphKind.BoxEnd);
                         runIndex++;
                         if (pendingSpace.HasValue)
@@ -1225,14 +1420,16 @@ internal static class TextLines
                         Current = edge;
                         return true;
                     }
-                    if (run is InlineImageRun image)
+                    if (run is InlineImageRun or InlineBlockRun)
                     {
                         // An atomic inline: a collapsed space before it is kept, one after it
                         // collapses as after text, and it ends any ASCII word.
                         previousCarriageReturn = false;
                         words.Reset();
-                        var glyph = new Glyph(-(runIndex + 2), run.Style, null,
-                            AtomGeometry(image.Image, containingWidth).OuterWidth, run.SourceOffset, GlyphKind.Atom);
+                        var outerWidth = run is InlineImageRun image
+                            ? AtomGeometry(image.Image, containingWidth).OuterWidth
+                            : InlineBlocks.OuterWidth((InlineBlockRun)run, containingWidth, options, resolved, cancellation);
+                        var glyph = new Glyph(-(runIndex + 2), run.Style, null, outerWidth, run.SourceOffset, GlyphKind.Atom);
                         runIndex++;
                         if (pendingSpace.HasValue)
                         {

@@ -89,7 +89,7 @@ public sealed class LastLineAlignmentReportTests
     [Test]
     public void FlatTableCellFinalLineMovesWithoutChangingTrackOrRowGeometry()
     {
-        const string table = "<table style='width:80pt;font-size:10pt;line-height:2'>" +
+        const string table = "<table style='border-spacing:0;width:80pt;font-size:10pt;line-height:2'>" +
             "<colgroup><col style='width:100%'></colgroup><tbody><tr>" +
             "<td style='padding:0;text-align-last:center'>Alpha Beta Gamma</td>" +
             "</tr></tbody></table>";

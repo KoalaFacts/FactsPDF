@@ -72,7 +72,7 @@ public sealed class WordBreakTests
     [Test]
     public void FlatTableCellParagraphRespectsResolvedColumnWidth()
     {
-        const string html = "<table style='width:60pt'><colgroup><col style='width:60pt'></colgroup>" +
+        const string html = "<table style='border-spacing:0;width:60pt'><colgroup><col style='width:60pt'></colgroup>" +
             "<tbody><tr><td><p style='word-break:break-all'>PAID EXAMPLE</p></td></tr></tbody></table>";
         var page = Page with { PageWidth = 220, PageHeight = 400 };
         Assert.That(Placed(html, page).Select(x => x.Text), Is.EqualTo(new[] { "PAID EXA", "MPLE" }));

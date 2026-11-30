@@ -159,6 +159,14 @@ internal static class CssSyntaxAdapter
                     ValidateInteractionOnly(name, node);
                     if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
                     if (name is "appearance" or "accent-color") NoteFormLook(name, node, budget, hostSelectors, hostElement);
+                    // quotes picks the marks q elements and open-quote/close-quote content insert: it cascades.
+                    if (name == "quotes")
+                    {
+                        var quotes = QuotesValue(node);
+                        if (quotes == "revert-layer") budget.UsesRevertLayer = true;
+                        output.Add(CssDeclaration.Create(CssProperty.Quotes, name, quotes, node.Important,
+                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    }
                     // An animation shows its time-zero keyframe state, so its longhands cascade (CssAnimations).
                     if (CssAnimations.IsCarried(name))
                         foreach (var (target, longhand, value) in CssAnimations.Expand(node, name))
@@ -216,7 +224,8 @@ internal static class CssSyntaxAdapter
                 }
                 // content: none, normal or one or more strings, the text of a ::before or ::after box.
                 // The strings are kept decoded and joined, after a leading quote that tells them from
-                // the keywords. Counters, attr(), url() and quotes fail.
+                // the keywords. counter(), counters(), attr() and the quote keywords are encoded items
+                // (CounterContent); url() fails.
                 if (name == "content")
                 {
                     CompileContent(node, budget, output);
@@ -271,6 +280,18 @@ internal static class CssSyntaxAdapter
                         fixedOrder != 0 ? fixedOrder : budget.Declaration(fontOffset), fontOffset));
                     continue;
                 }
+                // A string list-style-type (also in the list-style shorthand, with an optional inside or outside)
+                // is the marker's whole text, compiled as a leading quote and the decoded string.
+                if (name is "list-style-type" or "list-style" && StringListStyle(node, name) is { } listString)
+                {
+                    var stringOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                    output.Add(CssDeclaration.Create(CssProperty.ListStyleType, "list-style-type", "\"" + listString.Text,
+                        node.Important, stringOrder, node.Span.Start));
+                    if (name == "list-style")
+                        output.Add(CssDeclaration.Create(CssProperty.ListStylePosition, "list-style-position", listString.Position,
+                            node.Important, stringOrder, node.Span.Start));
+                    continue;
+                }
                 // RGB and HSL functions are lowered to their equivalent hex colour
                 // (#rrggbb, or #rrggbbaa when translucent), so the cascade, box paint
                 // and PDF serializers share one colour path.
@@ -286,6 +307,37 @@ internal static class CssSyntaxAdapter
                     var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(sourceOffset);
                     if (value == "revert-layer") budget.UsesRevertLayer = true;
                     output.Add(CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
+                }
+                // The inherited table properties. border-spacing takes one or two non-negative lengths,
+                // kept normalised and resolved per element (em and rem need its font sizes); caption-side
+                // takes top or bottom (Chrome's two values) and empty-cells show or hide.
+                if (name is "border-spacing" or "caption-side" or "empty-cells")
+                {
+                    if (valueTokens.Length == 1 && Wide(terms[0]))
+                    {
+                        Emit(property, terms[0], node.Span.Start);
+                        continue;
+                    }
+                    if (name == "border-spacing")
+                    {
+                        if (terms.Count > 2)
+                            throw new FactsPdfException("FPDF1202", "border-spacing takes one or two non-negative lengths.", node.Span.Start);
+                        for (var i = 0; i < terms.Count; i++)
+                        {
+                            if (Wide(terms[i]))
+                                throw new FactsPdfException("FPDF1202", "A CSS-wide keyword must be the only value of border-spacing.", valueTokens[i].Token.Span.Start);
+                            TableSpacing.ValidateTerm(terms[i], valueTokens[i].Token.Span.Start);
+                        }
+                        Emit(property, string.Join(' ', terms), node.Span.Start);
+                        continue;
+                    }
+                    var keyword = terms.Count == 1 ? terms[0] : "";
+                    if (name == "caption-side" ? keyword is not ("top" or "bottom") : keyword is not ("show" or "hide"))
+                        throw new FactsPdfException("FPDF1202", name == "caption-side"
+                            ? "caption-side supports top and bottom (the values Chrome lays out)."
+                            : "empty-cells supports show and hide.", node.Span.Start);
+                    Emit(property, keyword, node.Span.Start);
+                    continue;
                 }
                 // object-position: one to four position terms, kept normalised and parsed when the
                 // winner is computed (em and rem need the element's font size).
@@ -802,14 +854,14 @@ internal static class CssSyntaxAdapter
                     continue;
                 }
                 // List shorthands reset BOTH inherited marker type and position.
-                // Support only marker type plus optional inside/outside; never
-                // silently accept a URL, counter or arbitrary list-style image.
+                // Support only marker type (a keyword or a string) plus optional inside/outside; never
+                // silently accept a URL or list-style image.
                 if (name == "list-style")
                 {
                     if (terms.Count is < 1 or > 2 || valueTokens.Length != terms.Count ||
                         valueTokens.Any(t => t.Token.Kind != CssSyntaxTokenKind.Ident))
                         throw new FactsPdfException("FPDF1202",
-                            "list-style accepts one marker type and optional inside/outside.", node.Span.Start);
+                            "list-style accepts one marker type and optional inside/outside; list-style-image is not supported.", node.Span.Start);
                     if (terms.Count == 1 && Wide(terms[0]))
                     {
                         Emit(CssProperty.ListStyleType, terms[0], valueTokens[0].Token.Span.Start, "list-style-type");
@@ -957,6 +1009,8 @@ internal static class CssSyntaxAdapter
                     var displayError = valueTokens[0].Token.Kind != CssSyntaxTokenKind.Ident
                         ? "Report display supports only block, flex, grid and none."
                         : token is "none" or "block" or "flex" or "grid" or "revert" or "revert-layer" ? null
+                        : token is "inline-block" or "inline-flex" or "inline-grid"
+                            ? CssStylesheets.InlineLevelDisplayError(token, hostSelectors, hostElement)
                         : CssStylesheets.TablePartDisplayError(token, hostSelectors, hostElement);
                     if (displayError is not null)
                         throw new FactsPdfException("FPDF1202", displayError, tokenOffset);
@@ -997,10 +1051,10 @@ internal static class CssSyntaxAdapter
     // values. Each longhand is compiled by CompileKnownDeclarations as a declaration of its own at the
     // shorthand's position, so a value the renderer cannot draw (small-caps, a negative oblique angle)
     // fails or is dropped exactly as that longhand does. The longhands the renderer keeps no state for
-    // (font-variant and the font-variant-*, font-size-adjust, font-kerning ... resets) are validated
-    // and dropped, so their reset has nothing to override. A system font keyword (caption, menu, ...)
+    // (font-variant and the font-variant-*, font-size-adjust ... resets) are validated and dropped,
+    // so their reset has nothing to override; font-kerning is real state and is reset to auto. A system font keyword (caption, menu, ...)
     // names the platform's UI font, which the renderer never discovers, and fails.
-    private static readonly string[] ShorthandLonghands = ["font-style", "font-weight", "font-stretch", "font-size", "line-height", "font-family"];
+    private static readonly string[] ShorthandLonghands = ["font-style", "font-weight", "font-stretch", "font-size", "line-height", "font-family", "font-kerning"];
 
     private static void CompileFont(CssDeclarationNode node, CssBudget budget, CssSelector[]? hostSelectors,
         string? hostElement, int fixedOrder, List<CssDeclaration> output)
@@ -1015,7 +1069,7 @@ internal static class CssSyntaxAdapter
             throw new FactsPdfException("FPDF1202",
                 "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly.",
                 node.Values[0].Span.Start);
-        var longhands = new List<CssDeclarationNode>(7);
+        var longhands = new List<CssDeclarationNode>(8);
         void Add(string name, CssSyntaxComponent[] values) => longhands.Add(new CssDeclarationNode(name, values, node.Important, node.Span));
         CssSyntaxComponent[] Normal() =>
             [new CssTokenComponent(new CssSyntaxToken(CssSyntaxTokenKind.Ident, "normal", "normal", new CssSourceSpan(start, 0)))];
@@ -1033,6 +1087,8 @@ internal static class CssSyntaxAdapter
             Add("font-size", CssFontShorthand.Slice(node.Values, split.Size));
             Add("line-height", split.LineHeight.Present ? CssFontShorthand.Slice(node.Values, split.LineHeight) : Normal());
             Add("font-family", CssFontShorthand.Slice(node.Values, split.Family));
+            Add("font-kerning",
+                [new CssTokenComponent(new CssSyntaxToken(CssSyntaxTokenKind.Ident, "auto", "auto", new CssSourceSpan(start, 0)))]);
         }
         output.AddRange(CompileKnownDeclarations(longhands, budget, hostSelectors, hostElement, fixedOrder, recover: false));
     }
@@ -1328,10 +1384,6 @@ internal static class CssSyntaxAdapter
         "grid-auto-flow" => "row",
         "grid-auto-rows" or "grid-auto-columns" or "grid-column" or "grid-row" or "grid-area"
             or "grid-column-start" or "grid-column-end" or "grid-row-start" or "grid-row-end" => "auto",
-        // Empty cells already paint their background and borders (empty-cells:show), and a
-        // caption is always placed above its table (caption-side:bottom is not implemented).
-        "empty-cells" => "show",
-        "caption-side" => "top",
         // Motion path, drop cap and emphasis colour resets: no box is ever placed along a path
         // (only transform:none and position:static are accepted), no first letter is enlarged
         // into a drop cap, and no emphasis mark is drawn (only text-emphasis:none is accepted),
@@ -1407,9 +1459,9 @@ internal static class CssSyntaxAdapter
     private static readonly string[] AllProperties =
     [
         "position", "top", "right", "bottom", "left", "z-index",
-        "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "color", "line-height", "text-align", "text-align-last",
-        "border-collapse", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
-        "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "flex-direction",
+        "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "font-kerning", "text-rendering", "color", "line-height", "text-align", "text-align-last",
+        "border-collapse", "border-spacing", "caption-side", "empty-cells", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
+        "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
         "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
         "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
@@ -1487,7 +1539,7 @@ internal static class CssSyntaxAdapter
 
     private static bool IsInteractionOnly(string name) =>
         name is "cursor" or "pointer-events" or "user-select" or "resize" or "print-color-adjust"
-            or "text-rendering" or "-webkit-font-smoothing" or "-moz-osx-font-smoothing"
+            or "-webkit-font-smoothing" or "-moz-osx-font-smoothing"
             or "text-size-adjust" or "appearance" or "backface-visibility" or "touch-action"
             or "will-change" or "transition" or "transition-property" or "transition-duration"
             or "transition-timing-function" or "transition-delay" or "transition-behavior"
@@ -1506,13 +1558,8 @@ internal static class CssSyntaxAdapter
             // face and never breaks an underline around descenders (see the keyword arms).
             or "font-synthesis-small-caps" or "font-synthesis-position"
             or "text-decoration-skip-ink" or "text-decoration-skip"
-            or "font-kerning"
-            // Quotation marks are only inserted by q elements and open-quote/close-quote content,
-            // and neither is accepted, so no quote is ever drawn (see the keyword arm and pairs).
+            // Validated with the keyword arm and pairs below, then compiled for the cascade (QuotesValue).
             or "quotes"
-        // Cell spacing at its initial value: separated cell boxes already touch (zero spacing),
-        // so one or two zero lengths are validated and dropped; any other spacing fails.
-        || name == "border-spacing"
         // Scroll-into-view offsets (docs and utility stylesheets write scroll-margin-top on
         // anchored headings): a PDF page is never scrolled, so the offsets are validated and
         // dropped.
@@ -1540,10 +1587,9 @@ internal static class CssSyntaxAdapter
         // economy only permits a user agent to adjust colours; backgrounds and colours are
         // always painted exactly as declared, which both keywords allow.
         "print-color-adjust" => term is "exact" or "economy",
-        // Screen rasteriser hints (SVG 1.1 text-rendering; the WebKit and Gecko macOS
-        // font-smoothing switches). A PDF stores glyph outlines and the viewer chooses
-        // anti-aliasing and hinting, so no keyword changes the file.
-        "text-rendering" => term is "auto" or "optimizespeed" or "optimizelegibility" or "geometricprecision",
+        // Screen rasteriser hints (the WebKit and Gecko macOS font-smoothing switches). A PDF
+        // stores glyph outlines and the viewer chooses anti-aliasing and hinting, so no keyword
+        // changes the file. text-rendering is a real property (optimizeSpeed turns ligatures off).
         "-webkit-font-smoothing" => term is "auto" or "none" or "antialiased" or "subpixel-antialiased",
         "-moz-osx-font-smoothing" => term is "auto" or "grayscale",
         // Mobile browsers' automatic font inflation; a PDF page is never inflated.
@@ -1594,9 +1640,6 @@ internal static class CssSyntaxAdapter
         // small-caps or super/subscript face, and none is ever made; auto asks for one and fails.
         // font-synthesis, -weight and -style are real properties (FontMatchingValue).
         "font-synthesis-small-caps" or "font-synthesis-position" => term == "none",
-        // No glyph pair is ever kerned (no kern or GPOS data is read), so auto (the renderer's
-        // choice) and none (never kern) are already honoured; normal asks for kerning and fails.
-        "font-kerning" => term is "auto" or "none",
         "quotes" => term is "auto" or "none" or "match-parent",
         // Legacy text-decoration-skip, which Chrome does not implement: an inline image never
         // carries its parent's decoration (objects), and Chrome paints none and auto the same way.
@@ -1653,7 +1696,6 @@ internal static class CssSyntaxAdapter
         // scroll-snap-type also takes an axis then mandatory or proximity; scroll-snap-align
         // also takes a block then an inline alignment.
         if (count == 2 && name is "scroll-snap-type" or "scroll-snap-align" && ScrollSnapPair(name, node)) return;
-        if (name == "border-spacing" && count is 1 or 2 && ZeroLengths(node)) return;
         // quotes also takes one or more pairs of strings (open and close marks per level).
         if (name == "quotes" && count >= 2 && count % 2 == 0 && OnlyStrings(node)) return;
         // tab-size takes a non-negative number of spaces or a non-negative length.
@@ -1666,7 +1708,7 @@ internal static class CssSyntaxAdapter
             && amount >= 0 && double.IsFinite(amount))
             return;
         throw new FactsPdfException("FPDF1202",
-            $"{name} supports only {(name is "caret-color" or "accent-color" ? "auto or a colour" : name == "-webkit-tap-highlight-color" ? "a colour" : name == "scrollbar-color" ? "auto or two colours (thumb and track)" : name == "scrollbar-gutter" ? "auto, stable or stable both-edges" : name == "color-scheme" ? "normal, or scheme names such as light dark with an optional only" : name == "text-size-adjust" ? "auto, none or a non-negative percentage" : name == "tab-size" ? "a non-negative number or length" : ScrollOffsetSides(name) > 0 ? ScrollOffsetForm(name) : name == "scroll-snap-type" ? "none, or an axis with an optional mandatory or proximity" : name == "scroll-snap-align" ? "one or two of none, start, end or center" : name == "text-decoration-skip-ink" ? "auto or none" : name == "text-decoration-skip" ? "none, auto or objects" : name.StartsWith("font-synthesis", StringComparison.Ordinal) ? "none" : name == "font-kerning" ? "auto or none" : name == "quotes" ? "auto, none, match-parent or pairs of strings" : name == "font-family" ? "a comma-separated list of family names (strings or identifiers) and generic families" : name == "border-spacing" ? "0 (one or two zero lengths)" : name == "will-change" ? "auto or a comma-separated list of property names" : name == "transform-origin" ? "one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length" : IsTransition(name) ? TransitionForm(name) : IsAnimation(name) ? AnimationForm(name) : "a single keyword")}: it does not change the PDF page, so the declaration is validated and dropped.",
+            $"{name} supports only {(name is "caret-color" or "accent-color" ? "auto or a colour" : name == "-webkit-tap-highlight-color" ? "a colour" : name == "scrollbar-color" ? "auto or two colours (thumb and track)" : name == "scrollbar-gutter" ? "auto, stable or stable both-edges" : name == "color-scheme" ? "normal, or scheme names such as light dark with an optional only" : name == "text-size-adjust" ? "auto, none or a non-negative percentage" : name == "tab-size" ? "a non-negative number or length" : ScrollOffsetSides(name) > 0 ? ScrollOffsetForm(name) : name == "scroll-snap-type" ? "none, or an axis with an optional mandatory or proximity" : name == "scroll-snap-align" ? "one or two of none, start, end or center" : name == "text-decoration-skip-ink" ? "auto or none" : name == "text-decoration-skip" ? "none, auto or objects" : name.StartsWith("font-synthesis", StringComparison.Ordinal) ? "none" : name == "font-kerning" ? "auto or none" : name == "quotes" ? "auto, none, match-parent or pairs of strings" : name == "font-family" ? "a comma-separated list of family names (strings or identifiers) and generic families" : name == "will-change" ? "auto or a comma-separated list of property names" : name == "transform-origin" ? "one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length" : IsTransition(name) ? TransitionForm(name) : IsAnimation(name) ? AnimationForm(name) : "a single keyword")}: it does not change the PDF page, so the declaration is validated and dropped.",
             value?.Span.Start ?? node.Span.Start);
     }
 
@@ -1811,22 +1853,6 @@ internal static class CssSyntaxAdapter
         // A bare number is only allowed as zero (a length).
         if (token.Kind == CssSyntaxTokenKind.Number) return ZeroNumber(token.Value) ? 4 : 0;
         return length ? 4 : 5;
-    }
-
-    // Every component is a zero length: a bare zero or a zero with a length unit.
-    private static bool ZeroLengths(CssDeclarationNode node)
-    {
-        for (var i = 0; i < node.Values.Count; i++)
-        {
-            if (node.Values[i] is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
-            if (node.Values[i] is not CssTokenComponent { Token: var token }) return false;
-            var length = token.Kind == CssSyntaxTokenKind.Number
-                || token.Kind == CssSyntaxTokenKind.Dimension
-                    && token.Unit?.ToLowerInvariant() is "px" or "pt" or "pc" or "in" or "cm" or "mm" or "q"
-                        or "em" or "rem" or "ex" or "ch" or "vh" or "vw" or "vmin" or "vmax";
-            if (!length || !ZeroNumber(token.Value)) return false;
-        }
-        return true;
     }
 
     // A bare number is zero only when its mantissa has no nonzero digit: 1e-999 parses to 0 but
@@ -2322,9 +2348,11 @@ internal static class CssSyntaxAdapter
         "font-weight" => CssProperty.FontWeight, "font-style" => CssProperty.FontStyle,
         "font-stretch" => CssProperty.FontStretch, "font-family" => CssProperty.FontFamily,
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
+        "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
         "text-align-last" => CssProperty.TextAlignLast,
         "border-collapse" => CssProperty.BorderCollapse,
+        "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "empty-cells" => CssProperty.EmptyCells,
         "orphans" => CssProperty.Orphans, "widows" => CssProperty.Widows,
         "vertical-align" => CssProperty.VerticalAlign,
         "white-space" => CssProperty.WhiteSpaceCollapse, "white-space-collapse" => CssProperty.WhiteSpaceCollapse,
@@ -2343,6 +2371,7 @@ internal static class CssSyntaxAdapter
         "text-transform" => CssProperty.TextTransform,
         "display" => CssProperty.Display,
         "content" => CssProperty.Content,
+        "quotes" => CssProperty.Quotes,
         "flex-direction" => CssProperty.FlexDirection, "flex-wrap" => CssProperty.FlexWrap,
         "justify-content" => CssProperty.JustifyContent, "align-items" => CssProperty.AlignItems,
         "align-self" => CssProperty.AlignSelf, "align-content" => CssProperty.AlignContent, "flex-grow" => CssProperty.FlexGrow,
@@ -2730,14 +2759,61 @@ internal static class CssSyntaxAdapter
         return node;
     }
 
+    // The string and position of a list-style-type or list-style declaration whose marker type is a string,
+    // or null when it holds no string (a keyword type is compiled with the other keywords).
+    private static (string Text, string Position)? StringListStyle(CssDeclarationNode node, string name)
+    {
+        string? text = null;
+        string? position = null;
+        foreach (var component in node.Values)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } literal } && text is null)
+            {
+                text = literal.Value;
+                continue;
+            }
+            if (name == "list-style" && position is null
+                && component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word }
+                && word.Value.ToLowerInvariant() is "inside" or "outside")
+            {
+                position = word.Value.ToLowerInvariant();
+                continue;
+            }
+            if (text is null && component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.String }) return null;
+            throw new FactsPdfException("FPDF1202", name == "list-style"
+                ? "list-style accepts one marker type and optional inside/outside; list-style-image is not supported."
+                : "list-style-type takes one keyword or one string.", component.Span.Start);
+        }
+        return text is null ? null : (text, position ?? "outside");
+    }
+
+    // The compiled value of a validated quotes declaration: its keyword in lower case, or a leading quote
+    // and the decoded strings joined by NUL (open and close of each level in turn).
+    private static string QuotesValue(CssDeclarationNode node)
+    {
+        var strings = new System.Text.StringBuilder();
+        var count = 0;
+        foreach (var component in node.Values)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } text })
+            {
+                strings.Append(count++ == 0 ? "\"" : "\0").Append(text.Value);
+                continue;
+            }
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word }) return word.Value.ToLowerInvariant();
+        }
+        return strings.ToString();
+    }
+
     private static void CompileContent(CssDeclarationNode node, CssBudget budget, List<CssDeclaration> output)
     {
-        // The items in order: literal text and counter references. Without a counter the value is the
-        // plain joined text; with one it is encoded (see CounterContent).
+        // The items in order: literal text, counter references, attr() and quotes. Strings alone are the
+        // plain joined text; with any other item the value is encoded (see CounterContent).
         var items = new List<(char Kind, string A, string B, string C)>();
         string? keyword = null;
-        var strings = 0;
-        var counters = false;
+        var encoded = false;
         var start = node.Span.Start;
         var first = true;
         for (var i = 0; i < node.Values.Count; i++)
@@ -2748,31 +2824,59 @@ internal static class CssSyntaxAdapter
             if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } literal } && keyword is null)
             {
                 items.Add(('T', literal.Value, "", ""));
-                strings++;
                 continue;
             }
-            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word } && strings == 0 && items.Count == 0 && keyword is null
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word } && items.Count == 0 && keyword is null
                 && word.Value.ToLowerInvariant() is "none" or "normal" or "inherit" or "initial" or "unset")
             {
                 keyword = word.Value.ToLowerInvariant();
+                continue;
+            }
+            // open-quote, close-quote, no-open-quote and no-close-quote insert (or only count) quotation marks.
+            if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } quote } && keyword is null
+                && quote.Value.ToLowerInvariant() is "open-quote" or "close-quote" or "no-open-quote" or "no-close-quote")
+            {
+                items.Add(('Q', quote.Value.ToLowerInvariant() switch
+                {
+                    "open-quote" => "o", "close-quote" => "c", "no-open-quote" => "no", _ => "nc"
+                }, "", ""));
+                encoded = true;
                 continue;
             }
             if (component is CssFunctionComponent function && keyword is null
                 && function.Name.ToLowerInvariant() is "counter" or "counters")
             {
                 items.Add(CounterReference(function));
-                counters = true;
+                encoded = true;
+                continue;
+            }
+            // attr(name): the originating element's attribute as a string. The typed and fallback forms of
+            // CSS Values 5 (attr(name type, fallback)) are not supported.
+            if (component is CssFunctionComponent attr && keyword is null && attr.Name.Equals("attr", StringComparison.OrdinalIgnoreCase))
+            {
+                string? name = null;
+                foreach (var part in attr.Values)
+                {
+                    if (part is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+                    if (name is null && part is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } ident }) { name = ident.Value; continue; }
+                    throw new FactsPdfException("FPDF1202",
+                        "attr() supports only an attribute name; a type or fallback is not supported.", part.Span.Start);
+                }
+                if (name is null)
+                    throw new FactsPdfException("FPDF1202", "attr() needs an attribute name.", attr.Span.Start);
+                items.Add(('A', name.ToLowerInvariant(), "", ""));
+                encoded = true;
                 continue;
             }
             throw new FactsPdfException("FPDF1202",
-                "content supports only none, normal, strings, counter() and counters(); attr(), url() and quotes are not supported.",
+                "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported.",
                 component.Span.Start);
         }
         if (keyword is null && items.Count == 0)
             throw new FactsPdfException("FPDF1202", "Empty CSS declaration.", node.Span.Start);
         string value;
         if (keyword is not null) value = keyword;
-        else if (!counters)
+        else if (!encoded)
         {
             var text = new System.Text.StringBuilder();
             foreach (var item in items) text.Append(item.A);
@@ -2781,14 +2885,19 @@ internal static class CssSyntaxAdapter
         else
         {
             budget.UsesCounters = true;
-            var encoded = new System.Text.StringBuilder().Append(CounterContent.Marker);
+            var content = new System.Text.StringBuilder().Append(CounterContent.Marker);
             foreach (var (kind, a, b, c) in items)
             {
-                if (kind == 'T') CounterContent.AppendText(encoded, a);
-                else if (kind == 'C') CounterContent.AppendCounter(encoded, a, c);
-                else CounterContent.AppendCounters(encoded, a, b, c);
+                switch (kind)
+                {
+                    case 'T': CounterContent.AppendText(content, a); break;
+                    case 'C': CounterContent.AppendCounter(content, a, c); break;
+                    case 'S': CounterContent.AppendCounters(content, a, b, c); break;
+                    case 'A': CounterContent.AppendAttribute(content, a); break;
+                    default: CounterContent.AppendQuote(content, a); break;
+                }
             }
-            value = encoded.ToString();
+            value = content.ToString();
         }
         output.Add(CssDeclaration.Create(CssProperty.Content, "content", value,
             node.Important, budget.Declaration(start), start));
@@ -2830,7 +2939,7 @@ internal static class CssSyntaxAdapter
                 : throw new FactsPdfException("FPDF1202", "A counter style must be an identifier.", argument.Span.Start);
             if (!CounterStyles.Supported(style))
                 throw new FactsPdfException("FPDF1202",
-                    "counter styles supported are decimal, decimal-leading-zero, lower-alpha, lower-latin, upper-alpha, upper-latin, lower-roman, upper-roman and none.",
+                    $"counter styles supported are {CounterStyles.SupportedList}.",
                     argument.Span.Start);
         }
         return plural ? ('S', name, separator, style) : ('C', name, "", style);

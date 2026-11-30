@@ -55,7 +55,25 @@ public sealed class QuoteElementTests
         Assert.That(Pdf(Table("<q>AB</q>"), Supplied), Is.EqualTo(Pdf(Table("“AB”"), Supplied)));
     }
 
-    [TestCase("<q><p>Block</p></q>", "FPDF1101")]
+    // Chrome's quotes-custom, quotes-none, quotes-open-close and quotes-unbalanced probes: the quotes property
+    // picks the marks (the last pair repeats below the pairs given), none prints none, and q elements and
+    // open-quote/close-quote content share one depth, which no-open-quote deepens silently and a close quote
+    // at depth zero leaves alone. Generated text paints as its own runs, as an inline element's text does
+    // (its style does not carry the paragraph's margins), so the oracles spell those runs as spans.
+    [TestCase("<style>q{quotes:'<' '>' '[' ']'}</style><p><q>a <q>b <q>c</q></q></q></p>", "<p>&lt;a [b [c]]&gt;</p>")]
+    [TestCase("<style>q{quotes:none}</style><p><q>none</q></p>", "<p>none</p>")]
+    [TestCase("<style>p{quotes:'(' ')'}</style><p><q>inherited</q></p>", "<p>(inherited)</p>")]
+    [TestCase("<style>p.c::before{content:open-quote}p.c::after{content:close-quote}p.n::before{content:no-open-quote 'x'}p.n::after{content:close-quote}</style><p class='c'>Quoted</p><p class='n'>Counted</p>",
+        "<p><span>\"</span>Quoted<span>\"</span></p><p><span>x</span>Counted<span>\"</span></p>")]
+    [TestCase("<style>span.o::before{content:open-quote}span.c::after{content:close-quote}</style><p><span class='o'>one</span> <span class='o'>two</span> <span class='c'>three</span> <span class='c'>four</span> <span class='c'>five</span></p>",
+        "<p><span>\"one</span> <span>'two</span> <span>three'</span> <span>four\"</span> <span>five</span></p>")]
+    [TestCase("<p lang='fr' style='quotes:\"<<\" \">>\"'><q>fr</q></p>", "<p>&lt;&lt;fr&gt;&gt;</p>")]
+    public void QuotesPropertyAndQuoteContentMatchChrome(string html, string oracle)
+        => Assert.That(Pdf(html, BuiltIn), Is.EqualTo(Pdf(oracle, BuiltIn)));
+
+    [TestCase("<p lang='fr'><q>fr</q></p>", "FPDF1103")]
+    [TestCase("<style>p::before{content:open-quote}</style><p lang='de'>de</p>", "FPDF1103")]
+    [TestCase("<h2><q><p>Block</p></q></h2>", "FPDF1101")]
     [TestCase("<p><q><em>Open</p>B", "FPDF1101")]
     [TestCase("<q href='x'>A</q>", "FPDF1103")]
     [TestCase("<ruby>A</ruby>", "FPDF1102")]

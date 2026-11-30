@@ -44,9 +44,6 @@ BROWSER_NORMALIZATION = """
     font-weight: 400 !important;
   }
   h1, h2, h3, h4, h5, h6 { font-weight: 400 !important; }
-  * { font-kerning: none !important;
-      font-variant-ligatures:none !important;
-      font-feature-settings: "kern" 0, "liga" 0, "clig" 0 !important; }
 </style>
 """
 
@@ -257,7 +254,7 @@ def main():
         },
         "normalization_note": (
             "Chrome receives only @page, default body margin/padding reset, "
-            "DejaVu/Droid font-family, normal heading weight and disabled kerning. "
+            "DejaVu/Droid font-family and normal heading weight (both engines kern and ligate). "
             "FactsPDF receives the identical original fixture HTML; these browser-only "
             "adjustments cannot be parsed/rendered by FactsPDF yet."
         ),

@@ -72,7 +72,6 @@ public sealed class DescriptionListElementTests
     }
 
     [TestCase("<table><caption><dl><dt>A</dt></dl></caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
-    [TestCase("<div><span><dl><dt>A</dt></dl></span></div>", "FPDF1101")]
     [TestCase("<dl><dt><em>A</dl>B", "FPDF1101")]
     [TestCase("<dd href='x'>A</dd>", "FPDF1103")]
     public void UnsupportedUsesStillFail(string html, string code)

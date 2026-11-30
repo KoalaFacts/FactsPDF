@@ -53,6 +53,8 @@ internal sealed class SfntDirectory
         return data.AsSpan(t.Offset, t.Length);
     }
     internal bool Contains(string tag) => tables.ContainsKey(tag);
+    /// <summary>Where a table lies in the font data, or (0, 0) when the font has no such table.</summary>
+    internal (int Offset, int Length) Range(string tag) => tables.TryGetValue(tag, out var t) ? t : (0, 0);
     internal static ushort U16(ReadOnlySpan<byte> bytes, int at)
     { Need(at >= 0 && (long)at + 2 <= bytes.Length, "Truncated 16-bit font field."); return BinaryPrimitives.ReadUInt16BigEndian(bytes.Slice(at, 2)); }
     internal static short S16(ReadOnlySpan<byte> bytes, int at) => unchecked((short)U16(bytes, at));

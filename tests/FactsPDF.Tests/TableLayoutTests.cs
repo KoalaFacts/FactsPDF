@@ -21,7 +21,7 @@ public sealed class TableLayoutTests
 
     // Neutral author defaults so these tests keep measuring table geometry from the authored values:
     // no 8px body margin, no 1px cell padding and top aligned cells (the user-agent defaults differ).
-    internal const string Neutral = "<style>html,body{margin:0}td,th{padding:0;vertical-align:top}</style>";
+    internal const string Neutral = "<style>html,body{margin:0}table{border-spacing:0}td,th{padding:0;vertical-align:top}</style>";
     internal static List<LayoutPage> NLayout(string html, PdfOptions? options = null) => Layout(Neutral + html, options);
     internal static byte[] NPdf(string html, PdfOptions? options = null) => Pdf(Neutral + html, options);
 
@@ -93,9 +93,18 @@ public sealed class TableLayoutTests
         Assert.That(page.Runs, Is.Empty);
     }
 
-    [TestCase("width:0")] [TestCase("width:99pt")] [TestCase("width:100.0011pt")]
-    public void MissingZeroAndMismatchedColumnWidthsFailBeforeWriting(string width)
+    [TestCase("width:0")]
+    public void ZeroColumnWidthFailsBeforeWriting(string width)
         => TableStructureTests.Fails(Table(colStyle: width), "FPDF1302");
+
+    // Columns that do not sum to the table content width are shared out as Chrome does (as constrained
+    // columns of automatic layout): a lone column takes the whole width.
+    [TestCase("width:99pt")] [TestCase("width:100.0011pt")]
+    public void MismatchedColumnWidthsAreSharedOutLikeChrome(string width)
+    {
+        var cell = NLayout(Table(colStyle: width, cellStyle: "background-color:red")).Single().PaintBoxes.Single();
+        Assert.That(cell.Width, Is.EqualTo(100).Within(1e-9));
+    }
 
     [TestCase("width:99.9995pt")] [TestCase("width:100.0005pt")]
     public void AcceptedWidthToleranceDoesNotRedistributeTracks(string width)
@@ -104,9 +113,12 @@ public sealed class TableLayoutTests
         Assert.That(cell.Width, Is.EqualTo(double.Parse(width[6..^2], System.Globalization.CultureInfo.InvariantCulture)));
     }
 
-    [TestCase("sum-mismatch")] [TestCase("zero-content-width")]
+    [TestCase("zero-content-width")]
     public void AuthoredNegativeGeometryFixturesFailBeforeWriting(string name)
-        => TableStructureTests.Fails(Fixture(name), "FPDF1302");
+        // With the user-agent 2px border-spacing the columns no longer sum to the table width and C12 shares
+        // them out as Chrome does (the 10pt column grows to its min-content), so the fixed columns are kept
+        // with border-spacing:0, where 10pt less 8pt padding and 2pt border leaves no content width.
+        => TableStructureTests.Fails("<style>table{border-spacing:0}</style>" + Fixture(name), "FPDF1302");
 
     [TestCase("padding:50pt")] [TestCase("padding:49pt;border:1pt solid red")]
     public void CellMustHavePositiveContentWidth(string cellStyle)

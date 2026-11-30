@@ -51,7 +51,7 @@ public sealed class AbbrElementTests
 
     [TestCase("<p><abbr datetime='x'>A</abbr></p>", "FPDF1103")]
     [TestCase("<p><abbr style='text-align:justify'>A</abbr></p>", "FPDF1201")]
-    [TestCase("<abbr><div>A</div></abbr>", "FPDF1101")]
+    [TestCase("<h2><abbr><div>A</div></abbr></h2>", "FPDF1101")]
     public void UnsupportedUsesStillFail(string html, string code)
     {
         using var output = new MemoryStream();

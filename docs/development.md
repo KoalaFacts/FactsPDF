@@ -397,7 +397,7 @@ Historical execution evidence is retained in the first-renderer, Unicode, subset
 
 Explicit font-weight/font-style selection and independent four-role chains are documented in the [font style guide](font-styles.md).
 
-Decimal/disc lists, two-level nesting, marker gutters and list pagination limits are documented in the [list guide](lists.md).
+Decimal/disc lists, nesting, marker geometry and list pagination limits are documented in the [list guide](lists.md).
 
 ### Byte parity with main
 

@@ -19,6 +19,9 @@ internal sealed record TableNode(TextStyle Style, BoxStyle BoxStyle, int SourceO
     /// <summary>The box the table lays out and paints with: its own, or in the collapsing model
     /// no padding and half its outer collapsed borders, which paint nothing themselves.</summary>
     internal BoxStyle LayoutBox => Collapsed?.TableBox ?? BoxStyle;
+    /// <summary>The footer group (the first tfoot) has display:table-row-group: its rows are laid out
+    /// once after the body rows instead of repeating at the foot of every page fragment.</summary>
+    internal bool FooterRowGroup { get; set; }
 }
 
 internal sealed record TableColumn(CssLength? Width, int SourceOffset);

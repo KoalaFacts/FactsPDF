@@ -82,12 +82,14 @@ public sealed class TableMinMaxWidthTests
         Assert.That(capped[0].Runs.Single(r => r.Text == "B").X, Is.EqualTo(20 + 75).Within(1e-9));
     }
 
+    // Chrome shrinks explicit columns toward their content minimums (chrome-ref c12 spacing-fixed-cols-full):
+    // the 6pt glyph minimums stay and the 88pt left over is shared by what each column can give (54 : 94).
     [Test]
-    public void AMaxWidthBelowTheExplicitColumnWidthsFailsExplicitly()
+    public void AMaxWidthBelowTheExplicitColumnWidthsShrinksThemTowardTheirContent()
     {
-        var error = Fails("<table style='max-width:100pt'><colgroup><col style='width:60pt'><col style='width:100pt'></colgroup>" +
-            "<tr><td>A</td><td>B</td></tr></table>", "FPDF1302");
-        Assert.That(error.Message, Does.Contain("max-width"));
+        var pages = Layout("<table style='max-width:100pt'><colgroup><col style='width:60pt'><col style='width:100pt'></colgroup>" +
+            "<tr><td>A</td><td>B</td></tr></table>");
+        Assert.That(pages[0].Runs.Single(r => r.Text == "B").X, Is.EqualTo(20 + 6 + 88 * 54d / 148).Within(1e-9));
     }
 
     [Test]

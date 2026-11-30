@@ -23,7 +23,7 @@ public sealed class BdiElementTests
     public void RendersLikeASpan(string html)
         => Assert.That(Pdf(html), Is.EqualTo(Pdf(html.Replace("bdi", "span"))));
 
-    [TestCase("<bdi><p>Block</p></bdi>", "FPDF1101")]
+    [TestCase("<h2><bdi><p>Block</p></bdi></h2>", "FPDF1101")]
     [TestCase("<bdi dir='rtl'>A</bdi>", "FPDF1103")]
     [TestCase("<marquee>A</marquee>", "FPDF1102")]
     public void UnsupportedUsesStillFail(string html, string code)

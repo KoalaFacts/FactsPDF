@@ -11,7 +11,7 @@ public sealed class TableCellTextIndentTests
     private static string Cell(string declaration, bool nested = false)
     {
         var text = nested ? "<p style='text-indent:inherit'>FIRST<br>SECOND</p>" : "FIRST<br>SECOND";
-        return "<html style='font-size:16pt'><body><table style='width:120pt;font-size:10pt'>" +
+        return "<html style='font-size:16pt'><body><table style='border-spacing:0;width:120pt;font-size:10pt'>" +
             "<colgroup><col style='width:120pt'></colgroup><tbody><tr>" +
             "<td style='font-size:12pt;padding:2pt;" + declaration + "'>" + text +
             "</td></tr></tbody></table></body></html>";

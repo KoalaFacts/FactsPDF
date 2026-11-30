@@ -26,6 +26,16 @@ internal sealed class InlineBox(BoxStyle box, TextStyle style, TextStyle parentS
     internal bool OpenedParagraph { get; set; }
 
     /// <summary>
+    /// Set by the reader while a block inside the element has split it (CSS 2.1 section 9.2.1.1) and
+    /// no inline content has followed the block yet: the next content carries the box on with a
+    /// continuation start (no start edge), and an element that ends first adds its end edge only.
+    /// </summary>
+    internal bool Interrupted { get; set; }
+
+    /// <summary>Whether the box has a right margin, border or padding: an end edge that takes room in a line.</summary>
+    internal bool HasEndEdge => Box.PaddingRight.Value != 0 || Box.MarginRight.Value != 0 || Box.BorderRight.EffectiveWidth > 0;
+
+    /// <summary>
     /// Whether the computed box has padding, a border, a margin, a background or a vertical-align,
     /// which a blockified flex or grid item would have to lay out as a block.
     /// </summary>

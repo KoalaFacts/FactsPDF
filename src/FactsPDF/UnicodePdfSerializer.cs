@@ -35,6 +35,106 @@ internal static class UnicodePdfSerializer
             Codes.Add(scalar, code);
             Characters.Add((scalar, glyph, Font.Width1000(glyph), code));
         }
+
+        // Shaped clusters that are not one character drawn with its own glyph: a ligature and the text it joins,
+        // or a glyph a substitution chose. Each gets its own code, whose ToUnicode entry is the cluster's text.
+        internal Dictionary<ushort, List<(string Text, ushort Code)>>? Clusters { get; private set; }
+        internal Dictionary<int, string>? ClusterTexts { get; private set; }
+
+        internal void RegisterCluster(ushort glyph, ReadOnlySpan<char> text, int firstScalar)
+        {
+            if (glyph == 0) throw new FactsPdfException("FPDF1504", "A used character has no glyph in its assigned font.");
+            Clusters ??= [];
+            if (!Clusters.TryGetValue(glyph, out var known)) Clusters.Add(glyph, known = []);
+            foreach (var (existing, _) in known) if (text.SequenceEqual(existing)) return;
+            if (Characters.Count >= 65535) throw new FactsPdfException("FPDF1503", "Too many distinct scalars for a single embedded font resource.");
+            var value = text.ToString();
+            if (Font.Cff is { } cff)
+            {
+                // CFF outlines show a glyph by its own code (its index or CID), so every cluster drawn with one
+                // glyph shares that code; the first text registered for it names it in ToUnicode.
+                var cid = cff.CodeFor(glyph);
+                known.Add((value, cid));
+                if ((cffCodes ??= []).Add(cid))
+                {
+                    Characters.Add((firstScalar, glyph, Font.Width1000(glyph), cid));
+                    (ClusterTexts ??= []).Add(cid, value);
+                }
+                return;
+            }
+            var code = checked((ushort)(Characters.Count + 1));
+            known.Add((value, code));
+            Characters.Add((firstScalar, glyph, Font.Width1000(glyph), code));
+            (ClusterTexts ??= []).Add(code, value);
+        }
+
+        internal ushort ClusterCode(ushort glyph, ReadOnlySpan<char> text)
+        {
+            foreach (var (existing, code) in Clusters![glyph]) if (text.SequenceEqual(existing)) return code;
+            throw new InvalidOperationException("An unregistered shaped cluster.");
+        }
+    }
+
+    // Walks a run's shaped clusters: each glyph that is no ligature tail, with the UTF-16 range of the text it
+    // shows. A cluster is plain when it is one character drawn with that character's own glyph.
+    private static void RegisterShaped(FontUse use, PlacedText run)
+    {
+        var shaped = TextShaping.ShapeRun(run.Font!, run.Style, run.Text);
+        var offset = 0;
+        for (var k = 0; k < shaped.Count;)
+        {
+            var glyph = shaped[k];
+            var end = offset + (glyph.Scalar > 0xFFFF ? 2 : 1);
+            var next = k + 1;
+            while (next < shaped.Count && shaped[next].LigatureTail) end += shaped[next++].Scalar > 0xFFFF ? 2 : 1;
+            if (next == k + 1 && glyph.GlyphId == use.Font.GlyphFor(glyph.Scalar)) use.Register(glyph.Scalar);
+            else use.RegisterCluster(glyph.GlyphId, run.Text.AsSpan(offset, end - offset), glyph.Scalar);
+            offset = end; k = next;
+        }
+    }
+
+    // Shows a run's text: a string of codes for an unshaped font (Courier, or a font without layout tables), with
+    // the word-spacing adjustment after each space; for a shaped font its clusters, with each glyph's kerning
+    // (and word spacing) as a TJ adjustment. PDF positions every glyph by its /W width, so the adjustment is
+    // exactly the kerning, in thousandths of the font size and of opposite sign.
+    private static void AppendShowText(StringBuilder content, PlacedText run, FontUse? use)
+    {
+        if (use is null || run.Font?.Layout is null)
+        {
+            var spaced = run.Style.WordSpacing != 0 && run.Text.Contains(' ');
+            content.Append(spaced ? "[<" : "<");
+            foreach (var rune in run.Text.EnumerateRunes())
+            {
+                if (use is null) content.AppendHex(rune.Value, 2);
+                else content.AppendHex(use.Codes[rune.Value], 4);
+                if (spaced && rune.Value == 32)
+                    content.Append("> ").AppendInvariant(-run.Style.WordSpacing * 1000 / run.Style.FontSize, Number).Append(" <");
+            }
+            content.Append(spaced ? ">] TJ ET\n" : "> Tj ET\n");
+            return;
+        }
+        var shaped = TextShaping.ShapeRun(run.Font!, run.Style, run.Text);
+        var spacing = run.Style.WordSpacing != 0 ? -run.Style.WordSpacing * 1000 / run.Style.FontSize : 0;
+        var adjusted = false;
+        for (var k = 0; k < shaped.Count - 1 && !adjusted; k++)
+            adjusted = shaped[k].Kern1000 != 0 || spacing != 0 && shaped[k].Scalar == 32;
+        content.Append(adjusted ? "[<" : "<");
+        var offset = 0;
+        for (var k = 0; k < shaped.Count;)
+        {
+            var glyph = shaped[k];
+            var end = offset + (glyph.Scalar > 0xFFFF ? 2 : 1);
+            var next = k + 1;
+            while (next < shaped.Count && shaped[next].LigatureTail) end += shaped[next++].Scalar > 0xFFFF ? 2 : 1;
+            var code = next == k + 1 && glyph.GlyphId == use.Font.GlyphFor(glyph.Scalar)
+                ? use.Codes[glyph.Scalar] : use.ClusterCode(glyph.GlyphId, run.Text.AsSpan(offset, end - offset));
+            content.AppendHex(code, 4);
+            var adjustment = -glyph.Kern1000 + (glyph.Scalar == 32 ? spacing : 0);
+            if (adjusted && adjustment != 0 && next < shaped.Count)
+                content.Append("> ").AppendInvariant(adjustment, Number).Append(" <");
+            offset = end; k = next;
+        }
+        content.Append(adjusted ? ">] TJ ET\n" : "> Tj ET\n");
     }
     internal static PdfBuffer Build(List<LayoutPage> pages, PdfOptions o, CancellationToken cancellation)
     {
@@ -49,7 +149,8 @@ internal static class UnicodePdfSerializer
                 // A synthetic bold/italic view embeds the program of the font it was made from.
                 var font = run.Font.Program;
                 if (!byFont.TryGetValue(font, out var use)) { use = new FontUse(font, fonts.Count); fonts.Add(use); byFont.Add(font, use); }
-                foreach (var rune in run.Text.EnumerateRunes()) use.Register(rune.Value);
+                if (font.Layout is null) foreach (var rune in run.Text.EnumerateRunes()) use.Register(rune.Value);
+                else RegisterShaped(use, run);
             }
         var output = new PdfBuffer(o.MaxOutputBytes, cancellation); var offsets = new RentedList<long>(); offsets.Add(0);
         var content = ReusableBuilders.RentContent();
@@ -105,7 +206,8 @@ internal static class UnicodePdfSerializer
                 // CFF outlines are embedded whole (FontFile3, subtype OpenType): there is no CFF subsetter.
                 var cff = font.Cff is not null;
                 var subset = o.SubsetFonts && font.AllowsSubsetting && !cff
-                    ? TrueTypeSubsetter.Create(font, use.Characters.Select(c => c.Scalar).ToArray(), cancellation) : null;
+                    ? TrueTypeSubsetter.Create(font, use.Characters.Select(c => c.Scalar).ToArray(),
+                        use.Clusters is null ? null : use.Characters.Select(c => c.Glyph).ToArray(), cancellation) : null;
                 var name = subset?.PostScriptName ?? font.PostScriptName;
                 ReadOnlySpan<byte> embeddedData = subset is null ? font.Data : subset.Bytes.AsSpan();
                 // The three font dictionaries are appended into the reused builder: no width string per
@@ -249,16 +351,7 @@ internal static class UnicodePdfSerializer
                         // Chrome's fake italic: a quarter horizontal skew in the text matrix; advances are unchanged.
                         content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
                             .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
-                        var spaced = run.Style.WordSpacing != 0 && run.Text.Contains(' ');
-                        content.Append(spaced ? "[<" : "<");
-                        foreach (var rune in run.Text.EnumerateRunes())
-                        {
-                            if (use is null) content.AppendHex(rune.Value, 2);
-                            else content.AppendHex(use.Codes[rune.Value], 4);
-                            if (spaced && rune.Value == 32)
-                                content.Append("> ").AppendInvariant(-run.Style.WordSpacing * 1000 / run.Style.FontSize, Number).Append(" <");
-                        }
-                        content.Append(spaced ? ">] TJ ET\n" : "> Tj ET\n");
+                        AppendShowText(content, run, use);
                         if (wrapped) content.Append("Q\n");
                         if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
                         PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
@@ -380,16 +473,7 @@ internal static class UnicodePdfSerializer
             // Chrome's fake italic: a quarter horizontal skew in the text matrix; advances are unchanged.
             content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
                 .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
-            var spaced = run.Style.WordSpacing != 0 && run.Text.Contains(' ');
-            content.Append(spaced ? "[<" : "<");
-            foreach (var rune in run.Text.EnumerateRunes())
-            {
-                if (use is null) content.AppendHex(rune.Value, 2);
-                else content.AppendHex(use.Codes[rune.Value], 4);
-                if (spaced && rune.Value == 32)
-                    content.Append("> ").AppendInvariant(-run.Style.WordSpacing * 1000 / run.Style.FontSize, Number).Append(" <");
-            }
-            content.Append(spaced ? ">] TJ ET\n" : "> Tj ET\n");
+            AppendShowText(content, run, use);
             if (wrapped) content.Append("Q\n");
             PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
             if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
@@ -415,8 +499,13 @@ internal static class UnicodePdfSerializer
             for (var i = start; i < start + count; i++)
             {
                 text.Append('<').AppendHex(use.Characters[i].Code, 4).Append("> <");
-                var units = new Rune(use.Characters[i].Scalar).EncodeToUtf16(utf16);
-                for (var u = 0; u < units; u++) text.AppendHex(utf16[u], 4);
+                if (use.ClusterTexts is { } clusters && clusters.TryGetValue(use.Characters[i].Code, out var cluster))
+                    foreach (var unit in cluster) text.AppendHex(unit, 4);
+                else
+                {
+                    var units = new Rune(use.Characters[i].Scalar).EncodeToUtf16(utf16);
+                    for (var u = 0; u < units; u++) text.AppendHex(utf16[u], 4);
+                }
                 text.Append(">\n");
             }
             text.Append("endbfchar\n");

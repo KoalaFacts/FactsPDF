@@ -40,11 +40,15 @@ def inspect_fonts(pdf, manifest, subset, item):
         embedded = run(tool('qpdf'), pdf, f'--show-object={file_id}', '--filtered-stream-data')
         unicode_id = int(re.search(rb'/ToUnicode (\d+)', body)[1])
         mapping = run(tool('qpdf'), pdf, f'--show-object={unicode_id}', '--filtered-stream-data')
-        cmap = {}
+        # A code maps to one character, or to the text of a shaped cluster (a ligature such as "fi") whose
+        # glyph has no cmap entry of its own.
+        texts = {}
         for block in re.findall(rb'beginbfchar\s+(.*?)\s+endbfchar', mapping, re.S):
             for code, utf16 in re.findall(rb'<([0-9A-F]+)>\s+<([0-9A-F]+)>', block):
-                cmap[int(code, 16)] = ord(bytes.fromhex(utf16.decode()).decode('utf-16-be'))
-        maps_by_object[oid] = (source['role'], cmap)
+                texts[int(code, 16)] = bytes.fromhex(utf16.decode()).decode('utf-16-be')
+        maps_by_object[oid] = (source['role'], texts)
+        cmap = {code: ord(text) for code, text in texts.items() if len(text) == 1}
+        clusters = {code: text for code, text in texts.items() if len(text) > 1}
         gid_id = int(re.search(rb'/CIDToGIDMap (\d+)', cid)[1])
         gids = run(tool('qpdf'), pdf, f'--show-object={gid_id}', '--filtered-stream-data')
         widths = [float(x) for x in re.search(rb'/W \[1 \[([^]]*)\]\]', cid)[1].split()]
@@ -62,6 +66,12 @@ def inspect_fonts(pdf, manifest, subset, item):
                 assert font['hmtx'][new] == original['hmtx'][old], 'Actual advance/side-bearing changed'
                 assert abs(widths[code-1] - original['hmtx'][old][0] * 1000 / original['head'].unitsPerEm) < 0.000001
                 assert tuple(map(list, original['glyf'][old].getCoordinates(original['glyf']))) == tuple(map(list, font['glyf'][new].getCoordinates(font['glyf']))), 'Actual glyph outline changed'
+            for code, text in clusters.items():
+                # A ligature glyph: /W must be the embedded glyph's own advance.
+                gid = int.from_bytes(gids[code*2:code*2+2], 'big')
+                assert gid, 'Cluster code without a glyph: ' + text
+                advance = font['hmtx'][font.getGlyphOrder()[gid]][0]
+                assert abs(widths[code-1] - advance * 1000 / font['head'].unitsPerEm) < 0.000001, 'Cluster width differs: ' + text
             result.append({'resourceObject': oid, 'role': source['role'], 'chainOrder': source['order'],
                 'sourceSha256': source['sha256'], 'embeddedBytes': len(embedded), 'scalars': len(cmap),
                 'postscript': base_name, 'actualOutlinesAndAdvances': 'equal', 'subset': subset})
@@ -70,11 +80,20 @@ def inspect_fonts(pdf, manifest, subset, item):
     characters = []
     for body in objects.values():
         if b'stream\n' not in body or b'BT /' not in body: continue
-        for resource, codes in re.findall(rb'BT /(F[0-9]+) [^\n]*?<([0-9A-F]+)> Tj ET', body):
+        # Text is shown by Tj, or by TJ when glyphs carry kerning or word-spacing adjustments: TJ's strings are
+        # the text; its numbers only move the next glyph and are never content.
+        for resource, single, array in re.findall(rb'BT /(F[0-9]+) [^\n]*?(?:<([0-9A-F]+)> Tj|\[([^\]\n]*)\] TJ) ET', body):
+            if array:
+                parts = re.findall(rb'<([0-9A-F]*)>|(\S+)', array)
+                for _, number in parts:
+                    if number: assert re.fullmatch(rb'-?[0-9]+(?:\.[0-9]+)?', number), ('Unexpected TJ element', number)
+                codes = b''.join(string for string, _ in parts)
+            else:
+                codes = single
             resource_id = resources[resource.decode()]
             if resource_id in maps_by_object:
-                role, cmap = maps_by_object[resource_id]
-                text = ''.join(chr(cmap[int(codes[i:i+4],16)]) for i in range(0,len(codes),4))
+                role, texts = maps_by_object[resource_id]
+                text = ''.join(texts[int(codes[i:i+4],16)] for i in range(0,len(codes),4))
             else:
                 assert b'/BaseFont /Courier' in objects[resource_id]
                 role, text = 'normal', bytes.fromhex(codes.decode()).decode('ascii')

@@ -119,7 +119,7 @@ internal static class TextLayout
         // An inline image taller than every line-height is the element to change.
         if (line.Atoms is { } atoms)
             foreach (var atom in atoms)
-                if (atom.Geometry.OuterHeight > tallest) { tallest = atom.Geometry.OuterHeight; offset = atom.Node.SourceOffset; }
+                if (atom.Geometry.OuterHeight > tallest) { tallest = atom.Geometry.OuterHeight; offset = atom.SourceOffset; }
         return offset;
     }
 
@@ -189,7 +189,7 @@ internal static class TextLayout
         Action<int, int> ensureDisplayCommands = EnsureDisplayCommands;
         void PlaceLine(Line line, double x, double baseline, int sourceOffset = -1, RunKind kind = RunKind.Content)
             => AppendLine(line, x, baseline, pages[^1].Runs, chargeDisplayCommands, cancellation, sourceOffset,
-                pages[^1].Images, o.PageHeight, kind);
+                pages[^1].Images, o.PageHeight, kind, pages[^1].Discs);
         var bottom = o.PageHeight - o.MarginBottom;
         // The page limit names the element whose content needed the extra page.
         void NewPage(int sourceOffset, bool forced = false)
@@ -1025,12 +1025,13 @@ internal static class TextLayout
                 var tableGap = Gap();
                 if (measured.Height > bottom - o.MarginTop + 0.000001)
                 {
-                    var header = measured.Rows[0].IsHeader ? measured.Rows[0] : null;
-                    var rowIndex = header is null ? 0 : 1;
+                    var headerRows = measured.HeaderRows;
+                    var bodyEnd = measured.BodyEnd;
+                    var rowIndex = headerRows;
                     var first = true;
                     var affected = measured.Rows.Any(row => row.CanSplit);
                     var cursor = new TableCursor(rowIndex);
-                    while (rowIndex < measured.Rows.Count)
+                    while (rowIndex < bodyEnd)
                     {
                         cancellation.ThrowIfCancellationRequested();
                         var plan = affected ? TablePagination.FitWithContinuations(measured, cursor,
@@ -1057,16 +1058,18 @@ internal static class TextLayout
                         ResolveOpenTops(y + tableGap);
                         y += tableGap;
                         breakTop = false;
-                        var last = fragment.EndRow == measured.Rows.Count;
-                        // The caption stays with the first fragment, above the table box.
+                        var last = fragment.EndRow == bodyEnd;
+                        // A top caption stays with the first fragment, above the table box; a bottom
+                        // caption with the last, below it.
                         var captionHeight = first ? measured.CaptionHeight : 0;
+                        var captionBelow = last ? measured.CaptionBelowHeight : 0;
                         var tableBox = new PaintedBox(table.X, y + captionHeight, measured.Width,
-                            (last ? fragment.Height : bottom - y) - captionHeight, table.Node.LayoutBox, table.Node.Style.Color,
+                            (last ? fragment.Height - captionBelow : bottom - y) - captionHeight, table.Node.LayoutBox, table.Node.Style.Color,
                             paintOrder++, IsFirstFragment: first, IsLastFragment: last,
                             SourceOffset: table.Node.SourceOffset);
                         ChargeDisplayCommands(tableBox.CommandCount, table.Node.SourceOffset);
                         if (tableBox.CommandCount > 0) pages[^1].PaintBoxes.Add(tableBox);
-                        if (first)
+                        if (first && measured.CaptionBelowHeight == 0)
                         {
                             // Charged when the table was measured, like its rows.
                             for (var j = 0; j < measured.CaptionRunCount; j++)
@@ -1082,10 +1085,15 @@ internal static class TextLayout
                             }
                         }
                         var rowTop = y + (first ? measured.Top : 0);
+                        // Whether a row is already on this fragment (or the table's top edge, on the
+                        // first one): only the first row of a continuation drops its border-spacing.
+                        var placedAny = first;
                         // clipTop: the first row of a continuation without a repeated header, whose
                         // collapsed top border shows only below the fragment's top edge, as in Chrome.
                         void PlaceRow(MeasuredTableRow row, bool repeat, bool clipTop = false)
                         {
+                            if (placedAny) rowTop += measured.Spacing;
+                            placedAny = true;
                             for (var j = row.RunStart; j < row.RunStart + row.RunCount; j++)
                             {
                                 cancellation.ThrowIfCancellationRequested();
@@ -1131,6 +1139,8 @@ internal static class TextLayout
                         }
                         void PlaceSlice(MeasuredTableRow row, RowFragment slice)
                         {
+                            if (placedAny) rowTop += measured.Spacing;
+                            placedAny = true;
                             // All shared-height cell slices precede every image
                             // decoration, even when short cells are exhausted.
                             foreach (var cell in row.Cells)
@@ -1185,7 +1195,7 @@ internal static class TextLayout
                             }
                             rowTop += slice.Height;
                         }
-                        if (header is not null) PlaceRow(header, !first);
+                        for (var h = 0; h < headerRows; h++) PlaceRow(measured.Rows[h], !first);
                         if (affected)
                         {
                             foreach (var part in plan!.Parts)
@@ -1202,7 +1212,29 @@ internal static class TextLayout
                             var fragmentStart = rowIndex;
                             for (; rowIndex < fragment.EndRow; rowIndex++)
                                 PlaceRow(measured.Rows[rowIndex], false,
-                                    clipTop: !first && header is null && rowIndex == fragmentStart);
+                                    clipTop: !first && headerRows == 0 && rowIndex == fragmentStart);
+                        }
+                        // The repeated footer closes every fragment; its measured commands pay for the
+                        // last placement, the earlier ones are charged here.
+                        for (var f = bodyEnd; f < measured.Rows.Count; f++) PlaceRow(measured.Rows[f], !last);
+                        if (last && captionBelow > 0)
+                        {
+                            // The bottom caption below the last fragment's table box, charged when measured.
+                            var captionTop = y + fragment.Height - captionBelow;
+                            var tableBottom = measured.Height - measured.CaptionBelowHeight;
+                            for (var j = 0; j < measured.CaptionRunCount; j++)
+                            {
+                                cancellation.ThrowIfCancellationRequested();
+                                var run = measured.Runs[j];
+                                pages[^1].Runs.Add(run with { X = table.X + run.X,
+                                    Baseline = o.PageHeight - (captionTop - tableBottom) + run.Baseline });
+                            }
+                            for (var j = 0; j < measured.CaptionBoxCount; j++)
+                            {
+                                var box = measured.PaintBoxes[j];
+                                pages[^1].PaintBoxes.Add(box with { X = table.X + box.X,
+                                    Top = captionTop + box.Top - tableBottom, Order = paintOrder++ });
+                            }
                         }
                         // Like Chrome, a collapsed table fragment that ends between rows paints the
                         // upper half of the grid line below its last row; the next fragment paints
@@ -1236,6 +1268,10 @@ internal static class TextLayout
                 }
                 if (y + tableGap + measured.Height > bottom + 0.000001 && CurrentPageOccupied())
                 {
+                    // Chrome may break between a table and its bottom caption instead of moving both.
+                    if (measured.CaptionBelowHeight > 0 && y + tableGap + measured.Height - measured.CaptionBelowHeight <= bottom + 0.000001)
+                        throw new FactsPdfException("FPDF1302",
+                            "A caption-side:bottom caption that does not fit below its table on the page is not supported.", table.Node.SourceOffset);
                     NewPage(table.Node.SourceOffset);
                     MoveUnconsumedBlocksToNewPage();
                     AddMargin(table.MarginTop);
@@ -1287,8 +1323,9 @@ internal static class TextLayout
             // without emitting text commands and must retain that behavior.
             if (budget.DisplayCommands == o.MaxDisplayCommands && (item.Marker is not null || HasTextContent(paragraph, cancellation)))
                 ChargeDisplayCommands(1, paragraphOffset);
-            var insideMarkerInset = item.Marker is { Inside: true } inside
-                ? inside.Width + 0.5 * inside.Style.FontSize : 0d;
+            // An inside marker is the first inline content of the first line: its text with the suffix
+            // space, or a symbol's advance.
+            var insideMarkerInset = item.Marker is { Inside: true } inside ? inside.Lead : 0d;
             // orphans/widows (initial 2) need every line height before the first break is
             // chosen. A first wrap measures them without retaining glyphs and returns the pooled
             // wrapper before the placing wrap takes it again.
@@ -1418,38 +1455,36 @@ internal static class TextLayout
                 { TextAlignment.Center => (lineWidth - line.Width) / 2,
                   TextAlignment.Right => lineWidth - line.Width, _ => 0 });
                 var baseline = o.PageHeight - y - line.Ascent;
-                if (pendingMarker is { } marker)
+                // Inside markers consume first-line inline advance and end where its text starts; an
+                // outside marker ends where its item's border box starts. An outer item's marker that
+                // hangs on this first line of its nested list follows in the chain.
+                for (var marker = pendingMarker; marker is not null; marker = marker.Outer)
                 {
-                    // Inside markers consume first-line inline advance and align
-                    // with that line. Outside markers retain the legacy gutter.
-                    var markerRightX = marker.Inside
-                        ? x - 0.5 * marker.Style.FontSize : item.MarkerRightX;
-                    if (marker.Style.Visibility != TextVisibility.Visible)
+                    var markerRightX = marker.Inside ? x : double.IsNaN(marker.RightX) ? item.MarkerRightX : marker.RightX;
+                    var markerX = markerRightX - marker.Lead;
+                    if (marker.Style.Visibility != TextVisibility.Visible || marker.Text is { Length: 0 })
                     {
-                        // visibility:hidden keeps the marker's room and paints nothing.
+                        // visibility:hidden (and a marker of spaces only) keeps the marker's room and paints nothing.
                     }
                     else if (marker.Text is not null)
                     {
-                        // Generated ordinal labels have their own measured marker-width
-                        // box. An inherited paragraph indent belongs to item text, not
-                        // to the synthetic "1." glyphs: otherwise the label can fail to
-                        // fit its exactly measured width and reject a valid report.
-                        var markerStyle = marker.Style with { FirstLineIndent = default };
-                        var markerParagraph = new Paragraph(markerStyle, marker.SourceOffset);
-                        markerParagraph.Runs.Add(new(marker.Text, markerStyle, SourceOffset: marker.SourceOffset));
+                        // The marker string (suffix included) is one unbreakable line in its own measured
+                        // box; its style already drops the item's first-line indent and text-transform.
+                        var markerParagraph = new Paragraph(marker.Style, marker.SourceOffset);
+                        markerParagraph.Runs.Add(new(marker.Text, marker.Style, SourceOffset: marker.SourceOffset));
                         using var markerLines = Wrap(markerParagraph, marker.Width, o, resolved, cancellation).GetEnumerator();
-                        if (!markerLines.MoveNext()) throw new InvalidOperationException("Missing decimal marker line.");
-                        PlaceLine(markerLines.Current, markerRightX - marker.Width, baseline, marker.SourceOffset, RunKind.Marker);
+                        if (!markerLines.MoveNext()) throw new InvalidOperationException("Missing list marker line.");
+                        PlaceLine(markerLines.Current, markerX, baseline, marker.SourceOffset, RunKind.Marker);
                     }
                     else
                     {
                         ChargeDisplayCommands(1, marker.SourceOffset);
                         var radius = marker.Width / 2;
-                        pages[^1].Discs.Add(new(markerRightX - radius,
-                            baseline + 0.3 * marker.Style.FontSize, radius, marker.Style.Color, marker.Kind, marker.SourceOffset));
+                        pages[^1].Discs.Add(new(markerX + radius,
+                            baseline + marker.Rise - radius, radius, marker.Style.Color, marker.Kind, marker.SourceOffset));
                     }
-                    pendingMarker = null;
                 }
+                pendingMarker = null;
                 // Preserve the owning paragraph's source location when a
                 // line exhausts the display-command budget after a vector
                 // marker. Never mask the real FPDF1401 with unknown offset.

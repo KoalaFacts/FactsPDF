@@ -119,8 +119,6 @@ public sealed class ReportDisplayTests
         Reject("<section style='display:none'><img src=missing /></section>", "FPDF1604");
     }
 
-    [TestCase("display:inline-grid", "FPDF1202")]
-    [TestCase("display:inline-flex", "FPDF1202")]
     [TestCase("display:inline", "FPDF1202")]
     [TestCase("display:inherit", "FPDF1202")]
     [TestCase("display:initial", "FPDF1202")]
@@ -131,7 +129,7 @@ public sealed class ReportDisplayTests
 
     [Test]
     public void UnmatchedDisplayRuleStillRejectsUnsupportedValues()
-        => Reject("<style>.missing{display:inline-flex}</style><p>VALID</p>", "FPDF1202");
+        => Reject("<style>p.missing{display:inline-flex}</style><p>VALID</p>", "FPDF1202");
 
     [TestCase("<table><tbody><tr><td style='display:none'>A</td></tr></tbody></table>")]
     [TestCase("<body style='display:none'><p>A</p></body>")]

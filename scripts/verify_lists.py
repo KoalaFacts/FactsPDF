@@ -36,8 +36,13 @@ def check_geometry(pages, font_path):
     with TTFont(font_path) as font:
         cmap = font.getBestCmap()
         width = lambda value: sum(font['hmtx'][cmap[ord(c)]][0] for c in value) * 12 / font['head'].unitsPerEm
-        # Chrome's user-agent padding-left of 40px (30pt) on every ol and ul; markers hang 0.5em (6pt) outside the item.
+        # Chrome's user-agent padding-left of 40px (30pt) on every ol and ul. The outside marker box is the
+        # marker with its suffix space ("1. "), rounded up to Chrome's 1/64 px layout unit, and it ends at the
+        # item's border-box left edge (wave C13), so the full stop ends one space advance (plus at most
+        # 1/64 px of rounding) before the item text.
         indent = 30
+        space = width(' ')
+        unit = .75 / 64
         expected_x = 36 + 9 + indent
         markers = []
         records = {}
@@ -60,7 +65,8 @@ def check_geometry(pages, font_path):
             same_line = [m for p, m in markers if p == page and abs(m['yMin'] - word['yMin']) < .02 and m['text'] == f'{i}.']
             assert len(same_line) == 1, 'Marker detached from first body line'
             marker = same_line[0]
-            assert abs(marker['xMin'] + width(marker['text']) - (expected_x - 6)) < .02, 'Marker right edge or gap differs'
+            gap = expected_x - marker['xMax'] - space
+            assert -.02 < gap < unit + .02, ('Marker right edge or gap differs', marker['text'], gap)
         assert records['C2-003'][0] + 1 < records['C2-004'][0], 'Long item did not naturally span pages'
         assert records['C2-010'][0] > records['C2-009'][0], 'Explicit item paragraph page break absent'
         for name in ['C2-N01', 'C2-N02', 'C2-N03', 'C2-N04']:
@@ -209,8 +215,10 @@ def main():
     else: raise AssertionError('Inspector accepted displaced body')
     errors = []
     for mode, command in [('cli', [args.dotnet, args.cli_dll]), ('native', [args.native_cli])]:
-        for name, html, code in [('third-level', '<ol><li><ul><li><ol></ol></li></ul></li></ol>', 'FPDF1101'),
-                                ('attribute', '<ol start="0"><li>A</li></ol>', 'FPDF1103'),
+        # Deep nesting and zero/negative ordinals render now (wave C13, rendered by the API probe); text
+        # directly in a list and ordinals outside -999999..999999 still fail.
+        for name, html, code in [('third-level-text', '<ol><li><ul><li><ol>Loose text</ol></li></ul></li></ol>', 'FPDF1101'),
+                                ('attribute', '<ol start="1000000"><li>A</li></ol>', 'FPDF1103'),
                                 ('marker-style', '<style>@font-face{font-family:W;src:url(w.woff2)}</style><ol><li style="font-family:W"><p style="font-family:serif">A</p></li></ol>', 'FPDF1508')]:
             input_path = out / f'{mode}-{name}.html'; input_path.write_text(html)
             for destination in ['stdout', 'existing', 'new']:

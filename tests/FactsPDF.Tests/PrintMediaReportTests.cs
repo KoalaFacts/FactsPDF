@@ -124,7 +124,7 @@ public sealed class PrintMediaReportTests
     [TestCase("@supports font-tech(color-COLRv1){p{color:red}}", "FPDF1204")]
     [TestCase("@import 'https://example.invalid/a.css';", "FPDF1204")]
     [TestCase("@media print{.unmatched{padding:-1pt}}", "FPDF1202")]
-    [TestCase("@media all{.unmatched{display:inline-flex}}", "FPDF1202")]
+    [TestCase("@media all{p.unmatched{display:inline-flex}}", "FPDF1202", Description = "inline-flex is valid on inline elements and panels (C6), not on paragraphs")]
     public void UnsupportedMediaAndEvenUnmatchedInvalidDeclarationsAreRejected(string css, string code)
         => Reject(css, code);
 

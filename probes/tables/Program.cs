@@ -15,8 +15,10 @@ byte[] Convert(string input, PdfOptions settings)
 }
 var pdf = Convert(html, options);
 File.WriteAllBytes(args[1], pdf);
-// The probes pin the pre-user-agent shape (no body margin, paragraph margin or cell padding, cells at the top).
-const string reset = "<style>html,body{margin:0}p{margin:0}td{padding:0;vertical-align:top}</style>";
+// The probes pin the pre-user-agent shape (no body margin, paragraph margin, cell padding or Chrome's default
+// 2px border-spacing, cells at the top): they test pagination and refusals, not spacing, and the empty table
+// must stay zero-height to prove it consumes no deferred break.
+const string reset = "<style>html,body{margin:0}p{margin:0}table{border-spacing:0}td{padding:0;vertical-align:top}</style>";
 const string simple = reset + "<table style='width:100pt;font-size:10pt;line-height:2'><colgroup><col style='width:100%'></colgroup><tbody><tr><td>A<br>B<br>C<br>D</td></tr></tbody></table>";
 const string empty = reset + "<table><colgroup><col style='width:100%'></colgroup><tbody><tr><td></td></tr></tbody></table>";
 const string breakAfter = reset + "<p style='break-after:page'>A</p>";
@@ -32,7 +34,7 @@ using (var continued = new MemoryStream())
 foreach (var (name, input, settings, expected) in new[]
 {
     ("shape", "<table></table>", options, "FPDF1101"),
-    ("width", simple.Replace("width:100%", "width:99%"), options, "FPDF1302"),
+    ("width", simple.Replace("width:100pt", "width:1000pt"), options, "FPDF1302"),
     ("colspan", simple.Replace("<td>", "<td colspan='0'>"), options, "FPDF1103"),
     ("cell-css", simple.Replace("<td>", "<td style='margin:4pt'>"), options, "FPDF1201"),
     // Bold is synthesized from the normal fonts as Chrome does; only a document with no supplied font fails.

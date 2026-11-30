@@ -92,7 +92,7 @@ public sealed class TableCaptionCollapseTests
     [TestCase("<table><caption>A</caption><caption>B</caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
     [TestCase("<table><caption><p>A</p></caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1101")]
     [TestCase("<caption>A</caption>", "FPDF1101")]
-    [TestCase("<table><caption style='caption-side:bottom'>A</caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1202")]
+    [TestCase("<table><caption style='caption-side:left'>A</caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1202")]
     [TestCase("<table><caption style='margin-bottom:4pt'>A</caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
     [TestCase("<table><caption style='width:40pt'>A</caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
     [TestCase("<table style='width:30pt'><caption>Averyveryverylongunbreakablecaption</caption><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1302")]

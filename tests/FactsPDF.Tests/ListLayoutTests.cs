@@ -32,8 +32,9 @@ public sealed class ListLayoutTests
         if (source) Assert.That(error.SourceOffset, Is.GreaterThanOrEqualTo(0));
     }
 
-    // The list has no marker-sized gutter any more: items start after the 30pt (40px) list padding and a
-    // marker hangs 0.5em left of its item whatever its width, so a later wide marker moves nothing.
+    // The list has no marker-sized gutter: items start after the 30pt (40px) list padding and a marker box
+    // ("1. " with its suffix space, rounded up to Chrome's 1/64 px unit) ends at its item's edge whatever its
+    // width, so a later wide marker moves nothing.
     [TestCase(12)]
     [TestCase(100)]
     public void LaterWideMarkerSetsUniformSiblingGutter(int count)
@@ -43,7 +44,7 @@ public sealed class ListLayoutTests
         Assert.That(runs.Where(Marker).Select(r => r.Text), Is.EqualTo(Enumerable.Range(1, count).Select(i => $"{i}.")));
         Assert.That(runs.Where(r => !Marker(r)).Select(r => r.X), Is.All.EqualTo(20 + 30).Within(0.000001));
         foreach (var marker in runs.Where(Marker))
-            Assert.That(marker.X + marker.Text.Length * 7.2, Is.EqualTo(20 + 30 - 6).Within(0.000001));
+            Assert.That(marker.X + ListLayout.Ceil64((marker.Text.Length + 1) * 7.2), Is.EqualTo(20 + 30).Within(0.000001));
     }
 
     [Test]
@@ -75,7 +76,7 @@ public sealed class ListLayoutTests
     {
         var runs = Layout($"<ol><li style='width:50%;padding-left:8pt;border:3pt solid red;text-align:{align}'>AA</li></ol>")[0].Runs;
         Assert.That(runs.Single(r => r.Text == "AA").X, Is.EqualTo(x).Within(0.000001));
-        Assert.That(runs.Single(Marker).X, Is.EqualTo(29.6).Within(0.000001));
+        Assert.That(runs.Single(Marker).X, Is.EqualTo(50 - ListLayout.Ceil64(3 * 7.2)).Within(0.000001));
     }
 
     [Test]
@@ -116,13 +117,19 @@ public sealed class ListLayoutTests
         Assert.That(pages[1].Runs.Where(Marker).Select(r => r.Text), Is.EqualTo(new[] { "1.", "2." }));
     }
 
+    // Chrome's li-only-nested-list probe: an item holding only a nested list hangs its marker on the nested
+    // list's first line, beside the inner marker, each at its own item's edge; an empty item has its own line.
     [Test]
-    public void NestedOnlyAndEmptyItemsHaveTheirOwnMarkerLine()
+    public void NestedOnlyItemSharesTheNestedFirstLineAndEmptyItemHasItsOwn()
     {
         var runs = Layout("<ol><li><ol><li>A</li></ol></li><li></li><li>B</li></ol>")[0].Runs;
         Assert.That(runs.Where(Marker).Select(r => r.Text), Is.EqualTo(new[] { "1.", "1.", "2.", "3." }));
-        Assert.That(runs[0].Baseline, Is.GreaterThan(runs[1].Baseline));
-        Assert.That(runs[1].Baseline, Is.EqualTo(runs[2].Baseline));
+        var a = runs.Single(r => r.Text == "A");
+        var firstLine = runs.Where(r => r.Baseline == a.Baseline).Where(Marker).Select(r => r.X).Order().ToArray();
+        Assert.That(firstLine, Is.EqualTo(new[] { 50 - ListLayout.Ceil64(21.6), 80 - ListLayout.Ceil64(21.6) }).Within(0.000001));
+        Assert.That(a.X, Is.EqualTo(80).Within(0.000001));
+        var two = runs.Where(Marker).ElementAt(2);
+        Assert.That(two.Baseline, Is.LessThan(a.Baseline));
     }
 
     [Test]
@@ -209,10 +216,10 @@ public sealed class ListLayoutTests
         var runs = Layout(html, Page with { Fonts = [body, digits], PageHeight = 3000 }).SelectMany(p => p.Runs).ToArray();
         Assert.That(runs.Where(Marker).All(r => ReferenceEquals(r.Font, digits)), Is.True);
         Assert.That(runs.Where(r => r.Text == "A").All(r => ReferenceEquals(r.Font, body)), Is.True);
-        // Items start after the 30pt list padding; the marker advance (3*600 + 200)/1000*12 = 24pt hangs
-        // 0.5em (6pt) left of that, so "100." starts at 50 - 6 - 24.
+        // Items start after the 30pt list padding; the marker box "100. " is (3*600 + 200 + 300)/1000*12 =
+        // 27.6pt (the space from the body font), rounded up to 1/64 px, and ends at the item's edge.
         Assert.That(runs.Where(r => r.Text == "A").Select(r => r.X), Is.All.EqualTo(50));
-        Assert.That(runs.Single(r => r.Text == "100.").X, Is.EqualTo(20));
+        Assert.That(runs.Single(r => r.Text == "100.").X, Is.EqualTo(50 - ListLayout.Ceil64(27.6)).Within(0.000001));
     }
 
     [Test]
@@ -240,7 +247,11 @@ public sealed class ListLayoutTests
         var page = Layout("<ul style='line-height:1;margin:0'><li></li><li></li></ul>", Page with { Fonts = [font] })[0];
         // Strut ascent=18, descent=-6; disc needs descent >= -1.8.
         Assert.That(page.Discs[0].Y - page.Discs[1].Y, Is.EqualTo(16.2).Within(0.000001));
-        Assert.That(page.Discs[0].Y - page.Discs[0].Radius, Is.EqualTo(Page.PageHeight - Page.Margin - 16.2).Within(0.000001));
+        // Blink's symbol square from the 32px whole-pixel ascent: 2/3 is 21, the side (21 + 1) / 2 = 11px and the
+        // top 3 * (32 - 21) / 2 = 16px below the ascent line, so its bottom is 32 - 16 - 11 = 5px above the
+        // first baseline at 120 - 18.
+        Assert.That(page.Discs[0].Radius, Is.EqualTo(11 * 0.75 / 2).Within(0.000001));
+        Assert.That(page.Discs[0].Y - page.Discs[0].Radius, Is.EqualTo(Page.PageHeight - Page.Margin - 18 + 5 * 0.75).Within(0.000001));
     }
 
     [Test]

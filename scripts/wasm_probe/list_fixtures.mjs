@@ -19,12 +19,15 @@ export const listReport = {
   name: 'lists-report', html: readFileSync(new URL('../../examples/lists-report.html', import.meta.url), 'utf8'),
   text: parts.join(' '), pages: 5, fonts: 'style-normal', ignoreLayoutWhitespace: true, reader: true,
 };
+// A third nesting level and a zero start render as in Chrome (wave C13): the third level prints "0.".
 export const listAscii = {
-  name: 'lists-ascii', html: '<ol><li>First<ul><li>Nested</li></ul></li><li><p style="break-before:page">Second</p></li></ol>',
-  text: '1. First Nested 2. Second', pages: 2, fonts: false,
+  name: 'lists-ascii', html: '<ol><li>First<ul><li>Nested<ol start="0"><li>Third</li></ol></li></ul></li><li><p style="break-before:page">Second</p></li></ol>',
+  text: '1. First Nested 0. Third 2. Second', pages: 2, fonts: false,
 };
 export const listErrors = [
-  { name: 'lists-third-level', html: '<ol><li><ul><li><ol></ol></li></ul></li></ol>', code: 'FPDF1101' },
-  { name: 'lists-attribute', html: '<ol start="0"><li>A</li></ol>', code: 'FPDF1103' },
+  // Deep nesting and zero/negative ordinals are valid now (C13); text directly in a list and ordinals
+  // outside -999999..999999 still fail.
+  { name: 'lists-third-level-text', html: '<ol><li><ul><li><ol>Loose text</ol></li></ul></li></ol>', code: 'FPDF1101' },
+  { name: 'lists-attribute', html: '<ol start="1000000"><li>A</li></ol>', code: 'FPDF1103' },
   { name: 'lists-marker-style', html: '<style>@font-face{font-family:W;src:url(w.woff2)}</style><ol><li style="font-family:W"><p style="font-family:serif">A</p></li></ol>', code: 'FPDF1508' },
 ];

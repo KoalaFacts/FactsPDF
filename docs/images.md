@@ -205,8 +205,9 @@ a paragraph, `span`, link or list item between words, or fill a table cell.
 - **Tables.** In automatic table layout an inline image needs a non-percentage
   size (`FPDF1302`), as a block image in a cell does.
 - **Block.** `display:block` keeps the block layout (no line box, no descender
-  gap); such an image or svg inside a paragraph, inline element or list fails
-  `FPDF1101`. `display:none` fails `FPDF1201`; display values other than
+  gap); inside an inline element such an image or svg splits the element
+  ([blocks inside inline elements](css-stylesheets.md#blocks-inside-inline-elements)),
+  and inside a paragraph or list it fails `FPDF1101`. `display:none` fails `FPDF1201`; display values other than
   `block`, `inline` and `inline-block` fail `FPDF1202`, as does `display:inline`
   in a rule whose selector could reach elements other than `img` and `svg`.
 

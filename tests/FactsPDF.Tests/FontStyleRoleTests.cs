@@ -306,7 +306,7 @@ public sealed class FontStyleRoleTests
 
     [TestCase("b")][TestCase("strong")][TestCase("i")][TestCase("em")]
     public void StyleContainersKeepInlineNestingConstraints(string tag)
-        => Fails($"<{tag}><div>A</div></{tag}>", AllRoles(), "FPDF1101");
+        => Fails($"<h2><{tag}><div>A</div></{tag}></h2>", AllRoles(), "FPDF1101"); // a block in inline elements splits them (C6), not inside a heading
 
     [Test]
     public void UnusedRoleResourcesKeepOrdinaryPdfBytesAndDoNotInferFontMetadata()

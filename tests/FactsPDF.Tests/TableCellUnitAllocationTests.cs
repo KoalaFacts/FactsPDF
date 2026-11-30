@@ -17,7 +17,7 @@ public sealed class TableCellUnitAllocationTests
     {
         // The table fills the page content box, so the user-agent body margin is zeroed; cells keep the
         // pre-UA-sheet shape (no padding, top aligned) unless styled inline.
-        var html = new StringBuilder("<style>body{margin:0}td{padding:0;vertical-align:top}</style><table style=\"width:520pt\"><colgroup><col style=\"width:80pt\"><col style=\"width:300pt\">"
+        var html = new StringBuilder("<style>body{margin:0}td{padding:0;vertical-align:top}</style><table style=\"width:520pt;border-spacing:0\"><colgroup><col style=\"width:80pt\"><col style=\"width:300pt\">"
             + "<col style=\"width:140pt\"></colgroup><tbody>");
         for (var i = 0; i < rows; i++)
             html.Append("<tr><td style=\"padding:3pt;border:0.5pt solid #789\">AB</td><td style=\"padding:3pt\">Wi AB Wi AB Wi AB Wi</td><td>AB</td></tr>");
@@ -55,7 +55,7 @@ public sealed class TableCellUnitAllocationTests
     {
         var text = new StringBuilder();
         for (var i = 0; i < 1_500; i++) text.Append("AB Wi ");
-        var html = "<table style=\"width:300pt\"><colgroup><col style=\"width:200pt\"><col style=\"width:100pt\"></colgroup>"
+        var html = "<table style=\"width:300pt;border-spacing:0\"><colgroup><col style=\"width:200pt\"><col style=\"width:100pt\"></colgroup>"
             + "<tbody><tr><td>" + text + "</td><td>AB</td></tr></tbody></table>";
         var pdf = Pdf.Write().ToBytes(html);
         var content = Encoding.Latin1.GetString(pdf);
