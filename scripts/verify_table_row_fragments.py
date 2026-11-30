@@ -144,7 +144,7 @@ def create(directory):
             witnesses += [mark(margin + 40.375, margin + 3, CELL, page, 'header spans tracks'),
                           mark(margin + 160.375, margin + 3, CELL, page, 'header spans tracks')]
             if page == 1:
-                witnesses += [mark(margin + 50, margin + 14.25, CELL, page,
+                witnesses += [mark(margin + 50, margin + 13.875, CELL, page,
                                    'no internal top cut'),
                               mark(margin + 50, ends[page] - .5, CELL, page, 'no internal bottom cut')]
         witnesses += [mark(margin + 50, ends[2] - .375, BORDER, 2, 'terminal bottom edge'),
@@ -458,7 +458,7 @@ def reject_mutations(output, manifest):
             stream.operations += [([],b'BT'),([FloatObject(v) for v in (1,0,0,1,11,67)],b'Tm'),([TextStringObject('ID')],b'Tj'),([],b'ET')]
         elif name in ('horizontal-cut','terminal-bottom'):
             color=BORDER if name=='horizontal-cut' else CELL
-            top=23.5 if name=='horizontal-cut' else 48
+            top=23.5 if name=='horizontal-cut' else 47.5
             stream.operations += [([],b'q'),([FloatObject(v/255) for v in color],b'rg'),
                                   ([FloatObject(v) for v in (50.75,100-top-0.75,118.5,0.75)],b're'),([],b'f'),([],b'Q')]
         elif name=='move-image':
