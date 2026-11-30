@@ -68,7 +68,7 @@ public sealed class MinMaxWidthTests
         const string projected = "<div style='width:120pt;padding:5pt;border:1pt solid blue'>A</div>";
         Assert.That(Pdf(expanded), Is.EqualTo(Pdf(projected)));
         Assert.That(Pdf(capped), Is.EqualTo(Pdf(projected)));
-        Assert.That(Layout(capped).Single().Runs.Single().X, Is.EqualTo(26).Within(.00001));
+        Assert.That(Layout(capped).Single().Runs.Single().X, Is.EqualTo(25.75).Within(.00001));
     }
 
     [Test]
@@ -140,7 +140,7 @@ public sealed class MinMaxWidthTests
         Assert.That(pages.SelectMany(x => x.Runs).Select(x => x.Text),
             Is.EqualTo(Enumerable.Range(1, 9).Select(i => $"Line {i:00}")));
         Assert.That(pages.SelectMany(x => x.PaintBoxes).Where(x => x.Style.BackgroundColor.HasValue)
-            .All(x => Math.Abs(x.Width - 130) < .00001), Is.True);
+            .All(x => Math.Abs(x.Width - 129.5) < .00001), Is.True);
     }
 
     [TestCase("<p style='max-width:auto'>Wrong keyword</p>", "FPDF1202")]

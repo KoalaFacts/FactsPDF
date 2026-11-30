@@ -94,10 +94,10 @@ public sealed class TablePaginationTests
         var pages = TableLayoutTests.Layout(html, Page);
         Assert.That(pages, Has.Count.EqualTo(3));
         var fragments = pages.Select(p => p.PaintBoxes.Single(b => b.Style.BackgroundColor == new Rgb(1, 1, 1))).ToArray();
-        Assert.That(fragments.Select(b => b.Top), Is.EqualTo(new double[] { 15, 10, 10 }));
+        Assert.That(fragments.Select(b => b.Top), Is.EqualTo(new double[] { 14.75, 10, 10 }));
         Assert.That(fragments.Select(b => b.IsFirstFragment), Is.EqualTo(new[] { true, false, false }));
         Assert.That(fragments.Select(b => b.IsLastFragment), Is.EqualTo(new[] { false, false, true }));
-        Assert.That(pages.Select(p => p.Runs[0].Baseline), Is.EqualTo(new double[] { 69, 77, 77 }));
+        Assert.That(pages.Select(p => p.Runs[0].Baseline), Is.EqualTo(new double[] { 69.5, 77, 77 }));
         Assert.That(pages.SelectMany(p => p.PaintBoxes).All(b => b.Top >= 10 && b.Top + b.Height <= 90), Is.True);
     }
 

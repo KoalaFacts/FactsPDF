@@ -55,11 +55,11 @@ public sealed class ImageHeightConstraintsTests
     {
         const string actual = "<img src=chart style='display:block;width:180pt;max-height:50pt;" +
             "box-sizing:border-box;padding:2pt;border:1pt solid red;background:white'>";
-        const string physical = "<img src=chart style='display:block;width:88pt;" +
+        const string physical = "<img src=chart style='display:block;width:89pt;" +
             "padding:2pt;border:1pt solid red;background:white'>";
         SamePdf(actual, physical);
         var page = TableLayoutTests.Layout(actual, Options()).Single();
-        Assert.That(page.Images.Single().Height, Is.EqualTo(44).Within(0.000001));
+        Assert.That(page.Images.Single().Height, Is.EqualTo(44.5).Within(0.000001));
         Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(50).Within(0.000001));
     }
 

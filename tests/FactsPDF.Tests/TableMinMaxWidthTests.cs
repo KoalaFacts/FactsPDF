@@ -110,10 +110,10 @@ public sealed class TableMinMaxWidthTests
     [Test]
     public void CollapsedBordersCountInsideTheConstrainedWidth()
     {
-        // The collapsed table's width includes the outer halves of its borders, so a 200pt minimum is
-        // the whole painted table: its two 2pt half borders leave 196pt, 98pt per column.
+        // The collapsed table's width includes the outer halves of its borders (4pt snaps to 3.75pt), so a
+        // 200pt minimum is the whole painted table: two 1.875pt half borders leave 196.25pt, 98.125pt per column.
         var pages = Layout("<table style='min-width:200pt;border-collapse:collapse'><tr><td style='border:4pt solid #000'>T1</td><td style='border:4pt solid #000'>T2</td></tr></table>");
         Assert.That(pages[0].Runs.Single(r => r.Text == "T2").X - pages[0].Runs.Single(r => r.Text == "T1").X,
-            Is.EqualTo(98).Within(1e-6));
+            Is.EqualTo(98.125).Within(1e-6));
     }
 }

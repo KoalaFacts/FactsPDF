@@ -276,7 +276,7 @@ public sealed class CustomPropertyTests
     public void UnsupportedPropertiesStillFailFirst()
     {
         Assert.That(Fails(Document("p{float:var(--x)}"), "FPDF1202").Message, Is.Not.Empty);
-        Assert.That(Fails(Document("p{grid-template:var(--x)}"), "FPDF1201").Message, Does.Contain("grid-template"));
+        Assert.That(Fails(Document("p{text-emphasis-position:var(--x)}"), "FPDF1201").Message, Does.Contain("text-emphasis-position"));
         Assert.That(Fails(Document("p{--:1}"), "FPDF1201").Message, Does.Contain("'--'"));
     }
 

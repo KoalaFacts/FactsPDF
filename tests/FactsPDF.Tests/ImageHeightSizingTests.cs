@@ -52,12 +52,12 @@ public sealed class ImageHeightSizingTests
             "<img src=chart style='display:block;height:50pt;box-sizing:border-box;" +
             "padding:2pt;border:1pt solid red;background:white'>";
         const string control =
-            "<img src=chart style='display:block;width:88pt;padding:2pt;" +
+            "<img src=chart style='display:block;width:89pt;padding:2pt;" +
             "border:1pt solid red;background:white'>";
         SamePdf(actual, control);
         var page = TableLayoutTests.Layout(actual, Options()).Single();
-        Assert.That(page.Images.Single().Width, Is.EqualTo(88).Within(0.000001));
-        Assert.That(page.Images.Single().Height, Is.EqualTo(44).Within(0.000001));
+        Assert.That(page.Images.Single().Width, Is.EqualTo(89).Within(0.000001));
+        Assert.That(page.Images.Single().Height, Is.EqualTo(44.5).Within(0.000001));
         Assert.That(page.PaintBoxes.Single().Height, Is.EqualTo(50).Within(0.000001));
     }
 

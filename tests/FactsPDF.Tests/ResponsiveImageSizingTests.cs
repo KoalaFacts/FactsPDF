@@ -57,12 +57,12 @@ public sealed class ResponsiveImageSizingTests
             "<img src='chart' style='display:block;width:180pt;max-width:96pt;box-sizing:border-box;" +
             "padding:2pt;border:1pt solid red;background:white'>";
         const string control =
-            "<img src='chart' style='display:block;width:90pt;padding:2pt;border:1pt solid red;background:white'>";
+            "<img src='chart' style='display:block;width:90.5pt;padding:2pt;border:1pt solid red;background:white'>";
         SamePdf(constrained, control);
         var item = TableLayoutTests.Layout(constrained, Options()).Single();
-        Assert.That(item.Images.Single().Width, Is.EqualTo(90).Within(0.000001));
+        Assert.That(item.Images.Single().Width, Is.EqualTo(90.5).Within(0.000001));
         Assert.That(item.PaintBoxes.Single().Width, Is.EqualTo(96).Within(0.000001));
-        Assert.That(item.Images.Single().Height, Is.EqualTo(45).Within(0.000001));
+        Assert.That(item.Images.Single().Height, Is.EqualTo(45.25).Within(0.000001));
     }
 
     [Test]

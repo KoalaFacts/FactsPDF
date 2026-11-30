@@ -81,13 +81,13 @@ public sealed class ImageCompositionTests
             + "<ol><li>A</li><li>B</li></ol>" + Image
             + "<ol><li>A<ul><li>B</li></ul></li></ol></section>", options);
         Assert.That(pages, Has.Count.EqualTo(2));
-        Assert.That(pages[0].Images.Single().Top, Is.EqualTo(55));
-        Assert.That(pages[0].Images.Single().X, Is.EqualTo(15));
+        Assert.That(pages[0].Images.Single().Top, Is.EqualTo(54.75));
+        Assert.That(pages[0].Images.Single().X, Is.EqualTo(14.75));
         Assert.That(pages[1].Runs.Select(r => r.Text), Is.EqualTo(new[] { "1.", "A", "B" }));
         Assert.That(pages[1].Discs, Has.Count.EqualTo(1));
         var first = pages[0].PaintBoxes.Single(); var last = pages[1].PaintBoxes.Single();
         Assert.That((first.Top, first.Height, first.IsFirstFragment, first.IsLastFragment), Is.EqualTo((10d, 110d, true, false)));
-        Assert.That((last.Top, last.Height, last.IsFirstFragment, last.IsLastFragment), Is.EqualTo((10d, 45d, false, true)));
+        Assert.That((last.Top, last.Height, last.IsFirstFragment, last.IsLastFragment), Is.EqualTo((10d, 44.75d, false, true)));
     }
 
     [TestCase(false)]

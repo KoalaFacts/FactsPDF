@@ -12,7 +12,7 @@ namespace FactsPDF.Tests;
 [TestFixture]
 public sealed class BlockBoxModelCloseOutTests
 {
-    private const string Reset = "<style>html,body{margin:0}p,div,pre,ul,ol,h1,h2{margin:0}</style>";
+    private const string Reset = "<style>html,body{margin:0}p,div,pre,ul,ol,h1,h2{margin:0}h1,h2{font-weight:normal}</style>";
     // Content area 260pt x 360pt.
     private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };
     private const double Char = 7.2;
@@ -245,7 +245,7 @@ public sealed class BlockBoxModelCloseOutTests
             "<li style='max-height:10pt;background:#cfc'>two<br>lines</li></ul>");
         Assert.That(list.Select(box => box.Height), Is.EqualTo(new[] { 80d, 30d, 10d }).Within(0.001));
         var body = Boxes("<style>body{height:100pt;border:2pt solid #f00}</style>body text")[0];
-        Assert.That(body.Height, Is.EqualTo(104).Within(0.001));
+        Assert.That(body.Height, Is.EqualTo(103).Within(0.001));
         Assert.That(Boxes("<div style='min-height:auto;background:#fdd'>a</div>")[0].Height,
             Is.EqualTo(Boxes("<div style='background:#fdd'>a</div>")[0].Height).Within(0.001), "h-min-auto");
     }
@@ -329,7 +329,7 @@ public sealed class BlockBoxModelCloseOutTests
     // The box's padding box starts at (20, 20) and is 200pt x 60pt (plus any padding).
     [TestCase("overflow:clip;overflow-clip-margin:10pt", 10d, 10d, 220d, 80d)]
     [TestCase("overflow:clip;padding:10pt;overflow-clip-margin:content-box 5pt", 25d, 25d, 210d, 70d)]
-    [TestCase("overflow:clip;border:4pt solid #f00;overflow-clip-margin:border-box", 20d, 20d, 208d, 68d)]
+    [TestCase("overflow:clip;border:4pt solid #f00;overflow-clip-margin:border-box", 20d, 20d, 207.5d, 67.5d)]
     [TestCase("overflow:hidden;overflow-clip-margin:10pt", 20d, 20d, 200d, 60d)]
     public void ClipMarginMovesAndOutsetsTheClipEdge(string style, double x, double top, double width, double height)
     {

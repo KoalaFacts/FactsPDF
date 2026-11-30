@@ -28,20 +28,20 @@ public sealed class TableImageTests
     [Test]
     public void ExistingTextTableAndStandaloneImageBytesRemainUnchanged()
     {
-        Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Pdf(TableLayoutTests.Fixture("points")))), Is.EqualTo("B110463C5918BC221DA31AA4F5434187447B558C627452A9AD9175D562F34424"));
-        Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Pdf("<section style='width:100pt;padding:2pt;border:1pt solid red'><img src='logo' style='display:block;width:50%;padding:2%;border:1pt solid blue;background-color:white'></section>", Options()))), Is.EqualTo("74A615A66C26317095B679A5C30669CDC0BCA7C308B1920926CBC4F3722829C5"));
+        Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Pdf(TableLayoutTests.Fixture("points")))), Is.EqualTo("1ABE207420C813DC636EE73F5D861372F18BA2BABA1C1B495783381A0E2857EA"));
+        Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Pdf("<section style='width:100pt;padding:2pt;border:1pt solid red'><img src='logo' style='display:block;width:50%;padding:2%;border:1pt solid blue;background-color:white'></section>", Options()))), Is.EqualTo("3D79FB58764DB5A0667255C6EDE7BFFC04551499FC85A3B92D271B8986C37BAA"));
     }
 
-    [TestCase("left", 44)] [TestCase("center", 58.5)] [TestCase("right", 73)]
+    [TestCase("left", 43.5)] [TestCase("center", 58.375)] [TestCase("right", 73.25)]
     public void CellAlignmentUsesCompleteDecoratedImageBox(string alignment, double x)
     {
         var html = "<table style='width:160pt;font-size:10pt;line-height:1'><colgroup><col style='width:80pt'><col style='width:80pt'></colgroup><tbody><tr>"
             + $"<td style='padding:4pt;border:1pt solid red;background-color:blue;text-align:{alignment}'><img src='logo' style='display:block;width:50%;padding:2pt;border:1pt solid green;background-color:white;text-align:right'></td><td>Z</td></tr></tbody></table>";
         var page = Layout(html, Options()).Single(); var image = page.Images.Single();
-        Assert.That(image.X, Is.EqualTo(x)); Assert.That(image.Top, Is.EqualTo(44));
-        Assert.That(image.Width, Is.EqualTo(35)); Assert.That(image.Height, Is.EqualTo(17.5));
-        Assert.That(page.PaintBoxes.Select(b => b.Height), Is.EqualTo(new[] { 33.5, 23.5 }));
-        Assert.That(page.PaintBoxes.Select(b => b.Width), Is.EqualTo(new[] { 80d, 41 }));
+        Assert.That(image.X, Is.EqualTo(x)); Assert.That(image.Top, Is.EqualTo(43.5));
+        Assert.That(image.Width, Is.EqualTo(35.25)); Assert.That(image.Height, Is.EqualTo(17.625));
+        Assert.That(page.PaintBoxes.Select(b => b.Height), Is.EqualTo(new[] { 32.625, 23.125 }));
+        Assert.That(page.PaintBoxes.Select(b => b.Width), Is.EqualTo(new[] { 80d, 40.75 }));
         Assert.That(page.PaintBoxes.Select(b => b.Style.BackgroundColor), Is.EqualTo(new Rgb?[] { new(0, 0, 1), new(1, 1, 1) }));
         Assert.That(page.PaintBoxes[0].Order, Is.LessThan(page.PaintBoxes[1].Order));
         Assert.That(page.Runs.Select(r => r.Text), Is.EqualTo(new[] { "Z" }));
@@ -110,8 +110,8 @@ public sealed class TableImageTests
             + Cell("<img src='logo' style='display:block;width:60pt;padding:2pt;border:1pt solid blue'>", "padding:4pt;border:1pt solid red") + "</div>";
         var pages = Layout(html, options);
         Assert.That(pages, Has.Count.EqualTo(2)); Assert.That(pages[0].Images, Is.Empty);
-        var image = pages[1].Images.Single(); Assert.That(image.Top, Is.EqualTo(22)); Assert.That(image.X, Is.EqualTo(22));
-        Assert.That(pages[1].PaintBoxes.OrderBy(b => b.Order).Select(b => b.Top), Is.EqualTo(new[] { 10d, 14, 19 }));
+        var image = pages[1].Images.Single(); Assert.That(image.Top, Is.EqualTo(21.25)); Assert.That(image.X, Is.EqualTo(21.25));
+        Assert.That(pages[1].PaintBoxes.OrderBy(b => b.Order).Select(b => b.Top), Is.EqualTo(new[] { 10d, 13.75, 18.5 }));
     }
 
     private static string RepeatedHeader()
@@ -124,9 +124,9 @@ public sealed class TableImageTests
         var options = Options() with { PageWidth = 240, PageHeight = 100, Margin = 10 };
         var html = RepeatedHeader(); var pages = Layout(html, options);
         Assert.That(pages, Has.Count.EqualTo(2));
-        Assert.That(pages.SelectMany(p => p.Images).Select(i => i.Top), Is.EqualTo(new[] { 18d, 15 }));
+        Assert.That(pages.SelectMany(p => p.Images).Select(i => i.Top), Is.EqualTo(new[] { 17.25d, 14.5 }));
         Assert.That(pages.SelectMany(p => p.Images).All(i => ReferenceEquals(i.Image, options.Images["logo"])), Is.True);
-        Assert.That(pages.SelectMany(p => p.Images).Select(i => i.X), Is.EqualTo(new[] { 18d, 18 }));
+        Assert.That(pages.SelectMany(p => p.Images).Select(i => i.X), Is.EqualTo(new[] { 17.25d, 17.25 }));
         Assert.That(pages.SelectMany(p => p.Runs).Select(r => r.Text), Is.EqualTo(new[] { "R1", "R2", "R3", "R4" }));
         Assert.That(pages.SelectMany(p => p.PaintBoxes).All(b => b.Top >= 10 && b.Top + b.Height <= 90), Is.True);
         Assert.That(pages.Sum(p => p.PaintBoxes.Sum(b => b.CommandCount) + p.Runs.Count + p.Images.Count), Is.EqualTo(54));

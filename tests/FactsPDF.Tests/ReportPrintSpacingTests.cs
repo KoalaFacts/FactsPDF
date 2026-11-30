@@ -78,7 +78,7 @@ public sealed class ReportPrintSpacingTests
         Assert.That(div.BoxStyle.BorderLeft.EffectiveWidth, Is.EqualTo(6.75).Within(0.00001));
         var runs = TextLayout.Layout(tree, Page, default)[0].Runs;
         Assert.That(runs.Select(x => x.Text), Is.EqualTo(new[] { "ITEM", "TAIL" }));
-        Assert.That(runs[0].X, Is.EqualTo(20 + 18 + 72d / 2.54d * 0.25d).Within(0.00001));
+        Assert.That(runs[0].X, Is.EqualTo(20 + 18 + 6.75).Within(0.00001));
         Assert.That(runs[0].Style.FontSize, Is.EqualTo(18).Within(0.00001));
         Assert.That(runs[0].Baseline - runs[1].Baseline, Is.GreaterThan(25));
     }
@@ -183,7 +183,7 @@ public sealed class ReportPrintSpacingTests
         Assert.That(card.BoxStyle.PaddingLeft.Value, Is.EqualTo(72d / 25.4d).Within(0.000001));
         Assert.That(card.BoxStyle.PaddingRight.Value, Is.EqualTo(12));
         Assert.That(card.BoxStyle.BorderLeft.EffectiveWidth,
-            Is.EqualTo(72d / 25.4d).Within(0.000001));
+            Is.EqualTo(2.25).Within(0.000001));
     }
 
     [Test]

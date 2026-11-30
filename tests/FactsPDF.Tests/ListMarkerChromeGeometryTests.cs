@@ -60,7 +60,7 @@ public sealed class ListMarkerChromeGeometryTests
         {
             Item - ListLayout.Ceil64(3 * Advance), Item + 15 - ListLayout.Ceil64(3 * Advance), Item - ListLayout.Ceil64(3 * Advance)
         }).Within(1e-9));
-        Assert.That(Run(page, "A").X, Is.EqualTo(Item + 12).Within(1e-9));
+        Assert.That(Run(page, "A").X, Is.EqualTo(Item + 11.5).Within(1e-9));
         Assert.That(Run(page, "W").X, Is.EqualTo(Item + 20).Within(1e-9));
     }
 

@@ -79,7 +79,7 @@ public sealed class BlockMarginCollapseTests
 
     // The over-correction case: padding or a border between parent and child keeps both margins.
     [TestCase("padding-top:5pt", 20 + 5 + 10)]
-    [TestCase("border-top:1pt solid #000", 20 + 1 + 10)]
+    [TestCase("border-top:1pt solid #000", 20 + 0.75 + 10)]
     public void PaddingOrBorderKeepsParentAndChildTopMarginsApart(string edge, double extra)
         => Assert.That(Distance(A + $"<div style='margin-top:20pt;{edge}'><p style='margin-top:10pt'>BBB</p></div>"),
             Is.EqualTo(20 + extra).Within(0.001));

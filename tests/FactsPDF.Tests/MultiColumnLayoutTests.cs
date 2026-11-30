@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using NUnit.Framework;
 
@@ -26,7 +27,7 @@ public sealed class MultiColumnLayoutTests
     private static string Lines(int count, int start = 1)
     {
         var html = new StringBuilder();
-        for (var i = start; i < start + count; i++) html.Append($"<div>L{i}</div>");
+        for (var i = start; i < start + count; i++) html.Append(CultureInfo.InvariantCulture, $"<div>L{i}</div>");
         return html.ToString();
     }
 

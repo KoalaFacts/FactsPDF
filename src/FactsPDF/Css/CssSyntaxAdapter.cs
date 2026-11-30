@@ -3243,9 +3243,9 @@ internal static class CssSyntaxAdapter
         }
         else if (name == "break-inside")
         {
-            if (token is not ("auto" or "avoid"))
+            if (token is not ("auto" or "avoid" or "avoid-page" or "avoid-column"))
                 throw new FactsPdfException("FPDF1202",
-                    "Report break-inside accepts only auto or avoid.", offset);
+                    "Report break-inside accepts only auto, avoid, avoid-page or avoid-column.", offset);
         }
         else if (name == "vertical-align")
         {

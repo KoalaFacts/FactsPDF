@@ -27,12 +27,12 @@ public sealed class BackgroundLayerPropertyTests
 
     private const string Box = "width:100pt;padding:10pt;border:8pt solid #00f;background:#f00";
 
-    [TestCase("", "20 429.6 136 50.4 re f")]
-    [TestCase("background-clip:border-box", "20 429.6 136 50.4 re f")]
-    [TestCase("background-clip:padding-box", "28 437.6 120 34.4 re f")]
-    [TestCase("background-clip:content-box", "38 447.6 100 14.4 re f")]
-    [TestCase("background-clip:padding-box,content-box", "28 437.6 120 34.4 re f")]
-    [TestCase("background-clip:content-box,text", "38 447.6 100 14.4 re f")]
+    [TestCase("", "20 430.6 135 49.4 re f")]
+    [TestCase("background-clip:border-box", "20 430.6 135 49.4 re f")]
+    [TestCase("background-clip:padding-box", "27.5 438.1 120 34.4 re f")]
+    [TestCase("background-clip:content-box", "37.5 448.1 100 14.4 re f")]
+    [TestCase("background-clip:padding-box,content-box", "27.5 438.1 120 34.4 re f")]
+    [TestCase("background-clip:content-box,text", "37.5 448.1 100 14.4 re f")]
     public void ClipMovesTheEdgeTheColourIsPaintedTo(string clip, string fill)
     {
         var pdf = Render($"<div style='{Box};{clip}'>X</div>");
@@ -43,21 +43,21 @@ public sealed class BackgroundLayerPropertyTests
     public void TheBackgroundShorthandResetsAnEarlierClipAndALaterClipSticks()
     {
         var reset = Render("<div style='width:100pt;padding:10pt;border:8pt solid #00f;background-clip:content-box;background:#f00'>X</div>");
-        Assert.That(reset, Does.Contain("1 0 0 rg 20 429.6 136 50.4 re f"));
+        Assert.That(reset, Does.Contain("1 0 0 rg 20 430.6 135 49.4 re f"));
         var after = Render("<div style='width:100pt;padding:10pt;border:8pt solid #00f;background:#f00;background-clip:content-box'>X</div>");
-        Assert.That(after, Does.Contain("1 0 0 rg 38 447.6 100 14.4 re f"));
+        Assert.That(after, Does.Contain("1 0 0 rg 37.5 448.1 100 14.4 re f"));
     }
 
     [Test]
     public void InheritTakesTheParentClipAndInitialTheBorderBox()
     {
         var inherited = Render($"<div style='background-clip:padding-box'><div style='{Box};background-clip:inherit'>X</div></div>");
-        Assert.That(inherited, Does.Contain("1 0 0 rg 28 437.6 120 34.4 re f"));
+        Assert.That(inherited, Does.Contain("1 0 0 rg 27.5 438.1 120 34.4 re f"));
         var initial = Render($"<div style='{Box};background-clip:padding-box;background-clip:initial'>X</div>");
-        Assert.That(initial, Does.Contain("1 0 0 rg 20 429.6 136 50.4 re f"));
+        Assert.That(initial, Does.Contain("1 0 0 rg 20 430.6 135 49.4 re f"));
         // The clip is not inherited: a child that does not ask for it keeps the border box.
         var child = Render($"<div style='background-clip:content-box'><div style='{Box}'>X</div></div>");
-        Assert.That(child, Does.Contain("1 0 0 rg 20 429.6 136 50.4 re f"));
+        Assert.That(child, Does.Contain("1 0 0 rg 20 430.6 135 49.4 re f"));
     }
 
     [Test]
@@ -84,7 +84,7 @@ public sealed class BackgroundLayerPropertyTests
     {
         var lines = string.Concat(Enumerable.Repeat("line<br>", 60));
         var pdf = Render($"<div style='width:100pt;padding:10pt;border:8pt solid #00f;background:#f00;background-clip:padding-box'>{lines}</div>");
-        Assert.That(pdf, Does.Contain("1 0 0 rg 28 "));
+        Assert.That(pdf, Does.Contain("1 0 0 rg 27.5 "));
         Assert.That(pdf, Does.Not.Contain("1 0 0 rg 20 "));
     }
 

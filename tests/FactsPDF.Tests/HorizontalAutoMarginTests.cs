@@ -74,11 +74,11 @@ public sealed class HorizontalAutoMarginTests
     public void PercentWidthAndBorderAndPaddingAreIncludedBeforeCentering()
     {
         const string auto = "<p style='width:40%;padding:5pt;border:2pt solid blue;margin:0 auto;background:red'>BUDGET</p>";
-        const string fixedSides = "<p style='width:40%;padding:5pt;border:2pt solid blue;margin:0 71pt;background:red'>BUDGET</p>";
+        const string fixedSides = "<p style='width:40%;padding:5pt;border:2pt solid blue;margin:0 71.5pt;background:red'>BUDGET</p>";
         Assert.That(Render(auto), Is.EqualTo(Render(fixedSides)));
         var box = Layout(auto).Single().PaintBoxes.Single();
-        Assert.That(box.X, Is.EqualTo(91).Within(.00001));
-        Assert.That(box.Width, Is.EqualTo(118).Within(.00001));
+        Assert.That(box.X, Is.EqualTo(91.5).Within(.00001));
+        Assert.That(box.Width, Is.EqualTo(117).Within(.00001));
     }
 
     [Test]

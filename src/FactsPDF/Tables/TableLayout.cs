@@ -550,10 +550,10 @@ internal static class TableLayout
                 if (cell.BoxStyle.Height is { IsPercent: false } cellHeight)
                 {
                     var cellEdgeHeight = cellEdges.Top + cellEdges.Bottom;
-                    var specified = cell.BoxStyle.BorderBoxSizing
+                    var cellSpecified = cell.BoxStyle.BorderBoxSizing
                         ? Math.Max(cellHeight.Value, cellEdgeHeight) : cellHeight.Value + cellEdgeHeight;
-                    CheckHeight(specified, cell.SourceOffset);
-                    rowHeight = Math.Max(rowHeight, specified);
+                    CheckHeight(cellSpecified, cell.SourceOffset);
+                    rowHeight = Math.Max(rowHeight, cellSpecified);
                 }
                 placements.Add(new(cell.BoxStyle.VerticalAlign, cell.SourceOffset, naturalHeight,
                     cellRunStart, runs.Count, cellImageStart, images.Count,

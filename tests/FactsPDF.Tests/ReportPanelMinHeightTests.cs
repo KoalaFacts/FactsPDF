@@ -57,8 +57,8 @@ public sealed class ReportPanelMinHeightTests
         var control = before.Replace("min-height:90pt;", "");
         var layout = Layout(before);
         var painted = layout.Single().PaintBoxes.Single();
-        Assert.That(painted.Height, Is.EqualTo(104).Within(0.00001),
-            "Content-box minimum reserves real height in addition to 14pt vertical border/padding.");
+        Assert.That(painted.Height, Is.EqualTo(103).Within(0.00001),
+            "Content-box minimum reserves real height in addition to 13pt vertical border/padding.");
         Assert.That(painted.Top, Is.EqualTo(tag == "blockquote" ? 32 : 20).Within(0.00001),
             "Blockquotes keep their 1em (12pt) user-agent outside top margin.");
         Assert.That(layout.Single().Runs.Select(run => run.Text), Is.EqualTo(new[] { "FIRST", "AFTER" }));
@@ -76,11 +76,11 @@ public sealed class ReportPanelMinHeightTests
             "<p style='margin:0'>FOLLOWING</p>";
         var a = Layout(common.Replace("BOX-SIZING", "box-sizing:content-box"));
         var b = Layout(common.Replace("BOX-SIZING", "box-sizing:border-box"));
-        Assert.That(a.Single().PaintBoxes.Single().Height, Is.EqualTo(114).Within(0.00001));
+        Assert.That(a.Single().PaintBoxes.Single().Height, Is.EqualTo(113).Within(0.00001));
         Assert.That(b.Single().PaintBoxes.Single().Height, Is.EqualTo(100).Within(0.00001));
         Assert.That(a.Single().Runs[0].Baseline, Is.EqualTo(b.Single().Runs[0].Baseline));
         Assert.That(a.Single().Runs[1].Baseline - b.Single().Runs[1].Baseline,
-            Is.EqualTo(-14).Within(0.00001));
+            Is.EqualTo(-13).Within(0.00001));
     }
 
     [Test]

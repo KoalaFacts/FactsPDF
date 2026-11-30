@@ -60,7 +60,7 @@ public sealed class ReportPanelVerticalMarginTests
         var painted = Layout(actual).Single().PaintBoxes.OrderBy(b => b.Top).ToArray();
         Assert.That(painted, Has.Length.EqualTo(2));
         Assert.That(painted[0].Top, Is.EqualTo(32).Within(0.000001));
-        Assert.That(painted[0].X, Is.EqualTo(71).Within(0.000001)); // (260 - 158)/2 + 20
+        Assert.That(painted[0].X, Is.EqualTo(71.25).Within(0.000001)); // (260 - 157.5)/2 + 20
         Assert.That(painted[1].Top - (painted[0].Top + painted[0].Height),
             Is.EqualTo(7).Within(0.000001));
     }
@@ -132,7 +132,7 @@ public sealed class ReportPanelVerticalMarginTests
         Assert.That(sections, Has.Length.EqualTo(pages.Count));
         Assert.That(sections[0].Top, Is.EqualTo(29).Within(0.000001));
         Assert.That(sections.Skip(1).All(b => Math.Abs(b.Top - 20) < 0.000001), Is.True);
-        Assert.That(sections.All(b => Math.Abs(b.X - 88) < 0.000001), Is.True);
+        Assert.That(sections.All(b => Math.Abs(b.X - 88.5) < 0.000001), Is.True);
     }
 
     [TestCase("<div style='margin-top:auto'>A</div>", "FPDF1202")]

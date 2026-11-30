@@ -52,7 +52,7 @@ public sealed class ReportPanelFixedHeightTests
         var minimum = fixedHtml.Replace("height:90pt", "min-height:90pt");
         var pages = Layout(fixedHtml);
         Assert.That(pages, Has.Count.EqualTo(1));
-        Assert.That(pages[0].PaintBoxes.Single().Height, Is.EqualTo(104).Within(0.00001));
+        Assert.That(pages[0].PaintBoxes.Single().Height, Is.EqualTo(103).Within(0.00001));
         Assert.That(pages[0].Runs.Select(x => x.Text), Is.EqualTo(new[] { "FIRST", "AFTER" }));
         Assert.That(Render(fixedHtml), Is.EqualTo(Render(minimum)),
             "Equivalent short fixed/minimum-height cards must produce identical PDF glyph and paint positions.");
@@ -66,11 +66,11 @@ public sealed class ReportPanelFixedHeightTests
             "<p style='margin:0'>ITEM</p></section><p style='margin:0'>FOLLOW</p>";
         var content = Layout(html.Replace("KIND", "content-box"));
         var border = Layout(html.Replace("KIND", "border-box"));
-        Assert.That(content.Single().PaintBoxes.Single().Height, Is.EqualTo(114).Within(0.00001));
+        Assert.That(content.Single().PaintBoxes.Single().Height, Is.EqualTo(113).Within(0.00001));
         Assert.That(border.Single().PaintBoxes.Single().Height, Is.EqualTo(100).Within(0.00001));
         Assert.That(content.Single().Runs[0].Baseline, Is.EqualTo(border.Single().Runs[0].Baseline));
         Assert.That(content.Single().Runs[1].Baseline - border.Single().Runs[1].Baseline,
-            Is.EqualTo(-14).Within(0.00001));
+            Is.EqualTo(-13).Within(0.00001));
         Assert.That(Render(html.Replace("KIND", "content-box")),
             Is.Not.EqualTo(Render(html.Replace("KIND", "border-box"))));
     }

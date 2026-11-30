@@ -57,8 +57,8 @@ def text(value, x, baseline_top, page=0):
     return {'value': value, 'x': x, 'baseline': PAGE_HEIGHT - baseline_top, 'page': page}
 
 
-def image(x, top, width=45, height=22.5, *, page=0, background=None,
-          padding=2, border=1):
+def image(x, top, width=45.25, height=22.625, *, page=0, background=None,
+          padding=2, border=0.75):
     return {'page': page, 'x': x, 'top': top, 'width': width, 'height': height,
             'background': background or CELL, 'padding': padding, 'border': border}
 
@@ -86,33 +86,33 @@ def create(directory):
                       'images': images or [], 'witnesses': marks, **extra})
 
     add('span', table('SPAN', second='<tr><td>A</td><td>B</td><td>C</td></tr>'),
-        [text('SPAN', 41, 50), text('Z', 141, 50), text('A', 41, 72),
-         text('B', 81, 72), text('C', 141, 72)], height=44,
-        witnesses=[witness(76.5, 39, CELL), witness(76.5, 61, BORDER)])
+        [text('SPAN', 40.75, 49.75), text('Z', 140.75, 49.75), text('A', 40.75, 71.25),
+         text('B', 80.75, 71.25), text('C', 140.75, 71.25)], height=43,
+        witnesses=[witness(76.5, 39, CELL), witness(76.5, 60, BORDER)])
     add('paragraph-margins', table('<p style="margin-top:2pt;margin-bottom:6pt">FIRST</p>'
         '<p style="margin-top:4pt;margin-bottom:3pt">LAST</p>'),
-        [text('FIRST', 41, 52), text('LAST', 41, 70), text('Z', 141, 50)], height=45)
+        [text('FIRST', 40.75, 51.75), text('LAST', 40.75, 69.75), text('Z', 140.75, 49.75)], height=44.5)
     rich = '<p>FIRST</p><img src="sample"><p>LAST</p>'
-    add('rich-left', table(rich), [text('FIRST', 41, 50), text('LAST', 41, 98.5 + STRUT_BELOW),
-        text('Z', 141, 50)], images=[image(44, 64)], height=78.5 + STRUT_BELOW)
+    add('rich-left', table(rich), [text('FIRST', 40.75, 49.75), text('LAST', 40.75, 97.875 + STRUT_BELOW),
+        text('Z', 140.75, 49.75)], images=[image(43.5, 63.5)], height=77.625 + STRUT_BELOW)
     centered = rich.replace('<img src="sample">', '<img src="sample" style="background-color:#f3ead7">')
     add('rich-center', table(centered, cell_style='text-align:center'),
-        [text('FIRST', 71, 50), text('LAST', 74, 98.5 + STRUT_BELOW), text('Z', 141, 50)],
-        images=[image(63.5, 64, background=[243, 234, 215])], height=78.5 + STRUT_BELOW)
+        [text('FIRST', 71, 49.75), text('LAST', 74, 97.875 + STRUT_BELOW), text('Z', 140.75, 49.75)],
+        images=[image(63.375, 63.5, background=[243, 234, 215])], height=77.625 + STRUT_BELOW)
     add('percent-bases', table('<img src="sample" style="padding:10%;border:none">',
-        cell_style='padding:5%;text-align:center'), [text('Z', 141, 50)],
-        images=[image(64, 50.8, 44, 22, padding=8.8, border=0)], height=51.6 + STRUT_BELOW)
-    add('empty-paragraphs', table('<p></p><p> </p>', sibling=''), [], height=18)
-    add('bare-whitespace', table(' \n ', sibling=''), [], height=10)
+        cell_style='padding:5%;text-align:center'), [text('Z', 140.75, 49.75)],
+        images=[image(63.875, 50.6, 44.25, 22.125, padding=8.85, border=0)], height=51.325 + STRUT_BELOW)
+    add('empty-paragraphs', table('<p></p><p> </p>', sibling=''), [], height=17.5)
+    add('bare-whitespace', table(' \n ', sibling=''), [], height=9.5)
     direct = 'BEFORE<img src="sample"><p>AFTER</p>TAIL'
     # BEFORE and the inline image share one line: the image follows six 6pt Courier glyphs,
-    # and its 28.5pt margin box (22.5 + 2*2 padding + 2*1 border) sets that line's baseline.
-    line_bottom = 41 + 28.5 + STRUT_BELOW
+    # and its 28.125pt margin box (22.625 + 2*2 padding + 2*0.75 border) sets that line's baseline.
+    line_bottom = 40.75 + 28.125 + STRUT_BELOW
     add('direct-around-items', table(direct) + '<p style="font-size:10pt">FOLLOWING</p>',
-        [text('BEFORE', 41, 41 + 28.5), text('AFTER', 41, line_bottom + 9),
-         text('TAIL', 41, line_bottom + 12 + 8 + 9),
-         text('Z', 141, 50), text('FOLLOWING', 36, line_bottom + 12 + 8 + 12 + 5 + 9)],
-        images=[image(41 + 6 * 6 + 3, 44)], height=line_bottom + 12 + 8 + 12 + 5 - 36)
+        [text('BEFORE', 40.75, 40.75 + 28.125), text('AFTER', 40.75, line_bottom + 9),
+         text('TAIL', 40.75, line_bottom + 12 + 8 + 9),
+         text('Z', 140.75, 49.75), text('FOLLOWING', 36, line_bottom + 12 + 8 + 12 + 4.75 + 9)],
+        images=[image(40.75 + 6 * 6 + 2.75, 43.5)], height=line_bottom + 12 + 8 + 12 + 4.75 - 36)
     header = ('<thead><tr><th colspan="3"><p style="margin-bottom:4pt">BRAND</p>'
               '<img src="sample" style="width:64pt">'
               '<p style="margin-top:2pt;margin-bottom:0">CAPTION</p></th></tr></thead>')
@@ -120,14 +120,14 @@ def create(directory):
         f'<tr style="line-height:2"><td>R{n:03}</td><td>X{n:03}</td><td>Y{n:03}</td></tr>'
         for n in range(1, 48)) + '</tbody></table>'
     add('repeated-header', repeated,
-        # th centres its content in the 190pt content box: 5 and 7 Courier glyphs, a 70pt image box.
-        [t for page in range(3) for t in [text('BRAND', 41 + (190 - 30) / 2, 50, page),
-                                          text('CAPTION', 41 + (190 - 42) / 2, 106 + STRUT_BELOW, page)]],
-        images=[image(41 + (190 - 70) / 2 + 3, 60, 64, 32, page=page) for page in range(3)], pages=3,
+        # th centres its content in the 190.5pt content box: 5 and 7 Courier glyphs, a 69.5pt image box.
+        [t for page in range(3) for t in [text('BRAND', 40.75 + (190.5 - 30) / 2, 49.75, page),
+                                          text('CAPTION', 40.75 + (190.5 - 42) / 2, 105.25 + STRUT_BELOW, page)]],
+        images=[image(40.75 + (190.5 - 69.5) / 2 + 2.75, 59.5, 64, 32, page=page) for page in range(3)], pages=3,
         witnesses=[witness(76.5, 39, CELL, page) for page in range(3)]
                   + [witness(136.5, 39, CELL, page) for page in range(3)],
-        # The header's 3pt strut gap pushes row 23's bottom (132 + 3 + 22*30 + 12 = 807) past 805.89.
-        rowsPerPage=[22, 22, 3])
+        # 29.5pt body rows: 36 + 80 header + 23*29.5 = 794.5 <= 805.89, row 24 ends 824 > 805.89.
+        rowsPerPage=[23, 23, 1])
     move = copy.deepcopy(cases[2])
     move.update(name='whole-table-move', pages=2,
         html='<p style="font-size:10pt;line-height:2;margin-top:0;margin-bottom:0">'
@@ -139,7 +139,7 @@ def create(directory):
         {'name': 'malformed-colspan', 'html': table('X').replace('colspan="2"', 'colspan="+2"'), 'code': 'FPDF1103'},
         {'name': 'coverage-overflow', 'html': table('X').replace('colspan="2"', 'colspan="3"'), 'code': 'FPDF1101'},
         {'name': 'coverage-underfill', 'html': table('X').replace('<td>Z</td>', ''), 'code': 'FPDF1101'},
-        {'name': 'overridden-illegal-p', 'html': table('<p style="margin-top:10%;margin-top:initial">X</p>'), 'code': 'FPDF1201'},
+        {'name': 'overridden-illegal-p', 'html': table('<p style="padding:5%;padding:0">X</p>'), 'code': 'FPDF1201'},
         {'name': 'oversized-atomic-rich-line', 'html': table('<p style="font-size:80pt;line-height:10">X</p>'), 'code': 'FPDF1302'},
     ]
     manifest = {'source': 'literal authored acceptance geometry; no renderer imports',
@@ -238,7 +238,7 @@ def inspect(path, case, source_image, *, qpdf=None, raster=True):
                           expected['top'] + expected['height'] / 2,
                           expected['background'], 'image padding')
                     if expected['border']:
-                        pixel(expected['x'] - expected['padding'] - .5,
+                        pixel(expected['x'] - expected['padding'] - .375,
                               expected['top'] + expected['height'] / 2,
                               IMAGE_BORDER, 'image border')
                     pixel(38, expected['top'] + expected['height'] / 2, CELL, 'cell padding')
@@ -249,13 +249,13 @@ def inspect(path, case, source_image, *, qpdf=None, raster=True):
     if 'rowsPerPage' in case:
         assert [v for _, v, _, _ in rows] == [f'R{n:03}' for n in range(1, 48)], 'body row loss/order/duplication'
         assert [sum(p == i for p, *_ in rows) for i in range(3)] == case['rowsPerPage'], 'whole-row pagination changed'
-        # 36 + 78 header + 3 strut gap under its image + 5 edges + (9 + (20-12)/2) baseline = 135.
+        # 36 + 77 header + 3 strut gap under its image + 4.75 edges + (9 + (20-12)/2) baseline = 133.75.
         expected_cells = []
         row_number = 1
         for page, count in enumerate(case['rowsPerPage']):
             for n in range(count):
-                expected_cells.extend((page, f'{prefix}{row_number:03}', x, PAGE_HEIGHT - 132 - STRUT_BELOW - n * 30)
-                                      for prefix, x in [('R', 41), ('X', 81), ('Y', 141)])
+                expected_cells.extend((page, f'{prefix}{row_number:03}', x, PAGE_HEIGHT - 130.75 - STRUT_BELOW - n * 29.5)
+                                      for prefix, x in [('R', 40.75), ('X', 80.75), ('Y', 140.75)])
                 row_number += 1
         assert [(p, v) for p, v, _, _ in body_cells] == [(p, v) for p, v, _, _ in expected_cells], 'body sibling cell loss/order/duplication'
         for actual, expected in zip(body_cells, expected_cells):

@@ -54,7 +54,7 @@ def mark(x, top, color, page=0, reason='cell/table occupied edge'):
 
 def picture(x, top, page=1, size=24):
     return {'x': x, 'top': top, 'width': size, 'height': size, 'page': page,
-            'background': CELL, 'padding': 2, 'border': 1}
+            'background': CELL, 'padding': 2, 'border': 0.75}
 
 
 def rect(page, x, top, width, height, color):
@@ -63,12 +63,14 @@ def rect(page, x, top, width, height, color):
 
 def box(page, x, top, width, height, *, first=True, last=True):
     result=[rect(page,x,top,width,height,CELL)]
-    if first: result.append(rect(page,x,top,width,1,BORDER))
-    if last: result.append(rect(page,x,top+height-1,width,1,BORDER))
-    middle=height-int(first)-int(last)
+    b = 0.75
+    if first: result.append(rect(page,x,top,width,b,BORDER))
+    if last: result.append(rect(page,x,top+height-b,width,b,BORDER))
+    middle=height-(b if first else 0)-(b if last else 0)
     if middle>0:
-        result += [rect(page,x,top+int(first),1,middle,BORDER),
-                   rect(page,x+width-1,top+int(first),1,middle,BORDER)]
+        t = top + (b if first else 0)
+        result += [rect(page,x,t,b,middle,BORDER),
+                   rect(page,x+width-b,t,b,middle,BORDER)]
     return result
 
 
@@ -113,38 +115,38 @@ def create(directory):
 
     # S1 and A1: exact source order is checked independently inside each logical cell.
     for name, count, a4, per_page, starts, ends in [
-        ('S1', 12, False, [5, 5, 2], [34, 33, 33], [85, 84, 49]),
-        ('A1', 130, True, [62, 62, 6], [60, 59, 59], [795, 794, 123])]:
+        ('S1', 12, False, [5, 5, 2], [33.25, 32.5, 32.5], [84.25, 83.5, 48.25]),
+        ('A1', 130, True, [62, 63, 5], [59.25, 58.5, 58.5], [794.25, 805.5, 110.25])]:
         margin = 36 if a4 else 10
         html = table('<td>ID</td><td>' + lines('L', count, 3 if a4 else 2) + '</td><td>9</td>',
                      (40, 120, 40), edges=True)
         expected, witnesses, rectangles, number = [], [], [], 1
         for page, n in enumerate(per_page):
-            expected += [head(margin, margin + 10, page)]
+            expected += [head(margin, margin + 9.75, page)]
             if page == 0:
-                expected += [text('ID', margin + 1, starts[page], page, 'id'),
-                             text('9', margin + 161, starts[page], page, 'price')]
-            expected += [text(f'L{k:0{3 if a4 else 2}}', margin + 41,
+                expected += [text('ID', margin + 0.75, starts[page], page, 'id'),
+                             text('9', margin + 160.75, starts[page], page, 'price')]
+            expected += [text(f'L{k:0{3 if a4 else 2}}', margin + 40.75,
                               starts[page] + 12 * i, page, 'description')
                          for i, k in enumerate(range(number, number + n))]
             number += n
             table_end=805.89 if a4 else 90
             rectangles += [rect(page,margin,margin,200,(table_end if page<2 else ends[page])-margin,TABLE)]
-            rectangles += box(page,margin,margin,200,14)
+            rectangles += box(page,margin,margin,200,13.5)
             for x,width in [(margin,40),(margin+40,120),(margin+160,40)]:
-                rectangles += box(page,x,margin+14,width,ends[page]-margin-14,first=page==0,last=page==2)
+                rectangles += box(page,x,margin+13.5,width,ends[page]-margin-13.5,first=page==0,last=page==2)
             if page < 2:
                 witnesses += [mark(margin + 50, ends[page] - 1, CELL, page),
                               mark(margin + 50, ends[page] + 1, TABLE, page),
-                              mark(margin + 40.5, ends[page] + 1, TABLE, page,
+                              mark(margin + 40.375, ends[page] + 1, TABLE, page,
                                    'cell side stops at occupied extent')]
-            witnesses += [mark(margin + 40.5, margin + 3, CELL, page, 'header spans tracks'),
-                          mark(margin + 160.5, margin + 3, CELL, page, 'header spans tracks')]
+            witnesses += [mark(margin + 40.375, margin + 3, CELL, page, 'header spans tracks'),
+                          mark(margin + 160.375, margin + 3, CELL, page, 'header spans tracks')]
             if page == 1:
-                witnesses += [mark(margin + 50, margin + 14.5, CELL, page,
+                witnesses += [mark(margin + 50, margin + 14.25, CELL, page,
                                    'no internal top cut'),
                               mark(margin + 50, ends[page] - .5, CELL, page, 'no internal bottom cut')]
-        witnesses += [mark(margin + 50, ends[2] - .5, BORDER, 2, 'terminal bottom edge'),
+        witnesses += [mark(margin + 50, ends[2] - .375, BORDER, 2, 'terminal bottom edge'),
                       mark(margin + 50, ends[2] + 1, WHITE, 2, 'terminal table end')]
         add(name, html, expected, 3, a4=a4, witnesses=witnesses, commands=186 if a4 else 68,rectangles=rectangles)
 
@@ -170,23 +172,23 @@ def create(directory):
                      + ('ID' if a4 else lines('B', 7)) + '</td>')
         margin, body_top = (36, 48) if a4 else (10, 22)
         expected = [head(margin, margin + 9, p) for p in range(2)]
-        # The inline image shares the last A line with TAIL; that 30pt line (24 + 2*2 + 2*1 image box,
+        # The inline image shares the last A line with TAIL; that 29.5pt line (24 + 2*2 + 2*0.75 image box,
         # baseline at its bottom) no longer fits the first page, so it opens the continuation.
         last = f'A{n:0{3 if a4 else 0}}'; last_width = 6 * len(last)
         expected += [text(f'A{i+1:0{3 if a4 else 0}}', margin, body_top + 9 + 12*i, 0, 'left') for i in range(n - 1)]
-        expected += [text(last, margin, body_top + 30, 1, 'left'),
-                     text('TAIL', margin + last_width + 30, body_top + 30, 1, 'left')]
+        expected += [text(last, margin, body_top + 29.5, 1, 'left'),
+                     text('TAIL', margin + last_width + 29.5, body_top + 29.5, 1, 'left')]
         if a4:
             expected += [text('ID', margin + 100, body_top + 9, 0, 'right')]
         else:
             expected += [text(f'B{i+1}', 110, 31 + 12*i, 0, 'right') for i in range(5)]
             expected += [text('B6', 110, 31, 1, 'right'), text('B7', 110, 43, 1, 'right')]
-        add(name, html, expected, 2, a4=a4, images=[picture(margin + last_width + 3, body_top + 3)],
-            # First fragment: A2's n-1 lines, or S3's five B lines; continuation: the 30pt image
+        add(name, html, expected, 2, a4=a4, images=[picture(margin + last_width + 2.75, body_top + 2.75)],
+            # First fragment: A2's n-1 lines, or S3's five B lines; continuation: the 29.5pt image
             # line plus the strut's 3pt below its baseline.
             witnesses=[mark(margin+95, body_top + (12 * (n - 1) if a4 else 60) - 1, CELL),
                        mark(margin+95, body_top + (12 * (n - 1) if a4 else 60) + 1, TABLE),
-                       mark(margin+95, body_top + 32, CELL, 1), mark(margin+95, body_top + 34, WHITE, 1)])
+                       mark(margin+95, body_top + 31.5, CELL, 1), mark(margin+95, body_top + 33.5, WHITE, 1)])
 
     # S4/A3: terminal table padding discriminates exact fit from last-unit rollback.
     for a4, n, bottom_exact, bottom_short in [(False, 6, 19, 20), (True, 76, 8.89, 9.89)]:
@@ -199,11 +201,11 @@ def create(directory):
             margin = 36 if a4 else 10
             expected, witnesses, rectangles, number = [], [], [], 1
             for page, count in enumerate(counts):
-                expected += [text(f'L{i:0{3 if a4 else 0}}', margin + 1,
-                                  margin + (14 if page == 0 else 13) + 20*k, page)
+                expected += [text(f'L{i:0{3 if a4 else 0}}', margin + 0.75,
+                                  margin + (13.75 if page == 0 else 13) + 20*k, page)
                              for k, i in enumerate(range(number, number + count))]
                 number += count
-                end = margin + (1 if page == 0 else 0) + 20*count + (1 if page == len(counts)-1 else 0)
+                end = margin + (0.75 if page == 0 else 0) + 20*count + (0.75 if page == len(counts)-1 else 0)
                 table_end=(805.89 if a4 else 90) if page<len(counts)-1 else end+bottom
                 rectangles += [rect(page,margin,margin,100,table_end-margin,TABLE)]
                 rectangles += box(page,margin,margin,100,end-margin,first=page==0,last=page==len(counts)-1)
@@ -211,7 +213,7 @@ def create(directory):
                     witnesses += [mark(margin+50, end-.5, CELL, page, 'no internal bottom cut'),
                                   mark(margin+50, end+.5, TABLE, page)]
                 else:
-                    witnesses += [mark(margin+50, end-.5, BORDER, page, 'terminal bottom edge'),
+                    witnesses += [mark(margin+50, end-.375, BORDER, page, 'terminal bottom edge'),
                                   mark(margin+50, end+.5, TABLE, page),
                                   mark(margin+50, end+bottom+.5, WHITE, page, 'terminal table padding')]
             add(name, html, expected, len(counts), a4=a4, witnesses=witnesses,
@@ -232,16 +234,16 @@ def create(directory):
             number += count
         add('S5-'+pressure, html, expected, 2)
 
-    # S6: colspan outer width100, content88; 50% source pixels44pt square.
+    # S6: colspan outer width100, content88.5; 50% source pixels 44.25pt square.
     html = table('<td colspan="2" style="padding:5%;border:1pt solid #24445a">'
                  + lines('S', 8) + '<img src="sample" style="width:50%">END</td><td>Z</td>', (40,60,100))
     expected = [head(10, 19, p) for p in range(3)]
-    expected += [text(f'S{i}',16,37+12*(i-1),0,'span') for i in range(1,6)]
-    expected += [text(f'S{i}',16,31+12*(i-6),1,'span') for i in range(6,8)]
-    # S8, the inline image (outer 50) and END share the final 50pt line, baseline 22+50; with the
+    expected += [text(f'S{i}',15.75,36.75+12*(i-1),0,'span') for i in range(1,6)]
+    expected += [text(f'S{i}',15.75,31+12*(i-6),1,'span') for i in range(6,8)]
+    # S8, the inline image (outer 49.75) and END share the final 49.75pt line, baseline 22+49.75; with the
     # strut's 3pt below it that line no longer fits under S7, so it opens the third page.
-    expected += [text('S8',16,72,2,'span'),text('END',16+12+50,72,2,'span'),text('Z',110,31,0,'right')]
-    span_image = picture(16+12+3,25,page=2,size=44)
+    expected += [text('S8',15.75,71.75,2,'span'),text('END',15.75+12+49.75,71.75,2,'span'),text('Z',110,31,0,'right')]
+    span_image = picture(15.75+12+2.75,24.75,page=2,size=44.25)
     add('S6-span',html,expected,3,images=[span_image],witnesses=[
         mark(50.5,24,CELL,p,'no internal span boundary') for p in range(3)])
 
@@ -402,10 +404,10 @@ def inspect(path, case, source_image, *, qpdf=None, raster=True):
                         color=[(c*alpha+bg*(255-alpha)+127)//255 for c,bg in zip(rgba[at:at+3],image['background'])]
                         pixel(image['x']+(sx+.5)*image['width']/32,image['top']+(sy+.5)*image['height']/32,color,'image alpha composition')
                     pixel(image['x']-1,image['top']+image['height']/2,CELL,'image padding')
-                    pixel(image['x']-2.5,image['top']+image['height']/2,IMAGE_BORDER,'complete atomic image border')
-                    pixel(image['x']+image['width']+2.5,image['top']+image['height']/2,IMAGE_BORDER,'complete atomic image border')
-                    pixel(image['x']+image['width']/2,image['top']-2.5,IMAGE_BORDER,'complete atomic image border')
-                    pixel(image['x']+image['width']/2,image['top']+image['height']+2.5,IMAGE_BORDER,'complete atomic image border')
+                    pixel(image['x']-2.375,image['top']+image['height']/2,IMAGE_BORDER,'complete atomic image border')
+                    pixel(image['x']+image['width']+2.375,image['top']+image['height']/2,IMAGE_BORDER,'complete atomic image border')
+                    pixel(image['x']+image['width']/2,image['top']-2.375,IMAGE_BORDER,'complete atomic image border')
+                    pixel(image['x']+image['width']/2,image['top']+image['height']+2.375,IMAGE_BORDER,'complete atomic image border')
     if case.get('rectangles') is not None:
         remaining=list(rectangles)
         for expected in case['rectangles']:
@@ -455,9 +457,9 @@ def reject_mutations(output, manifest):
             stream.operations += [([],b'BT'),([FloatObject(v) for v in (1,0,0,1,11,67)],b'Tm'),([TextStringObject('ID')],b'Tj'),([],b'ET')]
         elif name in ('horizontal-cut','terminal-bottom'):
             color=BORDER if name=='horizontal-cut' else CELL
-            top=24 if name=='horizontal-cut' else 48
+            top=23.5 if name=='horizontal-cut' else 48
             stream.operations += [([],b'q'),([FloatObject(v/255) for v in color],b'rg'),
-                                  ([FloatObject(v) for v in (51,100-top-1,118,1)],b're'),([],b'f'),([],b'Q')]
+                                  ([FloatObject(v) for v in (50.75,100-top-0.75,118.5,0.75)],b're'),([],b'f'),([],b'Q')]
         elif name=='move-image':
             for i,(a,o) in enumerate(stream.operations):
                 if o==b'Do':

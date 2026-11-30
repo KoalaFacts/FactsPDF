@@ -96,9 +96,9 @@ public sealed class TableVerticalAlignmentTests
         Assert.That(totalFree, Is.GreaterThan(0));
         Assert.That(middle.Images.Single().Top - top.Images.Single().Top,
             Is.EqualTo(totalFree / 2).Within(0.000001));
-        var topBorder = top.PaintBoxes.Single(b => b.Width == 16);
-        var midBorder = middle.PaintBoxes.Single(b => b.Width == 16);
-        var bottomBorder = bottom.PaintBoxes.Single(b => b.Width == 16);
+        var topBorder = top.PaintBoxes.Single(b => b.Width == 15.5);
+        var midBorder = middle.PaintBoxes.Single(b => b.Width == 15.5);
+        var bottomBorder = bottom.PaintBoxes.Single(b => b.Width == 15.5);
         Assert.That(midBorder.Top - topBorder.Top, Is.EqualTo(totalFree / 2).Within(0.000001));
         Assert.That(bottomBorder.Top - topBorder.Top, Is.EqualTo(totalFree).Within(0.000001));
         Assert.That(top.Images.Single().Image, Is.SameAs(image));

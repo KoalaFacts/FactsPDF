@@ -44,8 +44,8 @@ public sealed class RootRelativeBoxLengthTests
         var page = Layout(relative).Single();
         var paint = page.PaintBoxes.Single(p => p.Style.BackgroundColor.HasValue);
         Assert.That(paint.X, Is.EqualTo(20).Within(0.00001));
-        Assert.That(paint.Width, Is.EqualTo(137).Within(0.00001));
-        Assert.That(page.Runs.Single().X, Is.EqualTo(28.5).Within(0.00001));
+        Assert.That(paint.Width, Is.EqualTo(136.5).Within(0.00001));
+        Assert.That(page.Runs.Single().X, Is.EqualTo(28.25).Within(0.00001));
     }
 
     [Test]

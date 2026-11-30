@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using NUnit.Framework;
 
@@ -69,7 +70,7 @@ public sealed class GridTemplateTests
     {
         // gd-min-max-content: the first track is as wide as AA (14.4), the second as "B B" (21.6).
         var pages = Layout("<div style='display:grid;grid-template-columns:min-content max-content 1fr'>" + Items("AA AA", "B B", "C") + "</div>");
-        Assert.That(Run(pages, "B").X, Is.EqualTo(34.4).Within(1e-9));
+        Assert.That(Run(pages, "B B").X, Is.EqualTo(34.4).Within(1e-9));
         Assert.That(Run(pages, "C").X, Is.EqualTo(56).Within(1e-9));
         Assert.That(pages[0].Runs.Count(run => run.Text == "AA"), Is.EqualTo(2));
     }
@@ -288,7 +289,7 @@ public sealed class GridTemplateTests
         {
             // Every third item is fixed to a column, which makes the sparse cursor collide often.
             var column = i % 3 == 0 ? $"grid-column:{i % 12 + 1} / span {i % 4 + 1}" : $"grid-column:span {i % 5 + 1}";
-            html.Append($"<div style='{column};grid-row:span {i % 3 + 1}'></div>");
+            html.Append(CultureInfo.InvariantCulture, $"<div style='{column};grid-row:span {i % 3 + 1}'></div>");
         }
         html.Append("</div>");
         var token = TestContext.CurrentContext.CancellationToken;

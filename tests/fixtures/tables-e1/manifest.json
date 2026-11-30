@@ -15,11 +15,11 @@
           260
         ],
         "cell_padding": 4,
-        "cell_border": 1,
+        "cell_border": 0.75,
         "content_widths": [
-          70,
-          130,
-          250
+          70.5,
+          130.5,
+          250.5
         ],
         "row_line_counts": [
           [
@@ -40,11 +40,11 @@
         ],
         "line_height": 18,
         "row_heights": [
-          28,
-          28,
-          46
+          27.5,
+          27.5,
+          45.5
         ],
-        "table_height": 102
+        "table_height": 100.5
       }
     },
     {
@@ -61,11 +61,11 @@
           260
         ],
         "cell_padding": 4,
-        "cell_border": 1,
+        "cell_border": 0.75,
         "content_widths": [
-          70,
-          130,
-          250
+          70.5,
+          130.5,
+          250.5
         ],
         "row_line_counts": [
           [
@@ -86,11 +86,11 @@
         ],
         "line_height": 18,
         "row_heights": [
-          28,
-          28,
-          46
+          27.5,
+          27.5,
+          45.5
         ],
-        "table_height": 102
+        "table_height": 100.5
       }
     },
     {
@@ -107,11 +107,11 @@
           260
         ],
         "cell_padding": 4,
-        "cell_border": 1,
+        "cell_border": 0.75,
         "content_widths": [
-          70,
-          130,
-          250
+          70.5,
+          130.5,
+          250.5
         ],
         "row_line_counts": [
           [
@@ -132,11 +132,11 @@
         ],
         "line_height": 18,
         "row_heights": [
-          28,
-          28,
-          46
+          27.5,
+          27.5,
+          45.5
         ],
-        "table_height": 102
+        "table_height": 100.5
       }
     },
     {
@@ -189,11 +189,11 @@
           260
         ],
         "cell_padding": 4,
-        "cell_border": 1,
+        "cell_border": 0.75,
         "content_widths": [
-          70,
-          130,
-          250
+          70.5,
+          130.5,
+          250.5
         ],
         "row_line_counts": [
           [
@@ -214,17 +214,17 @@
         ],
         "line_height": 18,
         "row_heights": [
-          28,
-          28,
-          46
+          27.5,
+          27.5,
+          45.5
         ],
-        "table_height": 102
+        "table_height": 100.5
       }
     },
     {
       "id": "zero-content-width",
       "file": "zero-content-width.html",
-      "sha256": "07f8ec9fe2d0ea07a1f89546bfec49931b5578e54b24858765a406ff690694ef",
+      "sha256": "57e07b0ba0c8066076c843b87d5593d38fffbb905937db657db5eb5748ddf645",
       "historicalPreparationCode": "FPDF1102",
       "expected": {
         "code": "FPDF1302"

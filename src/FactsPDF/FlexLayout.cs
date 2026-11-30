@@ -958,12 +958,16 @@ internal static partial class FlexLayout
         };
         var end = new FragmentEnd();
         List<LayoutPage> pages;
-        var pageHeight = usableHeight;
+        // A stretched height taller than usableHeight skips straight to TallPage so BeginBlock does not
+        // reject the stretched fixed height before the item's overflowing lines can be measured and split.
+        var pageHeight = stretchedHeight > usableHeight ? TallPage : usableHeight;
         try
         {
-            pages = TextLayout.LayoutFragment(fragment, fragmentOptions, resolved, new LayoutBudget(), end, cancellation);
+            pages = TextLayout.LayoutFragment(fragment,
+                pageHeight == usableHeight ? fragmentOptions : fragmentOptions with { PageHeight = pageHeight },
+                resolved, new LayoutBudget(), end, cancellation);
         }
-        catch (FactsPdfException error) when (error.Code == "FPDF1303")
+        catch (FactsPdfException error) when (error.Code == "FPDF1303" && pageHeight == usableHeight)
         {
             // A browser fragments an item taller than a page. It is measured here on one tall page
             // and its row is split between pages when placed (MeasuredFlex.Split).
@@ -1303,14 +1307,14 @@ internal static partial class FlexLayout
             Cache? cache = null)
         {
             if (cache is not null && cache.TryGet(node, out var known)) return known;
-            var size = Measure(node, options, resolved, cancellation, cache);
+            var size = Measure(node, options, resolved, cache, cancellation);
             cache?.Add(node, size);
             return size;
         }
 
         private static (double Min, double Max) Measure(BlockNode node, PdfOptions options,
-            Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation,
-            Cache? cache)
+            Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+            Cache? cache, CancellationToken cancellation)
         {
             cancellation.ThrowIfCancellationRequested();
             double min = 0, max = 0;

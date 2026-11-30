@@ -635,27 +635,27 @@ def verify_native_patterned_borders(executable, output, work):
         width, height, _ = page
         assert b'nan' not in stream.lower(), 'Invalid native PDF border geometry'
         for line in stream.splitlines():
-            if not line.startswith(b'q ') or not line.endswith(b' l S Q'):
-                continue
-            parts = line.split()
-            if b'd' not in parts or b'RG' not in parts or b'w' not in parts:
-                continue
-            style = ('dotted' if b'1 J [0.001 4] 0 d' in line
-                     else 'dashed' if b'[6 6] 0 d' in line else 'unknown')
-            assert style != 'unknown', ('Unexpected native border stroke pattern', line)
-            assert b' re W n ' in line, ('Patterned border lacks measured-box clipping', line)
-            values = [float(parts[index]) for index in
-                      (parts.index(b'm')-2, parts.index(b'm')-1,
-                       parts.index(b'l')-2, parts.index(b'l')-1)]
-            x1, y1, x2, y2 = values
-            assert all(0 <= x <= width for x in (x1, x2)) and                    all(0 <= y <= height for y in (y1, y2)),                    ('Off-page patterned border stroke', page_idx, values)
-            if style == 'dashed':
-                dashed += 1
-            else:
+            if line.startswith(b'q ') and line.endswith(b' l S Q'):
+                parts = line.split()
+                if b'd' not in parts or b'RG' not in parts or b'w' not in parts:
+                    continue
+                assert b'1 J [0.001 3] 0 d' in line, ('Unexpected native dotted stroke pattern', line)
+                assert b' re W n ' in line, ('Patterned border lacks measured-box clipping', line)
+                values = [float(parts[index]) for index in
+                          (parts.index(b'm')-2, parts.index(b'm')-1,
+                           parts.index(b'l')-2, parts.index(b'l')-1)]
+                x1, y1, x2, y2 = values
+                assert all(0 <= x <= width for x in (x1, x2)) and all(0 <= y <= height for y in (y1, y2)), ('Off-page patterned border stroke', page_idx, values)
                 dotted += 1
-    assert dashed >= count * 2, ('Lost paginated dashed vertical border strokes', dashed, count)
+            elif line.startswith(b'q ') and line.endswith(b' f Q') and b' l h W n ' in line and b' re ' in line:
+                parts = line.split()
+                assert b'rg' in parts, ('Dashed border lacks fill color', line)
+                values = [float(parts[parts.index(op) - k]) for op in (b'm', b'l') for k in (2, 1)]
+                assert all(0 <= x <= width for x in values[::2]) and all(0 <= y <= height for y in values[1::2]), ('Off-page dashed border clip', page_idx, values)
+                dashed += 1
+    assert dashed >= count * 2, ('Lost paginated dashed vertical border sides', dashed, count)
     assert dotted == 4, ('Expected four dotted summary border strokes', dotted)
-    for name, css, code in [('invalid-pattern', '2pt double red', 'FPDF1202')]:
+    for name, css, code in [('invalid-pattern', '2pt wavy red', 'FPDF1202')]:
         bad = output / f'patterned-border-{name}.html'
         dest = output / f'patterned-border-{name}.pdf'
         bad.write_text('<div style="border:' + css + '">FAIL</div>', encoding='utf-8')

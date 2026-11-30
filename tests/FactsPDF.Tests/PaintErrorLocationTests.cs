@@ -8,7 +8,6 @@ namespace FactsPDF.Tests;
 public sealed class PaintErrorLocationTests
 {
     private const string Prefix = "<p>Fine text.</p>\n";
-    private const string Thin = "Patterned border is too thin to paint.";
     private const string Short = "Patterned border edge is too short to paint.";
 
     private static FactsPdfException Fails(PdfWriter writer, string html, string message)
@@ -22,61 +21,61 @@ public sealed class PaintErrorLocationTests
     private static int OffsetOf(string html, string marker) => html.IndexOf(marker, StringComparison.Ordinal);
 
     [Test]
-    public void TooThinBorderPointsAtItsBox()
+    public void TooShortLeftBorderPointsAtItsBox()
     {
-        const string html = Prefix + "<div id='thin' style='border:0.0005pt dashed black'>x</div>";
-        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Thin);
-        Assert.That(error.SourceOffset, Is.EqualTo(OffsetOf(html, "<div id='thin'")));
+        const string html = Prefix + "<div id='short' style='border-left:1pt dotted black;height:0.0001pt;width:10pt'></div>";
+        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Short);
+        Assert.That(error.SourceOffset, Is.EqualTo(OffsetOf(html, "<div id='short'")));
     }
 
     [Test]
-    public void TooThinBorderOnANestedBoxPointsAtTheInnerBox()
+    public void TooShortBorderOnANestedBoxPointsAtTheInnerBox()
     {
-        const string html = Prefix + "<div style='border:1pt solid black'><p>a</p><div id='inner' style='border-top:0.0005pt dotted red'>x</div></div>";
-        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Thin);
+        const string html = Prefix + "<div style='border:1pt solid black'><p>a</p><div id='inner' style='border-left:1pt dotted red;height:0.0001pt;width:10pt'></div></div>";
+        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Short);
         Assert.That(error.SourceOffset, Is.EqualTo(OffsetOf(html, "<div id='inner'")));
     }
 
     [Test]
     public void TooShortBorderEdgePointsAtItsBox()
     {
-        const string html = Prefix + "<div id='flat' style='border-left:2pt dashed black;height:0.0001pt;width:10pt'></div>";
+        const string html = Prefix + "<div id='flat' style='border-left:2pt dotted black;height:0.0001pt;width:10pt'></div>";
         var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Short);
         Assert.That(error.SourceOffset, Is.EqualTo(OffsetOf(html, "<div id='flat'")));
     }
 
     [Test]
-    public void TooThinTableCellBorderPointsAtTheCell()
+    public void TooShortTableCellBorderPointsAtTheCell()
     {
-        const string html = Prefix + "<table style='width:160pt'><colgroup><col style='width:80pt'><col style='width:80pt'></colgroup><tbody><tr><td>a</td><td id='cell' style='border:0.0005pt dashed black'>b</td></tr></tbody></table>";
-        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Thin);
+        const string html = Prefix + "<table style='width:160pt;border-spacing:0'><colgroup><col style='width:80pt'><col style='width:80pt'></colgroup><tbody><tr><td style='padding:0'></td><td id='cell' style='padding:0.0001pt 0 0;border-left:1pt dotted black'></td></tr></tbody></table>";
+        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Short);
         Assert.That(error.SourceOffset, Is.EqualTo(OffsetOf(html, "<td id='cell'")));
     }
 
     [Test]
-    public void TooThinBorderOnACellWhoseRowSplitsAcrossPagesPointsAtTheCell()
+    public void TooShortBorderOnACellWhoseRowSplitsAcrossPagesPointsAtTheCell()
     {
         var paragraphs = string.Concat(Enumerable.Repeat("<p>Row text.</p>", 120));
-        var html = Prefix + "<table style='width:160pt'><colgroup><col style='width:160pt'></colgroup><tbody><tr><td id='tall' style='border:0.0005pt dashed black'>"
-            + paragraphs + "</td></tr></tbody></table>";
-        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Thin);
+        var html = Prefix + "<table style='width:160.0004pt;border-spacing:0'><colgroup><col style='width:160pt'><col style='width:0.0004pt'></colgroup><tbody><tr><td>"
+            + paragraphs + "</td><td id='tall' style='padding:0;border-top:1pt dotted black'></td></tr></tbody></table>";
+        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Short);
         Assert.That(error.SourceOffset, Is.EqualTo(OffsetOf(html, "<td id='tall'")));
     }
 
     [Test]
-    public void TooThinTableBorderPointsAtTheTable()
+    public void TooShortTableBorderPointsAtTheTable()
     {
-        const string html = Prefix + "<table id='grid' style='width:80pt;border:0.0005pt dashed black'><colgroup><col style='width:100%'></colgroup><tbody><tr><td>a</td></tr></tbody></table>";
-        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Thin);
+        const string html = Prefix + "<table id='grid' style='width:80pt;border-spacing:0;border-left:1pt dotted black'><colgroup><col style='width:100%'></colgroup><tbody><tr><td style='padding:0.0001pt 0 0'></td></tr></tbody></table>";
+        var error = Fails(Pdf.Write().WithTaggedPdf(false), html, Short);
         Assert.That(error.SourceOffset, Is.EqualTo(OffsetOf(html, "<table id='grid'")));
     }
 
     [Test]
-    public void TooThinImageBorderPointsAtTheImage()
+    public void TooShortImageBorderPointsAtTheImage()
     {
         var image = PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420"));
-        const string html = Prefix + "<img id='pic' src='a' style='border:0.0005pt dashed black'>";
-        var error = Fails(Pdf.Write().WithTaggedPdf(false).WithImage("a", image), html, Thin);
+        const string html = Prefix + "<img id='pic' src='a' style='width:10pt;height:0.0001pt;border-left:1pt dotted black'>";
+        var error = Fails(Pdf.Write().WithTaggedPdf(false).WithImage("a", image), html, Short);
         Assert.That(error.SourceOffset, Is.EqualTo(OffsetOf(html, "<img id='pic'")));
     }
 }

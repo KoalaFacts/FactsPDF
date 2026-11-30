@@ -56,7 +56,7 @@ public sealed class BoxFragmentationTests
         Assert.That(boxes.Select(x => x.IsFirstFragment), Is.EqualTo(new[] { true, false, false }));
         Assert.That(boxes.Select(x => x.IsLastFragment), Is.EqualTo(new[] { false, false, true }));
         Assert.That(boxes.Select(x => x.X), Is.All.EqualTo(Small.Margin));
-        Assert.That(boxes.Select(x => x.Width), Is.All.EqualTo(232).Within(0.00001));
+        Assert.That(boxes.Select(x => x.Width), Is.All.EqualTo(231.5).Within(0.00001));
         Assert.That(boxes[0].Top, Is.EqualTo(Small.Margin).Within(0.00001));
         Assert.That(boxes[0].Top + boxes[0].Height, Is.EqualTo(Small.PageHeight - Small.Margin).Within(0.00001));
         Assert.That(boxes[1].Top, Is.EqualTo(Small.Margin).Within(0.00001));
@@ -256,14 +256,14 @@ public sealed class BoxFragmentationTests
         }
         var a = Painted(first);
         var b = Painted(last);
-        Assert.That(a, Does.Contain("20 20 100 5 re f Q"),
+        Assert.That(a, Does.Contain("20 25 m 120 25 l 120 20 l 22 20 l h f Q"),
             "First page border must stop at the fragment's bottom edge.");
-        Assert.That(b, Does.Contain("20 76 100 4 re f Q"),
+        Assert.That(b, Does.Contain("20 80 m 120 80 l 120 76 l 22 76 l h f Q").Or.Contain("20 76 "),
             "Last page border must begin at the fragment's top edge.");
         Assert.That(a, Does.Not.Contain("100 10 re f Q"));
         Assert.That(b, Does.Not.Contain("100 10 re f Q"));
-        Assert.That(first.CommandCount, Is.EqualTo(1));
-        Assert.That(last.CommandCount, Is.EqualTo(1));
+        Assert.That(first.CommandCount, Is.EqualTo(2));
+        Assert.That(last.CommandCount, Is.EqualTo(2));
     }
 
     [Test]

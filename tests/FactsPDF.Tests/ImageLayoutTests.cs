@@ -37,7 +37,7 @@ public sealed class ImageLayoutTests
     {
         var pdf = Render("<section style='width:300pt;padding:8pt;border:1pt solid red;text-align:right'>"
             + "<img src='chart' style='display:block;width:50%;padding:2pt;border:1pt solid blue;background-color:white'></section>");
-        Assert.That(pdf.Text, Does.Contain("150 0 0 75 48 718.89 cm /Im1 Do"));
+        Assert.That(pdf.Text, Does.Contain("150 0 0 75 47.5 719.39 cm /Im1 Do"));
         Assert.That(pdf.Pages, Is.EqualTo(1));
     }
 
@@ -124,7 +124,7 @@ public sealed class ImageLayoutTests
         Assert.That(pages.Count, Is.EqualTo(3));
         Assert.That(pages[0].Runs.Single().Text, Is.EqualTo("BEFORE"));
         var image = pages[1].Images.Single();
-        Assert.That(image.Top, Is.EqualTo(12)); Assert.That(image.Height, Is.EqualTo(100));
+        Assert.That(image.Top, Is.EqualTo(11.75)); Assert.That(image.Height, Is.EqualTo(100));
         Assert.That(pages[2].Runs.Single().Text, Is.EqualTo("AFTER"));
         var ancestors = pages.SelectMany(p => p.PaintBoxes).Where(b => b.X == 10).ToArray();
         Assert.That(ancestors, Has.Length.EqualTo(3));

@@ -74,7 +74,7 @@ internal enum GridLineKind { Auto, Line, Span }
 /// </summary>
 internal readonly record struct GridLine(GridLineKind Kind, int Number = 0, string? Name = null)
 {
-    internal static readonly GridLine Auto = default;
+    internal static readonly GridLine Auto;
 }
 
 /// <summary>

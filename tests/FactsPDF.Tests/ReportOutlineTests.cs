@@ -48,7 +48,7 @@ public sealed class ReportOutlineTests
         Assert.That(box.Style.Outline.EffectiveWidth, Is.EqualTo(1.5));
         Assert.That(box.Style.OutlineOffset, Is.EqualTo(3));
         var content = Encoding.Latin1.GetString(Pdf(a));
-        Assert.That(content, Does.Contain("1 J [0.001 4] 0 d"));
+        Assert.That(content, Does.Contain("1 J [0.001 3] 0 d"));
         Assert.That(content, Does.Contain(" S Q"));
         Assert.That(content, Does.Contain(" Tj ET"));
     }
@@ -124,7 +124,7 @@ public sealed class ReportOutlineTests
         // outline at offset 10px around a box at the corner starts at -15px) and the page cuts it off;
         // the page is not shrunk.
         var narrow = Page with { Margin = 10 };
-        const string html = "<div style='padding-top:125pt;outline:6pt solid red;" +
+        const string html = "<style>body{margin:0}</style><div style='padding-top:125pt;outline:6pt solid red;" +
             "outline-offset:12pt'></div>";
         var painted = Layout(html, narrow).Single().PaintBoxes.Single();
         Assert.That(painted.X - painted.Style.OutlineOffset - painted.Style.Outline.EffectiveWidth, Is.LessThan(0));
@@ -246,17 +246,17 @@ public sealed class ReportOutlineTests
             r.Text.StartsWith("Service record ", StringComparison.Ordinal)), Is.EqualTo(44));
         Assert.That(Pdf(source, a4), Is.EqualTo(Pdf(oracle, a4)));
         Assert.That(layout.SelectMany(p => p.PaintBoxes).Any(b =>
-            b.Style.Outline.EffectiveWidth == 2), Is.True);
+            b.Style.Outline.EffectiveWidth == 1.5), Is.True);
         // Actual page geometry must leave text clear of the *outside* outline:
         // without explicit clearance the last dotted stroke overlapped this
         // footer even though the engine correctly kept outline out of layout.
         var lastPanelPage = layout.FindLastIndex(p => p.PaintBoxes.Any(b =>
-            b.Style.Outline.EffectiveWidth == 2));
+            b.Style.Outline.EffectiveWidth == 1.5));
         var footerPage = layout.FindIndex(p => p.Runs.Any(r =>
             r.Text.Contains("REPORT COMPLETE", StringComparison.Ordinal)));
         Assert.That(footerPage, Is.EqualTo(lastPanelPage));
         var lastPanel = layout[footerPage].PaintBoxes.Single(b =>
-            b.Style.Outline.EffectiveWidth == 2);
+            b.Style.Outline.EffectiveWidth == 1.5);
         var footer = layout[footerPage].Runs.Single(r =>
             r.Text.Contains("REPORT COMPLETE", StringComparison.Ordinal));
         var bottomStrokeEdge = lastPanel.Top + lastPanel.Height +

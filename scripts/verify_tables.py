@@ -38,12 +38,13 @@ def inspect_fixture(pdf, expected):
     assert [w - decoration for w in expected['column_outer_widths']] == expected['content_widths']
     heights = [max(row) * expected['line_height'] + decoration for row in expected['row_line_counts']]
     assert heights == expected['row_heights'] and sum(heights) == expected['table_height']
+    b = expected['cell_border']
     for height in heights:
         x = 36
         for width in expected['column_outer_widths']:
-            # Authored one-point separate borders; no collapsing or redistribution.
-            expected_rects += [[x, 841.89-top-1, width, 1], [x, 841.89-top-height, width, 1],
-                               [x, 841.89-top-height+1, 1, height-2], [x+width-1, 841.89-top-height+1, 1, height-2]]
+            # Authored one-point borders snap to 1px (0.75pt); no collapsing or redistribution.
+            expected_rects += [[x, 841.89-top-b, width, b], [x, 841.89-top-height, width, b],
+                               [x, 841.89-top-height+b, b, height-2*b], [x+width-b, 841.89-top-height+b, b, height-2*b]]
             x += width
         top += height
     actual = rectangles(page, reader)
@@ -56,10 +57,11 @@ def inspect_fixture(pdf, expected):
     for values, op in ContentStream(page.get_contents(), reader).operations:
         if op == b'Tm': matrix = [float(v) for v in values]
         elif op == b'Tj': positions.append((str(values[0]), round(matrix[4],5), round(matrix[5],5)))
-    expected_positions = [(text, x, round(841.89-top-5-12.6-line*18, 5)) for top, cells in [
-        (36, [('ID',41,0),('Category',121,0),('Description',261,0)]),
-        (64, [('R001',41,0),('Overview',121,0),('One complete row',261,0)]),
-        (92, [('R002',41,0),('Detail',121,0),('First line',261,0),('Second line',261,1)])]
+    inset = expected['cell_padding'] + b
+    expected_positions = [(text, x, round(841.89-top-inset-12.6-line*18, 5)) for top, cells in [
+        (36, [('ID', 36+inset, 0), ('Category', 116+inset, 0), ('Description', 256+inset, 0)]),
+        (36+heights[0], [('R001', 36+inset, 0), ('Overview', 116+inset, 0), ('One complete row', 256+inset, 0)]),
+        (36+heights[0]+heights[1], [('R002', 36+inset, 0), ('Detail', 116+inset, 0), ('First line', 256+inset, 0), ('Second line', 256+inset, 1)])]
         for text,x,line in cells]
     assert positions == expected_positions, ('authored text matrices', positions)
     run(tool('pdftoppm'), '-png', '-r', '100', pdf, pdf.with_suffix(''))

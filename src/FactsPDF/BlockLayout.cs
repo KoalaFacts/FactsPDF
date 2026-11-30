@@ -1,15 +1,24 @@
 namespace FactsPDF;
 
 internal abstract record BlockLayoutStep;
+internal sealed record BeginBlockExtras(
+    double? FixedOuterHeight = null,
+    double? IndivisibleEmptyClosingMargin = null,
+    double? MaximumOuterHeight = null,
+    RelativeShift? Relative = null);
 internal sealed record BeginBlock(double PaddingTop, BoxStyle Style, double X,
     double OuterWidth, Rgb TextColor, int SourceOffset, bool IsParagraph,
     double MarginTop = 0, double RequiredRuleHeight = 0,
     double MinimumOuterHeight = 0, double TrailingSpace = 0,
-    double? FixedOuterHeight = null,
-    double? IndivisibleEmptyClosingMargin = null,
     double DeferredBlankParagraphMargin = 0,
     TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
-    RelativeShift? Relative = null, double? MaximumOuterHeight = null) : BlockLayoutStep;
+    BeginBlockExtras? Extras = null) : BlockLayoutStep
+{
+    internal double? FixedOuterHeight => Extras?.FixedOuterHeight;
+    internal double? IndivisibleEmptyClosingMargin => Extras?.IndivisibleEmptyClosingMargin;
+    internal double? MaximumOuterHeight => Extras?.MaximumOuterHeight;
+    internal RelativeShift? Relative => Extras?.Relative;
+}
 /// <summary>
 /// The offset of a position:relative box (CSS 2.1 section 9.4.3), in points: right and down are positive.
 /// NegativeZ: the box has a negative z-index, so it paints below the in-flow content around it. A class, so a
@@ -58,8 +67,9 @@ internal static class BlockLayout
         var frames = new Stack<Frame>();
         if (root.FlexRootOffset >= 0)
             FlexLayout.CheckRootFlexNoOp(root, options, cancellation);
+        var bodyPresent = !fragment && root.Children.Count == 1 && root.Children[0] is BlockNode { Name: "body" };
         frames.Push(new(root.Children, 0, options.MarginLeft, options.ContentWidth, 0, true,
-            DefiniteHeight: fragment ? null : RootHeight(root, options)));
+            DefiniteHeight: bodyPresent ? RootHeight(root, options) : null));
         while (frames.Count > 0)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -230,6 +240,11 @@ internal static class BlockLayout
                             > usablePageHeight + 0.000001)
                         throw new FactsPdfException("FPDF1302",
                             "Empty report box and percentage outside margins cannot fit on a page.", node.SourceOffset);
+                    var relative = style.RelativePosition ? ResolveRelative(style, containing, node.SourceOffset) : null;
+                    BeginBlockExtras? extras = fixedOuterHeight.HasValue || indivisibleClosingMargin.HasValue
+                        || maximumOuterHeight.HasValue || relative is not null
+                        ? new(fixedOuterHeight, indivisibleClosingMargin, maximumOuterHeight, relative)
+                        : null;
                     yield return new BeginBlock(box.Top, style, x,
                         box.OuterWidth, node.Style.Color, node.SourceOffset,
                         node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6",
@@ -238,12 +253,10 @@ internal static class BlockLayout
                         // the current page too; reserve that measured height
                         // with the parent's opening and closing outside margins.
                         indivisibleClosingMargin.HasValue ? emptyOuterHeight : requiredEmptyPaintHeight,
-                        minimumOuterHeight, box.Bottom + marginBottom, fixedOuterHeight,
-                        indivisibleClosingMargin,
+                        minimumOuterHeight, box.Bottom + marginBottom,
                         DeferredBlankParagraphMargin: blankNested ? blankParagraphMargin : 0,
                         Visibility: node.Style.Visibility, BottomEdges: box.Bottom,
-                        Relative: style.RelativePosition ? ResolveRelative(style, containing, node.SourceOffset) : null,
-                        MaximumOuterHeight: maximumOuterHeight);
+                        Extras: extras);
                     // A multi-column container lays its content out in columns (MultiColumnLayout);
                     // paragraphs and lists keep their own margins and markers, which is not implemented.
                     if (style.Flex.IsMultiColumn && node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"

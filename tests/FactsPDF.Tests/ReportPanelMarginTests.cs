@@ -57,12 +57,12 @@ public sealed class ReportPanelMarginTests
         var prefix = "<" + name + " style='width:120pt;padding:6pt;border:1pt solid blue;background:#e5f1f6;";
         var suffix = "'><p style='margin:0'>Client: Example Pty Ltd<br>Invoice SR-2026-01</p></" + name + ">";
         var actual = prefix + "margin:0 auto" + suffix;
-        var oracle = prefix + "margin:0 63pt" + suffix;
+        var oracle = prefix + "margin:0 63.25pt" + suffix;
         Assert.That(Pdf(actual), Is.EqualTo(Pdf(oracle)));
         var page = Layout(actual).Single();
         var painted = page.PaintBoxes.Single(b => b.Style.BackgroundColor.HasValue);
-        Assert.That(painted.X, Is.EqualTo(83).Within(0.000001));
-        Assert.That(painted.Width, Is.EqualTo(134).Within(0.000001));
+        Assert.That(painted.X, Is.EqualTo(83.25).Within(0.000001));
+        Assert.That(painted.Width, Is.EqualTo(133.5).Within(0.000001));
         Assert.That(page.Runs[0].X, Is.EqualTo(90).Within(0.000001));
     }
 
@@ -132,14 +132,14 @@ public sealed class ReportPanelMarginTests
         const string prefix = "<section style='width:110pt;padding:5pt;border:2pt solid red;background:#e5f1f6;";
         var suffix = "'><p style='margin:0'>" + rows + "</p></section>";
         var actual = prefix + "margin:0 auto" + suffix;
-        var oracle = prefix + "margin:0 68pt" + suffix;
+        var oracle = prefix + "margin:0 68.5pt" + suffix;
         Assert.That(Pdf(actual, page), Is.EqualTo(Pdf(oracle, page)));
         var pages = Layout(actual, page);
         Assert.That(pages.Count, Is.GreaterThan(1));
         Assert.That(pages.SelectMany(p => p.Runs).Count(), Is.EqualTo(18));
         var panels = pages.SelectMany(p => p.PaintBoxes).Where(b => b.Style.BackgroundColor.HasValue).ToArray();
         Assert.That(panels.Length, Is.EqualTo(pages.Count));
-        Assert.That(panels.All(b => Math.Abs(b.X - 88) < 0.000001 && Math.Abs(b.Width - 124) < 0.000001), Is.True);
+        Assert.That(panels.All(b => Math.Abs(b.X - 88.5) < 0.000001 && Math.Abs(b.Width - 123) < 0.000001), Is.True);
     }
 
     [Test]

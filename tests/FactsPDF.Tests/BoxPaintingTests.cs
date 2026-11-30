@@ -83,7 +83,7 @@ public sealed class BoxPaintingTests
             "border-right:2pt solid blue'>A</div>";
         var tree = HtmlDocumentReader.ReadTree(html, Options, default);
         var pages = TextLayout.Layout(tree, Options, default);
-        Assert.That(pages[0].Runs.Single().X, Is.EqualTo(34).Within(0.00001));
+        Assert.That(pages[0].Runs.Single().X, Is.EqualTo(33.75).Within(0.00001));
         
     }
 
@@ -120,7 +120,7 @@ public sealed class BoxPaintingTests
             "border-left:5pt solid #ff0000'>X</div>");
         Assert.That(new[] { box.BoxStyle.BorderTop.EffectiveWidth, box.BoxStyle.BorderRight.EffectiveWidth,
             box.BoxStyle.BorderBottom.EffectiveWidth, box.BoxStyle.BorderLeft.EffectiveWidth },
-            Is.EqualTo(new[] { 1d, 0d, 3d, 5d }));
+            Is.EqualTo(new[] { 0.75d, 0d, 3d, 4.5d }));
     }
 
     [Test]
@@ -193,7 +193,7 @@ public sealed class BoxPaintingTests
             Options with { MaxDisplayCommands = 2 });
 
     [TestCase("background-color:linear-gradient(red,blue)", "FPDF1202")]
-    [TestCase("border:3px groove red", "FPDF1202")]
+    [TestCase("outline:3px groove", "FPDF1202")]
     [TestCase("border-width:2%", "FPDF1202")]
     [TestCase("border:2pt solid #xyz", "FPDF1202")]
     [TestCase("border:1pt solid 2pt", "FPDF1202")]

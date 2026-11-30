@@ -13,7 +13,7 @@ public sealed class PagedMediaBreakTests
     private static readonly PdfOptions Page = new() { PageWidth = 200, PageHeight = 200, Margin = 20 };
 
     private const string Base = "html,body{margin:0}p,li{margin:0;font-size:10pt;line-height:20pt}ul{margin:0;padding-left:20pt}"
-        + "td,th{font-size:10pt;line-height:20pt;padding:0}table{border-spacing:0}";
+        + "td,th{font-size:10pt;line-height:20pt;padding:0;font-weight:normal}table{border-spacing:0}";
 
     private static string P(string label, int lines, string style = "")
         => $"<p{(style.Length == 0 ? "" : $" style='{style}'")}>"

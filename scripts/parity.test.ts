@@ -312,6 +312,11 @@ test('block-box-model explains rendered differences and lifted box refusals of e
   assert.ok(kinds(refused, after).includes('block-box-model'), 'a box declaration the head now renders');
   assert.ok(!kinds(after, refused).includes('block-box-model'), 'a new refusal is not a box model change');
   assert.ok(!kinds({ ...refused, stderr: 'FPDF1302: Line height exceeds the usable page height.\n' }, after).includes('block-box-model'));
+  const decoratedAtLine = (line: number): RunResult => ({ exitCode: 3, stderr: `FPDF1302: Decorated box fragment exceeds the usable page area.\nLocation: line ${line}, column 1.\n`, pdf: null });
+  assert.ok(kinds(before, decoratedAtLine(3)).includes('block-box-model'), 'border thickness snapping moves decorated bottom overflow');
+  assert.ok(kinds(decoratedAtLine(26), decoratedAtLine(3)).includes('block-box-model'), 'snapped borders overflow at a different box fragment');
+  assert.ok(kinds({ exitCode: 3, stderr: 'FPDF1302: Report outline extends outside the physical PDF page.\nLocation: line 5, column 1.\n', pdf: null },
+    { exitCode: 3, stderr: 'FPDF1302: Content wider than the page prints scaled down, which page headers, footers and numbers do not support.\n', pdf: null }).includes('block-box-model'));
 });
 
 test('synthesized-font-style explains bold and italic chain refusals the head synthesizes', () => {

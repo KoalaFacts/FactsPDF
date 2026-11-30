@@ -283,6 +283,6 @@ public sealed class ListLayoutTests
         Assert.That(pages[0].PaintBoxes.All(b => b.IsFirstFragment && !b.IsLastFragment), Is.True);
         Assert.That(pages[1].PaintBoxes.All(b => !b.IsFirstFragment && b.IsLastFragment), Is.True);
         Assert.That(pages[0].PaintBoxes.Single(b => b.Style.BorderTop.Color == new Rgb(1, 0, 0)).X, Is.EqualTo(20));
-        Assert.That(pages[0].PaintBoxes.Single(b => b.Style.BorderTop.Color == new Rgb(0, 0, 1)).X, Is.EqualTo(51)); // 1pt list border + 30pt list padding
+        Assert.That(pages[0].PaintBoxes.Single(b => b.Style.BorderTop.Color == new Rgb(0, 0, 1)).X, Is.EqualTo(50.75)); // 0.75pt list border + 30pt list padding
     }
 }

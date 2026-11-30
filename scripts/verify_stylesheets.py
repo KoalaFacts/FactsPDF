@@ -476,7 +476,7 @@ def main():
             "border:2pt solid blue;background:#f0f6fa'>BORDER BOX</div>",
             encoding='utf-8')
         content_html.write_text(
-            "<div style='width:136pt;padding:10pt;"
+            "<div style='width:137pt;padding:10pt;"
             "border:2pt solid blue;background:#f0f6fa'>BORDER BOX</div>",
             encoding='utf-8')
         native_border = temp / 'border-box.pdf'
@@ -941,7 +941,7 @@ def main():
         bad, destination = temp / 'bad.html', temp / 'previous.pdf'
         for html, code in (
             ("<p style='margin-top:-10%'>Negative percentage</p>", b'FPDF1202'),
-            ("<ul><li><p style='margin-top:10%'>List context</p></li></ul>", b'FPDF1201'),
+            ("<div style='display:flex'><p style='margin-top:10%'>Flex context</p></div>", b'FPDF1201'),
             ("<section style='margin-top:auto'>A</section>", b'FPDF1202'),
             ("<article style='margin-bottom:-1%'>A</article>", b'FPDF1202'),
             ("<section style='margin-top:10001%'>A</section>", b'FPDF1202'),
