@@ -829,7 +829,7 @@ def verify_native_report_outline(executable, output, work):
     assert re.findall(r'Service record (\d{2})', words) == [
         f'{i:02d}' for i in range(1, 45)], 'Native report records missing'
     paint = b'\n'.join(extract_vector_page_streams(actual.read_bytes(), pages))
-    assert paint.count(b'1 J [0.001 4] 0 d') >= pages, 'PDF lacks dotted outlines'
+    assert paint.count(b'1 J [0.001 3] 0 d') >= pages, 'PDF lacks dotted outlines'
     invalid = output / 'report-outlines-invalid.html'
     assert 'outline:2pt dotted #285d91' in authored
     invalid.write_text(authored.replace('outline:2pt dotted #285d91',

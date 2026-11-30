@@ -43,7 +43,7 @@ def check_geometry(pages, font_path):
         indent = 30
         space = width(' ')
         unit = .75 / 64
-        expected_x = 36 + 9 + indent
+        expected_x = 36 + 8.75 + indent
         markers = []
         records = {}
         for page_index, words in enumerate(pages):

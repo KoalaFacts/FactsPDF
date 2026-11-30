@@ -315,8 +315,11 @@ test('block-box-model explains rendered differences and lifted box refusals of e
   const decoratedAtLine = (line: number): RunResult => ({ exitCode: 3, stderr: `FPDF1302: Decorated box fragment exceeds the usable page area.\nLocation: line ${line}, column 1.\n`, pdf: null });
   assert.ok(kinds(before, decoratedAtLine(3)).includes('block-box-model'), 'border thickness snapping moves decorated bottom overflow');
   assert.ok(kinds(decoratedAtLine(26), decoratedAtLine(3)).includes('block-box-model'), 'snapped borders overflow at a different box fragment');
+  const scaledDown: RunResult = { exitCode: 3, stderr: 'FPDF1302: Content wider than the page prints scaled down, which page headers, footers and numbers do not support.\n', pdf: null };
   assert.ok(kinds({ exitCode: 3, stderr: 'FPDF1302: Report outline extends outside the physical PDF page.\nLocation: line 5, column 1.\n', pdf: null },
-    { exitCode: 3, stderr: 'FPDF1302: Content wider than the page prints scaled down, which page headers, footers and numbers do not support.\n', pdf: null }).includes('block-box-model'));
+    scaledDown).includes('block-box-model'));
+  assert.ok(kinds(decoratedAtLine(3), scaledDown).includes('block-box-model'), 'border snapping shifts between decorated overflow and scaled-down furniture');
+  assert.ok(kinds(scaledDown, decoratedAtLine(19)).includes('block-box-model'), 'snapped narrower border stops scaling down and hits decorated bottom overflow');
 });
 
 test('synthesized-font-style explains bold and italic chain refusals the head synthesizes', () => {

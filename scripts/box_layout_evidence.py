@@ -13,22 +13,23 @@ BASELINE_SHA = '2df75f60bb1d94fc91a0a15df2cdbe656f7417ce'
 EXPECTED_PAGES = {'plain': 1, 'nested': 1, 'fragmented': 6}
 
 
-# The user-agent stylesheet gives body an 8px margin and p a 1em margin. The baseline is the last commit before it
-# (the pre-stylesheet engine, merged from M8 onwards), so the inputs author that layout (no body margin, 8pt
-# paragraph margins) and the byte comparison stays about the engine rather than the new browser defaults.
+# The user-agent stylesheet gives body an 8px margin and p a 1em margin, and C10 snaps border widths to whole
+# CSS pixels. The baseline is the last commit before the UA stylesheet (the pre-stylesheet engine, merged from
+# M8 onwards), so the inputs author that layout (no body margin, 8pt paragraph margins, whole-px borders) and
+# the byte comparison stays about the engine rather than the new browser defaults or subpixel border snapping.
 AUTHORED_DEFAULTS = '<style>body{margin:0}p{margin-top:8pt;margin-bottom:8pt}</style>'
 
 
 def workloads() -> dict[str, str]:
     plain = ''.join(f'<p>Plain document line {i:02d}.</p>' for i in range(24))
-    opening = "<div style='padding:1pt;border:1pt solid #1d4568;background-color:#cee8fb'>"
+    opening = "<div style='padding:1pt;border:1px solid #1d4568;background-color:#cee8fb'>"
     nested = opening * 12 + ''.join(f'<p>Nested document line {i:02d}.</p>' for i in range(8)) + '</div>' * 12
     fragments = []
     for page in range(6):
         before = 'break-before:page;' if page else ''
         fragments.append(f"<p style='{before}margin-bottom:0'>Fragment page {page + 1}.</p>")
         fragments.extend(f'<p>Page {page + 1} line {line:02d} with searchable text.</p>' for line in range(12))
-    fragmented = "<section style='padding:4pt;border:2pt solid #1d4568;background-color:#cee8fb'>" + ''.join(fragments) + '</section>'
+    fragmented = "<section style='padding:4pt;border:2px solid #1d4568;background-color:#cee8fb'>" + ''.join(fragments) + '</section>'
     return {name: AUTHORED_DEFAULTS + html for name, html in {'plain': plain, 'nested': nested, 'fragmented': fragmented}.items()}
 
 

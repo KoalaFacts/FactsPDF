@@ -301,13 +301,15 @@ function shapingRefusal(base: RunResult, head: RunResult): boolean {
 const outlineOutsideFailure = /^FPDF1302: Report outline extends outside the physical PDF page\.$/m;
 const scaledDownFurnitureFailure = /^FPDF1302: Content wider than the page prints scaled down, which page headers, footers and numbers do not support\.$/m;
 
-/** Whether both runs hit decorated bottom overflow at different box positions or content scaling precedes an outline failure. */
+/** Whether both runs hit decorated bottom overflow at different box positions or border snapping shifts between content scaling and decorated/outline overflow. */
 function boxBorderLayoutChanged(base: RunResult, head: RunResult): boolean {
   if (base.exitCode !== 3 || head.exitCode !== 3 || base.pdf !== null || head.pdf !== null) return false;
   const b = base.stderr.replace(/\r\n/g, '\n');
   const h = head.stderr.replace(/\r\n/g, '\n');
   return decoratedFailure.test(b) && decoratedFailure.test(h)
-    || outlineOutsideFailure.test(b) && scaledDownFurnitureFailure.test(h);
+    || outlineOutsideFailure.test(b) && scaledDownFurnitureFailure.test(h)
+    || decoratedFailure.test(b) && scaledDownFurnitureFailure.test(h)
+    || scaledDownFurnitureFailure.test(b) && decoratedFailure.test(h);
 }
 
 /** Whether one side renders and the other fails only at a decorated box's bottom edge. */
