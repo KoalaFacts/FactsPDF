@@ -224,7 +224,7 @@
     {
       "id": "zero-content-width",
       "file": "zero-content-width.html",
-      "sha256": "545c999b5400f35d2487f8a9cc82b328d10916d53b4b55a8aa99d1cc5738c092",
+      "sha256": "07f8ec9fe2d0ea07a1f89546bfec49931b5578e54b24858765a406ff690694ef",
       "historicalPreparationCode": "FPDF1102",
       "expected": {
         "code": "FPDF1302"
