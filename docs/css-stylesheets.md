@@ -945,6 +945,55 @@ Native AOT CLI/qpdf/Poppler gate; source ac6cec7000b308b403dd95abcd14441240b1f79
 No new private installable binary, reference-page approval, release, licence
 or customer access is implied. This is not full CSS Text conformance.
 
+## Block box sizing and overflow (wave C11)
+
+Measured against Chrome 158 print output (the c11 reference pack: 126 probe pages with DejaVu Sans) and
+pinned by `BlockBoxModelCloseOutTests.cs`. This section supersedes the narrower scopes of the fixed-height
+and minimum-height panel sections below where they disagree.
+
+- **Sizing keywords.** `width`, `min-width` and `max-width` take `min-content`, `max-content`,
+  `fit-content` and `stretch` (also `-webkit-min-content`, `-webkit-max-content`, `-webkit-fit-content` and
+  `-webkit-fill-available`) on block boxes: paragraphs, headings, `pre`, report panels, lists, list items,
+  `body` and rules. A keyword names the content-box width whatever `box-sizing` says: `min-content` is the
+  widest unbreakable piece, `max-content` the content on unbroken lines, `fit-content` max-content clamped to
+  the available width but never below min-content, and `stretch` fills the containing block less the
+  margins. Content is measured with the glyph widths the line wrapper uses, through nested blocks (their
+  margins, borders and padding), lists (with their marker padding), tables and flex and grid containers.
+  A keyword on a flex or grid item, an image, a table or a table part fails `FPDF1202`.
+- **Percentage heights.** `height`, `min-height` and `max-height` take percentages on block boxes. A
+  percentage refers to the containing block's content height when that height is definite (a length
+  height, or a percentage of a definite one, constrained by min-height and max-height); otherwise it
+  computes to `auto`, `0` or `none`, as in Chrome (`min-height` alone never makes a height definite). The
+  root's containing block is the page area, so `html,body{height:100%}` makes `height:50%` half the page
+  content height. `calc()` mixing a percentage and a length resolves the same way. Percentages on flex
+  and grid containers and items, inside a flex item or table cell without a definite ancestor height,
+  on images and on table cells and rows fail (`FPDF1201`/`FPDF1202`).
+- **max-height everywhere and `min-height:auto`.** `max-height` caps every block box (panels, paragraphs,
+  headings, lists, list items, `body`): content taller than the cap overflows it (or is clipped by
+  `overflow:hidden`/`clip`, adding no page) and what follows starts below the cap; `min-height` wins over
+  `max-height`, and both constrain `height`. `min-height:auto` is accepted (no minimum for a block). A
+  capped box whose content runs onto another page fails `FPDF1302`: Chrome ends the box at the cap and
+  continues the overflow on the next page while the following content stays on the earlier page.
+  `max-height` on flex and grid containers and items fails `FPDF1201`.
+- **Table cells and rows.** `height` on a `td`/`th` is a minimum height for its row (its content box plus
+  padding and borders, or its border box with `box-sizing:border-box`), and `height` on a `tr` is the
+  row's minimum height; the cell content keeps its vertical alignment. Chrome ignores `min-height` and
+  `max-height` on rows and cells, `width`, `min-width` and `max-width` on rows and row groups, and
+  `overflow` (and `overflow-clip-margin`) on rows, row groups and columns: those declarations are
+  validated and change nothing. Percentage cell and row heights fail `FPDF1202`; heights on tables and
+  row groups and min/max widths on cells, columns and captions still fail `FPDF1201`.
+- **Rounded clips and `overflow-clip-margin`.** A box with `border-radius` that clips both axes clips to
+  its inner rounded edge (each corner radius less the adjacent border widths, elliptical when they differ);
+  one clipping axis clips to straight edges, as in Chrome. `overflow-clip-margin` takes `content-box`,
+  `padding-box` or `border-box` and a non-negative length in either order: on an axis that computes to
+  `clip` it moves the clip edge to that box and outsets it by the length (rounded corners grow by the
+  length too); `hidden` ignores it. Percentages and other boxes fail `FPDF1202`.
+- **Still failing.** `overflow:scroll` and an overflowing `auto` axis fail `FPDF1201` (Chrome prints
+  platform-specific scrollbars). A fixed-height or minimum-height box is still moved whole to the next
+  page where Chrome would split it at the page end, and a fixed-height box whose content overflows across
+  a page fails `FPDF1302`. html width, padding and border, and table, row group and caption heights are
+  not implemented.
+
 ## Current-source fixed-height report panels
 
 **Exact scope:** Controlled `div`, `section`, `article`, `blockquote` report

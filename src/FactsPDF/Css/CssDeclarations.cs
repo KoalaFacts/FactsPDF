@@ -15,7 +15,7 @@ internal enum CssProperty
     FlexDirection, FlexWrap, JustifyContent, AlignItems, AlignSelf, AlignContent, FlexGrow, FlexShrink, FlexBasis,
     ColumnGap, RowGap, Order, Content, GridTemplateColumns, JustifyItems, JustifySelf,
     BackgroundClip, TableLayout, Hyphens, ObjectFit, ObjectPosition, CounterReset, CounterIncrement, CounterSet,
-    TabSize, LineBreak, Visibility, OverflowX, OverflowY, TextOverflow,
+    TabSize, LineBreak, Visibility, OverflowX, OverflowY, TextOverflow, OverflowClipMargin,
     Opacity, Transform, TransformOrigin, BoxShadow,
     // The font matching inputs besides weight and style (inherited text properties, see FontRoles).
     FontStretch, FontFamily, FontSynthesisWeight, FontSynthesisStyle,
@@ -334,7 +334,7 @@ internal static class CssDeclarations
     internal static bool IsBoxProperty(CssProperty property) => property >= CssProperty.Width && property <= CssProperty.MaxWidth || property is CssProperty.BorderRadius or CssProperty.MinHeight or CssProperty.Height or CssProperty.MaxHeight
         or CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius
         or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius
-        or CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow
+        or CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow or CssProperty.OverflowClipMargin
         or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
         or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
         or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes
@@ -490,13 +490,12 @@ internal static class CssDeclarations
                 return current;
             }
         }
+        // Percentage heights refer to the containing block's height; BlockLayout resolves them, and
+        // they act as auto (height), 0 (min-height) or none (max-height) when that height is not definite.
         if (property == CssProperty.MinHeight)
         {
-            CssLength? length = wide ? null : CssBoxValues.Length(value, declaration.Offset,
+            CssLength? length = wide || value == "auto" ? null : CssBoxValues.Length(value, declaration.Offset,
                 rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
-            if (length?.IsPercent == true)
-                throw new FactsPdfException("FPDF1202",
-                    "Report panel min-height does not support percentages.", declaration.Offset);
             current.MinHeight = wide ? from.MinHeight : length;
             return current;
         }
@@ -505,9 +504,6 @@ internal static class CssDeclarations
             CssLength? length = wide || value == "auto" ? null
                 : CssBoxValues.Length(value, declaration.Offset, rootFontSize, allowRem: true,
                     elementFontSize: elementFontSize, allowEm: true);
-            if (length?.IsPercent == true)
-                throw new FactsPdfException("FPDF1202",
-                    "Report panel height does not support percentages.", declaration.Offset);
             current.Height = wide ? from.Height : length;
             return current;
         }
@@ -516,10 +512,13 @@ internal static class CssDeclarations
             CssLength? length = wide || value == "none" ? null
                 : CssBoxValues.Length(value, declaration.Offset, rootFontSize,
                     allowRem: true, elementFontSize: elementFontSize, allowEm: true);
-            if (length?.IsPercent == true)
-                throw new FactsPdfException("FPDF1202",
-                    "Image max-height does not support percentages.", declaration.Offset);
             current.MaxHeight = wide ? from.MaxHeight : length;
+            return current;
+        }
+        if (property == CssProperty.OverflowClipMargin)
+        {
+            current.OverflowClipMargin = wide ? from.OverflowClipMargin
+                : CssBoxValues.ClipMargin(value, declaration.Offset, rootFontSize, elementFontSize);
             return current;
         }
         if (property == CssProperty.BoxSizing)
@@ -527,21 +526,43 @@ internal static class CssDeclarations
             current.BorderBoxSizing = wide ? from.BorderBoxSizing : value == "border-box";
             return current;
         }
-        if (property == CssProperty.Width)
+        // width, min-width and max-width take a length (or auto/none) or a sizing keyword, which
+        // BlockLayout resolves from the box's content (min-content, max-content, fit-content) or its
+        // containing block (stretch). A keyword leaves the length null.
+        if (property is CssProperty.Width or CssProperty.MinWidth or CssProperty.MaxWidth)
         {
-            current.Width = wide ? from.Width : CssBoxValues.Width(value, declaration.Offset, rootFontSize, elementFontSize);
-            return current;
-        }
-        if (property == CssProperty.MinWidth)
-        {
-            current.MinWidth = wide ? from.MinWidth : value == "auto" ? null : CssBoxValues.Length(value, declaration.Offset,
-                rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
-            return current;
-        }
-        if (property == CssProperty.MaxWidth)
-        {
-            current.MaxWidth = wide ? from.MaxWidth : value == "none" ? null : CssBoxValues.Length(value, declaration.Offset,
-                rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
+            var keywords = wide ? from.SizeKeywords : current.SizeKeywords;
+            var keyword = wide ? SizeKeyword.None : CssBoxValues.SizeKeyword(value);
+            CssLength? length = wide || keyword != SizeKeyword.None || value is "auto" or "none" ? null
+                : CssBoxValues.Length(value, declaration.Offset, rootFontSize, allowRem: true,
+                    elementFontSize: elementFontSize, allowEm: true);
+            switch (property)
+            {
+                case CssProperty.Width:
+                    if (value == "none" && !wide)
+                        throw new FactsPdfException("FPDF1202", "width does not take none.", declaration.Offset);
+                    current.Width = wide ? from.Width : length;
+                    keywords = keywords with { Width = wide ? from.SizeKeywords.Width : keyword };
+                    break;
+                case CssProperty.MinWidth:
+                    if (value == "none" && !wide)
+                        throw new FactsPdfException("FPDF1202", "min-width does not take none.", declaration.Offset);
+                    current.MinWidth = wide ? from.MinWidth : length;
+                    keywords = keywords with { MinWidth = wide ? from.SizeKeywords.MinWidth : keyword };
+                    break;
+                default:
+                    if (value == "auto" && !wide)
+                        throw new FactsPdfException("FPDF1202", "max-width does not take auto.", declaration.Offset);
+                    current.MaxWidth = wide ? from.MaxWidth : length;
+                    keywords = keywords with { MaxWidth = wide ? from.SizeKeywords.MaxWidth : keyword };
+                    break;
+            }
+            // Only a box that has or had a keyword writes the rarely set slot.
+            var merged = new SizeKeywords(
+                property == CssProperty.Width ? keywords.Width : current.SizeKeywords.Width,
+                property == CssProperty.MinWidth ? keywords.MinWidth : current.SizeKeywords.MinWidth,
+                property == CssProperty.MaxWidth ? keywords.MaxWidth : current.SizeKeywords.MaxWidth);
+            if (merged != current.SizeKeywords) current.SizeKeywords = merged;
             return current;
         }
         if (property >= CssProperty.PaddingTop && property <= CssProperty.PaddingLeft)

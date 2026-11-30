@@ -46,6 +46,58 @@ internal static class CssBoxValues
         => value == "auto" ? null : Length(value, offset, rootFontSize, allowRem: true,
             elementFontSize: elementFontSize, allowEm: true);
 
+    /// <summary>
+    /// The sizing keyword of a width, min-width or max-width value (CSS Box Sizing 3 and 4), with the
+    /// prefixed spellings Chrome also accepts; <see cref="SizeKeyword.None"/> for any other value.
+    /// </summary>
+    internal static SizeKeyword SizeKeyword(string value) => value switch
+    {
+        "min-content" or "-webkit-min-content" => FactsPDF.SizeKeyword.MinContent,
+        "max-content" or "-webkit-max-content" => FactsPDF.SizeKeyword.MaxContent,
+        "fit-content" or "-webkit-fit-content" => FactsPDF.SizeKeyword.FitContent,
+        "stretch" or "-webkit-fill-available" => FactsPDF.SizeKeyword.Stretch,
+        _ => FactsPDF.SizeKeyword.None
+    };
+
+    /// <summary>
+    /// overflow-clip-margin: an optional visual box keyword (content-box, padding-box, border-box) and an
+    /// optional non-negative length, in either order (CSS Overflow 4). Throws FPDF1202 for anything else.
+    /// </summary>
+    internal static OverflowClipMargin ClipMargin(string value, int offset,
+        double? rootFontSize = null, double? elementFontSize = null)
+    {
+        var box = ClipMarginBox.PaddingBox;
+        var length = 0d;
+        bool sawBox = false, sawLength = false;
+        foreach (var term in value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!sawBox && term is "content-box" or "padding-box" or "border-box")
+            {
+                box = term switch
+                {
+                    "content-box" => ClipMarginBox.ContentBox,
+                    "border-box" => ClipMarginBox.BorderBox,
+                    _ => ClipMarginBox.PaddingBox
+                };
+                sawBox = true;
+                continue;
+            }
+            if (!sawLength && !term.EndsWith('%')
+                && TryLength(term, out var parsed, out _, rootFontSize, allowRem: true, elementFontSize, allowEm: true))
+            {
+                length = parsed.Value;
+                sawLength = true;
+                continue;
+            }
+            throw new FactsPdfException("FPDF1202",
+                "overflow-clip-margin takes content-box, padding-box or border-box and a non-negative length.", offset);
+        }
+        if (!sawBox && !sawLength)
+            throw new FactsPdfException("FPDF1202",
+                "overflow-clip-margin takes content-box, padding-box or border-box and a non-negative length.", offset);
+        return new(box, length);
+    }
+
     // Exact CSS Number zero, without floating-point rounding or underflow.
     // Works for direct longhands as well as syntax-lowered shorthand sides.
     internal static bool IsExactlyUnitlessZero(string value) => IsExactlyUnitlessZero(value.AsSpan());

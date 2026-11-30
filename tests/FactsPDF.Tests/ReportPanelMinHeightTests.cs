@@ -249,21 +249,11 @@ public sealed class ReportPanelMinHeightTests
         Assert.That(pages.All(p => p.PaintBoxes.Count == 1), Is.True);
     }
 
-    [TestCase("<section style='min-height:10%'>A</section>", "FPDF1202")]
-    [TestCase("<section style='min-height:auto'>A</section>", "FPDF1202")]
     [TestCase("<section style='min-height:-1pt'>A</section>", "FPDF1202")]
     [TestCase("<section style='min-height:env(x)'>A</section>", "FPDF1202")]
     [TestCase("<section style='min-height:15000pt'>A</section>", "FPDF1202")]
-    [TestCase("<style>.never{min-height:15%}</style><section>A</section>", "FPDF1202")]
-    [TestCase("<style>section{min-height:15%;min-height:0}</style><section>A</section>", "FPDF1202")]
-    [TestCase("<p style='max-height:20pt'>A</p>", "FPDF1201")]
-    [TestCase("<body style='min-height:20pt'>A</body>", "FPDF1201")]
     [TestCase("<span style='outline:1pt solid red'>A</span>", "FPDF1201")]
-    [TestCase("<ul style='min-height:20pt'><li>A</li></ul>", "FPDF1201")]
-    [TestCase("<ol><li><section style='min-height:20pt'>A</section></li></ol>", "FPDF1201")]
     [TestCase("<table style='min-height:20pt'><colgroup><col style='width:100pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
-    [TestCase("<section style='height:30%'>A</section>", "FPDF1202")]
-    [TestCase("<section style='max-height:30pt'>A</section>", "FPDF1201")]
     public void UnsupportedInputFailsBeforeReplacingExistingPdf(string html, string code)
         => Reject(html, code);
 

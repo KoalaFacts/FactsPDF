@@ -97,10 +97,13 @@ public sealed class TableMinMaxWidthTests
         => Fails("<table style='min-width:300pt'><tr><td>T1</td></tr></table>", "FPDF1302");
 
     [Test]
-    public void CellsRowsAndGroupsStillRejectWidthConstraints()
+    public void CellsAndColumnsStillRejectWidthConstraints()
     {
+        // Chrome sizes a column by a cell's or col's min-width (Chrome reference pack c11: tw-td-minwidth,
+        // tw-col-minwidth), which automatic table layout does not model yet. A row or row group takes no
+        // width (tw-tr-width): those declarations are accepted and change nothing (BlockBoxModelCloseOutTests).
         Fails("<table><tr><td style='min-width:50pt'>A</td></tr></table>", "FPDF1201");
-        Fails("<table><tr style='max-width:50pt'><td>A</td></tr></table>", "FPDF1201");
+        Fails("<table><tr><td style='max-width:50pt'>A</td></tr></table>", "FPDF1201");
         Fails("<table><colgroup><col style='min-width:50pt'></colgroup><tr><td>A</td></tr></table>", "FPDF1201");
     }
 

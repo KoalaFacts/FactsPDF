@@ -94,10 +94,10 @@ public sealed class ImageStructureTests
     public void DuplicateAttributeKeepsTheFirstAndCssStillPreflights()
     {
         Assert.That(Tree("<img src=\"chart\" src=\"missing\">").Children.Count, Is.EqualTo(Tree("<img src=\"chart\">").Children.Count));
-        // max-height:10pt is now valid for bound images; an unmatched
-        // percentage declaration must still fail CSS preflight before the
-        // unrelated missing src attribute on this input.
-        Assert.That(Assert.Throws<FactsPdfException>(() => Tree("<img><style>.absent{max-height:10%}</style>"))!.Code,
+        // max-height:10pt and percentages of a containing block height are valid; an unmatched
+        // negative declaration must still fail CSS preflight before the unrelated missing src
+        // attribute on this input.
+        Assert.That(Assert.Throws<FactsPdfException>(() => Tree("<img><style>.absent{max-height:-10%}</style>"))!.Code,
             Is.EqualTo("FPDF1202"));
     }
 
