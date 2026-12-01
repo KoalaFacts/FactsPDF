@@ -53,17 +53,17 @@ New host files go in a new folder FactsPDF.CompatHost under `tools`; every `.ts`
 
 ### Task 1: Compatibility host
 
-**Files:**
-- Create: `FactsPDF.CompatHost.csproj`, `Program.cs`, `Renderer.cs`
-- Modify: `tests/FactsPDF.Tests/FactsPDF.Tests.csproj` (project reference), `.github/workflows/ci.yml` (only if it enumerates tool projects)
-- Test: `CompatHostTests.cs` in `tests/FactsPDF.Tests`
+- **Files:**
+  - Create: `FactsPDF.CompatHost.csproj`, `Program.cs`, `Renderer.cs`
+  - Modify: `FactsPDF.slnx`, `tests/FactsPDF.Tests/FactsPDF.Tests.csproj` (`ProjectReference` only under `TargetFramework == 'net10.0'`, and `Compile Remove="CompatHostTests.cs"` otherwise, matching `FactsPDF.Cli`), `.github/workflows/ci.yml` (only if it enumerates tool projects)
+  - Test: `CompatHostTests.cs` in `tests/FactsPDF.Tests`
 
 **Interfaces:**
 - Produces: a process reading one JSON object per stdin line and writing one per stdout line, UTF-8, in request order.
   - Start: `FactsPDF.CompatHost <environment.json>`; the file is Task 4's `HostEnvironment`.
   - Request: `{"id":string,"html":string,"resources":[{"kind":"image"|"stylesheet"|"font","name":string,"path":string}]}`
   - Response: `{"id":string,"pdf":base64}` or `{"id":string,"code":"FPDF####","message":string}` or `{"id":string,"crash":string}` (exception type and first stack frame).
-- Produces: `internal sealed class Renderer { Renderer(HostEnvironment environment); HostResponse Render(HostRequest request); }`, `HostEnvironment(Family[] Families, Dictionary<string,string> Generics, string DefaultFamily)`, `Family(string Name, string Regular, string Bold, string Italic, string BoldItalic)` (paths).
+- Produces: `internal sealed class Renderer { Renderer(HostEnvironment environment); HostResponse Render(HostRequest request); }`, `HostEnvironment(Family[] Families, Dictionary<string,string> Generics, string DefaultFamily)`, `Family(string Name, string Regular, string Bold, string Italic, string BoldItalic)` (paths). `Renderer` loads fonts and constructs an immutable `PdfWriter` once in its constructor and reuses it across requests.
 
 - [ ] **Step 1: Write the failing tests** (`Renderer` in process, DejaVu-free: `HostEnvironment([], [], "")` uses built-in Courier)
 
@@ -79,7 +79,7 @@ New host files go in a new folder FactsPDF.CompatHost under `tools`; every `.ts`
 ```
 
 - [ ] **Step 2: Run** `dotnet test tests/FactsPDF.Tests -c Release -f net10.0 --filter CompatHostTests`. Expected: build fails, `Renderer` not found.
-- [ ] **Step 3: Implement.** `net10.0`, `OutputType` Exe, `InternalsVisibleTo FactsPDF.Tests` on the host only. Catch `FactsPdfException` → code and message (message without the leading `code: `); any other exception → `crash`. Fonts: `Family(name, 4 faces)` and `Generic(...)`; `Regular/Bold/Italic/BoldItalic` from `DefaultFamily`; `WithTaggedPdf(false)`, `WithStrict(false)`. `System.Text.Json` source generation. Nothing but responses goes to stdout.
+- [ ] **Step 3: Implement.** Inherit `<TargetFramework>` from `Directory.Build.props` (do not hardcode `net10.0`, so `ci.yml`'s `.NET 11` retarget works), `OutputType` Exe, `InternalsVisibleTo FactsPDF.Tests` on the host only. Catch `FactsPdfException` → code and message (message without the leading `code: `); any other exception → `crash`. Fonts: `Family(name, 4 faces)` and `Generic(...)`; `Regular/Bold/Italic/BoldItalic` from `DefaultFamily`; `WithTaggedPdf(false)`, `WithStrict(false)`. `System.Text.Json` source generation. Nothing but responses goes to stdout.
 - [ ] **Step 4: Run the filter again.** Expected: 5 passed.
 - [ ] **Step 5: Check the process.** Run `printf '{"id":"1","html":"<p>a</p>","resources":[]}\n{"id":"2","html":"<b","resources":[]}\n' | dotnet run --project tools/FactsPDF.CompatHost -c Release -- env.json` with an empty environment file. Expected: two lines, ids `1` and `2`.
 - [ ] **Step 6: Commit** "Add a host that renders compatibility cases in one process".
@@ -156,9 +156,17 @@ test('close ends every process', async () => { /* child exitCode or signalCode s
 - Produces: `interface Verdict { outcome: Outcome; code?: string; message?: string; inert?: true; ignored?: true; blocked?: string }`
 - Produces: `judge(input: { chromium: Raster[] | undefined; factspdf: Rendered; pages?: Raster[]; control?: { chromium: Raster[] | undefined; factspdf: Rendered; pages?: Raster[] } }): Verdict`
 - Produces: `identicalPages(a: Raster[], b: Raster[]): boolean` (every pixel equal; no tolerance), `COMPARATOR_VERSION: string` in `compare.ts`, changed by hand with any change there.
-- Moves `checkGaps` and `checkStatuses` to `gaps.ts`; a gap now reads `{ outcome, code?, reason }`.
+- Moves `checkGaps` and `checkStatuses` to `gaps.ts`; a gap now reads `{ outcome, code?, reason }`. `gaps.ts` treats any verdict with `blocked` set as non-passing (blocking `full` and ineligible for `same`).
 
-Rules, in this order: host `crash`/`timeout` → that outcome; Chromium `undefined` → `no judge`; `refused` → `refused`; control present and its page is not `same` → the plain outcome with `blocked` = the control's code, or `differs`; control present, Chromium's two pages not identical and FactsPDF's two pages identical → `differs` with `ignored`; otherwise the tolerant comparison. `inert` is set whenever Chromium's two pages are identical.
+Rules, in this order:
+1. Host `crash` or `timeout` on either case or control → that outcome (`crash` wins over `timeout`).
+2. Missing Chromium raster (`undefined`) on either case or control → `no judge`.
+3. Compute `inert = control !== undefined && identicalPages(chromium, control.chromium)`.
+4. If `control` is present, check control failure: `control.factspdf.kind === 'refused'` → `blocked = control.factspdf.code`; else if `comparePages(control.chromium, control.pages) !== 'same'` → `blocked = 'differs'`.
+5. If `factspdf.kind === 'refused'` → `{ outcome: 'refused', code, message, ...(inert ? { inert: true } : {}), ...(blocked ? { blocked } : {}) }`.
+6. If `blocked` is set → `{ outcome: 'differs', ...(inert ? { inert: true } : {}), blocked }` (never `'same'`, so blocked cases are never counted as passing).
+7. If `control` is present, `!inert`, and `identicalPages(pages, control.pages)` → `{ outcome: 'differs', ignored: true }`.
+8. Otherwise tolerant `comparePages(chromium, pages)` (attaching `inert: true` when true).
 
 - [ ] **Step 1: Write the failing judge tests**
 
@@ -175,9 +183,9 @@ test('a refused control blocks the case and names the cause', () => {
   const v = judge({ chromium: [base], factspdf: refused('FPDF1201'), control: { chromium: [base], factspdf: refused('FPDF1202') } });
   assert.deepEqual([v.outcome, v.blocked], ['refused', 'FPDF1202']);
 });
-test('a case that renders over a wrong control is blocked, not same', () => { /* outcome 'differs'|'same' never counted: blocked === 'differs' */ });
-test('a missing Chromium page is no judge, never same', () => { /* outcome 'no judge' */ });
-test('crash and timeout win over everything', () => { /* both */ });
+test('a case that renders over a wrong control is blocked, not same', () => { /* outcome 'differs', never 'same'; blocked === 'differs' */ });
+test('a missing Chromium page on case or control is no judge, never same', () => { /* outcome 'no judge' */ });
+test('crash and timeout on case or control win over everything', () => { /* crash > timeout */ });
 ```
 
 - [ ] **Step 2: Write the failing mutation tests** in `compare.test.ts`: from one page of text lines and boxes, each of these gives `differs`: a removed text line, a word moved 3px, a box colour changed by 8 levels, a removed clip, a removed 1.5px rule, a removed page, two pages swapped. And these give `same`: a 1px shift of everything, a one-pixel antialiasing seam.
@@ -219,7 +227,7 @@ test('crash and timeout win over everything', () => { /* both */ });
 
 **Files:** Modify `.github/workflows/compat-render.yml`, `docs/compatibility-site.md`, `docs/development.md`, `docs/mvp-roadmap.md` (row R5fk)
 
-- [ ] **Step 1: Rewrite the workflow:** container `mcr.microsoft.com/playwright:v1.64.0-noble` pinned by digest; a `build` job (host published once, unit tests), a `render` matrix of 4 shards, and a `merge` job. `actions/cache` (pinned by commit) for the store, keyed by environment hash with a restore prefix; all other actions pinned by commit as in the other workflows; `concurrency` as `check-workflows.ts` requires; the merge job keeps outcomes and differing PDFs for 14 days.
+- [ ] **Step 1: Rewrite the workflow:** container `mcr.microsoft.com/playwright:v1.64.0-noble` pinned by digest; a `build` job (publish `FactsPDF.CompatHost` for `linux-x64 --self-contained` so `render` needs neither .NET nor network, and run unit tests; ensure Node 24 is available inside the container), a `render` matrix of 4 shards, and a `merge` job. `actions/cache` (pinned by commit) for the store, keyed per shard (`compat-store-<envHash>-s<shard>of<count>-<casesHash/runId>`) with a per-shard `restore-keys` prefix so parallel shards do not race on one immutable key, storing only Chromium PDFs and Verdict JSON (never raw RGBA rasters); all other actions pinned by commit as in the other workflows; `concurrency` as `check-workflows.ts` requires; the merge job keeps outcomes and differing PDFs for 14 days.
 - [ ] **Step 2: Verify** with `node scripts/check-workflows.ts` (no problems) and one PR run from a cold cache and one from a warm cache. Expected: both green with identical outcomes, warm faster; record both durations in the PR.
 - [ ] **Step 3: Prove the gate** on a throwaway commit in the PR, then revert it: make `grid-gap` ignored in `CssSyntaxAdapter.CanonicalName`. Expected: the merge job fails and names `css.gap` cases as `differs`.
 - [ ] **Step 4: Estimate the budget:** from the cold run, cases per minute per shard; state whether 60,000 cases fit 30 minutes and with how many shards. If not, say so in the PR; step 2 does not start until the owner has seen the number.
