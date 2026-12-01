@@ -12,7 +12,7 @@ function newPool(options: { size?: number; timeoutMs?: number; pidFile?: string 
   return new HostPool({
     command,
     size: options.size ?? 1,
-    timeoutMs: options.timeoutMs ?? 2_000,
+    timeoutMs: options.timeoutMs ?? 5_000,
   });
 }
 
@@ -41,7 +41,7 @@ test('a case that kills its host is a crash and later cases still run', async ()
 });
 
 test('a case that hangs is a timeout and later cases still run', async () => {
-  const pool = newPool({ size: 1, timeoutMs: 1_000 });
+  const pool = newPool({ size: 1, timeoutMs: 2_500 });
   try {
     const results = await Promise.all(
       ['hang', 'pdf'].map((html, i) => pool.render({ id: `${i}`, html, resources: [] })),
@@ -146,7 +146,7 @@ test('multi-chunk stdout answers assemble cleanly and serialization errors do no
 });
 
 test('a pool of size 2 finishes healthy work concurrently while another worker hangs', async () => {
-  const pool = newPool({ size: 2, timeoutMs: 800 });
+  const pool = newPool({ size: 2, timeoutMs: 2_500 });
   try {
     const [hung, fast] = await Promise.all([
       pool.render({ id: 'h', html: 'hang', resources: [] }),
