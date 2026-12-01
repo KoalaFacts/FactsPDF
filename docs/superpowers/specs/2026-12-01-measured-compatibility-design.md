@@ -1,6 +1,6 @@
 # Measured compatibility: suite, report and Can I Render
 
-Status: draft for the owner's approval. Nothing here is built yet.
+Status: approved by the owner on 2026-12-01, all five decisions as proposed. Nothing here is built yet.
 
 ## Intent
 
@@ -237,7 +237,7 @@ during a run. WPT files are fetched in CI and never redistributed.
 File layout under `compat/` and `tools/`, shard scheme, pairing algorithm, report JSON, and the page
 design within the existing theme.
 
-## Decisions for the owner
+## Decisions the owner made
 
 1. All of WPT that can be rendered, instead of part of it (the change from the choice made in discussion).
 2. WPT blocks `full` but does not enter the score. The alternative is to average it in, which weights the
