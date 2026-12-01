@@ -23,6 +23,15 @@ test('a missing clip, box, colour or page differs, whichever side has it', () =>
   assert.equal(comparePages([unclipped], [clipped]), 'differs');
   assert.equal(comparePages([clipped], [page([20, 20, 10, 10, 160])]), 'differs');
   assert.equal(comparePages([clipped], [clipped, page()]), 'differs');
+  assert.equal(comparePages([page()], [page([20, 20, 60, 60, 0xdd])]), 'differs');
+  assert.equal(comparePages([page([20, 20, 60, 60, 128])], [page([20, 20, 60, 60, 140])]), 'differs');
+});
+
+test('a missing hairline differs and an antialiasing seam does not', () => {
+  const hairline = page([20, 20, 60, 1, 0], [20, 21, 60, 1, 127]);
+  assert.equal(comparePages([page()], [hairline]), 'differs');
+  const box = page([20, 20, 40, 40, 0]);
+  assert.equal(comparePages([box], [page([20, 20, 40, 40, 0], [40, 20, 1, 40, 90])]), 'same');
 });
 
 test('the gap list can only shrink', () => {

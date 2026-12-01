@@ -351,10 +351,6 @@
     "outcome": "FPDF1201",
     "reason": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
   },
-  "html.span/span-painted-box": {
-    "outcome": "differs",
-    "reason": "Chrome snaps the inline border box to whole CSS pixels (16px); FactsPDF paints its exact width (15.8px)"
-  },
   "html.span/span-radius": {
     "outcome": "FPDF1201",
     "reason": "border-radius is supported only on ordinary report boxes outside lists and tables."

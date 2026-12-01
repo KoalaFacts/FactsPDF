@@ -13,7 +13,8 @@ export interface Gap {
   reason: string;
 }
 
-const COLOUR_TOLERANCE = 48;
+// Rounding of colours and alpha only: the range of nearby colours already covers antialiased edges.
+const COLOUR_TOLERANCE = 4;
 const RADIUS = 2;
 
 /** Whether a's pixel lies within the range of colours b has around it, which any antialiased edge does. */
@@ -35,22 +36,32 @@ function near(a: Raster, x: number, y: number, b: Raster): boolean {
   return true;
 }
 
-/** Pixels of either raster that the other has nowhere within RADIUS: 0 when both show the same page. */
+/**
+ * Pixels of either raster that the other has nowhere within RADIUS, counted only in two by two blocks: where two
+ * painted edges meet, antialiasing leaves a seam one pixel wide that depends on subpixel position. The thinnest
+ * line a page holds (1 CSS pixel, 1.5 raster pixels) is wider than that.
+ */
 export function differentPixels(a: Raster, b: Raster): number {
   if (a.width !== b.width || a.height !== b.height) return Math.max(a.width * a.height, b.width * b.height);
-  let count = 0;
+  const different = new Uint8Array(a.width * a.height);
   for (let y = 0; y < a.height; y++) {
     for (let x = 0; x < a.width; x++) {
       const at = (y * a.width + x) * 4;
       if (a.data[at] === b.data[at] && a.data[at + 1] === b.data[at + 1] && a.data[at + 2] === b.data[at + 2]) continue;
-      if (!near(a, x, y, b) || !near(b, x, y, a)) count++;
+      if (!near(a, x, y, b) || !near(b, x, y, a)) different[y * a.width + x] = 1;
     }
   }
+  let count = 0;
+  for (let y = 1; y < a.height; y++)
+    for (let x = 1; x < a.width; x++) {
+      const at = y * a.width + x;
+      if (different[at] && different[at - 1] && different[at - a.width] && different[at - a.width - 1]) count++;
+    }
   return count;
 }
 
-/** Antialiasing can leave a few stray pixels; anything a reader could see is far above this. */
-export const ALLOWED_PIXELS = 12;
+/** A few stray pixels at glyph edges; anything a reader could see is far above this. */
+export const ALLOWED_PIXELS = 8;
 
 export function comparePages(chrome: readonly Raster[], factspdf: readonly Raster[]): Outcome {
   if (chrome.length !== factspdf.length) return 'differs';
