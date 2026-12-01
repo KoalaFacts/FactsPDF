@@ -50,6 +50,10 @@ call is used.
 
 ## Rendering cases
 
+The approved [measured compatibility design](superpowers/specs/2026-12-01-measured-compatibility-design.md)
+replaces hand-written records with a report computed from these runs; its
+[first step](superpowers/plans/2026-12-01-measured-compatibility-step-1.md) is planned, not built.
+
 `tests/compat/*.json` holds HTML cases per record ID. `tools/compat-render` renders
 each with the FactsPDF CLI and with the Chromium Playwright pins, rasterises both
 PDFs with pdf.js and compares them: a page is the same when every pixel lies in the
