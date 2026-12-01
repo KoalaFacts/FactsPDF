@@ -859,6 +859,6 @@ layer `site/src/audit-english-implied-tbody-canvas.mjs`, ordered source-text
 SHA-256 `26bbe810b9dac052ed4de99c773f8b36359f5c3371fd338097c11e8b0259b159`.
 
 Batch 5 (`094461c6eb98a6f85b4593fd0e4ccaa7a739cf1b`, #415, waves C5/C12/C13/C6), Batch 6 (`c9003d62a23d132a2d36f17599e56c1a48a6ee3c`, #416, waves C10/C11/C15/C16) and PR #417 (`0292312673bdc13908ce9ddabc99cdb3fb5aef30`) update the compatibility snapshot to `audit-2026-12-01.compat-site-batch56`: `text.font-shaping` and `value.width.intrinsic` move from `none` to `partial` (full 86, partial 304, none 23, unknown 3, n/a 2), `overflow-clip-margin`, `grid-template`, `grid`, `column-rule-width` and `column-rule-color` take accepted CSS property names from 414 to 419, and cross-row contradictions across typography, tables, lists/counters/::marker/quotes, inline-blocks, borders/outlines, sizing/overflow, paged media, grid and multi-column are cleared. Dataset SHA-256:
-`d5019028faec3dab729fa6ee91d503933dc410453f8a54367faa90aa117f0e45`; English
+`18f3c624aed37bd0d9d7f68e7f9b3bf4a8f76ad1d962fa134532d50664cd148e`; English
 layer `site/src/audit-english-compat-site-batch56.ts`, ordered source-text
-SHA-256 `cc4f756a598dc9feb026e0c276177e1dc1c8d1d45401b0eab5e9c657becfc9c5`.
+SHA-256 `248199ddc98d21fc8ef70a0e07a1588986010f55d455b65b1a3c891b768922f8`.
