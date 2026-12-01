@@ -2016,6 +2016,9 @@ columns row by row, with the auto column as wide as its widest value and the
 `fr` column taking the rest. Pages break between rows. See the
 [grid contract](css-stylesheets.md#current-source-grid-columns).
 
+`grid-gap`, `grid-row-gap` and `grid-column-gap` are the CSS Grid names of `gap`, `row-gap` and `column-gap`: they share the
+properties' values, cascade and errors in flex, grid and multi-column containers.
+
 ### Grid templates, placement and areas
 
 Dashboard and card layouts written for the web now print as Chrome prints them:
