@@ -35,7 +35,7 @@ test('bounded clickable report links have real source provenance without claimin
   assert.match(row.test_reference,/LinkTargetAndDataImageTests\.cs/);
   assert.ok(row.sources.some(url=>url.includes('ReportHyperlinksTests.cs')));
   assert.ok(row.sources.some(url=>url.includes('PdfLinkAnnotations.cs')));
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 test('five scoped HTML change marks have real source provenance without claiming redaction', () => {
@@ -52,20 +52,20 @@ test('five scoped HTML change marks have real source provenance without claiming
     assert.ok(row.test_reference.endsWith('/tests/FactsPDF.Tests/InlineBoxModelTests.cs'));
     assert.ok(row.sources.some(url=>url.endsWith('a1300f3943efcf92426836b963e72d28b078e192/tests/FactsPDF.Tests/SemanticInlineReportTests.cs')));
   }
-  assert.deepEqual(counts(dataset.features), { full:86,partial:302,none:25,unknown:3,na:2 });
+  assert.deepEqual(counts(dataset.features), { full:86,partial:304,none:23,unknown:3,na:2 });
 });
 
 test('418 stable records retain provenance with scoped preview capability updates', () => {
   assert.equal(validateDataset(dataset).features.length, 418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   const decor=dataset.features.find(f=>f.id==='css.text-decoration');
   assert.equal(decor.status,'partial');
   assert.equal(decor.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
   assert.match(decor.scope,/underline.*line-through/);
   assert.match(decor.scope,/overline.*text-decoration-color/);
   assert.match(decor.limitations,/double\/wavy/);
-  assert.equal(dataset.commit, '1be69735fbde4ece9c1f999cc48f625706686f00');
-  assert.match(dataset.commit_url, /1be69735fbde4ece9c1f999cc48f625706686f00/);
+  assert.equal(dataset.commit, '0292312673bdc13908ce9ddabc99cdb3fb5aef30');
+  assert.match(dataset.commit_url, /0292312673bdc13908ce9ddabc99cdb3fb5aef30/);
   for (const id of ['css.line-height','value.lineheight.other']) {
     const line=dataset.features.find(f=>f.id===id);
     assert.equal(line.status,id==='css.line-height' ? 'partial' : 'full');
@@ -123,12 +123,12 @@ test('418 stable records retain provenance with scoped preview capability update
   assert.match(dataset.features.find(f=>f.id==='css.background-color').limitations,/currentColor/);
   assert.match(dataset.audit_method,/All other 415 stable records/);
 
-  assert.deepEqual(counts(dataset.features), { full:86,partial:302,none:25,unknown:3,na:2 });
+  assert.deepEqual(counts(dataset.features), { full:86,partial:304,none:23,unknown:3,na:2 });
 });
 test('standalone horizontal rules are real scoped PDF separators, not full HTML/CSS', () => {
   const rule=dataset.features.find(f=>f.id==='html.hr');
   assert.equal(dataset.accepted_html_tag_count,38);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   assert.equal(rule.status,'partial');
   assert.equal(rule.last_audited_commit,BATCH3);
   assert.equal(rule.introduced_release,null);
@@ -155,7 +155,7 @@ test('overflow-wrap is full on every element with its exact source evidence', ()
   assert.match(f.test_reference,/OverflowAndLineBreakingTests\.cs$/);
   assert.ok(f.sources.some(url=>url.includes('19c6e35eb2987aa84fc7b5ff16b2ccad57630c60/tests/FactsPDF.Tests/TableCellTextFlowTests.cs')));
   assert.deepEqual(filterFeatures(dataset.features,{q:'overflow-wrap',status:'full'}).map(x=>x.id),['css.word-break','css.overflow-wrap','cascade.inheritance']);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('white-space is full on every element and keeps its explicit failures', () => {
@@ -203,7 +203,7 @@ test('print units and bounded four-sided report margins remain scoped', () => {
   assert.match(absolute.scope,/mm\/cm\/in/);
   assert.match(absolute.scope,/--margin、--page-width、--page-height 同样接受 pc 与 q/);
   assert.match(absolute.limitations,/14400pt/);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   assert.equal(margin.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
   for(const id of ['css.margin-left','css.margin-right']){
     const side=dataset.features.find(f=>f.id===id);
@@ -342,7 +342,7 @@ test('literal all query survives route serialization while enum sentinels remain
 });
 
 test('bounded LTR alignment provenance and historical justification remain precise', () => {
-  assert.equal(dataset.dataset_version, 'audit-2026-11-29.compat-site-batch34');
+  assert.equal(dataset.dataset_version, 'audit-2026-12-01.compat-site-batch56');
   assert.equal(dataset.commit_url, `https://github.com/KoalaFacts/FactsPDF/commit/${dataset.commit}`);
   assert.match(dataset.audit_method, /413 other stable-ID records remain unchanged/);
   assert.match(dataset.css_inventory_note, /现累计81个受限CSS属性名/);
@@ -436,7 +436,7 @@ test('font-relative CSS text spacing remains a narrow audited renderer subset', 
   assert.match(dataset.features.find(f=>f.id==='css.letter-spacing').limitations,/FPDF1202/);
   assert.match(dataset.features.find(f=>f.id==='css.word-spacing').limitations,/FPDF1201/);
   assert.equal(dataset.features.length,418);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 test('ASCII case transform is a scoped PDF glyph capability, not full Unicode casing', () => {
@@ -474,7 +474,7 @@ test('bounded report min/max widths are rendered, sourced and discoverable witho
   assert.deepEqual(filterFeatures(dataset.features,{q:'min-width',status:'partial'}).filter(f=>f.id==='css.min-width').map(f=>f.id),['css.min-width']);
   assert.deepEqual(filterFeatures(dataset.features,{q:'max-width',status:'partial'}).filter(f=>f.id==='css.max-width').map(f=>f.id),['css.max-width']);
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('root-rem and own-font em box lengths are bounded, evidence-backed partial CSS subsets', () => {
@@ -495,7 +495,7 @@ test('root-rem and own-font em box lengths are bounded, evidence-backed partial 
   assert.match(padding.limitations,/FPDF1201\/1202\/1302/);
   assert.match(dataset.features.find(f=>f.id==='css.font-size').scope,/rem/);
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   assert.deepEqual(filterFeatures(dataset.features,{q:'width rem',status:'partial'}).filter(f=>f.id==='css.width').map(f=>f.id),['css.width']);
 });
 
@@ -503,8 +503,8 @@ test('bounded rem/em report margins are actual source-bound partial CSS abilitie
   const revised=['css.margin','css.margin-top','css.margin-bottom','css.margin-left',
     'css.margin-right'];
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.equal(dataset.accepted_css_property_count, 419);
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
   for(const id of revised) {
     const feature=dataset.features.find(f=>f.id===id);
     assert.equal(feature.status,'partial',id);
@@ -549,7 +549,7 @@ test('element em geometric scope is audited without weakening rejection',()=>{
   assert.match(dataset.features.find(f=>f.id==='css.padding').limitations,/td\/th包括colspan.*table自身/);
   assert.match(dataset.features.find(f=>f.id==='css.margin').limitations,/table-cell p左右仍仅显式零值/);
   assert.match(dataset.features.find(f=>f.id==='value.length.relative').limitations,/letter-spacing\/word-spacing/);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
   assert.equal(dataset.features.length,418);
 });
 
@@ -569,13 +569,13 @@ test('numeric font weights 1-1000 match faces in the CSS Fonts 4 order without c
   assert.match(row.evidence_level,/48条/);
   assert.match(dataset.audit_method,/417 full feature records preserve/);
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('logical padding catalogue distinguishes merged cells from candidate table in both locales', () => {
   assert.equal(dataset.features.length, 418);
   assert.equal(new Set(dataset.features.map(row => row.id)).size, 418);
-  assert.deepEqual(counts(dataset.features), {full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features), {full:86,partial:304,none:23,unknown:3,na:2});
   for (const [id, name, scopeIndex, limitsIndex] of [
     ['css.padding-inline','padding-inline',257,258],
     ['css.padding-block','padding-block',259,260]
@@ -600,7 +600,7 @@ test('logical padding catalogue distinguishes merged cells from candidate table 
 
 test('four grouped LTR logical spacing records include eight side longhands', () => {
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   for (const name of ['margin-inline','margin-block','padding-inline','padding-block']) {
     const row=dataset.features.find(f=>f.id==='css.'+name);
     assert.equal(row.status,'partial');
@@ -651,9 +651,9 @@ test('scoped display suppression is backed by actual source and retains the 418-
   assert.match(f.limitations, /inline-flex\/inline-grid/);
   assert.match(f.limitations, /严格HTML\/CSS/);
   assert.match(f.test_reference, /ReportDisplayTests\.cs/);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   assert.equal(dataset.features.length, 418);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 test('bounded list marker audit retains actual PDF scope and 418 provenance rows',()=>{
@@ -673,14 +673,14 @@ test('bounded list marker audit retains actual PDF scope and 418 provenance rows
     assert.equal(html.last_audited_commit,'22e73cd894b8bdc750a610c1a91e11d3b36978ca');
     assert.match(html.scope,/list-style-type/);
   }
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
   const inside=dataset.features.find(f=>f.id==='css.list-style-position');
   assert.equal(inside.status,'partial');
   assert.equal(inside.last_audited_commit,'22e73cd894b8bdc750a610c1a91e11d3b36978ca');
   assert.match(inside.scope,/同基线/);
   assert.match(inside.limitations,/FPDF1201/);
   assert.equal(inside.introduced_release,null);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('source-bounded ordered-list numbering and one-token shorthand evidence',()=>{
@@ -695,7 +695,7 @@ test('source-bounded ordered-list numbering and one-token shorthand evidence',()
   assert.match(entry.scope,/start\/reversed/);
   assert.equal(entry.introduced_release,null);
  }
- assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+ assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 test('bounded patterned borders draw PDF strokes without changing 418 audit IDs', () => {
@@ -716,9 +716,9 @@ test('bounded patterned borders draw PDF strokes without changing 418 audit IDs'
     assert.match(row.test_reference,/BorderBandTests/);
     assert.equal(row.introduced_release,null);
   }
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   assert.equal(dataset.features.length,418);
-  assert.deepEqual(counts(dataset.features), {full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features), {full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 
@@ -735,8 +735,8 @@ test('source-only HTML pre and CSS pre produce real bounded report text, without
   assert.equal(pre.failure_code,'FPDF1101 / FPDF1305');
   assert.match(css.scope,/pre-wrap.*pre/);
   assert.equal(dataset.accepted_html_tag_count,38);
-  assert.equal(dataset.accepted_css_property_count, 414);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.equal(dataset.accepted_css_property_count, 419);
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 test('whole-row table-cell vertical alignment stays a scoped, source-proven CSS capability',()=>{
@@ -748,8 +748,8 @@ test('whole-row table-cell vertical alignment stays a scoped, source-proven CSS 
   assert.match(row.test_reference,/TableVerticalAlignmentTests\.cs/);
   assert.equal(row.introduced_release,null);
   assert.equal(dataset.features.length,418);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('rounded report card radius is bounded real PDF paint, not full CSS Borders',()=>{
@@ -760,7 +760,7 @@ test('rounded report card radius is bounded real PDF paint, not full CSS Borders
  assert.match(f.limitations,/百分比.*椭圆/);assert.match(f.scope,/border-top-left-radius.*border-bottom-left-radius/);
  assert.match(f.limitations,/FPDF1201\/1202\/1302\/1401/);
  assert.match(f.test_reference,/RoundedCornerLonghandTests.cs/);
- assert.equal(dataset.features.length,418);assert.equal(dataset.accepted_css_property_count, 414);
+ assert.equal(dataset.features.length,418);assert.equal(dataset.accepted_css_property_count, 419);
  // The inline box model rows name border-radius as an explicit inline-box failure, and the border rows
  // refuse groove/ridge/inset/outset with a nonzero border-radius, so they match too.
  assert.deepEqual(filterFeatures(dataset.features,{q:'border-radius',status:'partial'}).map(x=>x.id),
@@ -792,14 +792,14 @@ test('min-height is a real bounded PDF panel feature, not broad CSS sizing', () 
   assert.equal(dataset.features.find(f=>f.id==='css.height').status,'partial');
   assert.equal(dataset.features.find(f=>f.id==='css.max-height').status,'partial');
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('print section page boundaries and legacy aliases retain scoped source evidence', () => {
   const five=['css.break-before','css.break-after','css.page-break-before','css.page-break-after','value.break.page'];
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.equal(dataset.accepted_css_property_count, 419);
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
   for(const id of five) {
     const feature=dataset.features.find(f=>f.id===id);
     assert.equal(feature.last_audited_commit,'67566764419232585632d8ea6f2106aeeeff2f70',id);
@@ -829,7 +829,7 @@ test('bounded report height is a real PDF layout feature with a precise source i
   assert.match(height.test_reference,/ReportPanelFixedHeightTests\.cs$/);
   assert.ok(height.sources.some(url=>url.includes('ImageHeightSizingTests.cs')));
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('word-break is full on every element and preserves all 418 feature identities', () => {
@@ -844,7 +844,7 @@ test('word-break is full on every element and preserves all 418 feature identiti
   assert.match(row.scope,/td\/th/);
   assert.match(row.test_reference,/OverflowAndLineBreakingTests\.cs$/);
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('bound image sizing appears without losing all 418 records or image transparency limits', () => {
@@ -863,13 +863,13 @@ test('bound image sizing appears without losing all 418 records or image transpa
   assert.match(dataset.features.find(f=>f.id==='pdf.images').scope,/tRNS\/alpha/);
   assert.match(dataset.features.find(f=>f.id==='css.max-width').scope,/百分比/);
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 
 test('bound image height changes actual PDF geometry without changing stable audit scope', () => {
-  assert.equal(dataset.dataset_version, 'audit-2026-11-29.compat-site-batch34');
-  assert.equal(dataset.commit, '1be69735fbde4ece9c1f999cc48f625706686f00');
+  assert.equal(dataset.dataset_version, 'audit-2026-12-01.compat-site-batch56');
+  assert.equal(dataset.commit, '0292312673bdc13908ce9ddabc99cdb3fb5aef30');
   for (const id of ['html.img','pdf.images','css.height','css.box-sizing']) {
     const f=dataset.features.find(x=>x.id===id);
     assert.equal(f.status,'partial',id);
@@ -885,7 +885,7 @@ test('bound image height changes actual PDF geometry without changing stable aud
     assert.equal(dataset.features.find(x=>x.id===id).last_audited_commit,
       'b6bebe8e3b97f13190148c6f53bed49ec2678ede',id);
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 
@@ -901,12 +901,12 @@ test('physical image height limits are source-audited and actually scoped to bou
   assert.match(min.scope,/img/);
   assert.match(min.limitations,/百分比/);
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('bounded keep-together card is a real, narrowly tracked PDF capability', () => {
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   for(const [id,name] of [['css.break-inside','break-inside:avoid'],['css.page-break-inside','page-break-inside:avoid']]){
     const record=dataset.features.find(f=>f.id===id);
     assert.equal(record.status,'partial');
@@ -920,7 +920,7 @@ test('bounded keep-together card is a real, narrowly tracked PDF capability', ()
   }
   assert.equal(dataset.features.find(f=>f.id==='css.orphans').status,'partial');
   assert.equal(dataset.features.find(f=>f.id==='css.widows').status,'partial');
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
   assert.match(dataset.audit_method,/416条维持历史来源/);
   assert.match(dataset.css_inventory_note,/83个受限CSS属性名/);
 });
@@ -930,8 +930,8 @@ test('pc and q physical lengths retain 418 audit rows and 107 current CSS proper
   assert.equal(extension.length,37);
   assert.equal(extension.filter(f=>f.id.startsWith('css.')).length,36);
   assert(extension.every(f=>f.scope.includes('pc') && f.scope.includes('q')));
-  assert.equal(dataset.accepted_css_property_count, 414);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.equal(dataset.accepted_css_property_count, 419);
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
   assert.equal(dataset.features.find(f=>f.id==='css.margin').last_audited_commit,
     'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
 });
@@ -939,8 +939,8 @@ test('pc and q physical lengths retain 418 audit rows and 107 current CSS proper
 
 test('six LTR logical border shorthands are source-bound to existing physical PDF paint', () => {
   assert.equal(dataset.features.length, 418);
-  assert.equal(dataset.accepted_css_property_count, 414);
-  assert.equal(dataset.dataset_version, 'audit-2026-11-29.compat-site-batch34');
+  assert.equal(dataset.accepted_css_property_count, 419);
+  assert.equal(dataset.dataset_version, 'audit-2026-12-01.compat-site-batch56');
   const row = dataset.features.find(f => f.id === 'css.border');
   assert.equal(row.status, 'partial');
   assert.equal(row.last_audited_commit, BATCH3);
@@ -954,16 +954,16 @@ test('six LTR logical border shorthands are source-bound to existing physical PD
   assert.match(row.sources.join(' '), /e237b2737572489d7b69227a7bc3c00c2591b3be\/tests\/FactsPDF.Tests\/LogicalBorderReportTests.cs/);
   assert.match(dataset.audit_method, /44-row real paginated report and independent physical-edge PDF oracle/);
   assert.match(dataset.css_inventory_note, /从83增加至89/);
-  assert.deepEqual(counts(dataset.features), {full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features), {full:86,partial:304,none:23,unknown:3,na:2});
 });
 
-test('eighteen bounded LTR logical border component names share real per-side PDF geometry',()=>{const r=dataset.features.find(x=>x.id==='css.border');assert.equal(dataset.accepted_css_property_count, 414);assert.equal(dataset.features.length,418);assert.equal(r.last_audited_commit,BATCH3);for(let p of ['border-inline-width/style/color','border-block-width/style/color','border-inline-start/end-{width,style,color}','border-block-start/end-{width,style,color}'])assert.ok(r.scope.includes(p));assert.match(r.test_reference,/BorderBandTests\.cs$/);assert.match(r.limitations,/RTL/);assert.ok(r.sources.some(s=>s.includes('99328f071395d5d7cc1eedad9138f05ee118fb0f/tests/FactsPDF.Tests/LogicalBorderComponentTests.cs')));});
+test('eighteen bounded LTR logical border component names share real per-side PDF geometry',()=>{const r=dataset.features.find(x=>x.id==='css.border');assert.equal(dataset.accepted_css_property_count, 419);assert.equal(dataset.features.length,418);assert.equal(r.last_audited_commit,BATCH3);for(let p of ['border-inline-width/style/color','border-block-width/style/color','border-inline-start/end-{width,style,color}','border-block-start/end-{width,style,color}'])assert.ok(r.scope.includes(p));assert.match(r.test_reference,/BorderBandTests\.cs$/);assert.match(r.limitations,/RTL/);assert.ok(r.sources.some(s=>s.includes('99328f071395d5d7cc1eedad9138f05ee118fb0f/tests/FactsPDF.Tests/LogicalBorderComponentTests.cs')));});
 
 test('media queries are evaluated as Chrome prints them, a partial at-rule without changing stable property names',()=>{
   const row=dataset.features.find(x=>x.id==='rule.media');
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.equal(dataset.accepted_css_property_count, 419);
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
   assert.equal(row.status,'partial');
   assert.equal(row.last_audited_commit,BATCH4);
   assert.equal(row.introduced_release,null);
@@ -981,7 +981,7 @@ test('media queries are evaluated as Chrome prints them, a partial at-rule witho
 
 test('bounded CSS decoration ink thickness is provenance-linked without new audit IDs',()=>{
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   const x=dataset.features.find(f=>f.id==='css.text-decoration');
   assert.equal(x.last_audited_commit,'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
   assert.match(x.scope,/text-decoration-thickness/);
@@ -1003,12 +1003,12 @@ test('bounded text underline offset changes real geometry without new IDs or rel
   assert.ok(row.sources.some(url=>url.includes('2d18399e25c65267431f0decc7fe716dde82688a/src/FactsPDF/PdfPaintSerializer.cs')));
   assert.equal(row.introduced_release,null);
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
 });
 
 test('bounded text-align-last keeps existing 418 feature IDs and precisely audited PDF scope', () => {
   const feature=dataset.features.find(x=>x.id==='css.text-align');
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   assert.equal(dataset.features.length,418);
   assert.match(feature.feature,/text-align-last/);
   assert.match(feature.scope,/text-align-last:auto\/left\/center\/right\/start\/end\/justify/);
@@ -1025,7 +1025,7 @@ test('attribute selectors are full Chrome 158 matching without inflating CSS pro
   const row = dataset.features.find(f => f.id === 'selector.attribute');
   assert.equal(row.status, 'full');
   assert.equal(row.last_audited_commit, 'c25b09b2785e2aecfe173664c2134bf821e9e9d4');
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   assert.match(row.scope, /按Chrome 158匹配全部属性选择器：\[a\]、=、\^=、\$=、\*=、~=、\|=/);
   assert.match(row.scope, /i标志/);
   assert.match(row.scope, /命名空间属性/);
@@ -1034,14 +1034,14 @@ test('attribute selectors are full Chrome 158 matching without inflating CSS pro
   assert.match(row.test_reference, /SelectorMatchingTests\.cs$/);
   assert.ok(row.sources.some(url=>url.includes('AttributeOperatorReportTests.cs')));
   assert.equal(row.introduced_release, null);
-  assert.deepEqual(counts(dataset.features), {full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features), {full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 // The four bounded-margin scope descriptions must never regress to the old nonpercentage contract.
 test('CSS margin catalogue retains bounded vertical percentage support and stable IDs', () => {
   assert.equal(dataset.features.length,418);
   assert.equal(new Set(dataset.features.map(x=>x.id)).size,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   for(const id of ['css.margin-top','css.margin-bottom','css.margin','css.margin-block']) {
     const row=dataset.features.find(x=>x.id===id);
     assert.equal(row.status,'partial',id);
@@ -1057,7 +1057,7 @@ test('bound image history survives the table-track candidate without inflating C
   const trackIds=new Set(["css.width","css.padding","css.padding-top","css.padding-right","css.padding-bottom","css.padding-left"]);
   const imageEvidence='https://github.com/KoalaFacts/FactsPDF/blob/145b1bd5dc7ceb4d6b90fbe6c6c32259b0c2f430/tests/FactsPDF.Tests/FontRelativeImageSizingTests.cs';
   assert.equal(dataset.features.length,418);
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   for(const id of ids){
     const f=dataset.features.find(entry=>entry.id===id);
     const hasCurrentTrackCandidate=trackIds.has(id);
@@ -1082,7 +1082,7 @@ test('bound image history survives the table-track candidate without inflating C
     assert.doesNotMatch(f.scope,/图片仍拒绝em\/rem/,id);
     assert.match(f.scope,/图片新增有界em\/rem支持/,id);
   }
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 test('white-space, word-break and overflow-wrap are full on every element and keep the td/th evidence', () => {
@@ -1098,7 +1098,7 @@ test('white-space, word-break and overflow-wrap are full on every element and ke
     assert.ok(f.sources.some(url=>url.includes('19c6e35eb2987aa84fc7b5ff16b2ccad57630c60/tests/FactsPDF.Tests/TableCellTextFlowTests.cs')),id);
   }
   assert.equal(validateDataset(dataset).features.length,418);
-  assert.deepEqual(counts(dataset.features),{full:86,partial:302,none:25,unknown:3,na:2});
+  assert.deepEqual(counts(dataset.features),{full:86,partial:304,none:23,unknown:3,na:2});
 });
 
 test('seven initial-value-only CSS properties stay scoped partial rows; overflow, visibility and paint effects render for real', () => {
@@ -1135,6 +1135,6 @@ test('seven initial-value-only CSS properties stay scoped partial rows; overflow
     assert.match(f.failure_code,/FPDF1201/,id);
     assert.match(f.test_reference,new RegExp(test+'\\.cs$'),id);
   }
-  assert.equal(dataset.accepted_css_property_count, 414);
+  assert.equal(dataset.accepted_css_property_count, 419);
   assert.equal(dataset.features.length,418);
 });
