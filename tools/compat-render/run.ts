@@ -134,7 +134,8 @@ const out = resolve(options.out ?? join(tmpdir(), 'factspdf-compat'));
 const outcomes = new Map<string, Outcome>();
 const messages = new Map<string, string>();
 const details: string[] = [];
-const browser = await chromium.launch();
+// Headless Chromium on Linux otherwise rounds glyph advances to whole pixels, which no printed page does.
+const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
 console.log(`Chromium ${browser.version()}, ${cases.length} cases`);
 let next = 0;
 
