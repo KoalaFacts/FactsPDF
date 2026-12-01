@@ -10,9 +10,11 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  compare:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 15
+    outputs:
+      env_hash: ${{ steps.env.outputs.env_hash }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -23,19 +25,88 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
-      - name: Install the pinned Chromium, pdf.js and fonts
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
-          python3 scripts/verify_playwright_apt_scope.py tools/compat-render/node_modules/playwright/cli.js
-          python3 scripts/ubuntu_packages.py playwright tools/compat-render/node_modules/playwright/cli.js
-          cd tools/compat-render && npx playwright install chromium
-      - name: Prove the comparison logic
+      - name: Install compatibility harness dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
+      - name: Prove compatibility harness unit tests
         run: npm test --prefix tools/compat-render
-      - name: Build the FactsPDF CLI
-        run: dotnet build src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release
-      - name: Compare every case with Chromium
-        run: node tools/compat-render/run.ts --cli src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli --out artifacts/compat-render
-      - name: Keep both PDFs of the cases that differ
+      - name: Compute pinned environment hash
+        id: env
+        run: node -e "import('./tools/compat-render/environment.ts').then((m) => console.log('env_hash=' + m.loadEnvironment().fontsHash))" >> "$GITHUB_OUTPUT"
+      - name: Test the FactsPDF compatibility host
+        run: dotnet test tests/FactsPDF.Tests -c Release -f net10.0 --filter CompatHostTests
+      - name: Publish the FactsPDF compatibility host
+        run: dotnet publish tools/FactsPDF.CompatHost/FactsPDF.CompatHost.csproj -c Release -r linux-x64 --self-contained -o artifacts/compat-host
+      - name: Upload compatibility host artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-host
+          path: artifacts/compat-host/
+          retention-days: 1
+
+  render:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Download compatibility host
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: compat-host
+          path: artifacts/compat-host
+      - name: Mark compatibility host executable
+        run: chmod +x artifacts/compat-host/FactsPDF.CompatHost
+      - name: Install compatibility harness dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
+      - name: Restore shard compatibility store
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .compat-store
+          key: compat-store-${{ needs.build.outputs.env_hash }}-s${{ matrix.shard }}of4-${{ github.sha }}
+          restore-keys: |
+            compat-store-${{ needs.build.outputs.env_hash }}-s${{ matrix.shard }}of4-
+      - name: Verify pinned environment and Chromium store
+        if: matrix.shard == 1
+        run: |
+          node tools/compat-render/environment.integration.ts --host artifacts/compat-host/FactsPDF.CompatHost
+          node tools/compat-render/chromium.integration.ts
+      - name: Render and judge shard ${{ matrix.shard }}/4
+        run: node tools/compat-render/run.ts --host artifacts/compat-host/FactsPDF.CompatHost --store .compat-store --out artifacts/shard-${{ matrix.shard }} --shard ${{ matrix.shard }}/4
+      - name: Upload shard outcomes and differing PDFs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-render-shard-${{ matrix.shard }}
+          path: artifacts/shard-${{ matrix.shard }}/
+          retention-days: 1
+
+  merge:
+    needs: [build, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Download shard outcomes
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: compat-render-shard-*
+          merge-multiple: true
+          path: artifacts/compat-render
+      - name: Merge shards and verify compatibility baseline
+        run: node tools/compat-render/merge.ts artifacts/compat-render
+      - name: Keep outcomes and differing PDFs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
