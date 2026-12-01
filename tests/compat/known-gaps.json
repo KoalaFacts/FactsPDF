@@ -63,6 +63,110 @@
     "outcome": "FPDF1201",
     "reason": "break-inside is supported on panels, paragraphs, headings, lists, list items, tables and table rows (tr, thead), not on this element."
   },
+  "css.column-gap/ctx-columns-page": {
+    "outcome": "differs",
+    "reason": "the columns of the last page are balanced differently"
+  },
+  "css.column-gap/ctx-columns-span": {
+    "outcome": "differs",
+    "reason": "content around a column-span:all element is placed differently"
+  },
+  "css.column-gap/ctx-in-list-in-td": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "css.column-gap/ctx-in-td": {
+    "outcome": "FPDF1201",
+    "reason": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+  },
+  "css.column-gap/ctx-on-span": {
+    "outcome": "FPDF1201",
+    "reason": "CSS box property 'column-gap' is only supported on block elements."
+  },
+  "css.column-gap/value-abs-columns": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.column-gap/value-abs-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.column-gap/value-abs-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.column-gap/value-abs-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.column-gap/value-cap-columns": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.column-gap/value-cap-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.column-gap/value-cap-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.column-gap/value-cap-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.column-gap/value-clamp-columns": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.column-gap/value-clamp-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.column-gap/value-clamp-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.column-gap/value-clamp-grid": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.column-gap/value-ic-columns": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.column-gap/value-ic-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.column-gap/value-ic-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.column-gap/value-ic-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.column-gap/value-large-columns": {
+    "outcome": "differs",
+    "reason": "a column-gap wider than the container is laid out differently"
+  },
+  "css.column-gap/value-round-columns": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.column-gap/value-round-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.column-gap/value-round-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.column-gap/value-round-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
   "css.columns/balance-all": {
     "outcome": "FPDF1202",
     "reason": "column-fill supports auto and balance."
@@ -115,6 +219,22 @@
     "outcome": "FPDF1202",
     "reason": "Report display supports only block, flex, grid and none."
   },
+  "css.empty-cells/ctx-colspan": {
+    "outcome": "FPDF1302",
+    "reason": "A spanning cell cannot have its own width in automatic table layout."
+  },
+  "css.empty-cells/ctx-header-repeat": {
+    "outcome": "differs",
+    "reason": "body rows break at another place"
+  },
+  "css.empty-cells/hide-display-none": {
+    "outcome": "differs",
+    "reason": "a cell that holds only display:none content is empty in Chrome"
+  },
+  "css.empty-cells/hide-span-none": {
+    "outcome": "differs",
+    "reason": "a cell that holds only display:none content is empty in Chrome"
+  },
   "css.flex-basis/fit-content": {
     "outcome": "FPDF1202",
     "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
@@ -130,6 +250,118 @@
   "css.flex-basis/pct": {
     "outcome": "differs",
     "reason": "Chrome snaps the painted box edge to a whole CSS pixel (174px); FactsPDF paints 173.5px, its laid-out edge"
+  },
+  "css.gap/ctx-columns-page": {
+    "outcome": "differs",
+    "reason": "the columns of the last page are balanced differently"
+  },
+  "css.gap/ctx-columns-span": {
+    "outcome": "differs",
+    "reason": "content around a column-span:all element is placed differently"
+  },
+  "css.gap/ctx-in-list-in-td": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "css.gap/ctx-in-td": {
+    "outcome": "FPDF1201",
+    "reason": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+  },
+  "css.gap/ctx-on-span": {
+    "outcome": "FPDF1201",
+    "reason": "CSS box property 'row-gap' is only supported on block elements."
+  },
+  "css.gap/value-abs-columns": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.gap/value-abs-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.gap/value-abs-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.gap/value-abs-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.gap/value-calc-percent-flex-row": {
+    "outcome": "differs",
+    "reason": "calc() with a percentage resolves against the wrong size when the flex container has an automatic height"
+  },
+  "css.gap/value-cap-columns": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.gap/value-cap-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.gap/value-cap-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.gap/value-cap-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.gap/value-clamp-columns": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.gap/value-clamp-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.gap/value-clamp-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.gap/value-clamp-grid": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.gap/value-ic-columns": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.gap/value-ic-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.gap/value-ic-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.gap/value-ic-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.gap/value-large-columns": {
+    "outcome": "differs",
+    "reason": "a column-gap wider than the container is laid out differently"
+  },
+  "css.gap/value-large-flex-column": {
+    "outcome": "FPDF1302",
+    "reason": "Flex items cannot shrink below their content heights to fit the column flex container."
+  },
+  "css.gap/value-round-columns": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.gap/value-round-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.gap/value-round-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.gap/value-round-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
   },
   "css.grid-template-columns/subgrid": {
     "outcome": "FPDF1202",
@@ -274,6 +506,94 @@
   "css.quotes/lang-fr": {
     "outcome": "FPDF1103",
     "reason": "A quotation mark in language 'fr' would print that language's marks; only English (or no lang) is supported with quotes:auto."
+  },
+  "css.row-gap/ctx-columns-page": {
+    "outcome": "differs",
+    "reason": "the columns of the last page are balanced differently"
+  },
+  "css.row-gap/ctx-columns-span": {
+    "outcome": "differs",
+    "reason": "content around a column-span:all element is placed differently"
+  },
+  "css.row-gap/ctx-in-list-in-td": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "css.row-gap/ctx-in-td": {
+    "outcome": "FPDF1201",
+    "reason": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+  },
+  "css.row-gap/ctx-on-span": {
+    "outcome": "FPDF1201",
+    "reason": "CSS box property 'row-gap' is only supported on block elements."
+  },
+  "css.row-gap/value-abs-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.row-gap/value-abs-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.row-gap/value-abs-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.row-gap/value-calc-percent-flex-row": {
+    "outcome": "differs",
+    "reason": "calc() with a percentage resolves against the wrong size when the flex container has an automatic height"
+  },
+  "css.row-gap/value-cap-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.row-gap/value-cap-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.row-gap/value-cap-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.row-gap/value-clamp-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.row-gap/value-clamp-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.row-gap/value-clamp-grid": {
+    "outcome": "FPDF1202",
+    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
+  },
+  "css.row-gap/value-ic-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.row-gap/value-ic-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.row-gap/value-ic-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.row-gap/value-large-flex-column": {
+    "outcome": "FPDF1302",
+    "reason": "Flex items cannot shrink below their content heights to fit the column flex container."
+  },
+  "css.row-gap/value-round-flex-column": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.row-gap/value-round-flex-row": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.row-gap/value-round-grid": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
   },
   "css.text-decoration/deco-double": {
     "outcome": "FPDF1202",
