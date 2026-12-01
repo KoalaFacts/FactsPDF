@@ -577,6 +577,19 @@ internal static class TextLayout
                 }
             return limit;
         }
+        // A marker belongs to its list item, not to a box of the item that opened before the marker hung on the box's
+        // first line: such a box neither clips nor moves it, so what it holds starts after the marker.
+        void ReleaseMarkers(ListMarker marker, int runStart, int discStart)
+        {
+            var innermost = marker.SourceOffset;
+            for (var i = 0; i < opened.Count; i++)
+            {
+                var scope = opened[i];
+                if (scope.SourceOffset <= innermost || scope.StartPage != pages.Count - 1
+                    || scope.RunStart != runStart || scope.DiscStart != discStart) continue;
+                opened[i] = scope with { RunStart = pages[^1].Runs.Count, DiscStart = pages[^1].Discs.Count };
+            }
+        }
         // Clips what a closing overflow box holds to its padding box, one region per page it spans.
         void ApplyClip(OpenBlock scope, double paddingBottom, double minimumExtra)
         {
@@ -1338,6 +1351,20 @@ internal static class TextLayout
                         {
                             if (placedAny) rowTop += measured.Spacing;
                             placedAny = true;
+                            var clipBase = pages[^1].Clips.Count;
+                            TableRowClips rowClips = default;
+                            if (measured.RowClips?.TryGetValue(row, out rowClips) == true)
+                            {
+                                var clips = pages[^1].WritableClips;
+                                for (var j = rowClips.ClipStart; j < rowClips.ClipStart + rowClips.ClipCount; j++)
+                                {
+                                    cancellation.ThrowIfCancellationRequested();
+                                    if (repeat) ChargeDisplayCommands(1, row.SourceOffset);
+                                    clips.Add(FlexLayout.ShiftClip(measured.Clips![j], table.X, rowTop - row.Top, clampTop: false,
+                                        pages[^1].Runs.Count - row.RunStart, pages[^1].Discs.Count - rowClips.DiscStart,
+                                        pages[^1].Images.Count - row.ImageStart, clipBase - rowClips.ClipStart));
+                                }
+                            }
                             for (var j = row.RunStart; j < row.RunStart + row.RunCount; j++)
                             {
                                 cancellation.ThrowIfCancellationRequested();
@@ -1358,7 +1385,8 @@ internal static class TextLayout
                                     box = box with { Top = row.Top, Height = box.Height - cut };
                                 }
                                 pages[^1].PaintBoxes.Add(box with { X = table.X + box.X,
-                                    Top = rowTop + box.Top - row.Top, Order = paintOrder++ });
+                                    Top = rowTop + box.Top - row.Top, Order = paintOrder++,
+                                    Clip = box.Clip > 0 ? box.Clip - rowClips.ClipStart + clipBase : 0 });
                             }
                             for (var j = row.ImageStart; j < row.ImageStart + row.ImageCount; j++)
                             {
@@ -1370,11 +1398,15 @@ internal static class TextLayout
                             }
                             // List markers of cells with lists: the discs whose centre lies in this row.
                             if (measured.Discs is { } tableDiscs)
-                                foreach (var disc in tableDiscs)
+                                for (var discIndex = 0; discIndex < tableDiscs.Count; discIndex++)
                                 {
                                     cancellation.ThrowIfCancellationRequested();
+                                    var disc = tableDiscs[discIndex];
                                     var discTop = -disc.Y;
-                                    if (discTop < row.Top - 0.000001 || discTop >= row.Top + row.Height - 0.000001) continue;
+                                    // A row with clip regions keeps exactly its own markers, which the regions count.
+                                    if (rowClips.ClipCount > 0
+                                        ? discIndex < rowClips.DiscStart || discIndex >= rowClips.DiscStart + rowClips.DiscCount
+                                        : discTop < row.Top - 0.000001 || discTop >= row.Top + row.Height - 0.000001) continue;
                                     if (repeat) ChargeDisplayCommands(1, row.SourceOffset);
                                     pages[^1].Discs.Add(disc with { X = table.X + disc.X,
                                         Y = o.PageHeight - rowTop + row.Top + disc.Y });
@@ -1405,6 +1437,14 @@ internal static class TextLayout
                                 var cell = row.Cells[selected.CellIndex];
                                 if (selected.StartUnit == selected.EndUnit) continue;
                                 var originalTop = cell.Units[selected.StartUnit].Top;
+                                // Each fragment of a split cell clips to its own padding box.
+                                var sliceClip = 0;
+                                int sliceRuns = pages[^1].Runs.Count, sliceImages = pages[^1].Images.Count;
+                                if (TableLayout.CellClips(cell.BoxStyle, cell.SourceOffset))
+                                {
+                                    pages[^1].WritableClips.Add(null!);
+                                    sliceClip = pages[^1].Clips.Count;
+                                }
                                 for (var i = selected.StartUnit; i < selected.EndUnit; i++)
                                 {
                                     cancellation.ThrowIfCancellationRequested();
@@ -1430,12 +1470,20 @@ internal static class TextLayout
                                         cancellation.ThrowIfCancellationRequested();
                                         var imageBox = measured.PaintBoxes[j];
                                         pages[^1].PaintBoxes.Add(imageBox with { X = table.X + imageBox.X,
-                                            Top = imageBox.Top + unitTop - unit.Top, Order = paintOrder++ });
+                                            Top = imageBox.Top + unitTop - unit.Top, Order = paintOrder++, Clip = sliceClip });
                                     }
                                     var image = measured.Images[unit.ImageIndex];
                                     pages[^1].Images.Add(image with { X = table.X + image.X,
                                         Top = image.Top + unitTop - unit.Top });
                                 }
+                                if (sliceClip == 0) continue;
+                                var cellBox = cell.BoxStyle;
+                                var clipTopEdge = slice.IsFirst ? cellBox.BorderTop.EffectiveWidth : 0;
+                                var clipBottomEdge = slice.IsLast ? cellBox.BorderBottom.EffectiveWidth : 0;
+                                pages[^1].WritableClips[sliceClip - 1] = new(table.X + cell.X + cellBox.BorderLeft.EffectiveWidth, rowTop + clipTopEdge,
+                                    Math.Max(0, cell.Width - cellBox.BorderLeft.EffectiveWidth - cellBox.BorderRight.EffectiveWidth),
+                                    Math.Max(0, slice.Height - clipTopEdge - clipBottomEdge), cellBox.ClipsX, cellBox.ClipsY,
+                                    sliceRuns, pages[^1].Runs.Count, 0, 0, sliceImages, pages[^1].Images.Count);
                             }
                             rowTop += slice.Height;
                         }
@@ -1531,6 +1579,17 @@ internal static class TextLayout
                 y += tableGap;
                 breakTop = false;
                 var tableRunBase = pages[^1].Runs.Count;
+                var tableClipBase = pages[^1].Clips.Count;
+                if (measured.Clips is { } tableClips)
+                {
+                    var clips = pages[^1].WritableClips;
+                    foreach (var clip in tableClips)
+                    {
+                        cancellation.ThrowIfCancellationRequested();
+                        clips.Add(FlexLayout.ShiftClip(clip, table.X, y, clampTop: false,
+                            tableRunBase, pages[^1].Discs.Count, pages[^1].Images.Count, tableClipBase));
+                    }
+                }
                 foreach (var run in measured.Runs)
                 {
                     cancellation.ThrowIfCancellationRequested();
@@ -1540,7 +1599,8 @@ internal static class TextLayout
                 foreach (var box in measured.PaintBoxes)
                 {
                     cancellation.ThrowIfCancellationRequested();
-                    pages[^1].PaintBoxes.Add(box with { X = table.X + box.X, Top = y + box.Top, Order = paintOrder++ });
+                    pages[^1].PaintBoxes.Add(box with { X = table.X + box.X, Top = y + box.Top, Order = paintOrder++,
+                        Clip = box.Clip > 0 ? box.Clip + tableClipBase : 0 });
                 }
                 foreach (var cellImage in measured.Images)
                 {
@@ -1710,6 +1770,8 @@ internal static class TextLayout
                 // Inside markers consume first-line inline advance and end where its text starts; an
                 // outside marker ends where its item's border box starts. An outer item's marker that
                 // hangs on this first line of its nested list follows in the chain.
+                var markerRuns = pages[^1].Runs.Count;
+                var markerDiscs = pages[^1].Discs.Count;
                 for (var marker = pendingMarker; marker is not null; marker = marker.Outer)
                 {
                     var markerRightX = marker.Inside ? x : double.IsNaN(marker.RightX) ? item.MarkerRightX : marker.RightX;
@@ -1736,6 +1798,7 @@ internal static class TextLayout
                             baseline + marker.Rise - radius, radius, marker.Style.Color, marker.Kind, marker.SourceOffset));
                     }
                 }
+                if (pendingMarker is not null) ReleaseMarkers(pendingMarker, markerRuns, markerDiscs);
                 pendingMarker = null;
                 // Preserve the owning paragraph's source location when a
                 // line exhausts the display-command budget after a vector

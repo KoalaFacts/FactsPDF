@@ -215,21 +215,33 @@
     "outcome": "FPDF1201",
     "reason": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
   },
+  "css.overflow/div-in-columns": {
+    "outcome": "FPDF1302",
+    "reason": "Multi-column content that overflows a fixed-height box and does not fit the balanced columns is not supported."
+  },
+  "css.overflow/div-in-td": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "css.overflow/div-in-td-in-flex": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "css.overflow/inline-block": {
+    "outcome": "FPDF1201",
+    "reason": "overflow other than visible on an inline-block, inline-flex or inline-grid box is not supported: Chrome clips its content inside the line, which is not implemented."
+  },
+  "css.overflow/relative-in-li": {
+    "outcome": "FPDF1201",
+    "reason": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
+  },
   "css.overflow/scroll": {
     "outcome": "FPDF1201",
     "reason": "overflow:scroll prints scrollbars, which are not supported; use hidden, clip or visible."
   },
-  "css.overflow/td-clip": {
-    "outcome": "differs",
-    "reason": "overflow on a table cell is accepted but its content is not clipped"
-  },
-  "css.overflow/td-hidden": {
-    "outcome": "differs",
-    "reason": "overflow on a table cell is accepted but its content is not clipped"
-  },
-  "css.overflow/td-hidden-word": {
-    "outcome": "differs",
-    "reason": "overflow on a table cell is accepted but its content is not clipped"
+  "css.overflow/td-hidden-nested-table": {
+    "outcome": "FPDF1302",
+    "reason": "Table outer width exceeds containing content width or is zero."
   },
   "css.padding/td-pct-padding": {
     "outcome": "FPDF1302",

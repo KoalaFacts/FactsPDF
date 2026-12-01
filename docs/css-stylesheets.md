@@ -993,7 +993,9 @@ and minimum-height panel sections below where they disagree.
   row's minimum height; the cell content keeps its vertical alignment. Chrome ignores `min-height` and
   `max-height` on rows and cells, `width`, `min-width` and `max-width` on rows and row groups, and
   `overflow` (and `overflow-clip-margin`) on rows, row groups and columns: those declarations are
-  validated and change nothing. Percentage cell and row heights fail `FPDF1202`; heights on tables and
+  validated and change nothing. `overflow` other than `visible` on a `td` or `th` clips the cell's content to its
+  padding box on every fragment of the cell; a cell never scrolls, so `auto` and `scroll` print like `hidden`, as in
+  Chrome, and `overflow-clip-margin` on a clipping cell fails `FPDF1201`. Percentage cell and row heights fail `FPDF1202`; heights on tables and
   row groups and min/max widths on cells, columns and captions still fail `FPDF1201`.
 - **Rounded clips and `overflow-clip-margin`.** A box with `border-radius` that clips both axes clips to
   its inner rounded edge (each corner radius less the adjacent border widths, elliptical when they differ);
@@ -1001,8 +1003,9 @@ and minimum-height panel sections below where they disagree.
   `padding-box` or `border-box` and a non-negative length in either order: on an axis that computes to
   `clip` it moves the clip edge to that box and outsets it by the length (rounded corners grow by the
   length too); `hidden` ignores it. Percentages and other boxes fail `FPDF1202`.
-- **Still failing.** `overflow:scroll` and an overflowing `auto` axis fail `FPDF1201` (Chrome prints
-  platform-specific scrollbars). A fixed-height or minimum-height box is still moved whole to the next
+- **Still failing.** `overflow:scroll` and an overflowing `auto` axis outside table cells fail `FPDF1201` (Chrome
+  prints platform-specific scrollbars). Content that overflows a fixed-height box inside a balanced multi-column
+  container fails `FPDF1302`. A fixed-height or minimum-height box is still moved whole to the next
   page where Chrome would split it at the page end, and a fixed-height box whose content overflows across
   a page fails `FPDF1302`. html width, padding and border, and table, row group and caption heights are
   not implemented.
