@@ -39,6 +39,8 @@ fallback, unless the SHA-256 of the JSON array of ordered strings returned
 by `collectAuditStrings()` matches that digest and the counts agree. When audit
 text changes, add a new layer and update its digest together with the
 translations; never change the digest alone to silence a failure.
+`node site/scripts/update-records.ts <edits.json>` does that: it applies reviewed
+source and English edits together, writes the layer and updates the digests.
 `site/tests/localisation.test.ts` checks coverage, source preservation,
 diagnostic anchors and stale-text rejection. The ordinary browser suites run
 with Chinese stored as the locale (`site/playwright.config.js`), so Chinese
@@ -881,3 +883,8 @@ Batch 5 (`094461c6eb98a6f85b4593fd0e4ccaa7a739cf1b`, #415, waves C5/C12/C13/C6),
 `18f3c624aed37bd0d9d7f68e7f9b3bf4a8f76ad1d962fa134532d50664cd148e`; English
 layer `site/src/audit-english-compat-site-batch56.ts`, ordered source-text
 SHA-256 `248199ddc98d21fc8ef70a0e07a1588986010f55d455b65b1a3c891b768922f8`.
+
+The `css.overflow` rows record that cells clip (R5fh), and the `css.columns` rows name the overflowing fixed-height box that fails `FPDF1302`; no status or count moves. Dataset SHA-256:
+`22657cf5e4d70d6b5a190d8643aa65439b2b36d3c1552c48728f7f6a68522398`; English
+layer `site/src/audit-english-cell-overflow.ts`, ordered source-text
+SHA-256 `9c472c21e0cd459d5b9ddd27daff5c5b60b936cbe38895af096beeb64ddecef2`.

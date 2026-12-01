@@ -4,7 +4,7 @@ import { validateDataset, counts } from '../src/model.ts';
 const bytes=readFileSync(new URL('../data/compatibility.json',import.meta.url));
 const sha256=createHash('sha256').update(bytes).digest('hex');
 // Change only with a reviewed, intentional snapshot update and provenance docs.
-const expectedSha256='18f3c624aed37bd0d9d7f68e7f9b3bf4a8f76ad1d962fa134532d50664cd148e';
+const expectedSha256='22657cf5e4d70d6b5a190d8643aa65439b2b36d3c1552c48728f7f6a68522398';
 if(sha256!==expectedSha256)throw new Error(`Compatibility snapshot SHA-256 mismatch: expected ${expectedSha256}, received ${sha256}`);
 const d=validateDataset(JSON.parse(bytes));
 console.log(JSON.stringify({dataset:d.dataset_version,audit_commit:d.commit,records:d.features.length,counts:counts(d.features),sha256},null,2));
