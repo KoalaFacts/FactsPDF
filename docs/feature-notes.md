@@ -2441,7 +2441,8 @@ digit, slashes, `?`, CJK kinsoku, `keep-all`, `break-all`, `line-break`), `white
 `break-spaces` and applies to `span`, tabs follow `tab-size`, and text, boxes and images wider than their box overflow it
 instead of failing `FPDF1302`; content wider than the page prints scaled down (at most 1.5 times) as in Chrome.
 `overflow:hidden|clip` clips to the padding box with a PDF clip path, `text-overflow:ellipsis` ends overflowing nowrap lines,
-and `visibility:hidden|collapse` keeps the layout and paints nothing. `overflow:scroll` and an overflowing `auto` fail
+and `visibility:hidden|collapse` keeps the layout and paints nothing. Table cells clip too, on every page they span, and a
+list marker stays outside the clipped box it hangs on. `overflow:scroll` and an overflowing `auto` outside cells fail
 `FPDF1201` because Chrome prints scrollbars. Details: [Overflow, clipping and line breaking](css-stylesheets.md#overflow-clipping-and-line-breaking).
 
 ## Kerning and default ligatures

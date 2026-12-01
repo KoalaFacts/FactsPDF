@@ -17,6 +17,11 @@ internal sealed record MeasuredTable(double Width, double Height,
     /// <summary>The list markers of cells that hold a list, in table coordinates like the runs (null
     /// without any); a row's markers are those whose centre lies inside the row.</summary>
     internal List<PlacedDisc>? Discs { get; init; }
+    /// <summary>The clip regions of cells with overflow and of the boxes inside cells, in table coordinates with
+    /// index ranges into this table's runs, markers and images (null without any). A row's regions are in
+    /// <see cref="RowClips"/>.</summary>
+    internal List<ClipRegion>? Clips { get; init; }
+    internal Dictionary<MeasuredTableRow, TableRowClips>? RowClips { get; init; }
     /// <summary>The vertical border-spacing above every row and above the table's bottom padding (0 when
     /// collapsed). A row's <see cref="MeasuredTableRow.Top"/> is below its spacing; the spacing of the
     /// first row placed on a continuation fragment is dropped, as in Chrome (chrome-ref c12 spacing-long).</summary>
@@ -77,6 +82,9 @@ internal sealed record MeasuredTableRow(double Top, double Height, bool IsHeader
     }
 }
 
+/// <summary>The clip regions and the list markers of one row, as ranges of the table's lists.</summary>
+internal readonly record struct TableRowClips(int ClipStart, int ClipCount, int DiscStart, int DiscCount);
+
 /// <summary>Measure the table once, retaining only charged output commands.</summary>
 internal static class TableLayout
 {
@@ -85,7 +93,7 @@ internal static class TableLayout
     // shift the full-height shared cell paint or split-row continuation units.
     private readonly record struct CellPlacement(CellVerticalAlign Alignment, int SourceOffset,
         double NaturalHeight, int RunStart, int RunEnd, int ImageStart, int ImageEnd,
-        int ImageBoxStart, int ImageBoxEnd, int DiscStart, int DiscEnd);
+        int ImageBoxStart, int ImageBoxEnd, int DiscStart, int DiscEnd, int ClipStart, int ClipEnd);
 
     internal static MeasuredTable Measure(LayoutTable item, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
@@ -320,6 +328,11 @@ internal static class TableLayout
         // Scratch lists for the row being measured, cleared at the start of every row.
         var imageBoxes = new List<PaintedBox>();
         var placements = new List<CellPlacement>();
+        // Created by the first clipped cell or box inside a cell, like the list of each row's ranges.
+        List<ClipRegion>? clips = null;
+        List<(int Row, TableRowClips Ranges)>? rowClips = null;
+        // The regions of the row's own cells, whose height is the row's.
+        var cellClips = new List<(int Index, double Borders)>();
         var firstBodyGroup = true;
         var headerHeight = 0d;
         var headerRows = 0;
@@ -367,6 +380,9 @@ internal static class TableLayout
             var imageStart = images.Count;
             imageBoxes.Clear();
             placements.Clear();
+            cellClips.Clear();
+            var rowClipStart = clips?.Count ?? 0;
+            var rowDiscStart = discs?.Count ?? 0;
             var rowHeight = 0d;
             var rowHasBlock = false;
             var x = edges.Left + spacingX;
@@ -378,6 +394,7 @@ internal static class TableLayout
                 var cellImageStart = images.Count;
                 var cellImageBoxStart = imageBoxes.Count;
                 var cellDiscStart = discs?.Count ?? 0;
+                var cellClipStart = clips?.Count ?? 0;
                 // A spanning cell also covers the spacing between its columns.
                 var cellWidth = spacingX * (cell.ColumnSpan - 1);
                 for (var j = 0; j < cell.ColumnSpan; j++)
@@ -408,10 +425,14 @@ internal static class TableLayout
                     var originX = x + cellEdges.Left;
                     var originY = top + cellEdges.Top;
                     charge(TableCellBlocks.Commands(output), cell.SourceOffset);
+                    foreach (var clip in output.Clips)
+                        (clips ??= []).Add(FlexLayout.ShiftClip(clip, originX, originY, clampTop: false,
+                            runs.Count, discs?.Count ?? 0, images.Count, cellClipStart));
                     foreach (var run in output.Runs)
                         runs.Add(run with { X = run.X + originX, Baseline = run.Baseline - block.PageHeight - originY });
                     foreach (var box in output.PaintBoxes.OrderBy(box => box.Order))
-                        imageBoxes.Add(box with { X = box.X + originX, Top = box.Top + originY });
+                        imageBoxes.Add(box with { X = box.X + originX, Top = box.Top + originY,
+                            Clip = box.Clip > 0 ? box.Clip + cellClipStart : 0 });
                     foreach (var image in output.Images)
                         images.Add(image with { X = image.X + originX, Top = image.Top + originY });
                     foreach (var disc in output.Discs)
@@ -557,7 +578,23 @@ internal static class TableLayout
                 }
                 placements.Add(new(cell.BoxStyle.VerticalAlign, cell.SourceOffset, naturalHeight,
                     cellRunStart, runs.Count, cellImageStart, images.Count,
-                    cellImageBoxStart, imageBoxes.Count, cellDiscStart, discs?.Count ?? 0));
+                    cellImageBoxStart, imageBoxes.Count, cellDiscStart, discs?.Count ?? 0, cellClipStart, clips?.Count ?? 0));
+                // An empty cell needs no region: every region then holds a charged command of its own.
+                if (CellClips(cell.BoxStyle, cell.SourceOffset) && (runs.Count > cellRunStart || images.Count > cellImageStart
+                    || imageBoxes.Count > cellImageBoxStart || (discs?.Count ?? 0) > cellDiscStart))
+                {
+                    var (borderLeft, borderRight) = (cell.BoxStyle.BorderLeft.EffectiveWidth, cell.BoxStyle.BorderRight.EffectiveWidth);
+                    var (borderTop, borderBottom) = (cell.BoxStyle.BorderTop.EffectiveWidth, cell.BoxStyle.BorderBottom.EffectiveWidth);
+                    clips ??= [];
+                    for (var i = cellClipStart; i < clips.Count; i++)
+                        if (clips[i].Parent == 0) clips[i].Parent = clips.Count + 1;
+                    for (var i = cellImageBoxStart; i < imageBoxes.Count; i++)
+                        if (imageBoxes[i].Clip == 0) imageBoxes[i] = imageBoxes[i] with { Clip = clips.Count + 1 };
+                    cellClips.Add((clips.Count, borderTop + borderBottom));
+                    clips.Add(new(x + borderLeft, top + borderTop, Math.Max(0, cellWidth - borderLeft - borderRight), 0,
+                        cell.BoxStyle.ClipsX, cell.BoxStyle.ClipsY, cellRunStart, runs.Count, cellDiscStart, discs?.Count ?? 0,
+                        cellImageStart, images.Count));
+                }
                 cells[cellIndex++] = new(x, cellWidth, x + cellEdges.Left, contentWidth, cellEdges.Top,
                     cellEdges.Bottom, units.Count == 0 ? pending : units[0].LeadingGap, pending,
                     cell.BoxStyle, cell.Style.Color, cell.SourceOffset, units.ToArray());
@@ -571,6 +608,11 @@ internal static class TableLayout
                 rowHeight = Math.Max(rowHeight, rowSpecified.Value);
             }
             if (rowExtra is not null) rowHeight += rowExtra[rowNumber];
+            foreach (var (index, borders) in cellClips)
+                clips![index] = clips[index] with { Height = Math.Max(0, rowHeight - borders) };
+            if (clips is not null && clips.Count > rowClipStart)
+                (rowClips ??= []).Add((rows.Count, new(rowClipStart, clips.Count - rowClipStart,
+                    rowDiscStart, (discs?.Count ?? 0) - rowDiscStart)));
             // Resolve a predecessor only after the next occupied row has been
             // measured. Until then its terminal bottom may make it splittable.
             // A repeating footer row never resolves one: the last body row stays terminal above it.
@@ -621,6 +663,8 @@ internal static class TableLayout
                     imageBoxes[i] = imageBoxes[i] with { Top = imageBoxes[i].Top + shift };
                 for (var i = placement.DiscStart; i < placement.DiscEnd; i++)
                     discs![i] = discs[i] with { Y = discs[i].Y - shift };
+                for (var i = placement.ClipStart; i < placement.ClipEnd; i++)
+                    clips![i] = clips[i] with { Top = clips[i].Top + shift };
             }
             rows.Add(new(top - lead, rowHeight + lead, row.IsHeader, row.SourceOffset,
                 runStart, runs.Count - runStart, imageStart, images.Count - imageStart, cells, canSplit, isFirstBodyGroup,
@@ -712,13 +756,29 @@ internal static class TableLayout
             charge(tableBox.CommandCount, table.SourceOffset);
             if (tableBox.CommandCount > 0) boxes.Insert(0, tableBox);
         }
+        Dictionary<MeasuredTableRow, TableRowClips>? clipsByRow = null;
+        if (rowClips is not null)
+        {
+            clipsByRow = new(ReferenceEqualityComparer.Instance);
+            foreach (var (index, ranges) in rowClips) clipsByRow.Add(rows[index], ranges);
+        }
         var below = captionBelow.Height;
         return new(outerWidth, outerHeight + below, runs, boxes, images, rows, firstTop, bottomEdge)
         {
             CaptionHeight = caption.Height, CaptionRunCount = caption.RunCount, CaptionBoxCount = caption.BoxCount,
             CaptionBelowHeight = below,
-            CollapsedLines = collapsedLines, Discs = discs, Spacing = spacingY, HeaderRows = headerRows, FooterRows = footerRows
+            CollapsedLines = collapsedLines, Discs = discs, Clips = clips, RowClips = clipsByRow, Spacing = spacingY, HeaderRows = headerRows, FooterRows = footerRows
         };
+    }
+
+    /// <summary>Whether a cell clips its content to its padding box. A cell never scrolls, so Chrome prints auto
+    /// and scroll like hidden (tests/compat css.overflow).</summary>
+    internal static bool CellClips(BoxStyle style, int offset)
+    {
+        if (!style.ClipsX && !style.ClipsY) return false;
+        if (style.OverflowClipMargin != default && (style.OverflowX == OverflowKind.Clip || style.OverflowY == OverflowKind.Clip))
+            throw new FactsPdfException("FPDF1201", "overflow-clip-margin on a table cell is not supported.", offset);
+        return true;
     }
 
     private readonly record struct CaptionLayout(double Height, int RunCount, int BoxCount);

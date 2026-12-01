@@ -239,7 +239,9 @@ internal static partial class FlexLayout
             }
             columnHeight = Balance(Math.Max(0, natural / count - BalancePrecision), Math.Max(high, BalancePrecision),
                 h => Fit(h, count, null) is not null);
-            pages = Fit(columnHeight, count, null)!;
+            // A fixed-height box whose content is taller than every column the balancing may use.
+            pages = Fit(columnHeight, count, null) ?? throw new FactsPdfException("FPDF1302",
+                "Multi-column content that overflows a fixed-height box and does not fit the balanced columns is not supported.", offset);
         }
         var rowHeight = height ?? columnHeight;
         var unit = Columns(pages, 0, count, _ => 0, columnHeight, step.X, width, gap, rowHeight, container, budget, options, offset);
@@ -261,7 +263,8 @@ internal static partial class FlexLayout
             {
                 var balanced = Balance(0, Math.Max(first, BalancePrecision),
                     h => Fit(fresh, count, _ => fresh - h) is not null);
-                var onePage = Fit(fresh, count, _ => fresh - balanced)!;
+                var onePage = Fit(fresh, count, _ => fresh - balanced)
+                    ?? throw new FactsPdfException("FPDF1302", "Multi-column content cannot be split between pages.", offset);
                 return [Columns(onePage, 0, count, _ => fresh - balanced, fresh, step.X, width, gap, balanced, container, budget, options, offset)];
             }
             var lastStart = (rows - 1) * count;
