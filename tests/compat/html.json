@@ -73,5 +73,104 @@
     "span-radius": "<p><span style=\"border-radius:3px;border:1px solid red\">a</span></p>",
     "span-outline": "<p><span style=\"outline:1px solid red\">a</span></p>",
     "span-bg-in-flex": "<div style=\"display:flex\"><p><span style=\"background:red\">a</span></p></div>"
+  },
+  "html.article": {
+    "block": "<p>a</p><article>text <b>bold</b><p>para</p></article><p>b</p>",
+    "styled": "<article style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<article>inner</article></article>",
+    "in-span": "<p>a</p><span>one <article>two</article> three</span>",
+    "in-td": "<table><tr><td><article>a</article></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><article>a</article></li></ul>",
+    "in-caption": "<table><caption><article>cap</article></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<article>two</article>three",
+    "in-td-split": "<table><tr><td><article>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></article></td></tr></table>",
+    "break": "<article>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></article>"
+  },
+  "html.aside": {
+    "block": "<p>a</p><aside>text <b>bold</b><p>para</p></aside><p>b</p>",
+    "styled": "<aside style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<aside>inner</aside></aside>",
+    "in-span": "<p>a</p><span>one <aside>two</aside> three</span>",
+    "in-td": "<table><tr><td><aside>a</aside></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><aside>a</aside></li></ul>",
+    "in-caption": "<table><caption><aside>cap</aside></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<aside>two</aside>three",
+    "in-td-split": "<table><tr><td><aside>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></aside></td></tr></table>",
+    "break": "<aside>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></aside>"
+  },
+  "html.figcaption": {
+    "block": "<p>a</p><figcaption>text <b>bold</b><p>para</p></figcaption><p>b</p>",
+    "styled": "<figcaption style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<figcaption>inner</figcaption></figcaption>",
+    "in-span": "<p>a</p><span>one <figcaption>two</figcaption> three</span>",
+    "in-td": "<table><tr><td><figcaption>a</figcaption></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><figcaption>a</figcaption></li></ul>",
+    "in-caption": "<table><caption><figcaption>cap</figcaption></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<figcaption>two</figcaption>three",
+    "in-td-split": "<table><tr><td><figcaption>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></figcaption></td></tr></table>",
+    "break": "<figcaption>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></figcaption>"
+  },
+  "html.figure": {
+    "block": "<p>a</p><figure>text <b>bold</b><p>para</p></figure><p>b</p>",
+    "styled": "<figure style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<figure>inner</figure></figure>",
+    "in-span": "<p>a</p><span>one <figure>two</figure> three</span>",
+    "in-td": "<table><tr><td><figure>a</figure></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><figure>a</figure></li></ul>",
+    "in-caption": "<table><caption><figure>cap</figure></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<figure>two</figure>three",
+    "in-td-split": "<table><tr><td><figure>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></figure></td></tr></table>",
+    "break": "<figure>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></figure>"
+  },
+  "html.hgroup": {
+    "block": "<p>a</p><hgroup>text <b>bold</b><p>para</p></hgroup><p>b</p>",
+    "styled": "<hgroup style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<hgroup>inner</hgroup></hgroup>",
+    "in-span": "<p>a</p><span>one <hgroup>two</hgroup> three</span>",
+    "in-td": "<table><tr><td><hgroup>a</hgroup></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><hgroup>a</hgroup></li></ul>",
+    "in-caption": "<table><caption><hgroup>cap</hgroup></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<hgroup>two</hgroup>three",
+    "in-td-split": "<table><tr><td><hgroup>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></hgroup></td></tr></table>",
+    "break": "<hgroup>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></hgroup>"
+  },
+  "html.main": {
+    "block": "<p>a</p><main>text <b>bold</b><p>para</p></main><p>b</p>",
+    "styled": "<main style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<main>inner</main></main>",
+    "in-span": "<p>a</p><span>one <main>two</main> three</span>",
+    "in-td": "<table><tr><td><main>a</main></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><main>a</main></li></ul>",
+    "in-caption": "<table><caption><main>cap</main></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<main>two</main>three",
+    "in-td-split": "<table><tr><td><main>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></main></td></tr></table>",
+    "break": "<main>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></main>"
+  },
+  "html.nav": {
+    "block": "<p>a</p><nav>text <b>bold</b><p>para</p></nav><p>b</p>",
+    "styled": "<nav style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<nav>inner</nav></nav>",
+    "in-span": "<p>a</p><span>one <nav>two</nav> three</span>",
+    "in-td": "<table><tr><td><nav>a</nav></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><nav>a</nav></li></ul>",
+    "in-caption": "<table><caption><nav>cap</nav></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<nav>two</nav>three",
+    "in-td-split": "<table><tr><td><nav>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></nav></td></tr></table>",
+    "break": "<nav>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></nav>"
+  },
+  "html.search": {
+    "block": "<p>a</p><search>text <b>bold</b><p>para</p></search><p>b</p>",
+    "styled": "<search style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<search>inner</search></search>",
+    "in-span": "<p>a</p><span>one <search>two</search> three</span>",
+    "in-td": "<table><tr><td><search>a</search></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><search>a</search></li></ul>",
+    "in-caption": "<table><caption><search>cap</search></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<search>two</search>three",
+    "in-td-split": "<table><tr><td><search>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></search></td></tr></table>",
+    "break": "<search>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></search>"
+  },
+  "html.section": {
+    "block": "<p>a</p><section>text <b>bold</b><p>para</p></section><p>b</p>",
+    "styled": "<section style='padding:6px;border:2px solid #06c;background:#eee;margin:8px'>x<section>inner</section></section>",
+    "in-span": "<p>a</p><span>one <section>two</section> three</span>",
+    "in-td": "<table><tr><td><section>a</section></td><td>b</td></tr></table>",
+    "in-li": "<ul><li><section>a</section></li></ul>",
+    "in-caption": "<table><caption><section>cap</section></caption><tr><td>a</td></tr></table>",
+    "closes-p": "<p>one<section>two</section>three",
+    "in-td-split": "<table><tr><td><section>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></section></td></tr></table>",
+    "break": "<section>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br>line<br></section>"
   }
 }

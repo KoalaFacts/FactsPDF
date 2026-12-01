@@ -115,6 +115,22 @@
     "outcome": "FPDF1202",
     "reason": "Report display supports only block, flex, grid and none."
   },
+  "css.flex-basis/fit-content": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.flex-basis/max-content": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.flex-basis/min-content": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.flex-basis/pct": {
+    "outcome": "differs",
+    "reason": "Chrome snaps the painted box edge to a whole CSS pixel (174px); FactsPDF paints 173.5px, its laid-out edge"
+  },
   "css.grid-template-columns/subgrid": {
     "outcome": "FPDF1202",
     "reason": "grid-template-columns: subgrid and masonry are not supported."
@@ -251,6 +267,14 @@
     "outcome": "FPDF1202",
     "reason": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
   },
+  "css.quotes/lang-de": {
+    "outcome": "FPDF1103",
+    "reason": "A quotation mark in language 'de' would print that language's marks; only English (or no lang) is supported with quotes:auto."
+  },
+  "css.quotes/lang-fr": {
+    "outcome": "FPDF1103",
+    "reason": "A quotation mark in language 'fr' would print that language's marks; only English (or no lang) is supported with quotes:auto."
+  },
   "css.text-decoration/deco-double": {
     "outcome": "FPDF1202",
     "reason": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
@@ -287,6 +311,22 @@
     "outcome": "FPDF1202",
     "reason": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
   },
+  "html.article/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.article/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
+  },
+  "html.aside/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.aside/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
+  },
   "html.caption/caption-height": {
     "outcome": "FPDF1201",
     "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
@@ -306,6 +346,30 @@
   "html.custom-elements/custom-contents": {
     "outcome": "FPDF1202",
     "reason": "Report display supports only block, flex, grid and none."
+  },
+  "html.figcaption/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.figcaption/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
+  },
+  "html.figure/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.figure/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
+  },
+  "html.hgroup/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.hgroup/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
   },
   "html.hr/hr-before": {
     "outcome": "FPDF1201",
@@ -347,9 +411,25 @@
     "outcome": "FPDF1103",
     "reason": "List ordinals require ASCII decimal integers within -999999..999999."
   },
+  "html.main/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.main/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
+  },
   "html.menu/menu-type": {
     "outcome": "FPDF1103",
     "reason": "Attribute 'type' is not supported."
+  },
+  "html.nav/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.nav/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
   },
   "html.ol/ol-start-big": {
     "outcome": "FPDF1103",
@@ -358,6 +438,22 @@
   "html.q/q-fr": {
     "outcome": "FPDF1103",
     "reason": "A quotation mark in language 'fr' would print that language's marks; only English (or no lang) is supported with quotes:auto."
+  },
+  "html.search/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.search/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
+  },
+  "html.section/in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.section/in-td-split": {
+    "outcome": "FPDF1302",
+    "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
   },
   "html.span/span-outline": {
     "outcome": "FPDF1201",

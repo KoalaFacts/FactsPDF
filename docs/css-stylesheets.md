@@ -3451,7 +3451,8 @@ prints it:
   `max-height` caps the box and the rows overflow it. `justify-content` and
   `align-content` place the tracks (`start`, `end`, `center`,
   `space-between`, `space-around`, `space-evenly`).
-- **Gaps.** `column-gap` and `row-gap`; a percentage row gap of an automatic
+- **Gaps.** `column-gap` and `row-gap` (also under their CSS Grid names `grid-column-gap`,
+  `grid-row-gap` and `grid-gap`); a percentage row gap of an automatic
   height resolves, as in Chrome, against the height computed without it.
 - **Items.** `justify-items`/`justify-self` and `align-items`/`align-self`
   (`stretch`, `start`, `end`, `center`, `baseline`, `last baseline`, `safe`

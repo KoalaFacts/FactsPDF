@@ -1125,6 +1125,10 @@ internal static class CssSyntaxAdapter
         // CSS Text: word-wrap is the legacy name of overflow-wrap and
         // shares its cascade slot, values and applicability.
         "word-wrap" => "overflow-wrap",
+        // CSS Box Alignment: the CSS Grid names of the gap properties, which apply wherever they do.
+        "grid-gap" => "gap",
+        "grid-row-gap" => "row-gap",
+        "grid-column-gap" => "column-gap",
         // print-color-adjust is still mostly written with Chromium's prefix.
         // color-adjust is the deprecated name of print-color-adjust (Firefox, older print CSS);
         // background-color-adjust is a non-standard name print resets write next to both.
