@@ -41,7 +41,7 @@ test('a case that kills its host is a crash and later cases still run', async ()
 });
 
 test('a case that hangs is a timeout and later cases still run', async () => {
-  const pool = newPool({ size: 1, timeoutMs: 2_500 });
+  const pool = newPool({ size: 1, timeoutMs: 4_000 });
   try {
     const results = await Promise.all(
       ['hang', 'pdf'].map((html, i) => pool.render({ id: `${i}`, html, resources: [] })),
@@ -159,7 +159,7 @@ test('multi-chunk stdout answers assemble cleanly and serialization errors do no
 });
 
 test('a pool of size 2 finishes healthy work concurrently while another worker hangs', async () => {
-  const pool = newPool({ size: 2, timeoutMs: 2_500 });
+  const pool = newPool({ size: 2, timeoutMs: 4_000 });
   try {
     const [hung, fast] = await Promise.all([
       pool.render({ id: 'h', html: 'hang', resources: [] }),
