@@ -7,6 +7,9 @@ on:
       - 'scripts/ua_defaults_browser_differential.py'
       - '.github/workflows/ua-defaults-differential.yml'
   workflow_dispatch:
+concurrency:
+  group: factspdf-ua-defaults-differential-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
