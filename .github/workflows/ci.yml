@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify Node subprocess boundary without renderer dependencies
-        run: node --test scripts/test_node_cli_process.mjs
+        run: node --test scripts/test_node_cli_process.ts
       - name: Check documentation links, index and named paths
         if: runner.os == 'Linux'
         run: |
@@ -45,6 +45,11 @@ jobs:
         run: |
           node --test scripts/check-workflows.test.ts
           node scripts/check-workflows.ts
+      - name: Check that no .mjs or .mts file is checked in
+        if: runner.os == 'Linux'
+        run: |
+          node --test scripts/check-module-files.test.ts
+          node scripts/check-module-files.ts
       # One target framework at a time keeps the timing-bounded cancellation tests off a shared CPU.
       - run: dotnet test FactsPDF.slnx -c Release -p:TestTfmsInParallel=false --logger "console;verbosity=normal"
   byte-parity:
@@ -184,7 +189,7 @@ jobs:
         env:
           FACTSPDF_CLI: ${{ github.workspace }}/artifacts/native/FactsPDF.Cli
           FACTSPDF_PROBE_FONTS: '["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf","/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]'
-        run: node --test scripts/test_node_cli_integration.mjs
+        run: node --test scripts/test_node_cli_integration.ts
       - name: Verify original ASCII output
         run: |
           file artifacts/native/FactsPDF.Cli

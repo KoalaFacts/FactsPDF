@@ -6,8 +6,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test *.test.mjs",
-    "probe": "node run.mjs"
+    "test": "node --test *.test.ts",
+    "probe": "node run.ts"
   },
   "devDependencies": {
     "pdfjs-dist": "6.4.299",

@@ -1,4 +1,4 @@
-import { loadResources, loadStyleResources, packImageResources } from './resources.mjs';
+import { loadResources, loadStyleResources, packImageResources } from './resources.js';
 
 const probe = window.factspdfProbe = { ready: false };
 const started = performance.now();

@@ -115,8 +115,8 @@ jobs:
           FACTSPDF_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           export FACTSPDF_CLI="$(command -v dotnet)"
-          node scripts/wasm_probe/run.mjs
-          node scripts/wasm_probe/failure_capture.mjs
+          node scripts/wasm_probe/run.ts
+          node scripts/wasm_probe/failure_capture.ts
       - name: Retain measurements and diagnostics, including failures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

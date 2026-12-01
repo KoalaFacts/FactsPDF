@@ -218,7 +218,7 @@ def main():
     fixture_out = out/'fixtures'; fixture_out.mkdir()
     fixtures = verify_fixtures(root, fixture_out, commands, api, args.manifest)
     flags = [v for role,paths in manifest['roles'].items() for path in paths for v in (ROLES[role],path)] + ['--subset-fonts']
-    authored = json.loads(run('node',root/'scripts/wasm_probe/table_cases.mjs'))
+    authored = json.loads(run('node',root/'scripts/wasm_probe/table_cases.ts'))
     cases = authored['cases']
     boundaries = []
     for item in [*authored['boundaries'], authored['errors'][-1]]:

@@ -131,7 +131,7 @@ def main():
         p = subprocess.run([executable, '--version' if 'qpdf' in executable else '-v'], capture_output=True)
         evidence['tools'][executable] = (p.stdout + p.stderr).decode().splitlines()[0]
     commands = [('managed-cli', [args.dotnet, args.cli_dll]), ('native-cli-linux', [args.native_cli]),
-                ('node-cli', ['node', 'scripts/image_node_cli.mjs', args.dotnet, args.cli_dll])]
+                ('node-cli', ['node', 'scripts/image_node_cli.ts', args.dotnet, args.cli_dll])]
     for item in contract['cases']:
         html = item.get('html') or (fixtures / item['html_file']).read_text()
         source = output / (item['id'] + '.html'); source.write_text(html)

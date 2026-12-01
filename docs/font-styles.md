@@ -86,7 +86,7 @@ The four lists are snapshotted; do not modify them concurrently during conversio
 
 ## Evidence and scope
 
-`font_style_fonts.py` verifies pinned Sarasa Gothic SC 1.0.42 static TTF files and explicit DejaVu Latin faces: eight original files, no preprocessing, ordered Latin/CJK fallback. `verify_font_styles.py` independently checks embedded outlines/advances, CID and Unicode mappings, assigned roles for expected phrases, text, bounds, full/subset parity, output protection, direct .NET/CLI parity and optional Linux Native AOT parity. `scripts/wasm_probe/style_fixtures.mjs` defines the same owned inputs and expected text for protected browser WASM.
+`font_style_fonts.py` verifies pinned Sarasa Gothic SC 1.0.42 static TTF files and explicit DejaVu Latin faces: eight original files, no preprocessing, ordered Latin/CJK fallback. `verify_font_styles.py` independently checks embedded outlines/advances, CID and Unicode mappings, assigned roles for expected phrases, text, bounds, full/subset parity, output protection, direct .NET/CLI parity and optional Linux Native AOT parity. `scripts/wasm_probe/style_fixtures.ts` defines the same owned inputs and expected text for protected browser WASM.
 
 The local reviewed sample set has a two-page report, five pages of 60 ordered records, three pages of long italic/bold-italic text, Latin full/subset output and Courier mixing. Records can split naturally across pages; keep-together behavior is not added. Agent page inspection is separate from user approval of frozen reference pages. Same-head CI supplies actual protected Chromium execution; local WASM publication alone is not browser acceptance.
 

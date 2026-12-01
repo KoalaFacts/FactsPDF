@@ -55,7 +55,7 @@ public int MaxTotalImageBytes { get; init; } = 33_554_432;
 
 拟议 CLI：`--image chart=/explicit/path/chart.jpg`，可重复最多 16 次。按第一个 `=` 分隔名称和路径，路径中可含后续 `=`；路径相对当前工作目录，不相对 HTML。拒绝重名、空名称/路径、`-` 资源路径、缺参数与超数；名称检查与核心相同。与字体一样，CLI 用流加载并扣除剩余总额度；不先 `ReadAllBytes` 无界读取。禁止输出路径与输入 HTML、任一字体或任一图片路径相同，保留既有路径比较规则、临时文件与覆盖行为，不声称全面阻止符号链接别名。
 
-Node 探针只在现有 `scripts/node_cli_process.mjs` 的通用 shell=false argv 调用中传递显式图片参数，不新增公开 Node 接口。WASM 只扩展私有探针：调用方提供名称和 `Uint8Array`，JS 在打包前先核对数量/名称/单图长度/总额度；.NET 导出再次核对名称数组、打包字节、长度数组的对应关系和总和，再调用同一 `LoadImage`。不增加图片 URL/fetch 入口，不复用现有字体宿主的无界 `response.arrayBuffer()` 读法。CI 宿主从固定本地 fixture 提供测试字节，不是新的公开 JS SDK。调用方已经创建的数组和 interop 分配不能由 loader 追溯约束。私有协议形状/名称错误使用 `B2_INPUT_IMAGES`，JS 打包前额度错误用 `B2_RESOURCE_LIMIT`，直接 .NET 协议额度错误仍为 `FPDF1603`；均不返回 PDF。
+Node 探针只在现有 `scripts/node_cli_process.ts` 的通用 shell=false argv 调用中传递显式图片参数，不新增公开 Node 接口。WASM 只扩展私有探针：调用方提供名称和 `Uint8Array`，JS 在打包前先核对数量/名称/单图长度/总额度；.NET 导出再次核对名称数组、打包字节、长度数组的对应关系和总和，再调用同一 `LoadImage`。不增加图片 URL/fetch 入口，不复用现有字体宿主的无界 `response.arrayBuffer()` 读法。CI 宿主从固定本地 fixture 提供测试字节，不是新的公开 JS SDK。调用方已经创建的数组和 interop 分配不能由 loader 追溯约束。私有协议形状/名称错误使用 `B2_INPUT_IMAGES`，JS 打包前额度错误用 `B2_RESOURCE_LIMIT`，直接 .NET 协议额度错误仍为 `FPDF1603`；均不返回 PDF。
 
 ## 3. 接受的 JPEG 子集
 

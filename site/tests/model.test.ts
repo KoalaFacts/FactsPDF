@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { validateDataset, filterFeatures, counts, safeUrl, parseRoute, routeHash, pageSlice, csv } from '../src/model.mjs';
+import { validateDataset, filterFeatures, counts, safeUrl, parseRoute, routeHash, pageSlice, csv } from '../src/model.ts';
 
-// scripts/validate.mjs locks every byte of the snapshot, so these tests pin only what a wrong edit could
+// scripts/validate.ts locks every byte of the snapshot, so these tests pin only what a wrong edit could
 // change without meaning to: identities, totals, provenance and the search model. Row wording is not pinned.
 const dataset = JSON.parse(readFileSync(new URL('../data/compatibility.json', import.meta.url), 'utf8'));
 const row = (id: string) => dataset.features.find((feature: { id: string }) => feature.id === id);
@@ -78,7 +78,7 @@ test('CSV neutralizes spreadsheet formulas and quotes multi-line values', () => 
 // Use a real ICU locale in a child process, not a patched String method.
 // Windows ignores LANG, so the child process cannot start in a Turkish locale there.
 test('ASCII identifier searches are case-insensitive with Turkish defaults', { skip: process.platform === 'win32' }, () => {
-  const moduleUrl=new URL('../src/model.mjs',import.meta.url).href;
+  const moduleUrl=new URL('../src/model.ts',import.meta.url).href;
   const script=`import {filterFeatures} from ${JSON.stringify(moduleUrl)}; console.log(JSON.stringify({locale:Intl.DateTimeFormat().resolvedOptions().locale,hits:filterFeatures([{id:'css.width',feature:'width'}],{q:'WIDTH'}).length}));`;
   const result=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',script],{encoding:'utf8',env:{...process.env,LANG:'tr_TR.UTF-8',LC_ALL:'tr_TR.UTF-8'}}));
   assert.match(result.locale,/^tr/);

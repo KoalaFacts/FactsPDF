@@ -1,4 +1,4 @@
-import { englishAudit as prior } from './audit-english-compat-site-batch34.mjs';
+import { englishAudit as prior } from './audit-english-compat-site-batch34.ts';
 
 // The 2026-12-01 batch 5 (#415), batch 6 (#416) and #417 compatibility audit. Unchanged strings keep their
 // earlier translation; every new or rewritten string is listed below by its position in collectAuditStrings() order.

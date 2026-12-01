@@ -31,6 +31,7 @@ working in this repository.
 - Builds treat warnings as errors with the .NET recommended analyzers and
   `.editorconfig` code-style rules. Fix warnings at the cause; suppress a rule
   only in source with `#pragma warning disable <id> // reason`.
+- Never check in `.mjs` or `.mts` files. Write `.ts`; Node 24 runs it directly.
 - Extension methods for a type `Xxx` go in a static class named
   `ExtensionsToXxx`, declared in the namespace of `Xxx` (for example
   `ExtensionsToString` in `System`) and disabling IDE0130 in that file.

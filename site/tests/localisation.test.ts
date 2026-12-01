@@ -5,8 +5,8 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const data = JSON.parse(read('../data/compatibility.json'));
 const han = /[\u3400-\u9fff]/u;
 async function localisation() {
-  assert.ok(existsSync(new URL('../src/localisation.mjs', import.meta.url)), 'English audit localisation must be implemented, not only a language button');
-  const module = await import('../src/localisation.mjs');
+  assert.ok(existsSync(new URL('../src/localisation.ts', import.meta.url)), 'English audit localisation must be implemented, not only a language button');
+  const module = await import('../src/localisation.ts');
   return { ...module, ...await module.prepareTranslations(data) };
 }
 test('first paint and no-script fallback are English', () => {

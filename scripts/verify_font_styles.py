@@ -149,7 +149,7 @@ def main():
     parser.add_argument('--api-dll', type=Path, required=True)
     parser.add_argument('--native-cli', type=Path)
     args = parser.parse_args(); manifest = json.loads(args.manifest.read_text())
-    fixtures = json.loads(run('node', 'scripts/wasm_probe/style_fixtures.mjs'))
+    fixtures = json.loads(run('node', 'scripts/wasm_probe/style_fixtures.ts'))
     args.output.mkdir(parents=True, exist_ok=True)
     evidence = {'head': run('git','rev-parse','HEAD').decode().strip(), 'dirty': bool(run('git','status','--porcelain').strip()),
         'fonts': manifest, 'cases': [], 'visualReview': 'pending', 'browser': 'not run by this script'}
