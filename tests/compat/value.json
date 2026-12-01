@@ -1,0 +1,12 @@
+{
+  "value.width.intrinsic": {
+    "table-width-min-content": "<table style=\"width:min-content\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>",
+    "flex-item-min-content": "<div style=\"display:flex\"><div style=\"width:min-content\">a</div></div>",
+    "fit-content-len": "<div style='width:fit-content(50px)'>text</div>",
+    "min-content": "<div style='width:min-content'>text</div>",
+    "columns-min-content": "<div style='columns:2;width:min-content'>text</div>"
+  },
+  "value.background.currentcolor": {
+    "cc-alpha": "<div style='color:rgba(1,2,3,.5);background-color:currentColor'>text</div>"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "html.hr": {
+    "hr-in-caption": "<table><caption>x<hr></caption><tr><td>a</td></tr></table>",
+    "hr-in-h1": "<h1>a<hr>b</h1>",
+    "hr-in-span": "<p><b>a<hr>c</b></p>",
+    "hr-in-pre": "<pre>a<hr>b</pre>",
+    "hr-in-td": "<table><tr><td>a<hr></td></tr></table>",
+    "hr-only-li": "<ul><li><hr></li></ul>",
+    "hr-max-height": "<hr style=\"max-height:10px;height:20px\">",
+    "hr-min-content": "<hr style=\"width:min-content\">",
+    "hr-neg-margin": "<hr style=\"margin:-3px 0\">",
+    "hr-calc": "<hr style=\"margin-top:calc(1px + 2px)\">",
+    "hr-before": "<style>hr::before{content:\"a\"}</style><hr>"
+  },
+  "html.iframe": {
+    "iframe-srcdoc": "<iframe srcdoc=\"x\"></iframe>"
+  },
+  "html.td": {
+    "td-em-width": "<table style=\"\"><tbody><tr><td style=\"width:5em\">a</td><td>b</td></tr></tbody></table>",
+    "td-min-width": "<table style=\"\"><tbody><tr><td style=\"min-width:30px\">a</td><td>b</td></tr></tbody></table>",
+    "td-margin": "<table style=\"\"><tbody><tr><td style=\"margin:3px\">a</td><td>b</td></tr></tbody></table>",
+    "td-radius": "<table style=\"\"><tbody><tr><td style=\"border-radius:3px\">a</td><td>b</td></tr></tbody></table>",
+    "td-outline": "<table style=\"\"><tbody><tr><td style=\"outline:1px solid red\">a</td><td>b</td></tr></tbody></table>"
+  },
+  "html.th": {
+    "th-scope": "<table><tr><th scope=\"col\">a</th></tr></table>"
+  },
+  "html.caption": {
+    "caption-p": "<table><caption><p>a</p></caption><tr><td>a</td></tr></table>",
+    "two-captions": "<table><caption>a</caption><caption>b</caption><tr><td>a</td></tr></table>",
+    "caption-margin": "<table><caption style=\"margin:4px\">a</caption><tr><td>a</td></tr></table>",
+    "caption-height": "<table><caption style=\"height:10px\">a</caption><tr><td>a</td></tr></table>"
+  },
+  "html.tr": {
+    "tr-pct-height": "<table><tr style=\"height:10%\"><td>a</td></tr></table>"
+  },
+  "html.tfoot": {
+    "tfoot-border": "<table><tfoot style=\"border:1px solid red\"><tr><td>a</td></tr></tfoot></table>",
+    "tfoot-two": "<table><tbody><tr><td>a</td></tr></tbody><tfoot><tr><td>a</td></tr></tfoot><tfoot><tr><td>a</td></tr></tfoot></table>"
+  },
+  "html.table": {
+    "table-pct-height": "<table style=\"height:50%\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>",
+    "table-margin": "<table style=\"margin:0 10px\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>"
+  },
+  "html.menu": {
+    "menu-start": "<menu start=\"3\"><li>a</li></menu>",
+    "menu-type": "<menu type=\"square\"><li>a</li></menu>",
+    "menu-li-value": "<menu><li value=\"3\">a</li></menu>",
+    "menu-deep": "<menu><li>a<menu><li>b<menu><li>c</li></menu></li></menu></li></menu>"
+  },
+  "html.li": {
+    "li-value-big": "<ol><li value=\"1000000\">a</li></ol>",
+    "li-table": "<ul><li><table><tr><td>a</td></tr></table></li></ul>"
+  },
+  "html.ol": {
+    "ol-start-big": "<ol start=\"1000000\"><li>a</li></ol>"
+  },
+  "html.q": {
+    "q-fr": "<p lang=\"fr\"><q>x</q></p>"
+  },
+  "html.summary": {
+    "summary-pos-out": "<details open><summary style=\"list-style-position:outside\">a</summary></details>",
+    "summary-disc": "<details open><summary style=\"list-style-type:disc\">a</summary></details>",
+    "webkit-marker": "<style>summary::-webkit-details-marker{color:red}</style><details open><summary>a</summary></details>",
+    "summary-marker": "<style>summary::marker{color:red}</style><details open><summary>a</summary></details>"
+  },
+  "html.custom-elements": {
+    "custom-flex": "<style>x-a{display:flex}</style><x-a>a</x-a>",
+    "custom-contents": "<style>x-a{display:contents}</style><x-a>a</x-a>"
+  },
+  "html.span": {
+    "span-painted-box": "<p><span style=\"background:yellow;border:1px solid red;padding:2px\">a</span></p>",
+    "span-radius": "<p><span style=\"border-radius:3px;border:1px solid red\">a</span></p>",
+    "span-outline": "<p><span style=\"outline:1px solid red\">a</span></p>",
+    "span-bg-in-flex": "<div style=\"display:flex\"><p><span style=\"background:red\">a</span></p></div>"
+  }
+}
