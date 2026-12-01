@@ -1,4 +1,4 @@
-import { sourceDigest, englishAudit } from './audit-english-gaps-full.ts';
+import { sourceDigest, englishAudit } from './audit-english.ts';
 import { diagnosticEnglish } from './diagnostic-english.ts';
 
 export const auditFields = ['feature','scope','limitations','stage','applicability','planning_bucket','evidence_level','test_reference'];

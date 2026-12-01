@@ -61,8 +61,8 @@ scheduled task's prompt.
    browser suite the hosted `verify-build` job runs: `npm run build &&
    PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome | head -1) npx playwright test`
    (status changes move search pages and record counts it pins); Can I
-   Render data changes need a new chained English translation layer
-   (`docs/compatibility-site.md`) plus updated snapshot pins.
+   Render data changes go through `site/scripts/update-records.ts`
+   (`docs/compatibility-site.md`).
 
 ## Ledger
 `docs/mvp-roadmap.md` (work-item table). Update it in every PR.

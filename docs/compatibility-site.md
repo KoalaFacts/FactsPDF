@@ -30,17 +30,15 @@ exports are unchanged, examples are labelled as verbatim source, and a
 translation never removes a limitation or turns unverified support into
 support.
 
-Translations are chained layers under `site/src/audit-english-*.ts`. The
-current layer is the one `site/src/localisation.ts` imports. Above the base
-`audit-english.ts`, each layer builds on earlier ones (usually one: it checks
-its length and replaces, remaps or inserts strings by source-text index) and
-declares a new `sourceDigest`. The page refuses to load, with no Chinese
+Every translation is in `site/src/audit-english.ts`, in the order of
+`collectAuditStrings()`, with the `sourceDigest` of the text it translates. The page refuses to load, with no Chinese
 fallback, unless the SHA-256 of the JSON array of ordered strings returned
 by `collectAuditStrings()` matches that digest and the counts agree. When audit
-text changes, add a new layer and update its digest together with the
-translations; never change the digest alone to silence a failure.
-`node site/scripts/update-records.ts <edits.json>` does that: it applies reviewed
-source and English edits together, writes the layer and updates the digests.
+text changes, change its English with it through
+`node site/scripts/update-records.ts <edits.json>`, which applies reviewed source
+and English edits together and updates the digests; never change the digest
+alone to silence a failure. The layer files that entries below name are the
+earlier form of these translations, kept in the git history.
 `site/tests/localisation.test.ts` checks coverage, source preservation,
 diagnostic anchors and stale-text rejection. The ordinary browser suites run
 with Chinese stored as the locale (`site/playwright.config.js`), so Chinese
@@ -468,7 +466,7 @@ full 45, partial 271, none 94, unknown 6, n/a 2 to full 84, partial 299, none 30
 n/a 2 (418 records; `accepted_css_property_count` unchanged); the `FPDF1102` search now
 finds 17 records. Current dataset SHA-256:
 `83de05e3fd0abfbf8089144391bed5821391d169dfd84e68145151fd8cd74f42`; English layer
-`site/src/audit-english-compat-site-audit.ts`, ordered source-text SHA-256
+`audit-english-compat-site-audit.ts`, ordered source-text SHA-256
 `b86f6d4674139698bc7a64c80749a19fffe896424f3820ba3ff7a13aac41d99f` (1,023 strings). The
 entries below describe the state at their own dates.
 
@@ -509,7 +507,7 @@ partial 299, none 30, unknown 3, n/a 2 to full 89, partial 299, none 25, unknown
 records; (full + partial) / applicable 388 / 416, (full + 0.5 partial) / applicable 57.3%, from
 56.1%); the `FPDF1102` search now finds 14 records. Current dataset SHA-256:
 `1455b35625ffd596423ed1ef9f7fcf6cecf42015df053439ec4029891a07727b`; English layer
-`site/src/audit-english-compat-site-batch34.ts`, ordered source-text SHA-256
+`audit-english-compat-site-batch34.ts`, ordered source-text SHA-256
 `560c97036470fe838ca666b1b04aa4ade1db2ce3f3f6a266d0c5aa1d3b981b43` (1,061 strings, 197 new or
 rewritten). The entries below describe the state at their own dates.
 
@@ -526,7 +524,7 @@ start tag), `min-width`/`max-width` limit a table's used width, and an author `p
 list replaces its marker gutter. No status or count moves (full 45, partial 270, none 95;
 418 records, 52 accepted CSS property names unchanged). Current dataset SHA-256:
 `b1175e63176b88451f200e2ed64f87d28482f1c88b4e9d6016d237c2d6b4bc52`; English layer
-`site/src/audit-english-cell-placement.ts`, ordered source-text SHA-256
+`audit-english-cell-placement.ts`, ordered source-text SHA-256
 `ec32e9e8abb49946aecda0f7381a9c0b237a65fad2950595b281cf27a56a4e8f`. The entries below
 describe the state at their own dates.
 
@@ -541,7 +539,7 @@ annotation and a warning. No status or count moves (full 45, partial 270, none 9
 52 accepted CSS property names unchanged). Dataset SHA-256 (LF bytes, as
 `git show :site/data/compatibility.json` prints them):
 `88a2d77651036388502b66ae04bf3e054f89aead39573562e454bf44d3cb4be1`; English layer
-`site/src/audit-english-nested-tables.ts`, ordered source-text SHA-256
+`audit-english-nested-tables.ts`, ordered source-text SHA-256
 `a7f0ad66cac08b0986ca75f7a64ba65cd76c1609913644a1924ca8f35bcc8ef2`. The entries below
 describe the state at their own dates.
 ## The user-agent stylesheet
@@ -555,7 +553,7 @@ Chrome's `hr` bevel, `big`) and `line-height:normal` reads the first font's metr
 replaced in place, so no count or status moves (full 45, partial 271, none 94; 418 records, 52 accepted CSS property
 names unchanged). Current dataset SHA-256:
 `0a81c02cebb762a7246948473a4d666535f5d95e9118a3ec0bbfc324ddd9d717`; English layer
-`site/src/audit-english-ua-stylesheet.ts`, ordered source-text SHA-256
+`audit-english-ua-stylesheet.ts`, ordered source-text SHA-256
 `c1540c492087eb7783f7d259e4d73e171425fb7e4faa223f8b50cabc518bcc38`. The older entries below describe the state at
 their own dates.
 
@@ -568,7 +566,7 @@ into the longhands at its position in the cascade, resets the ones it does not m
 271, none 94; 418 records, 52 accepted CSS property names unchanged. Dataset SHA-256 (LF bytes, as
 `git show :site/data/compatibility.json` prints them):
 `dd9a7e03cfeb2573ae3ccaba89d6847858e3dca099ac41f1f50edb287160b1c1`; English layer
-`site/src/audit-english-font-shorthand.ts`, ordered source-text SHA-256
+`audit-english-font-shorthand.ts`, ordered source-text SHA-256
 `493abbc2ebbdd395627b1e4a10871086b14368c3aca35ad7e0ae05426de9337d`. The entries below
 describe the state at their own dates.
 
@@ -584,7 +582,7 @@ and flat table-cell paragraphs accept padding. No status or count moves (full 45
 partial 270, none 95; 418 records, 52 accepted CSS property names unchanged). Dataset
 SHA-256 at that change:
 `2370775838a4cc98c2697526e15761d12a4ca70f977ad19c6d9f3d9c32f1eeb7`; English layer
-`site/src/audit-english-block-margins.ts`, ordered source-text SHA-256
+`audit-english-block-margins.ts`, ordered source-text SHA-256
 `9c26a2cf4c6ebe808d6f4b5565f1ae2fb6329b4a9e3ef3e1048e714a8b366777`. The older entries
 below describe the state at their own dates.
 
@@ -603,7 +601,7 @@ uses an independently authored [fixed-spacer oracle](../examples/report-panel-ve
 The existing 418 stable records and 52 accepted CSS property names are
 preserved. Five scoped margin rows are revised; the remaining 413 records
 are not re-scored. English content is bound to the new source text through
-`site/src/audit-english-panel-vertical.ts`; raw JSON/CSV, status identities,
+`audit-english-panel-vertical.ts`; raw JSON/CSV, status identities,
 code examples and evidence links retain their provenance. Historical
 horizontal-only snapshot hashes above are not the new snapshot digest.
 Exact-head CI, Native AOT checks, independent review and human PDF approval
@@ -854,42 +852,42 @@ again when `colspan` joins automatic layout, and with the `<col>`, `<td>` and `<
 when `col` and cell widths join it.
 Current dataset SHA-256:
 `b68b389e20fb1a7b6b80143d561fbbfa9bfdf9da202488606909bd7a4f0fc9db`; English
-layer `site/src/audit-english-auto-table-layout.ts`, ordered source-text
+layer `audit-english-auto-table-layout.ts`, ordered source-text
 `55e91c973e3287cb768e4691ec7c4c39e0b3e535217b42436e836c7db6c6fe1b`; English
-layer `site/src/audit-english-auto-table-colspan.ts`, ordered source-text
+layer `audit-english-auto-table-colspan.ts`, ordered source-text
 `98496c6a4e19439271a5da1cc2dcce1f6ff07b0926b2920db4bb02011de29693`; English
-layer `site/src/audit-english-auto-table-mixed-widths.ts`, ordered source-text
+layer `audit-english-auto-table-mixed-widths.ts`, ordered source-text
 Current dataset SHA-256:
 `2313f1681399fdba2296881a8432613a385ebf2903dbf83b601813b380c41061`; English
-layer `site/src/audit-english-auto-table-mixed-widths.ts`, ordered source-text
+layer `audit-english-auto-table-mixed-widths.ts`, ordered source-text
 SHA-256 `77f6f97c239f100c6a981304111639ac6cef386dd1c98b25c44b91d7c19fa210`.
 
 The `functions.var` limitation is replaced in place to name the `MaxCssCustomProperties` budget (default 4,096 distinct names); no status or count moves. Current dataset SHA-256:
 `d4840b6ec1dd2ef0c0557568d7d95d9144318bb2996e9eb92013fb871e6405af`; English
-layer `site/src/audit-english-custom-property-budget.ts`, ordered source-text
+layer `audit-english-custom-property-budget.ts`, ordered source-text
 SHA-256 `535a15b0ccf49e383667b29ca0e11fa33aef41f33c5317687f285ee823a36e72`.
 
 The integrated strict/non-strict CSS, table row details, captions and collapsed borders, inline svg, inline replaced elements, structural pseudo-classes, orphans/widows, flex, `::before`/`::after` and grid branches (R5df–R5do) update their rows together: `css.grid`, `css.grid-template-columns`, `css.grid-template-rows`, `css.grid-area`, `css.grid-column`, `css.grid-row` and `selector.logical` move from none to partial, `selector.pseudo` gains the structural pseudo-classes, and every other changed string is replaced in place (full 45, partial 270, none 95). Their per-branch English layers are folded into one chained layer. Current dataset SHA-256:
 `8a5d77cfd1327babc9490fabefb235d6a10f342599e26e6e56cc2d3bc8b3f858`; English
-layer `site/src/audit-english-integrated-features.ts`, ordered source-text
+layer `audit-english-integrated-features.ts`, ordered source-text
 SHA-256 `8a4070b56fb2a1b941b3168f04e19c4aa0c521b2c4b66a5897e6a12dcf06261d`.
 
 The `html.tbody`, `html.html` and `html.body` limitations are replaced in place for the implied `tbody`, the `html` canvas background and the shrinking flex-item `body`; no status or count moves. Current dataset SHA-256:
 `52c2327ebdd267b16b8c5f41121b5be1a20c4afcb8dd9c5a55b687f3d33f53fa`; English
-layer `site/src/audit-english-implied-tbody-canvas.ts`, ordered source-text
+layer `audit-english-implied-tbody-canvas.ts`, ordered source-text
 SHA-256 `26bbe810b9dac052ed4de99c773f8b36359f5c3371fd338097c11e8b0259b159`.
 
 Batch 5 (`094461c6eb98a6f85b4593fd0e4ccaa7a739cf1b`, #415, waves C5/C12/C13/C6), Batch 6 (`c9003d62a23d132a2d36f17599e56c1a48a6ee3c`, #416, waves C10/C11/C15/C16) and PR #417 (`0292312673bdc13908ce9ddabc99cdb3fb5aef30`) update the compatibility snapshot to `audit-2026-12-01.compat-site-batch56`: `text.font-shaping` and `value.width.intrinsic` move from `none` to `partial` (full 86, partial 304, none 23, unknown 3, n/a 2), `overflow-clip-margin`, `grid-template`, `grid`, `column-rule-width` and `column-rule-color` take accepted CSS property names from 414 to 419, and cross-row contradictions across typography, tables, lists/counters/::marker/quotes, inline-blocks, borders/outlines, sizing/overflow, paged media, grid and multi-column are cleared. Dataset SHA-256:
 `18f3c624aed37bd0d9d7f68e7f9b3bf4a8f76ad1d962fa134532d50664cd148e`; English
-layer `site/src/audit-english-compat-site-batch56.ts`, ordered source-text
+layer `audit-english-compat-site-batch56.ts`, ordered source-text
 SHA-256 `248199ddc98d21fc8ef70a0e07a1588986010f55d455b65b1a3c891b768922f8`.
 
 The `css.overflow` rows record that cells clip (R5fh), and the `css.columns` rows name the overflowing fixed-height box that fails `FPDF1302`; no status or count moves. Dataset SHA-256:
 `22657cf5e4d70d6b5a190d8643aa65439b2b36d3c1552c48728f7f6a68522398`; English
-layer `site/src/audit-english-cell-overflow.ts`, ordered source-text
+layer `audit-english-cell-overflow.ts`, ordered source-text
 SHA-256 `9c472c21e0cd459d5b9ddd27daff5c5b60b936cbe38895af096beeb64ddecef2`.
 
 `css.gap`, `css.row-gap`, `css.column-gap` and `css.empty-cells` move from partial to full on their Chromium-compared cases (R5fi; full 90, partial 300, none 23, unknown 3, n/a 2), and `grid-gap`, `grid-row-gap` and `grid-column-gap` take accepted CSS property names from 419 to 422. Dataset SHA-256:
 `e4622169079d1ba98e256d2fab17562f067f3220ea64d001bdb65f8ba14c09d5`; English
-layer `site/src/audit-english-gaps-full.ts`, ordered source-text
+layer `audit-english-gaps-full.ts`, ordered source-text
 SHA-256 `916b0fd9091433ac2d1d0f76318f2cfbfc3620ed83048b74c6ed78344d8e851e`.
