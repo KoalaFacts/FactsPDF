@@ -48,6 +48,26 @@ details, bilingual search, preference persistence, blocked storage, failure
 recovery and unchanged raw downloads. No translation service, tracking, dependency or runtime network
 call is used.
 
+## Rendering cases
+
+`tests/compat/*.json` holds HTML cases per record ID. `tools/compat-render` renders
+each with the FactsPDF CLI and with the Chromium Playwright pins, rasterises both
+PDFs with pdf.js and compares them: a page is the same when every pixel lies in the
+other page's colours within one point. The `compat-render.yml` workflow runs it.
+
+```sh
+npm ci --prefix tools/compat-render
+npx --prefix tools/compat-render playwright install chromium
+dotnet build src/FactsPDF.Cli -c Release
+node tools/compat-render/run.ts --cli src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli
+```
+
+`tests/compat/known-gaps.json` lists every case that is not the same, with the FPDF
+code or `differs` and a reason. An unlisted gap fails, and so does a listed case that
+has become the same, so the list only shrinks. A record marked full cannot have a
+gap, and one marked none cannot match everywhere. Before a record's status or limits
+change, add or update its cases; the record text states what they show.
+
 ## Pages publisher
 
 Public site: <https://koalafacts.github.io/FactsPDF/>.

@@ -1,0 +1,7 @@
+{
+  "text.font-shaping": {
+    "ligatures": "<div style='font-variant-ligatures:none'>text</div>",
+    "features": "<div style='font-feature-settings:\"liga\" 0'>text</div>",
+    "arabic": "<p>مرحبا</p>"
+  }
+}

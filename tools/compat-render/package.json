@@ -1,0 +1,17 @@
+{
+  "name": "factspdf-compat-render",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test *.test.ts",
+    "compare": "node run.ts"
+  },
+  "devDependencies": {
+    "dejavu-fonts-ttf": "2.37.3",
+    "pdfjs-dist": "6.4.299",
+    "playwright": "1.64.0"
+  }
+}

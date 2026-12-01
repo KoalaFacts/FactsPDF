@@ -1,0 +1,188 @@
+{
+  "css.height": {
+    "td-pct-height": "<table style=\"\"><tbody><tr><td style=\"height:10%\">a</td><td>b</td></tr></tbody></table>",
+    "flex-item-pct-height": "<div style=\"display:flex\"><div style=\"height:50%\">a</div></div>",
+    "height-pct": "<div style=\"height:200px\"><div style=\"height:50%\">a</div></div>"
+  },
+  "css.vertical-align": {
+    "td-valign-baseline": "<table style=\"\"><tbody><tr><td style=\"vertical-align:baseline\">a</td><td>b</td></tr></tbody></table>",
+    "td-valign-2px": "<table style=\"\"><tbody><tr><td style=\"vertical-align:2px\">a</td><td>b</td></tr></tbody></table>",
+    "inline-block-super": "<p>a<span style=\"display:inline-block;vertical-align:super\">x</span></p>",
+    "valign-sub": "<p>a<span style=\"vertical-align:sub\">x</span></p>",
+    "valign-calc": "<p>a<span style=\"vertical-align:calc(1px + 2px)\">x</span></p>"
+  },
+  "css.overflow": {
+    "td-overflow": "<table style=\"\"><tbody><tr><td style=\"overflow:hidden\">a</td><td>b</td></tr></tbody></table>",
+    "scroll": "<div style='overflow:scroll'>text</div>",
+    "overflow-hidden": "<div style='overflow:hidden;height:20px'>text</div>",
+    "clip-margin": "<div style='overflow:clip;overflow-clip-margin:5px'>text</div>",
+    "block-hidden": "<div style='height:20px;width:60px;overflow:hidden'><div style='height:60px;width:200px;background:#c00'>a</div></div><p>b</p>",
+    "block-visible": "<div style='height:20px;width:60px'><div style='height:60px;width:200px;background:#c00'>a</div></div>",
+    "td-hidden": "<table style='table-layout:fixed;width:80px'><tr><td style='overflow:hidden'><div style='width:200px;background:#c00'>a</div></td></tr></table>",
+    "td-clip": "<table style='table-layout:fixed;width:80px'><tr><td style='overflow:clip'><div style='width:200px;background:#c00'>a</div></td></tr></table>",
+    "td-visible": "<table style='table-layout:fixed;width:80px'><tr><td><div style='width:200px;background:#c00'>a</div></td></tr></table>",
+    "td-hidden-word": "<table style='table-layout:fixed;width:80px'><tr><td style='overflow:hidden'>unbreakableunbreakable</td><td>next</td></tr></table>"
+  },
+  "css.caption-side": {
+    "caption-bottom": "<table><caption style=\"caption-side:bottom\">a</caption><tr><td>a</td></tr></table>"
+  },
+  "css.break-before": {
+    "tr-avoid": "<table><tr style=\"break-before:avoid\"><td>a</td></tr></table>",
+    "break-cell-p": "<table><tr><td><p style=\"break-before:page\">a</p></td></tr></table>",
+    "td-break": "<table style=\"\"><tbody><tr><td style=\"break-before:page\">a</td><td>b</td></tr></tbody></table>"
+  },
+  "css.break-inside": {
+    "tbody-break-inside": "<table><tbody style=\"break-inside:avoid\"><tr><td>a</td></tr></tbody></table>",
+    "inside-span": "<p><span style=\"break-inside:avoid\">a</span></p>"
+  },
+  "css.min-height": {
+    "table-min-height": "<table style=\"min-height:20px\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>",
+    "table-max-height": "<table style=\"max-height:20px\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>"
+  },
+  "css.padding": {
+    "td-pct-padding": "<table style=\"\"><tbody><tr><td style=\"padding:5%\">a</td><td>b</td></tr></tbody></table>",
+    "padding-calc": "<div style='padding:calc(1px + 2px)'>text</div>"
+  },
+  "css.border-spacing": {
+    "border-spacing-2": "<table style=\"border-spacing:2px 4px\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>"
+  },
+  "css.empty-cells": {
+    "empty-cells-hide": "<table style=\"empty-cells:hide\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>"
+  },
+  "css.border-collapse": {
+    "col-border": "<table style=\"border-collapse:collapse\"><colgroup><col style=\"border:1px solid red\"></colgroup><tr><td>a</td></tr></table>",
+    "collapse-double": "<table style=\"border-collapse:collapse;border:3px double red\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>"
+  },
+  "css.list-style": {
+    "list-style-image": "<ul style='list-style-image:url(a.png)'><li>a</li></ul>",
+    "list-style-three": "<ul style='list-style:square inside url(a.png)'><li>a</li></ul>",
+    "list-style-on-div": "<div style='list-style:square'>text</div>"
+  },
+  "css.list-style-position": {
+    "ls-position-div": "<div style='list-style-position:inside'>text</div>"
+  },
+  "css.list-style-type": {
+    "roman-4000": "<ol type=\"I\" start=\"4000\"><li>a</li></ol>",
+    "counter-style": "<style>@counter-style x{system:cyclic;symbols:\"a\"}</style><p>a</p>"
+  },
+  "css.quotes": {
+    "q-none": "<p style='quotes:none'><q>a</q></p>"
+  },
+  "css.display": {
+    "display-contents": "<div style='display:contents'>text</div>",
+    "display-table": "<div style='display:table'>text</div>",
+    "run-in": "<div style='display:run-in'>text</div>",
+    "ruby": "<div style='display:ruby'>text</div>",
+    "inline-grid": "<div style='display:inline-grid'>text</div>",
+    "inline-block": "<p>a<span style=\"display:inline-block;width:40px;height:10px;background:red\">x</span></p>"
+  },
+  "css.page-break-before": {
+    "pbreak-always": "<div style='page-break-before:always'>text</div>"
+  },
+  "css.max-height": {
+    "flex-max-height": "<div style='display:flex;max-height:100px'>text</div>",
+    "flex-item-max-height": "<div style=\"display:flex\"><div style=\"max-height:30px\">a</div></div>"
+  },
+  "css.border-radius": {
+    "radius-pct": "<div style='border-radius:5%'>text</div>",
+    "radius-slash": "<div style='border-radius:5px/4px'>text</div>",
+    "radius-em": "<div style='border-radius:1em;border:1px solid red'>text</div>",
+    "radius-dashed": "<div style='border-radius:4px;border:1px dashed red'>text</div>",
+    "radius-big": "<div style='border-radius:100pt;background:red'>text</div>"
+  },
+  "css.border-style": {
+    "dotted-double": "<div style='border-style:dotted double;border-width:3px'>text</div>",
+    "dashed-double": "<div style='border-style:dashed double;border-width:3px'>text</div>"
+  },
+  "css.border": {
+    "cell-p-border": "<table><tr><td><p style=\"border:1px solid red\">a</p></td></tr></table>"
+  },
+  "css.background-color": {
+    "cell-p-bg": "<table><tr><td><p style=\"background:red\">a</p></td></tr></table>",
+    "gradient": "<div style='background:linear-gradient(red,blue)'>text</div>",
+    "bg-alpha": "<div style='background-color:rgba(1,2,3,.5)'>text</div>"
+  },
+  "css.outline": {
+    "outline-em": "<div style='outline:1em solid red'>text</div>",
+    "outline-auto": "<div style='outline:auto'>text</div>",
+    "outline-groove-cc": "<div style='outline:3px groove currentColor'>text</div>",
+    "outline-groove": "<div style='outline:3px groove red'>text</div>",
+    "outline-ul": "<ul style='outline:1px solid red'><li>a</li></ul>",
+    "outline-offset-em": "<div style='outline:1px solid red;outline-offset:1em'>text</div>",
+    "outline-reset-span": "<p><span style=\"outline:none\">a</span></p>",
+    "outline-rounded": "<div style='outline:1px solid red;border-radius:4px'>text</div>"
+  },
+  "css.letter-spacing": {
+    "spacing-neg": "<div style='letter-spacing:-1px'>text</div>",
+    "spacing-pct": "<div style='letter-spacing:5%'>text</div>"
+  },
+  "css.font-kerning": {
+    "kerning": "<div style='font-kerning:normal'>text</div>"
+  },
+  "css.content": {
+    "content-url": "<style>p::before{content:url(a.png)}</style><p>a</p>",
+    "content-alt": "<style>p::before{content:\"a\" / \"b\"}</style><p>a</p>",
+    "content-attr": "<style>p::before{content:attr(title)}</style><p>a</p>",
+    "content-counter": "<style>p::before{content:counter(x)}</style><p>a</p>"
+  },
+  "css.counter-reset": {
+    "reversed": "<div style='counter-reset:reversed(x)'>text</div>",
+    "list-item-reset": "<ol style='counter-reset:list-item 3'><li>a</li></ol>"
+  },
+  "css.margin-top": {
+    "margin-neg": "<p style='margin-top:-5px'>text</p>",
+    "margin-calc": "<p style='margin-top:calc(1px + 2px)'>text</p>",
+    "margin-v-auto": "<p style='margin-top:auto'>text</p>",
+    "html-margin": "<style>html{margin:5px}</style><p>a</p>",
+    "list-p-pct-margin": "<ul><li><p style=\"margin-top:5%\">a</p></li></ul>"
+  },
+  "css.margin-left": {
+    "td-p-margin": "<table><tr><td><p style=\"margin-left:5px\">a</p></td></tr></table>"
+  },
+  "css.justify-content": {
+    "space-around-over": "<div style=\"display:flex;width:50px;justify-content:space-around\"><div style=\"flex:none;width:40px\">a</div><div style=\"flex:none;width:40px\">a</div></div>"
+  },
+  "css.flex-shrink": {
+    "no-shrink-over": "<div style=\"display:flex;width:50px\"><div style=\"flex:none;width:40px\">a</div><div style=\"flex:none;width:40px\">a</div></div>"
+  },
+  "css.align-items": {
+    "wrap-rev-last": "<div style='display:flex;flex-wrap:wrap-reverse;align-items:last baseline'>text</div>"
+  },
+  "css.grid-template-columns": {
+    "subgrid": "<div style='display:grid;grid-template-columns:subgrid'>text</div>"
+  },
+  "css.grid": {
+    "grid-template": "<div style='display:grid;grid-template:\"a b\" 20px / 1fr 1fr'>text</div>",
+    "grid-sh": "<div style='display:grid;grid:auto-flow / 1fr 1fr'>text</div>",
+    "grid-p": "<p style='display:grid'>text</p>"
+  },
+  "css.columns": {
+    "columns": "<div style='columns:2'>text</div>",
+    "balance-all": "<div style='columns:2;column-fill:balance-all'>text</div>",
+    "rule-groove": "<div style='columns:2;column-rule:3px groove red'>text</div>",
+    "columns-p": "<p style='columns:2'>text</p>",
+    "nested-col": "<div style=\"columns:2\"><div style=\"columns:2\">a</div></div>",
+    "forced-in-col": "<div style=\"columns:2\"><div>b</div><div style=\"break-before:page\">a</div></div>",
+    "columns-row-gap": "<div style='columns:2;row-gap:3px'>text</div>",
+    "column-rule": "<div style='columns:2;column-rule:1px solid red'>text</div>"
+  },
+  "css.orphans": {
+    "orphans-calc": "<p style='orphans:calc(1 + 1)'>text</p>",
+    "orphans-span": "<p><span style=\"orphans:3\">a</span></p>",
+    "orphans-big": "<p style='orphans:99999'>text</p>"
+  },
+  "css.position": {
+    "position-abs": "<div style='position:absolute'>text</div>"
+  },
+  "css.writing-mode": {
+    "vertical-rl": "<div style='writing-mode:vertical-rl'>text</div>"
+  },
+  "css.text-decoration": {
+    "deco-double": "<p style='text-decoration:underline double'>text</p>",
+    "deco-wavy": "<p style='text-decoration:underline wavy'>text</p>",
+    "deco-offset-25pt": "<p style='text-decoration:underline;text-underline-offset:25pt'>text</p>",
+    "deco-from-font": "<p style='text-decoration:underline from-font'>text</p>",
+    "deco-pct": "<p style='text-decoration:underline;text-decoration-thickness:10%'>text</p>",
+    "deco-neg-offset": "<p style='text-decoration:underline;text-underline-offset:-2pt'>text</p>"
+  }
+}

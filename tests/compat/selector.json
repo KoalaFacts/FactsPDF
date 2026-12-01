@@ -1,0 +1,12 @@
+{
+  "selector.pseudo-element": {
+    "before-table": "<style>p::before{content:\"a\";display:table}</style><p>a</p>",
+    "before-block-p": "<style>p::before{content:\"a\";display:block}</style><p>a</p>",
+    "before-grid": "<style>div::before{content:\"a\";display:grid}</style><div>a</div>",
+    "before-padding": "<style>p::before{content:\"a\";padding:2px}</style><p>a</p>",
+    "first-line": "<style>p::first-line{color:red}</style><p>a</p>",
+    "before-hover": "<style>p::before:hover{color:red}</style><p>a</p>",
+    "marker-width": "<style>li::marker{width:3px}</style><ul><li>a</li></ul>",
+    "marker-color": "<style>li::marker{color:red;content:\"- \"}</style><ul><li>a</li></ul>"
+  }
+}

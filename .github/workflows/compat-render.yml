@@ -1,0 +1,45 @@
+name: FactsPDF Can I Render cases against Chromium
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: factspdf-compat-render-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.403'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install the pinned Chromium, pdf.js and fonts
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
+          python3 scripts/verify_playwright_apt_scope.py tools/compat-render/node_modules/playwright/cli.js
+          python3 scripts/ubuntu_packages.py playwright tools/compat-render/node_modules/playwright/cli.js
+          cd tools/compat-render && npx playwright install chromium
+      - name: Prove the comparison logic
+        run: npm test --prefix tools/compat-render
+      - name: Build the FactsPDF CLI
+        run: dotnet build src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release
+      - name: Compare every case with Chromium
+        run: node tools/compat-render/run.ts --cli src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli --out artifacts/compat-render
+      - name: Keep both PDFs of the cases that differ
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-render
+          path: artifacts/compat-render/
+          if-no-files-found: ignore
+          retention-days: 14

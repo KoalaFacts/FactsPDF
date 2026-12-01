@@ -1,0 +1,13 @@
+{
+  "rule.page": {
+    "page-nth": "<style>@page :nth(2){margin:1cm}</style><p>a</p>",
+    "page-named": "<style>@page x{margin:1cm}</style><p>a</p>",
+    "page-first-margin": "<style>@page :first{margin:1cm}</style><p>a</p>",
+    "page-corner": "<style>@page{@top-left-corner{content:\"a\"}}</style><p>a</p>",
+    "page-side": "<style>@page{@left-top{content:\"a\"}}</style><p>a</p>",
+    "page-color": "<style>@page{color:red}</style><p>a</p>",
+    "page-attr": "<style>@page{@top-left{content:attr(x)}}</style><p>a</p>",
+    "page-center": "<style>@page{margin:2cm;@top-center{content:counter(page)}}</style><p>a</p>",
+    "page-roman": "<style>@page{margin:2cm;@top-center{content:counter(page,upper-roman)}}</style><p>a</p>"
+  }
+}

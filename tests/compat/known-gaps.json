@@ -1,0 +1,494 @@
+{
+  "attr.15/rowspan": {
+    "outcome": "FPDF1103",
+    "reason": "Attribute 'rowspan' is not supported."
+  },
+  "css.align-items/wrap-rev-last": {
+    "outcome": "FPDF1201",
+    "reason": "last baseline alignment in a wrap-reverse flex container is not supported."
+  },
+  "css.background-color/cell-p-bg": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'background' is not supported on table cell paragraphs."
+  },
+  "css.background-color/gradient": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "css.border-collapse/col-border": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'border' is not supported on this table element."
+  },
+  "css.border-collapse/collapse-double": {
+    "outcome": "FPDF1201",
+    "reason": "double, groove, ridge, inset and outset borders are not supported in a border-collapse:collapse table."
+  },
+  "css.border-radius/radius-big": {
+    "outcome": "FPDF1202",
+    "reason": "border-radius requires zero or a 0.25pt-72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+  },
+  "css.border-radius/radius-dashed": {
+    "outcome": "FPDF1201",
+    "reason": "Rounded report boxes require an equally thick, single-colour solid border on all four sides."
+  },
+  "css.border-radius/radius-pct": {
+    "outcome": "FPDF1202",
+    "reason": "border-radius requires zero or a 0.25pt-72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+  },
+  "css.border-radius/radius-slash": {
+    "outcome": "FPDF1202",
+    "reason": "CSS terms require whitespace separators."
+  },
+  "css.border-style/dotted-double": {
+    "outcome": "FPDF1201",
+    "reason": "A dotted border side cannot share a box with a double, groove, ridge, inset or outset side."
+  },
+  "css.border/cell-p-border": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'border' is not supported on table cell paragraphs."
+  },
+  "css.break-before/break-cell-p": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'break-before' is not supported on table cell paragraphs."
+  },
+  "css.break-before/tr-avoid": {
+    "outcome": "FPDF1202",
+    "reason": "break-before/break-after:avoid is not supported on table rows; use auto or page."
+  },
+  "css.break-inside/inside-span": {
+    "outcome": "FPDF1201",
+    "reason": "break-inside is supported on panels, paragraphs, headings, lists, list items, tables and table rows (tr, thead), not on this element."
+  },
+  "css.break-inside/tbody-break-inside": {
+    "outcome": "FPDF1201",
+    "reason": "break-inside is supported on panels, paragraphs, headings, lists, list items, tables and table rows (tr, thead), not on this element."
+  },
+  "css.columns/balance-all": {
+    "outcome": "FPDF1202",
+    "reason": "column-fill supports auto and balance."
+  },
+  "css.columns/columns-p": {
+    "outcome": "FPDF1201",
+    "reason": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+  },
+  "css.columns/forced-in-col": {
+    "outcome": "FPDF1201",
+    "reason": "A forced page break inside a multi-column container is not supported."
+  },
+  "css.columns/nested-col": {
+    "outcome": "FPDF1201",
+    "reason": "A multi-column container inside another multi-column container is not supported."
+  },
+  "css.columns/rule-groove": {
+    "outcome": "FPDF1202",
+    "reason": "column-rule-style supports none, hidden, solid, dashed, dotted and double."
+  },
+  "css.content/content-alt": {
+    "outcome": "FPDF1202",
+    "reason": "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported."
+  },
+  "css.content/content-url": {
+    "outcome": "FPDF1202",
+    "reason": "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported."
+  },
+  "css.counter-reset/list-item-reset": {
+    "outcome": "FPDF1201",
+    "reason": "Changing the list-item counter is supported only with counter-increment or counter-set on a list item."
+  },
+  "css.counter-reset/reversed": {
+    "outcome": "FPDF1202",
+    "reason": "Counter properties take none or counter names with optional integers."
+  },
+  "css.display/display-contents": {
+    "outcome": "FPDF1202",
+    "reason": "Report display supports only block, flex, grid and none."
+  },
+  "css.display/display-table": {
+    "outcome": "FPDF1202",
+    "reason": "Report display supports only block, flex, grid and none."
+  },
+  "css.display/ruby": {
+    "outcome": "FPDF1202",
+    "reason": "Report display supports only block, flex, grid and none."
+  },
+  "css.display/run-in": {
+    "outcome": "FPDF1202",
+    "reason": "Report display supports only block, flex, grid and none."
+  },
+  "css.grid-template-columns/subgrid": {
+    "outcome": "FPDF1202",
+    "reason": "grid-template-columns: subgrid and masonry are not supported."
+  },
+  "css.grid/grid-p": {
+    "outcome": "FPDF1201",
+    "reason": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
+  },
+  "css.height/flex-item-pct-height": {
+    "outcome": "FPDF1201",
+    "reason": "Percentage heights on flex and grid items are not supported; use a length."
+  },
+  "css.height/td-pct-height": {
+    "outcome": "FPDF1202",
+    "reason": "Percentage heights on table cells and rows are not supported; use a length."
+  },
+  "css.justify-content/space-around-over": {
+    "outcome": "FPDF1302",
+    "reason": "Flex items that overflow their line with justify-content space-around or space-evenly are not supported."
+  },
+  "css.letter-spacing/spacing-neg": {
+    "outcome": "FPDF1202",
+    "reason": "letter-spacing must be from 0pt to 1000pt."
+  },
+  "css.letter-spacing/spacing-pct": {
+    "outcome": "FPDF1202",
+    "reason": "This length requires pt, px, mm, cm, in, pc, or q units."
+  },
+  "css.list-style-type/counter-style": {
+    "outcome": "FPDF1204",
+    "reason": "Only block-form @media and @supports rules are supported."
+  },
+  "css.list-style/list-style-image": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'list-style-image' is not supported."
+  },
+  "css.list-style/list-style-three": {
+    "outcome": "FPDF1202",
+    "reason": "Unsupported CSS value token."
+  },
+  "css.margin-left/td-p-margin": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'margin-left' is not supported on table cell paragraphs."
+  },
+  "css.margin-top/html-margin": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+  },
+  "css.margin-top/list-p-pct-margin": {
+    "outcome": "FPDF1201",
+    "reason": "Percentage paragraph margins are not supported inside lists or tables."
+  },
+  "css.margin-top/margin-neg": {
+    "outcome": "FPDF1202",
+    "reason": "Box length is outside the bounded nonnegative range."
+  },
+  "css.margin-top/margin-v-auto": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.max-height/flex-item-max-height": {
+    "outcome": "FPDF1201",
+    "reason": "max-height on a flex or grid item is not supported."
+  },
+  "css.max-height/flex-max-height": {
+    "outcome": "FPDF1201",
+    "reason": "max-height is not supported on a flex or grid container."
+  },
+  "css.min-height/table-max-height": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "css.min-height/table-min-height": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "css.outline/outline-auto": {
+    "outcome": "FPDF1202",
+    "reason": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+  },
+  "css.outline/outline-em": {
+    "outcome": "FPDF1202",
+    "reason": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+  },
+  "css.outline/outline-groove-cc": {
+    "outcome": "FPDF1202",
+    "reason": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+  },
+  "css.outline/outline-offset-em": {
+    "outcome": "FPDF1202",
+    "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+  },
+  "css.outline/outline-rounded": {
+    "outcome": "FPDF1201",
+    "reason": "Rectangular report outlines cannot be combined with rounded corners."
+  },
+  "css.outline/outline-ul": {
+    "outcome": "FPDF1201",
+    "reason": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+  },
+  "css.overflow/scroll": {
+    "outcome": "FPDF1201",
+    "reason": "overflow:scroll prints scrollbars, which are not supported; use hidden, clip or visible."
+  },
+  "css.overflow/td-clip": {
+    "outcome": "differs",
+    "reason": "overflow on a table cell is accepted but its content is not clipped"
+  },
+  "css.overflow/td-hidden": {
+    "outcome": "differs",
+    "reason": "overflow on a table cell is accepted but its content is not clipped"
+  },
+  "css.overflow/td-hidden-word": {
+    "outcome": "differs",
+    "reason": "overflow on a table cell is accepted but its content is not clipped"
+  },
+  "css.padding/td-pct-padding": {
+    "outcome": "FPDF1302",
+    "reason": "Percentage cell padding is not supported in automatic table layout; give every column an explicit col width."
+  },
+  "css.position/position-abs": {
+    "outcome": "FPDF1202",
+    "reason": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+  },
+  "css.text-decoration/deco-double": {
+    "outcome": "FPDF1202",
+    "reason": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+  },
+  "css.text-decoration/deco-from-font": {
+    "outcome": "FPDF1202",
+    "reason": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+  },
+  "css.text-decoration/deco-neg-offset": {
+    "outcome": "FPDF1202",
+    "reason": "Box length is outside the bounded nonnegative range."
+  },
+  "css.text-decoration/deco-offset-25pt": {
+    "outcome": "FPDF1202",
+    "reason": "Text-underline-offset requires auto or a nonnegative 0-24pt physical/em/rem length."
+  },
+  "css.text-decoration/deco-pct": {
+    "outcome": "FPDF1202",
+    "reason": "Text-decoration thickness requires auto or a bounded positive length (0.2pt to 12pt after resolving em/rem)."
+  },
+  "css.text-decoration/deco-wavy": {
+    "outcome": "FPDF1202",
+    "reason": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+  },
+  "css.vertical-align/td-valign-2px": {
+    "outcome": "FPDF1202",
+    "reason": "Table-cell vertical-align supports only top, middle and bottom."
+  },
+  "css.vertical-align/td-valign-baseline": {
+    "outcome": "FPDF1202",
+    "reason": "Table-cell vertical-align supports only top, middle and bottom."
+  },
+  "css.writing-mode/vertical-rl": {
+    "outcome": "FPDF1202",
+    "reason": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+  },
+  "html.caption/caption-height": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "html.caption/caption-margin": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+  },
+  "html.caption/caption-p": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.caption/two-captions": {
+    "outcome": "FPDF1101",
+    "reason": "Unsupported table structure, placement or cell content."
+  },
+  "html.custom-elements/custom-contents": {
+    "outcome": "FPDF1202",
+    "reason": "Report display supports only block, flex, grid and none."
+  },
+  "html.hr/hr-before": {
+    "outcome": "FPDF1201",
+    "reason": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
+  },
+  "html.hr/hr-in-caption": {
+    "outcome": "FPDF1101",
+    "reason": "A caption holds only text and inline elements; block content in a caption is not supported."
+  },
+  "html.hr/hr-in-h1": {
+    "outcome": "FPDF1101",
+    "reason": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
+  },
+  "html.hr/hr-in-pre": {
+    "outcome": "FPDF1101",
+    "reason": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
+  },
+  "html.hr/hr-in-span": {
+    "outcome": "FPDF1101",
+    "reason": "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block."
+  },
+  "html.hr/hr-neg-margin": {
+    "outcome": "FPDF1202",
+    "reason": "Box length is outside the bounded nonnegative range."
+  },
+  "html.hr/hr-only-li": {
+    "outcome": "FPDF1201",
+    "reason": "A list item with a marker that holds a rule and no text is not supported: Chrome places its marker beside the rule. Add text or use list-style:none."
+  },
+  "html.iframe/iframe-srcdoc": {
+    "outcome": "FPDF1103",
+    "reason": "iframe srcdoc loads or scrolls a document, which is not supported; an iframe with none prints as an empty bordered box."
+  },
+  "html.li/li-table": {
+    "outcome": "FPDF1201",
+    "reason": "A list item with a marker cannot start with a table: a browser aligns its marker with the table's first row in a way FactsPDF does not model. Put text before the table or use list-style:none."
+  },
+  "html.li/li-value-big": {
+    "outcome": "FPDF1103",
+    "reason": "List ordinals require ASCII decimal integers within -999999..999999."
+  },
+  "html.menu/menu-type": {
+    "outcome": "FPDF1103",
+    "reason": "Attribute 'type' is not supported."
+  },
+  "html.ol/ol-start-big": {
+    "outcome": "FPDF1103",
+    "reason": "List ordinals require ASCII decimal integers within -999999..999999."
+  },
+  "html.q/q-fr": {
+    "outcome": "FPDF1103",
+    "reason": "A quotation mark in language 'fr' would print that language's marks; only English (or no lang) is supported with quotes:auto."
+  },
+  "html.span/span-outline": {
+    "outcome": "FPDF1201",
+    "reason": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+  },
+  "html.span/span-painted-box": {
+    "outcome": "differs",
+    "reason": "Chrome snaps the inline border box to whole CSS pixels (16px); FactsPDF paints its exact width (15.8px)"
+  },
+  "html.span/span-radius": {
+    "outcome": "FPDF1201",
+    "reason": "border-radius is supported only on ordinary report boxes outside lists and tables."
+  },
+  "html.summary/summary-disc": {
+    "outcome": "FPDF1201",
+    "reason": "A summary marker other than the disclosure triangle (the default) and list-style-type:none is not supported."
+  },
+  "html.summary/summary-marker": {
+    "outcome": "FPDF1201",
+    "reason": "::marker on a summary is not supported."
+  },
+  "html.summary/summary-pos-out": {
+    "outcome": "FPDF1201",
+    "reason": "A summary marker outside the summary (list-style-position:outside) is not supported."
+  },
+  "html.table/table-margin": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'margin-right' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table."
+  },
+  "html.table/table-pct-height": {
+    "outcome": "FPDF1201",
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+  },
+  "html.td/td-em-width": {
+    "outcome": "FPDF1201",
+    "reason": "Relative em/rem box lengths are unsupported on table rows/groups and cell widths."
+  },
+  "html.td/td-margin": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+  },
+  "html.td/td-min-width": {
+    "outcome": "FPDF1201",
+    "reason": "Box sizing constraints are supported only on ordinary blocks, tables and direct images."
+  },
+  "html.td/td-outline": {
+    "outcome": "FPDF1201",
+    "reason": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+  },
+  "html.td/td-radius": {
+    "outcome": "FPDF1201",
+    "reason": "border-radius is supported only on ordinary report boxes outside lists and tables."
+  },
+  "html.th/th-scope": {
+    "outcome": "FPDF1103",
+    "reason": "Attribute 'scope' is not supported."
+  },
+  "html.tr/tr-pct-height": {
+    "outcome": "FPDF1202",
+    "reason": "Percentage heights on table cells and rows are not supported; use a length."
+  },
+  "rule.page/page-attr": {
+    "outcome": "FPDF1202",
+    "reason": "Page-margin content supports none, normal, strings, counter(page) and counter(pages)."
+  },
+  "rule.page/page-color": {
+    "outcome": "FPDF1201",
+    "reason": "CSS property 'color' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+  },
+  "rule.page/page-corner": {
+    "outcome": "FPDF1204",
+    "reason": "Page-margin box @top-left-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+  },
+  "rule.page/page-first-margin": {
+    "outcome": "FPDF1204",
+    "reason": "'margin' in a page selector rule (:first, :left, :right, :blank) would give pages different geometries, which is not supported; set the page size and margins in @page without a selector."
+  },
+  "rule.page/page-named": {
+    "outcome": "FPDF1204",
+    "reason": "Named pages (@page name, the page property) and page selectors other than one of :first, :left, :right and :blank are not supported."
+  },
+  "rule.page/page-nth": {
+    "outcome": "FPDF1204",
+    "reason": "Named pages (@page name, the page property) and page selectors other than one of :first, :left, :right and :blank are not supported."
+  },
+  "rule.page/page-roman": {
+    "outcome": "FPDF1202",
+    "reason": "Page-margin counters support only the decimal style."
+  },
+  "rule.page/page-side": {
+    "outcome": "FPDF1204",
+    "reason": "Page-margin box @left-top is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+  },
+  "selector.pseudo-element/before-block-p": {
+    "outcome": "FPDF1201",
+    "reason": "A block ::before or ::after box is supported only in report panels, list items and body outside tables."
+  },
+  "selector.pseudo-element/before-grid": {
+    "outcome": "FPDF1201",
+    "reason": "::before and ::after support only display inline, block, flex or none."
+  },
+  "selector.pseudo-element/before-hover": {
+    "outcome": "FPDF1203",
+    "reason": "A pseudo-element must end its selector."
+  },
+  "selector.pseudo-element/before-padding": {
+    "outcome": "FPDF1201",
+    "reason": "Padding, borders, margins, a background or vertical-align on an inline ::before or ::after box are not supported."
+  },
+  "selector.pseudo-element/before-table": {
+    "outcome": "FPDF1202",
+    "reason": "Report display supports only block, flex, grid and none."
+  },
+  "selector.pseudo-element/first-line": {
+    "outcome": "FPDF1203",
+    "reason": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+  },
+  "text.font-shaping/arabic": {
+    "outcome": "FPDF1305",
+    "reason": "U+0645 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+  },
+  "text.font-shaping/features": {
+    "outcome": "FPDF1202",
+    "reason": "font-feature-settings supports only normal: the report renderer does not implement other values."
+  },
+  "text.font-shaping/ligatures": {
+    "outcome": "FPDF1202",
+    "reason": "font-variant-ligatures supports only normal: the report renderer does not implement other values."
+  },
+  "value.width.intrinsic/columns-min-content": {
+    "outcome": "FPDF1201",
+    "reason": "A multi-column container cannot be sized from its content (in a flex or grid item, an automatic table column or an inline-block); give it a width."
+  },
+  "value.width.intrinsic/fit-content-len": {
+    "outcome": "FPDF1202",
+    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+  },
+  "value.width.intrinsic/flex-item-min-content": {
+    "outcome": "FPDF1202",
+    "reason": "width:min-content is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items."
+  },
+  "value.width.intrinsic/table-width-min-content": {
+    "outcome": "FPDF1202",
+    "reason": "width:min-content is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items."
+  }
+}
