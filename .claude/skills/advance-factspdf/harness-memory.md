@@ -19,4 +19,4 @@ Inherited: agent-harness RC-6 — the tracker now reads each repo's memory and f
 
 ## Notes for the next attempt
 - A Can I Render row that reuses only strings already earlier in the dataset (e.g. `html.aside`'s for a div-like element) leaves the ordered source text unchanged, so no new English layer is needed; new strings need a chained `audit-english-*.ts` layer. Check with `collectAuditStrings` before and after (#363, #364).
-- Pins to update when a snapshot changes: the SHA-256 in `site/scripts/validate.mjs`, the totals in `site/tests/model.test.ts`, the new English layer and the digests in `docs/compatibility-site.md`. Row wording and per-row commits are not pinned.
+- Pins to update when a snapshot changes: the SHA-256 in `site/scripts/validate.ts`, the totals in `site/tests/model.test.ts`, the new English layer and the digests in `docs/compatibility-site.md`. Row wording and per-row commits are not pinned.

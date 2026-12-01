@@ -49,7 +49,7 @@ test('category data, milestone filtering, language and CSV download work',async(
   const saved=await download;
   expect(saved.suggestedFilename()).toMatch(/\.csv$/);
   const {readFile}=await import('node:fs/promises');
-  const {csv,filterFeatures}=await import('../src/model.mjs');
+  const {csv,filterFeatures}=await import('../src/model.ts');
   const data=JSON.parse(await readFile(new URL('../data/compatibility.json',import.meta.url)));
   expect(await readFile(await saved.path(),'utf8')).toBe(csv(filterFeatures(data.features,{category:'CSS属性',milestone:'M6'})));
 });

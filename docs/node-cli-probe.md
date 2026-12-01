@@ -17,12 +17,12 @@ From the repository root on Linux, with the same Debian fixture packages as CI:
 
 ```sh
 dotnet build src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release
-node --test scripts/test_node_cli_process.mjs
+node --test scripts/test_node_cli_process.ts
 
 FACTSPDF_CLI="$(command -v dotnet)" \
 FACTSPDF_CLI_DLL="$PWD/src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll" \
 FACTSPDF_PROBE_FONTS='["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf","/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]' \
-node --test scripts/test_node_cli_integration.mjs
+node --test scripts/test_node_cli_integration.ts
 ```
 
 For a previously built native executable, set `FACTSPDF_CLI` to its absolute path
@@ -69,7 +69,7 @@ they do not replace or regenerate the accepted report/reference PDFs.
 
 ## Boundary and result
 
-`scripts/node_cli_process.mjs` is an internal verification helper. It invokes argv
+`scripts/node_cli_process.ts` is an internal verification helper. It invokes argv
 directly with `shell:false`, writes input as bytes, and waits for Node's `close`
 event before resolving/rejecting. It preserves exit code and stderr. Successful
 process exit by itself is not PDF validation; the integration tests supply that.

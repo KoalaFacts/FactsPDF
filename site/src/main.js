@@ -1,7 +1,7 @@
 import { html } from '@purityjs/core/jit';
 import { mount, state, compute, each, when, onMount, onDispose, watch } from '@purityjs/core';
-import { STATUSES, validateDataset, filterFeatures, counts, safeUrl, parseRoute, routeHash, pageSlice, csv } from './model.mjs';
-import { prepareTranslations, readLocale, saveLocale, auditFields } from './localisation.mjs';
+import { STATUSES, validateDataset, filterFeatures, counts, safeUrl, parseRoute, routeHash, pageSlice, csv } from './model.ts';
+import { prepareTranslations, readLocale, saveLocale, auditFields } from './localisation.ts';
 import './style.css';
 
 const categoriesEn={'HTML元素':'HTML elements','HTML属性与解析':'HTML attributes & parsing','CSS属性':'CSS properties','CSS取值':'CSS values','选择器与语法':'Selectors & syntax','文字语言与字体':'Writing systems & fonts','接入与平台':'Bindings & platforms','分页与PDF':'Pagination & PDF'};

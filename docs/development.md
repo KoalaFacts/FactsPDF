@@ -524,6 +524,10 @@ runs it supersedes. The browser and CSS evidence workflows key every other run
 (pushes to `main`, manual dispatches) on the run id, so none of those is
 cancelled. CI runs the check with its tests.
 
+Scripts, site modules and their tests are `.ts` files that Node 24 runs directly
+(`.js` for a file a browser loads unbundled). `node scripts/check-module-files.ts`
+fails when a `.mjs` or `.mts` file is checked in; CI runs it with its test.
+
 Current guides:
 
 - [CSS Syntax Core](css-syntax-core.md), its [compatibility scope](css-syntax-compatibility.md) and [quality gates](css-syntax-quality-gates.md): the CSS tokenizer and parser contract, for contributors.
