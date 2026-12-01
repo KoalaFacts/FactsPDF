@@ -1,0 +1,38 @@
+{
+  "families": [
+    {
+      "name": "DejaVu Sans",
+      "regular": "DejaVuSans.ttf",
+      "bold": "DejaVuSans-Bold.ttf",
+      "italic": "DejaVuSans-Oblique.ttf",
+      "boldItalic": "DejaVuSans-BoldOblique.ttf"
+    },
+    {
+      "name": "DejaVu Serif",
+      "regular": "DejaVuSerif.ttf",
+      "bold": "DejaVuSerif-Bold.ttf",
+      "italic": "DejaVuSerif-Italic.ttf",
+      "boldItalic": "DejaVuSerif-BoldItalic.ttf"
+    },
+    {
+      "name": "DejaVu Sans Mono",
+      "regular": "DejaVuSansMono.ttf",
+      "bold": "DejaVuSansMono-Bold.ttf",
+      "italic": "DejaVuSansMono-Oblique.ttf",
+      "boldItalic": "DejaVuSansMono-BoldOblique.ttf"
+    }
+  ],
+  "generics": {
+    "serif": "DejaVu Serif",
+    "sans-serif": "DejaVu Sans",
+    "system-ui": "DejaVu Sans",
+    "monospace": "DejaVu Sans Mono"
+  },
+  "defaultFamily": "DejaVu Serif",
+  "aliases": {
+    "Times New Roman": "DejaVu Serif",
+    "Arial": "DejaVu Sans",
+    "Helvetica": "DejaVu Sans",
+    "Courier New": "DejaVu Sans Mono"
+  }
+}

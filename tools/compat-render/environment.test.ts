@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { test } from 'node:test';
+import { loadEnvironment, writeFontConfig, writeHostEnvironment } from './environment.ts';
+
+test('every declared font face file exists on disk', () => {
+  const env = loadEnvironment();
+  assert.ok(env.families.length >= 3);
+  for (const family of env.families) {
+    for (const face of [family.regular, family.bold, family.italic, family.boldItalic]) {
+      assert.ok(existsSync(face), `missing font face: ${face}`);
+    }
+  }
+});
+
+test('fontconfig names only the pinned folder and no system folder', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'factspdf-env-fc-'));
+  try {
+    const env = loadEnvironment();
+    const fcPath = join(dir, 'fonts.conf');
+    const cacheDir = join(dir, 'fc-cache');
+    writeFontConfig(fcPath, env, cacheDir);
+    const xml = readFileSync(fcPath, 'utf8');
+
+    const pinnedDir = resolve(dirname(env.families[0].regular));
+    const dirMatches = [...xml.matchAll(/<dir>([^<]+)<\/dir>/g)].map((m) => resolve(m[1]));
+    assert.deepEqual(dirMatches, [pinnedDir]);
+    assert.doesNotMatch(xml, /<include\b/);
+    assert.doesNotMatch(xml, /\/usr\/share\/fonts|\/etc\/fonts|\/Library\/Fonts|Windows[\\/]+Fonts/i);
+    assert.ok(xml.includes(`<cachedir>${resolve(cacheDir)}</cachedir>`));
+    for (const alias of Object.keys(env.aliases)) assert.ok(xml.includes(alias));
+    for (const generic of Object.keys(env.generics)) assert.ok(xml.includes(generic));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('every alias and generic names a declared family and host environment fits face budget', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'factspdf-env-host-'));
+  try {
+    const env = loadEnvironment();
+    const declared = new Set(env.families.map((f) => f.name));
+    assert.ok(declared.has(env.defaultFamily));
+    for (const [alias, target] of Object.entries(env.aliases)) {
+      assert.ok(declared.has(target), `alias ${alias} targets undeclared family ${target}`);
+    }
+    for (const [generic, target] of Object.entries(env.generics)) {
+      assert.ok(declared.has(target), `generic ${generic} targets undeclared family ${target}`);
+    }
+
+    const hostEnvPath = join(dir, 'host-env.json');
+    writeHostEnvironment(hostEnvPath, env);
+    const hostEnv = JSON.parse(readFileSync(hostEnvPath, 'utf8')) as {
+      families: { name: string }[];
+      generics: Record<string, string>;
+      defaultFamily: string;
+    };
+    assert.ok(hostEnv.families.length * 4 <= 32, 'host faces must not exceed MaxFontFaces (32)');
+    assert.equal(hostEnv.defaultFamily, env.defaultFamily);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('fontsHash changes when any face byte changes', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'factspdf-env-hash-'));
+  try {
+    const baseEnv = loadEnvironment();
+    const fontsCopy = join(dir, 'ttf');
+    cpSync(dirname(baseEnv.families[0].regular), fontsCopy, { recursive: true });
+
+    const copiedEnv = loadEnvironment({ fontsDir: fontsCopy });
+    assert.equal(copiedEnv.fontsHash, baseEnv.fontsHash);
+
+    const sampleFace = copiedEnv.families[0].regular;
+    const bytes = readFileSync(sampleFace);
+    bytes[bytes.length - 1] ^= 0xff;
+    writeFileSync(sampleFace, bytes);
+
+    const mutatedEnv = loadEnvironment({ fontsDir: fontsCopy });
+    assert.notEqual(mutatedEnv.fontsHash, copiedEnv.fontsHash);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
