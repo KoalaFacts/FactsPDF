@@ -95,6 +95,10 @@ test('comparator catches document mutations and ignores 1px jitter or seam', () 
 
   const withSeam = paint(baseDocument(), [24, 54, 1, 20, 90]);
   assert.equal(comparePages([basePage1], [withSeam]), 'same');
+
+  const seamA = page([20, 20, 40, 40, 0], [32, 20, 1, 40, 90]);
+  const seamB = page([20, 20, 40, 40, 0], [44, 20, 1, 40, 90]);
+  assert.equal(comparePages([seamA], [seamB]), 'same');
 });
 
 test('identicalPages requires exact pixel equality', () => {

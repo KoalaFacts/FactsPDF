@@ -5,12 +5,12 @@ export interface Raster {
   data: Uint8Array;
 }
 
-export const COMPARATOR_VERSION = '2';
+export const COMPARATOR_VERSION = '4';
 
 // Rounding of colours and alpha only: the range of nearby colours already covers antialiased edges.
 const COLOUR_TOLERANCE = 4;
-// One-point neighbourhood at 144 DPI: shifts within 1pt match, while 3px word shifts fall outside.
 const RADIUS = 2;
+const MIN_SHIFT_RUN = 5;
 
 /** Whether a's pixel lies within the range of colours b has around it, which any antialiased edge does. */
 function near(a: Raster, x: number, y: number, b: Raster): boolean {
@@ -31,25 +31,76 @@ function near(a: Raster, x: number, y: number, b: Raster): boolean {
   return true;
 }
 
+function countEdgeRunPixels(grid: Uint8Array, width: number, height: number): { horizontal: number; vertical: number } {
+  let horizontal = 0;
+  for (let y = 0; y < height; y++) {
+    let run = 0;
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      if (grid[row + x]) {
+        run++;
+      } else {
+        if (run >= MIN_SHIFT_RUN) horizontal += run;
+        run = 0;
+      }
+    }
+    if (run >= MIN_SHIFT_RUN) horizontal += run;
+  }
+
+  let vertical = 0;
+  for (let x = 0; x < width; x++) {
+    let run = 0;
+    for (let y = 0; y < height; y++) {
+      if (grid[y * width + x]) {
+        run++;
+      } else {
+        if (run >= MIN_SHIFT_RUN) vertical += run;
+        run = 0;
+      }
+    }
+    if (run >= MIN_SHIFT_RUN) vertical += run;
+  }
+
+  return { horizontal, vertical };
+}
+
+function samePixel(u: Raster, ux: number, uy: number, v: Raster, vx: number, vy: number): boolean {
+  const ua = (uy * u.width + ux) * 4;
+  const va = (vy * v.width + vx) * 4;
+  return (
+    Math.abs(u.data[ua] - v.data[va]) <= COLOUR_TOLERANCE &&
+    Math.abs(u.data[ua + 1] - v.data[va + 1]) <= COLOUR_TOLERANCE &&
+    Math.abs(u.data[ua + 2] - v.data[va + 2]) <= COLOUR_TOLERANCE
+  );
+}
+
+function isOnePxSeam(u: Raster, x: number, y: number, v: Raster): boolean {
+  const horiz =
+    x > 0 && x + 1 < u.width && samePixel(u, x - 1, y, v, x, y) && samePixel(u, x + 1, y, v, x, y);
+  const vert =
+    y > 0 && y + 1 < u.height && samePixel(u, x, y - 1, v, x, y) && samePixel(u, x, y + 1, v, x, y);
+  return horiz || vert;
+}
+
 /**
- * Pixels of either raster that the other has nowhere within RADIUS, counted only in two by two blocks: where two
- * painted edges meet, antialiasing leaves a seam one pixel wide that depends on subpixel position. The thinnest
- * line a page holds (1 CSS pixel, 1.5 raster pixels) is wider than that.
+ * Pixels of either raster that the other has nowhere within RADIUS, counted in two by two blocks plus matching
+ * contiguous edge runs (so a one-pixel antialiasing seam on one side is tolerated while a 3px word shift is caught).
  */
 export function differentPixels(a: Raster, b: Raster): number {
   if (a.width !== b.width || a.height !== b.height) return Math.max(1, a.width * a.height, b.width * b.height);
   const different = new Uint8Array(a.width * a.height);
-  let onlyA = 0;
-  let onlyB = 0;
+  const missingInB = new Uint8Array(a.width * a.height);
+  const missingInA = new Uint8Array(a.width * a.height);
   for (let y = 0; y < a.height; y++) {
     for (let x = 0; x < a.width; x++) {
       const at = (y * a.width + x) * 4;
       if (a.data[at] === b.data[at] && a.data[at + 1] === b.data[at + 1] && a.data[at + 2] === b.data[at + 2]) continue;
-      const missingInB = !near(a, x, y, b);
-      const missingInA = !near(b, x, y, a);
-      if (missingInB) onlyA++;
-      if (missingInA) onlyB++;
-      if (missingInB || missingInA) different[y * a.width + x] = 1;
+      const p = y * a.width + x;
+      const aOnly = !near(a, x, y, b);
+      const bOnly = !near(b, x, y, a);
+      if (aOnly && !isOnePxSeam(a, x, y, b)) missingInB[p] = 1;
+      if (bOnly && !isOnePxSeam(b, x, y, a)) missingInA[p] = 1;
+      if (aOnly || bOnly) different[p] = 1;
     }
   }
   let blocks = 0;
@@ -58,7 +109,10 @@ export function differentPixels(a: Raster, b: Raster): number {
       const at = y * a.width + x;
       if (different[at] && different[at - 1] && different[at - a.width] && different[at - a.width - 1]) blocks++;
     }
-  return Math.max(blocks, Math.min(onlyA, onlyB));
+
+  const runsA = countEdgeRunPixels(missingInB, a.width, a.height);
+  const runsB = countEdgeRunPixels(missingInA, a.width, a.height);
+  return Math.max(blocks, Math.min(runsA.horizontal, runsB.horizontal), Math.min(runsA.vertical, runsB.vertical));
 }
 
 /** A few stray pixels at glyph edges; anything a reader could see is far above this. */
