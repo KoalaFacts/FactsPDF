@@ -30,7 +30,8 @@ exports are unchanged, examples are labelled as verbatim source, and a
 translation never removes a limitation or turns unverified support into
 support.
 
-Translations are chained layers under `site/src/audit-english-*.mjs`. The
+Translations are chained layers under `site/src/audit-english-*` (new layers are
+`.ts`). The
 current layer is the one `site/src/localisation.mjs` imports. Above the base
 `audit-english.mjs`, each layer builds on earlier ones (usually one: it checks
 its length and replaces, remaps or inserts strings by source-text index) and
@@ -39,7 +40,7 @@ fallback, unless the SHA-256 of the JSON array of ordered strings returned
 by `collectAuditStrings()` matches that digest and the counts agree. When audit
 text changes, add a new layer and update its digest together with the
 translations; never change the digest alone to silence a failure.
-`site/tests/localisation.test.mjs` checks coverage, source preservation,
+`site/tests/localisation.test.ts` checks coverage, source preservation,
 diagnostic anchors and stale-text rejection. The ordinary browser suites run
 with Chinese stored as the locale (`site/playwright.config.js`), so Chinese
 interaction stays covered; `site/tests/english.spec.js` proves the first-visit
@@ -858,6 +859,6 @@ layer `site/src/audit-english-implied-tbody-canvas.mjs`, ordered source-text
 SHA-256 `26bbe810b9dac052ed4de99c773f8b36359f5c3371fd338097c11e8b0259b159`.
 
 Batch 5 (`094461c6eb98a6f85b4593fd0e4ccaa7a739cf1b`, #415, waves C5/C12/C13/C6), Batch 6 (`c9003d62a23d132a2d36f17599e56c1a48a6ee3c`, #416, waves C10/C11/C15/C16) and PR #417 (`0292312673bdc13908ce9ddabc99cdb3fb5aef30`) update the compatibility snapshot to `audit-2026-12-01.compat-site-batch56`: `text.font-shaping` and `value.width.intrinsic` move from `none` to `partial` (full 86, partial 304, none 23, unknown 3, n/a 2), `overflow-clip-margin`, `grid-template`, `grid`, `column-rule-width` and `column-rule-color` take accepted CSS property names from 414 to 419, and cross-row contradictions across typography, tables, lists/counters/::marker/quotes, inline-blocks, borders/outlines, sizing/overflow, paged media, grid and multi-column are cleared. Dataset SHA-256:
-`6c6542a9dfa3207d30dd033025ddca26044c7b532db711d5f86b2e9385a67376`; English
+`d5019028faec3dab729fa6ee91d503933dc410453f8a54367faa90aa117f0e45`; English
 layer `site/src/audit-english-compat-site-batch56.ts`, ordered source-text
-SHA-256 `03acc6e170d3c2ce54b9cf29b7e9905a97ed40be44d6642ff2c6de876d9605b3`.
+SHA-256 `cc4f756a598dc9feb026e0c276177e1dc1c8d1d45401b0eab5e9c657becfc9c5`.
