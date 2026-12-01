@@ -73,7 +73,18 @@
     "border-spacing-2": "<table style=\"border-spacing:2px 4px\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>"
   },
   "css.empty-cells": {
-    "empty-cells-hide": "<table style=\"empty-cells:hide\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>"
+    "show": "<table style=''><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:show'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:show'></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:show'>c</td></tr></table>",
+    "hide": "<table style=''><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:hide'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:hide'></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:hide'>c</td></tr></table>",
+    "hide-inherited": "<table style='empty-cells:hide'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>c</td></tr></table>",
+    "hide-space": "<table style='empty-cells:hide'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'> </td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>c</td></tr></table>",
+    "hide-nbsp": "<table style='empty-cells:hide'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>&nbsp;</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>c</td></tr></table>",
+    "hide-empty-div": "<table style='empty-cells:hide'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'><div></div></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>c</td></tr></table>",
+    "hide-empty-span": "<table style='empty-cells:hide'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'><span></span></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>c</td></tr></table>",
+    "hide-br": "<table style='empty-cells:hide'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'><br></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>c</td></tr></table>",
+    "hide-collapse": "<table style='empty-cells:hide;border-collapse:collapse'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;'>c</td></tr></table>",
+    "hide-row": "<table style='empty-cells:hide'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px'></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px'></td></tr><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px'></td></tr></table>",
+    "hide-th": "<table style='empty-cells:hide'><tr><th style='border:2px solid #c00;background:#fee;padding:4px;width:30px'></th><th style='border:2px solid #c00;background:#fee;padding:4px;width:30px'>h</th></tr></table>",
+    "hide-overridden": "<table style='empty-cells:hide'><tr><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:show'>a</td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:show'></td><td style='border:2px solid #c00;background:#fee;padding:4px;width:30px;empty-cells:show'>c</td></tr></table>"
   },
   "css.border-collapse": {
     "col-border": "<table style=\"border-collapse:collapse\"><colgroup><col style=\"border:1px solid red\"></colgroup><tr><td>a</td></tr></table>",
@@ -92,7 +103,12 @@
     "counter-style": "<style>@counter-style x{system:cyclic;symbols:\"a\"}</style><p>a</p>"
   },
   "css.quotes": {
-    "q-none": "<p style='quotes:none'><q>a</q></p>"
+    "q-none": "<p style='quotes:none'><q>a</q></p>",
+    "nested": "<p><q>a <q>b <q>c</q></q></q></p>",
+    "strings": "<p style='quotes:\"<\" \">\" \"(\" \")\"'><q>a <q>b <q>c</q></q></q></p>",
+    "lang-fr": "<p lang='fr'><q>a <q>b</q></q></p>",
+    "lang-de": "<p lang='de'><q>a <q>b</q></q></p>",
+    "lang-en-strings": "<p lang='en'><q>a</q></p>"
   },
   "css.display": {
     "display-contents": "<div style='display:contents'>text</div>",
@@ -210,5 +226,57 @@
     "deco-from-font": "<p style='text-decoration:underline from-font'>text</p>",
     "deco-pct": "<p style='text-decoration:underline;text-decoration-thickness:10%'>text</p>",
     "deco-neg-offset": "<p style='text-decoration:underline;text-underline-offset:-2pt'>text</p>"
+  },
+  "css.column-gap": {
+    "flex": "<div style='display:flex;column-gap:12px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "flex-pct": "<div style='display:flex;column-gap:10%'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "flex-calc": "<div style='display:flex;column-gap:calc(5px + 1em)'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "grid": "<div style='display:grid;grid-template-columns:1fr 1fr;column-gap:1em'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "columns": "<div style='columns:2;column-gap:30px'>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </div>",
+    "columns-normal": "<div style='columns:2'>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </div>",
+    "columns-pct": "<div style='columns:2;column-gap:10%'>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </div>",
+    "legacy-grid": "<div style='display:grid;grid-template-columns:1fr 1fr;grid-column-gap:20px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "wrap": "<div style='display:flex;flex-wrap:wrap;width:100px;column-gap:15px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "inherit": "<div style='display:flex;column-gap:30px'><div style='display:flex;column-gap:inherit'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div></div>",
+    "block-no-op": "<div style='column-gap:30px'><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "inline-flex": "<p>x <span style='display:inline-flex;column-gap:10px'><span>a</span><span>b</span></span></p>",
+    "space-between": "<div style='display:flex;column-gap:10px;justify-content:space-between'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>"
+  },
+  "css.gap": {
+    "two": "<div style='display:flex;flex-wrap:wrap;width:100px;gap:8px 4px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "one": "<div style='display:grid;grid-template-columns:1fr 1fr;gap:10px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "pct": "<div style='display:grid;grid-template-columns:1fr 1fr;height:120px;gap:10%'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "page-break": "<div style='display:grid;row-gap:40px'><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div></div>",
+    "flex-page-break": "<div style='display:flex;flex-wrap:wrap;gap:40px'><div style='height:120px;width:150px;background:#9cf'>a</div><div style='height:120px;width:150px;background:#9cf'>a</div><div style='height:120px;width:150px;background:#9cf'>a</div><div style='height:120px;width:150px;background:#9cf'>a</div><div style='height:120px;width:150px;background:#9cf'>a</div><div style='height:120px;width:150px;background:#9cf'>a</div></div>",
+    "legacy-grid": "<div style='display:grid;grid-template-columns:1fr 1fr;grid-gap:10px 20px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "legacy-on-flex": "<div style='display:flex;grid-gap:20px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "normal": "<div style='display:grid;gap:normal'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "columns": "<div style='columns:2;gap:30px'>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </div>"
+  },
+  "css.flex-basis": {
+    "len": "<div style='display:flex'><div style='flex-basis:80px;background:#9cf'>a</div><div>b</div></div>",
+    "pct": "<div style='display:flex'><div style='flex-basis:50%;background:#9cf'>a</div><div>b</div></div>",
+    "auto": "<div style='display:flex'><div style='flex-basis:auto;width:60px;background:#9cf'>a</div><div>b</div></div>",
+    "content": "<div style='display:flex'><div style='flex-basis:content;width:60px;background:#9cf'>abc</div><div>b</div></div>",
+    "min-content": "<div style='display:flex'><div style='flex-basis:min-content;background:#9cf'>ab cd</div><div>b</div></div>",
+    "max-content": "<div style='display:flex'><div style='flex-basis:max-content;background:#9cf'>ab cd</div><div>b</div></div>",
+    "fit-content": "<div style='display:flex'><div style='flex-basis:fit-content;background:#9cf'>ab cd</div><div>b</div></div>",
+    "column": "<div style='display:flex;flex-direction:column;height:150px'><div style='flex-basis:60px;background:#9cf'>a</div><div>b</div></div>",
+    "calc": "<div style='display:flex'><div style='flex-basis:calc(20% + 10px);background:#9cf'>a</div><div>b</div></div>"
+  },
+  "css.row-gap": {
+    "grid": "<div style='display:grid;row-gap:12px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "flex-wrap": "<div style='display:flex;flex-wrap:wrap;width:100px;row-gap:15px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "flex-column": "<div style='display:flex;flex-direction:column;row-gap:1em'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "legacy-grid": "<div style='display:grid;grid-row-gap:20px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "pct-definite": "<div style='display:grid;height:150px;row-gap:10%'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "pct-indefinite": "<div style='display:grid;row-gap:10%'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "flex-pct-indefinite": "<div style='display:flex;flex-direction:column;row-gap:10%'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "calc": "<div style='display:grid;row-gap:calc(5px + 1em)'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "block-no-op": "<div style='row-gap:30px'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "columns-no-op": "<div style='columns:2;row-gap:30px'>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </div>",
+    "inherit": "<div style='display:grid;row-gap:30px'><div style='display:grid;row-gap:inherit'><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div></div>",
+    "spanning": "<div style='display:grid;grid-template-columns:1fr 1fr;row-gap:20px'><div style='grid-row:span 2;background:#fc9'>tall</div><div style='background:#9cf;height:20px;width:40px'>a</div><div style='background:#9cf;height:20px;width:40px'>a</div></div>",
+    "column-page-break": "<div style='display:flex;flex-direction:column;row-gap:40px'><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div><div style='height:120px;background:#9cf'>a</div></div>"
   }
 }

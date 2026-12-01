@@ -11,8 +11,8 @@ const row = (id: string) => dataset.features.find((feature: { id: string }) => f
 
 test('the snapshot keeps its 418 records, totals and accepted names', () => {
   assert.equal(validateDataset(dataset).features.length, 418);
-  assert.deepEqual(counts(dataset.features), { full: 86, partial: 304, none: 23, unknown: 3, na: 2 });
-  assert.equal(dataset.accepted_css_property_count, 419);
+  assert.deepEqual(counts(dataset.features), { full: 90, partial: 300, none: 23, unknown: 3, na: 2 });
+  assert.equal(dataset.accepted_css_property_count, 422);
   assert.equal(dataset.accepted_html_tag_count, 38);
   assert.equal(dataset.commit_url, `https://github.com/KoalaFacts/FactsPDF/commit/${dataset.commit}`);
 });

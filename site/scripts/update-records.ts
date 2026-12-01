@@ -6,6 +6,7 @@
 // {
 //   "layer": "cell-overflow",                  names src/audit-english-<layer>.ts and the dataset version
 //   "date": "2026-12-01", "commit": "<sha>",   the audit, also written to each edited record
+//   "accepted_css_property_count": 419,        only when it changes
 //   "note": "one sentence for docs/compatibility-site.md",
 //   "edits": [{ "ids": ["css.overflow"], "field": "limitations", "source": ["from", "to"], "english": ["from", "to"] }],
 //   "set": [{ "ids": ["css.overflow"], "status": "partial", "test_reference": "https://...", "failure_code": "..." }]
@@ -17,7 +18,7 @@ import { collectAuditStrings, prepareTranslations } from '../src/localisation.ts
 
 interface Edit { ids: string[]; field: 'feature' | 'scope' | 'limitations'; source: [string, string]; english: [string, string] }
 interface Plan {
-  layer: string; date: string; commit: string; note: string; edits?: Edit[];
+  layer: string; date: string; commit: string; note: string; edits?: Edit[]; accepted_css_property_count?: number;
   set?: ({ ids: string[] } & Partial<Record<'status' | 'test_reference' | 'failure_code', string>>)[];
 }
 
@@ -74,6 +75,7 @@ for (const { ids, ...values } of plan.set ?? [])
   }
 data.dataset_version = `audit-${plan.date}.${plan.layer}`;
 data.audited_at = plan.date;
+if (plan.accepted_css_property_count) data.accepted_css_property_count = plan.accepted_css_property_count;
 data.commit = plan.commit;
 data.commit_url = `https://github.com/KoalaFacts/FactsPDF/commit/${plan.commit}`;
 
