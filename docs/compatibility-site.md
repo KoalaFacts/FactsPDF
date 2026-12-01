@@ -888,3 +888,8 @@ The `css.overflow` rows record that cells clip (R5fh), and the `css.columns` row
 `22657cf5e4d70d6b5a190d8643aa65439b2b36d3c1552c48728f7f6a68522398`; English
 layer `site/src/audit-english-cell-overflow.ts`, ordered source-text
 SHA-256 `9c472c21e0cd459d5b9ddd27daff5c5b60b936cbe38895af096beeb64ddecef2`.
+
+`css.gap`, `css.row-gap`, `css.column-gap` and `css.empty-cells` move from partial to full on their Chromium-compared cases (R5fi; full 90, partial 300, none 23, unknown 3, n/a 2), and `grid-gap`, `grid-row-gap` and `grid-column-gap` take accepted CSS property names from 419 to 422. Dataset SHA-256:
+`e4622169079d1ba98e256d2fab17562f067f3220ea64d001bdb65f8ba14c09d5`; English
+layer `site/src/audit-english-gaps-full.ts`, ordered source-text
+SHA-256 `916b0fd9091433ac2d1d0f76318f2cfbfc3620ed83048b74c6ed78344d8e851e`.
