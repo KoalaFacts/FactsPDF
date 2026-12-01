@@ -891,3 +891,7 @@ SHA-256 `9c472c21e0cd459d5b9ddd27daff5c5b60b936cbe38895af096beeb64ddecef2`.
 `e4622169079d1ba98e256d2fab17562f067f3220ea64d001bdb65f8ba14c09d5`; English
 layer `audit-english-gaps-full.ts`, ordered source-text
 SHA-256 `916b0fd9091433ac2d1d0f76318f2cfbfc3620ed83048b74c6ed78344d8e851e`.
+
+`css.gap`, `css.row-gap`, `css.column-gap` and `css.empty-cells` return from full to partial: cases for every value form and container show what differs (R5fj; full 86, partial 304, none 23, unknown 3, n/a 2). Dataset SHA-256:
+`622143b65b3266d07157ca78d417afa28c8f2424e0ee4f7e34ce2427985a3048`; ordered
+source-text SHA-256 `55da51cc7f8faad1d034ef49ca08c08738b6353ea7829eaf11ea05b306242d2f`.
