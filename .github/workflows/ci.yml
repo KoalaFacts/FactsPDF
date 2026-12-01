@@ -40,6 +40,11 @@ jobs:
         run: |
           node --test scripts/check-docs.test.ts
           node scripts/check-docs.ts
+      - name: Check that pull request workflows cancel superseded runs
+        if: runner.os == 'Linux'
+        run: |
+          node --test scripts/check-workflows.test.ts
+          node scripts/check-workflows.ts
       # One target framework at a time keeps the timing-bounded cancellation tests off a shared CPU.
       - run: dotnet test FactsPDF.slnx -c Release -p:TestTfmsInParallel=false --logger "console;verbosity=normal"
   byte-parity:
