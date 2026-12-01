@@ -30,7 +30,8 @@ exports are unchanged, examples are labelled as verbatim source, and a
 translation never removes a limitation or turns unverified support into
 support.
 
-Translations are chained layers under `site/src/audit-english-*.mjs`. The
+Translations are chained layers under `site/src/audit-english-*` (new layers are
+`.ts`). The
 current layer is the one `site/src/localisation.mjs` imports. Above the base
 `audit-english.mjs`, each layer builds on earlier ones (usually one: it checks
 its length and replaces, remaps or inserts strings by source-text index) and
@@ -39,7 +40,7 @@ fallback, unless the SHA-256 of the JSON array of ordered strings returned
 by `collectAuditStrings()` matches that digest and the counts agree. When audit
 text changes, add a new layer and update its digest together with the
 translations; never change the digest alone to silence a failure.
-`site/tests/localisation.test.mjs` checks coverage, source preservation,
+`site/tests/localisation.test.ts` checks coverage, source preservation,
 diagnostic anchors and stale-text rejection. The ordinary browser suites run
 with Chinese stored as the locale (`site/playwright.config.js`), so Chinese
 interaction stays covered; `site/tests/english.spec.js` proves the first-visit
@@ -856,3 +857,8 @@ The `html.tbody`, `html.html` and `html.body` limitations are replaced in place 
 `52c2327ebdd267b16b8c5f41121b5be1a20c4afcb8dd9c5a55b687f3d33f53fa`; English
 layer `site/src/audit-english-implied-tbody-canvas.mjs`, ordered source-text
 SHA-256 `26bbe810b9dac052ed4de99c773f8b36359f5c3371fd338097c11e8b0259b159`.
+
+Batch 5 (`094461c6eb98a6f85b4593fd0e4ccaa7a739cf1b`, #415, waves C5/C12/C13/C6), Batch 6 (`c9003d62a23d132a2d36f17599e56c1a48a6ee3c`, #416, waves C10/C11/C15/C16) and PR #417 (`0292312673bdc13908ce9ddabc99cdb3fb5aef30`) update the compatibility snapshot to `audit-2026-12-01.compat-site-batch56`: `text.font-shaping` and `value.width.intrinsic` move from `none` to `partial` (full 86, partial 304, none 23, unknown 3, n/a 2), `overflow-clip-margin`, `grid-template`, `grid`, `column-rule-width` and `column-rule-color` take accepted CSS property names from 414 to 419, and cross-row contradictions across typography, tables, lists/counters/::marker/quotes, inline-blocks, borders/outlines, sizing/overflow, paged media, grid and multi-column are cleared. Dataset SHA-256:
+`18f3c624aed37bd0d9d7f68e7f9b3bf4a8f76ad1d962fa134532d50664cd148e`; English
+layer `site/src/audit-english-compat-site-batch56.ts`, ordered source-text
+SHA-256 `248199ddc98d21fc8ef70a0e07a1588986010f55d455b65b1a3c891b768922f8`.

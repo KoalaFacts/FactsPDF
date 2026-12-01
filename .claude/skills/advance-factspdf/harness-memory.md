@@ -18,5 +18,5 @@ Inherited: agent-harness RC-6 — the tracker now reads each repo's memory and f
   Observed: pending (check 2026-11-27)
 
 ## Notes for the next attempt
-- A Can I Render row that reuses only strings already earlier in the dataset (e.g. `html.aside`'s for a div-like element) leaves the ordered source text unchanged, so no new English layer is needed; new strings need a chained `audit-english-*.mjs` layer. Check with `collectAuditStrings` before and after (#363, #364).
-- Pins to update when the rejected count moves: `site/scripts/validate.mjs` SHA, the `counts(...)` lines in `site/tests/model.test.mjs`, and the `FPDF1102` record/page counts in `site/tests/startup.test.mjs` and `site/tests/english.spec.js` (25 records per page).
+- A Can I Render row that reuses only strings already earlier in the dataset (e.g. `html.aside`'s for a div-like element) leaves the ordered source text unchanged, so no new English layer is needed; new strings need a chained `audit-english-*.ts` layer. Check with `collectAuditStrings` before and after (#363, #364).
+- Pins to update when a snapshot changes: the SHA-256 in `site/scripts/validate.mjs`, the totals in `site/tests/model.test.ts`, the new English layer and the digests in `docs/compatibility-site.md`. Row wording and per-row commits are not pinned.
