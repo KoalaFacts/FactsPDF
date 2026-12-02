@@ -28,8 +28,10 @@
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <ProjectReference Include="../../src/FactsPDF.Cli/FactsPDF.Cli.csproj" />
+    <ProjectReference Include="../../tools/FactsPDF.CompatHost/FactsPDF.CompatHost.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
+    <Compile Remove="CompatHostTests.cs" />
     <Compile Include="../../src/FactsPDF.Cli/CliApplication.cs" Link="Cli/CliApplication.cs" />
   </ItemGroup>
 </Project>
