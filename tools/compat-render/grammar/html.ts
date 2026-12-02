@@ -179,7 +179,10 @@ function renderAttributeMarkup(hostTag: string, attr: string): { html: string; c
     if (tag === 'li') return `<ol><${tag}${attrPart}>Item 1</${tag}><li>Item 2</li></ol>`;
     if (tag === 'ol' || tag === 'ul') return `<${tag}${attrPart}><li>One</li><li>Two</li></${tag}>`;
     if (VOID_ELEMENTS.has(tag)) {
-      if (tag === 'input' && attr !== 'type') return `<${tag} type="text"${attrPart}>`;
+      if (tag === 'input' && attr !== 'type') {
+        const inputType = attr === 'checked' ? 'checkbox' : 'text';
+        return `<${tag} type="${inputType}"${attrPart}>`;
+      }
       return `<${tag}${baseImg}${attrPart}>`;
     }
     return `<${tag}${attrPart}>Attribute sample text</${tag}>`;

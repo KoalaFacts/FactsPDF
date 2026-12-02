@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { generateGrammarSuite, type GrammarManifest } from './grammar/generate.ts';
@@ -237,6 +237,18 @@ export function writeShardedBaseline(
       grouped.set(file, rec);
     }
     rec[name] = outcomes.get(name)!;
+  }
+
+  for (const existing of readdirSync(dir)) {
+    if (
+      existing.endsWith('.json') &&
+      existing !== 'manifest.json' &&
+      existing !== 'support.json' &&
+      existing !== 'regressions.json' &&
+      !grouped.has(existing)
+    ) {
+      rmSync(join(dir, existing), { force: true });
+    }
   }
 
   const written: string[] = [];

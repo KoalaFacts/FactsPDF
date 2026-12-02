@@ -10,6 +10,10 @@ test('sample image asset exists and CSS property cases are deterministic with co
   console.log('CSS cases stats:', res.stats);
 
   assert.equal(res.cases.length, res.stats.total);
+  const gapContexts = new Set(res.cases.filter((c) => c.feature === 'css.gap').map((c) => c.context));
+  assert.ok(gapContexts.has('flex-container'));
+  assert.ok(gapContexts.has('grid-container'));
+  assert.ok(gapContexts.has('multicol'));
   const names = new Set<string>();
   for (const c of res.cases) {
     assert.equal(names.has(c.name), false, `duplicate case ${c.name}`);

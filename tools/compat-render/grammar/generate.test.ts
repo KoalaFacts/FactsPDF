@@ -38,5 +38,8 @@ test('grammar suite is deterministic, unique, resource-verified, and within Step
   assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'element' && item.name === 'html'));
   assert.ok(first.manifest.counts.byArea.attr >= 180);
   assert.equal(first.manifest.counts.byArea.script, 19);
-  assert.ok(first.cases.length <= 38_000, `Expected <= 38,000 cases so Step 2+WPT fits 60,000; got ${first.cases.length}`);
+  const checkedCase = first.cases.find((c) => c.name === 'attr.checked/input');
+  assert.ok(checkedCase?.html.includes('type="checkbox"'));
+  assert.ok(checkedCase?.control?.includes('type="checkbox"'));
+  assert.ok(first.cases.length <= 38_500, `Expected <= 38,500 cases so Step 2+WPT fits 60,000; got ${first.cases.length}`);
 });

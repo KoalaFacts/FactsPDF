@@ -152,70 +152,57 @@ export function selectContexts(prop: ExpandedProperty): SelectedContexts {
   const applies = (prop.appliesTo ?? '').toLowerCase();
   const name = prop.name.toLowerCase();
 
-  let home: ContextId = 'block';
   const applicable: ContextId[] = [];
   const nonApplicable: ContextId[] = [];
 
   if (name === 'page' || applies.includes('page context') || applies.includes('@page')) {
-    home = 'page';
-    applicable.push('page');
-    nonApplicable.push('block', 'inline');
-  } else if (applies.includes('flex container') && !applies.includes('all elements')) {
-    home = 'flex-container';
-    applicable.push('flex-container');
-    nonApplicable.push('block', 'inline');
-  } else if (applies.includes('flex item')) {
-    home = 'flex-item';
-    applicable.push('flex-item');
-    nonApplicable.push('block', 'table-cell');
-  } else if (applies.includes('grid container') && !applies.includes('all elements')) {
-    home = 'grid-container';
-    applicable.push('grid-container');
-    nonApplicable.push('block', 'inline');
-  } else if (applies.includes('grid item')) {
-    home = 'grid-item';
-    applicable.push('grid-item');
-    nonApplicable.push('block', 'list-item');
-  } else if (applies.includes('table') || applies.includes('border-collapse') || applies.includes('table-layout') || name.includes('table') || name === 'border-spacing' || name === 'caption-side' || name === 'empty-cells') {
-    home = applies.includes('table cell') ? 'table-cell' : 'table';
-    applicable.push(home);
-    nonApplicable.push('block', 'inline');
-  } else if (applies.includes('list item') || name.startsWith('list-style') || name.startsWith('counter-')) {
-    home = 'list-item';
-    applicable.push('list-item');
-    nonApplicable.push('block', 'replaced');
-  } else if (applies.includes('multicol') || name.startsWith('column-') || name === 'columns') {
-    home = 'multicol';
-    applicable.push('multicol');
-    nonApplicable.push('inline', 'table-cell');
-  } else if (applies.includes('replaced') || name.startsWith('object-') || name === 'image-rendering') {
-    home = 'replaced';
-    applicable.push('replaced');
-    nonApplicable.push('block', 'inline');
-  } else if (applies === 'text' || applies.includes('inline')) {
-    home = 'inline';
-    applicable.push('inline', 'block');
-    nonApplicable.push('page', 'replaced');
-  } else {
-    home = 'block';
-    applicable.push('block');
-    if (applies.includes('all elements')) {
-      applicable.push('inline');
-      nonApplicable.push('page', 'replaced');
-    } else {
-      if (applies.includes('block')) addIfMissing(applicable, 'block');
-      if (applies.includes('flex')) addIfMissing(applicable, 'flex-container');
-      if (applies.includes('grid')) addIfMissing(applicable, 'grid-container');
-      if (applies.includes('text')) addIfMissing(applicable, 'inline');
-      if (applies.includes('scroll')) addIfMissing(applicable, 'block');
-      nonApplicable.push('page', 'replaced');
-    }
+    addIfMissing(applicable, 'page');
   }
+  if (applies.includes('all elements')) {
+    addIfMissing(applicable, 'block');
+    addIfMissing(applicable, 'inline');
+  }
+  if (applies.includes('flex container')) addIfMissing(applicable, 'flex-container');
+  if (applies.includes('flex item')) addIfMissing(applicable, 'flex-item');
+  if (applies.includes('grid container')) addIfMissing(applicable, 'grid-container');
+  if (applies.includes('grid item')) addIfMissing(applicable, 'grid-item');
+  if (
+    applies.includes('table cell') ||
+    applies.includes('table') ||
+    applies.includes('border-collapse') ||
+    applies.includes('table-layout') ||
+    name.includes('table') ||
+    name === 'border-spacing' ||
+    name === 'caption-side' ||
+    name === 'empty-cells'
+  ) {
+    addIfMissing(applicable, applies.includes('table cell') ? 'table-cell' : 'table');
+  }
+  if (applies.includes('list item') || name.startsWith('list-style') || name.startsWith('counter-')) {
+    addIfMissing(applicable, 'list-item');
+  }
+  if (applies.includes('multicol') || applies.includes('multi-column') || name.startsWith('column-') || name === 'columns') {
+    addIfMissing(applicable, 'multicol');
+  }
+  if (applies.includes('replaced') || name.startsWith('object-') || name === 'image-rendering') {
+    addIfMissing(applicable, 'replaced');
+  }
+  if (applies === 'text' || applies.includes('inline')) {
+    addIfMissing(applicable, 'inline');
+  }
+  if (applies.includes('block') || applies.includes('scroll')) {
+    addIfMissing(applicable, 'block');
+  }
+
+  if (applicable.length === 0) {
+    applicable.push('block');
+  }
+  const home = applicable[0];
 
   // Always pick up to 2 distinct non-applicable contexts from the fixed list
   for (const candidate of ['page', 'replaced', 'inline', 'table', 'block'] as const) {
     if (nonApplicable.length >= 2) break;
-    if (candidate !== home && !applicable.includes(candidate) && !nonApplicable.includes(candidate)) {
+    if (!applicable.includes(candidate) && !nonApplicable.includes(candidate)) {
       nonApplicable.push(candidate);
     }
   }

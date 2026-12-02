@@ -580,8 +580,11 @@ class GrammarContext {
         }
 
         // ' ' (juxtaposition) or '&&' (all required in any order)
-        const required: string[][] = [];
-        const optional: string[][] = [];
+        interface Slot {
+          required: boolean;
+          values: string[];
+        }
+        const slots: Slot[] = [];
         let supportsMath = false;
 
         for (const term of node.terms) {
@@ -589,7 +592,7 @@ class GrammarContext {
           if (isSimpleLiteral(term)) {
             const sub = this.expandNode(term, stack, depth);
             if (sub.kind !== 'ok') return sub;
-            required.push(sub.values);
+            slots.push({ required: true, values: sub.values });
             continue;
           }
           const sub = this.expandNode(term, stack, depth + 1);
@@ -598,31 +601,36 @@ class GrammarContext {
             return sub.kind === 'ok' ? { kind: 'unresolved', symbol: nodeLabel(term) } : sub;
           }
           if (sub.supportsMath) supportsMath = true;
-          if (isOptional) optional.push(sub.values);
-          else required.push(sub.values);
+          slots.push({ required: !isOptional, values: sub.values });
         }
 
-        if (required.length === 0 && optional.length > 0) {
-          return { kind: 'ok', values: capValues(optional[0]), supportsMath };
-        }
-        if (required.length === 0) {
-          return { kind: 'unresolved', symbol: 'empty-juxtaposition' };
+        const requiredIndices = slots.map((s, idx) => (s.required ? idx : -1)).filter((idx) => idx >= 0);
+        if (requiredIndices.length === 0) {
+          const firstOpt = slots.find((s) => s.values.length > 0);
+          if (!firstOpt) return { kind: 'unresolved', symbol: 'empty-juxtaposition' };
+          return { kind: 'ok', values: capValues(firstOpt.values), supportsMath };
         }
 
-        const base = required.map((list) => list[0]).join(' ');
+        const base = requiredIndices.map((idx) => slots[idx].values[0]).join(' ');
         const variants = [base];
-        // Vary first non-literal slot over up to 3 alternative values, and add optional terms
-        for (let i = 0; i < required.length; i++) {
-          if (required[i].length > 1) {
-            for (const alt of required[i].slice(1, 4)) {
-              const copy = required.map((list, idx) => (idx === i ? alt : list[0]));
-              variants.push(copy.join(' '));
+        // Vary the first multi-value required slot in place, then enable each optional slot at its original grammar position.
+        for (const varyIdx of requiredIndices) {
+          if (slots[varyIdx].values.length > 1) {
+            for (const alt of slots[varyIdx].values.slice(1, 4)) {
+              variants.push(requiredIndices.map((idx) => (idx === varyIdx ? alt : slots[idx].values[0])).join(' '));
             }
             break;
           }
         }
-        for (const opt of optional.slice(0, MAX_COMBINATIONS_PER_PROPERTY)) {
-          variants.push(`${base} ${opt[0]}`);
+        let addedOpt = 0;
+        for (let optIdx = 0; optIdx < slots.length && addedOpt < MAX_COMBINATIONS_PER_PROPERTY; optIdx++) {
+          if (slots[optIdx].required) continue;
+          const seq: string[] = [];
+          for (let j = 0; j < slots.length; j++) {
+            if (slots[j].required || j === optIdx) seq.push(slots[j].values[0]);
+          }
+          variants.push(seq.join(' '));
+          addedOpt++;
         }
         return { kind: 'ok', values: capValues(variants), supportsMath };
       }

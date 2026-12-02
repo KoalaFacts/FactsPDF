@@ -44,6 +44,11 @@ test('sharded baseline round-trips across area files', () => {
     assert.deepEqual(readBack.environment, ENV);
     assert.deepEqual([...readBack.outcomes.entries()], [...map.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
     assert.deepEqual(checkBaselineMatch(map, readBack.outcomes), []);
+
+    // Rewriting with fewer areas removes obsolete outcome shard files while preserving metadata.
+    writeShardedBaseline(dir, ENV, new Map([['css.align-content/a', v('same')]]));
+    const rewritten = readShardedBaseline(dir);
+    assert.deepEqual([...rewritten.outcomes.entries()], [['css.align-content/a', v('same')]]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
