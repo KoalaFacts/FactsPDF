@@ -32,7 +32,7 @@ test('grammar suite is deterministic, unique, resource-verified, and within Step
   assert.ok(first.manifest.counts.byArea.css > 30_000);
   assert.ok(first.manifest.counts.byArea.atrule >= 25);
   assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'atrule' && item.name === '@color-profile'));
-  assert.ok(first.manifest.counts.byArea.selector > 100);
+  assert.ok(first.manifest.counts.byArea.selector >= 45);
   assert.ok(first.manifest.counts.byArea.function > 50);
   assert.equal(first.manifest.counts.byArea.html, 139);
   assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'element' && item.name === 'html'));
@@ -53,6 +53,10 @@ test('grammar suite is deterministic, unique, resource-verified, and within Step
   assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'selector' && item.name === '::part()'));
   assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'selector' && item.name === '::highlight()'));
   assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'selector' && item.name === ':state()'));
+  assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'selector' && item.name === '::selection'));
+  assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'selector' && item.name === ':hover'));
+  assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'selector' && item.name === ':focus'));
+  assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'selector' && item.name === ':visited'));
   assert.ok(first.cases.find((c) => c.name === 'function.scalez/basic')?.html.includes('scaleZ(2)'));
   assert.ok(first.cases.find((c) => c.name === 'function.translatez/basic')?.html.includes('translateZ(40px)'));
   assert.ok(first.cases.length <= 38_500, `Expected <= 38,500 cases so Step 2+WPT fits 60,000; got ${first.cases.length}`);

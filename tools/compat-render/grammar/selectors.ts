@@ -3,17 +3,26 @@ import type { GeneratedCase } from './css-cases.ts';
 import type { CssSpecData, NotGeneratedItem } from './expand.ts';
 
 const SELECTOR_SCAFFOLD = `<div id="compat-id" class="box alpha" lang="en" dir="ltr" data-compat="one two" title="sample-title">
+  <h2>Heading</h2>
   <p class="lead">First <span class="inner">word</span></p>
   <p class="second">Second line text</p>
   <p class="empty"></p>
   <input type="text" value="abc">
   <input type="text" placeholder="hint">
+  <input type="text" required value="req">
+  <input type="email" value="not-an-email">
+  <input type="number" min="1" max="10" value="5">
+  <input type="number" min="1" max="10" value="20">
+  <input type="file">
   <input type="checkbox" checked>
   <input type="text" disabled value="off">
   <input type="text" readonly value="ro">
+  <details open><summary>Sum</summary><p>Open body</p></details>
   <ul><li>One</li><li>Two</li><li>Three</li></ul>
   <div class="sole"><a href="https://example.invalid">Link</a></div>
 </div>`;
+
+const PAGE_SCAFFOLD = `<p>Page 1</p><div style="break-before:right">Page 3</div>`;
 
 const SPECIFIC_SELECTORS: Record<string, string> = {
   ':first-child': '.box > :first-child',
@@ -35,7 +44,6 @@ const SPECIFIC_SELECTORS: Record<string, string> = {
   ':dir()': 'div:dir(ltr)',
   ':any-link': 'a:any-link',
   ':link': 'a:link',
-  ':visited': 'a:visited',
   ':checked': 'input:checked',
   ':disabled': 'input:disabled',
   ':enabled': 'input:enabled',
@@ -43,14 +51,30 @@ const SPECIFIC_SELECTORS: Record<string, string> = {
   ':read-write': 'input:read-write',
   ':placeholder-shown': 'input:placeholder-shown',
   ':default': 'input:default',
+  ':optional': 'input:optional',
+  ':required': 'input:required',
+  ':valid': 'input:valid',
+  ':invalid': 'input:invalid',
+  ':in-range': 'input:in-range',
+  ':out-of-range': 'input:out-of-range',
+  ':open': 'details:open',
+  ':heading': 'h2:heading',
   ':root': ':root .lead',
+  ':scope': ':scope .lead',
+  ':defined': 'p:defined',
+  ':before': '.lead:before',
+  ':after': '.lead:after',
   '::before': '.lead::before',
   '::after': '.lead::after',
+  ':first-line': '.second:first-line',
   '::first-line': '.second::first-line',
+  ':first-letter': '.lead:first-letter',
   '::first-letter': '.lead::first-letter',
   '::marker': 'li::marker',
   '::placeholder': 'input::placeholder',
-  '::selection': '.lead::selection',
+  '::-webkit-input-placeholder': 'input::-webkit-input-placeholder',
+  '::file-selector-button': 'input::file-selector-button',
+  '::details-content': 'details::details-content',
   ':first': '@page :first',
   ':left': '@page :left',
   ':right': '@page :right',
@@ -63,19 +87,7 @@ function sanitize(name: string): string {
 }
 
 function buildConcreteSelector(name: string): string | undefined {
-  const mapped = SPECIFIC_SELECTORS[name];
-  if (mapped) return mapped;
-
-  if (name.startsWith('::') || name.startsWith(':')) {
-    if (name.endsWith('()')) {
-      const inner = name.slice(0, -2);
-      if (inner.includes('nth')) return `li${inner}(1)`;
-      return undefined;
-    }
-    if (name.startsWith('::')) return `.lead${name}`;
-    return `div${name}`;
-  }
-  return undefined;
+  return SPECIFIC_SELECTORS[name];
 }
 
 export function generateSelectorCases(spec: CssSpecData): {
@@ -89,7 +101,11 @@ export function generateSelectorCases(spec: CssSpecData): {
   for (const sel of [...spec.selectors].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
     const concrete = buildConcreteSelector(sel.name);
     if (!concrete) {
-      notGenerated.push({ kind: 'selector', name: sel.name, reason: 'selector syntax requires context not representable as a bare rule' });
+      notGenerated.push({
+        kind: 'selector',
+        name: sel.name,
+        reason: 'requires interactive, selection, media, or unmapped host state not exercisable in static print',
+      });
       continue;
     }
 
@@ -102,7 +118,7 @@ export function generateSelectorCases(spec: CssSpecData): {
     const isPage = concrete.startsWith('@page ');
     const isNested = concrete.includes('{');
     const decl =
-      sel.name === '::before' || sel.name === '::after'
+      sel.name === '::before' || sel.name === '::after' || sel.name === ':before' || sel.name === ':after'
         ? 'content:"*";color:#b02040;background:#dde8f8;'
         : 'color:#b02040;background:#dde8f8;';
     const css = isPage
@@ -111,6 +127,7 @@ export function generateSelectorCases(spec: CssSpecData): {
         ? `${concrete} { ${decl} } }`
         : `${concrete} { ${decl} }`;
     const controlCss = isPage ? `@page __compat-no-match__ { margin: 56pt; }` : `.__compat-no-match__ { ${decl} }`;
+    const scaffold = isPage ? PAGE_SCAFFOLD : SELECTOR_SCAFFOLD;
 
     cases.push({
       name: caseName,
@@ -120,10 +137,10 @@ export function generateSelectorCases(spec: CssSpecData): {
       alternative: 'basic',
       context: 'scaffold',
       cssSupportsTest: isPage || isNested ? undefined : `selector(${concrete})`,
-      html: `<style>${css}</style>${SELECTOR_SCAFFOLD}`,
-      control: `<style>${controlCss}</style>${SELECTOR_SCAFFOLD}`,
+      html: `<style>${css}</style>${scaffold}`,
+      control: `<style>${controlCss}</style>${scaffold}`,
       resources: [],
-      hash: hash('grammar-sel-v1', caseName, css, controlCss, SELECTOR_SCAFFOLD),
+      hash: hash('grammar-sel-v1', caseName, css, controlCss, scaffold),
     });
   }
 
