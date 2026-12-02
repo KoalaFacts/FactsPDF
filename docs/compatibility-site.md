@@ -53,9 +53,29 @@ call is used.
 The approved [measured compatibility design](superpowers/specs/2026-12-01-measured-compatibility-design.md)
 replaces hand-written records with a report computed from rendered runs; its
 [first step](superpowers/plans/2026-12-01-measured-compatibility-step-1.md) (judge and
-pinned runner over the existing 1,062 cases) is implemented, and
+pinned runner over the existing 1,062 cases) and
 [second step](superpowers/plans/2026-12-02-measured-compatibility-step-2.md) (specification
-grammar generator and sharded regression gate) is in progress.
+grammar generator, 16-shard container workflow, and sharded baseline gate) are implemented, while
+Steps 3 (WPT importer) and 4 (computed report and site update) follow.
+
+### Grammar suite and baseline gate
+
+`tools/compat-render/grammar/generate.ts` generates a deterministic 37,882-case suite from pinned
+specification packages (`@webref/css@8.8.1`, `@webref/elements@2.9.2`, `css-tree@3.2.1`,
+`html-element-attributes@3.5.0`) and 16 pinned OFL-1.1 Noto script fonts covering CSS properties,
+at-rules, selectors, functions, HTML elements, attributes, and Unicode writing systems, plus a
+`GrammarManifest` recording ungenerated targets in `notGenerated`.
+
+- `node tools/compat-render/run.ts --suite grammar` renders those cases in the pinned Playwright
+  container (`--no-differs` skips saving differing PDFs on PR runs) and evaluates Chromium
+  `CSS.supports()` into `support.json` on shard 1.
+- `node tools/compat-render/baseline.ts` merges the 16 shards, writes or verifies sharded
+  baselines under `compat/baseline/` (split by area and CSS property range, with `manifest.json`
+  and `support.json`), and enforces the monotonic regression gate (`same > refused > differs >
+  timeout > crash`; zero `crash`, zero `timeout`, and at most 0.1% `no judge`) against the merge
+  base using `compat/regressions.json` for explicit non-fatal approvals.
+- `.github/workflows/compat-render-grammar.yml` runs all 16 shards in the pinned container (`fonts_hash`
+  per-shard cache in `.compat-store`); `compat/baseline/` comes only from that reference container.
 
 `tests/compat/*.json` holds HTML cases per record ID (string markup or `{ html, control?, resources? }`).
 `tools/compat-render/run.ts` drives the persistent .NET host

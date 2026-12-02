@@ -1,0 +1,126 @@
+{
+  "environment": {
+    "chromium": "156.0.8078.4",
+    "pdfjs": "6.4.299",
+    "comparator": "4",
+    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+  },
+  "outcomes": {
+    "atrule.bottom-center/basic": {
+      "outcome": "same"
+    },
+    "atrule.bottom-left-corner/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @bottom-left-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.bottom-left/basic": {
+      "outcome": "same"
+    },
+    "atrule.bottom-right-corner/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @bottom-right-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.bottom-right/basic": {
+      "outcome": "same"
+    },
+    "atrule.container/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "container-type supports only normal: the report renderer does not implement other values.",
+      "blocked": "FPDF1202"
+    },
+    "atrule.counter-style/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
+    },
+    "atrule.font-face/basic": {
+      "outcome": "same"
+    },
+    "atrule.import/basic": {
+      "outcome": "same"
+    },
+    "atrule.keyframes/basic": {
+      "outcome": "same"
+    },
+    "atrule.layer/basic": {
+      "outcome": "same"
+    },
+    "atrule.left-bottom/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @left-bottom is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.left-middle/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @left-middle is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.left-top/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @left-top is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.media/basic": {
+      "outcome": "same"
+    },
+    "atrule.namespace/basic": {
+      "outcome": "same"
+    },
+    "atrule.page/basic": {
+      "outcome": "same"
+    },
+    "atrule.property/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
+    },
+    "atrule.right-bottom/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @right-bottom is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.right-middle/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @right-middle is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.right-top/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @right-top is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.scope/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
+    },
+    "atrule.supports/basic": {
+      "outcome": "same"
+    },
+    "atrule.top-center/basic": {
+      "outcome": "same"
+    },
+    "atrule.top-left-corner/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @top-left-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.top-left/basic": {
+      "outcome": "same"
+    },
+    "atrule.top-right-corner/basic": {
+      "outcome": "refused",
+      "code": "FPDF1204",
+      "message": "Page-margin box @top-right-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+    },
+    "atrule.top-right/basic": {
+      "outcome": "same"
+    },
+    "atrule.webkit-keyframes/basic": {
+      "outcome": "same"
+    }
+  }
+}

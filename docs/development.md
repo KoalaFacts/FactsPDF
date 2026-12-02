@@ -530,6 +530,18 @@ node tools/compat-render/merge.ts artifacts/compat-render
 
 Pass `--only <text>` to `run.ts` when iterating on one subset locally (omit `merge.ts`, which requires all cases).
 
+#### Grammar compatibility suite and baseline gate
+
+The `compat-render-grammar.yml` workflow runs 37,882 specification-grammar cases across 16 shards inside
+`mcr.microsoft.com/playwright:v1.64.0-noble` and gates merges on `compat/baseline/` and
+`compat/regressions.json`. Committed files under `compat/baseline/` must come only from that reference
+Playwright Linux container. To run the suite or inspect a baseline locally:
+
+```sh
+node tools/compat-render/run.ts --suite grammar --host artifacts/compat-host/FactsPDF.CompatHost --store .compat-store --out artifacts/compat-grammar --no-differs
+node tools/compat-render/baseline.ts artifacts/compat-grammar --baseline compat/baseline
+```
+
 ## Document map
 
 Guides that README and the pages above do not already link. Historical pages
