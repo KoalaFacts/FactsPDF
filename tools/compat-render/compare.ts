@@ -5,7 +5,7 @@ export interface Raster {
   data: Uint8Array;
 }
 
-export const COMPARATOR_VERSION = '5';
+export const COMPARATOR_VERSION = '6';
 
 // Rounding of colours and alpha only: the range of nearby colours already covers antialiased edges.
 const COLOUR_TOLERANCE = 4;
@@ -91,6 +91,17 @@ function padWhite(raster: Raster, width: number, height: number): Raster {
   return { width, height, data };
 }
 
+function countOverhangDifferences(larger: Raster, smaller: Raster): number {
+  let count = 0;
+  for (let y = 0; y < larger.height; y++) {
+    const startX = y >= smaller.height ? 0 : smaller.width;
+    for (let x = startX; x < larger.width; x++) {
+      if (!near(larger, x, y, smaller)) count++;
+    }
+  }
+  return count;
+}
+
 /**
  * Pixels of either raster that the other has nowhere within RADIUS, counted in two by two blocks plus matching
  * contiguous edge runs (so a one-pixel antialiasing seam on one side is tolerated while a 3px word shift is caught).
@@ -99,6 +110,7 @@ export function differentPixels(a: Raster, b: Raster): number {
   if (Math.abs(a.width - b.width) > RADIUS || Math.abs(a.height - b.height) > RADIUS) {
     return Math.max(1, a.width * a.height, b.width * b.height);
   }
+  const overhang = countOverhangDifferences(a, b) + countOverhangDifferences(b, a);
   const width = Math.max(a.width, b.width);
   const height = Math.max(a.height, b.height);
   const left = padWhite(a, width, height);
@@ -134,7 +146,7 @@ export function differentPixels(a: Raster, b: Raster): number {
 
   const runsA = countEdgeRunPixels(missingInB, width, height);
   const runsB = countEdgeRunPixels(missingInA, width, height);
-  return Math.max(blocks, Math.min(runsA.horizontal, runsB.horizontal), Math.min(runsA.vertical, runsB.vertical));
+  return Math.max(overhang, blocks, Math.min(runsA.horizontal, runsB.horizontal), Math.min(runsA.vertical, runsB.vertical));
 }
 
 /** A few stray pixels at glyph edges; anything a reader could see is far above this. */
