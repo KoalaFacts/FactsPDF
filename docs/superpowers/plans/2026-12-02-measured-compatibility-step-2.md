@@ -23,7 +23,7 @@
 ## Budget Allocation (from Step 1 Hosted CI Measurement)
 
 - Step 1 hosted CI cold throughput: `207.6 cases/min/shard` (`0.289 s/case`; `~3m` fixed workflow overhead).
-- Step 2 grammar target: `<= 36,000` cases (leaving `>= 24,000` for Step 3 WPT inside the 60,000-case ceiling), running across **16 shards** (`compat-render-grammar.yml`, `matrix.shard: 1..16`) so both Step 2 (`~10–13 min`) and full 60,000-case Step 2+3 (`~18–25 min`) stay under 30 minutes cold and `~5 min` warm.
+- Step 2 grammar target: `<= 37,000` cases (leaving `>= 23,000` for Step 3 WPT inside the 60,000-case ceiling), running across **16 shards** (`matrix.shard: 1..16` in the Part 2 grammar workflow) so both Step 2 (`~11–14 min`) and full 60,000-case Step 2+3 (`~18–25 min`) stay under 30 minutes cold and `~5 min` warm.
 
 ## File Structure
 
@@ -35,9 +35,8 @@
 | `tools/compat-render/grammar/{atrules,selectors,functions,html,scripts,generate}.ts` | Non-property grammar generators, writing-system script cases, manifest & suite entry point |
 | `tools/compat-render/grammar/generate.test.ts` | Determinism, uniqueness, budget, and coverage tests across all grammar areas |
 | `tools/compat-render/run.ts` | `--suite project\|grammar`, per-case resource binding, `support.json` via Chromium `CSS.supports()` |
-| `tools/compat-render/baseline.ts`, `baseline.test.ts` | Sharded `compat/baseline/` read/write and monotonic regression gate |
-| `compat/baseline/`, `compat/regressions.json` | Container-generated Step 2 baseline outcomes and manifest + approved regressions list |
-| `.github/workflows/compat-render-grammar.yml` | 16-shard pinned-container grammar CI workflow checking baseline & merge-base regressions |
+| `tools/compat-render/baseline.ts`, `baseline.test.ts` | Sharded baseline directory read/write and monotonic regression gate |
+| Part 2 baseline & workflow files | Container-generated Step 2 baseline outcomes, regressions list, and 16-shard grammar CI workflow |
 
 ---
 
@@ -45,7 +44,7 @@
 
 - **PR 1 (`compat/step-2-part-1`, Tasks 1–5):** Plan, pinned packages/fonts, complete grammar generator, `--suite grammar` runner, `baseline.ts` regression gate, and container smoke tests. Zero `src/` or `compat/baseline/` changes yet.
 - **(Engine PRs if needed):** Any `crash` or `timeout` revealed during the first full grammar run in the reference container is fixed in its own small `src/` PR before generating `compat/baseline/`.
-- **PR 2 (`compat/step-2-part-2`, Tasks 6–8):** Container-generated `compat/baseline/`, `.github/workflows/compat-render-grammar.yml` (16 shards, cold & warm verification + throwaway regression gate proof), and updated documentation (`docs/compatibility-site.md`, `docs/development.md`, `docs/mvp-roadmap.md`).
+- **PR 2 (`compat/step-2-part-2`, Tasks 6–8):** Container-generated baseline directory and `regressions.json`, 16-shard grammar CI workflow (cold & warm verification + throwaway regression gate proof), and updated documentation (`docs/compatibility-site.md`, `docs/development.md`, `docs/mvp-roadmap.md`).
 
 ---
 
@@ -69,7 +68,7 @@
 - Run the full Step 2 grammar suite in `mcr.microsoft.com/playwright:v1.64.0-noble` (`--network=none`). Fix any engine `crash` or `timeout` in separate prerequisite PRs before finalizing the baseline.
 
 ### Task 7: Sharded Baseline & Regression Gate Workflow
-- Commit container-generated `compat/baseline/` and empty `compat/regressions.json`; add `.github/workflows/compat-render-grammar.yml` with 16 shards and per-shard caches.
+- Commit the container-generated baseline directory and empty regressions list; add the 16-shard grammar workflow under `.github/workflows/` with per-shard caches.
 
 ### Task 8: Hosted Cold/Warm Run, Throwaway Regression Proof, Codex Review, and Docs
-- Verify hosted CI cold & warm runs (under 30 minutes cold), prove the regression gate catches an unapproved `same -> refused/differs` change and rejects unused `compat/regressions.json` entries on a throwaway commit then revert, answer Codex review, and update docs + `docs/mvp-roadmap.md`.
+- Verify hosted CI cold & warm runs (under 30 minutes cold), prove the regression gate catches an unapproved `same -> refused/differs` change and rejects unused regression approvals on a throwaway commit then revert, answer Codex review, and update docs + `docs/mvp-roadmap.md`.

@@ -100,8 +100,7 @@ export function generateScriptCases(): {
 
     const fontName = 'script.woff2';
     const caseName = `script.${script}/sample`;
-    const dirRule = pinned.rtl ? 'direction:rtl;' : '';
-    const css = `@font-face{font-family:CompatScript;font-weight:${pinned.fontWeight};src:url("${fontName}");}p.target{font-family:CompatScript,serif;font-weight:${pinned.fontWeight};font-size:16pt;${dirRule}}`;
+    const css = `@font-face{font-family:CompatScript;font-weight:${pinned.fontWeight};src:url("${fontName}");}p.target{font-family:CompatScript,serif;font-weight:${pinned.fontWeight};font-size:16pt;}`;
     const html = `<style>${css}</style><p class="target">${pinned.sampleText}</p>`;
     const control = `<style>${css}</style><p class="target"></p>`;
     const resources: Resource[] = [{ kind: 'font', name: fontName, path: pinned.fontPath }];

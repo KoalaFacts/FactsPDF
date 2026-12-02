@@ -5,6 +5,8 @@ import { documentOf, inShard, readCases, type Case } from './cases.ts';
 import { Chromium } from './chromium.ts';
 import { COMPARATOR_VERSION, type Raster } from './compare.ts';
 import { loadEnvironment, writeHostEnvironment } from './environment.ts';
+import { type GeneratedCase } from './grammar/css-cases.ts';
+import { generateGrammarSuite, type GrammarManifest } from './grammar/generate.ts';
 import { HostPool, type Rendered, type Resource } from './host.ts';
 import { judge, type Verdict } from './judge.ts';
 import { hash, Store } from './store.ts';
@@ -35,12 +37,18 @@ const { values: options } = parseArgs({
     shard: { type: 'string' },
     only: { type: 'string' },
     workers: { type: 'string' },
+    suite: { type: 'string' },
   },
 });
 
 if (!options.host) throw new Error('--host is required');
 if (!options.store) throw new Error('--store is required');
 if (!options.out) throw new Error('--out is required');
+
+const suite = options.suite ?? 'project';
+if (suite !== 'project' && suite !== 'grammar') {
+  throw new Error(`Invalid --suite '${suite}', expected 'project' or 'grammar'.`);
+}
 
 const hostPath = resolve(options.host);
 const storeDir = resolve(options.store);
@@ -57,7 +65,15 @@ const pkg = JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), '
 const pdfjsVersion = pkg.devDependencies['pdfjs-dist'];
 if (!pdfjsVersion) throw new Error('pdfjs-dist version missing from package.json');
 
-const allCases = readCases(casesFolder);
+let allCases: (Case | GeneratedCase)[];
+let grammarManifest: GrammarManifest | undefined;
+if (suite === 'grammar') {
+  const generated = await generateGrammarSuite();
+  allCases = generated.cases;
+  grammarManifest = generated.manifest;
+} else {
+  allCases = readCases(casesFolder);
+}
 const cases = allCases.filter(
   (item) => inShard(item.name, shardIndex, shardCount) && (!options.only || item.name.includes(options.only)),
 );
@@ -259,6 +275,39 @@ try {
   const sortedOutcomes: Record<string, Verdict> = {};
   for (const key of [...outcomes.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
     sortedOutcomes[key] = outcomes.get(key)!;
+  }
+
+  if (suite === 'grammar' && grammarManifest && shardIndex === 1) {
+    writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(grammarManifest, null, 2)}\n`, 'utf8');
+    const uniqueQueries = new Map<string, string>();
+    const perKey: { feature: string; alternative: string; queryKey: string }[] = [];
+    for (const item of allCases as GeneratedCase[]) {
+      if (!item.cssSupportsTest) continue;
+      if (!uniqueQueries.has(item.cssSupportsTest)) {
+        uniqueQueries.set(item.cssSupportsTest, `q${uniqueQueries.size}`);
+      }
+      perKey.push({
+        feature: item.feature,
+        alternative: item.alternative,
+        queryKey: uniqueQueries.get(item.cssSupportsTest)!,
+      });
+    }
+    const rawInputs: Record<string, string> = {};
+    for (const [query, qKey] of uniqueQueries) rawInputs[qKey] = query;
+    const rawSupport = await activeBrowser.supports(rawInputs);
+
+    const aggregated = new Map<string, boolean>();
+    for (const entry of perKey) {
+      const ok = Boolean(rawSupport[entry.queryKey]);
+      const altKey = `${entry.feature}::${entry.alternative}`;
+      aggregated.set(altKey, Boolean(aggregated.get(altKey)) || ok);
+      if (entry.alternative !== 'generic') {
+        aggregated.set(entry.feature, Boolean(aggregated.get(entry.feature)) || ok);
+      }
+    }
+    const sortedSupport: Record<string, boolean> = {};
+    for (const key of [...aggregated.keys()].sort()) sortedSupport[key] = aggregated.get(key)!;
+    writeFileSync(join(outDir, 'support.json'), `${JSON.stringify(sortedSupport, null, 2)}\n`, 'utf8');
   }
 
   const outFile = join(outDir, `outcomes-${shardIndex}.json`);

@@ -184,6 +184,26 @@ export class Chromium {
     }
   }
 
+  async supports(queries: Readonly<Record<string, string>>): Promise<Record<string, boolean>> {
+    if (this.closed) throw new Error('Chromium is closed.');
+    const reader = await this.borrowReader();
+    try {
+      return await reader.evaluate((entries) => {
+        const result: Record<string, boolean> = {};
+        for (const [key, query] of entries) {
+          try {
+            result[key] = query.startsWith('selector(') ? CSS.supports(query) : CSS.supports(`(${query})`);
+          } catch {
+            result[key] = false;
+          }
+        }
+        return result;
+      }, Object.entries(queries));
+    } finally {
+      this.releaseReader(reader);
+    }
+  }
+
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;

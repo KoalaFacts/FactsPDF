@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import {
+  checkBaselineMatch,
+  checkRegressions,
+  collectShardOutcomes,
+  outcomeRank,
+  readShardedBaseline,
+  shardFileForCase,
+  writeShardedBaseline,
+} from './baseline.ts';
+import type { Verdict } from './judge.ts';
+import type { ShardEnvironment } from './merge.ts';
+
+const ENV: ShardEnvironment = { chromium: '156.0', pdfjs: '6.4', comparator: '4', fonts: 'abc' };
+const v = (outcome: Verdict['outcome'], code?: string): Verdict => ({ outcome, ...(code ? { code } : {}) });
+
+test('outcome precedence ranks same > refused > differs > timeout > crash', () => {
+  assert.ok(outcomeRank(v('same')) > outcomeRank(v('refused', 'FPDF1202')));
+  assert.ok(outcomeRank(v('refused', 'FPDF1202')) > outcomeRank(v('differs')));
+  assert.ok(outcomeRank(v('differs')) > outcomeRank(v('timeout')));
+  assert.ok(outcomeRank(v('timeout')) > outcomeRank(v('crash')));
+});
+
+test('sharded baseline round-trips across area files', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'factspdf-baseline-test-'));
+  try {
+    const map = new Map<string, Verdict>([
+      ['css.align-content/a', v('same')],
+      ['css.gap/b', v('refused', 'FPDF1202')],
+      ['css.z-index/c', v('differs')],
+      ['script.arabic/sample', v('refused', 'FPDF1305')],
+      ['html.p/basic', v('same')],
+    ]);
+    assert.equal(shardFileForCase('css.align-content/a'), 'css-a-c.json');
+    assert.equal(shardFileForCase('script.arabic/sample'), 'script.json');
+    const files = writeShardedBaseline(dir, ENV, map);
+    assert.ok(files.includes('css-a-c.json'));
+    assert.ok(files.includes('script.json'));
+    const readBack = readShardedBaseline(dir);
+    assert.deepEqual(readBack.environment, ENV);
+    assert.deepEqual([...readBack.outcomes.entries()], [...map.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+    assert.deepEqual(checkBaselineMatch(map, readBack.outcomes), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('regression gate rejects unapproved worsening, allows approved non-fatal worsening, and blocks crash/unused entries', () => {
+  const base = new Map<string, Verdict>([
+    ['css.a/1', v('same')],
+    ['css.b/1', v('same')],
+    ['css.c/1', v('differs')],
+  ]);
+  const worse = new Map<string, Verdict>([
+    ['css.a/1', v('refused', 'FPDF1202')],
+    ['css.b/1', v('differs')],
+    ['css.c/1', v('same')],
+  ]);
+
+  assert.equal(checkBaselineMatch(worse, base).length, 3);
+  const unapproved = checkRegressions(worse, base, {});
+  assert.equal(unapproved.length, 2);
+
+  const approved = checkRegressions(worse, base, {
+    'css.a/1': { from: 'same', to: 'refused', reason: 'explicitly refused' },
+    'css.b/1': { from: 'same', to: 'differs', reason: 'known silent delta' },
+  });
+  assert.deepEqual(approved, []);
+
+  const unused = checkRegressions(base, base, {
+    'css.a/1': { from: 'same', to: 'refused', reason: 'stale entry' },
+  });
+  assert.equal(unused.length, 1);
+
+  const crashRun = new Map<string, Verdict>([['css.a/1', v('crash')]]);
+  const crashProblems = checkRegressions(crashRun, base, {
+    'css.a/1': { from: 'same', to: 'crash', reason: 'cannot waive crash' },
+  });
+  assert.ok(crashProblems.some((p) => p.includes('crash is never allowed')));
+});
+
+test('collectShardOutcomes rejects duplicates, missing cases, crashes, and >0.1% no judge', () => {
+  const res = collectShardOutcomes(
+    [
+      { environment: ENV, outcomes: { a: v('same'), b: v('no judge') } },
+    ],
+    ['a', 'b', 'c'],
+  );
+  assert.ok(res.problems.some((p) => p.includes('Missing case')));
+  assert.ok(res.problems.some((p) => p.includes('no judge rate')));
+});

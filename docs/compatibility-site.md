@@ -53,7 +53,9 @@ call is used.
 The approved [measured compatibility design](superpowers/specs/2026-12-01-measured-compatibility-design.md)
 replaces hand-written records with a report computed from rendered runs; its
 [first step](superpowers/plans/2026-12-01-measured-compatibility-step-1.md) (judge and
-pinned runner over the existing 1,062 cases) is implemented.
+pinned runner over the existing 1,062 cases) is implemented, and
+[second step](superpowers/plans/2026-12-02-measured-compatibility-step-2.md) (specification
+grammar generator and sharded regression gate) is in progress.
 
 `tests/compat/*.json` holds HTML cases per record ID (string markup or `{ html, control?, resources? }`).
 `tools/compat-render/run.ts` drives the persistent .NET host
