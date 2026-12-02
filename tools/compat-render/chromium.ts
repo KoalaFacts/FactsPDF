@@ -1,0 +1,317 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
+import { chromium, type Browser, type Page, type Route } from 'playwright';
+import type { Raster } from './compare.ts';
+import { writeFontConfig, type Environment } from './environment.ts';
+import type { Resource } from './host.ts';
+import { hash, type Store } from './store.ts';
+
+export const DPI = 144;
+export const PRINT_OPTIONS = {
+  preferCSSPageSize: true,
+  printBackground: true,
+  displayHeaderFooter: false,
+} as const;
+
+const ORIGIN = 'http://compat.invalid';
+const PDFJS_DIR = join(import.meta.dirname, 'node_modules/pdfjs-dist');
+
+function contentTypeFor(filePath: string): string {
+  switch (extname(filePath).toLowerCase()) {
+    case '.png':
+      return 'image/png';
+    case '.jpg':
+    case '.jpeg':
+      return 'image/jpeg';
+    case '.gif':
+      return 'image/gif';
+    case '.webp':
+      return 'image/webp';
+    case '.svg':
+      return 'image/svg+xml';
+    case '.css':
+      return 'text/css; charset=utf-8';
+    case '.woff2':
+      return 'font/woff2';
+    case '.woff':
+      return 'font/woff';
+    case '.ttf':
+      return 'font/ttf';
+    case '.otf':
+      return 'font/otf';
+    default:
+      return 'application/octet-stream';
+  }
+}
+
+interface ReaderWaiter {
+  resolve: (page: Page) => void;
+  reject: (reason: unknown) => void;
+}
+
+export class Chromium {
+  readonly version: string;
+  private readonly browser: Browser;
+  private readonly env: Environment;
+  private readonly store: Store;
+  private readonly workDir: string;
+  private readonly readerPool: Page[] = [];
+  private readonly readerWaiters: ReaderWaiter[] = [];
+  private readonly maxReaders: number;
+  private activeReaders = 0;
+  private closed = false;
+
+  private constructor(browser: Browser, env: Environment, store: Store, workDir: string, maxReaders: number) {
+    this.browser = browser;
+    this.version = browser.version();
+    this.env = env;
+    this.store = store;
+    this.workDir = workDir;
+    this.maxReaders = maxReaders;
+  }
+
+  static async launch(
+    env: Environment,
+    store: Store,
+    options: { concurrency?: number } = {},
+  ): Promise<Chromium> {
+    const maxReaders = options.concurrency ?? 4;
+    if (!Number.isInteger(maxReaders) || maxReaders < 1) {
+      throw new RangeError('Chromium concurrency must be a positive integer.');
+    }
+
+    const workDir = mkdtempSync(join(tmpdir(), 'factspdf-chromium-'));
+    try {
+      const fcPath = join(workDir, 'fonts.conf');
+      writeFontConfig(fcPath, env, join(workDir, 'fc-cache'));
+
+      // Headless Chromium on Linux otherwise rounds glyph advances to whole pixels, which no printed page does.
+      const browser = await chromium.launch({
+        args: ['--font-render-hinting=none'],
+        env: { ...process.env, FONTCONFIG_FILE: fcPath },
+      });
+      return new Chromium(browser, env, store, workDir, maxReaders);
+    } catch (error) {
+      rmSync(workDir, { recursive: true, force: true });
+      throw error;
+    }
+  }
+
+  pageKey(html: string, resources: readonly Resource[] = []): string {
+    const parts: (string | Uint8Array)[] = [
+      'chrome-pdf-v1',
+      this.version,
+      this.env.fontsHash,
+      JSON.stringify(PRINT_OPTIONS),
+      html,
+    ];
+    for (const resource of resources) {
+      parts.push(resource.kind, resource.name, readFileSync(resource.path));
+    }
+    return hash(...parts);
+  }
+
+  async print(html: string, resources: readonly Resource[] = []): Promise<Buffer | undefined> {
+    if (this.closed) throw new Error('Chromium is closed.');
+    const key = this.pageKey(html, resources);
+    const cached = this.store.get(key);
+    if (cached !== undefined) return cached;
+
+    let pdf: Buffer | undefined;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (this.closed) throw new Error('Chromium is closed.');
+      let page: Page | undefined;
+      try {
+        page = await this.openPrinter(resources);
+        await page.goto(`${ORIGIN}/`);
+        await page.setContent(html, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        pdf = await page.pdf(PRINT_OPTIONS);
+        break;
+      } catch {
+        // Retry once on transient Playwright print failure, then return undefined.
+      } finally {
+        if (page) await page.close().catch(() => undefined);
+      }
+    }
+    if (pdf === undefined) return undefined;
+    this.store.put(key, pdf);
+    return pdf;
+  }
+
+  async raster(pdf: Buffer): Promise<Raster[]> {
+    if (this.closed) throw new Error('Chromium is closed.');
+    const reader = await this.borrowReader();
+    try {
+      const pages = await reader.evaluate(
+        async ({ base64, dpi }) => {
+          const library = (globalThis as Record<string, any>).pdfjs;
+          const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+          const loading = library.getDocument({ data: bytes, disableFontFace: true });
+          const pdfDocument = await loading.promise;
+          try {
+            const result: { width: number; height: number; base64: string }[] = [];
+            for (let number = 1; number <= pdfDocument.numPages; number++) {
+              const pdfPage = await pdfDocument.getPage(number);
+              const viewport = pdfPage.getViewport({ scale: dpi / 72 });
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(viewport.width);
+              canvas.height = Math.round(viewport.height);
+              await pdfPage.render({ canvas, viewport }).promise;
+              const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+              let binary = '';
+              for (let at = 0; at < pixels.length; at += 32768) {
+                binary += String.fromCharCode(...pixels.subarray(at, at + 32768));
+              }
+              result.push({ width: canvas.width, height: canvas.height, base64: btoa(binary) });
+            }
+            return result;
+          } finally {
+            await loading.destroy();
+          }
+        },
+        { base64: pdf.toString('base64'), dpi: DPI },
+      );
+
+      return pages.map((raster) => ({
+        width: raster.width,
+        height: raster.height,
+        data: Buffer.from(raster.base64, 'base64'),
+      }));
+    } finally {
+      this.releaseReader(reader);
+    }
+  }
+
+  async close(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
+    while (this.readerWaiters.length > 0) {
+      const waiter = this.readerWaiters.shift()!;
+      waiter.reject(new Error('Chromium closed while waiting for reader.'));
+    }
+    this.readerPool.length = 0;
+    try {
+      await this.browser.close();
+    } finally {
+      rmSync(this.workDir, { recursive: true, force: true });
+    }
+  }
+
+  private async openPrinter(resources: readonly Resource[]): Promise<Page> {
+    const page = await this.browser.newPage();
+    try {
+      const resourceMap = new Map<string, string>();
+      for (const resource of resources) {
+        resourceMap.set(resource.name, resource.path);
+        try {
+          resourceMap.set(new URL(resource.name, `${ORIGIN}/`).href, resource.path);
+        } catch {
+          // Ignore non-URL resource names.
+        }
+      }
+
+      await page.route('**/*', async (route: Route) => {
+        const url = route.request().url();
+        if (url === `${ORIGIN}/`) {
+          return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+        }
+        const mapped = resourceMap.get(url);
+        if (mapped !== undefined) {
+          return route.fulfill({ path: mapped, contentType: contentTypeFor(mapped) });
+        }
+        return route.abort();
+      });
+      return page;
+    } catch (error) {
+      await page.close().catch(() => undefined);
+      throw error;
+    }
+  }
+
+  private borrowReader(): Promise<Page> {
+    if (this.closed) return Promise.reject(new Error('Chromium is closed.'));
+    return new Promise<Page>((resolve, reject) => {
+      this.readerWaiters.push({ resolve, reject });
+      this.pumpReaders();
+    });
+  }
+
+  private releaseReader(page: Page): void {
+    if (this.closed || page.isClosed()) {
+      this.activeReaders = Math.max(0, this.activeReaders - 1);
+      if (!page.isClosed()) void page.close().catch(() => undefined);
+    } else {
+      this.readerPool.push(page);
+    }
+    this.pumpReaders();
+  }
+
+  private pumpReaders(): void {
+    while (!this.closed && this.readerWaiters.length > 0) {
+      const pooled = this.readerPool.pop();
+      if (pooled) {
+        if (pooled.isClosed()) {
+          this.activeReaders = Math.max(0, this.activeReaders - 1);
+          continue;
+        }
+        this.readerWaiters.shift()!.resolve(pooled);
+        continue;
+      }
+
+      if (this.activeReaders >= this.maxReaders) return;
+      this.activeReaders++;
+      void this.createReader().then(
+        (page) => {
+          if (this.closed) {
+            this.activeReaders = Math.max(0, this.activeReaders - 1);
+            void page.close().catch(() => undefined);
+            return;
+          }
+          const waiter = this.readerWaiters.shift();
+          if (waiter) waiter.resolve(page);
+          else this.readerPool.push(page);
+          this.pumpReaders();
+        },
+        (error) => {
+          this.activeReaders = Math.max(0, this.activeReaders - 1);
+          const waiter = this.readerWaiters.shift();
+          if (waiter) waiter.reject(error);
+          this.pumpReaders();
+        },
+      );
+      return;
+    }
+  }
+
+  private async createReader(): Promise<Page> {
+    const page = await this.browser.newPage();
+    try {
+      await page.route('**/*', async (route: Route) => {
+        const url = new URL(route.request().url());
+        if (url.origin !== ORIGIN) return route.abort();
+        if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+        const [, folder, ...rest] = url.pathname.split('/');
+        if (folder !== 'pdfjs' || rest.includes('..')) return route.fulfill({ status: 404 });
+        return route.fulfill({
+          path: join(PDFJS_DIR, ...rest),
+          contentType:
+            url.pathname.endsWith('js') || url.pathname.endsWith('mjs')
+              ? 'text/javascript'
+              : 'application/octet-stream',
+        });
+      });
+      await page.goto(`${ORIGIN}/`);
+      await page.evaluate(async (origin) => {
+        const library = await import(`${origin}/pdfjs/build/pdf.min.mjs`);
+        library.GlobalWorkerOptions.workerSrc = `${origin}/pdfjs/build/pdf.worker.min.mjs`;
+        (globalThis as Record<string, unknown>).pdfjs = library;
+      }, ORIGIN);
+      return page;
+    } catch (error) {
+      await page.close().catch(() => undefined);
+      throw error;
+    }
+  }
+}

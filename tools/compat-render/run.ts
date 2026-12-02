@@ -1,196 +1,290 @@
-// Renders every case of tests/compat with the FactsPDF CLI and with Chromium, and compares the pages.
-//
-// A case that is not the same as Chrome must be listed in tests/compat/known-gaps.json, and a listed case that has
-// become the same fails too, so the list can only shrink. --update-gaps rewrites the list; a case that differs without
-// an error needs its reason written by hand.
-//
-//   node run.ts --cli <FactsPDF.Cli executable> [--only <text>] [--update-gaps] [--out <folder>]
-import { execFile } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parseArgs, promisify } from 'node:util';
-import { chromium, type Browser, type Page } from 'playwright';
-import { checkGaps, checkStatuses, comparePages, differentPixels, type Gap, type Outcome, type Raster } from './compare.ts';
+import { parseArgs } from 'node:util';
+import { documentOf, inShard, readCases, type Case } from './cases.ts';
+import { Chromium } from './chromium.ts';
+import { COMPARATOR_VERSION, type Raster } from './compare.ts';
+import { loadEnvironment, writeHostEnvironment } from './environment.ts';
+import { HostPool, type Rendered, type Resource } from './host.ts';
+import { judge, type Verdict } from './judge.ts';
+import { hash, Store } from './store.ts';
+
+function parseShard(spec: string | undefined): { index: number; count: number } {
+  if (!spec) return { index: 1, count: 1 };
+  const match = spec.match(/^(\d+)\/(\d+)$/);
+  if (!match) throw new Error(`Invalid --shard '${spec}', expected '<index>/<count>'.`);
+  const index = Number(match[1]);
+  const count = Number(match[2]);
+  if (!Number.isInteger(count) || count < 1 || !Number.isInteger(index) || index < 1 || index > count) {
+    throw new Error(`Invalid shard specification '${spec}'.`);
+  }
+  return { index, count };
+}
+
+function digestRendered(rendered: Rendered): string {
+  return rendered.kind === 'pdf'
+    ? hash('pdf', rendered.pdf)
+    : hash('non-pdf', rendered.kind, 'code' in rendered ? rendered.code : '', 'message' in rendered ? rendered.message : '');
+}
 
 const { values: options } = parseArgs({
-  options: { cli: { type: 'string' }, only: { type: 'string' }, out: { type: 'string' }, 'update-gaps': { type: 'boolean' } },
+  options: {
+    host: { type: 'string' },
+    store: { type: 'string' },
+    out: { type: 'string' },
+    shard: { type: 'string' },
+    only: { type: 'string' },
+    workers: { type: 'string' },
+  },
 });
-if (!options.cli) throw new Error('--cli is required');
-const cli = resolve(options.cli);
+
+if (!options.host) throw new Error('--host is required');
+if (!options.store) throw new Error('--store is required');
+if (!options.out) throw new Error('--out is required');
+
+const hostPath = resolve(options.host);
+const storeDir = resolve(options.store);
+const outDir = resolve(options.out);
+const { index: shardIndex, count: shardCount } = parseShard(options.shard);
+const workers = options.workers ? Number(options.workers) : 4;
+if (!Number.isInteger(workers) || workers < 1) throw new RangeError('--workers must be a positive integer.');
+
 const root = resolve(import.meta.dirname, '../..');
 const casesFolder = join(root, 'tests/compat');
-const pdfjs = join(import.meta.dirname, 'node_modules/pdfjs-dist');
-const fonts = join(import.meta.dirname, 'node_modules/dejavu-fonts-ttf/ttf');
-const FACES: [file: string, option: string, weight: string, style: string][] = [
-  ['DejaVuSans.ttf', '--font', 'normal', 'normal'],
-  ['DejaVuSans-Bold.ttf', '--font-bold', 'bold', 'normal'],
-  ['DejaVuSans-Oblique.ttf', '--font-italic', 'normal', 'italic'],
-  ['DejaVuSans-BoldOblique.ttf', '--font-bold-italic', 'bold', 'italic'],
-];
-const ORIGIN = 'http://compat.invalid';
-const DPI = 144;
-const PAGE_STYLE = '@page{size:300pt 400pt;margin:20pt}';
+const pkg = JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8')) as {
+  devDependencies: Record<string, string>;
+};
+const pdfjsVersion = pkg.devDependencies['pdfjs-dist'];
+if (!pdfjsVersion) throw new Error('pdfjs-dist version missing from package.json');
 
-function documentOf(body: string, style: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>case</title><style>${style}</style></head><body>${body}</body></html>`;
-}
+const allCases = readCases(casesFolder);
+const cases = allCases.filter(
+  (item) => inShard(item.name, shardIndex, shardCount) && (!options.only || item.name.includes(options.only)),
+);
 
-/** Case name (row/case) to its body markup. */
-function readCases(): Map<string, string> {
-  const cases = new Map<string, string>();
-  for (const file of readdirSync(casesFolder).filter((name) => name.endsWith('.json') && name !== 'known-gaps.json').sort()) {
-    const rows: Record<string, Record<string, string>> = JSON.parse(readFileSync(join(casesFolder, file), 'utf8'));
-    for (const [row, entries] of Object.entries(rows))
-      for (const [name, body] of Object.entries(entries)) {
-        if (cases.has(`${row}/${name}`)) throw new Error(`Duplicate case ${row}/${name}`);
-        cases.set(`${row}/${name}`, body);
-      }
-  }
-  return cases;
-}
+mkdirSync(outDir, { recursive: true });
+const env = loadEnvironment();
+const store = new Store(storeDir);
+const hostEnvPath = join(outDir, `.host-env-${shardIndex}.json`);
+writeHostEnvironment(hostEnvPath, env);
 
-async function serve(page: Page): Promise<void> {
-  await page.route(`${ORIGIN}/**`, async (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
-    const [, folder, ...rest] = path.split('/');
-    const base = folder === 'pdfjs' ? pdfjs : folder === 'fonts' ? fonts : undefined;
-    if (!base || rest.includes('..')) return route.fulfill({ status: 404 });
-    return route.fulfill({
-      path: join(base, ...rest),
-      contentType: path.endsWith('js') ? 'text/javascript' : 'application/octet-stream',
-    });
-  });
-}
+const hostCommand = hostPath.endsWith('.dll') ? ['dotnet', hostPath, hostEnvPath] : [hostPath, hostEnvPath];
+const pool = new HostPool({ command: hostCommand, size: workers, timeoutMs: 20_000 });
+let browser: Chromium | undefined;
 
-/** One browser page that rasterises PDFs with pdf.js. */
-async function openReader(browser: Browser): Promise<(pdf: Buffer) => Promise<Raster[]>> {
-  const page = await browser.newPage();
-  await serve(page);
-  await page.goto(`${ORIGIN}/`);
-  await page.evaluate(async (origin) => {
-    const library = await import(`${origin}/pdfjs/build/pdf.min.mjs`);
-    library.GlobalWorkerOptions.workerSrc = `${origin}/pdfjs/build/pdf.worker.min.mjs`;
-    (globalThis as any).pdfjs = library;
-  }, ORIGIN);
-  return async (pdf) => {
-    const pages = await page.evaluate(async ({ base64, dpi }) => {
-      const library = (globalThis as any).pdfjs;
-      const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-      const loading = library.getDocument({ data: bytes, disableFontFace: true });
-      const pdfDocument = await loading.promise;
-      const result: { width: number; height: number; base64: string }[] = [];
-      for (let number = 1; number <= pdfDocument.numPages; number++) {
-        const pdfPage = await pdfDocument.getPage(number);
-        const viewport = pdfPage.getViewport({ scale: dpi / 72 });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(viewport.width);
-        canvas.height = Math.round(viewport.height);
-        await pdfPage.render({ canvas, viewport }).promise;
-        const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
-        let binary = '';
-        for (let at = 0; at < pixels.length; at += 32768) binary += String.fromCharCode(...pixels.subarray(at, at + 32768));
-        result.push({ width: canvas.width, height: canvas.height, base64: btoa(binary) });
-      }
-      await loading.destroy();
-      return result;
-    }, { base64: pdf.toString('base64'), dpi: DPI });
-    return pages.map((raster) => ({ width: raster.width, height: raster.height, data: Buffer.from(raster.base64, 'base64') }));
-  };
-}
-
-const FACE_STYLE = FACES.map(([file, , weight, style]) =>
-  `@font-face{font-family:F;src:url(${ORIGIN}/fonts/${file});font-weight:${weight};font-style:${style}}`).join('');
-
-async function chromePdf(page: Page, body: string): Promise<Buffer> {
-  await page.goto(`${ORIGIN}/`);
-  await page.setContent(documentOf(body, `${FACE_STYLE}${PAGE_STYLE}*{font-family:F}`), { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  return page.pdf({ preferCSSPageSize: true, printBackground: true, displayHeaderFooter: false });
-}
-
-async function factsPdf(body: string, folder: string): Promise<Buffer | { code: string; message: string }> {
-  const html = join(folder, 'case.html');
-  const pdf = join(folder, 'case.pdf');
-  rmSync(pdf, { force: true });
-  writeFileSync(html, documentOf(body, PAGE_STYLE));
-  const command = cli.endsWith('.dll') ? ['dotnet', cli] : [cli];
-  const flags = FACES.flatMap(([file, option]) => [option, join(fonts, file)]);
-  try {
-    await promisify(execFile)(command[0], [...command.slice(1), html, pdf, '--untagged', ...flags], { timeout: 60_000 });
-    return readFileSync(pdf);
-  } catch (error) {
-    const { stderr = '', stdout = '' } = error as { stderr?: string; stdout?: string };
-    const failure = `${stderr}${stdout}`.match(/(FPDF\d{4}): (.*?)(?: Location: .*)?$/m);
-    return failure
-      ? { code: failure[1], message: failure[2].trim() }
-      : { code: 'crash', message: (stderr || stdout || String(error)).slice(0, 200) };
-  }
-}
-
-const cases = [...readCases()].filter(([name]) => !options.only || name.includes(options.only));
-const out = resolve(options.out ?? join(tmpdir(), 'factspdf-compat'));
-const outcomes = new Map<string, Outcome>();
-const messages = new Map<string, string>();
-const details: string[] = [];
-// Headless Chromium on Linux otherwise rounds glyph advances to whole pixels, which no printed page does.
-const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
-console.log(`Chromium ${browser.version()}, ${cases.length} cases`);
+const startedAt = Date.now();
+const outcomes = new Map<string, Verdict>();
+let compared = 0;
+let cachedVerdicts = 0;
 let next = 0;
 
-async function work(id: number): Promise<void> {
-  const folder = join(out, `worker-${id}`);
-  mkdirSync(folder, { recursive: true });
-  const printer = await browser.newPage();
-  await serve(printer);
-  const read = await openReader(browser);
-  while (next < cases.length) {
-    const [name, body] = cases[next++];
-    const actual = await factsPdf(body, folder);
-    if (!Buffer.isBuffer(actual)) {
-      outcomes.set(name, actual.code);
-      messages.set(name, actual.message);
-      continue;
+interface RenderedArtifact {
+  html: string;
+  rendered: Rendered;
+  chromeKey: string;
+  chromePdf: Buffer | undefined;
+}
+
+async function runSide(
+  activeBrowser: Chromium,
+  id: string,
+  body: string,
+  resources: readonly Resource[],
+): Promise<{
+  html: string;
+  rendered: Rendered;
+  chromeKey: string;
+}> {
+  const html = documentOf(body);
+  const rendered = await pool.render({ id, html, resources: [...resources] });
+  const chromeKey = activeBrowser.pageKey(html, resources);
+  return { html, rendered, chromeKey };
+}
+
+async function rasterIfNeeded(activeBrowser: Chromium, pdf: Buffer | undefined): Promise<Raster[] | undefined> {
+  if (pdf === undefined) return undefined;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await activeBrowser.raster(pdf);
+    } catch {
+      // Retry once on transient pdf.js failure; twice yields no judge.
     }
-    const expected = await chromePdf(printer, body);
-    const chromePages = await read(expected);
-    const pages = await read(actual);
-    const outcome = comparePages(chromePages, pages);
-    outcomes.set(name, outcome);
-    if (outcome === 'same') continue;
-    const target = join(out, name.replaceAll('/', '__'));
+  }
+  return undefined;
+}
+
+async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
+  const mainSide = await runSide(activeBrowser, c.name, c.html, c.resources);
+  const controlSide =
+    c.control !== undefined ? await runSide(activeBrowser, `${c.name}#control`, c.control, c.resources) : undefined;
+
+  const mainDigest = digestRendered(mainSide.rendered);
+  const controlDigest = controlSide ? digestRendered(controlSide.rendered) : 'none';
+  const controlChromeKey = controlSide ? controlSide.chromeKey : 'none';
+
+  const verdictKey = hash(
+    'verdict-v1',
+    c.hash,
+    mainDigest,
+    controlDigest,
+    mainSide.chromeKey,
+    controlChromeKey,
+    COMPARATOR_VERSION,
+    pdfjsVersion,
+  );
+
+  const hostFatal =
+    mainSide.rendered.kind === 'crash' ||
+    mainSide.rendered.kind === 'timeout' ||
+    controlSide?.rendered.kind === 'crash' ||
+    controlSide?.rendered.kind === 'timeout';
+
+  let verdict: Verdict | undefined;
+  let chromePdf: Buffer | undefined;
+  let controlArtifact: RenderedArtifact | undefined;
+
+  if (hostFatal) {
+    verdict = judge({
+      chromium: undefined,
+      factspdf: mainSide.rendered,
+      control: controlSide ? { chromium: undefined, factspdf: controlSide.rendered } : undefined,
+    });
+  } else {
+    const cached = store.get(verdictKey);
+    if (cached !== undefined) {
+      verdict = JSON.parse(cached.toString('utf8')) as Verdict;
+      cachedVerdicts++;
+    }
+  }
+
+  if (verdict === undefined) {
+    compared++;
+    const [mainChrome, controlChrome] = await Promise.all([
+      activeBrowser.print(mainSide.html, c.resources),
+      controlSide ? activeBrowser.print(controlSide.html, c.resources) : Promise.resolve(undefined),
+    ]);
+    chromePdf = mainChrome;
+    if (controlSide) {
+      controlArtifact = {
+        html: controlSide.html,
+        rendered: controlSide.rendered,
+        chromeKey: controlSide.chromeKey,
+        chromePdf: controlChrome,
+      };
+    }
+
+    const needMainRaster =
+      mainChrome !== undefined && (mainSide.rendered.kind === 'pdf' || controlSide !== undefined);
+    const needControlRaster = controlSide !== undefined && controlChrome !== undefined;
+
+    const [mainChromePages, mainFactsPages, controlChromePages, controlFactsPages] = await Promise.all([
+      needMainRaster ? rasterIfNeeded(activeBrowser, mainChrome) : Promise.resolve(mainChrome !== undefined ? [] : undefined),
+      mainSide.rendered.kind === 'pdf' && needMainRaster
+        ? rasterIfNeeded(activeBrowser, mainSide.rendered.pdf)
+        : Promise.resolve(undefined),
+      needControlRaster
+        ? rasterIfNeeded(activeBrowser, controlChrome)
+        : Promise.resolve(controlChrome !== undefined ? [] : undefined),
+      controlSide && controlSide.rendered.kind === 'pdf' && needControlRaster
+        ? rasterIfNeeded(activeBrowser, controlSide.rendered.pdf)
+        : Promise.resolve(undefined),
+    ]);
+
+    const pdfjsFailed =
+      (needMainRaster && (mainChromePages === undefined || (mainSide.rendered.kind === 'pdf' && mainFactsPages === undefined))) ||
+      (needControlRaster &&
+        (controlChromePages === undefined || (controlSide?.rendered.kind === 'pdf' && controlFactsPages === undefined)));
+
+    verdict = pdfjsFailed
+      ? { outcome: 'no judge' }
+      : judge({
+          chromium: mainChromePages,
+          factspdf: mainSide.rendered,
+          pages: mainFactsPages,
+          control: controlSide
+            ? {
+                chromium: controlChromePages,
+                factspdf: controlSide.rendered,
+                pages: controlFactsPages,
+              }
+            : undefined,
+        });
+
+    if (verdict.outcome !== 'crash' && verdict.outcome !== 'timeout' && verdict.outcome !== 'no judge') {
+      store.put(verdictKey, Buffer.from(JSON.stringify(verdict), 'utf8'));
+    }
+  } else if (verdict.outcome === 'differs') {
+    chromePdf = await activeBrowser.print(mainSide.html, c.resources);
+    if (controlSide) {
+      controlArtifact = {
+        html: controlSide.html,
+        rendered: controlSide.rendered,
+        chromeKey: controlSide.chromeKey,
+        chromePdf: await activeBrowser.print(controlSide.html, c.resources),
+      };
+    }
+  }
+
+  outcomes.set(c.name, verdict);
+
+  if (verdict.outcome === 'differs') {
+    const target = join(outDir, 'differs', c.name.replaceAll('/', '__'));
     mkdirSync(target, { recursive: true });
-    writeFileSync(join(target, 'chrome.pdf'), expected);
-    writeFileSync(join(target, 'factspdf.pdf'), actual);
-    writeFileSync(join(target, 'case.html'), documentOf(body, PAGE_STYLE));
-    const pixels = chromePages.map((page, index) => (pages[index] ? differentPixels(page, pages[index]) : 'no page'));
-    details.push(`${name}: ${chromePages.length} and ${pages.length} pages, different pixels ${pixels.join(', ')}`);
+    writeFileSync(join(target, 'case.html'), mainSide.html, 'utf8');
+    if (chromePdf !== undefined) writeFileSync(join(target, 'chrome.pdf'), chromePdf);
+    if (mainSide.rendered.kind === 'pdf') writeFileSync(join(target, 'factspdf.pdf'), mainSide.rendered.pdf);
+    if (controlArtifact) {
+      writeFileSync(join(target, 'control.html'), controlArtifact.html, 'utf8');
+      if (controlArtifact.chromePdf !== undefined) writeFileSync(join(target, 'control-chrome.pdf'), controlArtifact.chromePdf);
+      if (controlArtifact.rendered.kind === 'pdf') {
+        writeFileSync(join(target, 'control-factspdf.pdf'), controlArtifact.rendered.pdf);
+      }
+    }
   }
 }
 
-await Promise.all([0, 1, 2, 3].map(work));
-await browser.close();
+try {
+  browser = await Chromium.launch(env, store, { concurrency: workers });
+  const activeBrowser = browser;
+  await Promise.all(
+    Array.from({ length: Math.min(workers, Math.max(1, cases.length)) }, async () => {
+      while (next < cases.length) {
+        const current = cases[next++];
+        await evaluateCase(activeBrowser, current);
+      }
+    }),
+  );
 
-const sorted = new Map([...outcomes].sort(([a], [b]) => (a < b ? -1 : 1)));
-const same = [...sorted.values()].filter((outcome) => outcome === 'same').length;
-console.log(`${same} of ${sorted.size} cases are the same as Chrome`);
-for (const line of details.sort()) console.log(`  ${line}`);
+  const durationMs = Date.now() - startedAt;
+  const sortedOutcomes: Record<string, Verdict> = {};
+  for (const key of [...outcomes.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
+    sortedOutcomes[key] = outcomes.get(key)!;
+  }
 
-const gapsFile = join(casesFolder, 'known-gaps.json');
-const gaps: Record<string, Gap> = JSON.parse(readFileSync(gapsFile, 'utf8'));
-if (options['update-gaps']) {
-  if (options.only) throw new Error('--update-gaps needs every case');
-  const updated: Record<string, Gap> = {};
-  for (const [name, outcome] of sorted)
-    if (outcome !== 'same') updated[name] = { outcome, reason: messages.get(name) ?? (gaps[name]?.outcome === outcome ? gaps[name].reason : '') };
-  writeFileSync(gapsFile, `${JSON.stringify(updated, null, 2)}\n`);
-  console.log(`Wrote ${Object.keys(updated).length} gaps`);
-} else {
-  const known = options.only ? Object.fromEntries(Object.entries(gaps).filter(([name]) => outcomes.has(name))) : gaps;
-  const snapshot = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
-  const statuses = new Map<string, string>(snapshot.features.map((row: { id: string; status: string }) => [row.id, row.status]));
-  const problems = [...checkGaps(sorted, known), ...checkStatuses(sorted, statuses)];
-  for (const problem of problems) console.error(problem);
-  if (problems.length > 0) process.exitCode = 1;
+  const outFile = join(outDir, `outcomes-${shardIndex}.json`);
+  const payload = {
+    shard: { index: shardIndex, count: shardCount },
+    environment: {
+      chromium: activeBrowser.version,
+      pdfjs: pdfjsVersion,
+      comparator: COMPARATOR_VERSION,
+      fonts: env.fontsHash,
+    },
+    stats: {
+      cases: cases.length,
+      compared,
+      cachedVerdicts,
+      durationMs,
+    },
+    outcomes: sortedOutcomes,
+  };
+  writeFileSync(outFile, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+
+  const sameCount = [...outcomes.values()].filter((v) => v.outcome === 'same' && v.blocked === undefined).length;
+  console.log(
+    `Shard ${shardIndex}/${shardCount}: ${sameCount} of ${outcomes.size} cases pass (${compared} compared, ${cachedVerdicts} cached, ${(durationMs / 1000).toFixed(1)}s)`,
+  );
+} finally {
+  await Promise.allSettled([browser?.close(), pool.close()]);
+  rmSync(hostEnvPath, { force: true });
 }

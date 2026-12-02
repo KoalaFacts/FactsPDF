@@ -51,26 +51,50 @@ call is used.
 ## Rendering cases
 
 The approved [measured compatibility design](superpowers/specs/2026-12-01-measured-compatibility-design.md)
-replaces hand-written records with a report computed from these runs; its
-[first step](superpowers/plans/2026-12-01-measured-compatibility-step-1.md) is planned, not built.
+replaces hand-written records with a report computed from rendered runs; its
+[first step](superpowers/plans/2026-12-01-measured-compatibility-step-1.md) (judge and
+pinned runner over the existing 1,062 cases) is implemented.
 
-`tests/compat/*.json` holds HTML cases per record ID. `tools/compat-render` renders
-each with the FactsPDF CLI and with the Chromium Playwright pins, rasterises both
-PDFs with pdf.js and compares them: a page is the same when every pixel lies in the
-other page's colours within one point. The `compat-render.yml` workflow runs it.
+`tests/compat/*.json` holds HTML cases per record ID (string markup or `{ html, control?, resources? }`).
+`tools/compat-render/run.ts` drives the persistent .NET host
+(`tools/FactsPDF.CompatHost`, public API only, `WithTaggedPdf(false)`, `WithStrict(false)`) through
+a crash- and timeout-isolating worker pool (`tools/compat-render/host.ts`) alongside Playwright's
+pinned Chromium and `pdfjs-dist` (`tools/compat-render/chromium.ts`), backed by a content-addressed
+cache (`tools/compat-render/store.ts`) and an explicit DejaVu Fontconfig/host environment
+(`tools/compat-render/environment.ts`, `tools/compat-render/fonts.json`) without injecting font rules into
+the markup.
+
+Each page is judged (`tools/compat-render/judge.ts`, `tools/compat-render/compare.ts`) into one of six
+outcomes (`same`, `differs`, `refused`, `crash`, `timeout`, `no judge`), together with optional
+control-page flags (`inert`, `ignored`, `blocked`):
+
+- A page is `same` when every pixel on every page lies within one point (`2` raster pixels at 144 DPI)
+  and four colour levels of the other raster (filtering isolated one-pixel antialiasing seams while
+  catching 3px word shifts and 1.5px hairline losses via `2×2` blocks and matching contiguous edge runs).
+- When a case supplies a `control` page, an effectless change in Chromium is marked `inert`, a control
+  failure marks the case `blocked` (never counted as passing), and an ignored change whose FactsPDF
+  output matches the control while Chromium's does not is `differs` (`ignored: true`).
+
+`tools/compat-render/merge.ts` merges shard outputs (`outcomes-<index>.json`), rejects mismatched
+environments, missing or duplicate cases, any `crash` or `timeout`, more than 0.1% `no judge`, and
+checks `tests/compat/known-gaps.json` and `site/data/compatibility.json` (`tools/compat-render/gaps.ts`).
+`.github/workflows/compat-render.yml` runs the four shards in the pinned Playwright container
+(`mcr.microsoft.com/playwright:v1.64.0-noble`), and `tests/compat/known-gaps.json` baselines come
+only from that reference container:
 
 ```sh
 npm ci --prefix tools/compat-render
-npx --prefix tools/compat-render playwright install chromium
-dotnet build src/FactsPDF.Cli -c Release
-node tools/compat-render/run.ts --cli src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli
+npm test --prefix tools/compat-render
+dotnet publish tools/FactsPDF.CompatHost/FactsPDF.CompatHost.csproj -c Release -r linux-x64 --self-contained -o artifacts/compat-host
+# Inside mcr.microsoft.com/playwright:v1.64.0-noble (pass --shard 1/4..4/4 when running in shards):
+node tools/compat-render/run.ts --host artifacts/compat-host/FactsPDF.CompatHost --store .compat-store --out artifacts/compat-render
+node tools/compat-render/merge.ts artifacts/compat-render
 ```
 
-`tests/compat/known-gaps.json` lists every case that is not the same, with the FPDF
-code or `differs` and a reason. An unlisted gap fails, and so does a listed case that
-has become the same, so the list only shrinks. A record marked full cannot have a
-gap, and one marked none cannot match everywhere. Before a record's status or limits
-change, add or update its cases; the record text states what they show.
+`tests/compat/known-gaps.json` lists every non-passing case (`{ outcome, code?, reason }`). An unlisted
+failure fails CI, and a listed case that now passes fails until removed so the gap list only shrinks.
+A record marked `full` cannot have a non-passing or blocked case, and one marked `none` cannot pass everywhere.
+Before a record's status or limits change, add or update its cases; the record text states what they show.
 
 ## Pages publisher
 

@@ -508,6 +508,28 @@ The script needs Chrome or Chromium (found on `PATH`, or `--chrome`, or the
   Both keep the reason of a difference that still exists and write
   `unclassified` for a new one, which the checks reject until it has a reason.
 
+### Can I Render cases against Chromium
+
+The `compat-render.yml` workflow renders `tests/compat/*.json` with both the
+in-process compatibility host (`tools/FactsPDF.CompatHost`) and pinned Chromium inside
+the Playwright Noble container (`mcr.microsoft.com/playwright:v1.64.0-noble`),
+judging against control pages and comparing rasters through a content-addressed store
+(`tools/compat-render/store.ts`). Baselines in `tests/compat/known-gaps.json` come
+only from that container; local runs on another OS are advisory. See
+[compatibility-site](compatibility-site.md#rendering-cases) for the outcomes, flags,
+and shard merge contract.
+
+```sh
+npm ci --prefix tools/compat-render
+npm test --prefix tools/compat-render
+dotnet test tests/FactsPDF.Tests -c Release -f net10.0 --filter CompatHostTests
+dotnet build tools/FactsPDF.CompatHost/FactsPDF.CompatHost.csproj -c Release
+node tools/compat-render/run.ts --host tools/FactsPDF.CompatHost/bin/Release/net10.0/FactsPDF.CompatHost.dll --store .compat-store --out artifacts/compat-render
+node tools/compat-render/merge.ts artifacts/compat-render
+```
+
+Pass `--only <text>` to `run.ts` when iterating on one subset locally (omit `merge.ts`, which requires all cases).
+
 ## Document map
 
 Guides that README and the pages above do not already link. Historical pages
