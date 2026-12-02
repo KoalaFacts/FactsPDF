@@ -109,7 +109,7 @@ export function generateSelectorCases(spec: CssSpecData): {
       : isNested
         ? `${concrete} { ${decl} } }`
         : `${concrete} { ${decl} }`;
-    const controlCss = isPage ? `@page .__compat-no-match__ { margin: 56pt; }` : `.__compat-no-match__ { ${decl} }`;
+    const controlCss = isPage ? `@page __compat-no-match__ { margin: 56pt; }` : `.__compat-no-match__ { ${decl} }`;
 
     cases.push({
       name: caseName,
