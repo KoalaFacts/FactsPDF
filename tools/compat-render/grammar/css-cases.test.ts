@@ -21,6 +21,10 @@ test('sample image asset exists and CSS property cases are deterministic with co
     assert.ok(homeCase.html.includes('position:relative'));
     assert.ok(homeCase.control?.includes('position:relative'));
   }
+  const contentCase = res.cases.find((c) => c.feature === 'css.content' && c.name.includes('/pseudo__'));
+  assert.ok(contentCase, 'content must use pseudo as home context');
+  assert.equal(contentCase.context, 'pseudo');
+  assert.ok(contentCase.html.includes('.target::before{'));
   const names = new Set<string>();
   for (const c of res.cases) {
     assert.equal(names.has(c.name), false, `duplicate case ${c.name}`);

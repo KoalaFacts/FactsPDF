@@ -5,6 +5,7 @@ import type { ExpandedProperty } from './expand.ts';
 export type ContextId =
   | 'block'
   | 'inline'
+  | 'pseudo'
   | 'positioned'
   | 'flex-container'
   | 'flex-item'
@@ -23,6 +24,7 @@ export type ContextId =
 export const CONTEXT_ORDER: readonly ContextId[] = [
   'block',
   'inline',
+  'pseudo',
   'positioned',
   'flex-container',
   'flex-item',
@@ -121,6 +123,7 @@ const PROPERTY_OPPOSITE_OVERRIDES: Record<string, Record<string, string>> = {
   'flex-wrap': { nowrap: 'wrap' },
   'justify-content': { normal: 'center', 'flex-start': 'center' },
   'align-items': { normal: 'center', stretch: 'center' },
+  content: { normal: '"compat"', none: '"compat"' },
 };
 
 export function oppositeBaselineFor(prop: ExpandedProperty, testedValue: string): string | undefined {
@@ -159,6 +162,9 @@ export function selectContexts(prop: ExpandedProperty): SelectedContexts {
 
   if (name === 'page' || applies.includes('page context') || applies.includes('@page')) {
     addIfMissing(applicable, 'page');
+  }
+  if (name === 'content') {
+    addIfMissing(applicable, 'pseudo');
   }
   if (
     applies.includes('positioned') ||
@@ -235,6 +241,8 @@ function renderScaffoldCss(context: ContextId, sampleVar: string, extraRule: str
       return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${targetDecl ? `.target{${targetDecl}}` : ''}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text<br>Second line</div><div class="after">After</div></div>`;
     case 'inline':
       return `<style>${common}.wrap{width:220pt;background:#f4f4f6;padding:4pt}.target{border:1pt solid #444;background:#e8eef8;${extraRule}}${targetDecl ? `.target{${targetDecl}}` : ''}</style><p class="wrap">Lead <span class="target">Target inline text</span> tail.</p>`;
+    case 'pseudo':
+      return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6;counter-reset:item 1}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;quotes:"[" "]"}${extraRule ? `.target::before{color:#b02040;${extraRule}}` : ''}${targetDecl ? `.target::before{color:#b02040;${targetDecl}}` : ''}</style><div class="wrap"><div class="target" data-compat="Data">Body text</div></div>`;
     case 'positioned':
       return `<style>${common}.wrap{position:relative;width:220pt;height:90pt;background:#f4f4f6;padding:4pt}.behind{position:absolute;top:14pt;left:14pt;width:90pt;height:40pt;background:#d87878;z-index:1}.target{position:relative;display:block;width:120pt;height:36pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${targetDecl ? `.target{${targetDecl}}` : ''}</style><div class="wrap"><div class="behind">Behind</div><div class="target">Positioned target</div></div>`;
     case 'flex-container':
