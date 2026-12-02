@@ -38,6 +38,7 @@ const { values: options } = parseArgs({
     only: { type: 'string' },
     workers: { type: 'string' },
     suite: { type: 'string' },
+    'no-differs': { type: 'boolean' },
   },
 });
 
@@ -45,6 +46,7 @@ if (!options.host) throw new Error('--host is required');
 if (!options.store) throw new Error('--store is required');
 if (!options.out) throw new Error('--out is required');
 
+const writeDiffers = !options['no-differs'];
 const suite = options.suite ?? 'project';
 if (suite !== 'project' && suite !== 'grammar') {
   throw new Error(`Invalid --suite '${suite}', expected 'project' or 'grammar'.`);
@@ -229,7 +231,7 @@ async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
     if (verdict.outcome !== 'crash' && verdict.outcome !== 'timeout' && verdict.outcome !== 'no judge') {
       store.put(verdictKey, Buffer.from(JSON.stringify(verdict), 'utf8'));
     }
-  } else if (verdict.outcome === 'differs') {
+  } else if (writeDiffers && verdict.outcome === 'differs') {
     chromePdf = await activeBrowser.print(mainSide.html, c.resources);
     if (controlSide) {
       controlArtifact = {
@@ -243,7 +245,7 @@ async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
 
   outcomes.set(c.name, verdict);
 
-  if (verdict.outcome === 'differs') {
+  if (writeDiffers && verdict.outcome === 'differs') {
     const target = join(outDir, 'differs', c.name.replaceAll('/', '__'));
     mkdirSync(target, { recursive: true });
     writeFileSync(join(target, 'case.html'), mainSide.html, 'utf8');

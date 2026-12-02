@@ -1,0 +1,155 @@
+name: FactsPDF grammar compatibility baseline against Chromium
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: factspdf-compat-grammar-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      env_hash: ${{ steps.env.outputs.env_hash }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.403'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install compatibility harness dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
+      - name: Compute pinned grammar environment hash
+        id: env
+        run: node -e "Promise.all([import('./tools/compat-render/environment.ts'), import('./tools/compat-render/grammar/generate.ts'), import('./tools/compat-render/store.ts')]).then(async ([env, gen, store]) => { const e = env.loadEnvironment(); const g = await gen.generateGrammarSuite(); console.log('env_hash=' + store.hash(e.fontsHash, g.manifest.generatorHash)); })" >> "$GITHUB_OUTPUT"
+      - name: Publish the FactsPDF compatibility host
+        run: dotnet publish tools/FactsPDF.CompatHost/FactsPDF.CompatHost.csproj -c Release -r linux-x64 --self-contained -o artifacts/compat-host
+      - name: Upload compatibility host artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-grammar-host
+          path: artifacts/compat-host/
+          retention-days: 1
+
+  render:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Download compatibility host
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: compat-grammar-host
+          path: artifacts/compat-host
+      - name: Mark compatibility host executable
+        run: chmod +x artifacts/compat-host/FactsPDF.CompatHost
+      - name: Install compatibility harness dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
+      - name: Restore shard compatibility store
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .compat-store
+          key: compat-grammar-store-${{ needs.build.outputs.env_hash }}-s${{ matrix.shard }}of16-${{ github.sha }}
+          restore-keys: |
+            compat-grammar-store-${{ needs.build.outputs.env_hash }}-s${{ matrix.shard }}of16-
+      - name: Verify pinned environment and Chromium store
+        if: matrix.shard == 1
+        run: |
+          node tools/compat-render/environment.integration.ts --host artifacts/compat-host/FactsPDF.CompatHost
+          node tools/compat-render/chromium.integration.ts
+      - name: Render and judge grammar shard ${{ matrix.shard }}/16
+        run: |
+          args=(--suite grammar --host artifacts/compat-host/FactsPDF.CompatHost --store .compat-store --out "artifacts/shard-${{ matrix.shard }}" --shard "${{ matrix.shard }}/16")
+          if [ "${{ github.event_name }}" != "push" ]; then
+            args+=(--no-differs)
+          fi
+          node tools/compat-render/run.ts "${args[@]}"
+      - name: Upload grammar shard outcomes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-grammar-shard-${{ matrix.shard }}
+          path: artifacts/shard-${{ matrix.shard }}/
+          retention-days: 1
+
+  merge:
+    needs: [build, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install compatibility harness dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
+      - name: Checkout merge-base compatibility baseline
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: artifacts/base-checkout
+          sparse-checkout: compat/baseline
+          persist-credentials: false
+      - name: Download grammar shard outcomes
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: compat-grammar-shard-*
+          merge-multiple: true
+          path: artifacts/compat-grammar
+      - name: Merge grammar shards and verify baseline gate
+        run: |
+          args=(artifacts/compat-grammar)
+          if [ -d compat/baseline ]; then
+            args+=(--baseline compat/baseline)
+          fi
+          if [ -d artifacts/base-checkout/compat/baseline ]; then
+            args+=(--base artifacts/base-checkout/compat/baseline --regressions compat/regressions.json)
+          fi
+          node tools/compat-render/baseline.ts "${args[@]}"
+      - name: Write container baseline artifact
+        if: always()
+        continue-on-error: true
+        run: node tools/compat-render/baseline.ts artifacts/compat-grammar --write artifacts/regenerated-baseline
+      - name: Keep grammar shard outcomes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-grammar-outcomes
+          path: artifacts/compat-grammar/*.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Keep generated grammar baseline
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-grammar-baseline
+          path: artifacts/regenerated-baseline/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Keep grammar differing PDFs
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-grammar-differs
+          path: artifacts/compat-grammar/differs/
+          if-no-files-found: ignore
+          retention-days: 14
