@@ -672,7 +672,7 @@ function makeAltId(raw: string, used: Set<string>): string {
   return id;
 }
 
-function mathExprsForUnit(unit: string): [string, string, string, string] {
+function mathExprsForUnit(unit: string, unitFraction = false): [string, string, string, string] {
   if (unit === '%') {
     return ['calc(20% + 10%)', 'min(30%, 50%)', 'max(10%, 25%)', 'clamp(10%, 25%, 60%)'];
   }
@@ -683,12 +683,15 @@ function mathExprsForUnit(unit: string): [string, string, string, string] {
     return [`calc(1${unit} + 2${unit})`, `min(1${unit}, 2${unit})`, `max(1${unit}, 2${unit})`, `clamp(1${unit}, 2${unit}, 3${unit})`];
   }
   if (unit === '') {
-    return ['calc(1 + 1)', 'min(1, 2)', 'max(1, 2)', 'clamp(1, 2, 3)'];
+    if (unitFraction) {
+      return ['calc(0.2 + 0.3)', 'min(0.4, 0.8)', 'max(0.2, 0.5)', 'clamp(0.2, 0.5, 0.8)'];
+    }
+    return ['calc(1 + 2)', 'min(3, 5)', 'max(2, 3)', 'clamp(2, 3, 4)'];
   }
   return [`calc(8${unit} + 4${unit})`, `min(12${unit}, 24${unit})`, `max(8${unit}, 16${unit})`, `clamp(4${unit}, 12${unit}, 24${unit})`];
 }
 
-function buildGenericValues(alternatives: Alternative[], supportsMath: boolean): string[] {
+function buildGenericValues(alternatives: Alternative[], supportsMath: boolean, unitFraction: boolean): string[] {
   const wide = ['initial', 'inherit', 'unset', 'revert', 'revert-layer'];
   // Context templates bind `--compat-v` to the property's sample own value so `var(--compat-v)` exercises real substitution.
   const out = [...wide, 'var(--compat-v)'];
@@ -698,7 +701,7 @@ function buildGenericValues(alternatives: Alternative[], supportsMath: boolean):
     const standalone = candidates.find((v) => !COLOR_HEX_RE.test(v.trim()) && standaloneRe.test(v.trim()));
     if (standalone) {
       const unit = standalone.trim().match(standaloneRe)?.[1] ?? '';
-      out.push(...mathExprsForUnit(unit));
+      out.push(...mathExprsForUnit(unit, unitFraction));
     } else {
       const embeddedRe = /(^|[\s(,])([+-]?(?:\d+\.?\d*|\.\d+)([a-z%]*))(?=$|[\s),/])/i;
       for (const candidate of candidates) {
@@ -708,7 +711,7 @@ function buildGenericValues(alternatives: Alternative[], supportsMath: boolean):
         const prefixEnd = (m.index ?? 0) + m[1].length;
         const tokenEnd = prefixEnd + m[2].length;
         const unit = m[3] ?? '';
-        for (const expr of mathExprsForUnit(unit)) {
+        for (const expr of mathExprsForUnit(unit, unitFraction)) {
           out.push(`${candidate.slice(0, prefixEnd)}${expr}${candidate.slice(tokenEnd)}`);
         }
         break;
@@ -791,8 +794,9 @@ export async function expandCssProperties(): Promise<{
 
     // Generic CSS-wide + var() + math values (never for '--*' custom properties)
     const sampleOwn = alternatives[0].representative;
+    const unitFraction = prop.name.includes('opacity') || prop.syntax.includes('opacity') || /\[0,\s*1\]/.test(prop.syntax);
     if (prop.name !== '--*') {
-      const genericValues = buildGenericValues(alternatives, supportsMath && prop.name !== 'all');
+      const genericValues = buildGenericValues(alternatives, supportsMath && prop.name !== 'all', unitFraction);
       usedIds.add('generic');
       alternatives.push({
         id: 'generic',

@@ -32,8 +32,16 @@ test('every @webref/css property either expands cleanly or is recorded in notGen
   const flexGrow = byName.get('flex-grow');
   assert.ok(flexGrow);
   const growGeneric = flexGrow.alternatives.find((a) => a.generic);
-  assert.ok(growGeneric?.values.includes('calc(1 + 1)'));
+  assert.ok(growGeneric?.values.includes('calc(1 + 2)'));
   assert.ok(!growGeneric?.values.some((v) => v.includes('px')));
+
+  const opacity = byName.get('opacity');
+  assert.ok(opacity);
+  const opacityGeneric = opacity.alternatives.find((a) => a.generic);
+  for (const expr of ['calc(0.2 + 0.3)', 'min(0.4, 0.8)', 'max(0.2, 0.5)', 'clamp(0.2, 0.5, 0.8)']) {
+    assert.ok(opacityGeneric?.values.includes(expr), `opacity should use bounded fractional math ${expr}`);
+  }
+  assert.ok(!opacityGeneric?.values.includes('calc(1 + 2)'));
 
   for (const timeProp of ['animation-delay', 'transition-duration']) {
     const prop = byName.get(timeProp);
