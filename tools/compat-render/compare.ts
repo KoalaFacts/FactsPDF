@@ -5,7 +5,7 @@ export interface Raster {
   data: Uint8Array;
 }
 
-export const COMPARATOR_VERSION = '4';
+export const COMPARATOR_VERSION = '5';
 
 // Rounding of colours and alpha only: the range of nearby colours already covers antialiased edges.
 const COLOUR_TOLERANCE = 4;
@@ -82,36 +82,58 @@ function isOnePxSeam(u: Raster, x: number, y: number, v: Raster): boolean {
   return horiz || vert;
 }
 
+function padWhite(raster: Raster, width: number, height: number): Raster {
+  if (raster.width === width && raster.height === height) return raster;
+  const data = new Uint8Array(width * height * 4).fill(255);
+  for (let y = 0; y < raster.height; y++) {
+    data.set(raster.data.subarray(y * raster.width * 4, (y + 1) * raster.width * 4), y * width * 4);
+  }
+  return { width, height, data };
+}
+
 /**
  * Pixels of either raster that the other has nowhere within RADIUS, counted in two by two blocks plus matching
  * contiguous edge runs (so a one-pixel antialiasing seam on one side is tolerated while a 3px word shift is caught).
  */
 export function differentPixels(a: Raster, b: Raster): number {
-  if (a.width !== b.width || a.height !== b.height) return Math.max(1, a.width * a.height, b.width * b.height);
-  const different = new Uint8Array(a.width * a.height);
-  const missingInB = new Uint8Array(a.width * a.height);
-  const missingInA = new Uint8Array(a.width * a.height);
-  for (let y = 0; y < a.height; y++) {
-    for (let x = 0; x < a.width; x++) {
-      const at = (y * a.width + x) * 4;
-      if (a.data[at] === b.data[at] && a.data[at + 1] === b.data[at + 1] && a.data[at + 2] === b.data[at + 2]) continue;
-      const p = y * a.width + x;
-      const aOnly = !near(a, x, y, b);
-      const bOnly = !near(b, x, y, a);
-      if (aOnly && !isOnePxSeam(a, x, y, b)) missingInB[p] = 1;
-      if (bOnly && !isOnePxSeam(b, x, y, a)) missingInA[p] = 1;
+  if (Math.abs(a.width - b.width) > RADIUS || Math.abs(a.height - b.height) > RADIUS) {
+    return Math.max(1, a.width * a.height, b.width * b.height);
+  }
+  const width = Math.max(a.width, b.width);
+  const height = Math.max(a.height, b.height);
+  const left = padWhite(a, width, height);
+  const right = padWhite(b, width, height);
+
+  const different = new Uint8Array(width * height);
+  const missingInB = new Uint8Array(width * height);
+  const missingInA = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const at = (y * width + x) * 4;
+      if (
+        left.data[at] === right.data[at] &&
+        left.data[at + 1] === right.data[at + 1] &&
+        left.data[at + 2] === right.data[at + 2]
+      ) {
+        continue;
+      }
+      const p = y * width + x;
+      const aOnly = !near(left, x, y, right);
+      const bOnly = !near(right, x, y, left);
+      if (aOnly && !isOnePxSeam(left, x, y, right)) missingInB[p] = 1;
+      if (bOnly && !isOnePxSeam(right, x, y, left)) missingInA[p] = 1;
       if (aOnly || bOnly) different[p] = 1;
     }
   }
   let blocks = 0;
-  for (let y = 1; y < a.height; y++)
-    for (let x = 1; x < a.width; x++) {
-      const at = y * a.width + x;
-      if (different[at] && different[at - 1] && different[at - a.width] && different[at - a.width - 1]) blocks++;
+  for (let y = 1; y < height; y++)
+    for (let x = 1; x < width; x++) {
+      const at = y * width + x;
+      if (different[at] && different[at - 1] && different[at - width] && different[at - width - 1]) blocks++;
     }
 
-  const runsA = countEdgeRunPixels(missingInB, a.width, a.height);
-  const runsB = countEdgeRunPixels(missingInA, a.width, a.height);
+  const runsA = countEdgeRunPixels(missingInB, width, height);
+  const runsB = countEdgeRunPixels(missingInA, width, height);
   return Math.max(blocks, Math.min(runsA.horizontal, runsB.horizontal), Math.min(runsA.vertical, runsB.vertical));
 }
 
@@ -122,8 +144,8 @@ export function comparePages(chrome: readonly Raster[], factspdf: readonly Raste
   if (chrome.length !== factspdf.length) return 'differs';
   return chrome.every(
     (page, index) =>
-      page.width === factspdf[index].width &&
-      page.height === factspdf[index].height &&
+      Math.abs(page.width - factspdf[index].width) <= RADIUS &&
+      Math.abs(page.height - factspdf[index].height) <= RADIUS &&
       differentPixels(page, factspdf[index]) <= ALLOWED_PIXELS,
   )
     ? 'same'

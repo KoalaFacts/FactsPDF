@@ -105,7 +105,22 @@ test('identicalPages requires exact pixel equality', () => {
   const a = page([20, 20, 10, 10, 0]);
   const b = page([20, 20, 10, 10, 0]);
   const shifted1px = page([21, 20, 10, 10, 0]);
+  const wider1px = paint(blank(101, 100), [20, 20, 10, 10, 0]);
   assert.equal(identicalPages([a], [b]), true);
   assert.equal(identicalPages([a], [shifted1px]), false);
+  assert.equal(identicalPages([a], [wider1px]), false);
   assert.equal(identicalPages([a], [a, b]), false);
+});
+
+test('comparePages tolerates 1pt page-size quantization while catching larger deltas or painted edge strips', () => {
+  const p100 = paint(blank(100, 100), [20, 20, 20, 20, 0]);
+  const p101 = paint(blank(101, 100), [20, 20, 20, 20, 0]);
+  const p102 = paint(blank(102, 102), [20, 20, 20, 20, 0]);
+  const p103 = paint(blank(103, 100), [20, 20, 20, 20, 0]);
+  const p102DarkEdge = paint(blank(102, 100), [20, 20, 20, 20, 0], [100, 20, 2, 20, 0]);
+
+  assert.equal(comparePages([p101], [p100]), 'same');
+  assert.equal(comparePages([p102], [p100]), 'same');
+  assert.equal(comparePages([p103], [p100]), 'differs');
+  assert.equal(comparePages([p102DarkEdge], [p100]), 'differs');
 });
