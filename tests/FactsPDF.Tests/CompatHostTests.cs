@@ -47,4 +47,38 @@ public sealed class CompatHostTests
         var response = new Renderer(environment).Render(new HostRequest("1", "<p>a</p>"));
         Assert.That(response.Pdf, Is.Not.Null);
     }
+
+    [Test]
+    public void PinnedFamiliesActAsDefaultGlyphFallbackWithinChainLimit()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), $"factspdf-compat-host-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var primaryPath = Path.Combine(dir, "primary.ttf");
+            var fallbackPath = Path.Combine(dir, "fallback.ttf");
+            var thirdPath = Path.Combine(dir, "third.ttf");
+            File.WriteAllBytes(primaryPath, FontFixture.Create());
+            File.WriteAllBytes(fallbackPath, FontFixture.Create(extraScalars: [0x2605]));
+            File.WriteAllBytes(thirdPath, FontFixture.Create());
+
+            var environment = new HostEnvironment(
+                [
+                    new Family("Fallback", fallbackPath, fallbackPath, fallbackPath, fallbackPath),
+                    new Family("Primary", primaryPath, primaryPath, primaryPath, primaryPath),
+                    new Family("Third", thirdPath, thirdPath, thirdPath, thirdPath),
+                    new Family("Primary Alias", primaryPath, primaryPath, primaryPath, primaryPath),
+                ],
+                new Dictionary<string, string>(),
+                "Primary");
+
+            var renderer = new Renderer(environment);
+            Assert.That(renderer.Render(new HostRequest("1", "<p>&#x2605;</p>")).Pdf, Is.Not.Null);
+            Assert.That(renderer.Render(new HostRequest("2", "<p><b>&#x2605;</b></p>")).Pdf, Is.Not.Null);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

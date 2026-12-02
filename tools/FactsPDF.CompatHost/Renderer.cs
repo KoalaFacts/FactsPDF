@@ -55,6 +55,7 @@ internal sealed class Renderer
                 var byFamily = new Dictionary<string, (PdfFont Regular, PdfFont Bold, PdfFont Italic, PdfFont BoldItalic)>(
                     StringComparer.OrdinalIgnoreCase);
 
+                var resolvedFamilies = new List<(PdfFont Regular, PdfFont Bold, PdfFont Italic, PdfFont BoldItalic)>(families.Length);
                 foreach (var family in families)
                 {
                     var regular = LoadFont(family.Regular);
@@ -62,7 +63,9 @@ internal sealed class Renderer
                     var italic = LoadFont(family.Italic);
                     var boldItalic = LoadFont(family.BoldItalic);
                     setup.Family(family.Name, regular, bold, italic, boldItalic);
-                    byFamily[family.Name.Trim()] = (regular, bold, italic, boldItalic);
+                    var quad = (regular, bold, italic, boldItalic);
+                    resolvedFamilies.Add(quad);
+                    byFamily.TryAdd(family.Name.Trim(), quad);
                 }
 
                 if (generics is not null)
@@ -83,10 +86,38 @@ internal sealed class Renderer
                             nameof(environment));
                     }
 
-                    setup.Regular(fallback.Regular)
-                        .Bold(fallback.Bold)
-                        .Italic(fallback.Italic)
-                        .BoldItalic(fallback.BoldItalic);
+                    // FactsPDF caps the four default chains at 8 fonts total; start every role
+                    // with DefaultFamily and distribute unique fallback faces round-robin.
+                    List<PdfFont> regularChain = [fallback.Regular];
+                    List<PdfFont> boldChain = [fallback.Bold];
+                    List<PdfFont> italicChain = [fallback.Italic];
+                    List<PdfFont> boldItalicChain = [fallback.BoldItalic];
+                    var total = 4;
+                    foreach (var entry in resolvedFamilies)
+                    {
+                        if (total >= 8) break;
+                        List<(List<PdfFont> Chain, PdfFont Font)> slots =
+                        [
+                            (regularChain, entry.Regular),
+                            (boldChain, entry.Bold),
+                            (italicChain, entry.Italic),
+                            (boldItalicChain, entry.BoldItalic),
+                        ];
+                        foreach (var (chain, font) in slots)
+                        {
+                            if (total >= 8) break;
+                            if (!chain.Contains(font))
+                            {
+                                chain.Add(font);
+                                total++;
+                            }
+                        }
+                    }
+
+                    setup.Regular([.. regularChain])
+                        .Bold([.. boldChain])
+                        .Italic([.. italicChain])
+                        .BoldItalic([.. boldItalicChain]);
                 }
             });
         }

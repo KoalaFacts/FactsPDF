@@ -36,6 +36,10 @@ process.stdin.on('data', (chunk: string) => {
       case 'trailing':
         process.stdout.write(`${JSON.stringify({ id: request.id, pdf: 'JVBERi0=' })}\nextra`);
         break;
+      case 'delayed-trailing':
+        process.stdout.write(`${JSON.stringify({ id: request.id, pdf: 'JVBERi0=' })}\n`);
+        setTimeout(() => process.stdout.write('extra'), 25);
+        break;
       case 'wrong-id':
         process.stdout.write(`${JSON.stringify({ id: 'wrong', pdf: 'JVBERi0=' })}\n`);
         break;

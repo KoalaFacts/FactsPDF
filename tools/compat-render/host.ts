@@ -190,7 +190,13 @@ export class HostPool {
   }
 
   private onStdout(worker: WorkerState, chunk: string): void {
-    if (worker.retired) return;
+    if (worker.retired || chunk.length === 0) return;
+    if (!worker.busy) {
+      this.retireWorker(worker, { kind: 'crash', message: 'Unexpected stdout while idle.' }, 'SIGKILL');
+      this.pump();
+      return;
+    }
+
     const chunkNewline = chunk.indexOf('\n');
     const previousLength = worker.stdoutBuffer.length;
     worker.stdoutBuffer += chunk;
@@ -199,12 +205,6 @@ export class HostPool {
     const newlineAt = previousLength + chunkNewline;
     const rawLine = worker.stdoutBuffer.slice(0, newlineAt).replace(/\r$/, '');
     worker.stdoutBuffer = worker.stdoutBuffer.slice(newlineAt + 1);
-
-    if (!worker.busy) {
-      this.retireWorker(worker, { kind: 'crash', message: 'Unexpected stdout while idle.' }, 'SIGKILL');
-      this.pump();
-      return;
-    }
 
     const active = worker.busy;
     let parsed: unknown;

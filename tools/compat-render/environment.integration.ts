@@ -37,6 +37,7 @@ const HTML = `<!doctype html>
   <p style="font-family: Arial">Arial text</p>
   <p style="font-family: 'Times New Roman'">Times New Roman text</p>
   <p style="font-family: 'Unknown Family'">Unknown family text</p>
+  <p>&#x2605;</p>
 </body>
 </html>`;
 

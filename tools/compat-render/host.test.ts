@@ -115,6 +115,19 @@ test('partial trailing stdout retires the worker without blaming the next case',
   }
 });
 
+test('delayed partial stdout while idle retires the worker before the next case', async () => {
+  const pool = newPool({ size: 1 });
+  try {
+    const first = await pool.render({ id: 'd1', html: 'delayed-trailing', resources: [] });
+    assert.equal(first.kind, 'pdf');
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const second = await pool.render({ id: 'd2', html: 'pdf', resources: [] });
+    assert.equal(second.kind, 'pdf');
+  } finally {
+    await pool.close();
+  }
+});
+
 test('wrong response id is a crash and recovers for later cases', async () => {
   const pool = newPool({ size: 1 });
   try {
