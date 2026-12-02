@@ -293,6 +293,23 @@ export function readShardedBaseline(dir: string): {
   return { environment, outcomes };
 }
 
+export function readRequiredShardedBaseline(
+  dir: string,
+  flag = 'Baseline',
+): {
+  environment: ShardEnvironment;
+  outcomes: Map<string, Verdict>;
+} {
+  if (!existsSync(dir)) {
+    throw new Error(`${flag} directory does not exist: ${dir}`);
+  }
+  const data = readShardedBaseline(dir);
+  if (!data.environment || data.outcomes.size === 0) {
+    throw new Error(`${flag} directory contains no baseline outcome shards: ${dir}`);
+  }
+  return { environment: data.environment, outcomes: data.outcomes };
+}
+
 if (import.meta.main) {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -339,15 +356,15 @@ if (import.meta.main) {
   }
 
   if (values.baseline) {
-    const baseData = readShardedBaseline(resolve(values.baseline));
-    if (baseData.environment && collected.environment && !sameEnvironment(baseData.environment, collected.environment)) {
+    const baseData = readRequiredShardedBaseline(resolve(values.baseline), '--baseline');
+    if (collected.environment && !sameEnvironment(baseData.environment, collected.environment)) {
       problems.push('Committed baseline environment does not match current run environment.');
     }
     problems.push(...checkBaselineMatch(collected.outcomes, baseData.outcomes));
   }
 
   if (values.base) {
-    const mergeBase = readShardedBaseline(resolve(values.base));
+    const mergeBase = readRequiredShardedBaseline(resolve(values.base), '--base');
     const regFile = values.regressions ? resolve(values.regressions) : undefined;
     const regMap =
       regFile && existsSync(regFile)

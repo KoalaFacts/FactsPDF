@@ -27,15 +27,14 @@ const FUNCTION_SAMPLES: Record<string, FunctionSample> = {
   'color-mix()': { prop: 'color', value: 'color-mix(in srgb, #c02040 50%, #2040c0)' },
   'conic-gradient()': { prop: 'background-image', value: 'conic-gradient(#c02040, #2040c0)' },
   'contrast()': { prop: 'filter', value: 'contrast(1.5)' },
-  'cos()': { prop: 'opacity', value: 'cos(0deg)' },
+  'cos()': { prop: 'opacity', value: 'cos(60deg)' },
   'counter()': { prop: 'content', value: 'counter(item)' },
   'counters()': { prop: 'content', value: 'counters(item, ".")' },
-  'cubic-bezier()': { prop: 'transition-timing-function', value: 'cubic-bezier(0.2, 0.4, 0.6, 0.8)' },
   'device-cmyk()': { prop: 'color', value: 'device-cmyk(0 0.8 0.6 0.1)' },
   'drop-shadow()': { prop: 'filter', value: 'drop-shadow(2px 2px 0 #444)' },
   'ellipse()': { prop: 'clip-path', value: 'ellipse(40% 30%)' },
   'env()': { prop: 'width', value: 'env(safe-area-inset-top, 80pt)' },
-  'exp()': { prop: 'opacity', value: 'exp(0)' },
+  'exp()': { prop: 'opacity', value: 'exp(-1)' },
   'fit-content()': { prop: 'width', value: 'fit-content(100pt)' },
   'grayscale()': { prop: 'filter', value: 'grayscale(100%)' },
   'hsl()': { prop: 'color', value: 'hsl(210, 70%, 45%)' },
@@ -86,13 +85,12 @@ const FUNCTION_SAMPLES: Record<string, FunctionSample> = {
   'scaleY()': { prop: 'transform', value: 'scaleY(0.8)' },
   'scaleZ()': { prop: 'transform', value: 'scaleZ(1)' },
   'sepia()': { prop: 'filter', value: 'sepia(100%)' },
-  'sign()': { prop: 'opacity', value: 'sign(1)' },
+  'sign()': { prop: 'opacity', value: 'sign(0)' },
   'sin()': { prop: 'opacity', value: 'sin(45deg)' },
   'skew()': { prop: 'transform', value: 'skew(10deg, 5deg)' },
   'skewX()': { prop: 'transform', value: 'skewX(12deg)' },
   'skewY()': { prop: 'transform', value: 'skewY(12deg)' },
   'sqrt()': { prop: 'width', value: 'calc(sqrt(16) * 20px)' },
-  'steps()': { prop: 'transition-timing-function', value: 'steps(4, end)' },
   'symbols()': { prop: 'list-style-type', value: 'symbols(cyclic "*")' },
   'tan()': { prop: 'opacity', value: 'tan(30deg)' },
   'translate()': { prop: 'transform', value: 'translate(16px, 8px)' },
@@ -103,6 +101,11 @@ const FUNCTION_SAMPLES: Record<string, FunctionSample> = {
   'url()': { prop: 'background-image', value: 'url("sample.png")', usesImage: true },
   'var()': { prop: 'color', value: 'var(--compat-c)' },
   'xywh()': { prop: 'clip-path', value: 'xywh(6pt 6pt 80pt 30pt)' },
+};
+
+const NOT_GENERATED_REASONS: Record<string, string> = {
+  'cubic-bezier()': 'requires active CSS transition over time (not exercisable in static print)',
+  'steps()': 'requires active CSS transition over time (not exercisable in static print)',
 };
 
 function sanitize(name: string): string {
@@ -120,7 +123,11 @@ export function generateFunctionCases(spec: CssSpecData): {
   for (const fn of [...spec.functions].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
     const sample = FUNCTION_SAMPLES[fn.name];
     if (!sample) {
-      notGenerated.push({ kind: 'function', name: fn.name, reason: 'no mapped CSS host declaration for function' });
+      notGenerated.push({
+        kind: 'function',
+        name: fn.name,
+        reason: NOT_GENERATED_REASONS[fn.name] ?? 'no mapped CSS host declaration for function',
+      });
       continue;
     }
 

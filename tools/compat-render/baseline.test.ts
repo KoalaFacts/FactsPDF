@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   checkBaselineMatch,
   checkRegressions,
   collectShardOutcomes,
   outcomeRank,
+  readRequiredShardedBaseline,
   readShardedBaseline,
   shardFileForCase,
   writeShardedBaseline,
@@ -98,4 +101,34 @@ test('collectShardOutcomes rejects duplicates, missing cases, crashes, and >0.1%
   );
   assert.ok(res.problems.some((p) => p.includes('Missing case')));
   assert.ok(res.problems.some((p) => p.includes('no judge rate')));
+});
+
+test('readRequiredShardedBaseline and CLI reject missing or empty comparison baseline', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'factspdf-baseline-req-'));
+  try {
+    const missingDir = join(dir, 'does-not-exist');
+    const emptyDir = join(dir, 'empty');
+    mkdirSync(emptyDir, { recursive: true });
+    assert.throws(() => readRequiredShardedBaseline(missingDir, '--base'), /does not exist/);
+    assert.throws(() => readRequiredShardedBaseline(emptyDir, '--base'), /no baseline outcome shards/);
+
+    const outDir = join(dir, 'out');
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(
+      join(outDir, 'outcomes-1.json'),
+      JSON.stringify({ environment: ENV, outcomes: { a: v('differs') } }),
+      'utf8',
+    );
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [fileURLToPath(new URL('./baseline.ts', import.meta.url)), outDir, '--only-present', '--base', missingDir],
+          { encoding: 'utf8', stdio: 'pipe' },
+        ),
+      /does not exist/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
