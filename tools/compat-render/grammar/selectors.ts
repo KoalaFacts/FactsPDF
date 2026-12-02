@@ -70,7 +70,7 @@ function buildConcreteSelector(name: string): string | undefined {
     if (name.endsWith('()')) {
       const inner = name.slice(0, -2);
       if (inner.includes('nth')) return `li${inner}(1)`;
-      return `.box${inner}(.lead)`;
+      return undefined;
     }
     if (name.startsWith('::')) return `.lead${name}`;
     return `div${name}`;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -128,6 +128,33 @@ test('readRequiredShardedBaseline and CLI reject missing or empty comparison bas
         ),
       /does not exist/,
     );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI validates --base before --write even when targeting the same directory', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'factspdf-baseline-write-'));
+  try {
+    const baseDir = join(dir, 'base');
+    writeShardedBaseline(baseDir, ENV, new Map([['css.color/a', v('same')]]));
+    const outDir = join(dir, 'out');
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(
+      join(outDir, 'outcomes-1.json'),
+      JSON.stringify({ environment: ENV, outcomes: { 'css.color/a': v('differs') } }),
+      'utf8',
+    );
+    assert.throws(() =>
+      execFileSync(
+        process.execPath,
+        [fileURLToPath(new URL('./baseline.ts', import.meta.url)), outDir, '--only-present', '--base', baseDir, '--write', baseDir],
+        { encoding: 'utf8', stdio: 'pipe' },
+      ),
+    );
+    const after = readShardedBaseline(baseDir);
+    assert.equal(after.outcomes.get('css.color/a')?.outcome, 'same');
+    assert.ok(readFileSync(join(baseDir, shardFileForCase('css.color/a')), 'utf8').includes('"same"'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

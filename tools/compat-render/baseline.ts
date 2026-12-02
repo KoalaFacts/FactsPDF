@@ -350,11 +350,6 @@ if (import.meta.main) {
   const manifest = existsSync(manifestPath) ? (JSON.parse(readFileSync(manifestPath, 'utf8')) as GrammarManifest) : undefined;
   const support = existsSync(supportPath) ? (JSON.parse(readFileSync(supportPath, 'utf8')) as Record<string, boolean>) : undefined;
 
-  if (values.write && problems.length === 0 && collected.environment) {
-    const written = writeShardedBaseline(resolve(values.write), collected.environment, collected.outcomes, manifest, support);
-    console.log(`Wrote sharded baseline (${written.length} files) to ${resolve(values.write)}`);
-  }
-
   if (values.baseline) {
     const baseData = readRequiredShardedBaseline(resolve(values.baseline), '--baseline');
     if (collected.environment && !sameEnvironment(baseData.environment, collected.environment)) {
@@ -371,6 +366,11 @@ if (import.meta.main) {
         ? (JSON.parse(readFileSync(regFile, 'utf8')) as Record<string, ApprovedRegression>)
         : {};
     problems.push(...checkRegressions(collected.outcomes, mergeBase.outcomes, regMap));
+  }
+
+  if (values.write && problems.length === 0 && collected.environment) {
+    const written = writeShardedBaseline(resolve(values.write), collected.environment, collected.outcomes, manifest, support);
+    console.log(`Wrote sharded baseline (${written.length} files) to ${resolve(values.write)}`);
   }
 
   if (problems.length > 0) {

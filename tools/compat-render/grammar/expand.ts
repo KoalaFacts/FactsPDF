@@ -677,19 +677,19 @@ function buildGenericValues(sampleOwnValue: string, supportsMath: boolean): stri
   // Context templates bind `--compat-v` to the property's sample own value so `var(--compat-v)` exercises real substitution.
   const out = [...wide, 'var(--compat-v)'];
   if (supportsMath) {
-    if (sampleOwnValue.endsWith('%')) {
+    const firstToken = sampleOwnValue.trim().split(/\s+/)[0] ?? '';
+    const numUnit = firstToken.match(/^[+-]?(?:\d+\.?\d*|\.\d+)([a-z%]*)$/i);
+    const unit = numUnit?.[1] ?? '';
+    if (unit === '%') {
       out.push('calc(20% + 10%)', 'min(30%, 50%)', 'max(10%, 25%)', 'clamp(10%, 25%, 60%)');
-    } else if (/deg|rad|grad|turn$/i.test(sampleOwnValue)) {
+    } else if (/^(?:deg|rad|grad|turn)$/i.test(unit)) {
       out.push('calc(30deg + 15deg)', 'min(45deg, 90deg)', 'max(15deg, 30deg)', 'clamp(15deg, 30deg, 60deg)');
-    } else if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(sampleOwnValue)) {
+    } else if (/^(?:s|ms)$/i.test(unit)) {
+      out.push(`calc(1${unit} + 2${unit})`, `min(1${unit}, 2${unit})`, `max(1${unit}, 2${unit})`, `clamp(1${unit}, 2${unit}, 3${unit})`);
+    } else if (numUnit && unit === '') {
       out.push('calc(1 + 1)', 'min(1, 2)', 'max(1, 2)', 'clamp(1, 2, 3)');
-    } else if (/^[+-]?\d/.test(sampleOwnValue) && !COLOR_HEX_RE.test(sampleOwnValue)) {
-      const unit = sampleOwnValue.match(/[a-z]+$/i)?.[0];
-      if (unit && (unit === 'px' || unit === 'pt' || unit === 'em' || unit === 'rem')) {
-        out.push(`calc(8${unit} + 4${unit})`, `min(12${unit}, 24${unit})`, `max(8${unit}, 16${unit})`, `clamp(4${unit}, 12${unit}, 24${unit})`);
-      } else {
-        out.push('calc(1 + 1)', 'min(1, 2)', 'max(1, 2)', 'clamp(1, 2, 3)');
-      }
+    } else if (unit !== '' && !COLOR_HEX_RE.test(firstToken)) {
+      out.push(`calc(8${unit} + 4${unit})`, `min(12${unit}, 24${unit})`, `max(8${unit}, 16${unit})`, `clamp(4${unit}, 12${unit}, 24${unit})`);
     } else {
       out.push('calc(8px + 4px)', 'min(12px, 24px)', 'max(8px, 16px)', 'clamp(4px, 12px, 24px)');
     }
@@ -770,8 +770,11 @@ export async function expandCssProperties(): Promise<{
 
     // Generic CSS-wide + var() + math values (never for '--*' custom properties)
     const sampleOwn = alternatives[0].representative;
+    const mathSample =
+      alternatives.find((alt) => /^[+-]?(?:\d+\.?\d*|\.\d+)([a-z%]*)$/i.test(alt.representative.trim().split(/\s+/)[0] ?? ''))
+        ?.representative ?? sampleOwn;
     if (prop.name !== '--*') {
-      const genericValues = buildGenericValues(sampleOwn, supportsMath && prop.name !== 'all');
+      const genericValues = buildGenericValues(mathSample, supportsMath && prop.name !== 'all');
       usedIds.add('generic');
       alternatives.push({
         id: 'generic',

@@ -35,6 +35,17 @@ test('every @webref/css property either expands cleanly or is recorded in notGen
   assert.ok(growGeneric?.values.includes('calc(1 + 1)'));
   assert.ok(!growGeneric?.values.some((v) => v.includes('px')));
 
+  for (const timeProp of ['animation-delay', 'transition-duration']) {
+    const prop = byName.get(timeProp);
+    assert.ok(prop, `${timeProp} must expand`);
+    const gen = prop.alternatives.find((a) => a.generic);
+    assert.ok(
+      gen?.values.some((v) => /^calc\(\d+(?:s|ms) \+ \d+(?:s|ms)\)$/.test(v)),
+      `${timeProp} should preserve time units in math`,
+    );
+    assert.ok(!gen?.values.includes('calc(1 + 1)'), `${timeProp} must not drop time units`);
+  }
+
   const border = byName.get('border');
   assert.ok(border);
   const borderValues = border.alternatives.flatMap((a) => a.values);
