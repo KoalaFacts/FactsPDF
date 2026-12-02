@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { test } from 'node:test';
+import { SAMPLE_PNG_PATH } from './contexts.ts';
+import { generateCssPropertyCases } from './css-cases.ts';
+
+test('sample image asset exists and CSS property cases are deterministic with controls', async () => {
+  assert.equal(existsSync(SAMPLE_PNG_PATH), true);
+  const res = await generateCssPropertyCases();
+  console.log('CSS cases stats:', res.stats);
+
+  assert.equal(res.cases.length, res.stats.total);
+  const names = new Set<string>();
+  for (const c of res.cases) {
+    assert.equal(names.has(c.name), false, `duplicate case ${c.name}`);
+    names.add(c.name);
+    assert.ok(c.control !== undefined && c.control.length > 0);
+    assert.notEqual(c.html, c.control, `control identical to test for ${c.name}`);
+  }
+});

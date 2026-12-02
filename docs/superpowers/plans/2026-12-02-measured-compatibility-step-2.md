@@ -23,7 +23,7 @@
 ## Budget Allocation (from Step 1 Hosted CI Measurement)
 
 - Step 1 hosted CI cold throughput: `207.6 cases/min/shard` (`0.289 s/case`; `~3m` fixed workflow overhead).
-- Step 2 grammar target: `<= 35,000` cases (leaving `>= 25,000` for Step 3 WPT inside the 60,000-case ceiling), running across **16 shards** (`compat-render-grammar.yml`, `matrix.shard: 1..16`) so both Step 2 (`~10–13 min`) and full 60,000-case Step 2+3 (`~18–25 min`) stay under 30 minutes cold and `~5 min` warm.
+- Step 2 grammar target: `<= 36,000` cases (leaving `>= 24,000` for Step 3 WPT inside the 60,000-case ceiling), running across **16 shards** (`compat-render-grammar.yml`, `matrix.shard: 1..16`) so both Step 2 (`~10–13 min`) and full 60,000-case Step 2+3 (`~18–25 min`) stay under 30 minutes cold and `~5 min` warm.
 
 ## File Structure
 
