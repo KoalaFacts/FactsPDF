@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
+import { test } from 'node:test';
+import { generateGrammarSuite } from './generate.ts';
+
+test('grammar suite is deterministic, unique, resource-verified, and within Step 2 budget', async () => {
+  const first = await generateGrammarSuite();
+  const second = await generateGrammarSuite();
+
+  console.log('Grammar manifest counts:', first.manifest.counts);
+  assert.equal(first.cases.length, second.cases.length);
+  assert.equal(first.manifest.generatorHash, second.manifest.generatorHash);
+  assert.deepEqual(first.manifest.notGenerated, second.manifest.notGenerated);
+
+  const seen = new Set<string>();
+  for (let i = 0; i < first.cases.length; i++) {
+    const a = first.cases[i];
+    const b = second.cases[i];
+    assert.equal(a.name, b.name);
+    assert.equal(a.hash, b.hash);
+    assert.equal(seen.has(a.name), false, `duplicate ${a.name}`);
+    seen.add(a.name);
+    assert.ok(a.control !== undefined && a.control.length > 0, `${a.name} missing control`);
+    assert.notEqual(a.html, a.control, `${a.name} html identical to control`);
+    for (const r of a.resources) {
+      assert.equal(isAbsolute(r.path), true);
+      assert.equal(existsSync(r.path), true, `missing resource ${r.path} for ${a.name}`);
+    }
+  }
+
+  assert.ok(first.manifest.counts.byArea.css > 30_000);
+  assert.ok(first.manifest.counts.byArea.atrule > 50);
+  assert.ok(first.manifest.counts.byArea.selector > 100);
+  assert.ok(first.manifest.counts.byArea.function > 50);
+  assert.equal(first.manifest.counts.byArea.html, 142);
+  assert.ok(first.manifest.counts.byArea.attr >= 180);
+  assert.equal(first.manifest.counts.byArea.script, 19);
+  assert.ok(first.cases.length <= 37_500, `Expected <= 37,500 cases so Step 2+WPT fits 60,000; got ${first.cases.length}`);
+});
