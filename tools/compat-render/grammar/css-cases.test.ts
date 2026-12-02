@@ -14,6 +14,13 @@ test('sample image asset exists and CSS property cases are deterministic with co
   assert.ok(gapContexts.has('flex-container'));
   assert.ok(gapContexts.has('grid-container'));
   assert.ok(gapContexts.has('multicol'));
+  for (const propName of ['top', 'left', 'z-index']) {
+    const homeCase = res.cases.find((c) => c.feature === `css.${propName}` && c.name.includes('/positioned__'));
+    assert.ok(homeCase, `${propName} must use positioned as home context`);
+    assert.equal(homeCase.context, 'positioned');
+    assert.ok(homeCase.html.includes('position:relative'));
+    assert.ok(homeCase.control?.includes('position:relative'));
+  }
   const names = new Set<string>();
   for (const c of res.cases) {
     assert.equal(names.has(c.name), false, `duplicate case ${c.name}`);

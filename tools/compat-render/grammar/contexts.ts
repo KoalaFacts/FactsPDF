@@ -5,6 +5,7 @@ import type { ExpandedProperty } from './expand.ts';
 export type ContextId =
   | 'block'
   | 'inline'
+  | 'positioned'
   | 'flex-container'
   | 'flex-item'
   | 'grid-container'
@@ -22,6 +23,7 @@ export type ContextId =
 export const CONTEXT_ORDER: readonly ContextId[] = [
   'block',
   'inline',
+  'positioned',
   'flex-container',
   'flex-item',
   'grid-container',
@@ -158,6 +160,17 @@ export function selectContexts(prop: ExpandedProperty): SelectedContexts {
   if (name === 'page' || applies.includes('page context') || applies.includes('@page')) {
     addIfMissing(applicable, 'page');
   }
+  if (
+    applies.includes('positioned') ||
+    name === 'top' ||
+    name === 'right' ||
+    name === 'bottom' ||
+    name === 'left' ||
+    name === 'z-index' ||
+    name.startsWith('inset')
+  ) {
+    addIfMissing(applicable, 'positioned');
+  }
   if (applies.includes('all elements')) {
     addIfMissing(applicable, 'block');
     addIfMissing(applicable, 'inline');
@@ -222,6 +235,8 @@ function renderScaffoldCss(context: ContextId, sampleVar: string, extraRule: str
       return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${targetDecl ? `.target{${targetDecl}}` : ''}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text<br>Second line</div><div class="after">After</div></div>`;
     case 'inline':
       return `<style>${common}.wrap{width:220pt;background:#f4f4f6;padding:4pt}.target{border:1pt solid #444;background:#e8eef8;${extraRule}}${targetDecl ? `.target{${targetDecl}}` : ''}</style><p class="wrap">Lead <span class="target">Target inline text</span> tail.</p>`;
+    case 'positioned':
+      return `<style>${common}.wrap{position:relative;width:220pt;height:90pt;background:#f4f4f6;padding:4pt}.behind{position:absolute;top:14pt;left:14pt;width:90pt;height:40pt;background:#d87878;z-index:1}.target{position:relative;display:block;width:120pt;height:36pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${targetDecl ? `.target{${targetDecl}}` : ''}</style><div class="wrap"><div class="behind">Behind</div><div class="target">Positioned target</div></div>`;
     case 'flex-container':
       return `<style>${common}.target{display:flex;width:210pt;min-height:60pt;padding:4pt;border:1pt solid #444;background:#f4f4f6;${extraRule}}${targetDecl ? `.target{${targetDecl}}` : ''}.item{width:48pt;height:24pt;background:#78a0d8;border:1pt solid #235;color:#fff}</style><div class="target"><div class="item">A</div><div class="item">B</div><div class="item">C</div></div>`;
     case 'flex-item':
