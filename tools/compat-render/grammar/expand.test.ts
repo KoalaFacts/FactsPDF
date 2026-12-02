@@ -57,6 +57,9 @@ test('every @webref/css property either expands cleanly or is recorded in notGen
   assert.ok(boxShadow);
   const shadowMulti = boxShadow.alternatives.find((a) => !a.generic && a.values.some((v) => v.includes('px')));
   assert.ok(shadowMulti);
+  const shadowGeneric = boxShadow.alternatives.find((a) => a.generic);
+  assert.ok(shadowGeneric?.values.some((v) => v.startsWith('calc(8px + 4px) ') && v !== 'calc(8px + 4px)'));
+  assert.ok(!shadowGeneric?.values.includes('calc(8px + 4px)'));
 
   for (const prop of first.properties) {
     assert.ok(prop.alternatives.length >= 1, `${prop.name} has no alternatives`);

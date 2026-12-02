@@ -175,9 +175,22 @@ function renderAttributeMarkup(hostTag: string, attr: string): { html: string; c
       return `<table><tr><${tag}${attrPart}>Cell 1</${tag}><td>Cell 2</td></tr><tr><td>Row 2</td><td>End</td></tr></table>`;
     }
     if (tag === 'tr') return `<table><${tag}${attrPart}><td>A</td><td>B</td></${tag}></table>`;
+    if (tag === 'thead' || tag === 'tbody' || tag === 'tfoot') {
+      return `<table><${tag}${attrPart}><tr><td>A</td><td>B</td></tr></${tag}></table>`;
+    }
+    if (tag === 'col') return `<table><colgroup><${tag}${attrPart}><col></colgroup><tr><td>A</td><td>B</td></tr></table>`;
+    if (tag === 'colgroup') return `<table><${tag}${attrPart}><col><col></${tag}><tr><td>A</td><td>B</td></tr></table>`;
     if (tag === 'table') return `<${tag}${attrPart}><tr><td>A</td><td>B</td></tr></table>`;
     if (tag === 'li') return `<ol><${tag}${attrPart}>Item 1</${tag}><li>Item 2</li></ol>`;
     if (tag === 'ol' || tag === 'ul') return `<${tag}${attrPart}><li>One</li><li>Two</li></${tag}>`;
+    if (tag === 'option') {
+      return `<select><option value="first">First</option><option value="second"${attrPart}>Second</option></select>`;
+    }
+    if (tag === 'optgroup') return `<select><${tag}${attrPart}><option>First</option></${tag}></select>`;
+    if (tag === 'select') return `<${tag}${attrPart}><option>First</option><option>Second</option></${tag}>`;
+    if (tag === 'details') return `<${tag}${attrPart}><summary>Summary</summary><p>Details body</p></${tag}>`;
+    if (tag === 'summary') return `<details open><${tag}${attrPart}>Summary</${tag}><p>Details body</p></details>`;
+    if (tag === 'legend') return `<fieldset><${tag}${attrPart}>Legend</${tag}><p>Body</p></fieldset>`;
     if (VOID_ELEMENTS.has(tag)) {
       if (tag === 'input' && attr !== 'type') {
         const inputType = attr === 'checked' ? 'checkbox' : 'text';

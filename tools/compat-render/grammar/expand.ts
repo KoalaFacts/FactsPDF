@@ -672,26 +672,47 @@ function makeAltId(raw: string, used: Set<string>): string {
   return id;
 }
 
-function buildGenericValues(sampleOwnValue: string, supportsMath: boolean): string[] {
+function mathExprsForUnit(unit: string): [string, string, string, string] {
+  if (unit === '%') {
+    return ['calc(20% + 10%)', 'min(30%, 50%)', 'max(10%, 25%)', 'clamp(10%, 25%, 60%)'];
+  }
+  if (/^(?:deg|rad|grad|turn)$/i.test(unit)) {
+    return ['calc(30deg + 15deg)', 'min(45deg, 90deg)', 'max(15deg, 30deg)', 'clamp(15deg, 30deg, 60deg)'];
+  }
+  if (/^(?:s|ms)$/i.test(unit)) {
+    return [`calc(1${unit} + 2${unit})`, `min(1${unit}, 2${unit})`, `max(1${unit}, 2${unit})`, `clamp(1${unit}, 2${unit}, 3${unit})`];
+  }
+  if (unit === '') {
+    return ['calc(1 + 1)', 'min(1, 2)', 'max(1, 2)', 'clamp(1, 2, 3)'];
+  }
+  return [`calc(8${unit} + 4${unit})`, `min(12${unit}, 24${unit})`, `max(8${unit}, 16${unit})`, `clamp(4${unit}, 12${unit}, 24${unit})`];
+}
+
+function buildGenericValues(alternatives: Alternative[], supportsMath: boolean): string[] {
   const wide = ['initial', 'inherit', 'unset', 'revert', 'revert-layer'];
   // Context templates bind `--compat-v` to the property's sample own value so `var(--compat-v)` exercises real substitution.
   const out = [...wide, 'var(--compat-v)'];
   if (supportsMath) {
-    const firstToken = sampleOwnValue.trim().split(/\s+/)[0] ?? '';
-    const numUnit = firstToken.match(/^[+-]?(?:\d+\.?\d*|\.\d+)([a-z%]*)$/i);
-    const unit = numUnit?.[1] ?? '';
-    if (unit === '%') {
-      out.push('calc(20% + 10%)', 'min(30%, 50%)', 'max(10%, 25%)', 'clamp(10%, 25%, 60%)');
-    } else if (/^(?:deg|rad|grad|turn)$/i.test(unit)) {
-      out.push('calc(30deg + 15deg)', 'min(45deg, 90deg)', 'max(15deg, 30deg)', 'clamp(15deg, 30deg, 60deg)');
-    } else if (/^(?:s|ms)$/i.test(unit)) {
-      out.push(`calc(1${unit} + 2${unit})`, `min(1${unit}, 2${unit})`, `max(1${unit}, 2${unit})`, `clamp(1${unit}, 2${unit}, 3${unit})`);
-    } else if (numUnit && unit === '') {
-      out.push('calc(1 + 1)', 'min(1, 2)', 'max(1, 2)', 'clamp(1, 2, 3)');
-    } else if (unit !== '' && !COLOR_HEX_RE.test(firstToken)) {
-      out.push(`calc(8${unit} + 4${unit})`, `min(12${unit}, 24${unit})`, `max(8${unit}, 16${unit})`, `clamp(4${unit}, 12${unit}, 24${unit})`);
+    const candidates = dedupe(alternatives.flatMap((alt) => [alt.representative, ...alt.values]));
+    const standaloneRe = /^[+-]?(?:\d+\.?\d*|\.\d+)([a-z%]*)$/i;
+    const standalone = candidates.find((v) => !COLOR_HEX_RE.test(v.trim()) && standaloneRe.test(v.trim()));
+    if (standalone) {
+      const unit = standalone.trim().match(standaloneRe)?.[1] ?? '';
+      out.push(...mathExprsForUnit(unit));
     } else {
-      out.push('calc(8px + 4px)', 'min(12px, 24px)', 'max(8px, 16px)', 'clamp(4px, 12px, 24px)');
+      const embeddedRe = /(^|[\s(,])([+-]?(?:\d+\.?\d*|\.\d+)([a-z%]*))(?=$|[\s),/])/i;
+      for (const candidate of candidates) {
+        if (COLOR_HEX_RE.test(candidate.trim())) continue;
+        const m = embeddedRe.exec(candidate);
+        if (!m) continue;
+        const prefixEnd = (m.index ?? 0) + m[1].length;
+        const tokenEnd = prefixEnd + m[2].length;
+        const unit = m[3] ?? '';
+        for (const expr of mathExprsForUnit(unit)) {
+          out.push(`${candidate.slice(0, prefixEnd)}${expr}${candidate.slice(tokenEnd)}`);
+        }
+        break;
+      }
     }
   }
   return dedupe(out);
@@ -770,11 +791,8 @@ export async function expandCssProperties(): Promise<{
 
     // Generic CSS-wide + var() + math values (never for '--*' custom properties)
     const sampleOwn = alternatives[0].representative;
-    const mathSample =
-      alternatives.find((alt) => /^[+-]?(?:\d+\.?\d*|\.\d+)([a-z%]*)$/i.test(alt.representative.trim().split(/\s+/)[0] ?? ''))
-        ?.representative ?? sampleOwn;
     if (prop.name !== '--*') {
-      const genericValues = buildGenericValues(mathSample, supportsMath && prop.name !== 'all');
+      const genericValues = buildGenericValues(alternatives, supportsMath && prop.name !== 'all');
       usedIds.add('generic');
       alternatives.push({
         id: 'generic',

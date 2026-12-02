@@ -41,6 +41,9 @@ test('grammar suite is deterministic, unique, resource-verified, and within Step
   const checkedCase = first.cases.find((c) => c.name === 'attr.checked/input');
   assert.ok(checkedCase?.html.includes('type="checkbox"'));
   assert.ok(checkedCase?.control?.includes('type="checkbox"'));
+  const selectedCase = first.cases.find((c) => c.name === 'attr.selected/option');
+  assert.ok(selectedCase?.html.includes('<select><option value="first">First</option><option value="second" selected>'));
+  assert.ok(selectedCase?.control?.includes('<select><option value="first">First</option><option value="second">'));
   assert.ok(first.cases.find((c) => c.name === 'function.cos/basic')?.html.includes('cos(60deg)'));
   assert.ok(first.cases.find((c) => c.name === 'function.exp/basic')?.html.includes('exp(-1)'));
   assert.ok(first.cases.find((c) => c.name === 'function.sign/basic')?.html.includes('sign(0)'));
