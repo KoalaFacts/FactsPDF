@@ -98,6 +98,22 @@ test('crash and timeout on case or control win over everything', () => {
     }).outcome,
     'timeout',
   );
+  assert.equal(
+    judge({
+      chromium: undefined,
+      factspdf: timeout,
+      control: { chromium: undefined, factspdf: crash('ctrl') },
+    }).outcome,
+    'crash',
+  );
+  assert.equal(
+    judge({
+      chromium: undefined,
+      factspdf: pdf,
+      control: { chromium: undefined, factspdf: timeout },
+    }).outcome,
+    'timeout',
+  );
 });
 
 test('plain pass, inert pass, and pdf case over refused control behave accurately', () => {

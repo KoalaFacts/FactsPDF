@@ -133,16 +133,23 @@ async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
     pdfjsVersion,
   );
 
+  const hostFatal =
+    mainSide.rendered.kind === 'crash' ||
+    mainSide.rendered.kind === 'timeout' ||
+    controlSide?.rendered.kind === 'crash' ||
+    controlSide?.rendered.kind === 'timeout';
+
   let verdict: Verdict | undefined;
   let chromePdf: Buffer | undefined;
   let controlArtifact: RenderedArtifact | undefined;
 
-  if (
-    mainSide.rendered.kind !== 'crash' &&
-    mainSide.rendered.kind !== 'timeout' &&
-    controlSide?.rendered.kind !== 'crash' &&
-    controlSide?.rendered.kind !== 'timeout'
-  ) {
+  if (hostFatal) {
+    verdict = judge({
+      chromium: undefined,
+      factspdf: mainSide.rendered,
+      control: controlSide ? { chromium: undefined, factspdf: controlSide.rendered } : undefined,
+    });
+  } else {
     const cached = store.get(verdictKey);
     if (cached !== undefined) {
       verdict = JSON.parse(cached.toString('utf8')) as Verdict;
@@ -152,15 +159,9 @@ async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
 
   if (verdict === undefined) {
     compared++;
-    const mainNeedsChrome = mainSide.rendered.kind !== 'crash' && mainSide.rendered.kind !== 'timeout';
-    const controlNeedsChrome =
-      controlSide !== undefined &&
-      controlSide.rendered.kind !== 'crash' &&
-      controlSide.rendered.kind !== 'timeout';
-
     const [mainChrome, controlChrome] = await Promise.all([
-      mainNeedsChrome ? activeBrowser.print(mainSide.html, c.resources) : Promise.resolve(undefined),
-      controlNeedsChrome ? activeBrowser.print(controlSide.html, c.resources) : Promise.resolve(undefined),
+      activeBrowser.print(mainSide.html, c.resources),
+      controlSide ? activeBrowser.print(controlSide.html, c.resources) : Promise.resolve(undefined),
     ]);
     chromePdf = mainChrome;
     if (controlSide) {
