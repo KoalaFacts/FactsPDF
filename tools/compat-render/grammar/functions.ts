@@ -83,7 +83,11 @@ const FUNCTION_SAMPLES: Record<string, FunctionSample> = {
   'scale3d()': { prop: 'transform', value: 'scale3d(1.2, 0.8, 1)' },
   'scaleX()': { prop: 'transform', value: 'scaleX(1.2)' },
   'scaleY()': { prop: 'transform', value: 'scaleY(0.8)' },
-  'scaleZ()': { prop: 'transform', value: 'scaleZ(1)' },
+  'scaleZ()': {
+    prop: 'transform',
+    value: 'perspective(160pt) scaleZ(2) translateZ(30px)',
+    base: 'transform:perspective(160pt) translateZ(30px);',
+  },
   'sepia()': { prop: 'filter', value: 'sepia(100%)' },
   'sign()': { prop: 'opacity', value: 'sign(0)' },
   'sin()': { prop: 'opacity', value: 'sin(45deg)' },
@@ -97,7 +101,7 @@ const FUNCTION_SAMPLES: Record<string, FunctionSample> = {
   'translate3d()': { prop: 'transform', value: 'translate3d(16px, 8px, 0)' },
   'translateX()': { prop: 'transform', value: 'translateX(16px)' },
   'translateY()': { prop: 'transform', value: 'translateY(8px)' },
-  'translateZ()': { prop: 'transform', value: 'translateZ(0px)' },
+  'translateZ()': { prop: 'transform', value: 'perspective(160pt) translateZ(40px)' },
   'url()': { prop: 'background-image', value: 'url("sample.png")', usesImage: true },
   'var()': { prop: 'color', value: 'var(--compat-c)' },
   'xywh()': { prop: 'clip-path', value: 'xywh(6pt 6pt 80pt 30pt)' },
@@ -140,9 +144,10 @@ export function generateFunctionCases(spec: CssSpecData): {
     const isPseudoContent = sample.prop === 'content';
     const isGrid = sample.prop === 'grid-template-columns';
     const isList = sample.prop === 'list-style-type';
+    const extraBase = sample.base ? sample.base : '';
     const baseStyle = isGrid
-      ? 'display:grid;width:160pt;border:1pt solid #444;'
-      : 'width:120pt;height:48pt;padding:6pt;border:1pt solid #444;background:#e8eef8;counter-reset:item 1;';
+      ? `display:grid;width:160pt;border:1pt solid #444;${extraBase}`
+      : `width:120pt;height:48pt;padding:6pt;border:1pt solid #444;background:#e8eef8;counter-reset:item 1;${extraBase}`;
     const rule = isPseudoContent
       ? `.target::before{${sample.prop}:${sample.value};color:#b02040}`
       : `.target{${sample.prop}:${sample.value}}`;

@@ -46,5 +46,8 @@ test('grammar suite is deterministic, unique, resource-verified, and within Step
   assert.ok(first.cases.find((c) => c.name === 'function.sign/basic')?.html.includes('sign(0)'));
   assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'function' && item.name === 'cubic-bezier()'));
   assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'function' && item.name === 'steps()'));
+  assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'atrule' && item.name === '@starting-style'));
+  assert.ok(first.cases.find((c) => c.name === 'function.scalez/basic')?.html.includes('scaleZ(2)'));
+  assert.ok(first.cases.find((c) => c.name === 'function.translatez/basic')?.html.includes('translateZ(40px)'));
   assert.ok(first.cases.length <= 38_500, `Expected <= 38,500 cases so Step 2+WPT fits 60,000; got ${first.cases.length}`);
 });

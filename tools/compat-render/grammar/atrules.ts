@@ -96,9 +96,9 @@ function atRuleTemplate(name: string): AtRuleSpec | { reason: string } {
       };
     case '@font-face':
       return {
-        css: `@font-face { font-family: "LocalMissing"; src: local("DejaVu Sans"); } .target { font-family: "LocalMissing", serif; color: #b02040; }`,
+        css: `@font-face { font-family: "LocalMono"; src: local("DejaVu Sans Mono"); } .target { font-family: "LocalMono", serif; color: #b02040; }`,
         body: `<p class="target">Font face rule</p>`,
-        controlCss: `.target { color: #b02040; }`,
+        controlCss: `.target { font-family: serif; color: #b02040; }`,
       };
     case '@counter-style':
       return {
@@ -108,7 +108,7 @@ function atRuleTemplate(name: string): AtRuleSpec | { reason: string } {
     case '@keyframes':
     case '@-webkit-keyframes':
       return {
-        css: `${name} slide-in { from { opacity: 0.25; } to { opacity: 1; } } .target { animation: slide-in 1s linear; background: #b02040; color: #fff; }`,
+        css: `${name} slide-in { from { opacity: 0.25; } to { opacity: 1; } } .target { animation: slide-in 1s linear paused; background: #b02040; color: #fff; }`,
         body: `<div class="target">Animated box</div>`,
         controlCss: `.target { background: #b02040; color: #fff; }`,
       };
@@ -119,17 +119,9 @@ function atRuleTemplate(name: string): AtRuleSpec | { reason: string } {
         controlCss: ``,
       };
     case '@charset':
-      return {
-        css: `@charset "utf-8"; .target { color: #b02040; }`,
-        body: `<p class="target">Charset rule</p>`,
-        controlCss: `.target { color: #b02040; }`,
-      };
+      return { reason: 'encoding rule has no visible static effect distinct from UTF-8 document' };
     case '@starting-style':
-      return {
-        css: `.target { color: #b02040; } @starting-style { .target { opacity: 0.3; } }`,
-        body: `<p class="target">Starting style</p>`,
-        controlCss: `.target { color: #b02040; }`,
-      };
+      return { reason: 'requires active CSS transition on initial style change (not exercisable in static print)' };
     default:
       return { reason: 'no behavior-exercising template for at-rule' };
   }
