@@ -27,6 +27,8 @@ const VOID_ELEMENTS = new Set([
   'wbr',
 ]);
 
+const HARNESS_WRAPPER_ELEMENTS = new Set(['html', 'head', 'body']);
+
 function renderElementMarkup(tag: string): { html: string; control: string; usesImage: boolean } {
   const build = (name: string, useSampleImg: boolean): string => {
     const inner = VOID_ELEMENTS.has(tag)
@@ -40,10 +42,6 @@ function renderElementMarkup(tag: string): { html: string; control: string; uses
       : `<${name}>Sample ${tag}</${name}>`;
 
     switch (tag) {
-      case 'html':
-      case 'head':
-      case 'body':
-        return `<p>Root wrapper (${name})</p>`;
       case 'title':
         return `${inner}<p>Title container</p>`;
       case 'caption':
@@ -197,6 +195,7 @@ function renderAttributeMarkup(hostTag: string, attr: string): { html: string; c
 export async function generateHtmlAndAttributeCases(): Promise<{
   elementCases: GeneratedCase[];
   attributeCases: GeneratedCase[];
+  notGenerated: { kind: 'element'; name: string; reason: string }[];
   elementCount: number;
   attributeCount: number;
 }> {
@@ -204,8 +203,17 @@ export async function generateHtmlAndAttributeCases(): Promise<{
   const elements = [...(elemData.html?.elements ?? [])].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
   const elementCases: GeneratedCase[] = [];
+  const notGenerated: { kind: 'element'; name: string; reason: string }[] = [];
   const seenElem = new Set<string>();
   for (const el of elements) {
+    if (HARNESS_WRAPPER_ELEMENTS.has(el.name)) {
+      notGenerated.push({
+        kind: 'element',
+        name: el.name,
+        reason: 'document structure element provided by harness wrapper',
+      });
+      continue;
+    }
     let caseName = `html.${el.name}/basic`;
     if (seenElem.has(caseName)) continue;
     seenElem.add(caseName);
@@ -262,6 +270,7 @@ export async function generateHtmlAndAttributeCases(): Promise<{
   return {
     elementCases,
     attributeCases,
+    notGenerated,
     elementCount: elements.length,
     attributeCount: attributeCases.length,
   };

@@ -70,7 +70,7 @@ export interface Alternative {
 }
 
 export interface NotGeneratedItem {
-  kind: 'property' | 'atrule' | 'selector' | 'function' | 'script';
+  kind: 'property' | 'atrule' | 'selector' | 'function' | 'element' | 'script';
   name: string;
   reason: string;
 }
@@ -551,7 +551,7 @@ class GrammarContext {
         }
 
         if (node.combinator === '||') {
-          // Each individual term is valid, plus pairwise combinations of representatives
+          // Retain own values from every option round-robin up to cap, alongside bounded pairwise combinations.
           const termResults: string[][] = [];
           let supportsMath = false;
           let firstUnresolved: string | undefined;
@@ -568,10 +568,15 @@ class GrammarContext {
             return { kind: 'unresolved', symbol: firstUnresolved ?? 'empty-any-order' };
           }
           const combined: string[] = [];
-          for (const list of termResults) combined.push(list[0]);
+          const maxOwn = Math.max(...termResults.map((list) => list.length));
+          for (let idx = 0; idx < maxOwn && combined.length < MAX_VALUES_PER_ALTERNATIVE; idx++) {
+            for (const list of termResults) {
+              if (idx < list.length) combined.push(list[idx]);
+            }
+          }
           const pairs = buildPairs(termResults, MAX_COMBINATIONS_PER_PROPERTY);
-          combined.push(...pairs);
-          return { kind: 'ok', values: capValues(combined), supportsMath };
+          const reserved = combined.slice(0, Math.max(1, MAX_VALUES_PER_ALTERNATIVE - pairs.length));
+          return { kind: 'ok', values: capValues([...reserved, ...pairs]), supportsMath };
         }
 
         // ' ' (juxtaposition) or '&&' (all required in any order)
@@ -661,11 +666,13 @@ function buildGenericValues(sampleOwnValue: string, supportsMath: boolean): stri
   if (supportsMath) {
     if (sampleOwnValue.endsWith('%')) {
       out.push('calc(20% + 10%)', 'min(30%, 50%)', 'max(10%, 25%)', 'clamp(10%, 25%, 60%)');
-    } else if (/deg|rad|grad|turn$/.test(sampleOwnValue)) {
+    } else if (/deg|rad|grad|turn$/i.test(sampleOwnValue)) {
       out.push('calc(30deg + 15deg)', 'min(45deg, 90deg)', 'max(15deg, 30deg)', 'clamp(15deg, 30deg, 60deg)');
+    } else if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(sampleOwnValue)) {
+      out.push('calc(1 + 1)', 'min(1, 2)', 'max(1, 2)', 'clamp(1, 2, 3)');
     } else if (/^[+-]?\d/.test(sampleOwnValue) && !COLOR_HEX_RE.test(sampleOwnValue)) {
-      const unit = sampleOwnValue.match(/[a-z%]+$/i)?.[0] ?? 'px';
-      if (unit === 'px' || unit === 'pt' || unit === 'em' || unit === 'rem') {
+      const unit = sampleOwnValue.match(/[a-z]+$/i)?.[0];
+      if (unit && (unit === 'px' || unit === 'pt' || unit === 'em' || unit === 'rem')) {
         out.push(`calc(8${unit} + 4${unit})`, `min(12${unit}, 24${unit})`, `max(8${unit}, 16${unit})`, `clamp(4${unit}, 12${unit}, 24${unit})`);
       } else {
         out.push('calc(1 + 1)', 'min(1, 2)', 'max(1, 2)', 'clamp(1, 2, 3)');

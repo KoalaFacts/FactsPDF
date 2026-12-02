@@ -131,11 +131,7 @@ function atRuleTemplate(name: string): AtRuleSpec | { reason: string } {
         controlCss: `.target { color: #b02040; }`,
       };
     default:
-      return {
-        css: `${name} compat-name { } .target { color: #b02040; }`,
-        body: `<p class="target">At-rule ${name}</p>`,
-        controlCss: `.target { color: #b02040; }`,
-      };
+      return { reason: 'no behavior-exercising template for at-rule' };
   }
 }
 

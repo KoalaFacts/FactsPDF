@@ -29,6 +29,19 @@ test('every @webref/css property either expands cleanly or is recorded in notGen
   assert.ok(color);
   assert.ok(color.alternatives.some((a) => a.values.includes('#c02040')));
 
+  const flexGrow = byName.get('flex-grow');
+  assert.ok(flexGrow);
+  const growGeneric = flexGrow.alternatives.find((a) => a.generic);
+  assert.ok(growGeneric?.values.includes('calc(1 + 1)'));
+  assert.ok(!growGeneric?.values.some((v) => v.includes('px')));
+
+  const border = byName.get('border');
+  assert.ok(border);
+  const borderValues = border.alternatives.flatMap((a) => a.values);
+  assert.ok(borderValues.includes('solid'));
+  assert.ok(borderValues.includes('dashed'));
+  assert.ok(borderValues.includes('2px'));
+
   for (const prop of first.properties) {
     assert.ok(prop.alternatives.length >= 1, `${prop.name} has no alternatives`);
     for (const alt of prop.alternatives) {

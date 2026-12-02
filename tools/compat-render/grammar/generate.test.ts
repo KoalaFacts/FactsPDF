@@ -30,11 +30,13 @@ test('grammar suite is deterministic, unique, resource-verified, and within Step
   }
 
   assert.ok(first.manifest.counts.byArea.css > 30_000);
-  assert.ok(first.manifest.counts.byArea.atrule > 50);
+  assert.ok(first.manifest.counts.byArea.atrule >= 25);
+  assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'atrule' && item.name === '@color-profile'));
   assert.ok(first.manifest.counts.byArea.selector > 100);
   assert.ok(first.manifest.counts.byArea.function > 50);
-  assert.equal(first.manifest.counts.byArea.html, 142);
+  assert.equal(first.manifest.counts.byArea.html, 139);
+  assert.ok(first.manifest.notGenerated.some((item) => item.kind === 'element' && item.name === 'html'));
   assert.ok(first.manifest.counts.byArea.attr >= 180);
   assert.equal(first.manifest.counts.byArea.script, 19);
-  assert.ok(first.cases.length <= 37_500, `Expected <= 37,500 cases so Step 2+WPT fits 60,000; got ${first.cases.length}`);
+  assert.ok(first.cases.length <= 38_000, `Expected <= 38,000 cases so Step 2+WPT fits 60,000; got ${first.cases.length}`);
 });

@@ -127,6 +127,7 @@ export async function generateGrammarSuite(): Promise<{
     ...atRuleRes.notGenerated,
     ...selectorRes.notGenerated,
     ...functionRes.notGenerated,
+    ...htmlRes.notGenerated,
     ...scriptRes.notGenerated,
   ].sort((a, b) => (a.kind + a.name < b.kind + b.name ? -1 : a.kind + a.name > b.kind + b.name ? 1 : 0));
 
