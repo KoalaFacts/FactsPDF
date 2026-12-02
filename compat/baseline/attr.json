@@ -1,0 +1,1025 @@
+{
+  "environment": {
+    "chromium": "156.0.8078.4",
+    "pdfjs": "6.4.299",
+    "comparator": "4",
+    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+  },
+  "outcomes": {
+    "attr.abbr/td": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'abbr' is not supported.",
+      "inert": true
+    },
+    "attr.accept-charset/form": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.accept/form": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'accept' is not supported.",
+      "inert": true
+    },
+    "attr.accesskey/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.action/form": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.align/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.alink/body": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element.",
+      "inert": true
+    },
+    "attr.allow/iframe": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.allowfullscreen/iframe": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.allowpaymentrequest/iframe": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.allowusermedia/iframe": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.alpha/input": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.alt/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.archive/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.as/link": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "link requires a rel attribute.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.async/script": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.autocapitalize/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.autocomplete/form": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.autocorrect/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.autofocus/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.autoplay/audio": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.axis/td": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'axis' is not supported.",
+      "inert": true
+    },
+    "attr.background/body": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element.",
+      "inert": true
+    },
+    "attr.bgcolor/body": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element."
+    },
+    "attr.blocking/link": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'blocking' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.border/img": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'border' is not supported."
+    },
+    "attr.cellpadding/table": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'cellpadding' is not supported."
+    },
+    "attr.cellspacing/table": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'cellspacing' is not supported."
+    },
+    "attr.char/col": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'char' is not supported.",
+      "inert": true
+    },
+    "attr.charoff/col": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'charoff' is not supported.",
+      "inert": true
+    },
+    "attr.charset/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'charset' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.checked/input": {
+      "outcome": "same"
+    },
+    "attr.cite/blockquote": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'cite' is not supported.",
+      "inert": true
+    },
+    "attr.class/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.classid/object": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'classid' is not supported.",
+      "inert": true
+    },
+    "attr.clear/br": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.closedby/dialog": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.code/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.codebase/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.codetype/object": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'codetype' is not supported.",
+      "inert": true
+    },
+    "attr.color/basefont": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'basefont' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.colorspace/input": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.cols/frameset": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frameset' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.colspan/td": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Every table row must cover the table's column count."
+    },
+    "attr.command/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.commandfor/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.compact/dir": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'dir' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.content/meta": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.contenteditable/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.controls/audio": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "audio controls draw a player, which is not supported; an audio without controls is not rendered."
+    },
+    "attr.coords/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'coords' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.crossorigin/audio": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.data/object": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "object data names a resource FactsPDF never loads; an object with none prints its fallback content.",
+      "inert": true
+    },
+    "attr.datetime/del": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'datetime' is not supported.",
+      "inert": true
+    },
+    "attr.declare/object": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'declare' is not supported.",
+      "inert": true
+    },
+    "attr.decoding/img": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'decoding' is not supported.",
+      "inert": true
+    },
+    "attr.default/track": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.defer/script": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.dir/global": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
+    },
+    "attr.dirname/input": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'dirname' is not supported.",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.disabled/button": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'disabled' is not supported.",
+      "blocked": "differs"
+    },
+    "attr.download/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'download' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.draggable/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.enctype/form": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.enterkeyhint/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.exportparts/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.face/basefont": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'basefont' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.fetchpriority/img": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'fetchpriority' is not supported.",
+      "inert": true
+    },
+    "attr.for/label": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.form/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.formaction/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.formenctype/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.formmethod/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.formnovalidate/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.formtarget/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.frame/table": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'frame' is not supported.",
+      "inert": true
+    },
+    "attr.frameborder/frame": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frame' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.headers/td": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'headers' is not supported.",
+      "inert": true
+    },
+    "attr.height/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.hidden/global": {
+      "outcome": "same"
+    },
+    "attr.high/meter": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.href/a": {
+      "outcome": "differs",
+      "blocked": "FPDF1103"
+    },
+    "attr.hreflang/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'hreflang' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.hspace/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.http-equiv/meta": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'compat' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are.",
+      "inert": true
+    },
+    "attr.id/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.imagesizes/link": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'imagesizes' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.imagesrcset/link": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'imagesrcset' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.inert/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.inputmode/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.integrity/link": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "link requires a rel attribute.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.is/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.ismap/img": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'ismap' is not supported.",
+      "inert": true
+    },
+    "attr.itemid/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.itemprop/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.itemref/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.itemscope/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.itemtype/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.kind/track": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.label/optgroup": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "optgroup in a select is not supported yet: Chrome's closed select with option groups is not measured.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.lang/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.language/script": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.link/body": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element.",
+      "inert": true
+    },
+    "attr.list/input": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.loading/iframe": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.longdesc/frame": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frame' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.loop/audio": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.low/meter": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.manifest/html": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "A repeated or misplaced html start tag with attributes is not supported: the HTML parser would merge them into the existing html element.",
+      "inert": true
+    },
+    "attr.marginheight/frame": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frame' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.marginwidth/frame": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frame' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.max/input": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'max' is not supported.",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.maxlength/input": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.media/link": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'media' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.method/form": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.min/input": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'min' is not supported.",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.minlength/input": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.multiple/input": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'multiple' is not supported.",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.muted/audio": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.name/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'name' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.nohref/area": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'nohref' is not supported.",
+      "inert": true
+    },
+    "attr.nomodule/script": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.nonce/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.noresize/frame": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frame' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.noshade/hr": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'noshade' is not supported."
+    },
+    "attr.novalidate/form": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.nowrap/td": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'nowrap' is not supported.",
+      "inert": true
+    },
+    "attr.object/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.open/details": {
+      "outcome": "same"
+    },
+    "attr.optimum/meter": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.part/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.pattern/input": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.ping/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'ping' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.placeholder/input": {
+      "outcome": "differs",
+      "blocked": "differs"
+    },
+    "attr.playsinline/video": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.popover/global": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'popover' is not supported."
+    },
+    "attr.popovertarget/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.popovertargetaction/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.poster/video": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "video poster needs a media resource or a player, which is not supported; a video with neither prints as a transparent box.",
+      "inert": true
+    },
+    "attr.preload/audio": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.profile/head": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.prompt/isindex": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'isindex' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.readonly/input": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.referrerpolicy/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'referrerpolicy' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.rel/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "a rel 'compat' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.required/input": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.rev/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'rev' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.reversed/ol": {
+      "outcome": "same"
+    },
+    "attr.rows/frameset": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frameset' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.rowspan/td": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'rowspan' is not supported."
+    },
+    "attr.rules/table": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'rules' is not supported.",
+      "inert": true
+    },
+    "attr.sandbox/iframe": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.scheme/meta": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'scheme' is not supported.",
+      "inert": true
+    },
+    "attr.scope/td": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'scope' is not supported.",
+      "inert": true
+    },
+    "attr.scrolling/frame": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frame' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.selected/option": {
+      "outcome": "differs",
+      "blocked": "differs"
+    },
+    "attr.shadowrootclonable/template": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.shadowrootcustomelementregistry/template": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.shadowrootdelegatesfocus/template": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.shadowrootmode/template": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Declarative shadow DOM (template shadowrootmode) is not supported.",
+      "inert": true
+    },
+    "attr.shadowrootserializable/template": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.shape/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'shape' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.size/basefont": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'basefont' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.sizes/img": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.slot/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.span/col": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'span' is not supported.",
+      "inert": true
+    },
+    "attr.spellcheck/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.src/audio": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.srcdoc/iframe": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "iframe srcdoc loads or scrolls a document, which is not supported; an iframe with none prints as an empty bordered box."
+    },
+    "attr.srclang/track": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.srcset/img": {
+      "outcome": "refused",
+      "code": "FPDF1604",
+      "message": "Image resource 'compat' was not supplied."
+    },
+    "attr.standby/object": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'standby' is not supported.",
+      "inert": true
+    },
+    "attr.start/ol": {
+      "outcome": "same"
+    },
+    "attr.step/input": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'step' is not supported.",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.style/global": {
+      "outcome": "same"
+    },
+    "attr.summary/table": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'summary' is not supported.",
+      "inert": true
+    },
+    "attr.tabindex/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.target/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "a requires a bounded HTTPS or mailto href.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.text/body": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element."
+    },
+    "attr.title/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.translate/global": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.type/a": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'type' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1103"
+    },
+    "attr.typemustmatch/object": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "object typemustmatch names a resource FactsPDF never loads; an object with none prints its fallback content.",
+      "inert": true
+    },
+    "attr.usemap/img": {
+      "outcome": "same",
+      "inert": true
+    },
+    "attr.valign/col": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "Attribute 'valign' is not supported.",
+      "inert": true
+    },
+    "attr.value/button": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.valuetype/param": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'param' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.version/html": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "A repeated or misplaced html start tag with attributes is not supported: the HTML parser would merge them into the existing html element.",
+      "inert": true
+    },
+    "attr.vlink/body": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element.",
+      "inert": true
+    },
+    "attr.vspace/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.width/applet": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true,
+      "blocked": "FPDF1102"
+    },
+    "attr.wrap/textarea": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
+    },
+    "attr.writingsuggestions/global": {
+      "outcome": "same",
+      "inert": true
+    }
+  }
+}

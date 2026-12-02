@@ -1,0 +1,398 @@
+{
+  "environment": {
+    "chromium": "156.0.8078.4",
+    "pdfjs": "6.4.299",
+    "comparator": "4",
+    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+  },
+  "outcomes": {
+    "function.abs/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.acos/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "rotate() takes comma-separated numbers, lengths, percentages or angles; nested functions are not supported."
+    },
+    "function.asin/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "rotate() takes comma-separated numbers, lengths, percentages or angles; nested functions are not supported."
+    },
+    "function.atan/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "rotate() takes comma-separated numbers, lengths, percentages or angles; nested functions are not supported."
+    },
+    "function.atan2/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "rotate() takes comma-separated numbers, lengths, percentages or angles; nested functions are not supported."
+    },
+    "function.attr/basic": {
+      "outcome": "same"
+    },
+    "function.blur/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.brightness/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.calc-size/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.calc/basic": {
+      "outcome": "same"
+    },
+    "function.circle/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "clip-path supports only none: the report renderer does not implement other values."
+    },
+    "function.clamp/basic": {
+      "outcome": "same"
+    },
+    "function.color-mix/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.color/basic": {
+      "outcome": "same"
+    },
+    "function.conic-gradient/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.contrast/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.cos/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "opacity takes one number or percentage."
+    },
+    "function.counter/basic": {
+      "outcome": "same"
+    },
+    "function.counters/basic": {
+      "outcome": "same"
+    },
+    "function.device-cmyk/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "inert": true
+    },
+    "function.drop-shadow/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.ellipse/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "clip-path supports only none: the report renderer does not implement other values."
+    },
+    "function.env/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.exp/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "opacity takes one number or percentage."
+    },
+    "function.fit-content/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "inert": true
+    },
+    "function.grayscale/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.hsl/basic": {
+      "outcome": "same"
+    },
+    "function.hsla/basic": {
+      "outcome": "same"
+    },
+    "function.hue-rotate/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.hwb/basic": {
+      "outcome": "same"
+    },
+    "function.hypot/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.image-set/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.inset/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "clip-path supports only none: the report renderer does not implement other values."
+    },
+    "function.invert/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.lab/basic": {
+      "outcome": "same"
+    },
+    "function.lch/basic": {
+      "outcome": "same"
+    },
+    "function.light-dark/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.linear-gradient/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.log/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "opacity takes one number or percentage."
+    },
+    "function.matrix/basic": {
+      "outcome": "same"
+    },
+    "function.matrix3d/basic": {
+      "outcome": "same"
+    },
+    "function.max/basic": {
+      "outcome": "same"
+    },
+    "function.min/basic": {
+      "outcome": "same"
+    },
+    "function.minmax/basic": {
+      "outcome": "same"
+    },
+    "function.mod/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.oklab/basic": {
+      "outcome": "same"
+    },
+    "function.oklch/basic": {
+      "outcome": "same"
+    },
+    "function.opacity/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.path/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "clip-path supports only none: the report renderer does not implement other values."
+    },
+    "function.perspective/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "A transform whose perspective acts on a 3D rotation is not supported; Chrome prints it as a projection that PDF cannot express exactly."
+    },
+    "function.polygon/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "clip-path supports only none: the report renderer does not implement other values."
+    },
+    "function.pow/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "opacity takes one number or percentage."
+    },
+    "function.radial-gradient/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.rem/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.repeat/basic": {
+      "outcome": "same"
+    },
+    "function.repeat/basic-2": {
+      "outcome": "same"
+    },
+    "function.repeating-conic-gradient/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.repeating-linear-gradient/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.repeating-radial-gradient/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.rgb/basic": {
+      "outcome": "same"
+    },
+    "function.rgba/basic": {
+      "outcome": "same"
+    },
+    "function.rotate/basic": {
+      "outcome": "differs"
+    },
+    "function.rotate3d/basic": {
+      "outcome": "differs"
+    },
+    "function.rotatex/basic": {
+      "outcome": "differs"
+    },
+    "function.rotatey/basic": {
+      "outcome": "same"
+    },
+    "function.rotatez/basic": {
+      "outcome": "differs"
+    },
+    "function.round/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.saturate/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.scale/basic": {
+      "outcome": "differs"
+    },
+    "function.scale/basic-2": {
+      "outcome": "differs"
+    },
+    "function.scale3d/basic": {
+      "outcome": "differs"
+    },
+    "function.scalex/basic": {
+      "outcome": "differs"
+    },
+    "function.scalex/basic-2": {
+      "outcome": "differs"
+    },
+    "function.scaley/basic": {
+      "outcome": "same"
+    },
+    "function.scaley/basic-2": {
+      "outcome": "same"
+    },
+    "function.scalez/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "A transform whose perspective acts on a 3D rotation is not supported; Chrome prints it as a projection that PDF cannot express exactly.",
+      "blocked": "FPDF1202"
+    },
+    "function.sepia/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.sign/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "opacity takes one number or percentage."
+    },
+    "function.sin/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "opacity takes one number or percentage."
+    },
+    "function.skew/basic": {
+      "outcome": "same"
+    },
+    "function.skewx/basic": {
+      "outcome": "same"
+    },
+    "function.skewy/basic": {
+      "outcome": "differs"
+    },
+    "function.sqrt/basic": {
+      "outcome": "differs",
+      "ignored": true
+    },
+    "function.symbols/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+    },
+    "function.tan/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "opacity takes one number or percentage."
+    },
+    "function.translate/basic": {
+      "outcome": "same"
+    },
+    "function.translate3d/basic": {
+      "outcome": "same"
+    },
+    "function.translatex/basic": {
+      "outcome": "same"
+    },
+    "function.translatey/basic": {
+      "outcome": "same"
+    },
+    "function.translatez/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "A transform whose perspective acts on a 3D rotation is not supported; Chrome prints it as a projection that PDF cannot express exactly."
+    },
+    "function.url/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.var/basic": {
+      "outcome": "same"
+    },
+    "function.webkit-image-set/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
+    },
+    "function.xywh/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "clip-path supports only none: the report renderer does not implement other values."
+    }
+  }
+}

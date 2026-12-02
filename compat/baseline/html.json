@@ -1,0 +1,591 @@
+{
+  "environment": {
+    "chromium": "156.0.8078.4",
+    "pdfjs": "6.4.299",
+    "comparator": "4",
+    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+  },
+  "outcomes": {
+    "html.a/basic": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "a requires a bounded HTTPS or mailto href.",
+      "inert": true
+    },
+    "html.abbr/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.acronym/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'acronym' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.address/basic": {
+      "outcome": "same"
+    },
+    "html.applet/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'applet' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.area/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.article/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.aside/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.audio/basic": {
+      "outcome": "same"
+    },
+    "html.b/basic": {
+      "outcome": "same"
+    },
+    "html.base/basic": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "base requires an href or target attribute.",
+      "inert": true
+    },
+    "html.basefont/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'basefont' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.bdi/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.bdo/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.bgsound/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'bgsound' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.big/basic": {
+      "outcome": "same"
+    },
+    "html.blink/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'blink' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.blockquote/basic": {
+      "outcome": "same"
+    },
+    "html.br/basic": {
+      "outcome": "same"
+    },
+    "html.button/basic": {
+      "outcome": "same"
+    },
+    "html.canvas/basic": {
+      "outcome": "same"
+    },
+    "html.caption/basic": {
+      "outcome": "refused",
+      "code": "FPDF1302",
+      "message": "A caption wider than its table (its min-content width with padding and borders) is not supported.",
+      "blocked": "FPDF1101"
+    },
+    "html.center/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'center' is not supported in this development slice."
+    },
+    "html.cite/basic": {
+      "outcome": "same"
+    },
+    "html.code/basic": {
+      "outcome": "differs"
+    },
+    "html.col/basic": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "FPDF1101"
+    },
+    "html.colgroup/basic": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Structural list/table elements cannot contain direct text.",
+      "inert": true,
+      "blocked": "FPDF1101"
+    },
+    "html.data/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.datalist/basic": {
+      "outcome": "same"
+    },
+    "html.dd/basic": {
+      "outcome": "same"
+    },
+    "html.del/basic": {
+      "outcome": "same"
+    },
+    "html.details/basic": {
+      "outcome": "same"
+    },
+    "html.dfn/basic": {
+      "outcome": "same"
+    },
+    "html.dialog/basic": {
+      "outcome": "same"
+    },
+    "html.dir/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'dir' is not supported in this development slice."
+    },
+    "html.div/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.dl/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.dt/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.em/basic": {
+      "outcome": "same"
+    },
+    "html.embed/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.fieldset/basic": {
+      "outcome": "same"
+    },
+    "html.figcaption/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.figure/basic": {
+      "outcome": "same"
+    },
+    "html.font/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'font' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.footer/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.form/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.frame/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frame' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.frameset/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'frameset' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.h1/basic": {
+      "outcome": "same"
+    },
+    "html.h2/basic": {
+      "outcome": "same"
+    },
+    "html.h3/basic": {
+      "outcome": "same"
+    },
+    "html.h4/basic": {
+      "outcome": "same"
+    },
+    "html.h5/basic": {
+      "outcome": "same"
+    },
+    "html.h6/basic": {
+      "outcome": "same"
+    },
+    "html.header/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.hgroup/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.hr/basic": {
+      "outcome": "same"
+    },
+    "html.i/basic": {
+      "outcome": "same"
+    },
+    "html.iframe/basic": {
+      "outcome": "same"
+    },
+    "html.img/basic": {
+      "outcome": "same"
+    },
+    "html.input/basic": {
+      "outcome": "differs"
+    },
+    "html.ins/basic": {
+      "outcome": "same"
+    },
+    "html.isindex/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'isindex' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.kbd/basic": {
+      "outcome": "differs"
+    },
+    "html.keygen/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'keygen' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.label/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.legend/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
+    },
+    "html.li/basic": {
+      "outcome": "differs",
+      "blocked": "FPDF1101"
+    },
+    "html.link/basic": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "link requires a rel attribute.",
+      "inert": true
+    },
+    "html.listing/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'listing' is not supported in this development slice."
+    },
+    "html.main/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.map/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.mark/basic": {
+      "outcome": "same"
+    },
+    "html.marquee/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'marquee' is not supported in this development slice."
+    },
+    "html.menu/basic": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Structural list/table elements cannot contain direct text."
+    },
+    "html.menuitem/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'menuitem' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.meta/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.meter/basic": {
+      "outcome": "same"
+    },
+    "html.multicol/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'multicol' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.nav/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.nextid/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'nextid' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.nobr/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'nobr' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.noembed/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'noembed' is not supported in this development slice."
+    },
+    "html.noframes/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'noframes' is not supported in this development slice."
+    },
+    "html.noscript/basic": {
+      "outcome": "same"
+    },
+    "html.object/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.ol/basic": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Structural list/table elements cannot contain direct text."
+    },
+    "html.optgroup/basic": {
+      "outcome": "refused",
+      "code": "FPDF1103",
+      "message": "optgroup in a select is not supported yet: Chrome's closed select with option groups is not measured.",
+      "inert": true,
+      "blocked": "FPDF1101"
+    },
+    "html.option/basic": {
+      "outcome": "differs",
+      "blocked": "FPDF1101"
+    },
+    "html.output/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.p/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.param/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'param' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.picture/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.plaintext/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'plaintext' is not supported in this development slice."
+    },
+    "html.pre/basic": {
+      "outcome": "same"
+    },
+    "html.progress/basic": {
+      "outcome": "differs"
+    },
+    "html.q/basic": {
+      "outcome": "same"
+    },
+    "html.rb/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "rb is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby.",
+      "inert": true
+    },
+    "html.rp/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "rp is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
+    },
+    "html.rt/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "rt is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby.",
+      "inert": true
+    },
+    "html.rtc/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "rtc is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby.",
+      "inert": true
+    },
+    "html.ruby/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby.",
+      "inert": true
+    },
+    "html.s/basic": {
+      "outcome": "same"
+    },
+    "html.samp/basic": {
+      "outcome": "differs"
+    },
+    "html.script/basic": {
+      "outcome": "same"
+    },
+    "html.search/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.section/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.select/basic": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Text directly inside a select is not supported; put it in an option."
+    },
+    "html.selectedcontent/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "selectedcontent is not supported yet: it mirrors the selected option of a customizable select (appearance:base-select), which is not supported.",
+      "inert": true
+    },
+    "html.slot/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.small/basic": {
+      "outcome": "differs"
+    },
+    "html.source/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.spacer/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'spacer' is not supported in this development slice.",
+      "inert": true
+    },
+    "html.span/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.strike/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'strike' is not supported in this development slice."
+    },
+    "html.strong/basic": {
+      "outcome": "same"
+    },
+    "html.style/basic": {
+      "outcome": "same"
+    },
+    "html.sub/basic": {
+      "outcome": "differs"
+    },
+    "html.summary/basic": {
+      "outcome": "same"
+    },
+    "html.sup/basic": {
+      "outcome": "same"
+    },
+    "html.table/basic": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Structural list/table elements cannot contain direct text.",
+      "inert": true
+    },
+    "html.tbody/basic": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "FPDF1101"
+    },
+    "html.td/basic": {
+      "outcome": "differs",
+      "blocked": "FPDF1101"
+    },
+    "html.template/basic": {
+      "outcome": "same"
+    },
+    "html.textarea/basic": {
+      "outcome": "differs"
+    },
+    "html.tfoot/basic": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "FPDF1101"
+    },
+    "html.th/basic": {
+      "outcome": "differs",
+      "blocked": "FPDF1101"
+    },
+    "html.thead/basic": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "FPDF1101"
+    },
+    "html.time/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.title/basic": {
+      "outcome": "same"
+    },
+    "html.tr/basic": {
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "FPDF1101"
+    },
+    "html.track/basic": {
+      "outcome": "same",
+      "inert": true
+    },
+    "html.tt/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'tt' is not supported in this development slice."
+    },
+    "html.u/basic": {
+      "outcome": "same"
+    },
+    "html.ul/basic": {
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Structural list/table elements cannot contain direct text."
+    },
+    "html.var/basic": {
+      "outcome": "same"
+    },
+    "html.video/basic": {
+      "outcome": "same"
+    },
+    "html.wbr/basic": {
+      "outcome": "same"
+    },
+    "html.xmp/basic": {
+      "outcome": "refused",
+      "code": "FPDF1102",
+      "message": "Element 'xmp' is not supported in this development slice."
+    }
+  }
+}

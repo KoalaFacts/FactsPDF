@@ -1,0 +1,91 @@
+{
+  "environment": {
+    "chromium": "156.0.8078.4",
+    "pdfjs": "6.4.299",
+    "comparator": "4",
+    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+  },
+  "outcomes": {
+    "script.arabic/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+0627 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.armenian/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+0540 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.bengali/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+09AC needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.cyrillic/sample": {
+      "outcome": "same"
+    },
+    "script.devanagari/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+0926 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.ethiopic/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+12A0 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.georgian/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+10E5 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.greek/sample": {
+      "outcome": "same"
+    },
+    "script.han/sample": {
+      "outcome": "same"
+    },
+    "script.hangul/sample": {
+      "outcome": "differs"
+    },
+    "script.hebrew/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+05E2 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.hiragana/sample": {
+      "outcome": "same"
+    },
+    "script.katakana/sample": {
+      "outcome": "same"
+    },
+    "script.khmer/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+1781 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.lao/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+0EA5 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.latin/sample": {
+      "outcome": "same"
+    },
+    "script.myanmar/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+1019 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.tamil/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+0BA4 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    },
+    "script.thai/sample": {
+      "outcome": "refused",
+      "code": "FPDF1305",
+      "message": "U+0E44 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+    }
+  }
+}
