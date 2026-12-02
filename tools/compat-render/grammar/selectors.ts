@@ -6,12 +6,13 @@ const SELECTOR_SCAFFOLD = `<div id="compat-id" class="box alpha" lang="en" dir="
   <p class="lead">First <span class="inner">word</span></p>
   <p class="second">Second line text</p>
   <p class="empty"></p>
-  <a href="https://example.invalid">Link</a>
-  <input type="text" value="abc" placeholder="hint">
+  <input type="text" value="abc">
+  <input type="text" placeholder="hint">
   <input type="checkbox" checked>
   <input type="text" disabled value="off">
   <input type="text" readonly value="ro">
   <ul><li>One</li><li>Two</li><li>Three</li></ul>
+  <div class="sole"><a href="https://example.invalid">Link</a></div>
 </div>`;
 
 const SPECIFIC_SELECTORS: Record<string, string> = {

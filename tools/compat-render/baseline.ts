@@ -274,7 +274,7 @@ export function readShardedBaseline(dir: string): {
 } {
   if (!existsSync(dir)) return { environment: undefined, outcomes: new Map() };
   const files = readdirSync(dir)
-    .filter((f) => f.endsWith('.json') && f !== 'manifest.json' && f !== 'support.json')
+    .filter((f) => f.endsWith('.json') && f !== 'manifest.json' && f !== 'support.json' && f !== 'regressions.json')
     .sort();
   const outcomes = new Map<string, Verdict>();
   let environment: ShardEnvironment | undefined;

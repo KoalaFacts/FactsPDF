@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -46,6 +46,7 @@ test('sharded baseline round-trips across area files', () => {
     assert.deepEqual(checkBaselineMatch(map, readBack.outcomes), []);
 
     // Rewriting with fewer areas removes obsolete outcome shard files while preserving metadata.
+    writeFileSync(join(dir, 'regressions.json'), '{}\n', 'utf8');
     writeShardedBaseline(dir, ENV, new Map([['css.align-content/a', v('same')]]));
     const rewritten = readShardedBaseline(dir);
     assert.deepEqual([...rewritten.outcomes.entries()], [['css.align-content/a', v('same')]]);

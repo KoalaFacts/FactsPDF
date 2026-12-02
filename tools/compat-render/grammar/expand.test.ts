@@ -6,7 +6,7 @@ test('every @webref/css property either expands cleanly or is recorded in notGen
   const first = await expandCssProperties();
   const second = await expandCssProperties();
 
-  assert.equal(first.properties.length + first.notGenerated.length, first.spec.properties.length);
+  assert.equal(first.properties.length + first.notGenerated.filter((item) => !item.reason.startsWith('partially')).length, first.spec.properties.length);
   assert.deepEqual(
     first.properties.map((p) => [p.name, p.alternatives]),
     second.properties.map((p) => [p.name, p.alternatives]),

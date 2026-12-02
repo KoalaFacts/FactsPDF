@@ -425,7 +425,7 @@ class GrammarContext {
     for (const f of spec.functions) this.functions.set(f.name, f);
   }
 
-  private expandFunctionCall(funcName: string, stack: Set<string>, depth: number): ExpansionOutcome {
+  private expandFunctionCall(funcName: string, stack: Set<string>, depth: number, unresolved: string[]): ExpansionOutcome {
     const withParens = funcName.endsWith('()') ? funcName : `${funcName}()`;
     const builtin = expandBuiltinType(withParens);
     if (builtin) return { kind: 'ok', values: builtin.values, supportsMath: Boolean(builtin.supportsMath) };
@@ -435,7 +435,7 @@ class GrammarContext {
       const key = `fn:${withParens}`;
       if (!stack.has(key)) {
         stack.add(key);
-        const inner = this.expandNode(definitionSyntax.parse(specFunc.syntax), stack, depth + 1);
+        const inner = this.expandNode(definitionSyntax.parse(specFunc.syntax), stack, depth + 1, unresolved);
         stack.delete(key);
         if (inner.kind === 'ok' && inner.values.length > 0) {
           const base = withParens.slice(0, -2);
@@ -450,7 +450,7 @@ class GrammarContext {
     return { kind: 'unresolved', symbol: withParens };
   }
 
-  expandNode(node: SyntaxNode, stack: Set<string>, depth = 0): ExpansionOutcome {
+  expandNode(node: SyntaxNode, stack: Set<string>, depth = 0, unresolved: string[] = []): ExpansionOutcome {
     if (depth > MAX_EXPANSION_DEPTH) {
       return { kind: 'unresolved', symbol: `depth:${nodeLabel(node)}` };
     }
@@ -470,11 +470,11 @@ class GrammarContext {
         return { kind: 'unresolved', symbol: 'boolean' };
 
       case 'Function':
-        return this.expandFunctionCall(node.name, stack, depth);
+        return this.expandFunctionCall(node.name, stack, depth, unresolved);
 
       case 'Type': {
         if (node.name.endsWith('()')) {
-          return this.expandFunctionCall(node.name, stack, depth);
+          return this.expandFunctionCall(node.name, stack, depth, unresolved);
         }
         const builtin = expandBuiltinType(node.name, node.opts);
         if (builtin) {
@@ -490,7 +490,7 @@ class GrammarContext {
         }
         stack.add(key);
         const parsed = definitionSyntax.parse(specType.syntax);
-        const inner = this.expandNode(parsed, stack, depth + 1);
+        const inner = this.expandNode(parsed, stack, depth + 1, unresolved);
         stack.delete(key);
         return inner;
       }
@@ -502,13 +502,13 @@ class GrammarContext {
         if (stack.has(key)) return { kind: 'unresolved', symbol: `cycle:<'${node.name}'>` };
         stack.add(key);
         const parsed = definitionSyntax.parse(ref.syntax);
-        const inner = this.expandNode(parsed, stack, depth + 1);
+        const inner = this.expandNode(parsed, stack, depth + 1, unresolved);
         stack.delete(key);
         return inner;
       }
 
       case 'Multiplier': {
-        const inner = this.expandNode(node.term, stack, depth);
+        const inner = this.expandNode(node.term, stack, depth, unresolved);
         if (inner.kind !== 'ok') return inner;
         if (node.min >= 2) {
           const sample = inner.values[0];
@@ -536,12 +536,13 @@ class GrammarContext {
           let supportsMath = false;
           let lastUnresolved: string | undefined;
           for (const term of node.terms) {
-            const sub = this.expandNode(term, stack, depth + (term.type === 'Group' ? 1 : 0));
+            const sub = this.expandNode(term, stack, depth + (term.type === 'Group' ? 1 : 0), unresolved);
             if (sub.kind === 'ok') {
               allValues.push(...sub.values);
               if (sub.supportsMath) supportsMath = true;
             } else {
               lastUnresolved ??= sub.symbol;
+              unresolved.push(sub.symbol);
             }
           }
           if (allValues.length === 0) {
@@ -556,12 +557,13 @@ class GrammarContext {
           let supportsMath = false;
           let firstUnresolved: string | undefined;
           for (const term of node.terms) {
-            const sub = this.expandNode(term, stack, depth + 1);
+            const sub = this.expandNode(term, stack, depth + 1, unresolved);
             if (sub.kind === 'ok' && sub.values.length > 0) {
               termResults.push(sub.values);
               if (sub.supportsMath) supportsMath = true;
             } else if (sub.kind !== 'ok') {
               firstUnresolved ??= sub.symbol;
+              unresolved.push(sub.symbol);
             }
           }
           if (termResults.length === 0) {
@@ -590,14 +592,17 @@ class GrammarContext {
         for (const term of node.terms) {
           const isOptional = term.type === 'Multiplier' && term.min === 0;
           if (isSimpleLiteral(term)) {
-            const sub = this.expandNode(term, stack, depth);
+            const sub = this.expandNode(term, stack, depth, unresolved);
             if (sub.kind !== 'ok') return sub;
             slots.push({ required: true, values: sub.values });
             continue;
           }
-          const sub = this.expandNode(term, stack, depth + 1);
+          const sub = this.expandNode(term, stack, depth + 1, unresolved);
           if (sub.kind !== 'ok' || sub.values.length === 0) {
-            if (isOptional) continue;
+            if (isOptional) {
+              if (sub.kind === 'unresolved') unresolved.push(sub.symbol);
+              continue;
+            }
             return sub.kind === 'ok' ? { kind: 'unresolved', symbol: nodeLabel(term) } : sub;
           }
           if (sub.supportsMath) supportsMath = true;
@@ -717,7 +722,7 @@ export async function expandCssProperties(): Promise<{
     let supportsMath = false;
 
     for (const branch of branches) {
-      const outcome = ctx.expandNode(branch, new Set([`prop:${prop.name}`]), 0);
+      const outcome = ctx.expandNode(branch, new Set([`prop:${prop.name}`]), 0, unresolved);
       if (outcome.kind !== 'ok' || outcome.values.length === 0) {
         if (outcome.kind === 'unresolved') unresolved.push(outcome.symbol);
         continue;
@@ -753,6 +758,14 @@ export async function expandCssProperties(): Promise<{
         reason: unresolved.length > 0 ? `unresolved grammar symbols: ${dedupe(unresolved).join(', ')}` : 'expanded to zero values',
       });
       continue;
+    }
+
+    if (unresolved.length > 0) {
+      notGenerated.push({
+        kind: 'property',
+        name: prop.name,
+        reason: `partially expanded; unresolved grammar symbols: ${dedupe(unresolved).join(', ')}`,
+      });
     }
 
     // Generic CSS-wide + var() + math values (never for '--*' custom properties)
