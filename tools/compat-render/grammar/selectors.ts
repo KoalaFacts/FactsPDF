@@ -9,18 +9,21 @@ const SELECTOR_SCAFFOLD = `<div id="compat-id" class="box alpha" lang="en" dir="
   <p class="empty"></p>
   <input type="text" value="abc">
   <input type="text" placeholder="hint">
-  <input type="text" required value="req">
   <input type="email" value="not-an-email">
-  <input type="number" min="1" max="10" value="5">
-  <input type="number" min="1" max="10" value="20">
-  <input type="file">
   <input type="checkbox" checked>
-  <input type="text" disabled value="off">
   <input type="text" readonly value="ro">
   <details open><summary>Sum</summary><p>Open body</p></details>
   <ul><li>One</li><li>Two</li><li>Three</li></ul>
   <div class="sole"><a href="https://example.invalid">Link</a></div>
 </div>`;
+
+const PER_SELECTOR_SCAFFOLD: Record<string, string> = {
+  ':disabled': '<input type="text" disabled value="off">',
+  ':required': '<input type="text" required value="req">',
+  ':in-range': '<input type="number" min="1" max="10" value="5">',
+  ':out-of-range': '<input type="number" min="1" max="10" value="20">',
+  '::file-selector-button': '<input type="file">',
+};
 
 const PAGE_SCAFFOLD = `<p>Page 1</p><div style="break-before:right">Page 3</div>`;
 
@@ -119,15 +122,15 @@ export function generateSelectorCases(spec: CssSpecData): {
     const isNested = concrete.includes('{');
     const decl =
       sel.name === '::before' || sel.name === '::after' || sel.name === ':before' || sel.name === ':after'
-        ? 'content:"*";color:#b02040;background:#dde8f8;'
+        ? 'content:"*";color:#b02040;'
         : 'color:#b02040;background:#dde8f8;';
     const css = isPage
       ? `${concrete} { margin: 56pt; }`
       : isNested
         ? `${concrete} { ${decl} } }`
         : `${concrete} { ${decl} }`;
-    const controlCss = isPage ? `@page __compat-no-match__ { margin: 56pt; }` : `.__compat-no-match__ { ${decl} }`;
-    const scaffold = isPage ? PAGE_SCAFFOLD : SELECTOR_SCAFFOLD;
+    const controlCss = isPage ? '' : `.__compat-no-match__ { ${decl} }`;
+    const scaffold = isPage ? PAGE_SCAFFOLD : (PER_SELECTOR_SCAFFOLD[sel.name] ?? SELECTOR_SCAFFOLD);
 
     cases.push({
       name: caseName,

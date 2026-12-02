@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
-      env_hash: ${{ steps.env.outputs.env_hash }}
+      fonts_hash: ${{ steps.env.outputs.fonts_hash }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -27,9 +27,9 @@ jobs:
           node-version: '24'
       - name: Install compatibility harness dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
-      - name: Compute pinned grammar environment hash
+      - name: Compute pinned fonts environment hash
         id: env
-        run: node -e "Promise.all([import('./tools/compat-render/environment.ts'), import('./tools/compat-render/grammar/generate.ts'), import('./tools/compat-render/store.ts')]).then(async ([env, gen, store]) => { const e = env.loadEnvironment(); const g = await gen.generateGrammarSuite(); console.log('env_hash=' + store.hash(e.fontsHash, g.manifest.generatorHash)); })" >> "$GITHUB_OUTPUT"
+        run: node -e "import('./tools/compat-render/environment.ts').then((m) => console.log('fonts_hash=' + m.loadEnvironment().fontsHash))" >> "$GITHUB_OUTPUT"
       - name: Publish the FactsPDF compatibility host
         run: dotnet publish tools/FactsPDF.CompatHost/FactsPDF.CompatHost.csproj -c Release -r linux-x64 --self-contained -o artifacts/compat-host
       - name: Upload compatibility host artifact
@@ -66,9 +66,9 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .compat-store
-          key: compat-grammar-store-${{ needs.build.outputs.env_hash }}-s${{ matrix.shard }}of16-${{ github.sha }}
+          key: compat-grammar-store-${{ needs.build.outputs.fonts_hash }}-s${{ matrix.shard }}of16-${{ github.sha }}
           restore-keys: |
-            compat-grammar-store-${{ needs.build.outputs.env_hash }}-s${{ matrix.shard }}of16-
+            compat-grammar-store-${{ needs.build.outputs.fonts_hash }}-s${{ matrix.shard }}of16-
       - name: Verify pinned environment and Chromium store
         if: matrix.shard == 1
         run: |
