@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { collectWptResources, stripAuthorCss, stripWptHarnessLinks } from './resources.ts';
+
+test('stripWptHarnessLinks removes match, mismatch, and reviewer links while keeping stylesheet, help, author, and comments', () => {
+  const html = `<!doctype html>
+  <head>
+    <!-- <link rel="match" href="commented.html"> -->
+    <link rel="match" href="ref.html">
+    <LINK REL="mismatch" HREF="notref.html">
+    <link rel="reviewer" href="mailto:reviewer@example.org">
+    <link rel="help" href="https://drafts.csswg.org/css-flexbox/">
+    <link rel="author" href="mailto:author@example.org">
+    <link rel="alternate" href="alt.html">
+    <link rel="stylesheet" href="/fonts/ahem.css">
+    <link rel="ſtyleſheet" href="weird.css">
+  </head>`;
+
+  const stripped = stripWptHarnessLinks(html);
+  assert.doesNotMatch(stripped, /href="ref\.html"/);
+  assert.doesNotMatch(stripped, /href="notref\.html"/);
+  assert.doesNotMatch(stripped, /reviewer@example\.org/);
+  assert.match(stripped, /<!-- <link rel="match" href="commented\.html"> -->/);
+  assert.match(stripped, /rel="help"/);
+  assert.match(stripped, /rel="author"/);
+  assert.match(stripped, /rel="alternate"/);
+  assert.match(stripped, /rel="stylesheet"/);
+  assert.match(stripped, /rel="ſtyleſheet"/);
+});
+
+test('stripAuthorCss removes style blocks, stylesheet links, xml-stylesheet, and inline styles while keeping markup', () => {
+  const html = `<?xml-stylesheet href="support/a.css" type="text/css"?>
+<!doctype html>
+<html>
+<head>
+  <link rel="match" href="ref.html">
+  <link rel="stylesheet" href="/fonts/ahem.css">
+  <style>.box { color: red; }</style>
+</head>
+<body>
+  <p style="margin: 10px" class="box">Hello</p>
+  <p title="style=not-an-attr">World</p>
+</body>
+</html>`;
+
+  const stripped = stripAuthorCss(html);
+  assert.doesNotMatch(stripped, /xml-stylesheet/i);
+  assert.doesNotMatch(stripped, /ahem\.css/i);
+  assert.doesNotMatch(stripped, /<style/i);
+  assert.doesNotMatch(stripped, /margin:\s*10px/i);
+  assert.match(stripped, /<link rel="match" href="ref\.html">/);
+  assert.match(stripped, /<p class="box">Hello<\/p>/);
+  assert.match(stripped, /title="style=not-an-attr"/);
+});
+
+test('collectWptResources discovers nested imports, fonts, images, and blocks traversal outside WPT root', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-res-'));
+  try {
+    mkdirSync(join(root, 'fonts'), { recursive: true });
+    mkdirSync(join(root, 'css/css-box/support'), { recursive: true });
+    writeFileSync(join(root, 'fonts/Ahem.ttf'), Buffer.from('ahem'));
+    writeFileSync(join(root, 'fonts/ahem.css'), "@font-face { font-family: 'Ahem'; src: url('/fonts/Ahem.ttf'); }\n");
+    writeFileSync(join(root, 'css/css-box/support/cycle.css'), '@import "nested.css";\nbody { color: black; }\n');
+    writeFileSync(
+      join(root, 'css/css-box/support/nested.css'),
+      '@import "cycle.css";\n.bg { background-image: url("bg.png"); }\n',
+    );
+    writeFileSync(join(root, 'css/css-box/support/bg.png'), Buffer.from('png'));
+    writeFileSync(join(root, 'css/css-box/support/img.png'), Buffer.from('img'));
+
+    const html = `<!doctype html>
+    <head>
+      <link rel="stylesheet" href="/fonts/ahem.css">
+      <link rel="stylesheet" href="support/cycle.css">
+      <link rel="stylesheet" href="../../../../etc/passwd">
+      <link rel="stylesheet" href="https://example.com/remote.css">
+    </head>
+    <body>
+      <img src="support/img.png">
+      <div style="background-image: url('data:image/png;base64,AAA')"></div>
+    </body>`;
+
+    const { resources, stylesheetContents } = collectWptResources(root, 'css/css-box/test-001.html', html);
+    assert.equal(stylesheetContents.length, 3);
+
+    const summary = resources.map((r) => `${r.kind}:${r.name}:${r.url}`);
+    assert.deepEqual(summary, [
+      'asset:bg.png:/css/css-box/support/bg.png',
+      'font:/fonts/Ahem.ttf:/fonts/Ahem.ttf',
+      'image:support/img.png:/css/css-box/support/img.png',
+      'stylesheet:/fonts/ahem.css:/fonts/ahem.css',
+      'stylesheet:cycle.css:/css/css-box/support/cycle.css',
+      'stylesheet:nested.css:/css/css-box/support/nested.css',
+      'stylesheet:support/cycle.css:/css/css-box/support/cycle.css',
+    ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

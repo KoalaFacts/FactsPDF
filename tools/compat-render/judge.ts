@@ -21,20 +21,32 @@ export interface JudgeInput {
     factspdf: Rendered;
     pages?: readonly Raster[];
   };
+  inertCheck?: {
+    chromium: readonly Raster[] | undefined;
+  };
 }
 
 export function judge(input: JudgeInput): Verdict {
-  const { chromium, factspdf, pages, control } = input;
+  const { chromium, factspdf, pages, control, inertCheck } = input;
 
   if (factspdf.kind === 'crash') return { outcome: 'crash', message: factspdf.message };
   if (control?.factspdf.kind === 'crash') return { outcome: 'crash', message: control.factspdf.message };
   if (factspdf.kind === 'timeout' || control?.factspdf.kind === 'timeout') return { outcome: 'timeout' };
 
-  if (chromium === undefined || (control !== undefined && control.chromium === undefined)) {
+  if (
+    chromium === undefined ||
+    (control !== undefined && control.chromium === undefined) ||
+    (control === undefined && inertCheck !== undefined && inertCheck.chromium === undefined)
+  ) {
     return { outcome: 'no judge' };
   }
 
-  const inert = control !== undefined && identicalPages(chromium, control.chromium!);
+  const inert =
+    control !== undefined
+      ? identicalPages(chromium, control.chromium!)
+      : inertCheck !== undefined
+        ? identicalPages(chromium, inertCheck.chromium!)
+        : false;
 
   let blocked: string | undefined;
   if (control !== undefined) {

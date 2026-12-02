@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -81,6 +81,47 @@ test('fontsHash changes when any face byte changes', () => {
 
     const mutatedEnv = loadEnvironment({ fontsDir: fontsCopy });
     assert.notEqual(mutatedEnv.fontsHash, copiedEnv.fontsHash);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('extraFamilies changes fontsHash and isolates declared faces from sibling fonts', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'factspdf-env-extra-'));
+  try {
+    const baseEnv = loadEnvironment();
+    const extraSourceDir = join(dir, 'wpt-fonts');
+    mkdirSync(extraSourceDir, { recursive: true });
+    const ahemCopy = join(extraSourceDir, 'Ahem.ttf');
+    const unrelatedSibling = join(extraSourceDir, 'Unrelated.ttf');
+    copyFileSync(baseEnv.families[0].regular, ahemCopy);
+    copyFileSync(baseEnv.families[0].bold, unrelatedSibling);
+
+    const extraEnv = loadEnvironment({
+      extraFamilies: [
+        {
+          name: 'Ahem',
+          regular: ahemCopy,
+          bold: ahemCopy,
+          italic: ahemCopy,
+          boldItalic: ahemCopy,
+        },
+      ],
+    });
+    assert.notEqual(extraEnv.fontsHash, baseEnv.fontsHash);
+    assert.equal(extraEnv.families.length, baseEnv.families.length + 1);
+
+    const fcPath = join(dir, 'fc', 'fonts.conf');
+    writeFontConfig(fcPath, extraEnv, join(dir, 'fc', 'fc-cache'));
+    const xml = readFileSync(fcPath, 'utf8');
+    const dirMatches = [...xml.matchAll(/<dir>([^<]+)<\/dir>/g)].map((m) => resolve(m[1]));
+
+    assert.equal(dirMatches.length, 2);
+    assert.equal(dirMatches[0], resolve(dirname(baseEnv.families[0].regular)));
+    assert.equal(dirMatches[1], resolve(join(dirname(fcPath), 'extra-fonts')));
+    assert.ok(!dirMatches.includes(resolve(extraSourceDir)));
+    assert.ok(existsSync(join(dirMatches[1], 'Ahem.ttf')));
+    assert.ok(!existsSync(join(dirMatches[1], 'Unrelated.ttf')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -55,8 +55,8 @@ replaces hand-written records with a report computed from rendered runs; its
 [first step](superpowers/plans/2026-12-01-measured-compatibility-step-1.md) (judge and
 pinned runner over the existing 1,062 cases) and
 [second step](superpowers/plans/2026-12-02-measured-compatibility-step-2.md) (specification
-grammar generator, 16-shard container workflow, and sharded baseline gate) are implemented, while
-Steps 3 (WPT importer) and 4 (computed report and site update) follow.
+grammar generator, 16-shard container workflow, and sharded baseline gate) are implemented, and the
+[third step](superpowers/plans/2026-12-03-measured-compatibility-step-3.md) (WPT importer and baseline) is in progress, while Step 4 (computed report and site update) follows.
 
 ### Grammar suite and baseline gate
 

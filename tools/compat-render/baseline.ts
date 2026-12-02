@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { generateGrammarSuite, type GrammarManifest } from './grammar/generate.ts';
 import type { Outcome, Verdict } from './judge.ts';
 import type { MergeCounts, ShardEnvironment, ShardOutput } from './merge.ts';
+import { importWptSuite, type WptManifest } from './wpt/import.ts';
 
 export interface ApprovedRegression {
   from: Outcome;
@@ -29,7 +30,27 @@ export function outcomeRank(verdict: Verdict): number {
   return OUTCOME_RANK[verdict.outcome] ?? -1;
 }
 
+export function wptShardFileForCase(name: string): string {
+  const rel = name.startsWith('wpt/') ? name.slice('wpt/'.length) : name;
+  if (rel.startsWith('html/')) return 'html.json';
+  if (rel.startsWith('css/')) {
+    const spec = rel.slice('css/'.length).split('/')[0] ?? '';
+    if (spec === 'CSS2') return 'css-css2.json';
+    const normalized = spec.replace(/^css-/i, '').toLowerCase();
+    const ch = normalized.slice(0, 1);
+    if (ch >= 'a' && ch <= 'c') return 'css-a-c.json';
+    if (ch >= 'd' && ch <= 'f') return 'css-d-f.json';
+    if (ch >= 'g' && ch <= 'l') return 'css-g-l.json';
+    if (ch >= 'm' && ch <= 'r') return 'css-m-r.json';
+    if (ch >= 's' && ch <= 't') return 'css-s-t.json';
+    if (ch >= 'u' && ch <= 'z') return 'css-u-z.json';
+    return 'css-other.json';
+  }
+  return 'other.json';
+}
+
 export function shardFileForCase(name: string): string {
+  if (name.startsWith('wpt/')) return wptShardFileForCase(name);
   if (name.startsWith('atrule.')) return 'atrule.json';
   if (name.startsWith('selector.')) return 'selector.json';
   if (name.startsWith('function.')) return 'function.json';
@@ -220,11 +241,25 @@ export function checkRegressions(
   return problems;
 }
 
+export function filterRegressionsForSuite(
+  regressions: Readonly<Record<string, ApprovedRegression>>,
+  suite: 'grammar' | 'wpt',
+): Record<string, ApprovedRegression> {
+  const filtered: Record<string, ApprovedRegression> = {};
+  for (const [key, entry] of Object.entries(regressions)) {
+    const isWpt = key.startsWith('wpt/');
+    if ((suite === 'wpt') === isWpt) {
+      filtered[key] = entry;
+    }
+  }
+  return filtered;
+}
+
 export function writeShardedBaseline(
   dir: string,
   environment: ShardEnvironment,
   outcomes: ReadonlyMap<string, Verdict>,
-  manifest?: GrammarManifest,
+  manifest?: GrammarManifest | WptManifest,
   support?: Readonly<Record<string, boolean>>,
 ): string[] {
   mkdirSync(dir, { recursive: true });
@@ -318,12 +353,21 @@ if (import.meta.main) {
       base: { type: 'string' },
       regressions: { type: 'string' },
       write: { type: 'string' },
+      suite: { type: 'string' },
+      wpt: { type: 'string' },
       'only-present': { type: 'boolean' },
     },
   });
 
   if (positionals.length !== 1) {
-    throw new Error('Usage: node baseline.ts <out-dir> [--baseline <dir>] [--base <dir>] [--regressions <file>] [--write <dir>] [--only-present]');
+    throw new Error(
+      'Usage: node baseline.ts <out-dir> [--suite grammar|wpt] [--wpt <dir>] [--baseline <dir>] [--base <dir>] [--regressions <file>] [--write <dir>] [--only-present]',
+    );
+  }
+
+  const suite = values.suite ?? 'grammar';
+  if (suite !== 'grammar' && suite !== 'wpt') {
+    throw new Error(`Invalid --suite '${suite}', expected 'grammar' or 'wpt'.`);
   }
 
   const outDir = resolve(positionals[0]);
@@ -334,20 +378,28 @@ if (import.meta.main) {
 
   let expectedNames: string[] | undefined;
   if (!values['only-present']) {
-    const suite = await generateGrammarSuite();
-    expectedNames = suite.cases.map((c) => c.name);
+    if (suite === 'wpt') {
+      if (!values.wpt) throw new Error('--wpt is required for --suite wpt unless --only-present is set.');
+      const imported = importWptSuite(resolve(values.wpt));
+      expectedNames = imported.cases.map((c) => c.name);
+    } else {
+      const generated = await generateGrammarSuite();
+      expectedNames = generated.cases.map((c) => c.name);
+    }
   }
 
   const collected = collectShardOutcomes(shards, expectedNames);
   const c = collected.counts;
   console.log(
-    `Merged ${c.total} grammar cases across ${shardFiles.length} shard(s): same=${c.same}, differs=${c.differs}, refused=${c.refused}, crash=${c.crash}, timeout=${c.timeout}, no judge=${c.noJudge}; inert=${c.inert}, ignored=${c.ignored}, blocked=${c.blocked}`,
+    `Merged ${c.total} ${suite} cases across ${shardFiles.length} shard(s): same=${c.same}, differs=${c.differs}, refused=${c.refused}, crash=${c.crash}, timeout=${c.timeout}, no judge=${c.noJudge}; inert=${c.inert}, ignored=${c.ignored}, blocked=${c.blocked}`,
   );
 
   const problems = [...collected.problems];
   const manifestPath = join(outDir, 'manifest.json');
   const supportPath = join(outDir, 'support.json');
-  const manifest = existsSync(manifestPath) ? (JSON.parse(readFileSync(manifestPath, 'utf8')) as GrammarManifest) : undefined;
+  const manifest = existsSync(manifestPath)
+    ? (JSON.parse(readFileSync(manifestPath, 'utf8')) as GrammarManifest | WptManifest)
+    : undefined;
   const support = existsSync(supportPath) ? (JSON.parse(readFileSync(supportPath, 'utf8')) as Record<string, boolean>) : undefined;
 
   if (values.baseline) {
@@ -361,10 +413,11 @@ if (import.meta.main) {
   if (values.base) {
     const mergeBase = readRequiredShardedBaseline(resolve(values.base), '--base');
     const regFile = values.regressions ? resolve(values.regressions) : undefined;
-    const regMap =
+    const rawRegMap =
       regFile && existsSync(regFile)
         ? (JSON.parse(readFileSync(regFile, 'utf8')) as Record<string, ApprovedRegression>)
         : {};
+    const regMap = filterRegressionsForSuite(rawRegMap, suite);
     problems.push(...checkRegressions(collected.outcomes, mergeBase.outcomes, regMap));
   }
 

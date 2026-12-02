@@ -27,7 +27,10 @@ internal sealed partial class HostJsonContext : JsonSerializerContext;
 
 internal sealed class Renderer
 {
+    private const int MaxFontResources = 32;
+    private const int MaxCachedResourceFonts = 128;
     private readonly PdfWriter baseWriter;
+    private readonly Dictionary<string, PdfFont> resourceFontCache = new(StringComparer.Ordinal);
 
     public Renderer(HostEnvironment environment)
     {
@@ -133,15 +136,47 @@ internal sealed class Renderer
             var writer = baseWriter;
             if (request.Resources is { Length: > 0 } resources)
             {
+                var boundFonts = 0;
                 foreach (var resource in resources)
                 {
-                    writer = resource.Kind switch
+                    switch (resource.Kind)
                     {
-                        "image" => writer.WithImage(resource.Name, PdfImage.FromFile(resource.Path)),
-                        "stylesheet" => writer.WithStylesheet(resource.Name, File.ReadAllText(resource.Path)),
-                        "font" => writer.WithFontResource(resource.Name, PdfFont.FromFile(resource.Path)),
-                        _ => throw new ArgumentException($"Unknown resource kind '{resource.Kind}'.", nameof(request)),
-                    };
+                        case "asset":
+                            break;
+                        case "image":
+                            if (IsValidImageName(resource.Name))
+                            {
+                                writer = writer.WithImage(resource.Name, PdfImage.FromFile(resource.Path));
+                            }
+                            break;
+                        case "stylesheet":
+                            try
+                            {
+                                writer = writer.WithStylesheet(resource.Name, File.ReadAllText(resource.Path));
+                            }
+                            catch (ArgumentException)
+                            {
+                                // Leave invalid stylesheet names unbound so FactsPDF emits its documented refusal code.
+                            }
+                            break;
+                        case "font":
+                            if (boundFonts < MaxFontResources && IsValidFontResourceName(resource.Name))
+                            {
+                                var font = LoadResourceFont(resource.Path);
+                                try
+                                {
+                                    writer = writer.WithFontResource(resource.Name, font);
+                                    boundFonts++;
+                                }
+                                catch (ArgumentException)
+                                {
+                                    // Leave invalid font resource names unbound so FactsPDF emits FPDF1508.
+                                }
+                            }
+                            break;
+                        default:
+                            throw new ArgumentException($"Unknown resource kind '{resource.Kind}'.", nameof(request));
+                    }
                 }
             }
 
@@ -160,6 +195,63 @@ internal sealed class Renderer
         {
             return new HostResponse(request.Id, Crash: FormatCrash(ex));
         }
+    }
+
+    private PdfFont LoadResourceFont(string path)
+    {
+        var full = Path.GetFullPath(path);
+        if (!resourceFontCache.TryGetValue(full, out var font))
+        {
+            font = PdfFont.FromFile(full);
+            if (resourceFontCache.Count >= MaxCachedResourceFonts)
+            {
+                resourceFontCache.Clear();
+            }
+            resourceFontCache[full] = font;
+        }
+
+        return font;
+    }
+
+    private static bool IsValidImageName(string? name)
+    {
+        if (string.IsNullOrEmpty(name) || name.Length > 128)
+        {
+            return false;
+        }
+        var first = name[0];
+        if (!IsAsciiLetterOrDigit(first))
+        {
+            return false;
+        }
+        for (var i = 1; i < name.Length; i++)
+        {
+            var c = name[i];
+            if (!IsAsciiLetterOrDigit(c) && c is not ('.' or '_' or '-'))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool IsAsciiLetterOrDigit(char c) =>
+        c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9');
+
+    private static bool IsValidFontResourceName(string? name)
+    {
+        if (string.IsNullOrEmpty(name) || name.Length > 2048)
+        {
+            return false;
+        }
+        foreach (var c in name)
+        {
+            if (c is <= ' ' or > '~')
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static string FormatCrash(Exception ex)

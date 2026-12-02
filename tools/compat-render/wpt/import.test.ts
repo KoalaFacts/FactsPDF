@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { importWptSuite } from './import.ts';
+
+test('importWptSuite classifies reftest, print-reftest, visual, skips refs/support, and counts all 8 exclusions', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-import-'));
+  try {
+    const write = (rel: string, content: string): void => {
+      const full = join(root, rel);
+      mkdirSync(join(full, '..'), { recursive: true });
+      writeFileSync(full, content, 'utf8');
+    };
+
+    write('fonts/Ahem.ttf', 'ahem-bytes');
+    write('fonts/ahem.css', "@font-face { font-family: 'Ahem'; src: url('/fonts/Ahem.ttf'); }");
+
+    // 1. Static screen reftest (XHTML)
+    write(
+      'css/css-flexbox/flex-row-001.xht',
+      `<html xmlns="http://www.w3.org/1999/xhtml"><head>
+        <link rel="help" href="https://drafts.csswg.org/css-flexbox/#propdef-flex-direction"/>
+        <link rel="match" href="reference/flex-row-ref.xht"/>
+        <style>div { display: flex; }</style>
+      </head><body><div>A</div></body></html>`,
+    );
+    write('css/css-flexbox/reference/flex-row-ref.xht', '<html><body><div>A</div></body></html>');
+
+    // Reference without reference/ directory name still skipped via pass-1 link target collection
+    write(
+      'css/css-flexbox/flex-row-002.html',
+      '<!doctype html><link rel="match" href="target-only.html"><style>div{color:green}</style><div>B</div>',
+    );
+    write('css/css-flexbox/target-only.html', '<!doctype html><div>B</div>');
+
+    // 2. Print reftest
+    write(
+      'css/css-page/margin-001-print.html',
+      '<!doctype html><link rel="match" href="margin-ref.html"><link rel="help" href="https://drafts.csswg.org/css-page-3/#at-ruledef-page"><style>@page{margin:10pt}</style><div>P</div>',
+    );
+    write('css/css-page/margin-ref.html', '<!doctype html><div>P</div>');
+
+    // 3. Visual test (JSON script is non-executable and allowed)
+    write(
+      'html/rendering/widgets/button-visual.html',
+      '<!doctype html><script type="application/json">{"ok":true}</script><button>Go</button>',
+    );
+
+    // Support HTML with neither match/mismatch nor help/-visual is skipped
+    write('css/css-flexbox/helper-plain.html', '<!doctype html><div>Helper</div>');
+
+    // All 8 exclusion reasons
+    write('css/css-box/div-crash.html', '<!doctype html><div>crash</div>');
+    write('css/css-box/div-manual.html', '<!doctype html><div>manual</div>');
+    write('css/css-box/dom-test.html', '<!doctype html><script src="/resources/testharness.js"></script>');
+    write('css/css-box/sub-001.sub.html', '<!doctype html><link rel="match" href="margin-ref.html"><div>{{host}}</div>');
+    write(
+      'css/css-box/js-001.html',
+      '<!doctype html><link rel="match" href="margin-ref.html"><script>window.x=1;</script>',
+    );
+    write(
+      'css/css-box/iframe-001.html',
+      '<!doctype html><link rel="match" href="margin-ref.html"><iframe src="helper.html"></iframe>',
+    );
+    write(
+      'css/css-box/anim-001.html',
+      '<!doctype html><link rel="match" href="margin-ref.html"><style>@keyframes k { from {} }</style>',
+    );
+    write(
+      'css/css-box/scroll-001.html',
+      '<!doctype html><link rel="match" href="margin-ref.html"><style>div { scrollbar-width: none; }</style>',
+    );
+
+    // Directory and meta-flag exclusions
+    write('css/css-zoom/crashtests/zoom-nested.html', '<!doctype html><link rel="help" href="https://example.org/#x"><div>Z</div>');
+    write('css/css-box/manual/focus-001.html', '<!doctype html><link rel="match" href="../margin-ref.html"><div>F</div>');
+    write(
+      'css/css-box/interact-flag.html',
+      '<!doctype html><meta name="flags" content="interact"><link rel="match" href="margin-ref.html"><div>I</div>',
+    );
+    write(
+      'css/css-box/animated-flag.html',
+      '<!doctype html><meta name="flags" content="ahem animated"><link rel="match" href="margin-ref.html"><div>A</div>',
+    );
+    write(
+      'css/css-view-transitions/animation/sample-001.html',
+      '<!doctype html><link rel="match" href="margin-ref.html"><div>V</div>',
+    );
+
+    const first = importWptSuite(root);
+    const second = importWptSuite(root);
+
+    assert.equal(first.manifest.counts.imported, 4);
+    assert.deepEqual(first.manifest.counts.byKind, {
+      reftest: 2,
+      'print-reftest': 1,
+      visual: 1,
+    });
+    assert.equal(first.manifest.counts.skippedSupport, 2);
+    assert.deepEqual(first.manifest.excluded, {
+      crash: 2,
+      manual: 3,
+      testharness: 1,
+      'server-substitution': 1,
+      javascript: 1,
+      'embedded-or-media': 1,
+      animation: 3,
+      scrollbars: 1,
+    });
+    assert.equal(first.manifest.counts.excludedTotal, 13);
+    assert.deepEqual(first.manifest.byFeature, {
+      'atrule.page': ['wpt/css/css-page/margin-001-print.html'],
+      'css.flex-direction': ['wpt/css/css-flexbox/flex-row-001.xht'],
+    });
+    assert.deepEqual(first.cases.map((c) => [c.name, c.contentType, c.kind]), [
+      ['wpt/css/css-flexbox/flex-row-001.xht', 'application/xhtml+xml; charset=utf-8', 'reftest'],
+      ['wpt/css/css-flexbox/flex-row-002.html', 'text/html; charset=utf-8', 'reftest'],
+      ['wpt/css/css-page/margin-001-print.html', 'text/html; charset=utf-8', 'print-reftest'],
+      ['wpt/html/rendering/widgets/button-visual.html', 'text/html; charset=utf-8', 'visual'],
+    ]);
+    assert.doesNotMatch(first.cases[0].html, /rel=["']match["']/i);
+    assert.match(first.cases[0].html, /rel=["']help["']/i);
+    assert.doesNotMatch(first.cases[1].html, /rel=["']match["']/i);
+    assert.ok(first.cases[0].inertControl);
+    assert.doesNotMatch(first.cases[0].inertControl!, /<style/i);
+    assert.equal(first.cases[3].inertControl, undefined);
+    assert.deepEqual(
+      first.cases.map((c) => c.hash),
+      second.cases.map((c) => c.hash),
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

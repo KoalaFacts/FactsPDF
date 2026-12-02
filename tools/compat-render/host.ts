@@ -1,9 +1,10 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 
 export interface Resource {
-  kind: 'image' | 'stylesheet' | 'font';
+  kind: 'image' | 'stylesheet' | 'font' | 'asset';
   name: string;
   path: string;
+  url?: string;
 }
 
 export interface HostRequest {
