@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test *.test.ts",
+    "test": "node --test *.test.ts grammar/*.test.ts",
     "compare": "node run.ts"
   },
   "devDependencies": {

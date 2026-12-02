@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { expandCssProperties, MAX_COMBINATIONS_PER_PROPERTY, MAX_VALUES_PER_ALTERNATIVE } from './expand.ts';
+
+test('every @webref/css property either expands cleanly or is recorded in notGenerated', async () => {
+  const first = await expandCssProperties();
+  const second = await expandCssProperties();
+
+  assert.equal(first.properties.length + first.notGenerated.length, first.spec.properties.length);
+  assert.deepEqual(
+    first.properties.map((p) => [p.name, p.alternatives]),
+    second.properties.map((p) => [p.name, p.alternatives]),
+  );
+  assert.deepEqual(first.notGenerated, second.notGenerated);
+
+  const byName = new Map(first.properties.map((p) => [p.name, p]));
+  assert.ok(first.notGenerated.some((item) => item.name === '-webkit-box-align'));
+
+  const gap = byName.get('gap');
+  assert.ok(gap, 'gap property must expand');
+  assert.ok(gap.supportsMath);
+  const gapGeneric = gap.alternatives.find((a) => a.generic);
+  assert.ok(gapGeneric);
+  assert.ok(gapGeneric.values.includes('inherit'));
+  assert.ok(gapGeneric.values.some((v) => v.startsWith('var(--compat-v')));
+  assert.ok(gapGeneric.values.some((v) => v.startsWith('calc(')));
+
+  const color = byName.get('color');
+  assert.ok(color);
+  assert.ok(color.alternatives.some((a) => a.values.includes('#c02040')));
+
+  for (const prop of first.properties) {
+    assert.ok(prop.alternatives.length >= 1, `${prop.name} has no alternatives`);
+    for (const alt of prop.alternatives) {
+      assert.ok(alt.values.length <= MAX_VALUES_PER_ALTERNATIVE, `${prop.name}/${alt.id} exceeded cap`);
+      assert.ok(alt.values.includes(alt.representative));
+    }
+  }
+  assert.equal(MAX_COMBINATIONS_PER_PROPERTY, 4);
+});
