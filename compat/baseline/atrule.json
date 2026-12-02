@@ -7,8 +7,7 @@
   },
   "outcomes": {
     "atrule.bottom-center/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202"
+      "outcome": "same"
     },
     "atrule.bottom-left-corner/basic": {
       "outcome": "refused",
