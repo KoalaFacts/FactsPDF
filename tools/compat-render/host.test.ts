@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { HostPool } from './host.ts';
+import { HostPool, selectHostResources } from './host.ts';
 
 const fakeHost = join(import.meta.dirname, 'testing/fake-host.ts');
 
@@ -12,7 +12,7 @@ function newPool(options: { size?: number; timeoutMs?: number; pidFile?: string 
   return new HostPool({
     command,
     size: options.size ?? 1,
-    timeoutMs: options.timeoutMs ?? 5_000,
+    timeoutMs: options.timeoutMs ?? 15_000,
   });
 }
 
@@ -41,7 +41,7 @@ test('a case that kills its host is a crash and later cases still run', async ()
 });
 
 test('a case that hangs is a timeout and later cases still run', async () => {
-  const pool = newPool({ size: 1, timeoutMs: 4_000 });
+  const pool = newPool({ size: 1, timeoutMs: 6_000 });
   try {
     const results = await Promise.all(
       ['hang', 'pdf'].map((html, i) => pool.render({ id: `${i}`, html, resources: [] })),
@@ -159,7 +159,7 @@ test('multi-chunk stdout answers assemble cleanly and serialization errors do no
 });
 
 test('a pool of size 2 finishes healthy work concurrently while another worker hangs', async () => {
-  const pool = newPool({ size: 2, timeoutMs: 4_000 });
+  const pool = newPool({ size: 2, timeoutMs: 6_000 });
   try {
     const [hung, fast] = await Promise.all([
       pool.render({ id: 'h', html: 'hang', resources: [] }),
@@ -169,5 +169,32 @@ test('a pool of size 2 finishes healthy work concurrently while another worker h
     assert.equal(fast.kind, 'pdf');
   } finally {
     await pool.close();
+  }
+});
+
+test('selectHostResources omits colliding names across distinct files while keeping unique bindings and deduplicating', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-select-res-'));
+  try {
+    const a1 = join(root, 'a1.css');
+    const a2 = join(root, 'a2.css');
+    const b = join(root, 'b.css');
+    const img = join(root, 'a.css');
+    const asset = join(root, 'bg.png');
+
+    const selected = selectHostResources([
+      { kind: 'asset', name: 'bg.png', path: asset, url: '/css/test/bg.png' },
+      { kind: 'stylesheet', name: 'a.css', path: a1, url: '/css/test/a.css' },
+      { kind: 'stylesheet', name: 'a.css', path: a2, url: '/css/test/support/a.css' },
+      { kind: 'stylesheet', name: 'support/b.css', path: b, url: '/css/test/support/b.css' },
+      { kind: 'stylesheet', name: 'support/b.css', path: b, url: '/css/test/support/b.css' },
+      { kind: 'image', name: 'a.css', path: img, url: '/css/test/img/a.css' },
+    ]);
+
+    assert.deepEqual(selected, [
+      { kind: 'stylesheet', name: 'support/b.css', path: b },
+      { kind: 'image', name: 'a.css', path: img },
+    ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

@@ -1,10 +1,37 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { resolve } from 'node:path';
 
 export interface Resource {
   kind: 'image' | 'stylesheet' | 'font' | 'asset';
   name: string;
   path: string;
   url?: string;
+}
+
+/** Filters to unique host-bindable resources, omitting any (kind, name) collision across distinct files. */
+export function selectHostResources(resources: readonly Resource[]): Resource[] {
+  const pathsByKey = new Map<string, Set<string>>();
+  for (const resource of resources) {
+    if (resource.kind === 'asset') continue;
+    const key = `${resource.kind}\0${resource.name}`;
+    let set = pathsByKey.get(key);
+    if (!set) {
+      set = new Set<string>();
+      pathsByKey.set(key, set);
+    }
+    set.add(resolve(resource.path));
+  }
+
+  const emitted = new Set<string>();
+  const selected: Resource[] = [];
+  for (const resource of resources) {
+    if (resource.kind === 'asset') continue;
+    const key = `${resource.kind}\0${resource.name}`;
+    if (pathsByKey.get(key)!.size !== 1 || emitted.has(key)) continue;
+    emitted.add(key);
+    selected.push({ kind: resource.kind, name: resource.name, path: resource.path });
+  }
+  return selected;
 }
 
 export interface HostRequest {

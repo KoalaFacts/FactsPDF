@@ -7,7 +7,7 @@ import { COMPARATOR_VERSION, type Raster } from './compare.ts';
 import { loadEnvironment, writeHostEnvironment } from './environment.ts';
 import { type GeneratedCase } from './grammar/css-cases.ts';
 import { generateGrammarSuite, type GrammarManifest } from './grammar/generate.ts';
-import { HostPool, type Rendered, type Resource } from './host.ts';
+import { HostPool, selectHostResources, type Rendered, type Resource } from './host.ts';
 import { judge, type Verdict } from './judge.ts';
 import { hash, Store } from './store.ts';
 import { importWptSuite, type WptCase, type WptManifest } from './wpt/import.ts';
@@ -138,7 +138,7 @@ async function runSide(
   chromeKey: string;
 }> {
   const html = rawDocument ? body : documentOf(body);
-  const hostResources = resources.map((r) => ({ kind: r.kind, name: r.name, path: r.path }));
+  const hostResources = selectHostResources(resources);
   const rendered = await pool.render({ id, html, resources: hostResources });
   const chromeKey = activeBrowser.pageKey(html, resources, printOptions);
   return { html, rendered, chromeKey };

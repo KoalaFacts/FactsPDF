@@ -1,10 +1,12 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { dirname, posix, relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
 import type { Resource } from '../host.ts';
 import { extractTagAttributes, stripHtmlComments } from './features.ts';
 
+const ORIGIN = 'https://compat.local';
 const MAX_STYLESHEET_DEPTH = 16;
 const WPT_HARNESS_LINK_RELS = new Set(['match', 'mismatch', 'reviewer']);
+const RAWTEXT_ELEMENTS = ['style', 'script', 'textarea', 'title', 'xmp'] as const;
 
 const ENTITY_MAP: Record<string, string> = {
   '&amp;': '&',
@@ -32,6 +34,38 @@ function findTagEnd(html: string, start: number): number {
 
 function isTagNameBoundary(ch: string | undefined): boolean {
   return ch === undefined || ch === '>' || ch === '/' || /\s/.test(ch);
+}
+
+function looksLikeXhtml(html: string): boolean {
+  return /^\s*<\?xml\b/i.test(html) || /xmlns\s*=\s*["']http:\/\/www\.w3\.org\/1999\/xhtml["']/i.test(html);
+}
+
+function isSelfClosingTag(html: string, attrStart: number, gt: number): boolean {
+  if (gt <= attrStart || html[gt - 1] !== '/') return false;
+  if (gt - 1 === attrStart) return true;
+  const prev = html[gt - 2];
+  return prev === '"' || prev === "'" || prev === '/' || /\s/.test(prev);
+}
+
+function findClosingTagEnd(
+  lowerHtml: string,
+  tagName: string,
+  from: number,
+): { closeStart: number; closeEnd: number } | undefined {
+  const needle = `</${tagName}`;
+  let at = from;
+  while (at < lowerHtml.length) {
+    const idx = lowerHtml.indexOf(needle, at);
+    if (idx < 0) return undefined;
+    const boundaryAt = idx + needle.length;
+    if (isTagNameBoundary(lowerHtml[boundaryAt])) {
+      const closeGt = lowerHtml.indexOf('>', boundaryAt);
+      if (closeGt < 0) return undefined;
+      return { closeStart: idx, closeEnd: closeGt + 1 };
+    }
+    at = boundaryAt;
+  }
+  return undefined;
 }
 
 function removeStyleAttributesFromTag(tagSource: string): string {
@@ -129,35 +163,39 @@ function isExistingFile(absPath: string, fileExistsCache?: Map<string, boolean>)
 
 function resolveLocalFile(
   wptRootAbs: string,
-  baseRelDir: string,
+  baseUrl: URL,
   rawRef: string,
   fileExistsCache?: Map<string, boolean>,
 ): { name: string; path: string; url: string } | undefined {
   const name = decodeAttrEntities(rawRef.trim());
   if (!name || isIgnoredScheme(name)) return undefined;
 
-  const withoutHash = name.split('#')[0];
-  const pathOnly = withoutHash.split('?')[0];
-  if (!pathOnly) return undefined;
+  let resolved: URL;
+  try {
+    resolved = new URL(name, baseUrl);
+  } catch {
+    return undefined;
+  }
+  if (resolved.origin !== ORIGIN) return undefined;
 
-  const normalizedUrlPath = pathOnly.startsWith('/')
-    ? posix.normalize(pathOnly.slice(1))
-    : posix.normalize(posix.join(baseRelDir === '.' ? '' : baseRelDir, pathOnly));
+  const rawPath = resolved.pathname.replace(/^\/+/, '');
+  if (!rawPath) return undefined;
 
-  if (!normalizedUrlPath || normalizedUrlPath === '.' || normalizedUrlPath.startsWith('../') || normalizedUrlPath === '..') {
+  let diskRel: string;
+  try {
+    diskRel = decodeURIComponent(rawPath);
+  } catch {
+    return undefined;
+  }
+  if (!diskRel) return undefined;
+
+  const absPath = resolve(wptRootAbs, diskRel);
+  const relCheck = relative(wptRootAbs, absPath);
+  if (!relCheck || relCheck.startsWith('..') || isAbsolute(relCheck) || !isExistingFile(absPath, fileExistsCache)) {
     return undefined;
   }
 
-  const absPath = resolve(wptRootAbs, normalizedUrlPath);
-  const relCheck = relative(wptRootAbs, absPath);
-  if (relCheck.startsWith('..') || !isExistingFile(absPath, fileExistsCache)) return undefined;
-
-  const fullUrl =
-    '/' +
-    normalizedUrlPath +
-    (withoutHash.includes('?') ? withoutHash.slice(withoutHash.indexOf('?')) : '');
-
-  return { name, path: absPath, url: fullUrl };
+  return { name, path: absPath, url: resolved.pathname + resolved.search };
 }
 
 function stripCssComments(css: string): string {
@@ -208,8 +246,43 @@ function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'ass
   return refs;
 }
 
-export function stripAuthorCss(html: string): string {
+function extractBaseHref(cleanedHtml: string, xhtml: boolean): string | undefined {
+  const lower = cleanedHtml.toLowerCase();
+  let at = 0;
+  while (at < cleanedHtml.length) {
+    const lt = cleanedHtml.indexOf('<', at);
+    if (lt < 0) break;
+    const gt = findTagEnd(cleanedHtml, lt);
+    if (gt < 0) break;
+
+    if (lower.startsWith('<base', lt) && isTagNameBoundary(cleanedHtml[lt + 5])) {
+      const attrs = extractTagAttributes(cleanedHtml.slice(lt + 5, gt));
+      if ('href' in attrs) {
+        return decodeAttrEntities(attrs.href.trim());
+      }
+    }
+
+    let skippedRaw = false;
+    for (const rawName of RAWTEXT_ELEMENTS) {
+      if (lower.startsWith(`<${rawName}`, lt) && isTagNameBoundary(cleanedHtml[lt + 1 + rawName.length])) {
+        if (xhtml && isSelfClosingTag(cleanedHtml, lt + 1 + rawName.length, gt)) {
+          at = gt + 1;
+        } else {
+          const closing = findClosingTagEnd(lower, rawName, gt + 1);
+          at = closing ? closing.closeEnd : cleanedHtml.length;
+        }
+        skippedRaw = true;
+        break;
+      }
+    }
+    if (!skippedRaw) at = gt + 1;
+  }
+  return undefined;
+}
+
+export function stripAuthorCss(html: string, options: { isXhtml?: boolean } = {}): string {
   const lowerHtml = html.toLowerCase();
+  const xhtml = options.isXhtml ?? looksLikeXhtml(html);
   let out = '';
   let at = 0;
 
@@ -246,12 +319,20 @@ export function stripAuthorCss(html: string): string {
     }
 
     if (lowerHtml.startsWith('<style', lt) && isTagNameBoundary(html[lt + 6])) {
-      const closeStart = lowerHtml.indexOf('</style', gt + 1);
-      if (closeStart < 0) break;
-      const closeGt = html.indexOf('>', closeStart + 7);
-      if (closeGt < 0) break;
-      at = closeGt + 1;
-      continue;
+      if (xhtml && isSelfClosingTag(html, lt + 6, gt)) {
+        at = gt + 1;
+        continue;
+      }
+      const closing = findClosingTagEnd(lowerHtml, 'style', gt + 1);
+      if (closing) {
+        at = closing.closeEnd;
+        continue;
+      }
+      if (isSelfClosingTag(html, lt + 6, gt)) {
+        at = gt + 1;
+        continue;
+      }
+      break;
     }
 
     if (lowerHtml.startsWith('<link', lt) && isTagNameBoundary(html[lt + 5])) {
@@ -278,15 +359,26 @@ export function collectWptResources(
   fileExistsCache?: Map<string, boolean>,
 ): { resources: Resource[]; stylesheetContents: string[] } {
   const wptRootAbs = resolve(wptRoot);
-  const relPosix = relPath.replace(/\\/g, '/');
-  const htmlDirRel = posix.dirname(relPosix);
+  const relPosix = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
+  const xhtml = /\.(?:xht|xhtml)$/i.test(relPosix) || looksLikeXhtml(html);
+  const docUrl = new URL(relPosix, `${ORIGIN}/`);
+  const cleanedHtml = stripHtmlComments(html);
+  const baseHref = extractBaseHref(cleanedHtml, xhtml);
+  let docBaseUrl = docUrl;
+  if (baseHref !== undefined && baseHref.length > 0) {
+    try {
+      docBaseUrl = new URL(baseHref, docUrl);
+    } catch {
+      docBaseUrl = docUrl;
+    }
+  }
 
   const byKey = new Map<string, Resource>();
   const stylesheetContents: string[] = [];
   const visitedSheets = new Set<string>();
 
-  const addResource = (kind: Resource['kind'], baseDirRel: string, rawRef: string): Resource | undefined => {
-    const resolved = resolveLocalFile(wptRootAbs, baseDirRel, rawRef, fileExistsCache);
+  const addResource = (kind: Resource['kind'], baseUrl: URL, rawRef: string): Resource | undefined => {
+    const resolved = resolveLocalFile(wptRootAbs, baseUrl, rawRef, fileExistsCache);
     if (!resolved) return undefined;
     const key = `${kind}\0${resolved.name}\0${resolved.url}\0${resolved.path}`;
     let entry = byKey.get(key);
@@ -308,23 +400,21 @@ export function collectWptResources(
     }
     stylesheetContents.push(cssText);
 
-    const sheetDirRel = posix.dirname(sheetRelUrl.replace(/^\//, ''));
+    const sheetBaseUrl = new URL(sheetRelUrl, ORIGIN);
     for (const ref of extractCssReferences(cssText)) {
-      const added = addResource(ref.kind, sheetDirRel, ref.ref);
+      const added = addResource(ref.kind, sheetBaseUrl, ref.ref);
       if (added && ref.kind === 'stylesheet' && added.url) {
         scanStylesheet(added.path, added.url, depth + 1);
       }
     }
   };
 
-  const cleanedHtml = stripHtmlComments(html);
-
   const xmlSheetRe = /<\?xml-stylesheet\b([^?]*)\?>/gi;
   let xmlMatch: RegExpExecArray | null;
   while ((xmlMatch = xmlSheetRe.exec(cleanedHtml)) !== null) {
     const attrs = extractTagAttributes(xmlMatch[1]);
     if (attrs.href) {
-      const added = addResource('stylesheet', htmlDirRel, attrs.href);
+      const added = addResource('stylesheet', docUrl, attrs.href);
       if (added?.url) scanStylesheet(added.path, added.url, 1);
     }
   }
@@ -335,7 +425,7 @@ export function collectWptResources(
     const attrs = extractTagAttributes(linkMatch[1]);
     const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
     if (relTokens.includes('stylesheet') && attrs.href) {
-      const added = addResource('stylesheet', htmlDirRel, attrs.href);
+      const added = addResource('stylesheet', docBaseUrl, attrs.href);
       if (added?.url) scanStylesheet(added.path, added.url, 1);
     }
   }
@@ -344,10 +434,10 @@ export function collectWptResources(
   let imgMatch: RegExpExecArray | null;
   while ((imgMatch = imgRe.exec(cleanedHtml)) !== null) {
     const attrs = extractTagAttributes(imgMatch[1]);
-    if (attrs.src) addResource('image', htmlDirRel, attrs.src);
+    if (attrs.src) addResource('image', docBaseUrl, attrs.src);
     if (attrs.srcset) {
       for (const candidate of extractSrcsetUrls(attrs.srcset)) {
-        addResource('image', htmlDirRel, candidate);
+        addResource('image', docBaseUrl, candidate);
       }
     }
   }
@@ -358,20 +448,42 @@ export function collectWptResources(
     const attrs = extractTagAttributes(sourceMatch[1]);
     if (attrs.srcset) {
       for (const candidate of extractSrcsetUrls(attrs.srcset)) {
-        addResource('image', htmlDirRel, candidate);
+        addResource('image', docBaseUrl, candidate);
       }
     }
   }
 
-  const styleBlockRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
-  let styleMatch: RegExpExecArray | null;
-  while ((styleMatch = styleBlockRe.exec(cleanedHtml)) !== null) {
-    for (const ref of extractCssReferences(styleMatch[1])) {
-      const added = addResource(ref.kind, htmlDirRel, ref.ref);
+  const lowerCleaned = cleanedHtml.toLowerCase();
+  let styleAt = 0;
+  while (styleAt < cleanedHtml.length) {
+    const lt = lowerCleaned.indexOf('<style', styleAt);
+    if (lt < 0) break;
+    if (!isTagNameBoundary(cleanedHtml[lt + 6])) {
+      styleAt = lt + 6;
+      continue;
+    }
+    const gt = findTagEnd(cleanedHtml, lt);
+    if (gt < 0) break;
+    if (xhtml && isSelfClosingTag(cleanedHtml, lt + 6, gt)) {
+      styleAt = gt + 1;
+      continue;
+    }
+    const closing = findClosingTagEnd(lowerCleaned, 'style', gt + 1);
+    if (!closing) {
+      if (isSelfClosingTag(cleanedHtml, lt + 6, gt)) {
+        styleAt = gt + 1;
+        continue;
+      }
+      break;
+    }
+    const cssBlock = cleanedHtml.slice(gt + 1, closing.closeStart);
+    for (const ref of extractCssReferences(cssBlock)) {
+      const added = addResource(ref.kind, docBaseUrl, ref.ref);
       if (added && ref.kind === 'stylesheet' && added.url) {
         scanStylesheet(added.path, added.url, 1);
       }
     }
+    styleAt = closing.closeEnd;
   }
 
   const startTagRe = /<[a-zA-Z][a-zA-Z0-9:-]*(?=[\s/>])((?:"[^"]*"|'[^']*'|[^"'<>])*)>/g;
@@ -382,7 +494,7 @@ export function collectWptResources(
     const attrs = extractTagAttributes(rest);
     if (attrs.style) {
       for (const ref of extractCssReferences(attrs.style)) {
-        const added = addResource(ref.kind, htmlDirRel, ref.ref);
+        const added = addResource(ref.kind, docBaseUrl, ref.ref);
         if (added && ref.kind === 'stylesheet' && added.url) {
           scanStylesheet(added.path, added.url, 1);
         }

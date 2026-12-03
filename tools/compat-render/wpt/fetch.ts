@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { WPT_AHEM_RELPATH, WPT_COMMIT, WPT_REPO, WPT_SPARSE_PATHS } from './pin.ts';
+
+const MANAGED_CONFIG_KEY = 'factspdf.wpt-managed';
 
 function runGit(cwd: string, args: readonly string[]): string {
   return execFileSync('git', ['-C', cwd, ...args], {
@@ -15,6 +17,22 @@ function tryRevParseHead(dir: string): string | undefined {
   if (!existsSync(join(dir, '.git'))) return undefined;
   try {
     return runGit(dir, ['rev-parse', 'HEAD']);
+  } catch {
+    return undefined;
+  }
+}
+
+function tryGetGitConfig(dir: string, key: string): string | undefined {
+  try {
+    return runGit(dir, ['config', '--local', '--get', key]);
+  } catch {
+    return undefined;
+  }
+}
+
+function tryGetOriginUrl(dir: string): string | undefined {
+  try {
+    return runGit(dir, ['remote', 'get-url', 'origin']);
   } catch {
     return undefined;
   }
@@ -34,14 +52,30 @@ export function fetchWpt(
     return;
   }
 
-  if (existsSync(dir) && !existsSync(join(dir, '.git'))) {
-    rmSync(dir, { recursive: true, force: true });
+  if (existsSync(dir)) {
+    if (!statSync(dir).isDirectory()) {
+      throw new Error(`Refusing to overwrite non-directory path '${dir}'.`);
+    }
+    if (!existsSync(join(dir, '.git'))) {
+      if (readdirSync(dir).length > 0) {
+        throw new Error(`Refusing to overwrite non-empty directory '${dir}' that is not a managed WPT checkout.`);
+      }
+    } else {
+      const isManaged =
+        tryGetGitConfig(dir, MANAGED_CONFIG_KEY) === 'true' ||
+        tryGetOriginUrl(dir) === repo ||
+        (currentHead === undefined && readdirSync(dir).every((name) => name === '.git'));
+      if (!isManaged) {
+        throw new Error(`Refusing to modify unrelated git repository at '${dir}'.`);
+      }
+    }
   }
   mkdirSync(dir, { recursive: true });
 
   if (!existsSync(join(dir, '.git'))) {
     runGit(dir, ['init']);
   }
+  runGit(dir, ['config', '--local', MANAGED_CONFIG_KEY, 'true']);
 
   try {
     runGit(dir, ['remote', 'get-url', 'origin']);

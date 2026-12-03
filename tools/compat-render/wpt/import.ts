@@ -368,8 +368,9 @@ export function importWptSuite(
     }
 
     const caseHtml = stripWptHarnessLinks(html);
-    const inertControl = stripAuthorCss(caseHtml);
-    const contentType: WptCase['contentType'] = isXhtml(relPath)
+    const xhtml = isXhtml(relPath);
+    const inertControl = stripAuthorCss(caseHtml, { isXhtml: xhtml });
+    const contentType: WptCase['contentType'] = xhtml
       ? 'application/xhtml+xml; charset=utf-8'
       : 'text/html; charset=utf-8';
     const spec = specOfRelPath(relPath);

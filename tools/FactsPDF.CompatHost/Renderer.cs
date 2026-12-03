@@ -30,7 +30,7 @@ internal sealed class Renderer
     private const int MaxFontResources = 32;
     private const int MaxCachedResourceFonts = 128;
     private readonly PdfWriter baseWriter;
-    private readonly Dictionary<string, PdfFont> resourceFontCache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, PdfFont?> resourceFontCache = new(StringComparer.Ordinal);
 
     public Renderer(HostEnvironment environment)
     {
@@ -136,17 +136,56 @@ internal sealed class Renderer
             var writer = baseWriter;
             if (request.Resources is { Length: > 0 } resources)
             {
+                var seenPaths = new Dictionary<(string Kind, string Name), string>();
+                var collidingKeys = new HashSet<(string Kind, string Name)>();
+                foreach (var resource in resources)
+                {
+                    if (resource.Kind == "asset")
+                    {
+                        continue;
+                    }
+                    var key = (resource.Kind, resource.Name);
+                    var fullPath = Path.GetFullPath(resource.Path);
+                    if (seenPaths.TryGetValue(key, out var existingPath))
+                    {
+                        if (!string.Equals(existingPath, fullPath, StringComparison.Ordinal))
+                        {
+                            collidingKeys.Add(key);
+                        }
+                    }
+                    else
+                    {
+                        seenPaths[key] = fullPath;
+                    }
+                }
+
+                var boundKeys = new HashSet<(string Kind, string Name)>();
                 var boundFonts = 0;
                 foreach (var resource in resources)
                 {
+                    if (resource.Kind == "asset")
+                    {
+                        continue;
+                    }
+                    var key = (resource.Kind, resource.Name);
+                    if (collidingKeys.Contains(key) || !boundKeys.Add(key))
+                    {
+                        continue;
+                    }
+
                     switch (resource.Kind)
                     {
-                        case "asset":
-                            break;
                         case "image":
                             if (IsValidImageName(resource.Name))
                             {
-                                writer = writer.WithImage(resource.Name, PdfImage.FromFile(resource.Path));
+                                try
+                                {
+                                    writer = writer.WithImage(resource.Name, PdfImage.FromFile(resource.Path));
+                                }
+                                catch (FactsPdfException)
+                                {
+                                    // Leave unloadable/unsupported images unbound so unused references (e.g. srcset) do not fail rendering.
+                                }
                             }
                             break;
                         case "stylesheet":
@@ -162,15 +201,18 @@ internal sealed class Renderer
                         case "font":
                             if (boundFonts < MaxFontResources && IsValidFontResourceName(resource.Name))
                             {
-                                var font = LoadResourceFont(resource.Path);
-                                try
+                                var font = TryLoadResourceFont(resource.Path);
+                                if (font is not null)
                                 {
-                                    writer = writer.WithFontResource(resource.Name, font);
-                                    boundFonts++;
-                                }
-                                catch (ArgumentException)
-                                {
-                                    // Leave invalid font resource names unbound so FactsPDF emits FPDF1508.
+                                    try
+                                    {
+                                        writer = writer.WithFontResource(resource.Name, font);
+                                        boundFonts++;
+                                    }
+                                    catch (ArgumentException)
+                                    {
+                                        // Leave invalid font resource names unbound so FactsPDF emits FPDF1508.
+                                    }
                                 }
                             }
                             break;
@@ -197,12 +239,19 @@ internal sealed class Renderer
         }
     }
 
-    private PdfFont LoadResourceFont(string path)
+    private PdfFont? TryLoadResourceFont(string path)
     {
         var full = Path.GetFullPath(path);
         if (!resourceFontCache.TryGetValue(full, out var font))
         {
-            font = PdfFont.FromFile(full);
+            try
+            {
+                font = PdfFont.FromFile(full);
+            }
+            catch (FactsPdfException)
+            {
+                font = null;
+            }
             if (resourceFontCache.Count >= MaxCachedResourceFonts)
             {
                 resourceFontCache.Clear();

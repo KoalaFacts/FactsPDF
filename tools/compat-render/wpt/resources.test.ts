@@ -135,3 +135,68 @@ test('nested WPT stylesheets referencing same relative name preserve distinct ca
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('stripAuthorCss handles XHTML self-closing style tags without truncating following markup', () => {
+  const xhtmlSelfClosing = '<html xmlns="http://www.w3.org/1999/xhtml"><head><style /></head><body><p>test</p></body></html>';
+  assert.equal(
+    stripAuthorCss(xhtmlSelfClosing),
+    '<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body><p>test</p></body></html>',
+  );
+
+  const xhtmlMultiple =
+    '<html xmlns="http://www.w3.org/1999/xhtml"><head><style type="text/css"/><style>p { color: red; }</style></head><body><p>ok</p></body></html>';
+  assert.equal(
+    stripAuthorCss(xhtmlMultiple, { isXhtml: true }),
+    '<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body><p>ok</p></body></html>',
+  );
+
+  const htmlNonSelfClosing = '<!doctype html><head><style />p { color: red; }</style></head><body><p>keep</p></body>';
+  assert.equal(stripAuthorCss(htmlNonSelfClosing, { isXhtml: false }), '<!doctype html><head></head><body><p>keep</p></body>');
+});
+
+test('collectWptResources resolves document resources against first <base href> while keeping nested CSS relative to stylesheet', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-base-'));
+  try {
+    mkdirSync(join(root, 'css/test/support/sub'), { recursive: true });
+    writeFileSync(join(root, 'css/test/a.css'), 'p { color: red; }\n');
+    writeFileSync(join(root, 'css/test/support/a.css'), '@import "sub/b.css";\n');
+    writeFileSync(join(root, 'css/test/support/sub/b.css'), 'p { color: green; }\n');
+    writeFileSync(join(root, 'css/test/support/pic.png'), Buffer.from('png'));
+
+    const html = `<!doctype html>
+    <head>
+      <base target="_blank">
+      <base href="support/">
+      <base href="ignored/">
+      <link rel="stylesheet" href="a.css">
+    </head>
+    <body>
+      <img src="pic.png">
+    </body>`;
+
+    const { resources } = collectWptResources(root, 'css/test/page.html', html);
+    assert.deepEqual(
+      resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'image:pic.png:/css/test/support/pic.png',
+        'stylesheet:a.css:/css/test/support/a.css',
+        'stylesheet:sub/b.css:/css/test/support/sub/b.css',
+      ],
+    );
+
+    const xhtml = `<html xmlns="http://www.w3.org/1999/xhtml"><head><style /><base href="support/"/><style>@import "a.css";</style></head><body></body></html>`;
+    const xhtmlRes = collectWptResources(root, 'css/test/page.xhtml', xhtml);
+    assert.deepEqual(
+      xhtmlRes.resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'stylesheet:a.css:/css/test/support/a.css',
+        'stylesheet:sub/b.css:/css/test/support/sub/b.css',
+      ],
+    );
+
+    const externalBase = `<!doctype html><head><base href="https://example.com/"><link rel="stylesheet" href="a.css"></head>`;
+    assert.deepEqual(collectWptResources(root, 'css/test/page.html', externalBase).resources, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
