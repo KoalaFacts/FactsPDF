@@ -1,10 +1,28 @@
-import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { validateDataset, counts } from '../src/model.ts';
-const bytes=readFileSync(new URL('../data/compatibility.json',import.meta.url));
-const sha256=createHash('sha256').update(bytes).digest('hex');
-// Change only with a reviewed, intentional snapshot update and provenance docs.
-const expectedSha256='622143b65b3266d07157ca78d417afa28c8f2424e0ee4f7e34ce2427985a3048';
-if(sha256!==expectedSha256)throw new Error(`Compatibility snapshot SHA-256 mismatch: expected ${expectedSha256}, received ${sha256}`);
-const d=validateDataset(JSON.parse(bytes));
-console.log(JSON.stringify({dataset:d.dataset_version,audit_commit:d.commit,records:d.features.length,counts:counts(d.features),sha256},null,2));
+import { resolve } from 'node:path';
+import { validateReport } from '../src/model.ts';
+import { buildRepoReport } from './report-source.ts';
+
+const repoRoot = process.argv[2] ? resolve(process.argv[2]) : undefined;
+const report = validateReport(buildRepoReport({ repoRoot }));
+const json = `${JSON.stringify(report)}\n`;
+const sha256 = createHash('sha256').update(json, 'utf8').digest('hex');
+
+console.log(
+  JSON.stringify(
+    {
+      schemaVersion: report.schemaVersion,
+      commit: report.commit,
+      scorePct: Number((report.summary.score * 100).toFixed(2)),
+      featuresTotal: report.summary.featuresTotal,
+      featuresInScore: report.summary.featuresInScore,
+      statusCounts: report.summary.statusCounts,
+      wptPassRatePct: Number((report.summary.wpt.passRate * 100).toFixed(2)),
+      wptShareRunPct: Number((report.summary.wpt.shareRun * 100).toFixed(2)),
+      productItems: report.product.length,
+      sha256,
+    },
+    null,
+    2,
+  ),
+);

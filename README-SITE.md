@@ -1,7 +1,7 @@
 # FactsPDF · Can I Render
 
 Compatibility lookup built with the published Purity npm packages.
-Source: `site/`. Data: `site/data/compatibility.json`.
-It describes scoped engineering support, not engine release readiness.
-Testing, publishing, English translation and data updates are documented in
+Source: `site/`. Data: computed `data/report.json` from `compat/baseline/`, `compat/baseline/wpt/`, `compat/product.json`, and `tests/compat/` via `tools/compat-render/report.ts`.
+It shows measured compatibility against Chromium in the reference container, not engine release readiness.
+Testing, publishing, bilingual interface labels, and report computation are documented in
 [docs/compatibility-site.md](docs/compatibility-site.md).

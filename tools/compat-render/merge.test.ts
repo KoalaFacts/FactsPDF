@@ -29,8 +29,7 @@ test('clean merge aggregates counts across shards with <= 0.1% no judge', () => 
     'a/c2': { outcome: 'differs', reason: 'ignored decl' },
     'a/c500': { outcome: 'refused', code: 'FPDF1201', reason: 'blocked by grid' },
   };
-  const statuses = new Map([['a', 'partial']]);
-  const res: MergeResult = mergeShardOutputs([shard(firstHalf), shard(secondHalf)], cases, gaps, statuses);
+  const res: MergeResult = mergeShardOutputs([shard(firstHalf), shard(secondHalf)], cases, gaps);
   assert.deepEqual(res.problems, []);
   assert.equal(res.counts.total, 1000);
   assert.equal(res.counts.same, 997);
@@ -47,39 +46,27 @@ test('merge fails on differing environments between shards', () => {
     [shard({ 'a/1': { outcome: 'same' } }), shard({ 'a/2': { outcome: 'same' } }, { ...baseEnv, chromium: '157.0.0.0' })],
     ['a/1', 'a/2'],
     {},
-    new Map([['a', 'full']]),
   );
   assert.ok(res.problems.some((p) => /environment/i.test(p)));
 });
 
 test('merge fails when a case is missing or appears in two shards', () => {
-  const missing = mergeShardOutputs([shard({ 'a/1': { outcome: 'same' } })], ['a/1', 'a/2'], {}, new Map([['a', 'full']]));
+  const missing = mergeShardOutputs([shard({ 'a/1': { outcome: 'same' } })], ['a/1', 'a/2'], {});
   assert.ok(missing.problems.some((p) => /missing.*a\/2/i.test(p)));
 
   const dup = mergeShardOutputs(
     [shard({ 'a/1': { outcome: 'same' } }), shard({ 'a/1': { outcome: 'same' } })],
     ['a/1'],
     {},
-    new Map([['a', 'full']]),
   );
   assert.ok(dup.problems.some((p) => /duplicate.*a\/1/i.test(p)));
 });
 
 test('merge fails on crash or timeout even if no other gap exists', () => {
-  const crashed = mergeShardOutputs(
-    [shard({ 'a/1': { outcome: 'crash', message: 'boom' } })],
-    ['a/1'],
-    {},
-    new Map([['a', 'partial']]),
-  );
+  const crashed = mergeShardOutputs([shard({ 'a/1': { outcome: 'crash', message: 'boom' } })], ['a/1'], {});
   assert.ok(crashed.problems.some((p) => /crash/i.test(p)));
 
-  const timedOut = mergeShardOutputs(
-    [shard({ 'a/1': { outcome: 'timeout' } })],
-    ['a/1'],
-    {},
-    new Map([['a', 'partial']]),
-  );
+  const timedOut = mergeShardOutputs([shard({ 'a/1': { outcome: 'timeout' } })], ['a/1'], {});
   assert.ok(timedOut.problems.some((p) => /timeout/i.test(p)));
 });
 
@@ -89,19 +76,18 @@ test('merge fails when more than 0.1% of cases are no judge', () => {
   for (let i = 0; i < 1000; i++) {
     outcomes[cases[i]] = i < 2 ? { outcome: 'no judge' } : { outcome: 'same' };
   }
-  const res = mergeShardOutputs([shard(outcomes)], cases, {}, new Map([['a', 'partial']]));
+  const res = mergeShardOutputs([shard(outcomes)], cases, {});
   assert.ok(res.problems.some((p) => /no judge.*0\.1%/i.test(p)));
 });
 
 test('merge rejects empty shards, unexpected cases, and crashes even when updating gaps', () => {
-  const empty = mergeShardOutputs([], ['a/1'], {}, new Map([['a', 'full']]));
+  const empty = mergeShardOutputs([], ['a/1'], {});
   assert.ok(empty.problems.some((p) => /no shard/i.test(p)));
 
   const unexpected = mergeShardOutputs(
     [shard({ 'a/1': { outcome: 'same' }, 'a/extra': { outcome: 'same' } })],
     ['a/1'],
     {},
-    new Map([['a', 'full']]),
   );
   assert.ok(unexpected.problems.some((p) => /unexpected.*a\/extra/i.test(p)));
 
@@ -109,19 +95,12 @@ test('merge rejects empty shards, unexpected cases, and crashes even when updati
     [shard({ 'a/1': { outcome: 'crash', message: 'boom' } })],
     ['a/1'],
     {},
-    new Map([['a', 'partial']]),
-    { checkGapsAndStatuses: false },
+    { checkGaps: false },
   );
   assert.ok(updateWithCrash.problems.some((p) => /crash/i.test(p)));
 });
 
-test('merge surfaces checkGaps and checkStatuses violations', () => {
-  const res = mergeShardOutputs(
-    [shard({ 'a/1': { outcome: 'differs' } })],
-    ['a/1'],
-    {},
-    new Map([['a', 'full']]),
-  );
+test('merge surfaces checkGaps violations', () => {
+  const res = mergeShardOutputs([shard({ 'a/1': { outcome: 'differs' } })], ['a/1'], {});
   assert.ok(res.problems.some((p) => /expected the same as Chrome/.test(p)));
-  assert.ok(res.problems.some((p) => /recorded as full/.test(p)));
 });

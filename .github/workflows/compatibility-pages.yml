@@ -1,20 +1,28 @@
 name: Compatibility site · Purity npm · GitHub Pages
 on:
   pull_request:
-    paths: ['site/**', '.github/workflows/**']
+    paths: ['site/**', 'compat/**', 'tests/compat/**', 'tools/compat-render/report.ts', '.github/workflows/**']
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/**']
+    paths: ['site/**', 'compat/**', 'tests/compat/**', 'tools/compat-render/report.ts', '.github/workflows/**']
+  workflow_run:
+    workflows: ['FactsPDF grammar compatibility baseline against Chromium']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: compatibility-pages-${{ github.ref }}
+  group: compatibility-pages-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 jobs:
   verify-build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     outputs:
       index-sha256: ${{ steps.site-identity.outputs.index }}
       data-sha256: ${{ steps.site-identity.outputs.data }}
@@ -23,6 +31,8 @@ jobs:
         working-directory: site
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -30,7 +40,25 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - name: Install exact npm dependency graph
         run: npm ci
-      - name: Validate snapshot and test model
+      - name: Download grammar differing page images on main
+        if: github.ref_name == 'main' && github.event_name != 'pull_request'
+        continue-on-error: true
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          dest="$RUNNER_TEMP/compat-grammar-differs"
+          mkdir -p "$dest"
+          id="$RUN_ID"
+          if [ -z "$id" ]; then
+            id=$(gh run list --workflow compat-render-grammar.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          fi
+          if [ -n "$id" ]; then
+            gh run download "$id" -n compat-grammar-differs -D "$dest"
+            echo "FACTSPDF_DIFFERS_DIR=$dest" >> "$GITHUB_ENV"
+          fi
+      - name: Validate measured report and test model
         run: npm test
       - name: Compile Purity templates and build static site
         run: npm run build
@@ -42,7 +70,7 @@ jobs:
         id: site-identity
         run: |
           echo "index=$(sha256sum dist/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "data=$(sha256sum dist/data/compatibility.json | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "data=$(sha256sum dist/data/report.json | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Retain site test evidence (never node_modules or browsers)
         if: always()
         uses: actions/upload-artifact@v4
@@ -99,8 +127,8 @@ jobs:
             try {
               const html = await get('./');
               assert.equal(sha256(html), process.env.EXPECTED_INDEX, 'published HTML differs from tested build');
-              const data = await get('data/compatibility.json');
-              assert.equal(sha256(data), process.env.EXPECTED_DATA, 'published support data differs from tested build');
+              const data = await get('data/report.json');
+              assert.equal(sha256(data), process.env.EXPECTED_DATA, 'published report data differs from tested build');
               JSON.parse(data.toString('utf8'));
               const assets = [...html.toString('utf8').matchAll(/(?:src|href)="([^" ]+\.(?:js|css))"/g)].map(match => match[1]);
               assert.ok(assets.some(path => path.endsWith('.js')), 'built JavaScript entry is missing');

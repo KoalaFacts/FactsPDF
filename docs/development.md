@@ -557,6 +557,18 @@ node tools/compat-render/run.ts --suite wpt --wpt .wpt-checkout --host artifacts
 node tools/compat-render/baseline.ts artifacts/compat-wpt --suite wpt --wpt .wpt-checkout --baseline compat/baseline/wpt
 ```
 
+#### Computed compatibility report and Can I Render site
+
+`tools/compat-render/report.ts` computes `report.json` (`schemaVersion: 2`) deterministically from
+`compat/baseline/`, `compat/baseline/wpt/`, `compat/product.json`, `tests/compat/`, and optional
+per-page differ PNGs (`tools/compat-render/png.ts`) exported by `tools/compat-render/run.ts` when
+`--no-differs` is omitted:
+
+```sh
+node tools/compat-render/report.ts --out artifacts/report.json
+cd site && npm run verify
+```
+
 ## Document map
 
 Guides that README and the pages above do not already link. Historical pages

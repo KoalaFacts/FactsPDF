@@ -18,5 +18,5 @@ Inherited: agent-harness RC-6 — the tracker now reads each repo's memory and f
   Observed: pending (check 2026-11-27)
 
 ## Notes for the next attempt
-- Change Can I Render rows with `node site/scripts/update-records.ts <edits.json>`; it keeps `site/src/audit-english.ts`, the snapshot and the digests in step.
-- Pins to update when a snapshot changes: the SHA-256 in `site/scripts/validate.ts`, the totals in `site/tests/model.test.ts`, and the digests in `docs/compatibility-site.md`. Row wording and per-row commits are not pinned.
+- Can I Render (`data/report.json`) is computed directly from `compat/baseline/`, `compat/baseline/wpt/`, `compat/product.json`, and `tests/compat/` via `tools/compat-render/report.ts` and verified by `site/scripts/validate.ts`.
+- Verify any compatibility report or site change with `cd site && npm run verify` (covers `site/tests/model.test.ts`, `site/scripts/validate.ts`, `vite build`, and Chromium Playwright specs).
