@@ -137,3 +137,26 @@ test('plain pass, inert pass, and pdf case over refused control behave accuratel
     { outcome: 'differs', inert: true, blocked: 'FPDF1202' },
   );
 });
+
+test('Chromium-only inertCheck marks identical unstyled pages inert without blocked or ignored', () => {
+  assert.deepEqual(
+    judge({ chromium: [base], factspdf: pdf, pages: [base], inertCheck: { chromium: [base] } }),
+    { outcome: 'same', inert: true },
+  );
+  assert.deepEqual(
+    judge({ chromium: [base], factspdf: pdf, pages: [moved40], inertCheck: { chromium: [base] } }),
+    { outcome: 'differs', inert: true },
+  );
+  assert.deepEqual(
+    judge({ chromium: [base], factspdf: refused('FPDF1202'), inertCheck: { chromium: [base] } }),
+    { outcome: 'refused', code: 'FPDF1202', message: 'unsupported', inert: true },
+  );
+  assert.deepEqual(
+    judge({ chromium: [moved40], factspdf: pdf, pages: [moved40], inertCheck: { chromium: [base] } }),
+    { outcome: 'same' },
+  );
+  assert.equal(
+    judge({ chromium: [base], factspdf: pdf, pages: [base], inertCheck: { chromium: undefined } }).outcome,
+    'no judge',
+  );
+});

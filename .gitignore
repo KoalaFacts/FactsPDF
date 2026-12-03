@@ -4,6 +4,7 @@ artifacts/
 TestResults/
 .vs/
 .worktrees/
+.wpt-checkout/
 *.user
 
 __pycache__/

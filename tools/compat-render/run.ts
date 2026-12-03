@@ -2,14 +2,16 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { documentOf, inShard, readCases, type Case } from './cases.ts';
-import { Chromium } from './chromium.ts';
+import { Chromium, WPT_PRINT_OPTIONS, type PrintRequestOptions } from './chromium.ts';
 import { COMPARATOR_VERSION, type Raster } from './compare.ts';
 import { loadEnvironment, writeHostEnvironment } from './environment.ts';
 import { type GeneratedCase } from './grammar/css-cases.ts';
 import { generateGrammarSuite, type GrammarManifest } from './grammar/generate.ts';
-import { HostPool, type Rendered, type Resource } from './host.ts';
+import { HostPool, selectHostResources, type Rendered, type Resource } from './host.ts';
 import { judge, type Verdict } from './judge.ts';
 import { hash, Store } from './store.ts';
+import { importWptSuite, type WptCase, type WptManifest } from './wpt/import.ts';
+import { WPT_AHEM_RELPATH } from './wpt/pin.ts';
 
 function parseShard(spec: string | undefined): { index: number; count: number } {
   if (!spec) return { index: 1, count: 1 };
@@ -38,6 +40,7 @@ const { values: options } = parseArgs({
     only: { type: 'string' },
     workers: { type: 'string' },
     suite: { type: 'string' },
+    wpt: { type: 'string' },
     'no-differs': { type: 'boolean' },
   },
 });
@@ -48,13 +51,17 @@ if (!options.out) throw new Error('--out is required');
 
 const writeDiffers = !options['no-differs'];
 const suite = options.suite ?? 'project';
-if (suite !== 'project' && suite !== 'grammar') {
-  throw new Error(`Invalid --suite '${suite}', expected 'project' or 'grammar'.`);
+if (suite !== 'project' && suite !== 'grammar' && suite !== 'wpt') {
+  throw new Error(`Invalid --suite '${suite}', expected 'project', 'grammar', or 'wpt'.`);
+}
+if (suite === 'wpt' && !options.wpt) {
+  throw new Error('--wpt is required when --suite is wpt.');
 }
 
 const hostPath = resolve(options.host);
 const storeDir = resolve(options.store);
 const outDir = resolve(options.out);
+const wptDir = options.wpt ? resolve(options.wpt) : undefined;
 const { index: shardIndex, count: shardCount } = parseShard(options.shard);
 const workers = options.workers ? Number(options.workers) : 4;
 if (!Number.isInteger(workers) || workers < 1) throw new RangeError('--workers must be a positive integer.');
@@ -67,12 +74,17 @@ const pkg = JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), '
 const pdfjsVersion = pkg.devDependencies['pdfjs-dist'];
 if (!pdfjsVersion) throw new Error('pdfjs-dist version missing from package.json');
 
-let allCases: (Case | GeneratedCase)[];
+let allCases: (Case | GeneratedCase | WptCase)[];
 let grammarManifest: GrammarManifest | undefined;
+let wptManifest: WptManifest | undefined;
 if (suite === 'grammar') {
   const generated = await generateGrammarSuite();
   allCases = generated.cases;
   grammarManifest = generated.manifest;
+} else if (suite === 'wpt') {
+  const imported = importWptSuite(wptDir!);
+  allCases = imported.cases;
+  wptManifest = imported.manifest;
 } else {
   allCases = readCases(casesFolder);
 }
@@ -81,7 +93,17 @@ const cases = allCases.filter(
 );
 
 mkdirSync(outDir, { recursive: true });
-const env = loadEnvironment();
+const env =
+  suite === 'wpt'
+    ? (() => {
+        const ahemPath = join(wptDir!, WPT_AHEM_RELPATH);
+        return loadEnvironment({
+          extraFamilies: [
+            { name: 'Ahem', regular: ahemPath, bold: ahemPath, italic: ahemPath, boldItalic: ahemPath },
+          ],
+        });
+      })()
+    : loadEnvironment();
 const store = new Store(storeDir);
 const hostEnvPath = join(outDir, `.host-env-${shardIndex}.json`);
 writeHostEnvironment(hostEnvPath, env);
@@ -108,14 +130,17 @@ async function runSide(
   id: string,
   body: string,
   resources: readonly Resource[],
+  rawDocument: boolean,
+  printOptions?: PrintRequestOptions,
 ): Promise<{
   html: string;
   rendered: Rendered;
   chromeKey: string;
 }> {
-  const html = documentOf(body);
-  const rendered = await pool.render({ id, html, resources: [...resources] });
-  const chromeKey = activeBrowser.pageKey(html, resources);
+  const html = rawDocument ? body : documentOf(body);
+  const hostResources = selectHostResources(resources);
+  const rendered = await pool.render({ id, html, resources: hostResources });
+  const chromeKey = activeBrowser.pageKey(html, resources, printOptions);
   return { html, rendered, chromeKey };
 }
 
@@ -131,25 +156,50 @@ async function rasterIfNeeded(activeBrowser: Chromium, pdf: Buffer | undefined):
   return undefined;
 }
 
-async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
-  const mainSide = await runSide(activeBrowser, c.name, c.html, c.resources);
+async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise<void> {
+  const isRaw = 'rawDocument' in c && c.rawDocument;
+  const printOptions: PrintRequestOptions | undefined = isRaw
+    ? { urlPath: c.urlPath, contentType: c.contentType, printOptions: WPT_PRINT_OPTIONS }
+    : undefined;
+  const inertControlHtml = isRaw ? c.inertControl : undefined;
+
+  const mainSide = await runSide(activeBrowser, c.name, c.html, c.resources, isRaw, printOptions);
   const controlSide =
-    c.control !== undefined ? await runSide(activeBrowser, `${c.name}#control`, c.control, c.resources) : undefined;
+    c.control !== undefined
+      ? await runSide(activeBrowser, `${c.name}#control`, c.control, c.resources, false, undefined)
+      : undefined;
+  const inertSameAsMain = inertControlHtml !== undefined && inertControlHtml === mainSide.html;
+  const inertChromeKey =
+    inertControlHtml !== undefined
+      ? inertSameAsMain
+        ? mainSide.chromeKey
+        : activeBrowser.pageKey(inertControlHtml, c.resources, printOptions)
+      : undefined;
 
   const mainDigest = digestRendered(mainSide.rendered);
   const controlDigest = controlSide ? digestRendered(controlSide.rendered) : 'none';
   const controlChromeKey = controlSide ? controlSide.chromeKey : 'none';
 
-  const verdictKey = hash(
-    'verdict-v1',
-    c.hash,
-    mainDigest,
-    controlDigest,
-    mainSide.chromeKey,
-    controlChromeKey,
-    COMPARATOR_VERSION,
-    pdfjsVersion,
-  );
+  const verdictKey = isRaw
+    ? hash(
+        'verdict-wpt-v1',
+        c.hash,
+        mainDigest,
+        mainSide.chromeKey,
+        inertChromeKey ?? 'none',
+        COMPARATOR_VERSION,
+        pdfjsVersion,
+      )
+    : hash(
+        'verdict-v1',
+        c.hash,
+        mainDigest,
+        controlDigest,
+        mainSide.chromeKey,
+        controlChromeKey,
+        COMPARATOR_VERSION,
+        pdfjsVersion,
+      );
 
   const hostFatal =
     mainSide.rendered.kind === 'crash' ||
@@ -177,9 +227,13 @@ async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
 
   if (verdict === undefined) {
     compared++;
-    const [mainChrome, controlChrome] = await Promise.all([
-      activeBrowser.print(mainSide.html, c.resources),
+    const needSeparateInertPrint = inertControlHtml !== undefined && !inertSameAsMain;
+    const [mainChrome, controlChrome, inertChrome] = await Promise.all([
+      activeBrowser.print(mainSide.html, c.resources, printOptions),
       controlSide ? activeBrowser.print(controlSide.html, c.resources) : Promise.resolve(undefined),
+      needSeparateInertPrint
+        ? activeBrowser.print(inertControlHtml, c.resources, printOptions)
+        : Promise.resolve(undefined),
     ]);
     chromePdf = mainChrome;
     if (controlSide) {
@@ -192,10 +246,12 @@ async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
     }
 
     const needMainRaster =
-      mainChrome !== undefined && (mainSide.rendered.kind === 'pdf' || controlSide !== undefined);
+      mainChrome !== undefined &&
+      (mainSide.rendered.kind === 'pdf' || controlSide !== undefined || inertControlHtml !== undefined);
     const needControlRaster = controlSide !== undefined && controlChrome !== undefined;
+    const needInertRaster = needSeparateInertPrint && inertChrome !== undefined;
 
-    const [mainChromePages, mainFactsPages, controlChromePages, controlFactsPages] = await Promise.all([
+    const [mainChromePages, mainFactsPages, controlChromePages, controlFactsPages, inertChromePages] = await Promise.all([
       needMainRaster ? rasterIfNeeded(activeBrowser, mainChrome) : Promise.resolve(mainChrome !== undefined ? [] : undefined),
       mainSide.rendered.kind === 'pdf' && needMainRaster
         ? rasterIfNeeded(activeBrowser, mainSide.rendered.pdf)
@@ -206,12 +262,16 @@ async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
       controlSide && controlSide.rendered.kind === 'pdf' && needControlRaster
         ? rasterIfNeeded(activeBrowser, controlSide.rendered.pdf)
         : Promise.resolve(undefined),
+      needInertRaster
+        ? rasterIfNeeded(activeBrowser, inertChrome)
+        : Promise.resolve(undefined),
     ]);
 
     const pdfjsFailed =
       (needMainRaster && (mainChromePages === undefined || (mainSide.rendered.kind === 'pdf' && mainFactsPages === undefined))) ||
       (needControlRaster &&
-        (controlChromePages === undefined || (controlSide?.rendered.kind === 'pdf' && controlFactsPages === undefined)));
+        (controlChromePages === undefined || (controlSide?.rendered.kind === 'pdf' && controlFactsPages === undefined))) ||
+      (needInertRaster && inertChromePages === undefined);
 
     verdict = pdfjsFailed
       ? { outcome: 'no judge' }
@@ -226,13 +286,17 @@ async function evaluateCase(activeBrowser: Chromium, c: Case): Promise<void> {
                 pages: controlFactsPages,
               }
             : undefined,
+          inertCheck:
+            inertControlHtml !== undefined
+              ? { chromium: inertSameAsMain ? mainChromePages : inertChromePages }
+              : undefined,
         });
 
     if (verdict.outcome !== 'crash' && verdict.outcome !== 'timeout' && verdict.outcome !== 'no judge') {
       store.put(verdictKey, Buffer.from(JSON.stringify(verdict), 'utf8'));
     }
   } else if (writeDiffers && verdict.outcome === 'differs') {
-    chromePdf = await activeBrowser.print(mainSide.html, c.resources);
+    chromePdf = await activeBrowser.print(mainSide.html, c.resources, printOptions);
     if (controlSide) {
       controlArtifact = {
         html: controlSide.html,
@@ -310,6 +374,8 @@ try {
     const sortedSupport: Record<string, boolean> = {};
     for (const key of [...aggregated.keys()].sort()) sortedSupport[key] = aggregated.get(key)!;
     writeFileSync(join(outDir, 'support.json'), `${JSON.stringify(sortedSupport, null, 2)}\n`, 'utf8');
+  } else if (suite === 'wpt' && wptManifest && shardIndex === 1) {
+    writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(wptManifest, null, 2)}\n`, 'utf8');
   }
 
   const outFile = join(outDir, `outcomes-${shardIndex}.json`);

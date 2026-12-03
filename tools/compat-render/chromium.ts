@@ -14,11 +14,32 @@ export const PRINT_OPTIONS = {
   displayHeaderFooter: false,
 } as const;
 
+export const WPT_PRINT_OPTIONS = {
+  width: '210mm',
+  height: '297mm',
+  margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' },
+  preferCSSPageSize: true,
+  printBackground: true,
+  displayHeaderFooter: false,
+} as const;
+
+export interface PrintRequestOptions {
+  urlPath?: string;
+  contentType?: string;
+  printOptions?: Record<string, unknown>;
+}
+
 const ORIGIN = 'http://compat.invalid';
 const PDFJS_DIR = join(import.meta.dirname, 'node_modules/pdfjs-dist');
 
 function contentTypeFor(filePath: string): string {
   switch (extname(filePath).toLowerCase()) {
+    case '.html':
+    case '.htm':
+      return 'text/html; charset=utf-8';
+    case '.xhtml':
+    case '.xht':
+      return 'application/xhtml+xml; charset=utf-8';
     case '.png':
       return 'image/png';
     case '.jpg':
@@ -28,6 +49,10 @@ function contentTypeFor(filePath: string): string {
       return 'image/gif';
     case '.webp':
       return 'image/webp';
+    case '.bmp':
+      return 'image/bmp';
+    case '.ico':
+      return 'image/x-icon';
     case '.svg':
       return 'image/svg+xml';
     case '.css':
@@ -56,6 +81,7 @@ export class Chromium {
   private readonly env: Environment;
   private readonly store: Store;
   private readonly workDir: string;
+  private readonly resourceDigestCache = new Map<string, string>();
   private readonly readerPool: Page[] = [];
   private readonly readerWaiters: ReaderWaiter[] = [];
   private readonly maxReaders: number;
@@ -98,36 +124,78 @@ export class Chromium {
     }
   }
 
-  pageKey(html: string, resources: readonly Resource[] = []): string {
+  private resourceDigest(filePath: string): string {
+    let digest = this.resourceDigestCache.get(filePath);
+    if (!digest) {
+      digest = hash('chrome-res-v1', readFileSync(filePath));
+      this.resourceDigestCache.set(filePath, digest);
+    }
+    return digest;
+  }
+
+  pageKey(html: string, resources: readonly Resource[] = [], options?: PrintRequestOptions): string {
+    if (!options) {
+      const parts: (string | Uint8Array)[] = [
+        'chrome-pdf-v1',
+        this.version,
+        this.env.fontsHash,
+        JSON.stringify(PRINT_OPTIONS),
+        html,
+      ];
+      for (const resource of resources) {
+        parts.push(resource.kind, resource.name, readFileSync(resource.path));
+      }
+      return hash(...parts);
+    }
+
+    const printOptions = options.printOptions ?? PRINT_OPTIONS;
     const parts: (string | Uint8Array)[] = [
-      'chrome-pdf-v1',
+      'chrome-pdf-wpt-v1',
       this.version,
       this.env.fontsHash,
-      JSON.stringify(PRINT_OPTIONS),
+      options.urlPath ?? '/',
+      options.contentType ?? 'text/html; charset=utf-8',
+      JSON.stringify(printOptions),
       html,
     ];
     for (const resource of resources) {
-      parts.push(resource.kind, resource.name, readFileSync(resource.path));
+      parts.push(resource.kind, resource.name, resource.url ?? '', this.resourceDigest(resource.path));
     }
     return hash(...parts);
   }
 
-  async print(html: string, resources: readonly Resource[] = []): Promise<Buffer | undefined> {
+  async print(
+    html: string,
+    resources: readonly Resource[] = [],
+    options?: PrintRequestOptions,
+  ): Promise<Buffer | undefined> {
     if (this.closed) throw new Error('Chromium is closed.');
-    const key = this.pageKey(html, resources);
+    const key = this.pageKey(html, resources, options);
     const cached = this.store.get(key);
     if (cached !== undefined) return cached;
+
+    const urlPath = (options?.urlPath ?? '').replace(/^\/+/, '');
+    const pageUrl = new URL(urlPath, `${ORIGIN}/`).href;
+    const contentType = options?.contentType ?? 'text/html; charset=utf-8';
+    const pdfOptions = options?.printOptions ?? PRINT_OPTIONS;
 
     let pdf: Buffer | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       if (this.closed) throw new Error('Chromium is closed.');
       let page: Page | undefined;
       try {
-        page = await this.openPrinter(resources);
-        await page.goto(`${ORIGIN}/`);
-        await page.setContent(html, { waitUntil: 'load' });
+        page = await this.openPrinter(
+          resources,
+          options ? { url: pageUrl, contentType, body: html } : undefined,
+        );
+        if (options) {
+          await page.goto(pageUrl, { waitUntil: 'load' });
+        } else {
+          await page.goto(`${ORIGIN}/`);
+          await page.setContent(html, { waitUntil: 'load' });
+        }
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
-        pdf = await page.pdf(PRINT_OPTIONS);
+        pdf = await page.pdf(pdfOptions);
         break;
       } catch {
         // Retry once on transient Playwright print failure, then return undefined.
@@ -219,14 +287,26 @@ export class Chromium {
     }
   }
 
-  private async openPrinter(resources: readonly Resource[]): Promise<Page> {
+  private async openPrinter(
+    resources: readonly Resource[],
+    documentRoute?: { url: string; contentType: string; body: string },
+  ): Promise<Page> {
     const page = await this.browser.newPage();
     try {
+      const baseUrl = documentRoute?.url ?? `${ORIGIN}/`;
       const resourceMap = new Map<string, string>();
       for (const resource of resources) {
+        if (resource.url) {
+          try {
+            resourceMap.set(new URL(resource.url, `${ORIGIN}/`).href, resource.path);
+          } catch {
+            // Ignore malformed URLs.
+          }
+          continue;
+        }
         resourceMap.set(resource.name, resource.path);
         try {
-          resourceMap.set(new URL(resource.name, `${ORIGIN}/`).href, resource.path);
+          resourceMap.set(new URL(resource.name, baseUrl).href, resource.path);
         } catch {
           // Ignore non-URL resource names.
         }
@@ -234,7 +314,10 @@ export class Chromium {
 
       await page.route('**/*', async (route: Route) => {
         const url = route.request().url();
-        if (url === `${ORIGIN}/`) {
+        if (documentRoute && url === documentRoute.url) {
+          return route.fulfill({ contentType: documentRoute.contentType, body: documentRoute.body });
+        }
+        if (!documentRoute && url === `${ORIGIN}/`) {
           return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
         }
         const mapped = resourceMap.get(url);

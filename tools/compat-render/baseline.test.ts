@@ -9,6 +9,7 @@ import {
   checkBaselineMatch,
   checkRegressions,
   collectShardOutcomes,
+  filterRegressionsForSuite,
   outcomeRank,
   readRequiredShardedBaseline,
   readShardedBaseline,
@@ -158,4 +159,22 @@ test('CLI validates --base before --write even when targeting the same directory
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('WPT shard buckets and suite-scoped regression filtering keep grammar and WPT separate', () => {
+  assert.equal(shardFileForCase('wpt/css/CSS2/normal-flow/a.xht'), 'css-css2.json');
+  assert.equal(shardFileForCase('wpt/css/css-align/a.html'), 'css-a-c.json');
+  assert.equal(shardFileForCase('wpt/css/css-flexbox/b.html'), 'css-d-f.json');
+  assert.equal(shardFileForCase('wpt/css/css-grid/c.html'), 'css-g-l.json');
+  assert.equal(shardFileForCase('wpt/css/css-page/d.html'), 'css-m-r.json');
+  assert.equal(shardFileForCase('wpt/css/css-tables/e.html'), 'css-s-t.json');
+  assert.equal(shardFileForCase('wpt/css/css-values/f.html'), 'css-u-z.json');
+  assert.equal(shardFileForCase('wpt/html/rendering/g.html'), 'html.json');
+
+  const combined = {
+    'css.gap/basic': { from: 'same' as const, to: 'differs' as const, reason: 'grammar note' },
+    'wpt/css/css-flexbox/gap.html': { from: 'same' as const, to: 'refused' as const, reason: 'wpt note' },
+  };
+  assert.deepEqual(Object.keys(filterRegressionsForSuite(combined, 'grammar')), ['css.gap/basic']);
+  assert.deepEqual(Object.keys(filterRegressionsForSuite(combined, 'wpt')), ['wpt/css/css-flexbox/gap.html']);
 });

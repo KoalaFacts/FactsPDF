@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { hash } from './store.ts';
 
 export interface Family {
@@ -28,18 +28,28 @@ interface FontManifest {
 const DEFAULT_MANIFEST = join(import.meta.dirname, 'fonts.json');
 const DEFAULT_FONTS_DIR = join(import.meta.dirname, 'node_modules/dejavu-fonts-ttf/ttf');
 
-export function loadEnvironment(options: { fontsDir?: string; manifestPath?: string } = {}): Environment {
+export function loadEnvironment(
+  options: { fontsDir?: string; manifestPath?: string; extraFamilies?: readonly Family[] } = {},
+): Environment {
   const manifestPath = resolve(options.manifestPath ?? DEFAULT_MANIFEST);
   const fontsDir = resolve(options.fontsDir ?? DEFAULT_FONTS_DIR);
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as FontManifest;
 
-  const families: Family[] = manifest.families.map((entry) => ({
+  const baseFamilies: Family[] = manifest.families.map((entry) => ({
     name: entry.name,
     regular: resolveFace(fontsDir, entry.regular),
     bold: resolveFace(fontsDir, entry.bold),
     italic: resolveFace(fontsDir, entry.italic),
     boldItalic: resolveFace(fontsDir, entry.boldItalic),
   }));
+  const extraFamilies: Family[] = (options.extraFamilies ?? []).map((entry) => ({
+    name: entry.name,
+    regular: resolve(entry.regular),
+    bold: resolve(entry.bold),
+    italic: resolve(entry.italic),
+    boldItalic: resolve(entry.boldItalic),
+  }));
+  const families: Family[] = [...baseFamilies, ...extraFamilies];
 
   const declared = new Set(families.map((f) => f.name));
   if (!declared.has(manifest.defaultFamily)) {
@@ -110,19 +120,41 @@ export function writeFontConfig(
 ): void {
   if (env.families.length === 0) throw new Error('Environment must declare at least one font family.');
   const fontDir = dirname(env.families[0].regular);
+  const extraFaces: string[] = [];
   for (const family of env.families) {
     for (const face of [family.regular, family.bold, family.italic, family.boldItalic]) {
       if (dirname(face) !== fontDir) {
-        throw new Error(`All pinned font faces must live in ${fontDir}; found ${face}.`);
+        extraFaces.push(face);
       }
     }
+  }
+
+  const fontDirs = [fontDir];
+  if (extraFaces.length > 0) {
+    const extraDir = join(dirname(resolve(filePath)), 'extra-fonts');
+    mkdirSync(extraDir, { recursive: true });
+    const copiedBySource = new Map<string, string>();
+    const usedNames = new Set<string>();
+    for (const face of extraFaces) {
+      if (copiedBySource.has(face)) continue;
+      let fileName = basename(face);
+      let idx = 1;
+      while (usedNames.has(fileName.toLowerCase())) {
+        fileName = `${idx++}-${basename(face)}`;
+      }
+      usedNames.add(fileName.toLowerCase());
+      const dest = join(extraDir, fileName);
+      copyFileSync(face, dest);
+      copiedBySource.set(face, dest);
+    }
+    fontDirs.push(extraDir);
   }
 
   const lines: string[] = [
     '<?xml version="1.0"?>',
     '<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">',
     '<fontconfig>',
-    `  <dir>${escapeXml(fontDir)}</dir>`,
+    ...fontDirs.map((dir) => `  <dir>${escapeXml(dir)}</dir>`),
     `  <cachedir>${escapeXml(resolve(cacheDir))}</cachedir>`,
   ];
 
