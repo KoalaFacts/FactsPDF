@@ -167,17 +167,26 @@ function Tracker(data) {
   }
 
   function renderPageList(d) {
-    const maxPages = Math.max(d.pages?.chrome ?? 0, d.pages?.factspdf ?? 0);
+    const chromeTotal = d.pages?.chrome ?? 0;
+    const factspdfTotal = d.pages?.factspdf ?? 0;
+    const maxPages = Math.max(chromeTotal, factspdfTotal);
     if (!maxPages) {
       return html`<p class="differ-note">${() => t('差异页面图像仅在 main 分支 CI 构建中附带。', 'Rendered comparison PNGs are attached on main CI builds.')}</p>`;
     }
     const indices = Array.from({ length: Math.min(maxPages, 4) }, (_, idx) => idx + 1);
-    return html`<div class="differ-images">${indices.map(
-      (n) => html`<div class="differ-pair">
-        <figure><figcaption>${() => `${t('FactsPDF 第', 'FactsPDF page ')}${n}`}</figcaption><img loading="lazy" alt=${`FactsPDF ${d.case} page ${n}`} src=${`${import.meta.env.BASE_URL}differs/${d.key}/factspdf-${n}.png`} /></figure>
-        <figure><figcaption>${() => `${t('Chromium 第', 'Chromium page ')}${n}`}</figcaption><img loading="lazy" alt=${`Chromium ${d.case} page ${n}`} src=${`${import.meta.env.BASE_URL}differs/${d.key}/chrome-${n}.png`} /></figure>
-      </div>`,
-    )}</div>`;
+    const side = (label, engine, n, total) =>
+      n <= total
+        ? html`<figure><figcaption>${label}</figcaption><img loading="lazy" alt=${`${engine} ${d.case} page ${n}`} src=${`${import.meta.env.BASE_URL}differs/${d.key}/${engine}-${n}.png`} /></figure>`
+        : html`<figure class="missing-page"><figcaption>${label}</figcaption><p class="differ-note">${() => t(`未生成第 ${n} 页（共 ${total} 页）`, `No page ${n} rendered (${total} total)`)}</p></figure>`;
+    return html`<div class="differ-images">
+      ${chromeTotal !== factspdfTotal ? html`<p class="differ-note">${() => t(`页数不一致：FactsPDF ${factspdfTotal} 页 vs Chromium ${chromeTotal} 页`, `Page count differs: FactsPDF ${factspdfTotal} vs Chromium ${chromeTotal}`)}</p>` : null}
+      ${indices.map(
+        (n) => html`<div class="differ-pair">
+          ${side(`${t('FactsPDF 第', 'FactsPDF page ')}${n}`, 'factspdf', n, factspdfTotal)}
+          ${side(`${t('Chromium 第', 'Chromium page ')}${n}`, 'chrome', n, chromeTotal)}
+        </div>`,
+      )}
+    </div>`;
   }
 
   function detail(f) {

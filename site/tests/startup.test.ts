@@ -97,3 +97,17 @@ test('opening and closing details preserves history and list route', async (t) =
   await Promise.race([changed, new Promise((resolve) => setTimeout(resolve, 100))]);
   assert.equal(window.location.hash.includes('feature='), false);
 });
+
+test('differ comparison omits nonexistent PNG requests when page counts differ', async (t) => {
+  const modified = structuredClone(report);
+  const sample = modified.features.find((f: any) => f.differs.length > 0);
+  assert.ok(sample);
+  sample.differs[0].pages = { chrome: 2, factspdf: 1 };
+  const window = await loadSite(t, { data: modified, url: `https://example.test/FactsPDF/#feature=${encodeURIComponent(sample.id)}` });
+  const imgs = [...window.document.querySelectorAll('.differ-images img')].map((img) => img.getAttribute('src'));
+  assert.ok(imgs.some((s) => s?.endsWith('factspdf-1.png')));
+  assert.ok(imgs.some((s) => s?.endsWith('chrome-1.png')));
+  assert.ok(imgs.some((s) => s?.endsWith('chrome-2.png')));
+  assert.equal(imgs.some((s) => s?.endsWith('factspdf-2.png')), false, 'must not request missing factspdf-2.png');
+  assert.match(window.document.querySelector('.differ-pair figure.missing-page')?.textContent ?? '', /No page 2 rendered/);
+});
