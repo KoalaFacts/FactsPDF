@@ -204,6 +204,12 @@ test('decodeWptDocument and importWptSuite honor declared charsets and skip unde
       Buffer.from('Link: <plain.css>; rel="stylesheet"\n', 'utf8'),
     );
 
+    writeBytes('css/css-text/support/image.py', Buffer.from('def main(req, res): return 200, [], b"png"\n', 'utf8'));
+    writeBytes(
+      'css/css-text/py-handler-visual.html',
+      Buffer.from('<!doctype html><img src="support/image.py">', 'utf8'),
+    );
+
     const { cases, manifest } = importWptSuite(root);
     const byName = new Map(cases.map((c) => [c.name, c.html]));
     assert.equal(byName.get('wpt/css/css-text/latin-visual.html')?.includes('é'), true);
@@ -215,8 +221,10 @@ test('decodeWptDocument and importWptSuite honor declared charsets and skip unde
     assert.equal(byName.has('wpt/css/css-text/legacy-css-visual.html'), false);
     assert.equal(byName.has('wpt/css/css-text/bad-mime-visual.html'), false);
     assert.equal(byName.has('wpt/css/css-text/link-header-visual.html'), false);
+    assert.equal(byName.has('wpt/css/css-text/py-handler-visual.html'), false);
     assert.equal(manifest.counts.imported, 4);
     assert.equal(manifest.counts.skippedSupport, 4);
+    assert.equal(manifest.excluded['server-substitution'], 1);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -276,12 +276,24 @@ function isExistingFile(absPath: string, fileExistsCache?: Map<string, boolean>)
   return ok;
 }
 
+function isServerGeneratedResourceUrl(resolved: URL): boolean {
+  return (
+    resolved.searchParams.has('pipe') ||
+    /\.(?:py|asis|cgi|pl|php|sh)$/i.test(resolved.pathname) ||
+    /\.(?:sub|h2|https)\./i.test(resolved.pathname)
+  );
+}
+
+type LocalResolution =
+  | { name: string; path: string; url: string; serverGenerated: false }
+  | { serverGenerated: true };
+
 function resolveLocalFile(
   wptRootAbs: string,
   baseUrl: URL,
   rawRef: string,
   fileExistsCache?: Map<string, boolean>,
-): { name: string; path: string; url: string } | undefined {
+): LocalResolution | undefined {
   const name = rawRef.trim();
   if (!name || isIgnoredScheme(name)) return undefined;
 
@@ -304,13 +316,17 @@ function resolveLocalFile(
   }
   if (!diskRel) return undefined;
 
+  if (isServerGeneratedResourceUrl(resolved)) {
+    return { serverGenerated: true };
+  }
+
   const absPath = resolve(wptRootAbs, diskRel);
   const relCheck = relative(wptRootAbs, absPath);
   if (!relCheck || relCheck.startsWith('..') || isAbsolute(relCheck) || !isExistingFile(absPath, fileExistsCache)) {
     return undefined;
   }
 
-  return { name, path: absPath, url: resolved.pathname + resolved.search };
+  return { name, path: absPath, url: resolved.pathname + resolved.search, serverGenerated: false };
 }
 
 function stripCssComments(css: string): string {
@@ -935,7 +951,12 @@ export function collectWptResources(
   html: string,
   stylesheetTextCache?: Map<string, string | null>,
   fileExistsCache?: Map<string, boolean>,
-): { resources: Resource[]; stylesheetContents: string[]; unsupportedStylesheetEncoding: boolean } {
+): {
+  resources: Resource[];
+  stylesheetContents: string[];
+  unsupportedStylesheetEncoding: boolean;
+  hasServerGeneratedResource: boolean;
+} {
   const wptRootAbs = resolve(wptRoot);
   const relPosix = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
   const xhtml = /\.(?:xht|xhtml)$/i.test(relPosix) || looksLikeXhtml(html);
@@ -955,10 +976,15 @@ export function collectWptResources(
   const stylesheetContents: string[] = [];
   const visitedSheets = new Set<string>();
   let unsupportedStylesheetEncoding = false;
+  let hasServerGeneratedResource = false;
 
   const addResource = (kind: Resource['kind'], baseUrl: URL, rawRef: string): Resource | undefined => {
     const resolved = resolveLocalFile(wptRootAbs, baseUrl, rawRef, fileExistsCache);
     if (!resolved) return undefined;
+    if (resolved.serverGenerated) {
+      hasServerGeneratedResource = true;
+      return undefined;
+    }
     if (kind !== 'stylesheet' && hasUnsupportedResourceHeaders(`${resolved.path}.headers`, fileExistsCache)) {
       unsupportedStylesheetEncoding = true;
     }
@@ -1112,5 +1138,5 @@ export function collectWptResources(
     return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
   });
 
-  return { resources, stylesheetContents, unsupportedStylesheetEncoding };
+  return { resources, stylesheetContents, unsupportedStylesheetEncoding, hasServerGeneratedResource };
 }

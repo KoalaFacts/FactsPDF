@@ -489,13 +489,17 @@ export function importWptSuite(
       continue;
     }
 
-    const { resources, stylesheetContents, unsupportedStylesheetEncoding } = collectWptResources(
+    const { resources, stylesheetContents, unsupportedStylesheetEncoding, hasServerGeneratedResource } = collectWptResources(
       wptRoot,
       relPath,
       html,
       stylesheetTextCache,
       fileExistsCache,
     );
+    if (hasServerGeneratedResource) {
+      excluded['server-substitution']++;
+      continue;
+    }
     if (unsupportedStylesheetEncoding) {
       skippedSupport++;
       continue;

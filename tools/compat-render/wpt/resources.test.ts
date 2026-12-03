@@ -530,3 +530,36 @@ test('collectWptResources decodes XHTML style character references (outside CDAT
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources flags server-generated handlers, pipes, and .sub/.asis dependencies without including them', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-srvgen-'));
+  try {
+    mkdirSync(join(root, 'css/test/support'), { recursive: true });
+    writeFileSync(join(root, 'css/test/support/image.py'), 'def main(request, response): return 200, [], b"png"');
+    writeFileSync(join(root, 'css/test/green.png'), Buffer.from('png'));
+    writeFileSync(join(root, 'css/test/support/a.sub.css'), 'p { color: red; }\n');
+    writeFileSync(join(root, 'css/test/support/raw.asis'), 'HTTP/1.1 200 OK\n\n');
+
+    const py = collectWptResources(root, 'css/test/p1.html', '<img src="support/image.py">');
+    assert.equal(py.hasServerGeneratedResource, true);
+    assert.deepEqual(py.resources, []);
+
+    const pipe = collectWptResources(root, 'css/test/p2.html', '<div style="background: url(\'green.png?pipe=slice(1,200)\')"></div>');
+    assert.equal(pipe.hasServerGeneratedResource, true);
+    assert.deepEqual(pipe.resources, []);
+
+    const sub = collectWptResources(root, 'css/test/p3.html', '<link rel="stylesheet" href="support/a.sub.css">');
+    assert.equal(sub.hasServerGeneratedResource, true);
+    assert.deepEqual(sub.resources, []);
+
+    const asis = collectWptResources(root, 'css/test/p4.html', '<img src="support/raw.asis">');
+    assert.equal(asis.hasServerGeneratedResource, true);
+    assert.deepEqual(asis.resources, []);
+
+    const plain = collectWptResources(root, 'css/test/p5.html', '<img src="green.png">');
+    assert.equal(plain.hasServerGeneratedResource, false);
+    assert.equal(plain.resources.length, 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
