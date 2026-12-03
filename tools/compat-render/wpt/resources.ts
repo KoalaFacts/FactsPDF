@@ -44,9 +44,9 @@ function removeStyleAttributesFromTag(tagSource: string): string {
   return `<${nameMatch[1]}${result}>`;
 }
 
-export function stripWptHarnessLinks(html: string): string {
+export function stripWptHarnessLinks(html: string, options: { isXhtml?: boolean } = {}): string {
   const lower = toAsciiLower(html);
-  const xhtml = looksLikeXhtml(html);
+  const xhtml = options.isXhtml ?? looksLikeXhtml(html);
   let out = '';
   let at = 0;
   while (at < html.length) {
@@ -907,6 +907,7 @@ export function collectWptResources(
   html: string,
   stylesheetTextCache?: Map<string, string | null>,
   fileExistsCache?: Map<string, boolean>,
+  options: { isXhtml?: boolean } = {},
 ): {
   resources: Resource[];
   stylesheetContents: string[];
@@ -915,7 +916,7 @@ export function collectWptResources(
 } {
   const wptRootAbs = resolve(wptRoot);
   const relPosix = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
-  const xhtml = /\.(?:xht|xhtml)$/i.test(relPosix) || looksLikeXhtml(html);
+  const xhtml = options.isXhtml ?? /\.(?:xht|xhtml)$/i.test(relPosix);
   const docUrl = new URL(relPosix, `${WPT_ORIGIN}/`);
   const cleanedHtml = stripHtmlComments(html, { isXhtml: xhtml });
   const docBaseUrl = resolveDocumentBaseUrl(relPosix, cleanedHtml, xhtml);
@@ -969,16 +970,18 @@ export function collectWptResources(
     }
   };
 
-  const xmlSheetRe = /<\?xml-stylesheet\b([^?]*)\?>/gi;
-  let xmlMatch: RegExpExecArray | null;
-  while ((xmlMatch = xmlSheetRe.exec(cleanedHtml)) !== null) {
-    const attrs = extractTagAttributes(xmlMatch[1]);
-    if (attrs.charset && attrs.charset.trim() && !isUtf8Label(attrs.charset)) {
-      unsupportedStylesheetEncoding = true;
-    }
-    if (attrs.href) {
-      const added = addResource('stylesheet', docUrl, attrs.href);
-      if (added?.url) scanStylesheet(added.path, added.url, 1);
+  if (xhtml) {
+    const xmlSheetRe = /<\?xml-stylesheet\b([^?]*)\?>/gi;
+    let xmlMatch: RegExpExecArray | null;
+    while ((xmlMatch = xmlSheetRe.exec(cleanedHtml)) !== null) {
+      const attrs = extractTagAttributes(xmlMatch[1]);
+      if (attrs.charset && attrs.charset.trim() && !isUtf8Label(attrs.charset)) {
+        unsupportedStylesheetEncoding = true;
+      }
+      if (attrs.href) {
+        const added = addResource('stylesheet', docUrl, attrs.href);
+        if (added?.url) scanStylesheet(added.path, added.url, 1);
+      }
     }
   }
 

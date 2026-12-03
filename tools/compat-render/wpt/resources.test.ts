@@ -649,3 +649,27 @@ test('extractSrcsetUrls preserves commas inside URLs/parens and stripAuthorCss s
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources and stripWptHarnessLinks honor HTML content type even when XHTML xmlns is present', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-html-xmlns-'));
+  try {
+    mkdirSync(join(root, 'css/test'), { recursive: true });
+    writeFileSync(join(root, 'css/test/green.png'), Buffer.from('png'));
+
+    const doc = '<html xmlns="http://www.w3.org/1999/xhtml"><p>test</p><style/>p { background: url(green.png) }';
+    assert.deepEqual(
+      collectWptResources(root, 'css/test/ns.html', doc).resources.map((r) => `${r.kind}:${r.name}`),
+      ['asset:green.png'],
+    );
+    assert.deepEqual(collectWptResources(root, 'css/test/ns.xhtml', doc).resources, []);
+
+    assert.equal(
+      stripWptHarnessLinks('<html xmlns="http://www.w3.org/1999/xhtml"><style/><link rel="match" href="ref.html">', {
+        isXhtml: false,
+      }),
+      '<html xmlns="http://www.w3.org/1999/xhtml"><style/><link rel="match" href="ref.html">',
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

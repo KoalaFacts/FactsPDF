@@ -527,7 +527,7 @@ export function importWptSuite(
     const isPrintReftest =
       /(?:-print|\.print)\.(?:html?|xht|xhtml)$/i.test(baseName) ||
       (/(?:^|\/)print(?:\/|$)/i.test(relPath) && hasMatchOrMismatch);
-    const helpLinks = extractHelpLinks(cleanedHtml);
+    const helpLinks = extractHelpLinks(cleanedHtml, { isXhtml: xhtml });
     let kind: WptKind;
     if (isPrintReftest) {
       kind = 'print-reftest';
@@ -553,6 +553,7 @@ export function importWptSuite(
       html,
       stylesheetTextCache,
       fileExistsCache,
+      { isXhtml: xhtml },
     );
     if (hasServerGeneratedResource) {
       excluded['server-substitution']++;
@@ -568,7 +569,7 @@ export function importWptSuite(
       continue;
     }
 
-    const caseHtml = stripWptHarnessLinks(html);
+    const caseHtml = stripWptHarnessLinks(html, { isXhtml: xhtml });
     const inertControl = stripAuthorCss(caseHtml, { isXhtml: xhtml });
     const contentType: WptCase['contentType'] = xhtml
       ? 'application/xhtml+xml; charset=utf-8'

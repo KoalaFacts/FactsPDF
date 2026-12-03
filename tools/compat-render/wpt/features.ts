@@ -351,16 +351,20 @@ export function extractTagAttributes(attrText: string): Record<string, string> {
   return attrs;
 }
 
-export function extractHelpLinks(html: string): string[] {
+export function extractHelpLinks(html: string, options: { isXhtml?: boolean } = {}): string[] {
   const hrefs: string[] = [];
-  forEachStartTag(html, (tagName, attrText) => {
-    if (tagName !== 'link') return;
-    const attrs = extractTagAttributes(attrText);
-    const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
-    if (relTokens.includes('help') && attrs.href && attrs.href.trim().length > 0) {
-      hrefs.push(attrs.href.trim());
-    }
-  });
+  forEachStartTag(
+    html,
+    (tagName, attrText) => {
+      if (tagName !== 'link') return;
+      const attrs = extractTagAttributes(attrText);
+      const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+      if (relTokens.includes('help') && attrs.href && attrs.href.trim().length > 0) {
+        hrefs.push(attrs.href.trim());
+      }
+    },
+    { isXhtml: options.isXhtml, skipRawTextBodies: true },
+  );
   return hrefs;
 }
 
