@@ -53,10 +53,12 @@ call is used.
 The approved [measured compatibility design](superpowers/specs/2026-12-01-measured-compatibility-design.md)
 replaces hand-written records with a report computed from rendered runs; its
 [first step](superpowers/plans/2026-12-01-measured-compatibility-step-1.md) (judge and
-pinned runner over the existing 1,062 cases) and
+pinned runner over the existing 1,062 cases),
 [second step](superpowers/plans/2026-12-02-measured-compatibility-step-2.md) (specification
-grammar generator, 16-shard container workflow, and sharded baseline gate) are implemented, and the
-[third step](superpowers/plans/2026-12-03-measured-compatibility-step-3.md) (WPT importer and baseline) is in progress, while Step 4 (computed report and site update) follows.
+grammar generator, 16-shard container workflow, and sharded baseline gate), and
+[third step](superpowers/plans/2026-12-03-measured-compatibility-step-3.md) (WPT importer,
+16-shard container workflow, and sharded WPT baseline) are implemented, while Step 4
+(computed report and site update) follows.
 
 ### Grammar suite and baseline gate
 
@@ -76,6 +78,26 @@ at-rules, selectors, functions, HTML elements, attributes, and Unicode writing s
   base using `compat/regressions.json` for explicit non-fatal approvals.
 - `.github/workflows/compat-render-grammar.yml` runs all 16 shards in the pinned container (`fonts_hash`
   per-shard cache in `.compat-store`); `compat/baseline/` comes only from that reference container.
+
+### WPT suite and baseline gate
+
+`tools/compat-render/wpt/` imports Web Platform Tests (WPT) offline from a pinned checkout
+(`f86e0e67567fc204f9576937a6be62be508fd87b`, fetched by `tools/compat-render/wpt/fetch.ts` into the
+gitignored `.wpt-checkout/` directory): `23,671` imported cases (`20,734` reftests, `371`
+print-reftests, `2,566` visual tests; `42,838` discovered, `256` skipped support/ref files, and
+`18,911` excluded across eight recorded filter reasons), using isolated `Ahem.ttf` fontconfig
+loading and safe local resource binding.
+
+- `node tools/compat-render/run.ts --suite wpt --wpt .wpt-checkout` renders WPT cases in the pinned
+  Playwright container, evaluates Chromium-only stripped-author-CSS inert checks (`inert`), and
+  rasterizes PDFs page-by-page under explicit bounds (`64 MiB` max PDF, `64` pages, `25M` pixels per
+  page, `256 MiB` total raster budget) in `tools/compat-render/chromium.ts`.
+- `node tools/compat-render/baseline.ts --suite wpt --wpt .wpt-checkout` merges all 16 shards into
+  suite-sharded files under `compat/baseline/wpt/` (with `manifest.json`) and enforces the same
+  monotonic regression gate against `compat/regressions.json` entries scoped to `wpt` cases.
+- `.github/workflows/compat-render-wpt.yml` caches `.wpt-checkout` by `pin.ts` and `.compat-store`
+  by Ahem `fonts_hash` plus shard; committed files under `compat/baseline/wpt/` come only from that
+  reference container.
 
 `tests/compat/*.json` holds HTML cases per record ID (string markup or `{ html, control?, resources? }`).
 `tools/compat-render/run.ts` drives the persistent .NET host
