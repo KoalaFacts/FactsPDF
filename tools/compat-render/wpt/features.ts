@@ -109,12 +109,22 @@ export function findClosingTagEnd(
   lowerHtml: string,
   tagName: string,
   from: number,
+  isXhtml = false,
 ): { closeStart: number; closeEnd: number } | undefined {
   const needle = `</${tagName}`;
   let at = from;
   while (at < lowerHtml.length) {
     const idx = lowerHtml.indexOf(needle, at);
     if (idx < 0) return undefined;
+    if (isXhtml) {
+      const cdata = lowerHtml.indexOf('<![cdata[', at);
+      if (cdata >= 0 && cdata < idx) {
+        const cdataEnd = lowerHtml.indexOf(']]>', cdata + 9);
+        if (cdataEnd < 0) return undefined;
+        at = cdataEnd + 3;
+        continue;
+      }
+    }
     const boundaryAt = idx + needle.length;
     if (isTagNameBoundary(lowerHtml[boundaryAt])) {
       const closeGt = lowerHtml.indexOf('>', boundaryAt);
@@ -177,7 +187,7 @@ export function stripHtmlComments(html: string, options: { isXhtml?: boolean } =
         if (xhtml && isSelfClosingTag(html, lt + 1 + rawName.length, gt)) {
           rawEnd = gt + 1;
         } else {
-          const closing = findClosingTagEnd(lower, rawName, gt + 1);
+          const closing = findClosingTagEnd(lower, rawName, gt + 1, xhtml);
           rawEnd = closing ? closing.closeEnd : html.length;
         }
         break;
@@ -253,7 +263,7 @@ export function forEachStartTag(
     if (skipRaw) {
       if (!xhtml && tagName === 'plaintext') break;
       if (RAWTEXT_SET.has(tagName) && !(xhtml && isSelfClosingTag(html, nameEnd, gt))) {
-        const closing = findClosingTagEnd(lower, tagName, gt + 1);
+        const closing = findClosingTagEnd(lower, tagName, gt + 1, xhtml);
         at = closing ? closing.closeEnd : html.length;
         continue;
       }

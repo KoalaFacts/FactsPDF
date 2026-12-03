@@ -418,8 +418,52 @@ function parseCssString(text: string, quotePos: number): { value: string; end: n
   return { value: decodeCssEscapes(text.slice(quotePos + 1), true), end: text.length };
 }
 
-function parseCssUrlFunction(text: string, urlStart: number): { value: string; end: number } | undefined {
-  let i = urlStart + 4;
+function isCssIdentStart(text: string, pos: number): boolean {
+  const ch = text[pos];
+  if (!ch) return false;
+  if (ch === '\\') {
+    const next = text[pos + 1];
+    return next !== undefined && next !== '\n' && next !== '\r' && next !== '\f';
+  }
+  if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_' || ch === '-') return true;
+  return text.charCodeAt(pos) >= 0x80;
+}
+
+function readCssIdent(text: string, start: number): { name: string; end: number } | undefined {
+  if (!isCssIdentStart(text, start)) return undefined;
+  let i = start;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\\') {
+      if (i + 1 >= text.length) break;
+      const escaped = text[i + 1];
+      if (escaped === '\n' || escaped === '\r' || escaped === '\f') break;
+      if (/[0-9a-fA-F]/.test(escaped)) {
+        let j = i + 1;
+        while (j < text.length && j - (i + 1) < 6 && /[0-9a-fA-F]/.test(text[j])) {
+          j++;
+        }
+        if (j < text.length) {
+          if (text.startsWith('\r\n', j)) j += 2;
+          else if (isCssWhitespace(text[j])) j += 1;
+        }
+        i = j;
+      } else {
+        i += 2;
+      }
+      continue;
+    }
+    if (isCssIdentChar(ch) || text.charCodeAt(i) >= 0x80) {
+      i++;
+      continue;
+    }
+    break;
+  }
+  return { name: toAsciiLower(decodeCssEscapes(text.slice(start, i), false)), end: i };
+}
+
+function parseCssUrlFunction(text: string, openParenPos: number): { value: string; end: number } | undefined {
+  let i = openParenPos + 1;
   while (i < text.length && isCssWhitespace(text[i])) i++;
   if (i >= text.length) return undefined;
 
@@ -465,7 +509,7 @@ function parseCssUrlFunction(text: string, urlStart: number): { value: string; e
   return { value: decodeCssEscapes(rawToken, false), end: i + 1 };
 }
 
-function extractImageFunctionUrls(text: string, lower: string, openParenPos: number, urls: string[]): number {
+function extractImageFunctionUrls(text: string, openParenPos: number, urls: string[]): number {
   let i = openParenPos + 1;
   let depth = 1;
   while (i < text.length && depth > 0) {
@@ -483,12 +527,24 @@ function extractImageFunctionUrls(text: string, lower: string, openParenPos: num
       i++;
       continue;
     }
-    if (lower.startsWith('url(', i) && !isCssIdentChar(text[i - 1])) {
-      const parsed = parseCssUrlFunction(text, i);
-      if (parsed) {
-        const ref = parsed.value.trim();
-        if (ref) urls.push(ref);
-        i = parsed.end;
+    if (isCssIdentStart(text, i) && !isCssIdentChar(text[i - 1])) {
+      const ident = readCssIdent(text, i);
+      if (ident) {
+        if (text[ident.end] === '(') {
+          if (ident.name === 'url') {
+            const parsed = parseCssUrlFunction(text, ident.end);
+            if (parsed) {
+              const ref = parsed.value.trim();
+              if (ref) urls.push(ref);
+              i = parsed.end;
+              continue;
+            }
+          }
+          depth++;
+          i = ident.end + 1;
+          continue;
+        }
+        i = ident.end;
         continue;
       }
     }
@@ -500,7 +556,6 @@ function extractImageFunctionUrls(text: string, lower: string, openParenPos: num
 }
 
 function extractCssUrls(text: string): string[] {
-  const lower = toAsciiLower(text);
   const urls: string[] = [];
   let i = 0;
   while (i < text.length) {
@@ -514,25 +569,26 @@ function extractCssUrls(text: string): string[] {
       i++;
       continue;
     }
-    if (lower.startsWith('url(', i) && !isCssIdentChar(text[i - 1])) {
-      const parsed = parseCssUrlFunction(text, i);
-      if (parsed) {
-        const ref = parsed.value.trim();
-        if (ref) urls.push(ref);
-        i = parsed.end;
+    if (isCssIdentStart(text, i) && !isCssIdentChar(text[i - 1])) {
+      const ident = readCssIdent(text, i);
+      if (ident) {
+        if (text[ident.end] === '(') {
+          if (ident.name === 'url') {
+            const parsed = parseCssUrlFunction(text, ident.end);
+            if (parsed) {
+              const ref = parsed.value.trim();
+              if (ref) urls.push(ref);
+              i = parsed.end;
+              continue;
+            }
+          } else if (ident.name === 'image-set' || ident.name === '-webkit-image-set' || ident.name === 'image') {
+            i = extractImageFunctionUrls(text, ident.end, urls);
+            continue;
+          }
+        }
+        i = ident.end;
         continue;
       }
-    }
-    if (!isCssIdentChar(text[i - 1])) {
-      let matchedFn = false;
-      for (const fn of ['image-set(', '-webkit-image-set(', 'image('] as const) {
-        if (lower.startsWith(fn, i)) {
-          i = extractImageFunctionUrls(text, lower, i + fn.length - 1, urls);
-          matchedFn = true;
-          break;
-        }
-      }
-      if (matchedFn) continue;
     }
     i++;
   }
@@ -550,7 +606,6 @@ function extractSrcsetUrls(srcset: string): string[] {
 
 function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'asset'; ref: string }[] {
   const stripped = stripCssComments(css);
-  const lower = toAsciiLower(stripped);
   const refs: { kind: 'stylesheet' | 'font' | 'asset'; ref: string }[] = [];
 
   let withoutImports = '';
@@ -563,39 +618,44 @@ function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'ass
       i = str ? str.end : i + 1;
       continue;
     }
-    if (lower.startsWith('@import', i) && !isCssIdentChar(stripped[i - 1]) && !isCssIdentChar(stripped[i + 7])) {
-      let j = i + 7;
-      while (j < stripped.length && isCssWhitespace(stripped[j])) j++;
-      let parsed: { value: string; end: number } | undefined;
-      if (stripped[j] === '"' || stripped[j] === "'") {
-        parsed = parseCssString(stripped, j);
-      } else if (lower.startsWith('url(', j)) {
-        parsed = parseCssUrlFunction(stripped, j);
-      }
-      if (parsed) {
-        let end = parsed.end;
-        while (end < stripped.length && stripped[end] !== ';' && stripped[end] !== '\n') {
-          if (stripped[end] === '"' || stripped[end] === "'") {
-            const s = parseCssString(stripped, end);
-            end = s ? s.end : end + 1;
-          } else {
-            end++;
+    if (ch === '@' && !isCssIdentChar(stripped[i - 1])) {
+      const kw = readCssIdent(stripped, i + 1);
+      if (kw?.name === 'import') {
+        let j = kw.end;
+        while (j < stripped.length && isCssWhitespace(stripped[j])) j++;
+        let parsed: { value: string; end: number } | undefined;
+        if (stripped[j] === '"' || stripped[j] === "'") {
+          parsed = parseCssString(stripped, j);
+        } else {
+          const fn = readCssIdent(stripped, j);
+          if (fn?.name === 'url' && stripped[fn.end] === '(') {
+            parsed = parseCssUrlFunction(stripped, fn.end);
           }
         }
-        if (stripped[end] === ';') end++;
-        const ref = parsed.value.trim();
-        if (ref) refs.push({ kind: 'stylesheet', ref });
-        withoutImports += stripped.slice(last, i) + ' ';
-        last = end;
-        i = end;
-        continue;
+        if (parsed) {
+          let end = parsed.end;
+          while (end < stripped.length && stripped[end] !== ';' && stripped[end] !== '\n') {
+            if (stripped[end] === '"' || stripped[end] === "'") {
+              const s = parseCssString(stripped, end);
+              end = s ? s.end : end + 1;
+            } else {
+              end++;
+            }
+          }
+          if (stripped[end] === ';') end++;
+          const ref = parsed.value.trim();
+          if (ref) refs.push({ kind: 'stylesheet', ref });
+          withoutImports += stripped.slice(last, i) + ' ';
+          last = end;
+          i = end;
+          continue;
+        }
       }
     }
     i++;
   }
   withoutImports += stripped.slice(last);
 
-  const lowerFont = toAsciiLower(withoutImports);
   let withoutFontFaces = '';
   last = 0;
   i = 0;
@@ -606,42 +666,41 @@ function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'ass
       i = str ? str.end : i + 1;
       continue;
     }
-    if (
-      lowerFont.startsWith('@font-face', i) &&
-      !isCssIdentChar(withoutImports[i - 1]) &&
-      !isCssIdentChar(withoutImports[i + 10])
-    ) {
-      let openBrace = i + 10;
-      while (openBrace < withoutImports.length && withoutImports[openBrace] !== '{' && withoutImports[openBrace] !== ';') {
-        if (withoutImports[openBrace] === '"' || withoutImports[openBrace] === "'") {
-          const s = parseCssString(withoutImports, openBrace);
-          openBrace = s ? s.end : openBrace + 1;
-        } else {
-          openBrace++;
-        }
-      }
-      if (withoutImports[openBrace] === '{') {
-        let j = openBrace + 1;
-        let depth = 1;
-        while (j < withoutImports.length && depth > 0) {
-          const c = withoutImports[j];
-          if (c === '"' || c === "'") {
-            const s = parseCssString(withoutImports, j);
-            j = s ? s.end : j + 1;
-            continue;
+    if (ch === '@' && !isCssIdentChar(withoutImports[i - 1])) {
+      const kw = readCssIdent(withoutImports, i + 1);
+      if (kw?.name === 'font-face') {
+        let openBrace = kw.end;
+        while (openBrace < withoutImports.length && withoutImports[openBrace] !== '{' && withoutImports[openBrace] !== ';') {
+          if (withoutImports[openBrace] === '"' || withoutImports[openBrace] === "'") {
+            const s = parseCssString(withoutImports, openBrace);
+            openBrace = s ? s.end : openBrace + 1;
+          } else {
+            openBrace++;
           }
-          if (c === '{') depth++;
-          else if (c === '}') depth--;
-          j++;
         }
-        const closeBrace = depth === 0 ? j - 1 : withoutImports.length;
-        for (const ref of extractCssUrls(withoutImports.slice(openBrace + 1, closeBrace))) {
-          refs.push({ kind: 'font', ref });
+        if (withoutImports[openBrace] === '{') {
+          let j = openBrace + 1;
+          let depth = 1;
+          while (j < withoutImports.length && depth > 0) {
+            const c = withoutImports[j];
+            if (c === '"' || c === "'") {
+              const s = parseCssString(withoutImports, j);
+              j = s ? s.end : j + 1;
+              continue;
+            }
+            if (c === '{') depth++;
+            else if (c === '}') depth--;
+            j++;
+          }
+          const closeBrace = depth === 0 ? j - 1 : withoutImports.length;
+          for (const ref of extractCssUrls(withoutImports.slice(openBrace + 1, closeBrace))) {
+            refs.push({ kind: 'font', ref });
+          }
+          withoutFontFaces += withoutImports.slice(last, i) + ' ';
+          last = j;
+          i = j;
+          continue;
         }
-        withoutFontFaces += withoutImports.slice(last, i) + ' ';
-        last = j;
-        i = j;
-        continue;
       }
     }
     i++;
@@ -737,6 +796,45 @@ function extractBaseHref(cleanedHtml: string, xhtml: boolean): string | undefine
   return undefined;
 }
 
+function extractXhtmlStyleText(raw: string): string {
+  let out = '';
+  let at = 0;
+  while (at < raw.length) {
+    const cdataStart = raw.indexOf('<![CDATA[', at);
+    const commentStart = raw.indexOf('<!--', at);
+    let next = -1;
+    let kind: 'cdata' | 'comment' | undefined;
+    if (cdataStart >= 0 && (commentStart < 0 || cdataStart < commentStart)) {
+      next = cdataStart;
+      kind = 'cdata';
+    } else if (commentStart >= 0) {
+      next = commentStart;
+      kind = 'comment';
+    }
+    if (next < 0) {
+      out += decodeAttrEntities(raw.slice(at));
+      break;
+    }
+    if (next > at) {
+      out += decodeAttrEntities(raw.slice(at, next));
+    }
+    if (kind === 'cdata') {
+      const end = raw.indexOf(']]>', next + 9);
+      if (end < 0) {
+        out += raw.slice(next + 9);
+        break;
+      }
+      out += raw.slice(next + 9, end);
+      at = end + 3;
+    } else {
+      const end = raw.indexOf('-->', next + 4);
+      if (end < 0) break;
+      at = end + 3;
+    }
+  }
+  return out;
+}
+
 export function stripAuthorCss(html: string, options: { isXhtml?: boolean } = {}): string {
   const lowerHtml = toAsciiLower(html);
   const xhtml = options.isXhtml ?? looksLikeXhtml(html);
@@ -780,7 +878,7 @@ export function stripAuthorCss(html: string, options: { isXhtml?: boolean } = {}
         at = gt + 1;
         continue;
       }
-      const closing = findClosingTagEnd(lowerHtml, 'style', gt + 1);
+      const closing = findClosingTagEnd(lowerHtml, 'style', gt + 1, xhtml);
       if (closing) {
         at = closing.closeEnd;
         continue;
@@ -986,7 +1084,7 @@ export function collectWptResources(
       styleAt = gt + 1;
       continue;
     }
-    const closing = findClosingTagEnd(lowerCleaned, 'style', gt + 1);
+    const closing = findClosingTagEnd(lowerCleaned, 'style', gt + 1, xhtml);
     if (!closing) {
       if (isSelfClosingTag(scanHtml, lt + 6, gt)) {
         styleAt = gt + 1;
@@ -994,7 +1092,8 @@ export function collectWptResources(
       }
       break;
     }
-    const cssBlock = scanHtml.slice(gt + 1, closing.closeStart);
+    const rawCssBlock = scanHtml.slice(gt + 1, closing.closeStart);
+    const cssBlock = xhtml ? extractXhtmlStyleText(rawCssBlock) : rawCssBlock;
     for (const ref of extractCssReferences(cssBlock)) {
       const added = addResource(ref.kind, docBaseUrl, ref.ref);
       if (added && ref.kind === 'stylesheet' && added.url) {

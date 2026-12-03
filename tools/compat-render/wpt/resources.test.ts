@@ -478,3 +478,55 @@ test('collectWptResources preserves CSS rules between quoted comment delimiters 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources decodes XHTML style character references (outside CDATA) and escaped CSS function/at-keyword names', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-xml-cssident-'));
+  try {
+    mkdirSync(join(root, 'css/test'), { recursive: true });
+    writeFileSync(join(root, 'css/test/a&b.png'), Buffer.from('ab'));
+    writeFileSync(join(root, 'css/test/c&amp;d.png'), Buffer.from('cd'));
+    writeFileSync(join(root, 'css/test/green.png'), Buffer.from('green'));
+    writeFileSync(join(root, 'css/test/imgset.png'), Buffer.from('imgset'));
+    writeFileSync(join(root, 'css/test/sub.css'), 'div { color: black; }\n');
+    writeFileSync(join(root, 'css/test/f.ttf'), Buffer.from('ttf'));
+
+    const xhtml = `<html xmlns="http://www.w3.org/1999/xhtml"><head>
+      <style>p { background: url("a&amp;b.png"); }</style>
+      <style><![CDATA[ q { background: url("c&amp;d.png"); } /* </style> */ ]]></style>
+    </head></html>`;
+    assert.deepEqual(
+      collectWptResources(root, 'css/test/page.xhtml', xhtml).resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'asset:a&b.png:/css/test/a&b.png',
+        'asset:c&amp;d.png:/css/test/c&amp;d.png',
+      ],
+    );
+    assert.equal(stripAuthorCss(xhtml), '<html xmlns="http://www.w3.org/1999/xhtml"><head>\n      \n      \n    </head></html>');
+
+    const htmlRaw = `<!doctype html><style>q { background: url("c&amp;d.png"); }</style>`;
+    assert.deepEqual(
+      collectWptResources(root, 'css/test/page.html', htmlRaw).resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      ['asset:c&amp;d.png:/css/test/c&amp;d.png'],
+    );
+
+    const escapedCss = `<!doctype html><head><style>
+      @\\69mport u\\72l("sub\\2e css");
+      @\\66ont-face { font-family: F; src: u\\72l("f.ttf"); }
+      .a { background: u\\72l(green.png); }
+      .b { background: u\\72 l(green.png); }
+      .c { background: \\69mage-set("imgset.png" 1x type("image/png")); }
+      .d { background: my-url(nonexistent.png); }
+    </style></head>`;
+    assert.deepEqual(
+      collectWptResources(root, 'css/test/esc.html', escapedCss).resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'asset:green.png:/css/test/green.png',
+        'asset:imgset.png:/css/test/imgset.png',
+        'font:f.ttf:/css/test/f.ttf',
+        'stylesheet:sub.css:/css/test/sub.css',
+      ],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
