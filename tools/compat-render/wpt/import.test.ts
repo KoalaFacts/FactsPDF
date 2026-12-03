@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { importWptSuite } from './import.ts';
+import { decodeWptDocument, importWptSuite } from './import.ts';
 
 test('importWptSuite classifies reftest, print-reftest, visual, skips refs/support, and counts all 8 exclusions', () => {
   const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-import-'));
@@ -130,6 +130,66 @@ test('importWptSuite classifies reftest, print-reftest, visual, skips refs/suppo
       first.cases.map((c) => c.hash),
       second.cases.map((c) => c.hash),
     );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('decodeWptDocument and importWptSuite honor declared charsets and skip undecodable non-UTF-8 files', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-encoding-'));
+  try {
+    const writeBytes = (rel: string, data: Uint8Array | Buffer): void => {
+      const full = join(root, rel);
+      mkdirSync(join(full, '..'), { recursive: true });
+      writeFileSync(full, data);
+    };
+
+    writeBytes(
+      'css/css-text/latin-visual.html',
+      Buffer.concat([
+        Buffer.from('<!doctype html><meta charset="windows-1252"><p>', 'latin1'),
+        Buffer.from([0xe9]),
+        Buffer.from('</p>', 'latin1'),
+      ]),
+    );
+
+    const utf16Text = '<!doctype html><title>U16</title><p>café</p>';
+    const utf16Le = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(utf16Text, 'utf16le')]);
+    writeBytes('css/css-text/utf16-visual.html', utf16Le);
+
+    writeBytes(
+      'css/css-text/header-visual.html',
+      Buffer.concat([Buffer.from('<!doctype html><p>', 'latin1'), Buffer.from([0xc0]), Buffer.from('</p>', 'latin1')]),
+    );
+    writeBytes(
+      'css/css-text/header-visual.html.headers',
+      Buffer.from('Content-Type: text/html; charset=windows-1251\n', 'utf8'),
+    );
+
+    writeBytes(
+      'css/css-text/iso-visual.xhtml',
+      Buffer.concat([
+        Buffer.from('<?xml version="1.0" encoding="iso-8859-1"?><html xmlns="http://www.w3.org/1999/xhtml"><p>', 'latin1'),
+        Buffer.from([0xe9]),
+        Buffer.from('</p></html>', 'latin1'),
+      ]),
+    );
+
+    const badBytes = Buffer.concat([Buffer.from('<!doctype html><p>', 'latin1'), Buffer.from([0xe9]), Buffer.from('</p>', 'latin1')]);
+    assert.equal(decodeWptDocument(badBytes, { isXhtml: false }), undefined);
+    assert.equal(decodeWptDocument(Buffer.from([0xfe, 0xff, 0xd8, 0x00]), { isXhtml: false }), undefined);
+    writeBytes('css/css-text/bad-encoding-visual.html', badBytes);
+
+    const { cases, manifest } = importWptSuite(root);
+    const byName = new Map(cases.map((c) => [c.name, c.html]));
+    assert.equal(byName.get('wpt/css/css-text/latin-visual.html')?.includes('é'), true);
+    assert.equal(byName.get('wpt/css/css-text/latin-visual.html')?.includes('\uFFFD'), false);
+    assert.equal(byName.get('wpt/css/css-text/utf16-visual.html'), utf16Text);
+    assert.equal(byName.get('wpt/css/css-text/header-visual.html')?.includes('А'), true);
+    assert.equal(byName.get('wpt/css/css-text/iso-visual.xhtml')?.includes('é'), true);
+    assert.equal(byName.has('wpt/css/css-text/bad-encoding-visual.html'), false);
+    assert.equal(manifest.counts.imported, 4);
+    assert.equal(manifest.counts.skippedSupport, 1);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

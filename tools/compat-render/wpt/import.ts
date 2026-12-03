@@ -261,6 +261,99 @@ function hashWptResources(resources: readonly Resource[], digestCache: Map<strin
   return hash(...parts);
 }
 
+function extractCharsetFromContentType(value: string): string | undefined {
+  const match = value.match(/;\s*charset\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s;]+))/i);
+  const label = (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim();
+  return label || undefined;
+}
+
+function detectCharsetFromHeaders(headersContent: string): string | undefined {
+  for (const line of headersContent.split(/\r?\n/)) {
+    const colon = line.indexOf(':');
+    if (colon < 0) continue;
+    if (line.slice(0, colon).trim().toLowerCase() === 'content-type') {
+      const charset = extractCharsetFromContentType(line.slice(colon + 1));
+      if (charset) return charset;
+    }
+  }
+  return undefined;
+}
+
+function detectDocumentCharset(bytes: Uint8Array, options: { isXhtml: boolean; headersContent?: string }): string | undefined {
+  if (options.headersContent) {
+    const headerCharset = detectCharsetFromHeaders(options.headersContent);
+    if (headerCharset) return headerCharset;
+  }
+
+  const head = Buffer.from(bytes.subarray(0, Math.min(bytes.length, 1024))).toString('latin1');
+  if (options.isXhtml) {
+    const xmlMatch = head.match(/^\s*<\?xml\b[^?]*\bencoding\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const enc = (xmlMatch?.[1] ?? xmlMatch?.[2] ?? '').trim();
+    return enc || undefined;
+  }
+
+  const cleanedHead = stripHtmlComments(head);
+  const metaRe = /<meta\b([^<>]*?)>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = metaRe.exec(cleanedHead)) !== null) {
+    const attrs = extractTagAttributes(match[1]);
+    let label = attrs.charset?.trim();
+    if (!label && (attrs['http-equiv'] ?? '').trim().toLowerCase() === 'content-type' && attrs.content) {
+      label = extractCharsetFromContentType(attrs.content);
+    }
+    if (label) {
+      return /^utf-?16(?:le|be)?$/i.test(label) ? 'utf-8' : label;
+    }
+  }
+  return undefined;
+}
+
+export function decodeWptDocument(
+  bytes: Uint8Array,
+  options: { isXhtml: boolean; headersContent?: string },
+): string | undefined {
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      return undefined;
+    }
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    try {
+      return new TextDecoder('utf-16be', { fatal: true }).decode(bytes);
+    } catch {
+      return undefined;
+    }
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    try {
+      return new TextDecoder('utf-16le', { fatal: true }).decode(bytes);
+    } catch {
+      return undefined;
+    }
+  }
+
+  const declared = detectDocumentCharset(bytes, options);
+  if (declared) {
+    try {
+      return new TextDecoder(declared, { fatal: true }).decode(bytes);
+    } catch {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        return undefined;
+      }
+    }
+  }
+
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return undefined;
+  }
+}
+
 export function importWptSuite(
   wptDir: string,
   options: { commit?: string } = {},
@@ -272,7 +365,12 @@ export function importWptSuite(
   const refTargets = new Set<string>();
 
   for (const relPath of candidates) {
-    const html = readFileSync(join(wptRoot, relPath), 'utf8');
+    const absPath = join(wptRoot, relPath);
+    const bytes = readFileSync(absPath);
+    const headersPath = `${absPath}.headers`;
+    const headersContent = existsSync(headersPath) ? readFileSync(headersPath, 'utf8') : undefined;
+    const html = decodeWptDocument(bytes, { isXhtml: isXhtml(relPath), headersContent });
+    if (html === undefined) continue;
     htmlCache.set(relPath, html);
     for (const refHref of extractRefLinks(html)) {
       const target = resolveRefTarget(relPath, refHref);
@@ -307,7 +405,11 @@ export function importWptSuite(
   const visualTests: string[] = [];
 
   for (const relPath of candidates) {
-    const html = htmlCache.get(relPath)!;
+    const html = htmlCache.get(relPath);
+    if (html === undefined) {
+      skippedSupport++;
+      continue;
+    }
     const refs = extractRefLinks(html);
     const hasMatchOrMismatch = refs.length > 0;
 

@@ -200,3 +200,73 @@ test('collectWptResources resolves document resources against first <base href> 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('stripAuthorCss, stripWptHarnessLinks, and collectWptResources preserve literal markup inside text-only elements', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-rawtext-'));
+  try {
+    mkdirSync(join(root, 'css/test'), { recursive: true });
+    writeFileSync(join(root, 'css/test/a.css'), 'p { color: red; }\n');
+
+    const html =
+      '<textarea style="color:red"><link rel="match" href="ref.html"><style>VISIBLE TEXT</style></textarea>' +
+      '<title><style>TITLE TEXT</style></title>' +
+      '<xmp><link rel="stylesheet" href="a.css"><style>XMP</style></xmp>';
+
+    assert.equal(stripWptHarnessLinks(html), html);
+    assert.equal(
+      stripAuthorCss(html),
+      '<textarea><link rel="match" href="ref.html"><style>VISIBLE TEXT</style></textarea>' +
+        '<title><style>TITLE TEXT</style></title>' +
+        '<xmp><link rel="stylesheet" href="a.css"><style>XMP</style></xmp>',
+    );
+    assert.equal(
+      stripAuthorCss('<textarea><style>VISIBLE TEXT</style></textarea>'),
+      '<textarea><style>VISIBLE TEXT</style></textarea>',
+    );
+    assert.deepEqual(collectWptResources(root, 'css/test/page.html', html).resources, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('collectWptResources decodes CSS escapes without HTML-entity-decoding external CSS URLs', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-escapes-'));
+  try {
+    mkdirSync(join(root, 'css/test/support'), { recursive: true });
+    writeFileSync(join(root, 'css/test/support/green.png'), Buffer.from('png'));
+    writeFileSync(join(root, 'css/test/support/a.css'), 'div { content: "url(ignored.png)"; }\n');
+    writeFileSync(join(root, 'css/test/support/f.ttf'), Buffer.from('ttf'));
+    writeFileSync(join(root, 'css/test/support/a&amp;b.png'), Buffer.from('amp'));
+    writeFileSync(
+      join(root, 'css/test/support/main.css'),
+      '@import "a\\2e css";\n' +
+        '@font-face { font-family: F; src: url("f\\2e ttf"); }\n' +
+        '.amp { background-image: url("a&amp;b.png"); }\n' +
+        '.esc1 { background-image: url("green\\2e png"); }\n' +
+        '.esc2 { background-image: url(green\\2e png); }\n',
+    );
+
+    const html = `<!doctype html>
+    <head>
+      <link rel="stylesheet" href="support/main.css">
+    </head>
+    <body>
+      <div style="background-image: url('support/green\\2e png')"></div>
+    </body>`;
+
+    const { resources } = collectWptResources(root, 'css/test/page.html', html);
+    assert.deepEqual(
+      resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'asset:a&amp;b.png:/css/test/support/a&amp;b.png',
+        'asset:green.png:/css/test/support/green.png',
+        'asset:support/green.png:/css/test/support/green.png',
+        'font:f.ttf:/css/test/support/f.ttf',
+        'stylesheet:a.css:/css/test/support/a.css',
+        'stylesheet:support/main.css:/css/test/support/main.css',
+      ],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

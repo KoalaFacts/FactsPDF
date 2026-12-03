@@ -6,7 +6,8 @@ import { extractTagAttributes, stripHtmlComments } from './features.ts';
 const ORIGIN = 'https://compat.local';
 const MAX_STYLESHEET_DEPTH = 16;
 const WPT_HARNESS_LINK_RELS = new Set(['match', 'mismatch', 'reviewer']);
-const RAWTEXT_ELEMENTS = ['style', 'script', 'textarea', 'title', 'xmp'] as const;
+const NON_STYLE_RAWTEXT_ELEMENTS = ['textarea', 'title', 'script', 'xmp', 'noembed', 'noframes', 'iframe'] as const;
+const RAWTEXT_ELEMENTS = ['style', ...NON_STYLE_RAWTEXT_ELEMENTS] as const;
 
 const ENTITY_MAP: Record<string, string> = {
   '&amp;': '&',
@@ -93,6 +94,8 @@ function removeStyleAttributesFromTag(tagSource: string): string {
 }
 
 export function stripWptHarnessLinks(html: string): string {
+  const lower = html.toLowerCase();
+  const xhtml = looksLikeXhtml(html);
   let out = '';
   let at = 0;
   while (at < html.length) {
@@ -121,13 +124,36 @@ export function stripWptHarnessLinks(html: string): string {
     }
 
     const tag = html.slice(lt, gt + 1);
-    if (html.slice(lt, lt + 5).toLowerCase() === '<link' && isTagNameBoundary(html[lt + 5])) {
+    if (lower.startsWith('<link', lt) && isTagNameBoundary(html[lt + 5])) {
       const attrs = extractTagAttributes(html.slice(lt + 5, gt));
       const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
       if (relTokens.length > 0 && relTokens.every((tok) => WPT_HARNESS_LINK_RELS.has(tok))) {
         at = gt + 1;
         continue;
       }
+    }
+
+    if (!xhtml && lower.startsWith('<plaintext', lt) && isTagNameBoundary(html[lt + 10])) {
+      out += html.slice(lt);
+      break;
+    }
+
+    let rawEnd: number | undefined;
+    for (const rawName of RAWTEXT_ELEMENTS) {
+      if (lower.startsWith(`<${rawName}`, lt) && isTagNameBoundary(html[lt + 1 + rawName.length])) {
+        if (xhtml && isSelfClosingTag(html, lt + 1 + rawName.length, gt)) {
+          rawEnd = gt + 1;
+        } else {
+          const closing = findClosingTagEnd(lower, rawName, gt + 1);
+          rawEnd = closing ? closing.closeEnd : html.length;
+        }
+        break;
+      }
+    }
+    if (rawEnd !== undefined) {
+      out += html.slice(lt, rawEnd);
+      at = rawEnd;
+      continue;
     }
 
     out += tag;
@@ -167,7 +193,7 @@ function resolveLocalFile(
   rawRef: string,
   fileExistsCache?: Map<string, boolean>,
 ): { name: string; path: string; url: string } | undefined {
-  const name = decodeAttrEntities(rawRef.trim());
+  const name = rawRef.trim();
   if (!name || isIgnoredScheme(name)) return undefined;
 
   let resolved: URL;
@@ -202,13 +228,149 @@ function stripCssComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
+function isCssWhitespace(ch: string | undefined): boolean {
+  return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f';
+}
+
+function isCssIdentChar(ch: string | undefined): boolean {
+  return ch !== undefined && /[a-zA-Z0-9_-]/.test(ch);
+}
+
+function decodeCssEscapes(raw: string, inQuotedString: boolean): string {
+  let out = '';
+  let i = 0;
+  while (i < raw.length) {
+    if (raw[i] !== '\\') {
+      out += raw[i];
+      i++;
+      continue;
+    }
+    if (i + 1 >= raw.length) {
+      out += '\uFFFD';
+      break;
+    }
+    const next = raw[i + 1];
+    if (inQuotedString && (next === '\n' || next === '\r' || next === '\f')) {
+      i += next === '\r' && raw[i + 2] === '\n' ? 3 : 2;
+      continue;
+    }
+    if (/[0-9a-fA-F]/.test(next)) {
+      let j = i + 1;
+      while (j < raw.length && j - (i + 1) < 6 && /[0-9a-fA-F]/.test(raw[j])) {
+        j++;
+      }
+      const cp = Number.parseInt(raw.slice(i + 1, j), 16);
+      if (j < raw.length) {
+        if (raw.startsWith('\r\n', j)) j += 2;
+        else if (isCssWhitespace(raw[j])) j += 1;
+      }
+      out += cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff) ? '\uFFFD' : String.fromCodePoint(cp);
+      i = j;
+      continue;
+    }
+    out += next;
+    i += 2;
+  }
+  return out;
+}
+
+function parseCssString(text: string, quotePos: number): { value: string; end: number } | undefined {
+  const quote = text[quotePos];
+  if (quote !== '"' && quote !== "'") return undefined;
+  let i = quotePos + 1;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\\') {
+      if (i + 1 < text.length && text[i + 1] === '\r' && text[i + 2] === '\n') {
+        i += 3;
+      } else {
+        i += 2;
+      }
+      continue;
+    }
+    if (ch === quote) {
+      return { value: decodeCssEscapes(text.slice(quotePos + 1, i), true), end: i + 1 };
+    }
+    if (ch === '\n' || ch === '\r' || ch === '\f') {
+      return undefined;
+    }
+    i++;
+  }
+  return { value: decodeCssEscapes(text.slice(quotePos + 1), true), end: text.length };
+}
+
+function parseCssUrlFunction(text: string, urlStart: number): { value: string; end: number } | undefined {
+  let i = urlStart + 4;
+  while (i < text.length && isCssWhitespace(text[i])) i++;
+  if (i >= text.length) return undefined;
+
+  if (text[i] === '"' || text[i] === "'") {
+    const parsed = parseCssString(text, i);
+    if (!parsed) return undefined;
+    let j = parsed.end;
+    while (j < text.length && isCssWhitespace(text[j])) j++;
+    if (text[j] !== ')') return undefined;
+    return { value: parsed.value, end: j + 1 };
+  }
+
+  const tokenStart = i;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\\') {
+      if (i + 1 >= text.length) return undefined;
+      const escaped = text[i + 1];
+      if (escaped === '\n' || escaped === '\r' || escaped === '\f') return undefined;
+      if (/[0-9a-fA-F]/.test(escaped)) {
+        let j = i + 1;
+        while (j < text.length && j - (i + 1) < 6 && /[0-9a-fA-F]/.test(text[j])) {
+          j++;
+        }
+        if (j < text.length) {
+          if (text.startsWith('\r\n', j)) j += 2;
+          else if (isCssWhitespace(text[j])) j += 1;
+        }
+        i = j;
+      } else {
+        i += 2;
+      }
+      continue;
+    }
+    if (ch === ')' || isCssWhitespace(ch)) break;
+    if (ch === '"' || ch === "'" || ch === '(') return undefined;
+    i++;
+  }
+
+  const rawToken = text.slice(tokenStart, i);
+  while (i < text.length && isCssWhitespace(text[i])) i++;
+  if (text[i] !== ')') return undefined;
+  return { value: decodeCssEscapes(rawToken, false), end: i + 1 };
+}
+
 function extractCssUrls(text: string): string[] {
+  const lower = text.toLowerCase();
   const urls: string[] = [];
-  const urlRe = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s"']+))\s*\)/gi;
-  let match: RegExpExecArray | null;
-  while ((match = urlRe.exec(text)) !== null) {
-    const ref = (match[1] ?? match[2] ?? match[3] ?? '').trim();
-    if (ref) urls.push(ref);
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      const str = parseCssString(text, i);
+      if (str) {
+        i = str.end;
+        continue;
+      }
+      i++;
+      continue;
+    }
+    if (lower.startsWith('url(', i) && !isCssIdentChar(text[i - 1])) {
+      const parsed = parseCssUrlFunction(text, i);
+      if (parsed) {
+        const ref = parsed.value.trim();
+        if (ref) urls.push(ref);
+        i = parsed.end;
+        continue;
+      }
+    }
+    i++;
   }
   return urls;
 }
@@ -224,15 +386,52 @@ function extractSrcsetUrls(srcset: string): string[] {
 
 function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'asset'; ref: string }[] {
   const stripped = stripCssComments(css);
+  const lower = stripped.toLowerCase();
   const refs: { kind: 'stylesheet' | 'font' | 'asset'; ref: string }[] = [];
 
-  const withoutAtRuleBlocks = stripped.replace(/@import\s+(?:url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s"']+))\s*\)|"([^"]*)"|'([^']*)')[^;]*;/gi, (_m, a, b, c, d, e) => {
-    const ref = (a ?? b ?? c ?? d ?? e ?? '').trim();
-    if (ref) refs.push({ kind: 'stylesheet', ref });
-    return ' ';
-  });
+  let withoutImports = '';
+  let last = 0;
+  let i = 0;
+  while (i < stripped.length) {
+    const ch = stripped[i];
+    if (ch === '"' || ch === "'") {
+      const str = parseCssString(stripped, i);
+      i = str ? str.end : i + 1;
+      continue;
+    }
+    if (lower.startsWith('@import', i) && !isCssIdentChar(stripped[i - 1]) && !isCssIdentChar(stripped[i + 7])) {
+      let j = i + 7;
+      while (j < stripped.length && isCssWhitespace(stripped[j])) j++;
+      let parsed: { value: string; end: number } | undefined;
+      if (stripped[j] === '"' || stripped[j] === "'") {
+        parsed = parseCssString(stripped, j);
+      } else if (lower.startsWith('url(', j)) {
+        parsed = parseCssUrlFunction(stripped, j);
+      }
+      if (parsed) {
+        let end = parsed.end;
+        while (end < stripped.length && stripped[end] !== ';' && stripped[end] !== '\n') {
+          if (stripped[end] === '"' || stripped[end] === "'") {
+            const s = parseCssString(stripped, end);
+            end = s ? s.end : end + 1;
+          } else {
+            end++;
+          }
+        }
+        if (stripped[end] === ';') end++;
+        const ref = parsed.value.trim();
+        if (ref) refs.push({ kind: 'stylesheet', ref });
+        withoutImports += stripped.slice(last, i) + ' ';
+        last = end;
+        i = end;
+        continue;
+      }
+    }
+    i++;
+  }
+  withoutImports += stripped.slice(last);
 
-  const withoutFontFaces = withoutAtRuleBlocks.replace(/@font-face\b[^{]*\{([^}]*)\}/gi, (_m, body: string) => {
+  const withoutFontFaces = withoutImports.replace(/@font-face\b[^{]*\{([^}]*)\}/gi, (_m, body: string) => {
     for (const ref of extractCssUrls(body)) {
       refs.push({ kind: 'font', ref });
     }
@@ -244,6 +443,54 @@ function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'ass
   }
 
   return refs;
+}
+
+function stripNonStyleRawTextBodies(cleanedHtml: string, xhtml: boolean): string {
+  const lower = cleanedHtml.toLowerCase();
+  let out = '';
+  let at = 0;
+  while (at < cleanedHtml.length) {
+    const lt = cleanedHtml.indexOf('<', at);
+    if (lt < 0) {
+      out += cleanedHtml.slice(at);
+      break;
+    }
+    out += cleanedHtml.slice(at, lt);
+    const gt = findTagEnd(cleanedHtml, lt);
+    if (gt < 0) {
+      out += cleanedHtml.slice(lt);
+      break;
+    }
+    if (!xhtml && lower.startsWith('<plaintext', lt) && isTagNameBoundary(cleanedHtml[lt + 10])) {
+      out += cleanedHtml.slice(lt, gt + 1);
+      break;
+    }
+    let handled = false;
+    for (const rawName of NON_STYLE_RAWTEXT_ELEMENTS) {
+      if (lower.startsWith(`<${rawName}`, lt) && isTagNameBoundary(cleanedHtml[lt + 1 + rawName.length])) {
+        if (xhtml && isSelfClosingTag(cleanedHtml, lt + 1 + rawName.length, gt)) {
+          out += cleanedHtml.slice(lt, gt + 1);
+          at = gt + 1;
+        } else {
+          const closing = findClosingTagEnd(lower, rawName, gt + 1);
+          if (closing) {
+            out += cleanedHtml.slice(lt, gt + 1) + cleanedHtml.slice(closing.closeStart, closing.closeEnd);
+            at = closing.closeEnd;
+          } else {
+            out += cleanedHtml.slice(lt, gt + 1);
+            at = cleanedHtml.length;
+          }
+        }
+        handled = true;
+        break;
+      }
+    }
+    if (!handled) {
+      out += cleanedHtml.slice(lt, gt + 1);
+      at = gt + 1;
+    }
+  }
+  return out;
 }
 
 function extractBaseHref(cleanedHtml: string, xhtml: boolean): string | undefined {
@@ -344,6 +591,29 @@ export function stripAuthorCss(html: string, options: { isXhtml?: boolean } = {}
       }
     }
 
+    if (!xhtml && lowerHtml.startsWith('<plaintext', lt) && isTagNameBoundary(html[lt + 10])) {
+      out += removeStyleAttributesFromTag(html.slice(lt, gt + 1)) + html.slice(gt + 1);
+      break;
+    }
+
+    let rawEnd: number | undefined;
+    for (const rawName of NON_STYLE_RAWTEXT_ELEMENTS) {
+      if (lowerHtml.startsWith(`<${rawName}`, lt) && isTagNameBoundary(html[lt + 1 + rawName.length])) {
+        if (xhtml && isSelfClosingTag(html, lt + 1 + rawName.length, gt)) {
+          rawEnd = gt + 1;
+        } else {
+          const closing = findClosingTagEnd(lowerHtml, rawName, gt + 1);
+          rawEnd = closing ? closing.closeEnd : html.length;
+        }
+        break;
+      }
+    }
+    if (rawEnd !== undefined) {
+      out += removeStyleAttributesFromTag(html.slice(lt, gt + 1)) + html.slice(gt + 1, rawEnd);
+      at = rawEnd;
+      continue;
+    }
+
     out += removeStyleAttributesFromTag(html.slice(lt, gt + 1));
     at = gt + 1;
   }
@@ -363,6 +633,7 @@ export function collectWptResources(
   const xhtml = /\.(?:xht|xhtml)$/i.test(relPosix) || looksLikeXhtml(html);
   const docUrl = new URL(relPosix, `${ORIGIN}/`);
   const cleanedHtml = stripHtmlComments(html);
+  const scanHtml = stripNonStyleRawTextBodies(cleanedHtml, xhtml);
   const baseHref = extractBaseHref(cleanedHtml, xhtml);
   let docBaseUrl = docUrl;
   if (baseHref !== undefined && baseHref.length > 0) {
@@ -414,29 +685,29 @@ export function collectWptResources(
   while ((xmlMatch = xmlSheetRe.exec(cleanedHtml)) !== null) {
     const attrs = extractTagAttributes(xmlMatch[1]);
     if (attrs.href) {
-      const added = addResource('stylesheet', docUrl, attrs.href);
+      const added = addResource('stylesheet', docUrl, decodeAttrEntities(attrs.href));
       if (added?.url) scanStylesheet(added.path, added.url, 1);
     }
   }
 
   const linkRe = /<link\b([^<>]*?)>/gi;
   let linkMatch: RegExpExecArray | null;
-  while ((linkMatch = linkRe.exec(cleanedHtml)) !== null) {
+  while ((linkMatch = linkRe.exec(scanHtml)) !== null) {
     const attrs = extractTagAttributes(linkMatch[1]);
     const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
     if (relTokens.includes('stylesheet') && attrs.href) {
-      const added = addResource('stylesheet', docBaseUrl, attrs.href);
+      const added = addResource('stylesheet', docBaseUrl, decodeAttrEntities(attrs.href));
       if (added?.url) scanStylesheet(added.path, added.url, 1);
     }
   }
 
   const imgRe = /<img\b([^<>]*?)>/gi;
   let imgMatch: RegExpExecArray | null;
-  while ((imgMatch = imgRe.exec(cleanedHtml)) !== null) {
+  while ((imgMatch = imgRe.exec(scanHtml)) !== null) {
     const attrs = extractTagAttributes(imgMatch[1]);
-    if (attrs.src) addResource('image', docBaseUrl, attrs.src);
+    if (attrs.src) addResource('image', docBaseUrl, decodeAttrEntities(attrs.src));
     if (attrs.srcset) {
-      for (const candidate of extractSrcsetUrls(attrs.srcset)) {
+      for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
         addResource('image', docBaseUrl, candidate);
       }
     }
@@ -444,39 +715,39 @@ export function collectWptResources(
 
   const sourceRe = /<source\b([^<>]*?)>/gi;
   let sourceMatch: RegExpExecArray | null;
-  while ((sourceMatch = sourceRe.exec(cleanedHtml)) !== null) {
+  while ((sourceMatch = sourceRe.exec(scanHtml)) !== null) {
     const attrs = extractTagAttributes(sourceMatch[1]);
     if (attrs.srcset) {
-      for (const candidate of extractSrcsetUrls(attrs.srcset)) {
+      for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
         addResource('image', docBaseUrl, candidate);
       }
     }
   }
 
-  const lowerCleaned = cleanedHtml.toLowerCase();
+  const lowerCleaned = scanHtml.toLowerCase();
   let styleAt = 0;
-  while (styleAt < cleanedHtml.length) {
+  while (styleAt < scanHtml.length) {
     const lt = lowerCleaned.indexOf('<style', styleAt);
     if (lt < 0) break;
-    if (!isTagNameBoundary(cleanedHtml[lt + 6])) {
+    if (!isTagNameBoundary(scanHtml[lt + 6])) {
       styleAt = lt + 6;
       continue;
     }
-    const gt = findTagEnd(cleanedHtml, lt);
+    const gt = findTagEnd(scanHtml, lt);
     if (gt < 0) break;
-    if (xhtml && isSelfClosingTag(cleanedHtml, lt + 6, gt)) {
+    if (xhtml && isSelfClosingTag(scanHtml, lt + 6, gt)) {
       styleAt = gt + 1;
       continue;
     }
     const closing = findClosingTagEnd(lowerCleaned, 'style', gt + 1);
     if (!closing) {
-      if (isSelfClosingTag(cleanedHtml, lt + 6, gt)) {
+      if (isSelfClosingTag(scanHtml, lt + 6, gt)) {
         styleAt = gt + 1;
         continue;
       }
       break;
     }
-    const cssBlock = cleanedHtml.slice(gt + 1, closing.closeStart);
+    const cssBlock = scanHtml.slice(gt + 1, closing.closeStart);
     for (const ref of extractCssReferences(cssBlock)) {
       const added = addResource(ref.kind, docBaseUrl, ref.ref);
       if (added && ref.kind === 'stylesheet' && added.url) {
@@ -488,12 +759,12 @@ export function collectWptResources(
 
   const startTagRe = /<[a-zA-Z][a-zA-Z0-9:-]*(?=[\s/>])((?:"[^"]*"|'[^']*'|[^"'<>])*)>/g;
   let tagMatch: RegExpExecArray | null;
-  while ((tagMatch = startTagRe.exec(cleanedHtml)) !== null) {
+  while ((tagMatch = startTagRe.exec(scanHtml)) !== null) {
     const rest = tagMatch[1];
     if (!/\bstyle\s*=/i.test(rest)) continue;
     const attrs = extractTagAttributes(rest);
     if (attrs.style) {
-      for (const ref of extractCssReferences(attrs.style)) {
+      for (const ref of extractCssReferences(decodeAttrEntities(attrs.style))) {
         const added = addResource(ref.kind, docBaseUrl, ref.ref);
         if (added && ref.kind === 'stylesheet' && added.url) {
           scanStylesheet(added.path, added.url, 1);
