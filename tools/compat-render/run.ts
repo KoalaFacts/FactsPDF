@@ -9,6 +9,7 @@ import { type GeneratedCase } from './grammar/css-cases.ts';
 import { generateGrammarSuite, type GrammarManifest } from './grammar/generate.ts';
 import { HostPool, selectHostResources, type Rendered, type Resource } from './host.ts';
 import { judge, type Verdict } from './judge.ts';
+import { encodePng } from './png.ts';
 import { hash, Store } from './store.ts';
 import { importWptSuite, type WptCase, type WptManifest } from './wpt/import.ts';
 import { WPT_AHEM_RELPATH } from './wpt/pin.ts';
@@ -209,6 +210,8 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
 
   let verdict: Verdict | undefined;
   let chromePdf: Buffer | undefined;
+  let mainChromePages: Raster[] | undefined;
+  let mainFactsPages: Raster[] | undefined;
   let controlArtifact: RenderedArtifact | undefined;
 
   if (hostFatal) {
@@ -251,7 +254,7 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
     const needControlRaster = controlSide !== undefined && controlChrome !== undefined;
     const needInertRaster = needSeparateInertPrint && inertChrome !== undefined;
 
-    const [mainChromePages, mainFactsPages, controlChromePages, controlFactsPages, inertChromePages] = await Promise.all([
+    const [renderedChromePages, renderedFactsPages, controlChromePages, controlFactsPages, inertChromePages] = await Promise.all([
       needMainRaster ? rasterIfNeeded(activeBrowser, mainChrome) : Promise.resolve(mainChrome !== undefined ? [] : undefined),
       mainSide.rendered.kind === 'pdf' && needMainRaster
         ? rasterIfNeeded(activeBrowser, mainSide.rendered.pdf)
@@ -266,6 +269,8 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
         ? rasterIfNeeded(activeBrowser, inertChrome)
         : Promise.resolve(undefined),
     ]);
+    mainChromePages = renderedChromePages;
+    mainFactsPages = renderedFactsPages;
 
     const pdfjsFailed =
       (needMainRaster && (mainChromePages === undefined || (mainSide.rendered.kind === 'pdf' && mainFactsPages === undefined))) ||
@@ -297,6 +302,9 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
     }
   } else if (writeDiffers && verdict.outcome === 'differs') {
     chromePdf = await activeBrowser.print(mainSide.html, c.resources, printOptions);
+    mainChromePages = chromePdf !== undefined ? await rasterIfNeeded(activeBrowser, chromePdf) : undefined;
+    mainFactsPages =
+      mainSide.rendered.kind === 'pdf' ? await rasterIfNeeded(activeBrowser, mainSide.rendered.pdf) : undefined;
     if (controlSide) {
       controlArtifact = {
         html: controlSide.html,
@@ -310,11 +318,31 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
   outcomes.set(c.name, verdict);
 
   if (writeDiffers && verdict.outcome === 'differs') {
-    const target = join(outDir, 'differs', c.name.replaceAll('/', '__'));
+    const caseKey = c.name.replaceAll('/', '__');
+    const target = join(outDir, 'differs', caseKey);
     mkdirSync(target, { recursive: true });
     writeFileSync(join(target, 'case.html'), mainSide.html, 'utf8');
     if (chromePdf !== undefined) writeFileSync(join(target, 'chrome.pdf'), chromePdf);
     if (mainSide.rendered.kind === 'pdf') writeFileSync(join(target, 'factspdf.pdf'), mainSide.rendered.pdf);
+    let chromePages = 0;
+    if (mainChromePages && mainChromePages.length > 0) {
+      for (let i = 0; i < mainChromePages.length; i++) {
+        writeFileSync(join(target, `chrome-${i + 1}.png`), encodePng(mainChromePages[i]));
+      }
+      chromePages = mainChromePages.length;
+    }
+    let factspdfPages = 0;
+    if (mainFactsPages && mainFactsPages.length > 0) {
+      for (let i = 0; i < mainFactsPages.length; i++) {
+        writeFileSync(join(target, `factspdf-${i + 1}.png`), encodePng(mainFactsPages[i]));
+      }
+      factspdfPages = mainFactsPages.length;
+    }
+    writeFileSync(
+      join(target, 'meta.json'),
+      `${JSON.stringify({ case: c.name, key: caseKey, chromePages, factspdfPages })}\n`,
+      'utf8',
+    );
     if (controlArtifact) {
       writeFileSync(join(target, 'control.html'), controlArtifact.html, 'utf8');
       if (controlArtifact.chromePdf !== undefined) writeFileSync(join(target, 'control-chrome.pdf'), controlArtifact.chromePdf);

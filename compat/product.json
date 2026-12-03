@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "runtime.dotnet",
+      "group": "runtime",
+      "name": "C# / .NET library API",
+      "nameZh": "C# / .NET 库 API",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/ConversionTests.cs"
+      ],
+      "workflow": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "runtime.cli",
+      "group": "runtime",
+      "name": "CLI entry point",
+      "nameZh": "CLI 命令行入口",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/CliTests.cs",
+        "tests/FactsPDF.Tests/CliErrorLocationTests.cs"
+      ],
+      "workflow": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "runtime.node",
+      "group": "runtime",
+      "name": "JavaScript / TypeScript SDK",
+      "nameZh": "JavaScript / TypeScript SDK",
+      "status": "none",
+      "tests": [
+        "scripts/test_node_cli_integration.ts",
+        "scripts/test_node_cli_process.ts"
+      ],
+      "workflow": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "runtime.python",
+      "group": "runtime",
+      "name": "Python SDK",
+      "nameZh": "Python SDK",
+      "status": "none",
+      "tests": []
+    },
+    {
+      "id": "runtime.rust",
+      "group": "runtime",
+      "name": "Rust SDK / native binding",
+      "nameZh": "Rust SDK / 原生绑定",
+      "status": "none",
+      "tests": []
+    },
+    {
+      "id": "runtime.go",
+      "group": "runtime",
+      "name": "Go SDK / native binding",
+      "nameZh": "Go SDK / 原生绑定",
+      "status": "none",
+      "tests": []
+    },
+    {
+      "id": "runtime.java",
+      "group": "runtime",
+      "name": "Java SDK / JNI",
+      "nameZh": "Java SDK / JNI",
+      "status": "none",
+      "tests": []
+    },
+    {
+      "id": "runtime.cabi",
+      "group": "runtime",
+      "name": "Stable C ABI / FFI",
+      "nameZh": "稳定 C ABI / FFI",
+      "status": "none",
+      "tests": []
+    },
+    {
+      "id": "runtime.linux-aot",
+      "group": "runtime",
+      "name": "Linux x64 Native AOT",
+      "nameZh": "Linux x64 Native AOT",
+      "status": "full",
+      "tests": [
+        "scripts/test_native_aot.py",
+        "scripts/verify_native_aot.py"
+      ],
+      "workflow": ".github/workflows/native-aot-platform-matrix.yml"
+    },
+    {
+      "id": "runtime.win-managed",
+      "group": "runtime",
+      "name": "Windows managed .NET",
+      "nameZh": "Windows 托管 .NET",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/ConversionTests.cs"
+      ],
+      "workflow": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "runtime.mac-managed",
+      "group": "runtime",
+      "name": "macOS managed .NET",
+      "nameZh": "macOS 托管 .NET",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/ConversionTests.cs"
+      ],
+      "workflow": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "runtime.linux-managed",
+      "group": "runtime",
+      "name": "Linux managed .NET",
+      "nameZh": "Linux 托管 .NET",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/ConversionTests.cs"
+      ],
+      "workflow": ".github/workflows/ci.yml"
+    },
+    {
+      "id": "runtime.win-aot",
+      "group": "runtime",
+      "name": "Windows x64 Native AOT",
+      "nameZh": "Windows x64 Native AOT",
+      "status": "full",
+      "tests": [
+        "scripts/test_native_aot.py",
+        "scripts/verify_native_aot.py"
+      ],
+      "workflow": ".github/workflows/native-aot-platform-matrix.yml"
+    },
+    {
+      "id": "runtime.mac-aot",
+      "group": "runtime",
+      "name": "macOS Native AOT",
+      "nameZh": "macOS Native AOT",
+      "status": "full",
+      "tests": [
+        "scripts/test_native_aot.py",
+        "scripts/verify_native_aot.py"
+      ],
+      "workflow": ".github/workflows/native-aot-platform-matrix.yml"
+    },
+    {
+      "id": "runtime.arm64",
+      "group": "runtime",
+      "name": "Linux / Windows arm64 Native AOT",
+      "nameZh": "Linux / Windows arm64 Native AOT",
+      "status": "full",
+      "tests": [
+        "scripts/test_native_aot.py",
+        "scripts/verify_native_aot.py"
+      ],
+      "workflow": ".github/workflows/native-aot-platform-matrix.yml"
+    },
+    {
+      "id": "runtime.browser-wasm",
+      "group": "runtime",
+      "name": "Browser WebAssembly host",
+      "nameZh": "浏览器 WebAssembly 宿主",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/WasmProbeTests.cs",
+        "scripts/wasm_probe/run.ts"
+      ],
+      "workflow": ".github/workflows/wasm-probe.yml"
+    },
+    {
+      "id": "runtime.wasi",
+      "group": "runtime",
+      "name": "WASI runtime",
+      "nameZh": "WASI 运行时",
+      "status": "unknown",
+      "tests": []
+    },
+    {
+      "id": "pdf.hardbreak",
+      "group": "pdf",
+      "name": "<br> hard line break",
+      "nameZh": "<br> 硬换行合同",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/LineBreakerTests.cs",
+        "tests/FactsPDF.Tests/OverflowAndLineBreakingTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.wrap",
+      "group": "pdf",
+      "name": "Automatic line wrapping",
+      "nameZh": "文字自动换行",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/OverflowAndLineBreakingTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.blocktree",
+      "group": "pdf",
+      "name": "Nested block box tree",
+      "nameZh": "嵌套 Block Box Tree",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/BlockBoxTreeTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.slice",
+      "group": "pdf",
+      "name": "Cross-page box slicing",
+      "nameZh": "跨页盒子 slice 行为",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/BoxFragmentationTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.clone",
+      "group": "pdf",
+      "name": "Cross-page box cloning",
+      "nameZh": "跨页 clone 行为",
+      "status": "none",
+      "tests": []
+    },
+    {
+      "id": "pdf.page-options",
+      "group": "pdf",
+      "name": "WithPage size and margins",
+      "nameZh": "WithPage 页面大小及边距",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/CliPageGeometryTests.cs",
+        "tests/FactsPDF.Tests/CliPageMarginTests.cs",
+        "tests/FactsPDF.Tests/CssPageMarginValidationTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.keep",
+      "group": "pdf",
+      "name": "Heading keep-with-next",
+      "nameZh": "标题随段 / keep-together",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/PagedMediaBreakTests.cs",
+        "tests/FactsPDF.Tests/HeadingKeepTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.orphans",
+      "group": "pdf",
+      "name": "Widows and orphans control",
+      "nameZh": "Widows / orphans",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/MultiColumnLayoutTests.cs",
+        "tests/FactsPDF.Tests/PagedMediaBreakTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.headers",
+      "group": "pdf",
+      "name": "Headers, footers, and page numbers",
+      "nameZh": "自动页眉页脚/页码",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/PageFurnitureTests.cs",
+        "tests/FactsPDF.Tests/PageFurnitureJsonTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.tables",
+      "group": "pdf",
+      "name": "Table pagination and repeated headers",
+      "nameZh": "表格布局/跨页表头",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/TableRowFragmentationTests.cs",
+        "scripts/verify_table_rich_cells.py",
+        "scripts/verify_table_row_fragments.py"
+      ]
+    },
+    {
+      "id": "pdf.images",
+      "group": "pdf",
+      "name": "Image rendering (JPEG / PNG)",
+      "nameZh": "图像渲染 JPEG/PNG/SVG",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/ImageHeightConstraintsTests.cs",
+        "tests/FactsPDF.Tests/PngResourceTests.cs",
+        "tests/FactsPDF.Tests/PngValidationTests.cs",
+        "scripts/verify_png.py",
+        "scripts/verify_table_images.py"
+      ]
+    },
+    {
+      "id": "pdf.searchable",
+      "group": "pdf",
+      "name": "Searchable PDF text and ToUnicode",
+      "nameZh": "可搜索文本 / ToUnicode",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/TaggedPdfTests.cs",
+        "tests/FactsPDF.Tests/UnicodeFontTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.tagged",
+      "group": "pdf",
+      "name": "Tagged PDF / PDF/UA",
+      "nameZh": "Tagged PDF / PDF/UA",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/TaggedPdfTests.cs",
+        "tests/FactsPDF.Tests/CliTaggedPdfTests.cs"
+      ],
+      "workflow": ".github/workflows/tagged-pdf.yml"
+    },
+    {
+      "id": "pdf.pdfa",
+      "group": "pdf",
+      "name": "PDF/A conformance",
+      "nameZh": "PDF/A 规范符合性",
+      "status": "none",
+      "tests": []
+    },
+    {
+      "id": "pdf.links",
+      "group": "pdf",
+      "name": "PDF fragment links and bookmarks",
+      "nameZh": "PDF 链接 / 书签",
+      "status": "partial",
+      "tests": [
+        "tests/FactsPDF.Tests/FragmentLinkTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.script",
+      "group": "pdf",
+      "name": "JavaScript and DOM execution",
+      "nameZh": "JavaScript / DOM 执行",
+      "status": "na",
+      "tests": [
+        "tests/FactsPDF.Tests/ScriptElementTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.network",
+      "group": "pdf",
+      "name": "Automatic network resource fetching",
+      "nameZh": "自动网络资源抓取",
+      "status": "na",
+      "tests": [
+        "tests/FactsPDF.Tests/CliResourceGuidanceTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.limits",
+      "group": "pdf",
+      "name": "Input, element, depth, and output limits",
+      "nameZh": "输入/元素/深度/页数/命令/输出限制",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/BoundaryTests.cs",
+        "tests/FactsPDF.Tests/LimitBoundaryTests.cs",
+        "tests/FactsPDF.Tests/PageLimitLocationTests.cs"
+      ]
+    },
+    {
+      "id": "pdf.atomic",
+      "group": "pdf",
+      "name": "Atomic output on failure",
+      "nameZh": "错误发生前不写入调用方输出",
+      "status": "full",
+      "tests": [
+        "tests/FactsPDF.Tests/OutputCancellationTests.cs"
+      ]
+    }
+  ]
+}

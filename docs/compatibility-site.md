@@ -57,8 +57,9 @@ pinned runner over the existing 1,062 cases),
 [second step](superpowers/plans/2026-12-02-measured-compatibility-step-2.md) (specification
 grammar generator, 16-shard container workflow, and sharded baseline gate), and
 [third step](superpowers/plans/2026-12-03-measured-compatibility-step-3.md) (WPT importer,
-16-shard container workflow, and sharded WPT baseline) are implemented, while Step 4
-(computed report and site update) follows.
+16-shard container workflow, and sharded WPT baseline) are implemented, and the
+[fourth step](superpowers/plans/2026-12-04-measured-compatibility-step-4.md) (computed report
+and Can I Render site update) is in progress.
 
 ### Grammar suite and baseline gate
 
