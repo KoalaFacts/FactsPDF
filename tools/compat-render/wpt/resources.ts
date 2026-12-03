@@ -16,7 +16,7 @@ import {
   toAsciiLower,
 } from './features.ts';
 
-const ORIGIN = 'https://compat.local';
+export const WPT_ORIGIN = 'https://compat.local';
 const MAX_STYLESHEET_DEPTH = 16;
 const WPT_HARNESS_LINK_RELS = new Set(['match', 'mismatch', 'reviewer']);
 
@@ -242,7 +242,7 @@ function resolveLocalFile(
   } catch {
     return undefined;
   }
-  if (resolved.origin !== ORIGIN) return undefined;
+  if (resolved.origin !== WPT_ORIGIN) return undefined;
 
   const rawPath = resolved.pathname.replace(/^\/+/, '');
   if (!rawPath) return undefined;
@@ -836,6 +836,20 @@ export function stripAuthorCss(html: string, options: { isXhtml?: boolean } = {}
   return out;
 }
 
+export function resolveDocumentBaseUrl(relPath: string, cleanedHtml: string, xhtml: boolean): URL {
+  const relPosix = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
+  const docUrl = new URL(relPosix, `${WPT_ORIGIN}/`);
+  const baseHref = extractBaseHref(cleanedHtml, xhtml);
+  if (baseHref !== undefined && baseHref.length > 0) {
+    try {
+      return new URL(baseHref, docUrl);
+    } catch {
+      return docUrl;
+    }
+  }
+  return docUrl;
+}
+
 export function collectWptResources(
   wptRoot: string,
   relPath: string,
@@ -851,17 +865,9 @@ export function collectWptResources(
   const wptRootAbs = resolve(wptRoot);
   const relPosix = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
   const xhtml = /\.(?:xht|xhtml)$/i.test(relPosix) || looksLikeXhtml(html);
-  const docUrl = new URL(relPosix, `${ORIGIN}/`);
+  const docUrl = new URL(relPosix, `${WPT_ORIGIN}/`);
   const cleanedHtml = stripHtmlComments(html, { isXhtml: xhtml });
-  const baseHref = extractBaseHref(cleanedHtml, xhtml);
-  let docBaseUrl = docUrl;
-  if (baseHref !== undefined && baseHref.length > 0) {
-    try {
-      docBaseUrl = new URL(baseHref, docUrl);
-    } catch {
-      docBaseUrl = docUrl;
-    }
-  }
+  const docBaseUrl = resolveDocumentBaseUrl(relPosix, cleanedHtml, xhtml);
 
   const byKey = new Map<string, Resource>();
   const stylesheetContents: string[] = [];
@@ -903,7 +909,7 @@ export function collectWptResources(
     }
     stylesheetContents.push(cssText);
 
-    const sheetBaseUrl = new URL(sheetRelUrl, ORIGIN);
+    const sheetBaseUrl = new URL(sheetRelUrl, WPT_ORIGIN);
     for (const ref of extractCssReferences(cssText)) {
       const added = addResource(ref.kind, sheetBaseUrl, ref.ref);
       if (added && ref.kind === 'stylesheet' && added.url) {

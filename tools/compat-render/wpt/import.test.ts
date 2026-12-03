@@ -229,3 +229,44 @@ test('decodeWptDocument and importWptSuite honor declared charsets and skip unde
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('importWptSuite checks parsed script type and resolves ref links against base href with URL decoding', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-base-script-'));
+  try {
+    const write = (rel: string, html: string): void => {
+      const full = join(root, rel);
+      mkdirSync(join(full, '..'), { recursive: true });
+      writeFileSync(full, html, 'utf8');
+    };
+
+    write(
+      'css/css-text/data-type-script-visual.html',
+      '<!doctype html><script data-type="application/json">document.querySelector("p").textContent = "After"</script><p>Before</p>',
+    );
+    write(
+      'css/css-text/real-json-script-visual.html',
+      '<!doctype html><script type="application/json">{"ok":true}</script><p>Static</p>',
+    );
+    write(
+      'css/css-text/base-test.html',
+      '<!doctype html><base href="sub/"><link rel="match" href="other-visual.html"><link rel="match" href="ref%20target.html"><p>Ref</p>',
+    );
+    write('css/css-text/other-visual.html', '<!doctype html><p>Independent visual</p>');
+    write('css/css-text/sub/other-visual.html', '<!doctype html><p>Target ref</p>');
+    write('css/css-text/sub/ref target.html', '<!doctype html><p>Decoded ref</p>');
+
+    const { cases, manifest } = importWptSuite(root);
+    const names = new Set(cases.map((c) => c.name));
+    assert.equal(names.has('wpt/css/css-text/data-type-script-visual.html'), false);
+    assert.equal(names.has('wpt/css/css-text/real-json-script-visual.html'), true);
+    assert.equal(names.has('wpt/css/css-text/base-test.html'), true);
+    assert.equal(names.has('wpt/css/css-text/other-visual.html'), true);
+    assert.equal(names.has('wpt/css/css-text/sub/other-visual.html'), false);
+    assert.equal(names.has('wpt/css/css-text/sub/ref target.html'), false);
+    assert.equal(manifest.excluded.javascript, 1);
+    assert.equal(manifest.counts.imported, 3);
+    assert.equal(manifest.counts.skippedSupport, 2);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

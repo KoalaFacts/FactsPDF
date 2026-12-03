@@ -12,7 +12,13 @@ import {
   stripHtmlComments,
 } from './features.ts';
 import { WPT_COMMIT, WPT_TEST_ROOTS } from './pin.ts';
-import { collectWptResources, stripAuthorCss, stripWptHarnessLinks } from './resources.ts';
+import {
+  WPT_ORIGIN,
+  collectWptResources,
+  resolveDocumentBaseUrl,
+  stripAuthorCss,
+  stripWptHarnessLinks,
+} from './resources.ts';
 
 export type ExclusionReason =
   | 'crash'
@@ -93,29 +99,42 @@ function isSupportOrRefFilename(fileName: string): boolean {
   );
 }
 
-function extractRefLinks(html: string): string[] {
+function extractRefLinks(cleanedHtml: string, xhtml: boolean): string[] {
   const refs: string[] = [];
-  forEachStartTag(html, (tagName, attrText) => {
-    if (tagName !== 'link') return;
-    const attrs = extractTagAttributes(attrText);
-    const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
-    if ((relTokens.includes('match') || relTokens.includes('mismatch')) && attrs.href) {
-      const href = attrs.href.trim();
-      if (href && !/^(?:data|http|https):/i.test(href) && !href.startsWith('#')) {
-        refs.push(href.split('#')[0].split('?')[0]);
+  forEachStartTag(
+    cleanedHtml,
+    (tagName, attrText) => {
+      if (tagName !== 'link') return;
+      const attrs = extractTagAttributes(attrText);
+      const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+      if ((relTokens.includes('match') || relTokens.includes('mismatch')) && attrs.href) {
+        const href = attrs.href.trim();
+        if (href && !href.startsWith('#')) {
+          refs.push(href);
+        }
       }
-    }
-  });
+    },
+    { isXhtml: xhtml, skipRawTextBodies: true },
+  );
   return refs;
 }
 
-function resolveRefTarget(fromRelPath: string, hrefPath: string): string | undefined {
-  if (!hrefPath) return undefined;
-  const fromDir = posix.dirname(fromRelPath.replace(/\\/g, '/'));
-  const normalized = hrefPath.startsWith('/')
-    ? posix.normalize(hrefPath.slice(1))
-    : posix.normalize(posix.join(fromDir === '.' ? '' : fromDir, hrefPath));
-  if (!normalized || normalized.startsWith('..')) return undefined;
+function resolveRefTarget(docBaseUrl: URL, href: string): string | undefined {
+  let resolved: URL;
+  try {
+    resolved = new URL(href, docBaseUrl);
+  } catch {
+    return undefined;
+  }
+  if (resolved.origin !== WPT_ORIGIN) return undefined;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(resolved.pathname);
+  } catch {
+    return undefined;
+  }
+  const normalized = posix.normalize(decoded.replace(/^\/+/, ''));
+  if (!normalized || normalized.startsWith('..') || normalized.endsWith('/')) return undefined;
   return normalized;
 }
 
@@ -158,21 +177,20 @@ function walkCandidates(wptRoot: string): string[] {
   return files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
-function hasInlineEventHandler(cleanedHtml: string): boolean {
-  if (!/\bon[a-z]/i.test(cleanedHtml)) return false;
-  let found = false;
-  forEachStartTag(cleanedHtml, (_tagName, attrText) => {
-    if (found) return;
-    const attrs = extractTagAttributes(attrText);
-    for (const key of Object.keys(attrs)) {
-      if (/^on[a-z]+$/.test(key)) {
-        found = true;
-        return;
-      }
-    }
-  });
-  return found;
-}
+const INERT_SCRIPT_TYPES = new Set(['application/json', 'application/ld+json', 'text/plain', 'importmap']);
+const EMBEDDED_OR_MEDIA_TAGS = new Set([
+  'iframe',
+  'frame',
+  'frameset',
+  'object',
+  'embed',
+  'applet',
+  'video',
+  'audio',
+  'canvas',
+  'portal',
+  'fencedframe',
+]);
 
 const WPT_SUB_RE = /\{\{\s*(?:hosts|ports|domains|location|GET|headers|fs|vars)\b|\{\{[a-zA-Z0-9_.\[\]():'"\s,-]+\}\}/;
 const ANIMATION_RE =
@@ -180,17 +198,21 @@ const ANIMATION_RE =
 const SCROLLBAR_RE =
   /::-webkit-scrollbar|\bscrollbar-(?:gutter|width|color)\b|\bscroll-snap-|\boverscroll-behavior\b|\bscroll-behavior\b|\boverflow(?:-[xy])?\s*:\s*scroll\b/i;
 
-function extractMetaFlags(cleanedHtml: string): Set<string> {
+function extractMetaFlags(cleanedHtml: string, xhtml: boolean): Set<string> {
   const flags = new Set<string>();
-  forEachStartTag(cleanedHtml, (tagName, attrText) => {
-    if (tagName !== 'meta') return;
-    const attrs = extractTagAttributes(attrText);
-    if ((attrs.name ?? '').toLowerCase() === 'flags' && attrs.content) {
-      for (const token of attrs.content.toLowerCase().split(/\s+/)) {
-        if (token) flags.add(token);
+  forEachStartTag(
+    cleanedHtml,
+    (tagName, attrText) => {
+      if (tagName !== 'meta') return;
+      const attrs = extractTagAttributes(attrText);
+      if ((attrs.name ?? '').toLowerCase() === 'flags' && attrs.content) {
+        for (const token of attrs.content.toLowerCase().split(/\s+/)) {
+          if (token) flags.add(token);
+        }
       }
-    }
-  });
+    },
+    { isXhtml: xhtml, skipRawTextBodies: true },
+  );
   return flags;
 }
 
@@ -198,6 +220,7 @@ function detectHtmlExclusion(
   relPath: string,
   cleanedHtml: string,
   flags: ReadonlySet<string>,
+  xhtml: boolean,
 ): ExclusionReason | undefined {
   const baseName = basename(relPath);
 
@@ -209,17 +232,45 @@ function detectHtmlExclusion(
     return 'manual';
   }
 
+  let hasJsTagOrAttr = false;
+  let hasEmbeddedOrMedia = false;
+  forEachStartTag(
+    cleanedHtml,
+    (tagName, attrText) => {
+      let attrs: Record<string, string> | undefined;
+      if (tagName === 'script') {
+        attrs = extractTagAttributes(attrText);
+        const scriptType = (attrs.type ?? '').trim().toLowerCase();
+        if (!INERT_SCRIPT_TYPES.has(scriptType)) {
+          hasJsTagOrAttr = true;
+        }
+      } else if (EMBEDDED_OR_MEDIA_TAGS.has(tagName)) {
+        hasEmbeddedOrMedia = true;
+      }
+
+      if (!hasJsTagOrAttr && /\bon[a-z]/i.test(attrText)) {
+        attrs ??= extractTagAttributes(attrText);
+        for (const key of Object.keys(attrs)) {
+          if (/^on[a-z]+$/.test(key)) {
+            hasJsTagOrAttr = true;
+            break;
+          }
+        }
+      }
+    },
+    { isXhtml: xhtml, skipRawTextBodies: true },
+  );
+
   if (
     flags.has('dom') ||
-    /<script\b(?![^>]*\btype\s*=\s*["']?(?:application\/(?:ld\+)?json|text\/plain|importmap)\b)/i.test(cleanedHtml) ||
-    hasInlineEventHandler(cleanedHtml) ||
+    hasJsTagOrAttr ||
     /\bjavascript:/i.test(cleanedHtml) ||
     /\breftest-wait\b/i.test(cleanedHtml)
   ) {
     return 'javascript';
   }
 
-  if (/<(?:iframe|frame|frameset|object|embed|applet|video|audio|canvas|portal|fencedframe)\b/i.test(cleanedHtml)) {
+  if (hasEmbeddedOrMedia) {
     return 'embedded-or-media';
   }
 
@@ -393,6 +444,7 @@ export function importWptSuite(
   const candidates = walkCandidates(wptRoot);
 
   const htmlCache = new Map<string, string>();
+  const reftestFiles = new Set<string>();
   const refTargets = new Set<string>();
 
   for (const relPath of candidates) {
@@ -405,9 +457,15 @@ export function importWptSuite(
     const html = decodeWptDocument(bytes, { isXhtml: xhtmlDoc, headersContent });
     if (html === undefined) continue;
     htmlCache.set(relPath, html);
-    for (const refHref of extractRefLinks(html)) {
-      const target = resolveRefTarget(relPath, refHref);
-      if (target) refTargets.add(target);
+    const cleanedHtml = stripHtmlComments(html, { isXhtml: xhtmlDoc });
+    const refs = extractRefLinks(cleanedHtml, xhtmlDoc);
+    if (refs.length > 0) {
+      reftestFiles.add(relPath);
+      const docBaseUrl = resolveDocumentBaseUrl(relPath, cleanedHtml, xhtmlDoc);
+      for (const refHref of refs) {
+        const target = resolveRefTarget(docBaseUrl, refHref);
+        if (target) refTargets.add(target);
+      }
     }
   }
 
@@ -443,8 +501,7 @@ export function importWptSuite(
       skippedSupport++;
       continue;
     }
-    const refs = extractRefLinks(html);
-    const hasMatchOrMismatch = refs.length > 0;
+    const hasMatchOrMismatch = reftestFiles.has(relPath);
 
     if (refTargets.has(relPath) && !hasMatchOrMismatch) {
       skippedSupport++;
@@ -460,7 +517,8 @@ export function importWptSuite(
       excluded.manual++;
       continue;
     }
-    const cleanedHtml = stripHtmlComments(html, { isXhtml: isXhtml(relPath) });
+    const xhtml = isXhtml(relPath);
+    const cleanedHtml = stripHtmlComments(html, { isXhtml: xhtml });
     if (/testharness(?:report)?\.js/i.test(cleanedHtml)) {
       excluded.testharness++;
       continue;
@@ -482,8 +540,8 @@ export function importWptSuite(
       continue;
     }
 
-    const flags = extractMetaFlags(cleanedHtml);
-    const htmlExclusion = detectHtmlExclusion(relPath, cleanedHtml, flags);
+    const flags = extractMetaFlags(cleanedHtml, xhtml);
+    const htmlExclusion = detectHtmlExclusion(relPath, cleanedHtml, flags, xhtml);
     if (htmlExclusion) {
       excluded[htmlExclusion]++;
       continue;
@@ -511,7 +569,6 @@ export function importWptSuite(
     }
 
     const caseHtml = stripWptHarnessLinks(html);
-    const xhtml = isXhtml(relPath);
     const inertControl = stripAuthorCss(caseHtml, { isXhtml: xhtml });
     const contentType: WptCase['contentType'] = xhtml
       ? 'application/xhtml+xml; charset=utf-8'
