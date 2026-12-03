@@ -2,7 +2,7 @@
   "environment": {
     "chromium": "156.0.8078.4",
     "pdfjs": "6.4.299",
-    "comparator": "5",
+    "comparator": "6",
     "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
   },
   "versions": {
