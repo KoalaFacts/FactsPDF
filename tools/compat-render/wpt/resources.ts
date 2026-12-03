@@ -6,24 +6,104 @@ import { extractTagAttributes, stripHtmlComments } from './features.ts';
 const MAX_STYLESHEET_DEPTH = 16;
 const WPT_HARNESS_LINK_RELS = new Set(['match', 'mismatch', 'reviewer']);
 
+const ENTITY_MAP: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&apos;': "'",
+};
+
+function findTagEnd(html: string, start: number): number {
+  let quote: '"' | "'" | undefined;
+  for (let i = start + 1; i < html.length; i++) {
+    const ch = html[i];
+    if (quote) {
+      if (ch === quote) quote = undefined;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '>') {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function isTagNameBoundary(ch: string | undefined): boolean {
+  return ch === undefined || ch === '>' || ch === '/' || /\s/.test(ch);
+}
+
+function removeStyleAttributesFromTag(tagSource: string): string {
+  const nameMatch = tagSource.match(/^<([a-zA-Z][a-zA-Z0-9:-]*)(?=[\s/>])/);
+  if (!nameMatch) return tagSource;
+  const headerLen = nameMatch[0].length;
+  const body = tagSource.slice(headerLen, -1);
+  if (!/style/i.test(body)) return tagSource;
+
+  const attrRe = /(\s+)([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g;
+  let result = '';
+  let last = 0;
+  let changed = false;
+  let match: RegExpExecArray | null;
+  while ((match = attrRe.exec(body)) !== null) {
+    if (match[2].toLowerCase() === 'style') {
+      result += body.slice(last, match.index);
+      last = match.index + match[0].length;
+      changed = true;
+    }
+  }
+  if (!changed) return tagSource;
+  result += body.slice(last);
+  return `<${nameMatch[1]}${result}>`;
+}
+
 export function stripWptHarnessLinks(html: string): string {
-  return html.replace(/<!--[\s\S]*?-->|<link\b([^<>]*?)>/gi, (full, attrText?: string) => {
-    if (attrText === undefined) return full;
-    const attrs = extractTagAttributes(attrText);
-    const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
-    if (relTokens.length === 0) return full;
-    return relTokens.every((tok) => WPT_HARNESS_LINK_RELS.has(tok)) ? '' : full;
-  });
+  let out = '';
+  let at = 0;
+  while (at < html.length) {
+    const lt = html.indexOf('<', at);
+    if (lt < 0) {
+      out += html.slice(at);
+      break;
+    }
+    out += html.slice(at, lt);
+
+    if (html.startsWith('<!--', lt)) {
+      const end = html.indexOf('-->', lt + 4);
+      if (end < 0) {
+        out += html.slice(lt);
+        break;
+      }
+      out += html.slice(lt, end + 3);
+      at = end + 3;
+      continue;
+    }
+
+    const gt = findTagEnd(html, lt);
+    if (gt < 0) {
+      out += html.slice(lt);
+      break;
+    }
+
+    const tag = html.slice(lt, gt + 1);
+    if (html.slice(lt, lt + 5).toLowerCase() === '<link' && isTagNameBoundary(html[lt + 5])) {
+      const attrs = extractTagAttributes(html.slice(lt + 5, gt));
+      const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+      if (relTokens.length > 0 && relTokens.every((tok) => WPT_HARNESS_LINK_RELS.has(tok))) {
+        at = gt + 1;
+        continue;
+      }
+    }
+
+    out += tag;
+    at = gt + 1;
+  }
+  return out;
 }
 
 function decodeAttrEntities(value: string): string {
-  return value
-    .replaceAll('&amp;', '&')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&apos;', "'");
+  return value.replace(/&(?:amp|lt|gt|quot|#39|apos);/g, (entity) => ENTITY_MAP[entity] ?? entity);
 }
 
 function isIgnoredScheme(ref: string): boolean {
@@ -129,21 +209,64 @@ function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'ass
 }
 
 export function stripAuthorCss(html: string): string {
-  let out = html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
-  out = out.replace(/<\?xml-stylesheet\b[^>]*\?>/gi, '');
-  out = out.replace(/<link\b([^<>]*?)>/gi, (full, attrText: string) => {
-    const attrs = extractTagAttributes(attrText);
-    const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
-    return relTokens.includes('stylesheet') ? '' : full;
-  });
-  out = out.replace(/<([a-zA-Z][a-zA-Z0-9:-]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^"'<>])*)>/g, (full, tag: string, rest: string) => {
-    if (!/\bstyle\s*=/i.test(rest)) return full;
-    const strippedRest = rest.replace(
-      /(\s+)([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g,
-      (attrMatch, _ws: string, name: string) => (name.toLowerCase() === 'style' ? '' : attrMatch),
-    );
-    return `<${tag}${strippedRest}>`;
-  });
+  const lowerHtml = html.toLowerCase();
+  let out = '';
+  let at = 0;
+
+  while (at < html.length) {
+    const lt = html.indexOf('<', at);
+    if (lt < 0) {
+      out += html.slice(at);
+      break;
+    }
+    out += html.slice(at, lt);
+
+    if (html.startsWith('<!--', lt)) {
+      const end = html.indexOf('-->', lt + 4);
+      if (end < 0) {
+        out += html.slice(lt);
+        break;
+      }
+      out += html.slice(lt, end + 3);
+      at = end + 3;
+      continue;
+    }
+
+    if (lowerHtml.startsWith('<?xml-stylesheet', lt) && (html[lt + 16] === '?' || /\s/.test(html[lt + 16] ?? ''))) {
+      const end = html.indexOf('?>', lt + 2);
+      if (end < 0) break;
+      at = end + 2;
+      continue;
+    }
+
+    const gt = findTagEnd(html, lt);
+    if (gt < 0) {
+      out += html.slice(lt);
+      break;
+    }
+
+    if (lowerHtml.startsWith('<style', lt) && isTagNameBoundary(html[lt + 6])) {
+      const closeStart = lowerHtml.indexOf('</style', gt + 1);
+      if (closeStart < 0) break;
+      const closeGt = html.indexOf('>', closeStart + 7);
+      if (closeGt < 0) break;
+      at = closeGt + 1;
+      continue;
+    }
+
+    if (lowerHtml.startsWith('<link', lt) && isTagNameBoundary(html[lt + 5])) {
+      const attrs = extractTagAttributes(html.slice(lt + 5, gt));
+      const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+      if (relTokens.includes('stylesheet')) {
+        at = gt + 1;
+        continue;
+      }
+    }
+
+    out += removeStyleAttributesFromTag(html.slice(lt, gt + 1));
+    at = gt + 1;
+  }
+
   return out;
 }
 

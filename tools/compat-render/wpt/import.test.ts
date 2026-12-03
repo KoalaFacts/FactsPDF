@@ -111,7 +111,7 @@ test('importWptSuite classifies reftest, print-reftest, visual, skips refs/suppo
     });
     assert.equal(first.manifest.counts.excludedTotal, 13);
     assert.deepEqual(first.manifest.byFeature, {
-      'atrule.page': ['wpt/css/css-page/margin-001-print.html'],
+      'atrule.@page': ['wpt/css/css-page/margin-001-print.html'],
       'css.flex-direction': ['wpt/css/css-flexbox/flex-row-001.xht'],
     });
     assert.deepEqual(first.cases.map((c) => [c.name, c.contentType, c.kind]), [
@@ -125,7 +125,7 @@ test('importWptSuite classifies reftest, print-reftest, visual, skips refs/suppo
     assert.doesNotMatch(first.cases[1].html, /rel=["']match["']/i);
     assert.ok(first.cases[0].inertControl);
     assert.doesNotMatch(first.cases[0].inertControl!, /<style/i);
-    assert.equal(first.cases[3].inertControl, undefined);
+    assert.equal(first.cases[3].inertControl, first.cases[3].html);
     assert.deepEqual(
       first.cases.map((c) => c.hash),
       second.cases.map((c) => c.hash),

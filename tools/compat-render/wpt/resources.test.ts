@@ -100,3 +100,38 @@ test('collectWptResources discovers nested imports, fonts, images, and blocks tr
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('nested WPT stylesheets referencing same relative name preserve distinct canonical URLs and single-pass entity decode', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-collision-'));
+  try {
+    mkdirSync(join(root, 'css/test/support'), { recursive: true });
+    writeFileSync(join(root, 'css/test/a.css'), 'p { color: red; }\n');
+    writeFileSync(join(root, 'css/test/support/a.css'), 'p { color: green; }\n');
+    writeFileSync(join(root, 'css/test/support/b.css'), '@import "a.css";\n');
+    writeFileSync(join(root, 'css/test/ok&lt;.png'), Buffer.from('png'));
+
+    const html = `<!doctype html>
+    <head>
+      <link rel="stylesheet" href="a.css">
+      <link rel="stylesheet" href="support/b.css">
+    </head>
+    <body>
+      <!-- <style>ignored</style> -->
+      <img src="ok&amp;lt;.png">
+    </body>`;
+
+    const { resources } = collectWptResources(root, 'css/test/page.html', html);
+    const urls = resources.map((r) => `${r.kind}:${r.name}:${r.url}`);
+    assert.deepEqual(urls, [
+      'image:ok&lt;.png:/css/test/ok&lt;.png',
+      'stylesheet:a.css:/css/test/a.css',
+      'stylesheet:a.css:/css/test/support/a.css',
+      'stylesheet:support/b.css:/css/test/support/b.css',
+    ]);
+
+    const commentHtml = stripWptHarnessLinks('<!<!---><link rel="match" href="ref.html"><p>ok</p>');
+    assert.equal(commentHtml, '<!<!---><p>ok</p>');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

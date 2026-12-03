@@ -168,9 +168,12 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
     c.control !== undefined
       ? await runSide(activeBrowser, `${c.name}#control`, c.control, c.resources, false, undefined)
       : undefined;
+  const inertSameAsMain = inertControlHtml !== undefined && inertControlHtml === mainSide.html;
   const inertChromeKey =
     inertControlHtml !== undefined
-      ? activeBrowser.pageKey(inertControlHtml, c.resources, printOptions)
+      ? inertSameAsMain
+        ? mainSide.chromeKey
+        : activeBrowser.pageKey(inertControlHtml, c.resources, printOptions)
       : undefined;
 
   const mainDigest = digestRendered(mainSide.rendered);
@@ -224,10 +227,11 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
 
   if (verdict === undefined) {
     compared++;
+    const needSeparateInertPrint = inertControlHtml !== undefined && !inertSameAsMain;
     const [mainChrome, controlChrome, inertChrome] = await Promise.all([
       activeBrowser.print(mainSide.html, c.resources, printOptions),
       controlSide ? activeBrowser.print(controlSide.html, c.resources) : Promise.resolve(undefined),
-      inertControlHtml !== undefined
+      needSeparateInertPrint
         ? activeBrowser.print(inertControlHtml, c.resources, printOptions)
         : Promise.resolve(undefined),
     ]);
@@ -245,7 +249,7 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
       mainChrome !== undefined &&
       (mainSide.rendered.kind === 'pdf' || controlSide !== undefined || inertControlHtml !== undefined);
     const needControlRaster = controlSide !== undefined && controlChrome !== undefined;
-    const needInertRaster = inertControlHtml !== undefined && inertChrome !== undefined;
+    const needInertRaster = needSeparateInertPrint && inertChrome !== undefined;
 
     const [mainChromePages, mainFactsPages, controlChromePages, controlFactsPages, inertChromePages] = await Promise.all([
       needMainRaster ? rasterIfNeeded(activeBrowser, mainChrome) : Promise.resolve(mainChrome !== undefined ? [] : undefined),
@@ -282,7 +286,10 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
                 pages: controlFactsPages,
               }
             : undefined,
-          inertCheck: inertControlHtml !== undefined ? { chromium: inertChromePages } : undefined,
+          inertCheck:
+            inertControlHtml !== undefined
+              ? { chromium: inertSameAsMain ? mainChromePages : inertChromePages }
+              : undefined,
         });
 
     if (verdict.outcome !== 'crash' && verdict.outcome !== 'timeout' && verdict.outcome !== 'no judge') {

@@ -13,6 +13,7 @@ interface KnownSpecNames {
   propertiesDesc: string[];
   atRulesDesc: string[];
   functionsDesc: string[];
+  selectorByBareName: Map<string, string>;
 }
 
 let cachedNames: KnownSpecNames | undefined;
@@ -33,11 +34,22 @@ function getKnownSpecNames(): KnownSpecNames {
     const clean = f.name.replace(/\(\)$/, '').toLowerCase();
     if (/^[a-z0-9-]+$/.test(clean)) funcs.add(clean);
   }
+  const selectorByBareName = new Map<string, string>();
+  for (const s of css.selectors ?? []) {
+    const canonical = s.name.toLowerCase();
+    const bare = canonical.replace(/^:+/, '').replace(/\(\)$/, '');
+    if (!bare) continue;
+    const prev = selectorByBareName.get(bare);
+    if (!prev || (!prev.startsWith('::') && canonical.startsWith('::'))) {
+      selectorByBareName.set(bare, canonical);
+    }
+  }
   const byLengthDesc = (a: string, b: string): number => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0);
   cachedNames = {
     propertiesDesc: [...props].sort(byLengthDesc),
     atRulesDesc: [...atRules].sort(byLengthDesc),
     functionsDesc: [...funcs].sort(byLengthDesc),
+    selectorByBareName,
   };
   return cachedNames;
 }
@@ -45,7 +57,20 @@ function getKnownSpecNames(): KnownSpecNames {
 const KNOWN_FUNCTION_PREFIXES = ['transform-', 'filter-', 'color-', 'image-', 'shape-', 'gradient-', 'math-'] as const;
 
 export function stripHtmlComments(html: string): string {
-  return html.replace(/<!--[\s\S]*?-->/g, '');
+  let out = '';
+  let at = 0;
+  while (at < html.length) {
+    const start = html.indexOf('<!--', at);
+    if (start < 0) {
+      out += html.slice(at);
+      break;
+    }
+    out += html.slice(at, start);
+    const end = html.indexOf('-->', start + 4);
+    if (end < 0) break;
+    at = end + 3;
+  }
+  return out;
 }
 
 export function extractTagAttributes(attrText: string): Record<string, string> {
@@ -85,7 +110,7 @@ function matchLongestPrefix(value: string, candidatesDesc: readonly string[]): s
 }
 
 export function featuresFromHelpLinks(urls: readonly string[]): string[] {
-  const { propertiesDesc, atRulesDesc, functionsDesc } = getKnownSpecNames();
+  const { propertiesDesc, atRulesDesc, functionsDesc, selectorByBareName } = getKnownSpecNames();
   const out = new Set<string>();
 
   for (const rawUrl of urls) {
@@ -116,8 +141,8 @@ export function featuresFromHelpLinks(urls: readonly string[]): string[] {
     }
 
     if (fragment.startsWith('at-ruledef-')) {
-      const atRule = fragment.slice('at-ruledef-'.length).replace(/[^a-z0-9-]/g, '');
-      if (atRule) out.add(`atrule.${atRule}`);
+      const atRule = fragment.slice('at-ruledef-'.length).replace(/^@+/, '').replace(/[^a-z0-9-]/g, '');
+      if (atRule) out.add(`atrule.@${atRule}`);
       continue;
     }
 
@@ -125,7 +150,7 @@ export function featuresFromHelpLinks(urls: readonly string[]): string[] {
       const rest = fragment.slice('descdef-'.length);
       const atRule = matchLongestPrefix(rest, atRulesDesc) ?? rest.match(/^([a-z0-9-]+?)-/)?.[1];
       if (atRule && /^[a-z0-9-]+$/.test(atRule)) {
-        out.add(`atrule.${atRule}`);
+        out.add(`atrule.@${atRule}`);
       }
       continue;
     }
@@ -149,13 +174,17 @@ export function featuresFromHelpLinks(urls: readonly string[]): string[] {
         }
         if (/^[a-z0-9-]+$/.test(stripped)) fnName = stripped;
       }
-      if (fnName) out.add(`function.${fnName}`);
+      if (fnName) out.add(`function.${fnName}()`);
       continue;
     }
 
     if (fragment.startsWith('selectordef-')) {
-      const sel = fragment.slice('selectordef-'.length).replace(/[^a-z0-9-]/g, '');
-      if (sel) out.add(`selector.${sel}`);
+      const rawSel = fragment.slice('selectordef-'.length).replace(/^:+/, '').replace(/\(\)$/, '');
+      const clean = rawSel.replace(/[^a-z0-9-]/g, '');
+      if (clean) {
+        const canonical = selectorByBareName.get(clean) ?? `:${clean}`;
+        out.add(`selector.${canonical}`);
+      }
       continue;
     }
 

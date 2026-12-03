@@ -368,8 +368,7 @@ export function importWptSuite(
     }
 
     const caseHtml = stripWptHarnessLinks(html);
-    const strippedHtml = stripAuthorCss(caseHtml);
-    const inertControl = strippedHtml !== caseHtml ? strippedHtml : undefined;
+    const inertControl = stripAuthorCss(caseHtml);
     const contentType: WptCase['contentType'] = isXhtml(relPath)
       ? 'application/xhtml+xml; charset=utf-8'
       : 'text/html; charset=utf-8';
@@ -381,7 +380,7 @@ export function importWptSuite(
       relPath,
       contentType,
       caseHtml,
-      inertControl ?? '',
+      inertControl,
       hashWptResources(resources, resourceDigestCache),
     );
 
@@ -391,7 +390,7 @@ export function importWptSuite(
       urlPath: relPath,
       contentType,
       rawDocument: true,
-      ...(inertControl !== undefined ? { inertControl } : {}),
+      inertControl,
       resources,
       hash: caseHash,
       spec,

@@ -296,18 +296,19 @@ export class Chromium {
       const baseUrl = documentRoute?.url ?? `${ORIGIN}/`;
       const resourceMap = new Map<string, string>();
       for (const resource of resources) {
-        resourceMap.set(resource.name, resource.path);
-        try {
-          resourceMap.set(new URL(resource.name, baseUrl).href, resource.path);
-        } catch {
-          // Ignore non-URL resource names.
-        }
         if (resource.url) {
           try {
             resourceMap.set(new URL(resource.url, `${ORIGIN}/`).href, resource.path);
           } catch {
             // Ignore malformed URLs.
           }
+          continue;
+        }
+        resourceMap.set(resource.name, resource.path);
+        try {
+          resourceMap.set(new URL(resource.name, baseUrl).href, resource.path);
+        } catch {
+          // Ignore non-URL resource names.
         }
       }
 

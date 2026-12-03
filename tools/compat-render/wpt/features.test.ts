@@ -16,7 +16,7 @@ test('extractHelpLinks parses attribute order, quotes, and ignores HTML comments
   ]);
 });
 
-test('featuresFromHelpLinks maps propdef, valdef, at-ruledef, funcdef, selectordef, and HTML anchors', () => {
+test('featuresFromHelpLinks maps propdef, valdef, at-ruledef, funcdef, selectordef, and HTML anchors to canonical IDs', () => {
   const features = featuresFromHelpLinks([
     'https://drafts.csswg.org/css-align/#propdef-row-gap',
     'https://drafts.csswg.org/css-align/#valdef-align-content-space-between',
@@ -25,20 +25,22 @@ test('featuresFromHelpLinks maps propdef, valdef, at-ruledef, funcdef, selectord
     'https://drafts.csswg.org/css-values-4/#funcdef-calc',
     'https://drafts.csswg.org/css-transforms-1/#funcdef-transform-rotate',
     'https://drafts.csswg.org/selectors-4/#selectordef-has',
+    'https://drafts.csswg.org/css-pseudo-4/#selectordef-before',
     'https://html.spec.whatwg.org/multipage/#the-details-element',
     'https://html.spec.whatwg.org/multipage/#attr-input-checked',
     'https://drafts.csswg.org/css-flexbox/#flex-direction-property',
   ]);
 
   assert.deepEqual(features, [
-    'atrule.page',
+    'atrule.@page',
     'attr.checked',
     'css.align-content',
     'css.row-gap',
-    'function.calc',
-    'function.rotate',
+    'function.calc()',
+    'function.rotate()',
     'html.details',
-    'selector.has',
+    'selector.::before',
+    'selector.:has()',
   ]);
 });
 
