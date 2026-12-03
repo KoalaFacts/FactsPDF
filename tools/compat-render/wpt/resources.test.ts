@@ -617,3 +617,35 @@ test('collectWptResources, stripAuthorCss, and stripWptHarnessLinks decode attri
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('extractSrcsetUrls preserves commas inside URLs/parens and stripAuthorCss strips unclosed HTML style/> to EOF', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-srcset-style-'));
+  try {
+    mkdirSync(join(root, 'css/test/support'), { recursive: true });
+    writeFileSync(join(root, 'css/test/support/a,b.png'), Buffer.from('png1'));
+    writeFileSync(join(root, 'css/test/support/c,d.png'), Buffer.from('png2'));
+
+    assert.deepEqual(
+      collectWptResources(root, 'css/test/s1.html', '<img srcset="support/a,b.png 1x, support/c,d.png 2x">').resources.map(
+        (r) => `${r.kind}:${r.name}`,
+      ),
+      ['image:support/a,b.png', 'image:support/c,d.png'],
+    );
+    assert.deepEqual(
+      collectWptResources(
+        root,
+        'css/test/s2.html',
+        '<source srcset="support/a,b.png, support/c,d.png (1,2) 2x">',
+      ).resources.map((r) => `${r.kind}:${r.name}`),
+      ['image:support/a,b.png', 'image:support/c,d.png'],
+    );
+
+    assert.equal(stripAuthorCss('<p>test</p><style/>p { color:red }'), '<p>test</p>');
+    assert.equal(
+      stripAuthorCss('<html xmlns="http://www.w3.org/1999/xhtml"><head><style/></head><body><p>test</p></body></html>'),
+      '<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body><p>test</p></body></html>',
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

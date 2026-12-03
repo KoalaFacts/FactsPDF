@@ -550,12 +550,67 @@ function extractCssUrls(text: string): string[] {
   return urls;
 }
 
+function isAsciiWhitespace(ch: string | undefined): boolean {
+  return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f';
+}
+
 function extractSrcsetUrls(srcset: string): string[] {
   const urls: string[] = [];
-  for (const part of srcset.split(',')) {
-    const candidate = part.trim().split(/\s+/)[0];
-    if (candidate) urls.push(candidate);
+  let position = 0;
+
+  while (position < srcset.length) {
+    while (position < srcset.length && (isAsciiWhitespace(srcset[position]) || srcset[position] === ',')) {
+      position++;
+    }
+    if (position >= srcset.length) break;
+
+    const urlStart = position;
+    while (position < srcset.length && !isAsciiWhitespace(srcset[position])) {
+      position++;
+    }
+    let url = srcset.slice(urlStart, position);
+
+    if (url.endsWith(',')) {
+      url = url.replace(/,+$/, '');
+      if (url) urls.push(url);
+      continue;
+    }
+
+    if (url) urls.push(url);
+
+    while (position < srcset.length && isAsciiWhitespace(srcset[position])) {
+      position++;
+    }
+
+    let state: 'in-descriptor' | 'in-parens' | 'after-descriptor' = 'in-descriptor';
+    while (position < srcset.length) {
+      const ch = srcset[position];
+      if (state === 'in-descriptor') {
+        if (ch === ',') {
+          position++;
+          break;
+        }
+        if (ch === '(') {
+          state = 'in-parens';
+        } else if (isAsciiWhitespace(ch)) {
+          state = 'after-descriptor';
+        }
+        position++;
+      } else if (state === 'in-parens') {
+        if (ch === ')') {
+          state = 'in-descriptor';
+        }
+        position++;
+      } else {
+        if (isAsciiWhitespace(ch)) {
+          position++;
+        } else {
+          state = 'in-descriptor';
+        }
+      }
+    }
   }
+
   return urls;
 }
 
@@ -788,10 +843,6 @@ export function stripAuthorCss(html: string, options: { isXhtml?: boolean } = {}
       const closing = findClosingTagEnd(lowerHtml, 'style', gt + 1, xhtml);
       if (closing) {
         at = closing.closeEnd;
-        continue;
-      }
-      if (isSelfClosingTag(html, lt + 6, gt)) {
-        at = gt + 1;
         continue;
       }
       break;
