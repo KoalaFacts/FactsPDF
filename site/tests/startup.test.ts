@@ -50,6 +50,7 @@ test('production template mounts computed report, score, and reactive table with
   const document = window.document;
   assert.equal(document.querySelector('[role="alert"]')?.textContent, undefined);
   assert.equal(document.querySelector('[data-score]')?.textContent, `${(report.summary.score * 100).toFixed(1)}%`);
+  assert.equal(document.querySelector('[data-total]')?.textContent, `${report.summary.featuresVerified} / ${report.summary.featuresInScore}`);
   assert.equal(document.querySelector('[data-feature-count]')?.textContent, String(report.summary.featuresTotal));
   assert.equal(document.querySelectorAll('.table-wrap tbody tr').length, 25);
 

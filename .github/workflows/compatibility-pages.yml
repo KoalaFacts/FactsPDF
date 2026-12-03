@@ -47,12 +47,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           dest="$RUNNER_TEMP/compat-grammar-differs"
           mkdir -p "$dest"
-          id="$RUN_ID"
-          if [ -z "$id" ]; then
-            id=$(gh run list --workflow compat-render-grammar.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          sha=$(git rev-parse HEAD)
+          id=""
+          if [ -n "$RUN_ID" ] && [ "$RUN_SHA" = "$sha" ]; then
+            id="$RUN_ID"
+          else
+            id=$(gh run list --workflow compat-render-grammar.yml --branch main --commit "$sha" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           fi
           if [ -n "$id" ]; then
             gh run download "$id" -n compat-grammar-differs -D "$dest"

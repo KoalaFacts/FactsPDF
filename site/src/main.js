@@ -274,8 +274,8 @@ function Tracker(data) {
         </div>
         <div class="metric-card">
           <span class="metric-label">${() => t('已验证特性', 'Features verified')}</span>
-          <strong class="metric-value" data-total>${summary.featuresInScore} / ${summary.featuresTotal}</strong>
-          <small>${() => `${summary.featuresVerified} ${t('项已测语法', 'grammar verified')} · ${summary.featuresUnverified} ${t('项待补语法', 'unverified')}`}</small>
+          <strong class="metric-value" data-total>${summary.featuresVerified} / ${summary.featuresInScore}</strong>
+          <small>${() => `${summary.featuresUnverified} ${t('项未验证计 0 分', 'unverified (score 0)')} · ${summary.featuresTotal} ${t('项标准特性总计', 'features total')}`}</small>
         </div>
         <div class="metric-card">
           <span class="metric-label">${() => t('静默差异 (differs)', 'Silent differences')}</span>
