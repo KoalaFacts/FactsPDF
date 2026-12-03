@@ -21,8 +21,10 @@ working in this repository.
   start, CLI option table or status become inaccurate. Keep the Can I Render
   link near the top.
 - For a new capability:
-  1. Add cases for it under `tests/compat/` and update its record in
-     `site/data/compatibility.json` (Can I Render) to what they show.
+  1. Add cases for it under `tests/compat/` and update the container baselines
+     under `compat/baseline/` / `compat/baseline/wpt/` (Can I Render builds
+     `data/report.json` directly from them; runtime/PDF items live in
+     `compat/product.json`).
   2. Add a note under the matching area in `docs/feature-notes.md`.
   3. Update the exact contract in the relevant `docs/` page, such as
      `docs/css-stylesheets.md`.

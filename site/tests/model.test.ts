@@ -1,96 +1,118 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { validateDataset, filterFeatures, counts, safeUrl, parseRoute, routeHash, pageSlice, csv } from '../src/model.ts';
+import { buildRepoReport } from '../scripts/report-source.ts';
+import {
+  STATUSES,
+  validateReport,
+  filterFeatures,
+  counts,
+  safeUrl,
+  parseRoute,
+  routeHash,
+  pageSlice,
+  csv,
+  formatPct,
+} from '../src/model.ts';
 
-// scripts/validate.ts locks every byte of the snapshot, so these tests pin only what a wrong edit could
-// change without meaning to: identities, totals, provenance and the search model. Row wording is not pinned.
-const dataset = JSON.parse(readFileSync(new URL('../data/compatibility.json', import.meta.url), 'utf8'));
-const row = (id: string) => dataset.features.find((feature: { id: string }) => feature.id === id);
+const report = validateReport(buildRepoReport());
 
-test('the snapshot keeps its 418 records, totals and accepted names', () => {
-  assert.equal(validateDataset(dataset).features.length, 418);
-  assert.deepEqual(counts(dataset.features), { full: 86, partial: 304, none: 23, unknown: 3, na: 2 });
-  assert.equal(dataset.accepted_css_property_count, 422);
-  assert.equal(dataset.accepted_html_tag_count, 38);
-  assert.equal(dataset.commit_url, `https://github.com/KoalaFacts/FactsPDF/commit/${dataset.commit}`);
+test('measured report validates against computed score, status counts, product catalog, and uncounted project cases', () => {
+  assert.equal(report.schemaVersion, 2);
+  assert.equal(report.features.length, report.summary.featuresTotal);
+  assert.deepEqual(counts(report.features), report.summary.statusCounts);
+  assert.equal(report.product.length, 36);
+  assert.equal(report.wptSpecs.length, 68);
+  assert.equal(report.projectCases.uncounted, true);
+  assert.equal(report.projectCases.cases, 1062);
+  assert.ok(report.summary.featuresInScore > 0 && report.summary.featuresNoEffect > 0);
+  assert.ok(report.summary.score > 0 && report.summary.score < 1);
+  assert.ok(STATUSES.every((s) => typeof report.summary.statusCounts[s] === 'number'));
 });
-test('every record names its audit date and evidence, and partial or rejected support states its limits', () => {
-  for (const feature of dataset.features) {
-    assert.match(feature.last_audited_date, /^\d{4}-\d{2}-\d{2}$/, feature.id);
-    assert.ok(feature.last_audited_date <= dataset.audited_at, `${feature.id} is audited after the snapshot`);
-    assert.equal(feature.introduced_release, null, `${feature.id} must not claim a release`);
-    if (feature.status === 'partial' || feature.status === 'none')
-      assert.ok(feature.limitations.trim(), `${feature.id} must say what is missing`);
+
+test('no feature marked full has non-passing grammar cases, unexpanded grammar, or WPT failures', () => {
+  const fullFeatures = report.features.filter((f: any) => f.status === 'full');
+  assert.ok(fullFeatures.length > 0);
+  for (const f of fullFeatures) {
+    assert.equal(f.differsCount, 0, f.id);
+    assert.equal(f.refusedCount, 0, f.id);
+    assert.equal(f.blockedCount, 0, f.id);
+    assert.equal(f.notGeneratedReasons.length, 0, f.id);
+    assert.equal(f.wpt.same, f.wpt.total, f.id);
   }
 });
-test('no full record claims a capability the engine rejects', () => {
-  assert.equal(filterFeatures(dataset.features, { q: 'rowspan', status: 'full' }).length, 0);
-  assert.equal(row('css.position').status === 'full', false);
-  assert.deepEqual(filterFeatures(dataset.features, { category: 'HTML元素', status: 'full' }).map((f: { id: string }) => f.id),
-    ['html.noscript', 'html.title', 'html.track']);
-});
-test('missing evidence, unknown status, duplicate IDs, bad parents and categories are rejected', () => {
-  const mutators = [d=>d.features[0].status='planned', d=>d.features[1].id=d.features[0].id,
-    d=>d.features[0].parent_id='missing', d=>d.features[0].sources=[], d=>d.categories['HTML元素']++,
-    d=>d.features[0].sources=['javascript:alert(1)'], d=>d.features[0].last_audited_commit='not-sha'];
-  for (const mutate of mutators) { const d=structuredClone(dataset); mutate(d); assert.throws(()=>validateDataset(d)); }
-});
-test('search matches literal property and Chinese limitations without regex execution', () => {
-  assert(filterFeatures(dataset.features,{q:'width'}).some(f=>f.id==='css.width'));
-  assert(filterFeatures(dataset.features,{q:'中文'}).length > 0);
-  assert.equal(filterFeatures(dataset.features,{q:'[a+*'}).length,0);
-  assert(filterFeatures(dataset.features,{q:'BORDER-STYLE'}).some(f=>f.id==='css.border-style'));
-});
-test('category / status / known milestone combine; plans never become supported', () => {
-  const result=filterFeatures(dataset.features,{category:'CSS属性',status:'partial',milestone:'M6'});
-  assert(result.length > 0);
-  assert(result.every(f=>f.category==='CSS属性'&&f.status==='partial'&&f.introduced_milestone==='M6'));
-  assert.equal(filterFeatures(dataset.features,{milestone:'unknown'}).length,361);
-});
-test('source links permit HTTPS only without credentials', () => {
-  assert.equal(safeUrl('javascript:alert(1)'),null);
-  assert.equal(safeUrl('data:text/html,<script>'),null);
-  assert.equal(safeUrl('//example.com'),null);
-  assert.equal(safeUrl('https://a:b@example.com'),null);
-  assert.equal(safeUrl('https://github.com/KoalaFacts/FactsPDF'), 'https://github.com/KoalaFacts/FactsPDF');
-});
-test('shareable URL is roundtrippable; unknown options normalize safely', () => {
-  const s={q:'颜色 & width',category:'CSS属性',status:'partial',milestone:'M6',feature:'css.width',page:2};
-  assert.deepEqual(parseRoute(routeHash(s),dataset),s);
-  const bad=parseRoute('#status=green&category=bad&milestone=v9&feature=evil&page=-2',dataset);
-  assert.equal(bad.status,'all'); assert.equal(bad.category,'all'); assert.equal(bad.page,1);
-  assert.equal(bad.milestone,'all'); assert.equal(bad.feature,'');
-});
-test('pagination clamps invalid positions and returns stable original records', () => {
-  const p=pageSlice(dataset.features,999,25);
-  assert.equal(p.page,17); assert.equal(p.totalPages,17); assert.equal(p.items.length,18);
-  const empty=pageSlice([],5,25);assert.deepEqual(empty,{page:1,totalPages:1,items:[]});
-});
-test('CSV neutralizes spreadsheet formulas and quotes multi-line values', () => {
-  const f={...dataset.features[0], feature:'=HYPERLINK("bad")',scope:'a,b\nc'};
-  const output=csv([f]);
-  assert(output.includes("'=HYPERLINK"));assert(output.includes('"a,b\nc"'));
-  assert(output.includes(f.last_audited_commit));
+
+test('corrupted status counts, score drift, unsafe URLs, and counted project cases are rejected', () => {
+  const mutators = [
+    (d: any) => { d.schemaVersion = 1; },
+    (d: any) => { d.features[0].status = 'planned'; },
+    (d: any) => { d.features[1].id = d.features[0].id; },
+    (d: any) => { d.summary.score += 0.1; },
+    (d: any) => { d.summary.statusCounts.full++; },
+    (d: any) => { d.projectCases.uncounted = false; },
+    (d: any) => { d.product[0].tests = ['../escape.ts']; },
+  ];
+  for (const mutate of mutators) {
+    const copy = structuredClone(report);
+    mutate(copy);
+    assert.throws(() => validateReport(copy));
+  }
 });
 
-// Use a real ICU locale in a child process, not a patched String method.
-// Windows ignores LANG, so the child process cannot start in a Turkish locale there.
-test('ASCII identifier searches are case-insensitive with Turkish defaults', { skip: process.platform === 'win32' }, () => {
-  const moduleUrl=new URL('../src/model.ts',import.meta.url).href;
-  const script=`import {filterFeatures} from ${JSON.stringify(moduleUrl)}; console.log(JSON.stringify({locale:Intl.DateTimeFormat().resolvedOptions().locale,hits:filterFeatures([{id:'css.width',feature:'width'}],{q:'WIDTH'}).length}));`;
-  const result=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',script],{encoding:'utf8',env:{...process.env,LANG:'tr_TR.UTF-8',LC_ALL:'tr_TR.UTF-8'}}));
-  assert.match(result.locale,/^tr/);
-  assert.equal(result.hits,1);
+test('search matches feature IDs, diagnostic codes, and literal strings without regex execution', () => {
+  assert.ok(filterFeatures(report.features, { q: 'width' }).some((f: any) => f.id === 'css.width'));
+  assert.ok(filterFeatures(report.features, { q: 'FPDF1202' }).length > 0);
+  assert.equal(filterFeatures(report.features, { q: '[a+*' }).length, 0);
+  assert.ok(filterFeatures(report.features, { q: 'BORDER-STYLE' }).some((f: any) => f.id === 'css.border-style'));
 });
-test('unknown milestone matches null, omitted and empty values consistently', () => {
-  const base={...dataset.features[0]};delete base.introduced_milestone;
-  const rows=[base,{...base,introduced_milestone:null},{...base,introduced_milestone:''},{...base,introduced_milestone:'M6'}];
-  assert.deepEqual(filterFeatures(rows,{milestone:'unknown'}),rows.slice(0,3));
+
+test('URL helper permits HTTPS only without credentials', () => {
+  assert.equal(safeUrl('javascript:alert(1)'), null);
+  assert.equal(safeUrl('data:text/html,<script>'), null);
+  assert.equal(safeUrl('//example.com'), null);
+  assert.equal(safeUrl('https://a:b@example.com'), null);
+  assert.equal(safeUrl('https://github.com/KoalaFacts/FactsPDF'), 'https://github.com/KoalaFacts/FactsPDF');
 });
-test('literal all query survives route serialization while enum sentinels remain omitted', () => {
-  const route={q:'all',category:'all',status:'all',milestone:'all',feature:'',page:1};
-  assert.equal(routeHash(route),'#q=all');
-  assert.deepEqual(parseRoute(routeHash(route),dataset),route);
+
+test('shareable route round-trips and normalizes invalid values safely', () => {
+  const route = { q: 'width', section: 'features', area: 'css', status: 'partial', feature: 'css.width', page: 2 };
+  assert.deepEqual(parseRoute(routeHash(route), report), route);
+  const wptRoute = { q: '', section: 'wpt', area: 'all', status: 'all', feature: '', page: 1 };
+  assert.deepEqual(parseRoute(routeHash(wptRoute), report), wptRoute);
+  const bad = parseRoute('#section=bogus&area=bad&status=green&feature=nope&page=-3', report);
+  assert.equal(bad.section, 'features');
+  assert.equal(bad.area, 'all');
+  assert.equal(bad.status, 'all');
+  assert.equal(bad.feature, '');
+  assert.equal(bad.page, 1);
+});
+
+test('pagination clamps out-of-range pages cleanly', () => {
+  const expectedPages = Math.ceil(report.features.length / 25);
+  const p = pageSlice(report.features, 999, 25);
+  assert.equal(p.page, expectedPages);
+  assert.equal(p.totalPages, expectedPages);
+  assert.deepEqual(pageSlice([], 5, 25), { page: 1, totalPages: 1, items: [] });
+});
+
+test('CSV exports measured fields and neutralizes formula prefixes', () => {
+  const f = { ...report.features[0], name: '=HYPERLINK("bad")' };
+  const output = csv([f]);
+  assert.ok(output.includes("'=HYPERLINK"));
+  assert.ok(output.includes(f.id));
+  assert.equal(formatPct(0.5), '50.0%');
+  assert.equal(formatPct(null), '—');
+});
+
+test('ASCII identifier searches remain case-insensitive under Turkish locale', { skip: process.platform === 'win32' }, () => {
+  const moduleUrl = new URL('../src/model.ts', import.meta.url).href;
+  const script = `import {filterFeatures} from ${JSON.stringify(moduleUrl)}; console.log(JSON.stringify({locale:Intl.DateTimeFormat().resolvedOptions().locale,hits:filterFeatures([{id:'css.width',name:'width',area:'css',status:'partial'}],{q:'WIDTH'}).length}));`;
+  const result = JSON.parse(
+    execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+      encoding: 'utf8',
+      env: { ...process.env, LANG: 'tr_TR.UTF-8', LC_ALL: 'tr_TR.UTF-8' },
+    }),
+  );
+  assert.match(result.locale, /^tr/);
+  assert.equal(result.hits, 1);
 });

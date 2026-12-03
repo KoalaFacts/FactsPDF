@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkGaps, checkStatuses, isPassing, type Gap } from './gaps.ts';
+import { checkGaps, isPassing, type Gap } from './gaps.ts';
 import type { Verdict } from './judge.ts';
 
 test('blocked verdicts are never passing', () => {
@@ -47,22 +47,4 @@ test('checkGaps enforces shrinking list, code match, reason, and hard errors', (
     /FPDF1201/,
   );
   assert.match(checkGaps(new Map(), { 'a/x': { outcome: 'differs', reason: 'r' } })[0], /without a case/);
-});
-
-test('checkStatuses rejects failing full rows, blocked full rows, and all-passing none rows', () => {
-  const statuses = new Map([
-    ['a', 'full'],
-    ['b', 'none'],
-    ['c', 'partial'],
-  ]);
-  const ok = new Map<string, Verdict>([
-    ['a/1', { outcome: 'same' }],
-    ['b/1', { outcome: 'refused', code: 'FPDF1201', message: 'm' }],
-    ['c/1', { outcome: 'same' }],
-    ['c/2', { outcome: 'differs' }],
-  ]);
-  assert.deepEqual(checkStatuses(ok, statuses), []);
-  assert.equal(checkStatuses(new Map([['a/1', { outcome: 'differs', blocked: 'FPDF1202' }]]), statuses).length, 1);
-  assert.equal(checkStatuses(new Map([['b/1', { outcome: 'same' }]]), statuses).length, 1);
-  assert.equal(checkStatuses(new Map([['unknown/1', { outcome: 'same' }]]), statuses).length, 1);
 });

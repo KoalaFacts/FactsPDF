@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { readCases } from './cases.ts';
-import { checkGaps, checkStatuses, isPassing, type Gap } from './gaps.ts';
+import { checkGaps, isPassing, type Gap } from './gaps.ts';
 import type { Outcome, Verdict } from './judge.ts';
 
 export interface ShardEnvironment {
@@ -92,8 +92,7 @@ export function mergeShardOutputs(
   shards: readonly ShardOutput[],
   expectedCaseNames: readonly string[],
   gaps: Readonly<Record<string, Gap>>,
-  statuses: ReadonlyMap<string, string>,
-  options: { checkGapsAndStatuses?: boolean } = {},
+  options: { checkGaps?: boolean } = {},
 ): MergeResult {
   const counts = emptyCounts();
   const outcomes = new Map<string, Verdict>();
@@ -139,8 +138,8 @@ export function mergeShardOutputs(
     problems.push(`no judge rate ${pct}% (${counts.noJudge}/${counts.total}) exceeds 0.1% limit`);
   }
 
-  if (options.checkGapsAndStatuses !== false) {
-    problems.push(...checkGaps(outcomes, gaps), ...checkStatuses(outcomes, statuses));
+  if (options.checkGaps !== false) {
+    problems.push(...checkGaps(outcomes, gaps));
   } else {
     for (const [name, verdict] of outcomes) {
       if (verdict.outcome === 'crash' || verdict.outcome === 'timeout') {
@@ -190,14 +189,9 @@ if (import.meta.main) {
     existingGaps[name] = normalizeGap(entry);
   }
 
-  const snapshot = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8')) as {
-    features: { id: string; status: string }[];
-  };
-  const statuses = new Map<string, string>(snapshot.features.map((row) => [row.id, row.status]));
-
   const updateMode = Boolean(values['update-gaps']);
-  const result = mergeShardOutputs(shards, expectedCases, existingGaps, statuses, {
-    checkGapsAndStatuses: !updateMode,
+  const result = mergeShardOutputs(shards, expectedCases, existingGaps, {
+    checkGaps: !updateMode,
   });
 
   const c = result.counts;

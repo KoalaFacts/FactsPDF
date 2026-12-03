@@ -1,64 +1,95 @@
-import { sourceDigest, englishAudit } from './audit-english.ts';
-import { diagnosticEnglish } from './diagnostic-english.ts';
-
-export const auditFields = ['feature','scope','limitations','stage','applicability','planning_bucket','evidence_level','test_reference'];
-const han = /[\u3400-\u9fff]/u;
 const localeKey = 'factspdf.locale';
 
-export function readLocale(storage) {
-  try { return (storage ?? globalThis.localStorage)?.getItem(localeKey) === 'zh' ? 'zh' : 'en'; }
-  catch { return 'en'; }
-}
-export function saveLocale(locale, storage) {
-  try { (storage ?? globalThis.localStorage)?.setItem(localeKey, locale === 'zh' ? 'zh' : 'en'); }
-  catch { /* Storage can be unavailable; the page must still work. */ }
-}
-
-// Stable traversal of display prose only. IDs, status, provenance and code
-// examples are never translated. Keep the raw downloadable audit unchanged.
-export function collectAuditStrings(data) {
-  const values = new Set();
-  const add = value => { if (typeof value === 'string' && han.test(value)) values.add(value); };
-  for (const feature of data.features) for (const field of auditFields) add(feature[field]);
-  add(data.audit_method); add(data.css_inventory_note);
-  for (const drift of data.documentation_drift) add(drift.problem);
-  return [...values];
+export function readLocale(storage?: Storage | Pick<Storage, 'getItem'>): 'en' | 'zh' {
+  try {
+    return (storage ?? globalThis.localStorage)?.getItem(localeKey) === 'zh' ? 'zh' : 'en';
+  } catch {
+    return 'en';
+  }
 }
 
-export async function prepareTranslations(data) {
-  const source = collectAuditStrings(data);
-  // Bind the compact translation catalogue to the exact ordered source text,
-  // not to an engine version or to mutable feature-count heuristics.
-  if (!globalThis.crypto?.subtle) throw new Error('This browser cannot verify the English translation catalogue.');
-  const bytes = new TextEncoder().encode(JSON.stringify(source));
-  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
-    .map(value => value.toString(16).padStart(2, '0')).join('');
-  if (digest !== sourceDigest || source.length !== englishAudit.length)
-    throw new Error('English audit translations need updating for this snapshot.');
-  if (englishAudit.some(value => typeof value !== 'string' || !value.trim() || han.test(value)))
-    throw new Error('Invalid English audit translation.');
-  const translations = new Map(source.map((value, index) => [value, englishAudit[index]]));
-  // Some failure_code fields contain prose as well as identifiers. Translate
-  // their exact original wording for display, without touching the raw field.
-  for (const [original, display] of Object.entries(diagnosticEnglish)) {
-    if (!display.trim() || han.test(display) ||
-        JSON.stringify(original.match(/FPDF\d{4}(?:–\d{4})?/g)) !==
-        JSON.stringify(display.match(/FPDF\d{4}(?:–\d{4})?/g)))
-      throw new Error('Invalid English diagnostic translation.');
-    translations.set(original, display);
+export function saveLocale(locale: string, storage?: Storage | Pick<Storage, 'setItem'>): void {
+  try {
+    (storage ?? globalThis.localStorage)?.setItem(localeKey, locale === 'zh' ? 'zh' : 'en');
+  } catch {
+    /* Storage can be unavailable; the page must still work. */
   }
-  function translate(value) {
-    if (typeof value !== 'string' || !han.test(value)) return value;
-    if (!translations.has(value)) throw new Error(`Missing English audit translation: ${value}`);
-    return translations.get(value);
-  }
-  function validateTranslations(snapshot) {
-    for (const value of collectAuditStrings(snapshot)) translate(value);
-    for (const feature of snapshot.features) translate(feature.failure_code);
-  }
-  function englishFeature(feature) {
-    return { ...feature, ...Object.fromEntries(auditFields.map(field => [field, translate(feature[field])])) };
-  }
-  validateTranslations(data);
-  return { translate, validateTranslations, englishFeature };
 }
+
+export const statusLabels: Record<'en' | 'zh', Record<string, string>> = {
+  en: {
+    full: 'Full',
+    partial: 'Partial',
+    none: 'None',
+    unverified: 'Unverified',
+    'no-effect': 'No printed effect',
+  },
+  zh: {
+    full: '完全一致',
+    partial: '部分支持',
+    none: '不支持',
+    unverified: '未验证',
+    'no-effect': '无打印效应',
+  },
+};
+
+export const productStatusLabels: Record<'en' | 'zh', Record<string, string>> = {
+  en: {
+    full: 'Full within scope',
+    partial: 'Partial',
+    none: 'Unsupported',
+    unknown: 'Unverified',
+    na: 'Not applicable',
+  },
+  zh: {
+    full: '范围内完整支持',
+    partial: '部分支持',
+    none: '不支持',
+    unknown: '未验证',
+    na: '不适用',
+  },
+};
+
+export const areaLabels: Record<'en' | 'zh', Record<string, string>> = {
+  en: {
+    css: 'CSS properties',
+    html: 'HTML elements',
+    attr: 'HTML attributes',
+    selector: 'Selectors',
+    atrule: 'At-rules',
+    function: 'CSS functions',
+    script: 'Writing systems',
+  },
+  zh: {
+    css: 'CSS 属性',
+    html: 'HTML 元素',
+    attr: 'HTML 属性',
+    selector: '选择器',
+    atrule: 'At 规则',
+    function: 'CSS 函数',
+    script: '文字与书写系统',
+  },
+};
+
+export const exclusionLabels: Record<'en' | 'zh', Record<string, string>> = {
+  en: {
+    javascript: 'Requires JavaScript',
+    testharness: 'testharness.js assertions',
+    crash: 'Crash tests',
+    manual: 'Manual interaction tests',
+    'server-substitution': 'Server substitution / pipes',
+    'embedded-or-media': 'Embedded documents or media',
+    scrollbars: 'Scrollbars / interactive overflow',
+    animation: 'CSS animations / transitions',
+  },
+  zh: {
+    javascript: '需要执行 JavaScript',
+    testharness: 'testharness.js 脚本断言',
+    crash: '崩溃测试',
+    manual: '人工交互测试',
+    'server-substitution': '服务端变量替换',
+    'embedded-or-media': '嵌入文档或音视频媒体',
+    scrollbars: '滚动条交互测试',
+    animation: 'CSS 动画与过渡',
+  },
+};

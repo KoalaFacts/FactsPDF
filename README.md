@@ -15,9 +15,10 @@ explicit error code instead of rendering something approximate.
 ### 👉 Can I Render? — check what is supported
 
 **[koalafacts.github.io/FactsPDF](https://koalafacts.github.io/FactsPDF/)** is
-the searchable compatibility site for every HTML element, CSS property and
-value, text, PDF and runtime feature. Each record shows its exact scope,
-limitations and the tests that prove it. Check it before you write a template.
+the searchable Can I Render compatibility report computed directly from pinned
+Chromium container baselines (`@webref/css` grammar suites and Web Platform
+Tests), alongside a separate Product section backed by proving repository tests.
+Check it before you write a template.
 
 > **Status: experimental, unreleased (`0.1.0-preview.1`).** There is no public
 > NuGet package or CLI download yet and no stable API. You build it from

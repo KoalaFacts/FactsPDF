@@ -56,12 +56,10 @@ scheduled task's prompt.
 5. Verification boundary: the CLI and `Pdf.Write()` rendering `examples/*.html`;
    rendered pages are rasterised and looked at for visible changes, and the
    feature map in `verify-factspdf` follows the areas of
-   `site/data/compatibility.json`.
-6. When `site/` data changes: `cd site && npm test && npm run validate`, then the
+   `compat/baseline/manifest.json` and `compat/product.json`.
+6. When `site/` or `compat/` changes: `cd site && npm test && npm run validate`, then the
    browser suite the hosted `verify-build` job runs: `npm run build &&
    PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome | head -1) npx playwright test`
-   (status changes move search pages and record counts it pins); Can I
-   Render data changes go through `site/scripts/update-records.ts`
    (`docs/compatibility-site.md`).
 
 ## Ledger
@@ -105,7 +103,8 @@ only from the existing same-harness benchmark workflow (`box-layout-resources.ym
   `COMMERCIAL.md` on your own; add no legal disclaimers. FactsPDF is
   Apache-2.0 and the copyright holder is Koala Facts Trading Pty Ltd.
 - Extension methods follow `shared/ExtensionsToString.cs`.
-- A new capability also updates `site/data/compatibility.json`,
+- A new capability also updates `tests/compat/` (and container baselines under
+  `compat/baseline/` / `compat/baseline/wpt/` or `compat/product.json`),
   `docs/feature-notes.md` and the area's docs page (`AGENTS.md`).
 - Extra merge conditions: parity passes (or every difference is an explained,
   declared kind) and no allocation budget was raised.
@@ -117,8 +116,8 @@ only from the existing same-harness benchmark workflow (`box-layout-resources.ym
   notes) are evidence records: they stay where they are, unchanged, and pages
   that cite them keep linking to them. Any other superseded note is folded into
   its owning page and deleted.
-- `site/data/compatibility.json` and its translation layers are product data,
-  not docs.
+- Computed compatibility baselines (`compat/baseline/`, `compat/baseline/wpt/`,
+  `compat/product.json`) and site build data are product data, not docs.
 - Housekeeping checks `docs/`, `README.md` and public API doc comments against
   the code (removed APIs such as `PdfConverter`/`PdfOptions`, old option names,
   wrong test counts, stale "next step" sections). README gets no per-feature

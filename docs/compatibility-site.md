@@ -1,6 +1,9 @@
 # Compatibility lookup site (Purity npm)
 
-A static engineering-support lookup, not an engine release announcement. The only support-data source is `site/data/compatibility.json`. Its audit commit/date describe inspected engine behavior; the site build commit is separate. Do not update audit dates or mark features supported merely because the site is rebuilt.
+A static measured-compatibility report computed from the repository's reference container baselines
+(`compat/baseline/`, `compat/baseline/wpt/`, `compat/product.json`, and `tests/compat/`). Do not
+invent, cache, or hand-edit feature support outcomes; `site/scripts/validate.ts` and `site/vite.config.js`
+compute `data/report.json` (`schemaVersion: 2`) deterministically on build.
 
 ## Local and CI use
 
@@ -8,45 +11,17 @@ Use Node 24 or later (`site/.nvmrc`), then `cd site && npm ci && npx playwright 
 
 On Linux hosts missing browser system libraries, use `npx playwright install --with-deps chromium` with the host administrator's permission, as hosted CI does. This installs the matching pinned browser; do not bypass managed browser policies. Restricted environments can run `npm test && npm run build` and use authorized hosted CI for browser coverage.
 
-The model tests verify IDs, status/category data, filters, URL routing and safe CSV export. Real Playwright tests use the production build under `/FactsPDF/`, cover filters, detail links and refresh, empty/error states, download, keyboard navigation and mobile width, and retain screenshots. Passing these site tests does not re-audit the renderer.
+The model and JSDOM tests verify report invariants (`validateReport`), alternative weighting, deep routing, CSV formula escaping, and production AOT bundle startup. Real Playwright tests use the production build under `/FactsPDF/`, cover EN default / ZH toggle, filters, dialog history, WPT Specs, Product, and Project tabs, error retry, downloads, keyboard navigation and mobile width, and retain screenshots.
 
 ## Publish and update
 
-Set repository **Settings > Pages > Build and deployment > Source: GitHub Actions** once. This is a repository administration setting; do not add a personal token to client code or artifacts. `.github/workflows/compatibility-pages.yml` tests pull requests without deploying them. After merge to main, the same verified artifact is deployed with narrowly scoped Pages/OIDC permissions. No npm or NuGet publication occurs.
+Set repository **Settings > Pages > Build and deployment > Source: GitHub Actions** once. This is a repository administration setting; do not add a personal token to client code or artifacts. `.github/workflows/compatibility-pages.yml` builds and tests pull requests on `site/`, `compat/`, `tests/compat/`, `tools/compat-render/report.ts`, and `.github/workflows/**` without deploying them. After merge to main (and after `compat-render-grammar.yml` completes on `main`, optionally fetching its `compat-grammar-differs` PNGs into `FACTSPDF_DIFFERS_DIR`), the verified `site/dist` artifact is deployed with narrowly scoped Pages/OIDC permissions. No npm or NuGet publication occurs.
 
-To update a feature, edit its stable-ID row in the JSON, including scope, limitations, source/test evidence and actual audit commit/date. Update category totals when adding or removing rows. For an intentional snapshot change, record and review its SHA-256 in `site/scripts/validate.ts` and this provenance document; validation rejects any other byte changes, including notes-only edits. Run tests/build, review the PR, then merge. The site reads that data; there is no separate support table to hand-edit in the UI. Keep plans, milestones and release versions distinct. Missing history remains unknown. Counts describe this inventory, not whole-standard conformance or product completion.
+All status changes for renderable features come from updating tests and refreshing container baselines (`compat/baseline/`, `compat/baseline/wpt/`). Non-renderable runtime and PDF packaging capabilities sit outside the score in `compat/product.json`, linked directly to proving test/workflow paths.
 
-## Languages and English translation
+## Languages and bilingual interface
 
-New visits open in English (interface, loading and error messages, feature
-scopes, limitations, evidence and methodology); Chinese stays an explicit
-option, remembered when browser storage is available, and blocked storage does
-not stop the lookup or language switching. Search accepts both the English and
-the original Chinese wording.
-
-English is a display translation, not a new engine audit. The source-language
-JSON, IDs, support states, dates, source links, code examples and JSON/CSV
-exports are unchanged, examples are labelled as verbatim source, and a
-translation never removes a limitation or turns unverified support into
-support.
-
-Every translation is in `site/src/audit-english.ts`, in the order of
-`collectAuditStrings()`, with the `sourceDigest` of the text it translates. The page refuses to load, with no Chinese
-fallback, unless the SHA-256 of the JSON array of ordered strings returned
-by `collectAuditStrings()` matches that digest and the counts agree. When audit
-text changes, change its English with it through
-`node site/scripts/update-records.ts <edits.json>`, which applies reviewed source
-and English edits together and updates the digests; never change the digest
-alone to silence a failure. The layer files that entries below name are the
-earlier form of these translations, kept in the git history.
-`site/tests/localisation.test.ts` checks coverage, source preservation,
-diagnostic anchors and stale-text rejection. The ordinary browser suites run
-with Chinese stored as the locale (`site/playwright.config.js`), so Chinese
-interaction stays covered; `site/tests/english.spec.js` proves the first-visit
-default with empty storage and a Chinese browser locale, all list pages,
-details, bilingual search, preference persistence, blocked storage, failure
-recovery and unchanged raw downloads. No translation service, tracking, dependency or runtime network
-call is used.
+New visits open in English (interface, status labels, area/section headings, exclusion reasons, and methodology); Chinese stays an explicit toggle (`localStorage['factspdf.locale']`), and blocked storage never stops loading or toggling (`site/src/localisation.ts`, `site/tests/localisation.test.ts`). Engine failure codes (`FPDF####`), refusal messages, CSS identifiers, and downloaded `report.json` / `.csv` files keep their exact measured bytes. No translation service, tracking, dependency, or runtime network call is used.
 
 ## Rendering cases
 
@@ -55,11 +30,12 @@ replaces hand-written records with a report computed from rendered runs; its
 [first step](superpowers/plans/2026-12-01-measured-compatibility-step-1.md) (judge and
 pinned runner over the existing 1,062 cases),
 [second step](superpowers/plans/2026-12-02-measured-compatibility-step-2.md) (specification
-grammar generator, 16-shard container workflow, and sharded baseline gate), and
+grammar generator, 16-shard container workflow, and sharded baseline gate),
 [third step](superpowers/plans/2026-12-03-measured-compatibility-step-3.md) (WPT importer,
-16-shard container workflow, and sharded WPT baseline) are implemented, and the
-[fourth step](superpowers/plans/2026-12-04-measured-compatibility-step-4.md) (computed report
-and Can I Render site update) is in progress.
+16-shard container workflow, and sharded WPT baseline), and
+[fourth step](superpowers/plans/2026-12-04-measured-compatibility-step-4.md) (computed
+`data/report.json`, differ PNG export, verified `compat/product.json`, and Can I Render site
+update) are implemented.
 
 ### Grammar suite and baseline gate
 
@@ -122,7 +98,7 @@ control-page flags (`inert`, `ignored`, `blocked`):
 
 `tools/compat-render/merge.ts` merges shard outputs (`outcomes-<index>.json`), rejects mismatched
 environments, missing or duplicate cases, any `crash` or `timeout`, more than 0.1% `no judge`, and
-checks `tests/compat/known-gaps.json` and `site/data/compatibility.json` (`tools/compat-render/gaps.ts`).
+checks `tests/compat/known-gaps.json` (`tools/compat-render/gaps.ts`).
 `.github/workflows/compat-render.yml` runs the four shards in the pinned Playwright container
 (`mcr.microsoft.com/playwright:v1.64.0-noble`), and `tests/compat/known-gaps.json` baselines come
 only from that reference container:
@@ -287,10 +263,8 @@ and a successful build does not establish a successful Pages deployment.
 
 The configured project path is `/FactsPDF/`, corresponding to
 <https://koalafacts.github.io/FactsPDF/> once Pages is enabled and deployed.
-This data refresh does not change the publishing workflow or repository Pages
-settings. Until a successful production deployment is verified, use the
-repository [source dataset](../site/data/compatibility.json) and the feature
-documentation as the available compatibility reference.
+(Historical audit note: repository baselines under `compat/baseline/` and feature
+documentation have since replaced the earlier static JSON snapshot.)
 
 ## 25 October 2026: structured page furniture
 

@@ -33,7 +33,7 @@ Automated contributors must also follow [AGENTS.md](AGENTS.md).
 Keep `README.md` a short front door; it is also the NuGet package page. Do not
 add a per-feature section to it. For a new capability:
 
-1. Update its record in `site/data/compatibility.json` (Can I Render).
+1. Add cases under `tests/compat/` and refresh container baselines under `compat/baseline/` / `compat/baseline/wpt/` (or update `compat/product.json` for runtime/PDF product items outside the score).
 2. Add a note under the matching area in `docs/feature-notes.md`, with the
    example report, oracle, test evidence and source commit.
 3. Update the exact contract in the relevant `docs/` page, such as

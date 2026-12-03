@@ -27,7 +27,7 @@ byte parity against `main`, and rendered pages rasterised and looked at.
 - Look at pages: `pdftoppm -r 40 -png -f 1 -l 1 out.pdf page` and open the PNG.
 
 ## Feature map
-Areas follow `site/data/compatibility.json` `categories`. "Run" is the command used when this map was written.
+Areas follow the compatibility suite areas in `compat/baseline/manifest.json` and `compat/product.json`. "Run" is the command used when this map was written.
 
 | Feature (area) | Code entry points | How to exercise it for real | Evidence to capture | Neighbours at risk |
 | --- | --- | --- | --- | --- |

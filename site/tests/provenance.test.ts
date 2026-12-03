@@ -1,26 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, copyFile, readFile, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { buildRepoReport } from '../scripts/report-source.ts';
+import { validateReport } from '../src/model.ts';
 
-// Run the real validator against isolated bytes, never edit the audited source.
-test('snapshot validation rejects content drift even when totals and statuses match', async () => {
-  const root=await mkdtemp(join(tmpdir(),'factspdf-provenance-'));
-  try {
-    for(const folder of ['scripts','src','data'])await mkdir(join(root,folder));
-    for(const file of ['scripts/validate.ts','src/model.ts','data/compatibility.json']){
-      await copyFile(new URL('../'+file,import.meta.url),join(root,file));
-    }
-    const validate=()=>spawnSync(process.execPath,[join(root,'scripts/validate.ts')],{encoding:'utf8'});
-    const original=validate();
-    assert.equal(original.status,0,original.stderr);
-    const data=JSON.parse(await readFile(join(root,'data/compatibility.json'),'utf8'));
-    data.features[0].limitations+=' Synthetic drift for validation test.';
-    await writeFile(join(root,'data/compatibility.json'),JSON.stringify(data));
-    const changed=validate();
-    assert.notEqual(changed.status,0,'changed scope/evidence bytes must fail validation');
-    assert.match(changed.stderr,/snapshot SHA-256 mismatch/);
-  } finally { await rm(root,{recursive:true,force:true}); }
+test('site/scripts/validate.ts validates computed report against committed repository baselines', () => {
+  const out = execFileSync(process.execPath, [new URL('../scripts/validate.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')], {
+    encoding: 'utf8',
+  });
+  const parsed = JSON.parse(out);
+  const direct = validateReport(buildRepoReport());
+  assert.equal(parsed.schemaVersion, 2);
+  assert.equal(parsed.featuresTotal, direct.summary.featuresTotal);
+  assert.equal(parsed.featuresInScore, direct.summary.featuresInScore);
+  assert.equal(parsed.productItems, 36);
+  assert.match(parsed.sha256, /^[0-9a-f]{64}$/);
 });

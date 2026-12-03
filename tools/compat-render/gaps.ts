@@ -45,29 +45,3 @@ export function checkGaps(outcomes: ReadonlyMap<string, Verdict>, gaps: Readonly
   }
   return problems;
 }
-
-/** A row recorded as full cannot have a failing or blocked case, and a row recorded as none cannot pass everywhere. */
-export function checkStatuses(
-  outcomes: ReadonlyMap<string, Verdict>,
-  statuses: ReadonlyMap<string, string>,
-): string[] {
-  const rows = new Map<string, Verdict[]>();
-  for (const [name, verdict] of outcomes) {
-    if (verdict.outcome === 'no judge') continue;
-    const slash = name.indexOf('/');
-    const row = slash >= 0 ? name.slice(0, slash) : name;
-    const list = rows.get(row);
-    if (list) list.push(verdict);
-    else rows.set(row, [verdict]);
-  }
-  const problems: string[] = [];
-  for (const [row, results] of rows) {
-    const status = statuses.get(row);
-    if (!status) problems.push(`${row}: not a Can I Render row`);
-    else if (status === 'full' && results.some((verdict) => !isPassing(verdict)))
-      problems.push(`${row}: recorded as full, but a case is not the same as Chrome`);
-    else if (status === 'none' && results.every((verdict) => isPassing(verdict)))
-      problems.push(`${row}: recorded as none, but every case is the same as Chrome`);
-  }
-  return problems;
-}
