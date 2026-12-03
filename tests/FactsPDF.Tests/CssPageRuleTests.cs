@@ -280,6 +280,10 @@ public sealed class CssPageRuleTests
     [TestCase("@page{@bottom-center{content:'x';font-size:-1pt}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:'x';color:nonsense}}", "FPDF1202")]
     [TestCase("@page{@bottom-center{content:'a\\A b'}}", "FPDF1305")]
+    [TestCase("@page{margin:var(--m)}", "FPDF1202")]
+    [TestCase("@page{margin-top:var(--m)}", "FPDF1202")]
+    [TestCase("@page{size:var(--s)}", "FPDF1202")]
+    [TestCase("@page{@bottom-center{content:'x';color:var(--c)}}", "FPDF1202")]
     public void UnsupportedPageRuleFormsFailExplicitly(string css, string code)
         => Fails("<style>" + css + "</style><p>x</p>", code);
 

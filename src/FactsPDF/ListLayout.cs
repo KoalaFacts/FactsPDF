@@ -182,7 +182,7 @@ internal sealed class ListLayout
             // A display:flex or grid li is no longer a list item: it has no marker and does not count.
             var listItems = 0;
             for (var index = 0; index < list.Children.Count; index++)
-                if (!((BlockNode)list.Children[index]).BoxStyle.HasItems) listItems++;
+                if (list.Children[index] is BlockNode li && li.Name == "li" && !li.BoxStyle.HasItems) listItems++;
             // The list-item counter before the first item: the ol start (or for reversed, one past the item
             // count) less one step. Each item steps it by one (minus one when reversed), or by its own
             // counter-increment of list-item, then counter-set of list-item and the value attribute set it.
@@ -191,7 +191,7 @@ internal sealed class ListLayout
             for (var index = 0; index < list.Children.Count; index++)
             {
                 cancellation.ThrowIfCancellationRequested();
-                var item = (BlockNode)list.Children[index];
+                if (list.Children[index] is not BlockNode item || item.Name != "li") continue;
                 if (item.BoxStyle.HasItems) continue;
                 var ops = item.BoxStyle.Counters;
                 var increment = ListItemValue(ops.Increment);

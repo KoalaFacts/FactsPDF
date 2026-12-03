@@ -83,6 +83,9 @@ public sealed class ListStructureTests
 
     // List items take forced breaks since wave C15 (PagedMediaBreakTests); a span in one still cannot.
     [TestCase("<ul><li><span style='break-before:page'>A</span></li></ul>")]
+    [TestCase("<style>ol::before{content:'x'}</style><ol reversed><li>A</li></ol>")]
+    [TestCase("<style>ul::after{content:'x';display:block}</style><ul><li>A</li></ul>")]
+    [TestCase("<style>menu::before{content:'x'}</style><menu><li>A</li></menu>")]
     public void ListsKeepContainerCssApplicability(string html) => Fails(html, "FPDF1201");
 
     [Test]
