@@ -1,19 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extractHelpLinks, featuresFromHelpLinks, specOfRelPath } from './features.ts';
+import { extractHelpLinks, featuresFromHelpLinks, specOfRelPath, stripHtmlComments } from './features.ts';
 
-test('extractHelpLinks parses attribute order, quotes, and ignores HTML comments', () => {
+test('extractHelpLinks and stripHtmlComments handle comments inside style/attributes and quoted angle brackets', () => {
   const html = `<!doctype html>
   <head>
+    <style>p::before { content: "<!--"; }</style>
     <!-- <link rel="help" href="https://drafts.csswg.org/css-flexbox/#commented-out"> -->
     <link href="https://drafts.csswg.org/css-flexbox/#propdef-flex-direction" rel="help">
-    <LINK rel='author help' HREF='https://drafts.csswg.org/css-align/#propdef-row-gap'>
+    <LINK title="a > b" rel='author help' HREF='https://drafts.csswg.org/css-align/#propdef-row-gap'>
     <link rel="match" href="ref.html">
-  </head>`;
+  </head>
+  <body><p title="<!--">ok</p></body>`;
   assert.deepEqual(extractHelpLinks(html), [
     'https://drafts.csswg.org/css-flexbox/#propdef-flex-direction',
     'https://drafts.csswg.org/css-align/#propdef-row-gap',
   ]);
+  assert.equal(
+    stripHtmlComments('<style>p::before { content: "<!--"; }</style><!-- real --><p title="<!--">ok</p>'),
+    '<style>p::before { content: "<!--"; }</style><p title="<!--">ok</p>',
+  );
 });
 
 test('featuresFromHelpLinks maps propdef, valdef, at-ruledef, funcdef, selectordef, and HTML anchors to canonical IDs', () => {

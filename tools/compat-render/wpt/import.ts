@@ -3,7 +3,14 @@ import { basename, join, posix, relative, resolve } from 'node:path';
 import type { Case } from '../cases.ts';
 import type { Resource } from '../host.ts';
 import { hash } from '../store.ts';
-import { extractHelpLinks, extractTagAttributes, featuresFromHelpLinks, specOfRelPath, stripHtmlComments } from './features.ts';
+import {
+  extractHelpLinks,
+  extractTagAttributes,
+  featuresFromHelpLinks,
+  forEachStartTag,
+  specOfRelPath,
+  stripHtmlComments,
+} from './features.ts';
 import { WPT_COMMIT, WPT_TEST_ROOTS } from './pin.ts';
 import { collectWptResources, stripAuthorCss, stripWptHarnessLinks } from './resources.ts';
 
@@ -87,12 +94,10 @@ function isSupportOrRefFilename(fileName: string): boolean {
 }
 
 function extractRefLinks(html: string): string[] {
-  const cleaned = stripHtmlComments(html);
   const refs: string[] = [];
-  const linkRe = /<link\b([^<>]*?)>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = linkRe.exec(cleaned)) !== null) {
-    const attrs = extractTagAttributes(match[1]);
+  forEachStartTag(html, (tagName, attrText) => {
+    if (tagName !== 'link') return;
+    const attrs = extractTagAttributes(attrText);
     const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
     if ((relTokens.includes('match') || relTokens.includes('mismatch')) && attrs.href) {
       const href = attrs.href.trim();
@@ -100,7 +105,7 @@ function extractRefLinks(html: string): string[] {
         refs.push(href.split('#')[0].split('?')[0]);
       }
     }
-  }
+  });
   return refs;
 }
 
@@ -155,15 +160,18 @@ function walkCandidates(wptRoot: string): string[] {
 
 function hasInlineEventHandler(cleanedHtml: string): boolean {
   if (!/\bon[a-z]/i.test(cleanedHtml)) return false;
-  const startTagRe = /<[a-zA-Z][a-zA-Z0-9:-]*(?=[\s/>])((?:"[^"]*"|'[^']*'|[^"'<>])*)>/g;
-  let match: RegExpExecArray | null;
-  while ((match = startTagRe.exec(cleanedHtml)) !== null) {
-    const attrs = extractTagAttributes(match[1]);
+  let found = false;
+  forEachStartTag(cleanedHtml, (_tagName, attrText) => {
+    if (found) return;
+    const attrs = extractTagAttributes(attrText);
     for (const key of Object.keys(attrs)) {
-      if (/^on[a-z]+$/.test(key)) return true;
+      if (/^on[a-z]+$/.test(key)) {
+        found = true;
+        return;
+      }
     }
-  }
-  return false;
+  });
+  return found;
 }
 
 const WPT_SUB_RE = /\{\{\s*(?:hosts|ports|domains|location|GET|headers|fs|vars)\b|\{\{[a-zA-Z0-9_.\[\]():'"\s,-]+\}\}/;
@@ -174,16 +182,15 @@ const SCROLLBAR_RE =
 
 function extractMetaFlags(cleanedHtml: string): Set<string> {
   const flags = new Set<string>();
-  const metaRe = /<meta\b([^<>]*?)>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = metaRe.exec(cleanedHtml)) !== null) {
-    const attrs = extractTagAttributes(match[1]);
+  forEachStartTag(cleanedHtml, (tagName, attrText) => {
+    if (tagName !== 'meta') return;
+    const attrs = extractTagAttributes(attrText);
     if ((attrs.name ?? '').toLowerCase() === 'flags' && attrs.content) {
       for (const token of attrs.content.toLowerCase().split(/\s+/)) {
         if (token) flags.add(token);
       }
     }
-  }
+  });
   return flags;
 }
 
@@ -292,20 +299,23 @@ function detectDocumentCharset(bytes: Uint8Array, options: { isXhtml: boolean; h
     return enc || undefined;
   }
 
-  const cleanedHead = stripHtmlComments(head);
-  const metaRe = /<meta\b([^<>]*?)>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = metaRe.exec(cleanedHead)) !== null) {
-    const attrs = extractTagAttributes(match[1]);
-    let label = attrs.charset?.trim();
-    if (!label && (attrs['http-equiv'] ?? '').trim().toLowerCase() === 'content-type' && attrs.content) {
-      label = extractCharsetFromContentType(attrs.content);
-    }
-    if (label) {
-      return /^utf-?16(?:le|be)?$/i.test(label) ? 'utf-8' : label;
-    }
-  }
-  return undefined;
+  let foundCharset: string | undefined;
+  forEachStartTag(
+    head,
+    (tagName, attrText) => {
+      if (foundCharset !== undefined || tagName !== 'meta') return;
+      const attrs = extractTagAttributes(attrText);
+      let label = attrs.charset?.trim();
+      if (!label && (attrs['http-equiv'] ?? '').trim().toLowerCase() === 'content-type' && attrs.content) {
+        label = extractCharsetFromContentType(attrs.content);
+      }
+      if (label) {
+        foundCharset = /^utf-?16(?:le|be)?$/i.test(label) ? 'utf-8' : label;
+      }
+    },
+    { isXhtml: false },
+  );
+  return foundCharset;
 }
 
 export function decodeWptDocument(
@@ -450,7 +460,7 @@ export function importWptSuite(
       excluded.manual++;
       continue;
     }
-    const cleanedHtml = stripHtmlComments(html);
+    const cleanedHtml = stripHtmlComments(html, { isXhtml: isXhtml(relPath) });
     if (/testharness(?:report)?\.js/i.test(cleanedHtml)) {
       excluded.testharness++;
       continue;

@@ -1,13 +1,23 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import type { Resource } from '../host.ts';
-import { extractTagAttributes, stripHtmlComments } from './features.ts';
+import {
+  NON_STYLE_RAWTEXT_ELEMENTS,
+  RAWTEXT_ELEMENTS,
+  extractTagAttributes,
+  findClosingTagEnd,
+  findTagEnd,
+  forEachStartTag,
+  isSelfClosingTag,
+  isTagNameBoundary,
+  looksLikeXhtml,
+  stripHtmlComments,
+  toAsciiLower,
+} from './features.ts';
 
 const ORIGIN = 'https://compat.local';
 const MAX_STYLESHEET_DEPTH = 16;
 const WPT_HARNESS_LINK_RELS = new Set(['match', 'mismatch', 'reviewer']);
-const NON_STYLE_RAWTEXT_ELEMENTS = ['textarea', 'title', 'script', 'xmp', 'noembed', 'noframes', 'iframe'] as const;
-const RAWTEXT_ELEMENTS = ['style', ...NON_STYLE_RAWTEXT_ELEMENTS] as const;
 
 const ENTITY_MAP: Record<string, string> = {
   '&amp;': '&',
@@ -47,61 +57,6 @@ const HTML_C1_MAP: Record<number, number> = {
   0x9e: 0x017e,
   0x9f: 0x0178,
 };
-
-function findTagEnd(html: string, start: number): number {
-  let quote: '"' | "'" | undefined;
-  for (let i = start + 1; i < html.length; i++) {
-    const ch = html[i];
-    if (quote) {
-      if (ch === quote) quote = undefined;
-    } else if (ch === '"' || ch === "'") {
-      quote = ch;
-    } else if (ch === '>') {
-      return i;
-    }
-  }
-  return -1;
-}
-
-function toAsciiLower(value: string): string {
-  return value.replace(/[A-Z]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 32));
-}
-
-function isTagNameBoundary(ch: string | undefined): boolean {
-  return ch === undefined || ch === '>' || ch === '/' || /\s/.test(ch);
-}
-
-function looksLikeXhtml(html: string): boolean {
-  return /^\s*<\?xml\b/i.test(html) || /xmlns\s*=\s*["']http:\/\/www\.w3\.org\/1999\/xhtml["']/i.test(html);
-}
-
-function isSelfClosingTag(html: string, attrStart: number, gt: number): boolean {
-  if (gt <= attrStart || html[gt - 1] !== '/') return false;
-  if (gt - 1 === attrStart) return true;
-  const prev = html[gt - 2];
-  return prev === '"' || prev === "'" || prev === '/' || /\s/.test(prev);
-}
-
-function findClosingTagEnd(
-  lowerHtml: string,
-  tagName: string,
-  from: number,
-): { closeStart: number; closeEnd: number } | undefined {
-  const needle = `</${tagName}`;
-  let at = from;
-  while (at < lowerHtml.length) {
-    const idx = lowerHtml.indexOf(needle, at);
-    if (idx < 0) return undefined;
-    const boundaryAt = idx + needle.length;
-    if (isTagNameBoundary(lowerHtml[boundaryAt])) {
-      const closeGt = lowerHtml.indexOf('>', boundaryAt);
-      if (closeGt < 0) return undefined;
-      return { closeStart: idx, closeEnd: closeGt + 1 };
-    }
-    at = boundaryAt;
-  }
-  return undefined;
-}
 
 function removeStyleAttributesFromTag(tagSource: string): string {
   const nameMatch = tagSource.match(/^<([a-zA-Z][a-zA-Z0-9:-]*)(?=[\s/>])/);
@@ -811,8 +766,7 @@ export function collectWptResources(
   const relPosix = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
   const xhtml = /\.(?:xht|xhtml)$/i.test(relPosix) || looksLikeXhtml(html);
   const docUrl = new URL(relPosix, `${ORIGIN}/`);
-  const cleanedHtml = stripHtmlComments(html);
-  const scanHtml = stripNonStyleRawTextBodies(cleanedHtml, xhtml);
+  const cleanedHtml = stripHtmlComments(html, { isXhtml: xhtml });
   const baseHref = extractBaseHref(cleanedHtml, xhtml);
   let docBaseUrl = docUrl;
   if (baseHref !== undefined && baseHref.length > 0) {
@@ -880,69 +834,67 @@ export function collectWptResources(
     }
   }
 
-  const linkRe = /<link\b([^<>]*?)>/gi;
-  let linkMatch: RegExpExecArray | null;
-  while ((linkMatch = linkRe.exec(scanHtml)) !== null) {
-    const attrs = extractTagAttributes(linkMatch[1]);
-    const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
-    if (relTokens.includes('stylesheet') && attrs.href) {
-      if (attrs.charset && attrs.charset.trim() && !isUtf8Label(attrs.charset)) {
-        unsupportedStylesheetEncoding = true;
+  forEachStartTag(
+    cleanedHtml,
+    (tagName, attrText) => {
+      if (tagName === 'link') {
+        const attrs = extractTagAttributes(attrText);
+        const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+        if (relTokens.includes('stylesheet') && attrs.href) {
+          if (attrs.charset && attrs.charset.trim() && !isUtf8Label(attrs.charset)) {
+            unsupportedStylesheetEncoding = true;
+          }
+          const added = addResource('stylesheet', docBaseUrl, decodeAttrEntities(attrs.href));
+          if (added?.url) scanStylesheet(added.path, added.url, 1);
+        }
+      } else if (tagName === 'img') {
+        const attrs = extractTagAttributes(attrText);
+        if (attrs.src) addResource('image', docBaseUrl, decodeAttrEntities(attrs.src));
+        if (attrs.srcset) {
+          for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
+            addResource('image', docBaseUrl, candidate);
+          }
+        }
+      } else if (tagName === 'source') {
+        const attrs = extractTagAttributes(attrText);
+        if (attrs.srcset) {
+          for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
+            addResource('image', docBaseUrl, candidate);
+          }
+        }
+      } else if (tagName === 'input') {
+        const attrs = extractTagAttributes(attrText);
+        if ((attrs.type ?? '').trim().toLowerCase() === 'image' && attrs.src) {
+          addResource('image', docBaseUrl, decodeAttrEntities(attrs.src));
+        }
+      } else if (tagName === 'image' || tagName === 'feimage' || tagName === 'use') {
+        const attrs = extractTagAttributes(attrText);
+        for (const ref of [attrs.href, attrs['xlink:href']]) {
+          if (ref) addResource('asset', docBaseUrl, decodeAttrEntities(ref));
+        }
+      } else if (tagName === 'body' || tagName === 'table' || tagName === 'td' || tagName === 'th' || tagName === 'tr') {
+        const attrs = extractTagAttributes(attrText);
+        if (attrs.background) {
+          addResource('asset', docBaseUrl, decodeAttrEntities(attrs.background));
+        }
       }
-      const added = addResource('stylesheet', docBaseUrl, decodeAttrEntities(attrs.href));
-      if (added?.url) scanStylesheet(added.path, added.url, 1);
-    }
-  }
 
-  const imgRe = /<img\b([^<>]*?)>/gi;
-  let imgMatch: RegExpExecArray | null;
-  while ((imgMatch = imgRe.exec(scanHtml)) !== null) {
-    const attrs = extractTagAttributes(imgMatch[1]);
-    if (attrs.src) addResource('image', docBaseUrl, decodeAttrEntities(attrs.src));
-    if (attrs.srcset) {
-      for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
-        addResource('image', docBaseUrl, candidate);
+      if (/\bstyle\s*=/i.test(attrText)) {
+        const attrs = extractTagAttributes(attrText);
+        if (attrs.style) {
+          for (const ref of extractCssReferences(decodeAttrEntities(attrs.style))) {
+            const added = addResource(ref.kind, docBaseUrl, ref.ref);
+            if (added && ref.kind === 'stylesheet' && added.url) {
+              scanStylesheet(added.path, added.url, 1);
+            }
+          }
+        }
       }
-    }
-  }
+    },
+    { isXhtml: xhtml, skipRawTextBodies: true },
+  );
 
-  const sourceRe = /<source\b([^<>]*?)>/gi;
-  let sourceMatch: RegExpExecArray | null;
-  while ((sourceMatch = sourceRe.exec(scanHtml)) !== null) {
-    const attrs = extractTagAttributes(sourceMatch[1]);
-    if (attrs.srcset) {
-      for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
-        addResource('image', docBaseUrl, candidate);
-      }
-    }
-  }
-
-  const inputRe = /<input\b([^<>]*?)>/gi;
-  let inputMatch: RegExpExecArray | null;
-  while ((inputMatch = inputRe.exec(scanHtml)) !== null) {
-    const attrs = extractTagAttributes(inputMatch[1]);
-    if ((attrs.type ?? '').trim().toLowerCase() === 'image' && attrs.src) {
-      addResource('image', docBaseUrl, decodeAttrEntities(attrs.src));
-    }
-  }
-
-  const svgImageRe = /<(?:image|feimage|use)\b([^<>]*?)>/gi;
-  let svgMatch: RegExpExecArray | null;
-  while ((svgMatch = svgImageRe.exec(scanHtml)) !== null) {
-    const attrs = extractTagAttributes(svgMatch[1]);
-    const ref = attrs.href ?? attrs['xlink:href'];
-    if (ref) addResource('asset', docBaseUrl, decodeAttrEntities(ref));
-  }
-
-  const bgAttrRe = /<(?:body|table|td|th|tr)\b([^<>]*?)>/gi;
-  let bgMatch: RegExpExecArray | null;
-  while ((bgMatch = bgAttrRe.exec(scanHtml)) !== null) {
-    const attrs = extractTagAttributes(bgMatch[1]);
-    if (attrs.background) {
-      addResource('asset', docBaseUrl, decodeAttrEntities(attrs.background));
-    }
-  }
-
+  const scanHtml = stripNonStyleRawTextBodies(cleanedHtml, xhtml);
   const lowerCleaned = toAsciiLower(scanHtml);
   let styleAt = 0;
   while (styleAt < scanHtml.length) {
@@ -974,22 +926,6 @@ export function collectWptResources(
       }
     }
     styleAt = closing.closeEnd;
-  }
-
-  const startTagRe = /<[a-zA-Z][a-zA-Z0-9:-]*(?=[\s/>])((?:"[^"]*"|'[^']*'|[^"'<>])*)>/g;
-  let tagMatch: RegExpExecArray | null;
-  while ((tagMatch = startTagRe.exec(scanHtml)) !== null) {
-    const rest = tagMatch[1];
-    if (!/\bstyle\s*=/i.test(rest)) continue;
-    const attrs = extractTagAttributes(rest);
-    if (attrs.style) {
-      for (const ref of extractCssReferences(decodeAttrEntities(attrs.style))) {
-        const added = addResource(ref.kind, docBaseUrl, ref.ref);
-        if (added && ref.kind === 'stylesheet' && added.url) {
-          scanStylesheet(added.path, added.url, 1);
-        }
-      }
-    }
   }
 
   const resources = [...byKey.values()].sort((a, b) => {

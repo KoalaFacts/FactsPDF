@@ -67,21 +67,200 @@ function getKnownSpecNames(): KnownSpecNames {
 
 const KNOWN_FUNCTION_PREFIXES = ['transform-', 'filter-', 'color-', 'image-', 'shape-', 'gradient-', 'math-'] as const;
 
-export function stripHtmlComments(html: string): string {
+export const NON_STYLE_RAWTEXT_ELEMENTS = ['textarea', 'title', 'script', 'xmp', 'noembed', 'noframes', 'iframe'] as const;
+export const RAWTEXT_ELEMENTS = ['style', ...NON_STYLE_RAWTEXT_ELEMENTS] as const;
+const RAWTEXT_SET = new Set<string>(RAWTEXT_ELEMENTS);
+
+export function toAsciiLower(value: string): string {
+  return value.replace(/[A-Z]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 32));
+}
+
+export function isTagNameBoundary(ch: string | undefined): boolean {
+  return ch === undefined || ch === '>' || ch === '/' || /\s/.test(ch);
+}
+
+export function looksLikeXhtml(html: string): boolean {
+  return /^\s*<\?xml\b/i.test(html) || /xmlns\s*=\s*["']http:\/\/www\.w3\.org\/1999\/xhtml["']/i.test(html);
+}
+
+export function isSelfClosingTag(html: string, attrStart: number, gt: number): boolean {
+  if (gt <= attrStart || html[gt - 1] !== '/') return false;
+  if (gt - 1 === attrStart) return true;
+  const prev = html[gt - 2];
+  return prev === '"' || prev === "'" || prev === '/' || /\s/.test(prev);
+}
+
+export function findTagEnd(html: string, start: number): number {
+  let quote: '"' | "'" | undefined;
+  for (let i = start + 1; i < html.length; i++) {
+    const ch = html[i];
+    if (quote) {
+      if (ch === quote) quote = undefined;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '>') {
+      return i;
+    }
+  }
+  return -1;
+}
+
+export function findClosingTagEnd(
+  lowerHtml: string,
+  tagName: string,
+  from: number,
+): { closeStart: number; closeEnd: number } | undefined {
+  const needle = `</${tagName}`;
+  let at = from;
+  while (at < lowerHtml.length) {
+    const idx = lowerHtml.indexOf(needle, at);
+    if (idx < 0) return undefined;
+    const boundaryAt = idx + needle.length;
+    if (isTagNameBoundary(lowerHtml[boundaryAt])) {
+      const closeGt = lowerHtml.indexOf('>', boundaryAt);
+      if (closeGt < 0) return undefined;
+      return { closeStart: idx, closeEnd: closeGt + 1 };
+    }
+    at = boundaryAt;
+  }
+  return undefined;
+}
+
+function skipCommentEnd(html: string, lt: number): number {
+  if (html.startsWith('<!-->', lt)) return lt + 5;
+  if (html.startsWith('<!--->', lt)) return lt + 6;
+  const end = html.indexOf('-->', lt + 4);
+  return end < 0 ? html.length : end + 3;
+}
+
+export function stripHtmlComments(html: string, options: { isXhtml?: boolean } = {}): string {
+  const lower = toAsciiLower(html);
+  const xhtml = options.isXhtml ?? looksLikeXhtml(html);
   let out = '';
   let at = 0;
   while (at < html.length) {
-    const start = html.indexOf('<!--', at);
-    if (start < 0) {
+    const lt = html.indexOf('<', at);
+    if (lt < 0) {
       out += html.slice(at);
       break;
     }
-    out += html.slice(at, start);
-    const end = html.indexOf('-->', start + 4);
-    if (end < 0) break;
-    at = end + 3;
+    out += html.slice(at, lt);
+
+    if (html.startsWith('<!--', lt)) {
+      at = skipCommentEnd(html, lt);
+      continue;
+    }
+
+    if (html.startsWith('<?', lt)) {
+      const end = html.indexOf('?>', lt + 2);
+      if (end < 0) break;
+      out += html.slice(lt, end + 2);
+      at = end + 2;
+      continue;
+    }
+
+    const gt = findTagEnd(html, lt);
+    if (gt < 0) {
+      out += html.slice(lt);
+      break;
+    }
+
+    out += html.slice(lt, gt + 1);
+    if (!xhtml && lower.startsWith('<plaintext', lt) && isTagNameBoundary(html[lt + 10])) {
+      out += html.slice(gt + 1);
+      break;
+    }
+
+    let rawEnd: number | undefined;
+    for (const rawName of RAWTEXT_ELEMENTS) {
+      if (lower.startsWith(`<${rawName}`, lt) && isTagNameBoundary(html[lt + 1 + rawName.length])) {
+        if (xhtml && isSelfClosingTag(html, lt + 1 + rawName.length, gt)) {
+          rawEnd = gt + 1;
+        } else {
+          const closing = findClosingTagEnd(lower, rawName, gt + 1);
+          rawEnd = closing ? closing.closeEnd : html.length;
+        }
+        break;
+      }
+    }
+    if (rawEnd !== undefined) {
+      out += html.slice(gt + 1, rawEnd);
+      at = rawEnd;
+      continue;
+    }
+
+    at = gt + 1;
   }
   return out;
+}
+
+export function forEachStartTag(
+  html: string,
+  visitor: (tagName: string, attrText: string, lt: number, gt: number) => void,
+  options: { isXhtml?: boolean; skipRawTextBodies?: boolean } = {},
+): void {
+  const lower = toAsciiLower(html);
+  const xhtml = options.isXhtml ?? looksLikeXhtml(html);
+  const skipRaw = options.skipRawTextBodies ?? true;
+  let at = 0;
+
+  while (at < html.length) {
+    const lt = html.indexOf('<', at);
+    if (lt < 0) break;
+
+    if (html.startsWith('<!--', lt)) {
+      at = skipCommentEnd(html, lt);
+      continue;
+    }
+    if (html.startsWith('<?', lt)) {
+      const end = html.indexOf('?>', lt + 2);
+      if (end < 0) break;
+      at = end + 2;
+      continue;
+    }
+    const first = html[lt + 1];
+    if (first === '!' || first === '/') {
+      const gt = findTagEnd(html, lt);
+      if (gt < 0) break;
+      at = gt + 1;
+      continue;
+    }
+    if (!first || !((first >= 'a' && first <= 'z') || (first >= 'A' && first <= 'Z'))) {
+      at = lt + 1;
+      continue;
+    }
+
+    let nameEnd = lt + 2;
+    while (nameEnd < html.length) {
+      const c = html[nameEnd];
+      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c === '-' || c === ':') {
+        nameEnd++;
+      } else {
+        break;
+      }
+    }
+    if (!isTagNameBoundary(html[nameEnd])) {
+      at = lt + 1;
+      continue;
+    }
+
+    const gt = findTagEnd(html, lt);
+    if (gt < 0) break;
+
+    const tagName = lower.slice(lt + 1, nameEnd);
+    visitor(tagName, html.slice(nameEnd, gt), lt, gt);
+
+    if (skipRaw) {
+      if (!xhtml && tagName === 'plaintext') break;
+      if (RAWTEXT_SET.has(tagName) && !(xhtml && isSelfClosingTag(html, nameEnd, gt))) {
+        const closing = findClosingTagEnd(lower, tagName, gt + 1);
+        at = closing ? closing.closeEnd : html.length;
+        continue;
+      }
+    }
+
+    at = gt + 1;
+  }
 }
 
 export function extractTagAttributes(attrText: string): Record<string, string> {
@@ -97,17 +276,15 @@ export function extractTagAttributes(attrText: string): Record<string, string> {
 }
 
 export function extractHelpLinks(html: string): string[] {
-  const cleaned = stripHtmlComments(html);
   const hrefs: string[] = [];
-  const linkRe = /<link\b([^<>]*?)>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = linkRe.exec(cleaned)) !== null) {
-    const attrs = extractTagAttributes(match[1]);
+  forEachStartTag(html, (tagName, attrText) => {
+    if (tagName !== 'link') return;
+    const attrs = extractTagAttributes(attrText);
     const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
     if (relTokens.includes('help') && attrs.href && attrs.href.trim().length > 0) {
       hrefs.push(attrs.href.trim());
     }
-  }
+  });
   return hrefs;
 }
 

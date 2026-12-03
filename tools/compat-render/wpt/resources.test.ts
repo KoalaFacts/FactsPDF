@@ -414,3 +414,36 @@ test('markup scanners preserve offsets across U+0130 and reject stylesheets/reso
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources handles quoted angle brackets in tags and comment-like strings inside style blocks', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-angles-comment-'));
+  try {
+    mkdirSync(join(root, 'css/test'), { recursive: true });
+    writeFileSync(join(root, 'css/test/a.css'), 'p { color: red; }\n');
+    writeFileSync(join(root, 'css/test/pic.png'), Buffer.from('png'));
+    writeFileSync(join(root, 'css/test/green.png'), Buffer.from('green'));
+
+    const html = `<!doctype html>
+    <head>
+      <link rel="stylesheet" title="a > b" href="a.css">
+      <style>p::before { content: "<!--"; } p { background-image: url(green.png); }</style>
+    </head>
+    <body>
+      <img title="1 < 2 > 0" src="pic.png">
+      <div title="x > y" style="background-image: url(pic.png)"></div>
+    </body>`;
+
+    const { resources } = collectWptResources(root, 'css/test/page.html', html);
+    assert.deepEqual(
+      resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'asset:green.png:/css/test/green.png',
+        'asset:pic.png:/css/test/pic.png',
+        'image:pic.png:/css/test/pic.png',
+        'stylesheet:a.css:/css/test/a.css',
+      ],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
