@@ -2,7 +2,7 @@
   "environment": {
     "chromium": "156.0.8078.4",
     "pdfjs": "6.4.299",
-    "comparator": "4",
+    "comparator": "7",
     "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
   },
   "outcomes": {
@@ -13339,7 +13339,8 @@
     "css.rotate/page-break__x-y-z-number-3-angle": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "rotate supports only none: the report renderer does not implement other values."
+      "message": "rotate supports only none: the report renderer does not implement other values.",
+      "inert": true
     },
     "css.rotate/page__angle": {
       "outcome": "refused",
