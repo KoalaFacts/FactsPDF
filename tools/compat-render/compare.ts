@@ -5,7 +5,7 @@ export interface Raster {
   data: Uint8Array;
 }
 
-export const COMPARATOR_VERSION = '6';
+export const COMPARATOR_VERSION = '7';
 
 // Rounding of colours and alpha only: the range of nearby colours already covers antialiased edges.
 const COLOUR_TOLERANCE = 4;
@@ -82,15 +82,6 @@ function isOnePxSeam(u: Raster, x: number, y: number, v: Raster): boolean {
   return horiz || vert;
 }
 
-function padWhite(raster: Raster, width: number, height: number): Raster {
-  if (raster.width === width && raster.height === height) return raster;
-  const data = new Uint8Array(width * height * 4).fill(255);
-  for (let y = 0; y < raster.height; y++) {
-    data.set(raster.data.subarray(y * raster.width * 4, (y + 1) * raster.width * 4), y * width * 4);
-  }
-  return { width, height, data };
-}
-
 function countOverhangDifferences(larger: Raster, smaller: Raster): number {
   let count = 0;
   for (let y = 0; y < larger.height; y++) {
@@ -111,29 +102,24 @@ export function differentPixels(a: Raster, b: Raster): number {
     return Math.max(1, a.width * a.height, b.width * b.height);
   }
   const overhang = countOverhangDifferences(a, b) + countOverhangDifferences(b, a);
-  const width = Math.max(a.width, b.width);
-  const height = Math.max(a.height, b.height);
-  const left = padWhite(a, width, height);
-  const right = padWhite(b, width, height);
+  const width = Math.min(a.width, b.width);
+  const height = Math.min(a.height, b.height);
 
   const different = new Uint8Array(width * height);
   const missingInB = new Uint8Array(width * height);
   const missingInA = new Uint8Array(width * height);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const at = (y * width + x) * 4;
-      if (
-        left.data[at] === right.data[at] &&
-        left.data[at + 1] === right.data[at + 1] &&
-        left.data[at + 2] === right.data[at + 2]
-      ) {
+      const aAt = (y * a.width + x) * 4;
+      const bAt = (y * b.width + x) * 4;
+      if (a.data[aAt] === b.data[bAt] && a.data[aAt + 1] === b.data[bAt + 1] && a.data[aAt + 2] === b.data[bAt + 2]) {
         continue;
       }
       const p = y * width + x;
-      const aOnly = !near(left, x, y, right);
-      const bOnly = !near(right, x, y, left);
-      if (aOnly && !isOnePxSeam(left, x, y, right)) missingInB[p] = 1;
-      if (bOnly && !isOnePxSeam(right, x, y, left)) missingInA[p] = 1;
+      const aOnly = !near(a, x, y, b);
+      const bOnly = !near(b, x, y, a);
+      if (aOnly && !isOnePxSeam(a, x, y, b)) missingInB[p] = 1;
+      if (bOnly && !isOnePxSeam(b, x, y, a)) missingInA[p] = 1;
       if (aOnly || bOnly) different[p] = 1;
     }
   }

@@ -122,6 +122,9 @@ test('comparePages tolerates 1pt page-size quantization while catching larger de
   const p101OnePxHoriz = paint(blank(100, 101), [20, 100, 20, 1, 0]);
   const fullBleed100 = paint(blank(100, 100), [0, 0, 100, 100, 128]);
   const fullBleed101 = paint(blank(101, 100), [0, 0, 101, 100, 128]);
+  const fullBleed102W = paint(blank(102, 100), [0, 0, 102, 100, 128]);
+  const fullBleed102H = paint(blank(100, 102), [0, 0, 100, 102, 128]);
+  const fullBleed102Both = paint(blank(102, 102), [0, 0, 102, 102, 128]);
 
   assert.equal(comparePages([p101], [p100]), 'same');
   assert.equal(comparePages([p102], [p100]), 'same');
@@ -130,4 +133,7 @@ test('comparePages tolerates 1pt page-size quantization while catching larger de
   assert.equal(comparePages([p101OnePxVert], [blank(100, 100)]), 'differs');
   assert.equal(comparePages([p101OnePxHoriz], [blank(100, 100)]), 'differs');
   assert.equal(comparePages([fullBleed101], [fullBleed100]), 'same');
+  assert.equal(comparePages([fullBleed102W], [fullBleed100]), 'same');
+  assert.equal(comparePages([fullBleed102H], [fullBleed100]), 'same');
+  assert.equal(comparePages([fullBleed102Both], [fullBleed100]), 'same');
 });
