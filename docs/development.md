@@ -542,6 +542,21 @@ node tools/compat-render/run.ts --suite grammar --host artifacts/compat-host/Fac
 node tools/compat-render/baseline.ts artifacts/compat-grammar --baseline compat/baseline
 ```
 
+#### WPT compatibility suite and baseline gate
+
+The `compat-render-wpt.yml` workflow fetches the pinned WPT checkout into `.wpt-checkout/`, imports
+and runs 23,671 CSS/HTML rendering cases across 16 shards inside
+`mcr.microsoft.com/playwright:v1.64.0-noble`, and gates merges on `compat/baseline/wpt/` and
+suite-scoped entries in `compat/regressions.json`. Committed files under `compat/baseline/wpt/`
+must come only from that reference Playwright Linux container. To fetch WPT, run the suite, or
+verify the baseline locally:
+
+```sh
+node tools/compat-render/wpt/fetch.ts --out .wpt-checkout
+node tools/compat-render/run.ts --suite wpt --wpt .wpt-checkout --host artifacts/compat-host/FactsPDF.CompatHost --store .compat-store --out artifacts/compat-wpt --no-differs
+node tools/compat-render/baseline.ts artifacts/compat-wpt --suite wpt --wpt .wpt-checkout --baseline compat/baseline/wpt
+```
+
 ## Document map
 
 Guides that README and the pages above do not already link. Historical pages

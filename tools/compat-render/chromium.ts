@@ -31,6 +31,10 @@ export interface PrintRequestOptions {
 
 const ORIGIN = 'http://compat.invalid';
 const PDFJS_DIR = join(import.meta.dirname, 'node_modules/pdfjs-dist');
+const MAX_PDF_BYTES = 64 * 1024 * 1024;
+const MAX_RASTER_PAGES = 64;
+const MAX_PAGE_PIXELS = 25_000_000;
+const MAX_TOTAL_RASTER_BYTES = 256 * 1024 * 1024;
 
 function contentTypeFor(filePath: string): string {
   switch (extname(filePath).toLowerCase()) {
@@ -203,50 +207,90 @@ export class Chromium {
         if (page) await page.close().catch(() => undefined);
       }
     }
-    if (pdf === undefined) return undefined;
+    if (pdf === undefined || pdf.length > MAX_PDF_BYTES) return undefined;
     this.store.put(key, pdf);
     return pdf;
   }
 
   async raster(pdf: Buffer): Promise<Raster[]> {
     if (this.closed) throw new Error('Chromium is closed.');
+    if (pdf.length > MAX_PDF_BYTES) {
+      throw new Error(`PDF exceeds ${MAX_PDF_BYTES} bytes (${pdf.length}).`);
+    }
     const reader = await this.borrowReader();
     try {
-      const pages = await reader.evaluate(
-        async ({ base64, dpi }) => {
-          const library = (globalThis as Record<string, any>).pdfjs;
-          const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-          const loading = library.getDocument({ data: bytes, disableFontFace: true });
-          const pdfDocument = await loading.promise;
-          try {
-            const result: { width: number; height: number; base64: string }[] = [];
-            for (let number = 1; number <= pdfDocument.numPages; number++) {
-              const pdfPage = await pdfDocument.getPage(number);
-              const viewport = pdfPage.getViewport({ scale: dpi / 72 });
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.round(viewport.width);
-              canvas.height = Math.round(viewport.height);
-              await pdfPage.render({ canvas, viewport }).promise;
-              const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
-              let binary = '';
-              for (let at = 0; at < pixels.length; at += 32768) {
-                binary += String.fromCharCode(...pixels.subarray(at, at + 32768));
-              }
-              result.push({ width: canvas.width, height: canvas.height, base64: btoa(binary) });
+      try {
+        const numPages = await reader.evaluate(
+          async ({ base64 }) => {
+            const state = globalThis as Record<string, any>;
+            if (state.__activePdf?.loading) {
+              await state.__activePdf.loading.destroy().catch(() => undefined);
+              state.__activePdf = undefined;
             }
-            return result;
-          } finally {
-            await loading.destroy();
-          }
-        },
-        { base64: pdf.toString('base64'), dpi: DPI },
-      );
+            const library = state.pdfjs;
+            const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+            const loading = library.getDocument({ data: bytes, disableFontFace: true });
+            const pdfDocument = await loading.promise;
+            state.__activePdf = { loading, pdfDocument };
+            return pdfDocument.numPages as number;
+          },
+          { base64: pdf.toString('base64') },
+        );
 
-      return pages.map((raster) => ({
-        width: raster.width,
-        height: raster.height,
-        data: Buffer.from(raster.base64, 'base64'),
-      }));
+        if (numPages > MAX_RASTER_PAGES) {
+          throw new Error(`PDF exceeds ${MAX_RASTER_PAGES} pages (${numPages}).`);
+        }
+
+        const rasters: Raster[] = [];
+        let totalBytes = 0;
+        for (let number = 1; number <= numPages; number++) {
+          const page = await reader.evaluate(
+            async ({ pageNumber, dpi, maxPagePixels }) => {
+              const state = globalThis as Record<string, any>;
+              const pdfDocument = state.__activePdf.pdfDocument;
+              const pdfPage = await pdfDocument.getPage(pageNumber);
+              try {
+                const viewport = pdfPage.getViewport({ scale: dpi / 72 });
+                const width = Math.round(viewport.width);
+                const height = Math.round(viewport.height);
+                if (width <= 0 || height <= 0 || width * height > maxPagePixels) {
+                  throw new Error(`Page ${pageNumber} raster dimensions exceed safe limit (${width}x${height}).`);
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                await pdfPage.render({ canvas, viewport }).promise;
+                const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+                let binary = '';
+                for (let at = 0; at < pixels.length; at += 32768) {
+                  binary += String.fromCharCode(...pixels.subarray(at, at + 32768));
+                }
+                return { width: canvas.width, height: canvas.height, base64: btoa(binary) };
+              } finally {
+                pdfPage.cleanup();
+              }
+            },
+            { pageNumber: number, dpi: DPI, maxPagePixels: MAX_PAGE_PIXELS },
+          );
+
+          const data = Buffer.from(page.base64, 'base64');
+          totalBytes += data.length;
+          if (totalBytes > MAX_TOTAL_RASTER_BYTES) {
+            throw new Error(`PDF rasterized bytes exceed ${MAX_TOTAL_RASTER_BYTES} (${totalBytes}).`);
+          }
+          rasters.push({ width: page.width, height: page.height, data });
+        }
+        return rasters;
+      } finally {
+        await reader
+          .evaluate(async () => {
+            const state = globalThis as Record<string, any>;
+            const active = state.__activePdf;
+            state.__activePdf = undefined;
+            await active?.loading?.destroy();
+          })
+          .catch(() => undefined);
+      }
     } finally {
       this.releaseReader(reader);
     }
