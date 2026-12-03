@@ -689,7 +689,7 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1201",
                     "::before and ::after support only display inline, block, flex or none.", offset);
             if (!(Container(name) || ParagraphTag(name) || InlineTag(name) || name is "td" or "th")
-                || name is "html" or "q")
+                || name is "html" or "q" || ListTag(name))
                 throw new FactsPdfException("FPDF1201",
                     "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells.", offset);
             if (block && (!Container(name) || table is not null))

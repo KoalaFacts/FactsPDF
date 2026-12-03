@@ -74,13 +74,19 @@ internal sealed class CssPageRules
                             declaration.Span.Start);
                     if (name == "size")
                     {
+                        if (CssVariables.ContainsVar(declaration.Values))
+                            throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
                         var order = budget.Declaration(declaration.Span.Start);
                         var value = ParseSize(declaration);
                         if (size is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
                             size = new(value, declaration.Important, order, declaration.Span.Start);
                     }
                     else if (name is "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left")
+                    {
+                        if (CssVariables.ContainsVar(declaration.Values))
+                            throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
                         marginNodes.Add(declaration);
+                    }
                     else
                         throw new FactsPdfException("FPDF1201",
                             $"CSS property '{declaration.Name}' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
@@ -154,13 +160,19 @@ internal sealed class CssPageRules
             var property = declaration.Name.ToLowerInvariant();
             if (property == "content")
             {
+                if (CssVariables.ContainsVar(declaration.Values))
+                    throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page margin-box declarations.", declaration.Span.Start);
                 var order = budget.Declaration(declaration.Span.Start);
                 var template = ParseContent(declaration);
                 if (target.Content is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
                     target.Content = new(template, declaration.Important, order, declaration.Span.Start);
             }
             else if (property is "color" or "font-size" or "font-weight" or "font-style" or "font-family")
+            {
+                if (CssVariables.ContainsVar(declaration.Values))
+                    throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page margin-box declarations.", declaration.Span.Start);
                 styles.Add(declaration);
+            }
             else
                 throw new FactsPdfException("FPDF1201",
                     $"CSS property '{declaration.Name}' is not supported in a page-margin box; only content, color, font-size, font-weight, font-style and font-family are.",
