@@ -18,6 +18,36 @@ const ENTITY_MAP: Record<string, string> = {
   '&apos;': "'",
 };
 
+const HTML_C1_MAP: Record<number, number> = {
+  0x80: 0x20ac,
+  0x82: 0x201a,
+  0x83: 0x0192,
+  0x84: 0x201e,
+  0x85: 0x2026,
+  0x86: 0x2020,
+  0x87: 0x2021,
+  0x88: 0x02c6,
+  0x89: 0x2030,
+  0x8a: 0x0160,
+  0x8b: 0x2039,
+  0x8c: 0x0152,
+  0x8e: 0x017d,
+  0x91: 0x2018,
+  0x92: 0x2019,
+  0x93: 0x201c,
+  0x94: 0x201d,
+  0x95: 0x2022,
+  0x96: 0x2013,
+  0x97: 0x2014,
+  0x98: 0x02dc,
+  0x99: 0x2122,
+  0x9a: 0x0161,
+  0x9b: 0x203a,
+  0x9c: 0x0153,
+  0x9e: 0x017e,
+  0x9f: 0x0178,
+};
+
 function findTagEnd(html: string, start: number): number {
   let quote: '"' | "'" | undefined;
   for (let i = start + 1; i < html.length; i++) {
@@ -162,8 +192,78 @@ export function stripWptHarnessLinks(html: string): string {
   return out;
 }
 
+function decodeNumericRef(cp: number): string {
+  if (cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+    return '\uFFFD';
+  }
+  return String.fromCodePoint(HTML_C1_MAP[cp] ?? cp);
+}
+
 function decodeAttrEntities(value: string): string {
-  return value.replace(/&(?:amp|lt|gt|quot|#39|apos);/g, (entity) => ENTITY_MAP[entity] ?? entity);
+  return value.replace(
+    /&(?:(amp|lt|gt|quot|apos);|#(x[0-9a-fA-F]+|[0-9]+);?)/gi,
+    (entity, named: string | undefined, num: string | undefined) => {
+      if (named !== undefined) {
+        return ENTITY_MAP[`&${named.toLowerCase()};`] ?? entity;
+      }
+      if (num !== undefined) {
+        const cp = num[0] === 'x' || num[0] === 'X' ? Number.parseInt(num.slice(1), 16) : Number.parseInt(num, 10);
+        return decodeNumericRef(cp);
+      }
+      return entity;
+    },
+  );
+}
+
+function isUtf8Label(label: string): boolean {
+  return /^utf-?8$/i.test(label.trim());
+}
+
+function extractCssHeaderCharset(headersPath: string): string | undefined {
+  if (!existsSync(headersPath)) return undefined;
+  const content = readFileSync(headersPath, 'utf8');
+  for (const line of content.split(/\r?\n/)) {
+    const colon = line.indexOf(':');
+    if (colon < 0) continue;
+    if (line.slice(0, colon).trim().toLowerCase() === 'content-type') {
+      const match = line.slice(colon + 1).match(/;\s*charset\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s;]+))/i);
+      const label = (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim();
+      if (label) return label;
+    }
+  }
+  return undefined;
+}
+
+function readUtf8Stylesheet(sheetAbsPath: string): string | null {
+  const bytes = readFileSync(sheetAbsPath);
+  if (
+    bytes.length >= 2 &&
+    ((bytes[0] === 0xfe && bytes[1] === 0xff) || (bytes[0] === 0xff && bytes[1] === 0xfe))
+  ) {
+    return null;
+  }
+
+  const headerCharset = extractCssHeaderCharset(`${sheetAbsPath}.headers`);
+  if (headerCharset && !isUtf8Label(headerCharset)) {
+    return null;
+  }
+
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+
+  const atCharset = text.match(/^@charset\s+(?:"([^"]*)"|'([^']*)')/i);
+  if (atCharset) {
+    const label = (atCharset[1] ?? atCharset[2] ?? '').trim();
+    if (label && !isUtf8Label(label)) {
+      return null;
+    }
+  }
+
+  return text;
 }
 
 function isIgnoredScheme(ref: string): boolean {
@@ -625,9 +725,9 @@ export function collectWptResources(
   wptRoot: string,
   relPath: string,
   html: string,
-  stylesheetTextCache?: Map<string, string>,
+  stylesheetTextCache?: Map<string, string | null>,
   fileExistsCache?: Map<string, boolean>,
-): { resources: Resource[]; stylesheetContents: string[] } {
+): { resources: Resource[]; stylesheetContents: string[]; unsupportedStylesheetEncoding: boolean } {
   const wptRootAbs = resolve(wptRoot);
   const relPosix = relPath.replace(/\\/g, '/').replace(/^\/+/, '');
   const xhtml = /\.(?:xht|xhtml)$/i.test(relPosix) || looksLikeXhtml(html);
@@ -647,6 +747,7 @@ export function collectWptResources(
   const byKey = new Map<string, Resource>();
   const stylesheetContents: string[] = [];
   const visitedSheets = new Set<string>();
+  let unsupportedStylesheetEncoding = false;
 
   const addResource = (kind: Resource['kind'], baseUrl: URL, rawRef: string): Resource | undefined => {
     const resolved = resolveLocalFile(wptRootAbs, baseUrl, rawRef, fileExistsCache);
@@ -666,8 +767,12 @@ export function collectWptResources(
 
     let cssText = stylesheetTextCache?.get(sheetAbsPath);
     if (cssText === undefined) {
-      cssText = readFileSync(sheetAbsPath, 'utf8');
+      cssText = readUtf8Stylesheet(sheetAbsPath);
       stylesheetTextCache?.set(sheetAbsPath, cssText);
+    }
+    if (cssText === null) {
+      unsupportedStylesheetEncoding = true;
+      return;
     }
     stylesheetContents.push(cssText);
 
@@ -684,6 +789,9 @@ export function collectWptResources(
   let xmlMatch: RegExpExecArray | null;
   while ((xmlMatch = xmlSheetRe.exec(cleanedHtml)) !== null) {
     const attrs = extractTagAttributes(xmlMatch[1]);
+    if (attrs.charset && attrs.charset.trim() && !isUtf8Label(attrs.charset)) {
+      unsupportedStylesheetEncoding = true;
+    }
     if (attrs.href) {
       const added = addResource('stylesheet', docUrl, decodeAttrEntities(attrs.href));
       if (added?.url) scanStylesheet(added.path, added.url, 1);
@@ -696,6 +804,9 @@ export function collectWptResources(
     const attrs = extractTagAttributes(linkMatch[1]);
     const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
     if (relTokens.includes('stylesheet') && attrs.href) {
+      if (attrs.charset && attrs.charset.trim() && !isUtf8Label(attrs.charset)) {
+        unsupportedStylesheetEncoding = true;
+      }
       const added = addResource('stylesheet', docBaseUrl, decodeAttrEntities(attrs.href));
       if (added?.url) scanStylesheet(added.path, added.url, 1);
     }
@@ -782,5 +893,5 @@ export function collectWptResources(
     return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
   });
 
-  return { resources, stylesheetContents };
+  return { resources, stylesheetContents, unsupportedStylesheetEncoding };
 }

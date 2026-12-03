@@ -390,7 +390,7 @@ export function importWptSuite(
   };
 
   let skippedSupport = 0;
-  const stylesheetTextCache = new Map<string, string>();
+  const stylesheetTextCache = new Map<string, string | null>();
   const fileExistsCache = new Map<string, boolean>();
   const resourceDigestCache = new Map<string, string>();
   const cases: WptCase[] = [];
@@ -456,13 +456,17 @@ export function importWptSuite(
       continue;
     }
 
-    const { resources, stylesheetContents } = collectWptResources(
+    const { resources, stylesheetContents, unsupportedStylesheetEncoding } = collectWptResources(
       wptRoot,
       relPath,
       html,
       stylesheetTextCache,
       fileExistsCache,
     );
+    if (unsupportedStylesheetEncoding) {
+      skippedSupport++;
+      continue;
+    }
     const cssExclusion = stylesheetContents.length > 0 ? detectCssExclusion(stylesheetContents.join('\n')) : undefined;
     if (cssExclusion) {
       excluded[cssExclusion]++;

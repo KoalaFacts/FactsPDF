@@ -270,3 +270,58 @@ test('collectWptResources decodes CSS escapes without HTML-entity-decoding exter
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources decodes numeric HTML character references once and flags non-UTF-8 external stylesheets', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-numref-enc-'));
+  try {
+    mkdirSync(join(root, 'css/test/support'), { recursive: true });
+    writeFileSync(join(root, 'css/test/a.css'), 'p { color: red; }\n');
+    writeFileSync(join(root, 'css/test/b.css'), 'p { color: blue; }\n');
+    writeFileSync(join(root, 'css/test/plain.css'), 'p { color: green; }\n');
+    writeFileSync(join(root, 'css/test/pic.png'), Buffer.from('png'));
+    writeFileSync(join(root, 'css/test/ok&quot;.png'), Buffer.from('double'));
+    writeFileSync(
+      join(root, 'css/test/support/win1252.css'),
+      Buffer.concat([Buffer.from('@charset "windows-1252"; p::before { content: "', 'latin1'), Buffer.from([0xe9]), Buffer.from('"; }\n', 'latin1')]),
+    );
+    writeFileSync(join(root, 'css/test/support/hdr.css'), 'p { color: black; }\n');
+    writeFileSync(join(root, 'css/test/support/hdr.css.headers'), 'Content-Type: text/css; charset=iso-8859-1\n');
+
+    const numRefHtml = `<!doctype html>
+    <head>
+      <link rel="stylesheet" href="a&#46;css">
+      <link rel="stylesheet" href="b&#x2e;css">
+    </head>
+    <body>
+      <img src="p&#x69;c&#46;png">
+      <img src="ok&amp;quot;.png">
+    </body>`;
+
+    const numRes = collectWptResources(root, 'css/test/page.html', numRefHtml);
+    assert.equal(numRes.unsupportedStylesheetEncoding, false);
+    assert.deepEqual(
+      numRes.resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'image:ok&quot;.png:/css/test/ok&quot;.png',
+        'image:pic.png:/css/test/pic.png',
+        'stylesheet:a.css:/css/test/a.css',
+        'stylesheet:b.css:/css/test/b.css',
+      ],
+    );
+
+    const enc1 = collectWptResources(root, 'css/test/p1.html', '<link rel="stylesheet" href="support/win1252.css">');
+    assert.equal(enc1.unsupportedStylesheetEncoding, true);
+
+    const enc2 = collectWptResources(root, 'css/test/p2.html', '<link rel="stylesheet" href="support/hdr.css">');
+    assert.equal(enc2.unsupportedStylesheetEncoding, true);
+
+    const enc3 = collectWptResources(
+      root,
+      'css/test/p3.html',
+      '<link rel="stylesheet" charset="windows-1252" href="plain.css">',
+    );
+    assert.equal(enc3.unsupportedStylesheetEncoding, true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

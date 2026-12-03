@@ -180,6 +180,15 @@ test('decodeWptDocument and importWptSuite honor declared charsets and skip unde
     assert.equal(decodeWptDocument(Buffer.from([0xfe, 0xff, 0xd8, 0x00]), { isXhtml: false }), undefined);
     writeBytes('css/css-text/bad-encoding-visual.html', badBytes);
 
+    writeBytes(
+      'css/css-text/win1252.css',
+      Buffer.concat([Buffer.from('@charset "windows-1252"; p::before { content: "', 'latin1'), Buffer.from([0xe9]), Buffer.from('"; }\n', 'latin1')]),
+    );
+    writeBytes(
+      'css/css-text/legacy-css-visual.html',
+      Buffer.from('<!doctype html><link rel="stylesheet" href="win1252.css"><p>Hi</p>', 'utf8'),
+    );
+
     const { cases, manifest } = importWptSuite(root);
     const byName = new Map(cases.map((c) => [c.name, c.html]));
     assert.equal(byName.get('wpt/css/css-text/latin-visual.html')?.includes('é'), true);
@@ -188,8 +197,9 @@ test('decodeWptDocument and importWptSuite honor declared charsets and skip unde
     assert.equal(byName.get('wpt/css/css-text/header-visual.html')?.includes('А'), true);
     assert.equal(byName.get('wpt/css/css-text/iso-visual.xhtml')?.includes('é'), true);
     assert.equal(byName.has('wpt/css/css-text/bad-encoding-visual.html'), false);
+    assert.equal(byName.has('wpt/css/css-text/legacy-css-visual.html'), false);
     assert.equal(manifest.counts.imported, 4);
-    assert.equal(manifest.counts.skippedSupport, 1);
+    assert.equal(manifest.counts.skippedSupport, 2);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
