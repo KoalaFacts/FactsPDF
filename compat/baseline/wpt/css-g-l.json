@@ -11635,9 +11635,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-images/object-fit-contain-svg-004i.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "outcome": "no judge"
     },
     "wpt/css/css-images/object-fit-contain-svg-005i.html": {
       "outcome": "refused",
@@ -11685,9 +11683,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-images/object-fit-cover-svg-004i.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "outcome": "no judge"
     },
     "wpt/css/css-images/object-fit-cover-svg-005i.html": {
       "outcome": "refused",
@@ -11725,9 +11721,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-images/object-fit-fill-svg-004i.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "outcome": "no judge"
     },
     "wpt/css/css-images/object-fit-fill-svg-005i.html": {
       "outcome": "refused",
@@ -11770,9 +11764,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-images/object-fit-none-svg-004i.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "outcome": "no judge"
     },
     "wpt/css/css-images/object-fit-none-svg-005i.html": {
       "outcome": "refused",
@@ -11815,9 +11807,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-images/object-fit-scale-down-svg-004i.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "outcome": "no judge"
     },
     "wpt/css/css-images/object-fit-scale-down-svg-005i.html": {
       "outcome": "refused",
