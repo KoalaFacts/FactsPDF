@@ -447,3 +447,34 @@ test('collectWptResources handles quoted angle brackets in tags and comment-like
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources preserves CSS rules between quoted comment delimiters and @font-face braces in strings', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-css-strings-'));
+  try {
+    mkdirSync(join(root, 'css/test'), { recursive: true });
+    writeFileSync(join(root, 'css/test/green.png'), Buffer.from('png'));
+    writeFileSync(join(root, 'css/test/a}b.ttf'), Buffer.from('ttf'));
+
+    const html = `<!doctype html>
+    <head>
+      <style>
+        p::before { content: "/*"; }
+        p { background-image: url(green.png); }
+        p::after { content: "*/"; }
+        span::before { content: "@font-face { src: url(fake.ttf); }"; }
+        @font-face { font-family: "F}X"; src: url("a}b.ttf"); }
+      </style>
+    </head>`;
+
+    const { resources } = collectWptResources(root, 'css/test/page.html', html);
+    assert.deepEqual(
+      resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'asset:green.png:/css/test/green.png',
+        'font:a}b.ttf:/css/test/a%7Db.ttf',
+      ],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

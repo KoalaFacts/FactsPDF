@@ -314,7 +314,37 @@ function resolveLocalFile(
 }
 
 function stripCssComments(css: string): string {
-  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+  let out = '';
+  let i = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === '"' || ch === "'") {
+      const str = parseCssString(css, i);
+      if (str) {
+        out += css.slice(i, str.end);
+        i = str.end;
+        continue;
+      }
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '\\') {
+      const end = Math.min(i + 2, css.length);
+      out += css.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (ch === '/' && css[i + 1] === '*') {
+      const end = css.indexOf('*/', i + 2);
+      out += ' ';
+      i = end < 0 ? css.length : end + 2;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
 }
 
 function isCssWhitespace(ch: string | undefined): boolean {
@@ -565,12 +595,58 @@ function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'ass
   }
   withoutImports += stripped.slice(last);
 
-  const withoutFontFaces = withoutImports.replace(/@font-face\b[^{]*\{([^}]*)\}/gi, (_m, body: string) => {
-    for (const ref of extractCssUrls(body)) {
-      refs.push({ kind: 'font', ref });
+  const lowerFont = toAsciiLower(withoutImports);
+  let withoutFontFaces = '';
+  last = 0;
+  i = 0;
+  while (i < withoutImports.length) {
+    const ch = withoutImports[i];
+    if (ch === '"' || ch === "'") {
+      const str = parseCssString(withoutImports, i);
+      i = str ? str.end : i + 1;
+      continue;
     }
-    return ' ';
-  });
+    if (
+      lowerFont.startsWith('@font-face', i) &&
+      !isCssIdentChar(withoutImports[i - 1]) &&
+      !isCssIdentChar(withoutImports[i + 10])
+    ) {
+      let openBrace = i + 10;
+      while (openBrace < withoutImports.length && withoutImports[openBrace] !== '{' && withoutImports[openBrace] !== ';') {
+        if (withoutImports[openBrace] === '"' || withoutImports[openBrace] === "'") {
+          const s = parseCssString(withoutImports, openBrace);
+          openBrace = s ? s.end : openBrace + 1;
+        } else {
+          openBrace++;
+        }
+      }
+      if (withoutImports[openBrace] === '{') {
+        let j = openBrace + 1;
+        let depth = 1;
+        while (j < withoutImports.length && depth > 0) {
+          const c = withoutImports[j];
+          if (c === '"' || c === "'") {
+            const s = parseCssString(withoutImports, j);
+            j = s ? s.end : j + 1;
+            continue;
+          }
+          if (c === '{') depth++;
+          else if (c === '}') depth--;
+          j++;
+        }
+        const closeBrace = depth === 0 ? j - 1 : withoutImports.length;
+        for (const ref of extractCssUrls(withoutImports.slice(openBrace + 1, closeBrace))) {
+          refs.push({ kind: 'font', ref });
+        }
+        withoutFontFaces += withoutImports.slice(last, i) + ' ';
+        last = j;
+        i = j;
+        continue;
+      }
+    }
+    i++;
+  }
+  withoutFontFaces += withoutImports.slice(last);
 
   for (const ref of extractCssUrls(withoutFontFaces)) {
     refs.push({ kind: 'asset', ref });
