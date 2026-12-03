@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extractHelpLinks, featuresFromHelpLinks, specOfRelPath, stripHtmlComments } from './features.ts';
+import { extractHelpLinks, extractTagAttributes, featuresFromHelpLinks, specOfRelPath, stripHtmlComments } from './features.ts';
 
 test('extractHelpLinks and stripHtmlComments handle comments inside style/attributes and quoted angle brackets', () => {
   const html = `<!doctype html>
@@ -58,4 +58,17 @@ test('specOfRelPath returns the first two path segments', () => {
   assert.equal(specOfRelPath('css/CSS2/normal-flow/block-001.xht'), 'css/CSS2');
   assert.equal(specOfRelPath('css/css-flexbox/flex-001.html'), 'css/css-flexbox');
   assert.equal(specOfRelPath('html/rendering/widgets/button.html'), 'html/rendering');
+});
+
+test('extractTagAttributes and extractHelpLinks decode character references once and keep first duplicate', () => {
+  const attrs = extractTagAttributes('rel="style&#115;heet" rel="icon" href="a&#38;b&amp;#x67;.css" data-x="&Tab;ok&tab;"');
+  assert.equal(attrs.rel, 'stylesheet');
+  assert.equal(attrs.href, 'a&b&#x67;.css');
+  assert.equal(attrs['data-x'], '\tok&tab;');
+  assert.equal(attrs.constructor, undefined);
+
+  assert.deepEqual(
+    extractHelpLinks('<link rel="h&#101;lp" href="https://drafts.csswg.org/css-align/#propdef-row-gap&amp;v=1">'),
+    ['https://drafts.csswg.org/css-align/#propdef-row-gap&v=1'],
+  );
 });

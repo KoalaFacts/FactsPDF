@@ -588,3 +588,32 @@ test('collectWptResources scans unclosed HTML style blocks through EOF but ignor
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources, stripAuthorCss, and stripWptHarnessLinks decode attribute character references in rel and type', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-rel-entities-'));
+  try {
+    mkdirSync(join(root, 'css/test'), { recursive: true });
+    writeFileSync(join(root, 'css/test/a.css'), 'p { color: green; }\n');
+    writeFileSync(join(root, 'css/test/b.css'), 'div { color: blue; }\n');
+    writeFileSync(join(root, 'css/test/green.png'), Buffer.from('png'));
+
+    const html = [
+      '<link rel="m&#97;tch" href="ref.html">',
+      '<link rel="style&#115;heet" href="a.css">',
+      '<link rel="alternate&Tab;style&#x73;heet" href="b.css">',
+      '<input type="im&#97;ge" src="green.png">',
+      '<p>ok</p>',
+    ].join('');
+
+    assert.deepEqual(
+      collectWptResources(root, 'css/test/rel.html', html).resources.map((r) => `${r.kind}:${r.name}`),
+      ['image:green.png', 'stylesheet:a.css', 'stylesheet:b.css'],
+    );
+    assert.equal(
+      stripAuthorCss(stripWptHarnessLinks(html)),
+      '<input type="im&#97;ge" src="green.png"><p>ok</p>',
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

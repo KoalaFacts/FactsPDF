@@ -4,6 +4,7 @@ import type { Resource } from '../host.ts';
 import {
   NON_STYLE_RAWTEXT_ELEMENTS,
   RAWTEXT_ELEMENTS,
+  decodeHtmlEntities,
   extractTagAttributes,
   findClosingTagEnd,
   findTagEnd,
@@ -18,45 +19,6 @@ import {
 const ORIGIN = 'https://compat.local';
 const MAX_STYLESHEET_DEPTH = 16;
 const WPT_HARNESS_LINK_RELS = new Set(['match', 'mismatch', 'reviewer']);
-
-const ENTITY_MAP: Record<string, string> = {
-  '&amp;': '&',
-  '&lt;': '<',
-  '&gt;': '>',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&apos;': "'",
-};
-
-const HTML_C1_MAP: Record<number, number> = {
-  0x80: 0x20ac,
-  0x82: 0x201a,
-  0x83: 0x0192,
-  0x84: 0x201e,
-  0x85: 0x2026,
-  0x86: 0x2020,
-  0x87: 0x2021,
-  0x88: 0x02c6,
-  0x89: 0x2030,
-  0x8a: 0x0160,
-  0x8b: 0x2039,
-  0x8c: 0x0152,
-  0x8e: 0x017d,
-  0x91: 0x2018,
-  0x92: 0x2019,
-  0x93: 0x201c,
-  0x94: 0x201d,
-  0x95: 0x2022,
-  0x96: 0x2013,
-  0x97: 0x2014,
-  0x98: 0x02dc,
-  0x99: 0x2122,
-  0x9a: 0x0161,
-  0x9b: 0x203a,
-  0x9c: 0x0153,
-  0x9e: 0x017e,
-  0x9f: 0x0178,
-};
 
 function removeStyleAttributesFromTag(tagSource: string): string {
   const nameMatch = tagSource.match(/^<([a-zA-Z][a-zA-Z0-9:-]*)(?=[\s/>])/);
@@ -149,29 +111,6 @@ export function stripWptHarnessLinks(html: string): string {
     at = gt + 1;
   }
   return out;
-}
-
-function decodeNumericRef(cp: number): string {
-  if (cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
-    return '\uFFFD';
-  }
-  return String.fromCodePoint(HTML_C1_MAP[cp] ?? cp);
-}
-
-function decodeAttrEntities(value: string): string {
-  return value.replace(
-    /&(?:(amp|lt|gt|quot|apos);|#(x[0-9a-fA-F]+|[0-9]+);?)/gi,
-    (entity, named: string | undefined, num: string | undefined) => {
-      if (named !== undefined) {
-        return ENTITY_MAP[`&${named.toLowerCase()};`] ?? entity;
-      }
-      if (num !== undefined) {
-        const cp = num[0] === 'x' || num[0] === 'X' ? Number.parseInt(num.slice(1), 16) : Number.parseInt(num, 10);
-        return decodeNumericRef(cp);
-      }
-      return entity;
-    },
-  );
 }
 
 function isUtf8Label(label: string): boolean {
@@ -742,7 +681,7 @@ function extractBaseHref(cleanedHtml: string, xhtml: boolean): string | undefine
     if (lower.startsWith('<base', lt) && isTagNameBoundary(cleanedHtml[lt + 5])) {
       const attrs = extractTagAttributes(cleanedHtml.slice(lt + 5, gt));
       if ('href' in attrs) {
-        return decodeAttrEntities(attrs.href.trim());
+        return attrs.href.trim();
       }
     }
 
@@ -780,11 +719,11 @@ function extractXhtmlStyleText(raw: string): string {
       kind = 'comment';
     }
     if (next < 0) {
-      out += decodeAttrEntities(raw.slice(at));
+      out += decodeHtmlEntities(raw.slice(at));
       break;
     }
     if (next > at) {
-      out += decodeAttrEntities(raw.slice(at, next));
+      out += decodeHtmlEntities(raw.slice(at, next));
     }
     if (kind === 'cdata') {
       const end = raw.indexOf(']]>', next + 9);
@@ -981,7 +920,7 @@ export function collectWptResources(
       unsupportedStylesheetEncoding = true;
     }
     if (attrs.href) {
-      const added = addResource('stylesheet', docUrl, decodeAttrEntities(attrs.href));
+      const added = addResource('stylesheet', docUrl, attrs.href);
       if (added?.url) scanStylesheet(added.path, added.url, 1);
     }
   }
@@ -997,38 +936,38 @@ export function collectWptResources(
           if (attrs.charset && attrs.charset.trim() && !isUtf8Label(attrs.charset)) {
             unsupportedStylesheetEncoding = true;
           }
-          const added = addResource('stylesheet', docBaseUrl, decodeAttrEntities(attrs.href));
+          const added = addResource('stylesheet', docBaseUrl, attrs.href);
           if (added?.url) scanStylesheet(added.path, added.url, 1);
         }
       } else if (tagName === 'img') {
         const attrs = extractTagAttributes(attrText);
-        if (attrs.src) addResource('image', docBaseUrl, decodeAttrEntities(attrs.src));
+        if (attrs.src) addResource('image', docBaseUrl, attrs.src);
         if (attrs.srcset) {
-          for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
+          for (const candidate of extractSrcsetUrls(attrs.srcset)) {
             addResource('image', docBaseUrl, candidate);
           }
         }
       } else if (tagName === 'source') {
         const attrs = extractTagAttributes(attrText);
         if (attrs.srcset) {
-          for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
+          for (const candidate of extractSrcsetUrls(attrs.srcset)) {
             addResource('image', docBaseUrl, candidate);
           }
         }
       } else if (tagName === 'input') {
         const attrs = extractTagAttributes(attrText);
         if ((attrs.type ?? '').trim().toLowerCase() === 'image' && attrs.src) {
-          addResource('image', docBaseUrl, decodeAttrEntities(attrs.src));
+          addResource('image', docBaseUrl, attrs.src);
         }
       } else if (tagName === 'image' || tagName === 'feimage' || tagName === 'use') {
         const attrs = extractTagAttributes(attrText);
         for (const ref of [attrs.href, attrs['xlink:href']]) {
-          if (ref) addResource('asset', docBaseUrl, decodeAttrEntities(ref));
+          if (ref) addResource('asset', docBaseUrl, ref);
         }
       } else if (tagName === 'body' || tagName === 'table' || tagName === 'td' || tagName === 'th' || tagName === 'tr') {
         const attrs = extractTagAttributes(attrText);
         if (attrs.background) {
-          addResource('asset', docBaseUrl, decodeAttrEntities(attrs.background));
+          addResource('asset', docBaseUrl, attrs.background);
         }
       } else if (tagName === 'style') {
         if (!(xhtml && isSelfClosingTag(cleanedHtml, lt + 6, gt))) {
@@ -1049,7 +988,7 @@ export function collectWptResources(
       if (/\bstyle\s*=/i.test(attrText)) {
         const attrs = extractTagAttributes(attrText);
         if (attrs.style) {
-          for (const ref of extractCssReferences(decodeAttrEntities(attrs.style))) {
+          for (const ref of extractCssReferences(attrs.style)) {
             const added = addResource(ref.kind, docBaseUrl, ref.ref);
             if (added && ref.kind === 'stylesheet' && added.url) {
               scanStylesheet(added.path, added.url, 1);
