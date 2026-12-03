@@ -325,3 +325,43 @@ test('collectWptResources decodes numeric HTML character references once and fla
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources collects string-valued image-set/image candidates, image inputs, SVG image hrefs, and background attrs', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-imageset-'));
+  try {
+    mkdirSync(join(root, 'css/test/support'), { recursive: true });
+    for (const file of ['green.png', 'green2.png', 'webkit.png', 'fallback.png', 'btn.png', 'svg-img.png', 'bg.png']) {
+      writeFileSync(join(root, 'css/test/support', file), Buffer.from('png'));
+    }
+
+    const html = `<!doctype html>
+    <head>
+      <style>
+        .a { background-image: image-set("support/green.png" 1x, "support/green2\\2e png" 2x type("image/png")); }
+        .b { background-image: -webkit-image-set("support/webkit.png" 1x); }
+        .c { background-image: image("support/fallback.png", red); }
+      </style>
+    </head>
+    <body background="support/bg.png">
+      <input type="image" src="support/btn.png">
+      <input type="text" src="support/btn.png">
+      <svg><image href="support/svg-img.png"/></svg>
+    </body>`;
+
+    const { resources } = collectWptResources(root, 'css/test/page.html', html);
+    assert.deepEqual(
+      resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      [
+        'asset:support/bg.png:/css/test/support/bg.png',
+        'asset:support/fallback.png:/css/test/support/fallback.png',
+        'asset:support/green.png:/css/test/support/green.png',
+        'asset:support/green2.png:/css/test/support/green2.png',
+        'asset:support/svg-img.png:/css/test/support/svg-img.png',
+        'asset:support/webkit.png:/css/test/support/webkit.png',
+        'image:support/btn.png:/css/test/support/btn.png',
+      ],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

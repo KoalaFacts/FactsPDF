@@ -446,6 +446,40 @@ function parseCssUrlFunction(text: string, urlStart: number): { value: string; e
   return { value: decodeCssEscapes(rawToken, false), end: i + 1 };
 }
 
+function extractImageFunctionUrls(text: string, lower: string, openParenPos: number, urls: string[]): number {
+  let i = openParenPos + 1;
+  let depth = 1;
+  while (i < text.length && depth > 0) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      const str = parseCssString(text, i);
+      if (str) {
+        if (depth === 1) {
+          const ref = str.value.trim();
+          if (ref) urls.push(ref);
+        }
+        i = str.end;
+        continue;
+      }
+      i++;
+      continue;
+    }
+    if (lower.startsWith('url(', i) && !isCssIdentChar(text[i - 1])) {
+      const parsed = parseCssUrlFunction(text, i);
+      if (parsed) {
+        const ref = parsed.value.trim();
+        if (ref) urls.push(ref);
+        i = parsed.end;
+        continue;
+      }
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    i++;
+  }
+  return i;
+}
+
 function extractCssUrls(text: string): string[] {
   const lower = text.toLowerCase();
   const urls: string[] = [];
@@ -469,6 +503,17 @@ function extractCssUrls(text: string): string[] {
         i = parsed.end;
         continue;
       }
+    }
+    if (!isCssIdentChar(text[i - 1])) {
+      let matchedFn = false;
+      for (const fn of ['image-set(', '-webkit-image-set(', 'image('] as const) {
+        if (lower.startsWith(fn, i)) {
+          i = extractImageFunctionUrls(text, lower, i + fn.length - 1, urls);
+          matchedFn = true;
+          break;
+        }
+      }
+      if (matchedFn) continue;
     }
     i++;
   }
@@ -832,6 +877,32 @@ export function collectWptResources(
       for (const candidate of extractSrcsetUrls(decodeAttrEntities(attrs.srcset))) {
         addResource('image', docBaseUrl, candidate);
       }
+    }
+  }
+
+  const inputRe = /<input\b([^<>]*?)>/gi;
+  let inputMatch: RegExpExecArray | null;
+  while ((inputMatch = inputRe.exec(scanHtml)) !== null) {
+    const attrs = extractTagAttributes(inputMatch[1]);
+    if ((attrs.type ?? '').trim().toLowerCase() === 'image' && attrs.src) {
+      addResource('image', docBaseUrl, decodeAttrEntities(attrs.src));
+    }
+  }
+
+  const svgImageRe = /<(?:image|feimage|use)\b([^<>]*?)>/gi;
+  let svgMatch: RegExpExecArray | null;
+  while ((svgMatch = svgImageRe.exec(scanHtml)) !== null) {
+    const attrs = extractTagAttributes(svgMatch[1]);
+    const ref = attrs.href ?? attrs['xlink:href'];
+    if (ref) addResource('asset', docBaseUrl, decodeAttrEntities(ref));
+  }
+
+  const bgAttrRe = /<(?:body|table|td|th|tr)\b([^<>]*?)>/gi;
+  let bgMatch: RegExpExecArray | null;
+  while ((bgMatch = bgAttrRe.exec(scanHtml)) !== null) {
+    const attrs = extractTagAttributes(bgMatch[1]);
+    if (attrs.background) {
+      addResource('asset', docBaseUrl, decodeAttrEntities(attrs.background));
     }
   }
 
