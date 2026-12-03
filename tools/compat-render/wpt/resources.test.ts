@@ -365,3 +365,52 @@ test('collectWptResources collects string-valued image-set/image candidates, ima
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('markup scanners preserve offsets across U+0130 and reject stylesheets/resources with non-benign .headers', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-i-headers-'));
+  try {
+    mkdirSync(join(root, 'css/test/support'), { recursive: true });
+    writeFileSync(join(root, 'css/test/support/a.css'), 'p { color: red; }\n');
+    writeFileSync(join(root, 'css/test/support/plain.css'), 'p { color: red; }\n');
+    writeFileSync(
+      join(root, 'css/test/support/plain.css.headers'),
+      'Content-Type: text/plain\nX-Content-Type-Options: nosniff\n',
+    );
+    writeFileSync(join(root, 'css/test/support/nosniff.css'), 'p { color: blue; }\n');
+    writeFileSync(
+      join(root, 'css/test/support/nosniff.css.headers'),
+      'Content-Type: text/css\nX-Content-Type-Options: nosniff\n',
+    );
+    writeFileSync(join(root, 'css/test/support/cached.css'), 'p { color: green; }\n');
+    writeFileSync(join(root, 'css/test/support/cached.css.headers'), 'Cache-Control: max-age=3600\n');
+
+    assert.equal(stripAuthorCss('<title>İ</title><style>p{color:red}</style><p>test</p>'), '<title>İ</title><p>test</p>');
+    assert.equal(stripAuthorCss('<style>/* İ */ p{color:red}</style><p>keep</p>'), '<p>keep</p>');
+    assert.equal(stripWptHarnessLinks('<title>İ</title><link rel="match" href="ref.html"><p>ok</p>'), '<title>İ</title><p>ok</p>');
+
+    const u0130Res = collectWptResources(
+      root,
+      'css/test/u0130.html',
+      '<title>İ</title><style>@import "support/a.css";</style>',
+    );
+    assert.deepEqual(
+      u0130Res.resources.map((r) => `${r.kind}:${r.name}:${r.url}`),
+      ['stylesheet:support/a.css:/css/test/support/a.css'],
+    );
+
+    assert.equal(
+      collectWptResources(root, 'css/test/p1.html', '<link rel="stylesheet" href="support/plain.css">').unsupportedStylesheetEncoding,
+      true,
+    );
+    assert.equal(
+      collectWptResources(root, 'css/test/p2.html', '<link rel="stylesheet" href="support/nosniff.css">').unsupportedStylesheetEncoding,
+      true,
+    );
+    assert.equal(
+      collectWptResources(root, 'css/test/p3.html', '<link rel="stylesheet" href="support/cached.css">').unsupportedStylesheetEncoding,
+      false,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

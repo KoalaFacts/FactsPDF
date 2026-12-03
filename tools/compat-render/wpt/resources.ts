@@ -63,6 +63,10 @@ function findTagEnd(html: string, start: number): number {
   return -1;
 }
 
+function toAsciiLower(value: string): string {
+  return value.replace(/[A-Z]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 32));
+}
+
 function isTagNameBoundary(ch: string | undefined): boolean {
   return ch === undefined || ch === '>' || ch === '/' || /\s/.test(ch);
 }
@@ -124,7 +128,7 @@ function removeStyleAttributesFromTag(tagSource: string): string {
 }
 
 export function stripWptHarnessLinks(html: string): string {
-  const lower = html.toLowerCase();
+  const lower = toAsciiLower(html);
   const xhtml = looksLikeXhtml(html);
   let out = '';
   let at = 0;
@@ -219,19 +223,50 @@ function isUtf8Label(label: string): boolean {
   return /^utf-?8$/i.test(label.trim());
 }
 
-function extractCssHeaderCharset(headersPath: string): string | undefined {
-  if (!existsSync(headersPath)) return undefined;
+function isBenignResponseHeader(name: string, val: string): boolean {
+  if (name === 'cache-control' || name === 'timing-allow-origin') return true;
+  if (name === 'access-control-allow-origin' && val === '*') return true;
+  return false;
+}
+
+function hasUnsupportedStylesheetHeaders(headersPath: string): boolean {
+  if (!existsSync(headersPath)) return false;
   const content = readFileSync(headersPath, 'utf8');
-  for (const line of content.split(/\r?\n/)) {
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
     const colon = line.indexOf(':');
-    if (colon < 0) continue;
-    if (line.slice(0, colon).trim().toLowerCase() === 'content-type') {
-      const match = line.slice(colon + 1).match(/;\s*charset\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s;]+))/i);
-      const label = (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim();
-      if (label) return label;
+    if (colon < 0) return true;
+    const name = line.slice(0, colon).trim().toLowerCase();
+    const val = line.slice(colon + 1).trim();
+    if (isBenignResponseHeader(name, val)) continue;
+    if (name === 'content-type') {
+      const mime = val.split(';')[0].trim().toLowerCase();
+      if (mime !== 'text/css') return true;
+      const charsetMatch = val.match(/;\s*charset\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s;]+))/i);
+      const charset = (charsetMatch?.[1] ?? charsetMatch?.[2] ?? charsetMatch?.[3] ?? '').trim();
+      if (charset && !isUtf8Label(charset)) return true;
+      continue;
     }
+    return true;
   }
-  return undefined;
+  return false;
+}
+
+function hasUnsupportedResourceHeaders(headersPath: string, fileExistsCache?: Map<string, boolean>): boolean {
+  if (!isExistingFile(headersPath, fileExistsCache)) return false;
+  const content = readFileSync(headersPath, 'utf8');
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const colon = line.indexOf(':');
+    if (colon < 0) return true;
+    const name = line.slice(0, colon).trim().toLowerCase();
+    const val = line.slice(colon + 1).trim();
+    if (isBenignResponseHeader(name, val)) continue;
+    return true;
+  }
+  return false;
 }
 
 function readUtf8Stylesheet(sheetAbsPath: string): string | null {
@@ -243,8 +278,7 @@ function readUtf8Stylesheet(sheetAbsPath: string): string | null {
     return null;
   }
 
-  const headerCharset = extractCssHeaderCharset(`${sheetAbsPath}.headers`);
-  if (headerCharset && !isUtf8Label(headerCharset)) {
+  if (hasUnsupportedStylesheetHeaders(`${sheetAbsPath}.headers`)) {
     return null;
   }
 
@@ -481,7 +515,7 @@ function extractImageFunctionUrls(text: string, lower: string, openParenPos: num
 }
 
 function extractCssUrls(text: string): string[] {
-  const lower = text.toLowerCase();
+  const lower = toAsciiLower(text);
   const urls: string[] = [];
   let i = 0;
   while (i < text.length) {
@@ -531,7 +565,7 @@ function extractSrcsetUrls(srcset: string): string[] {
 
 function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'asset'; ref: string }[] {
   const stripped = stripCssComments(css);
-  const lower = stripped.toLowerCase();
+  const lower = toAsciiLower(stripped);
   const refs: { kind: 'stylesheet' | 'font' | 'asset'; ref: string }[] = [];
 
   let withoutImports = '';
@@ -591,7 +625,7 @@ function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'ass
 }
 
 function stripNonStyleRawTextBodies(cleanedHtml: string, xhtml: boolean): string {
-  const lower = cleanedHtml.toLowerCase();
+  const lower = toAsciiLower(cleanedHtml);
   let out = '';
   let at = 0;
   while (at < cleanedHtml.length) {
@@ -639,7 +673,7 @@ function stripNonStyleRawTextBodies(cleanedHtml: string, xhtml: boolean): string
 }
 
 function extractBaseHref(cleanedHtml: string, xhtml: boolean): string | undefined {
-  const lower = cleanedHtml.toLowerCase();
+  const lower = toAsciiLower(cleanedHtml);
   let at = 0;
   while (at < cleanedHtml.length) {
     const lt = cleanedHtml.indexOf('<', at);
@@ -673,7 +707,7 @@ function extractBaseHref(cleanedHtml: string, xhtml: boolean): string | undefine
 }
 
 export function stripAuthorCss(html: string, options: { isXhtml?: boolean } = {}): string {
-  const lowerHtml = html.toLowerCase();
+  const lowerHtml = toAsciiLower(html);
   const xhtml = options.isXhtml ?? looksLikeXhtml(html);
   let out = '';
   let at = 0;
@@ -797,6 +831,9 @@ export function collectWptResources(
   const addResource = (kind: Resource['kind'], baseUrl: URL, rawRef: string): Resource | undefined => {
     const resolved = resolveLocalFile(wptRootAbs, baseUrl, rawRef, fileExistsCache);
     if (!resolved) return undefined;
+    if (kind !== 'stylesheet' && hasUnsupportedResourceHeaders(`${resolved.path}.headers`, fileExistsCache)) {
+      unsupportedStylesheetEncoding = true;
+    }
     const key = `${kind}\0${resolved.name}\0${resolved.url}\0${resolved.path}`;
     let entry = byKey.get(key);
     if (!entry) {
@@ -906,7 +943,7 @@ export function collectWptResources(
     }
   }
 
-  const lowerCleaned = scanHtml.toLowerCase();
+  const lowerCleaned = toAsciiLower(scanHtml);
   let styleAt = 0;
   while (styleAt < scanHtml.length) {
     const lt = lowerCleaned.indexOf('<style', styleAt);

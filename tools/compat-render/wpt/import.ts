@@ -354,6 +354,27 @@ export function decodeWptDocument(
   }
 }
 
+function hasUnsupportedDocumentHeaders(headersContent: string, xhtml: boolean): boolean {
+  const expectedMime = xhtml ? 'application/xhtml+xml' : 'text/html';
+  for (const rawLine of headersContent.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const colon = line.indexOf(':');
+    if (colon < 0) return true;
+    const name = line.slice(0, colon).trim().toLowerCase();
+    const val = line.slice(colon + 1).trim();
+    if (name === 'cache-control' || name === 'timing-allow-origin') continue;
+    if (name === 'access-control-allow-origin' && val === '*') continue;
+    if (name === 'content-type') {
+      const mime = val.split(';')[0].trim().toLowerCase();
+      if (mime !== expectedMime) return true;
+      continue;
+    }
+    return true;
+  }
+  return false;
+}
+
 export function importWptSuite(
   wptDir: string,
   options: { commit?: string } = {},
@@ -369,7 +390,9 @@ export function importWptSuite(
     const bytes = readFileSync(absPath);
     const headersPath = `${absPath}.headers`;
     const headersContent = existsSync(headersPath) ? readFileSync(headersPath, 'utf8') : undefined;
-    const html = decodeWptDocument(bytes, { isXhtml: isXhtml(relPath), headersContent });
+    const xhtmlDoc = isXhtml(relPath);
+    if (headersContent !== undefined && hasUnsupportedDocumentHeaders(headersContent, xhtmlDoc)) continue;
+    const html = decodeWptDocument(bytes, { isXhtml: xhtmlDoc, headersContent });
     if (html === undefined) continue;
     htmlCache.set(relPath, html);
     for (const refHref of extractRefLinks(html)) {

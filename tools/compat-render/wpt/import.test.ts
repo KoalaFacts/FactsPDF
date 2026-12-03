@@ -189,6 +189,21 @@ test('decodeWptDocument and importWptSuite honor declared charsets and skip unde
       Buffer.from('<!doctype html><link rel="stylesheet" href="win1252.css"><p>Hi</p>', 'utf8'),
     );
 
+    writeBytes('css/css-text/plain.css', Buffer.from('p { color: red; }\n', 'utf8'));
+    writeBytes('css/css-text/plain.css.headers', Buffer.from('Content-Type: text/plain\nX-Content-Type-Options: nosniff\n', 'utf8'));
+    writeBytes(
+      'css/css-text/bad-mime-visual.html',
+      Buffer.from('<!doctype html><link rel="stylesheet" href="plain.css"><p>Hi</p>', 'utf8'),
+    );
+    writeBytes(
+      'css/css-text/link-header-visual.html',
+      Buffer.from('<!doctype html><p>Hi</p>', 'utf8'),
+    );
+    writeBytes(
+      'css/css-text/link-header-visual.html.headers',
+      Buffer.from('Link: <plain.css>; rel="stylesheet"\n', 'utf8'),
+    );
+
     const { cases, manifest } = importWptSuite(root);
     const byName = new Map(cases.map((c) => [c.name, c.html]));
     assert.equal(byName.get('wpt/css/css-text/latin-visual.html')?.includes('é'), true);
@@ -198,8 +213,10 @@ test('decodeWptDocument and importWptSuite honor declared charsets and skip unde
     assert.equal(byName.get('wpt/css/css-text/iso-visual.xhtml')?.includes('é'), true);
     assert.equal(byName.has('wpt/css/css-text/bad-encoding-visual.html'), false);
     assert.equal(byName.has('wpt/css/css-text/legacy-css-visual.html'), false);
+    assert.equal(byName.has('wpt/css/css-text/bad-mime-visual.html'), false);
+    assert.equal(byName.has('wpt/css/css-text/link-header-visual.html'), false);
     assert.equal(manifest.counts.imported, 4);
-    assert.equal(manifest.counts.skippedSupport, 2);
+    assert.equal(manifest.counts.skippedSupport, 4);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

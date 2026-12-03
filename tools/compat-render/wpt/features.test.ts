@@ -28,12 +28,16 @@ test('featuresFromHelpLinks maps propdef, valdef, at-ruledef, funcdef, selectord
     'https://drafts.csswg.org/css-pseudo-4/#selectordef-before',
     'https://html.spec.whatwg.org/multipage/#the-details-element',
     'https://html.spec.whatwg.org/multipage/#attr-input-checked',
+    'https://html.spec.whatwg.org/multipage/#attr-form-accept-charset',
+    'https://html.spec.whatwg.org/multipage/#attr-meta-http-equiv',
     'https://drafts.csswg.org/css-flexbox/#flex-direction-property',
   ]);
 
   assert.deepEqual(features, [
     'atrule.@page',
+    'attr.accept-charset',
     'attr.checked',
+    'attr.http-equiv',
     'css.align-content',
     'css.row-gap',
     'function.calc()',

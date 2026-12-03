@@ -14,6 +14,7 @@ interface KnownSpecNames {
   atRulesDesc: string[];
   functionsDesc: string[];
   selectorByBareName: Map<string, string>;
+  htmlAttributesDesc: string[];
 }
 
 let cachedNames: KnownSpecNames | undefined;
@@ -21,6 +22,9 @@ let cachedNames: KnownSpecNames | undefined;
 function getKnownSpecNames(): KnownSpecNames {
   if (cachedNames) return cachedNames;
   const css = require('@webref/css/css.json') as WebrefCssData;
+  const { htmlElementAttributes } = require('html-element-attributes') as {
+    htmlElementAttributes: Record<string, string[]>;
+  };
   const props = new Set<string>();
   for (const p of css.properties ?? []) {
     props.add(p.name.toLowerCase());
@@ -44,12 +48,19 @@ function getKnownSpecNames(): KnownSpecNames {
       selectorByBareName.set(bare, canonical);
     }
   }
+  const htmlAttrs = new Set<string>();
+  for (const list of Object.values(htmlElementAttributes)) {
+    for (const attr of list) {
+      htmlAttrs.add(attr.toLowerCase());
+    }
+  }
   const byLengthDesc = (a: string, b: string): number => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0);
   cachedNames = {
     propertiesDesc: [...props].sort(byLengthDesc),
     atRulesDesc: [...atRules].sort(byLengthDesc),
     functionsDesc: [...funcs].sort(byLengthDesc),
     selectorByBareName,
+    htmlAttributesDesc: [...htmlAttrs].sort(byLengthDesc),
   };
   return cachedNames;
 }
@@ -110,7 +121,7 @@ function matchLongestPrefix(value: string, candidatesDesc: readonly string[]): s
 }
 
 export function featuresFromHelpLinks(urls: readonly string[]): string[] {
-  const { propertiesDesc, atRulesDesc, functionsDesc, selectorByBareName } = getKnownSpecNames();
+  const { propertiesDesc, atRulesDesc, functionsDesc, selectorByBareName, htmlAttributesDesc } = getKnownSpecNames();
   const out = new Set<string>();
 
   for (const rawUrl of urls) {
@@ -196,8 +207,17 @@ export function featuresFromHelpLinks(urls: readonly string[]): string[] {
 
     if (fragment.startsWith('attr-')) {
       const rest = fragment.slice('attr-'.length);
-      const lastDash = rest.lastIndexOf('-');
-      const attr = (lastDash >= 0 ? rest.slice(lastDash + 1) : rest).replace(/[^a-z0-9_-]/g, '');
+      let attr: string | undefined;
+      for (const candidate of htmlAttributesDesc) {
+        if (rest === candidate || rest.endsWith(`-${candidate}`)) {
+          attr = candidate;
+          break;
+        }
+      }
+      if (!attr) {
+        const lastDash = rest.lastIndexOf('-');
+        attr = (lastDash >= 0 ? rest.slice(lastDash + 1) : rest).replace(/[^a-z0-9_-]/g, '');
+      }
       if (attr) out.add(`attr.${attr}`);
     }
   }
