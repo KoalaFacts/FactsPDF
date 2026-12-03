@@ -563,3 +563,28 @@ test('collectWptResources flags server-generated handlers, pipes, and .sub/.asis
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('collectWptResources scans unclosed HTML style blocks through EOF but ignores unclosed XHTML style blocks', () => {
+  const root = mkdtempSync(join(tmpdir(), 'factspdf-wpt-unclosed-style-'));
+  try {
+    mkdirSync(join(root, 'css/test'), { recursive: true });
+    writeFileSync(join(root, 'css/test/green.png'), Buffer.from('png'));
+
+    const unclosedHtml = '<p>test</p><style>p { background: url(green.png); }';
+    assert.deepEqual(
+      collectWptResources(root, 'css/test/unclosed.html', unclosedHtml).resources.map((r) => `${r.kind}:${r.name}`),
+      ['asset:green.png'],
+    );
+
+    const quotedAttrBeforeStyle = '<div title="<style>"><style>p { background: url(green.png); }</style></div>';
+    assert.deepEqual(
+      collectWptResources(root, 'css/test/quoted.html', quotedAttrBeforeStyle).resources.map((r) => `${r.kind}:${r.name}`),
+      ['asset:green.png'],
+    );
+
+    const unclosedXhtml = '<html xmlns="http://www.w3.org/1999/xhtml"><style>p { background: url(green.png); }</html>';
+    assert.deepEqual(collectWptResources(root, 'css/test/unclosed.xhtml', unclosedXhtml).resources, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

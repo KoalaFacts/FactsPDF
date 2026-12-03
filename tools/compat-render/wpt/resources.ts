@@ -730,54 +730,6 @@ function extractCssReferences(css: string): { kind: 'stylesheet' | 'font' | 'ass
   return refs;
 }
 
-function stripNonStyleRawTextBodies(cleanedHtml: string, xhtml: boolean): string {
-  const lower = toAsciiLower(cleanedHtml);
-  let out = '';
-  let at = 0;
-  while (at < cleanedHtml.length) {
-    const lt = cleanedHtml.indexOf('<', at);
-    if (lt < 0) {
-      out += cleanedHtml.slice(at);
-      break;
-    }
-    out += cleanedHtml.slice(at, lt);
-    const gt = findTagEnd(cleanedHtml, lt);
-    if (gt < 0) {
-      out += cleanedHtml.slice(lt);
-      break;
-    }
-    if (!xhtml && lower.startsWith('<plaintext', lt) && isTagNameBoundary(cleanedHtml[lt + 10])) {
-      out += cleanedHtml.slice(lt, gt + 1);
-      break;
-    }
-    let handled = false;
-    for (const rawName of NON_STYLE_RAWTEXT_ELEMENTS) {
-      if (lower.startsWith(`<${rawName}`, lt) && isTagNameBoundary(cleanedHtml[lt + 1 + rawName.length])) {
-        if (xhtml && isSelfClosingTag(cleanedHtml, lt + 1 + rawName.length, gt)) {
-          out += cleanedHtml.slice(lt, gt + 1);
-          at = gt + 1;
-        } else {
-          const closing = findClosingTagEnd(lower, rawName, gt + 1);
-          if (closing) {
-            out += cleanedHtml.slice(lt, gt + 1) + cleanedHtml.slice(closing.closeStart, closing.closeEnd);
-            at = closing.closeEnd;
-          } else {
-            out += cleanedHtml.slice(lt, gt + 1);
-            at = cleanedHtml.length;
-          }
-        }
-        handled = true;
-        break;
-      }
-    }
-    if (!handled) {
-      out += cleanedHtml.slice(lt, gt + 1);
-      at = gt + 1;
-    }
-  }
-  return out;
-}
-
 function extractBaseHref(cleanedHtml: string, xhtml: boolean): string | undefined {
   const lower = toAsciiLower(cleanedHtml);
   let at = 0;
@@ -1034,9 +986,10 @@ export function collectWptResources(
     }
   }
 
+  const lowerCleaned = toAsciiLower(cleanedHtml);
   forEachStartTag(
     cleanedHtml,
-    (tagName, attrText) => {
+    (tagName, attrText, lt, gt) => {
       if (tagName === 'link') {
         const attrs = extractTagAttributes(attrText);
         const relTokens = (attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -1077,6 +1030,20 @@ export function collectWptResources(
         if (attrs.background) {
           addResource('asset', docBaseUrl, decodeAttrEntities(attrs.background));
         }
+      } else if (tagName === 'style') {
+        if (!(xhtml && isSelfClosingTag(cleanedHtml, lt + 6, gt))) {
+          const closing = findClosingTagEnd(lowerCleaned, 'style', gt + 1, xhtml);
+          if (closing || !xhtml) {
+            const rawCssBlock = cleanedHtml.slice(gt + 1, closing ? closing.closeStart : cleanedHtml.length);
+            const cssBlock = xhtml ? extractXhtmlStyleText(rawCssBlock) : rawCssBlock;
+            for (const ref of extractCssReferences(cssBlock)) {
+              const added = addResource(ref.kind, docBaseUrl, ref.ref);
+              if (added && ref.kind === 'stylesheet' && added.url) {
+                scanStylesheet(added.path, added.url, 1);
+              }
+            }
+          }
+        }
       }
 
       if (/\bstyle\s*=/i.test(attrText)) {
@@ -1093,41 +1060,6 @@ export function collectWptResources(
     },
     { isXhtml: xhtml, skipRawTextBodies: true },
   );
-
-  const scanHtml = stripNonStyleRawTextBodies(cleanedHtml, xhtml);
-  const lowerCleaned = toAsciiLower(scanHtml);
-  let styleAt = 0;
-  while (styleAt < scanHtml.length) {
-    const lt = lowerCleaned.indexOf('<style', styleAt);
-    if (lt < 0) break;
-    if (!isTagNameBoundary(scanHtml[lt + 6])) {
-      styleAt = lt + 6;
-      continue;
-    }
-    const gt = findTagEnd(scanHtml, lt);
-    if (gt < 0) break;
-    if (xhtml && isSelfClosingTag(scanHtml, lt + 6, gt)) {
-      styleAt = gt + 1;
-      continue;
-    }
-    const closing = findClosingTagEnd(lowerCleaned, 'style', gt + 1, xhtml);
-    if (!closing) {
-      if (isSelfClosingTag(scanHtml, lt + 6, gt)) {
-        styleAt = gt + 1;
-        continue;
-      }
-      break;
-    }
-    const rawCssBlock = scanHtml.slice(gt + 1, closing.closeStart);
-    const cssBlock = xhtml ? extractXhtmlStyleText(rawCssBlock) : rawCssBlock;
-    for (const ref of extractCssReferences(cssBlock)) {
-      const added = addResource(ref.kind, docBaseUrl, ref.ref);
-      if (added && ref.kind === 'stylesheet' && added.url) {
-        scanStylesheet(added.path, added.url, 1);
-      }
-    }
-    styleAt = closing.closeEnd;
-  }
 
   const resources = [...byKey.values()].sort((a, b) => {
     if (a.kind !== b.kind) return a.kind < b.kind ? -1 : 1;
