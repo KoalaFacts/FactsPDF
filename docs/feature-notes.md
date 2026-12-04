@@ -2044,9 +2044,10 @@ lines, `column-span:all` headings across the columns and `column-fill:auto`
 unconstrained); a long column text fills each page and balances the last under
 `balance`. Nested multi-column containers, forced page breaks inside columns and
 overflow columns fail `FPDF1201`. Box outlines paint after sibling backgrounds,
-TrueType `overline` tracks font ascent, and unitless math on
-`font-size-adjust`/`scale`/`zoom` rejects `FPDF1202` in strict and non-strict
-mode. See the [multi-column contract](css-stylesheets.md#multi-column-layout).
+TrueType `overline` tracks font ascent, default-family `font-stretch` matches
+against the mapped `serif` family when it shares the regular chain's lead font,
+and unitless math on `font-size-adjust`/`scale`/`zoom` rejects `FPDF1202` in
+strict and non-strict mode. See the [multi-column contract](css-stylesheets.md#multi-column-layout).
 
 ### Flex rows split between pages and overflowing flex lines
 

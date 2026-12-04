@@ -292,4 +292,24 @@ public sealed class FontFamilyMatchingTests
         });
         Assert.Throws<ArgumentException>(() => sixtyFive.ToBytes("<p>A</p>"));
     }
+
+    [Test]
+    public void DefaultSerifFamilyResolvesNonNormalFontStretchWithoutFontFamilyDeclaration()
+    {
+        var condensed = Face(400, widthClass: 3);
+        var condensedBold = Face(700, 700, widthClass: 3);
+        var writer = Pdf.Write().WithFonts(f => f.Regular(Regular).Bold(Bold)
+            .Family("Default Serif", Regular, Bold, condensed, condensedBold)
+            .Generic("serif", "Default Serif"));
+
+        Assert.That(Fonts(writer, "<p>A</p>")[0], Is.SameAs(Regular));
+        Assert.That(Fonts(writer, "<p style='font-stretch:condensed'>A</p>")[0], Is.SameAs(condensed));
+        Assert.That(Fonts(writer, "<p style='font-stretch:condensed'><b>A</b></p>")[0], Is.SameAs(condensedBold));
+        Assert.That(Fonts(writer, "<p style='font-family:monospace;font-stretch:condensed'>A</p>")[0], Is.SameAs(Regular));
+
+        var unrelatedSerif = Pdf.Write().WithFonts(f => f.Regular(Regular).Bold(Bold)
+            .Family("Other Serif", Brand, condensed)
+            .Generic("serif", "Other Serif"));
+        Assert.That(Fonts(unrelatedSerif, "<p style='font-stretch:condensed'>A</p>")[0], Is.SameAs(Regular));
+    }
 }
