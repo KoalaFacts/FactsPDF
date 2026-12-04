@@ -265,7 +265,17 @@
     "forced-in-col": "<div style=\"columns:2\"><div>b</div><div style=\"break-before:page\">a</div></div>",
     "columns-row-gap": "<div style='columns:2;row-gap:3px'>text</div>",
     "column-rule": "<div style='columns:2;column-rule:1px solid red'>text</div>",
-    "fill-auto": "<div style='column-count:2;column-fill:auto;width:220pt'><div>Line 1</div><div>Line 2</div><div>Line 3</div><div>Line 4</div></div>"
+    "fill-auto": "<div style='column-count:2;column-fill:auto;width:220pt'><div>Line 1</div><div>Line 2</div><div>Line 3</div><div>Line 4</div></div>",
+    "narrow-orphans-widows": "<div style='column-count:2;width:90pt;column-gap:10pt'><p style='margin:0'>Alpha Beta Gamma Delta</p></div>"
+  },
+  "css.outline-style": {
+    "sibling-paint-order": "<div style='width:120pt;outline:4px solid #224466;background:#e8eef8'>First</div><div style='width:120pt;background:#dddddd;height:12pt'>Second</div>"
+  },
+  "css.text-decoration-line": {
+    "overline-truetype": "<p style='margin:0;font-size:12pt;text-decoration-line:overline'>Target text<br>Second line</p>"
+  },
+  "css.column-fill": {
+    "auto-trailing-margin": "<div style='column-count:2;column-fill:auto;width:220pt;padding:4pt;border:1pt solid #444;background:#f4f4f6'><p style='margin:0 0 12pt 0'>One two three four</p><p style='margin:0 0 12pt 0'>Five six seven eight</p></div>"
   },
   "css.orphans": {
     "orphans-calc": "<p style='orphans:calc(1 + 1)'>text</p>",

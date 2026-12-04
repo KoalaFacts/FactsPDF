@@ -12,7 +12,13 @@
       "regular": "DejaVuSerif.ttf",
       "bold": "DejaVuSerif-Bold.ttf",
       "italic": "DejaVuSerif-Italic.ttf",
-      "boldItalic": "DejaVuSerif-BoldItalic.ttf"
+      "boldItalic": "DejaVuSerif-BoldItalic.ttf",
+      "extraFaces": [
+        "DejaVuSerifCondensed.ttf",
+        "DejaVuSerifCondensed-Bold.ttf",
+        "DejaVuSerifCondensed-Italic.ttf",
+        "DejaVuSerifCondensed-BoldItalic.ttf"
+      ]
     },
     {
       "name": "DejaVu Sans Mono",

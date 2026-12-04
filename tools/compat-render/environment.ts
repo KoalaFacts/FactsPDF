@@ -8,6 +8,7 @@ export interface Family {
   bold: string;
   italic: string;
   boldItalic: string;
+  extraFaces?: string[];
 }
 
 export interface Environment {
@@ -41,6 +42,9 @@ export function loadEnvironment(
     bold: resolveFace(fontsDir, entry.bold),
     italic: resolveFace(fontsDir, entry.italic),
     boldItalic: resolveFace(fontsDir, entry.boldItalic),
+    ...(entry.extraFaces?.length
+      ? { extraFaces: entry.extraFaces.map((face) => resolveFace(fontsDir, face)) }
+      : {}),
   }));
   const extraFamilies: Family[] = (options.extraFamilies ?? []).map((entry) => ({
     name: entry.name,
@@ -48,6 +52,9 @@ export function loadEnvironment(
     bold: resolve(entry.bold),
     italic: resolve(entry.italic),
     boldItalic: resolve(entry.boldItalic),
+    ...(entry.extraFaces?.length
+      ? { extraFaces: entry.extraFaces.map((face) => resolve(face)) }
+      : {}),
   }));
   const families: Family[] = [...baseFamilies, ...extraFamilies];
 
@@ -75,7 +82,7 @@ export function loadEnvironment(
   }
   for (const family of [...families].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
     hashParts.push('family', family.name);
-    for (const facePath of [family.regular, family.bold, family.italic, family.boldItalic]) {
+    for (const facePath of [family.regular, family.bold, family.italic, family.boldItalic, ...(family.extraFaces ?? [])]) {
       if (!existsSync(facePath)) throw new Error(`Missing font face: ${facePath}`);
       hashParts.push(readFileSync(facePath));
     }
@@ -122,7 +129,7 @@ export function writeFontConfig(
   const fontDir = dirname(env.families[0].regular);
   const extraFaces: string[] = [];
   for (const family of env.families) {
-    for (const face of [family.regular, family.bold, family.italic, family.boldItalic]) {
+    for (const face of [family.regular, family.bold, family.italic, family.boldItalic, ...(family.extraFaces ?? [])]) {
       if (dirname(face) !== fontDir) {
         extraFaces.push(face);
       }

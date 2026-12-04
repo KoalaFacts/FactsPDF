@@ -170,6 +170,16 @@ public sealed class ChromeBorderGeometryTests
     public void FontRelativeCornerRadiiValidatePhysicalBoundsAfterResolution(string relative, string physical)
         => Assert.That(Content(relative), Is.EqualTo(Content(physical)));
 
+    [Test]
+    public void OutlinePaintsAfterSiblingBoxBackgrounds()
+    {
+        var content = Content("<div style='outline:2pt solid #224466;background:#e8eef8'>A</div><div style='background:#dddddd;height:10pt'>B</div>");
+        var siblingFill = content.IndexOf("0.867 0.867 0.867 rg", StringComparison.Ordinal);
+        var outlineStroke = content.IndexOf("0.133 0.267 0.4 RG", StringComparison.Ordinal);
+        Assert.That(siblingFill, Is.GreaterThanOrEqualTo(0));
+        Assert.That(outlineStroke, Is.GreaterThan(siblingFill));
+    }
+
     [TestCase("<div style='font-size:12pt;border-radius:0.01em;border:1pt solid #000'>A</div>")]
     [TestCase("<div style='font-size:12pt;border-radius:10em;border:1pt solid #000'>A</div>")]
     public void OutOfRangeResolvedFontRelativeCornerRadiiFail(string html)

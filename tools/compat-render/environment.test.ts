@@ -9,7 +9,7 @@ test('every declared font face file exists on disk', () => {
   const env = loadEnvironment();
   assert.ok(env.families.length >= 3);
   for (const family of env.families) {
-    for (const face of [family.regular, family.bold, family.italic, family.boldItalic]) {
+    for (const face of [family.regular, family.bold, family.italic, family.boldItalic, ...(family.extraFaces ?? [])]) {
       assert.ok(existsSync(face), `missing font face: ${face}`);
     }
   }
@@ -53,11 +53,12 @@ test('every alias and generic names a declared family and host environment fits 
     const hostEnvPath = join(dir, 'host-env.json');
     writeHostEnvironment(hostEnvPath, env);
     const hostEnv = JSON.parse(readFileSync(hostEnvPath, 'utf8')) as {
-      families: { name: string }[];
+      families: { name: string; extraFaces?: string[] }[];
       generics: Record<string, string>;
       defaultFamily: string;
     };
-    assert.ok(hostEnv.families.length * 4 <= 32, 'host faces must not exceed MaxFontFaces (32)');
+    const totalFaces = hostEnv.families.reduce((sum, f) => sum + 4 + (f.extraFaces?.length ?? 0), 0);
+    assert.ok(totalFaces <= 32, `host faces (${totalFaces}) must not exceed MaxFontFaces (32)`);
     assert.equal(hostEnv.defaultFamily, env.defaultFamily);
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace FactsPDF.CompatHost;
 
-internal sealed record Family(string Name, string Regular, string Bold, string Italic, string BoldItalic);
+internal sealed record Family(string Name, string Regular, string Bold, string Italic, string BoldItalic, string[]? ExtraFaces = null);
 
 internal sealed record HostEnvironment(Family[] Families, Dictionary<string, string> Generics, string DefaultFamily);
 
@@ -65,7 +65,23 @@ internal sealed class Renderer
                     var bold = LoadFont(family.Bold);
                     var italic = LoadFont(family.Italic);
                     var boldItalic = LoadFont(family.BoldItalic);
-                    setup.Family(family.Name, regular, bold, italic, boldItalic);
+                    if (family.ExtraFaces is { Length: > 0 } extraFaces)
+                    {
+                        var familyFonts = new PdfFont[4 + extraFaces.Length];
+                        familyFonts[0] = regular;
+                        familyFonts[1] = bold;
+                        familyFonts[2] = italic;
+                        familyFonts[3] = boldItalic;
+                        for (var i = 0; i < extraFaces.Length; i++)
+                        {
+                            familyFonts[4 + i] = LoadFont(extraFaces[i]);
+                        }
+                        setup.Family(family.Name, familyFonts);
+                    }
+                    else
+                    {
+                        setup.Family(family.Name, regular, bold, italic, boldItalic);
+                    }
                     var quad = (regular, bold, italic, boldItalic);
                     resolvedFamilies.Add(quad);
                     byFamily.TryAdd(family.Name.Trim(), quad);
