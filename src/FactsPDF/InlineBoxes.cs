@@ -41,7 +41,7 @@ internal sealed class InlineBox(BoxStyle box, TextStyle style, TextStyle parentS
     /// </summary>
     internal static bool HasBoxFeatures(BoxStyle box) =>
         box.InlineAlign.Kind != InlineAlignKind.Baseline || box.InlineAlign.Shift != 0
-        || HasHorizontalEdgeOf(box) || box.BackgroundColor.HasValue
+        || HasHorizontalEdgeOf(box) || box.BackgroundColor is { IsInvisible: false }
         || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
         || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0;
 
@@ -62,7 +62,7 @@ internal sealed class InlineBox(BoxStyle box, TextStyle style, TextStyle parentS
     /// </summary>
     internal static bool Needed(BoxStyle box, TextStyle style, TextStyle parentStyle) =>
         box.InlineAlign.Kind != InlineAlignKind.Baseline || box.InlineAlign.Shift != 0
-        || HasHorizontalEdgeOf(box) || box.BackgroundColor.HasValue
+        || HasHorizontalEdgeOf(box) || box.BackgroundColor is { IsInvisible: false }
         || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
         || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0
         || style.FontSize != parentStyle.FontSize || style.LineHeight != parentStyle.LineHeight

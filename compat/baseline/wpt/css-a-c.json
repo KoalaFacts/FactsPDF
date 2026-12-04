@@ -11160,7 +11160,7 @@
       "outcome": "same"
     },
     "wpt/css/css-break/widows-orphans-017.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-break/widows-orphans-018.html": {
       "outcome": "same"

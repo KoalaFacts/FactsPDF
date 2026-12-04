@@ -360,14 +360,14 @@ internal static class PdfPaintSerializer
     {
         var style = box.Style;
         if (style.BackgroundClip == BackgroundClip.BorderBox) return default;
-        var left = style.BorderLeft.EffectiveWidth;
-        var right = style.BorderRight.EffectiveWidth;
+        var left = box.OmitLeftEdge ? 0 : style.BorderLeft.EffectiveWidth;
+        var right = box.OmitRightEdge ? 0 : style.BorderRight.EffectiveWidth;
         var top = box.TopBorderHeight;
         var bottom = box.BottomBorderHeight;
         if (style.BackgroundClip == BackgroundClip.ContentBox)
         {
-            left += style.PaddingLeft.Value;
-            right += style.PaddingRight.Value;
+            if (!box.OmitLeftEdge) left += style.PaddingLeft.Value;
+            if (!box.OmitRightEdge) right += style.PaddingRight.Value;
             if (box.IsFirstFragment) top += style.PaddingTop.Value;
             if (box.IsLastFragment) bottom += style.PaddingBottom.Value;
         }

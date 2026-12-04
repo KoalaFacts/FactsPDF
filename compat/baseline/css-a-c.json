@@ -6170,12 +6170,10 @@
       "outcome": "same"
     },
     "css.background-clip/inline__bg-clip": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.background-clip/inline__generic": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.background-clip/list-item__bg-clip": {
       "outcome": "refused",
@@ -34649,8 +34647,7 @@
       "inert": true
     },
     "css.column-fill/multicol__auto__auto": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "differs"
     },
     "css.column-fill/multicol__balance-all__balance-all": {
       "outcome": "refused",
@@ -34683,8 +34680,7 @@
       "blocked": "differs"
     },
     "css.column-fill/multicol__generic__var---compat-v": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "differs"
     },
     "css.column-fill/overridden__auto": {
       "outcome": "same",

@@ -1020,12 +1020,13 @@ approval or commercial distribution rights.
 Eight properties that were rejected now print as Chrome prints them, each with its remaining
 failures explicit (full contracts in [CSS stylesheets](css-stylesheets.md#property-scope)):
 
-- `background-clip: padding-box | content-box` clips a report panel's, paragraph's or heading's
-  background colour to that edge, with rounded corners and page fragments handled; the
+- `background-clip: padding-box | content-box` clips a report panel's, paragraph's, heading's or inline
+  box's background colour to that edge, with rounded corners and line/page fragments handled; the
   `background` shorthand resets it. `background-repeat`, `-position` and `-size` are valid values
   that change nothing without a background image and are accepted everywhere. `text`, `border-area`,
   list items, tables and cells still fail.
-- `object-fit` and `object-position` place an `img`'s pixels in its content box, clipped to it.
+- `object-fit` and `object-position` place an `img`'s pixels in its content box, clipped to it
+  (including non-zero length `object-position` offsets under `object-fit: fill`).
 - `table-layout: fixed` takes the columns from the table width, `col` widths and first row
   ([tables](tables.md#table-layout-fixed)).
 - `hyphens: manual | none` with `&shy;` (now a named character reference) break words at soft
@@ -2038,8 +2039,8 @@ the page is split between pages as Chrome splits it. `subgrid`, `masonry` and
 Newsletters, glossaries and address lists written with `column-count:2`,
 `column-width:12em` or `columns` print in balanced columns with the normal 1em
 gap, `column-rule` lines, `column-span:all` headings across the columns and
-`column-fill:auto` in a fixed height; a long column text fills each page and
-balances the last. Nested multi-column containers, forced page breaks inside
+`column-fill:auto` (filling columns sequentially rather than balancing); a long column text fills each page and
+balances the last under `balance`. Nested multi-column containers, forced page breaks inside
 columns and overflow columns fail `FPDF1201`. See the
 [multi-column contract](css-stylesheets.md#multi-column-layout).
 

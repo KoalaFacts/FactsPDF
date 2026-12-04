@@ -105,6 +105,8 @@ internal sealed class PdfImageWriter
     // the natural size is the pixel size at 0.75pt per pixel, scaled by the fit and placed by the position.
     private static (double X, double Top, double Width, double Height) Fit(PlacedImage placed, ObjectPlacement placement)
     {
+        if (placement.Fit == ObjectFit.Fill)
+            return (placed.X + placement.X.Resolve(0), placed.Top + placement.Y.Resolve(0), placed.Width, placed.Height);
         var naturalWidth = placed.Image!.PixelWidth * 0.75;
         var naturalHeight = placed.Image.PixelHeight * 0.75;
         var contain = Math.Min(placed.Width / naturalWidth, placed.Height / naturalHeight);

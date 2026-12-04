@@ -176,6 +176,7 @@ public sealed class CssMathTests
     [TestCase("width:clamp(10%, 50pt, 90%)")]
     [TestCase("width:calc(10ex)")]
     [TestCase("width:calc(10ch + 1pt)")]
+    [TestCase("width:calc(sqrt(16) * 20px)")]
     [TestCase("margin-left:calc(-5pt)")]
     public void ValidExpressionsThatCannotBeComputedFailExplicitlyInBothModes(string declaration)
     {

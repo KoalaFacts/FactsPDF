@@ -996,8 +996,9 @@ internal sealed record ImageNode(PdfImage? Image, TextStyle Style, BoxStyle BoxS
     // The natural width in points (one CSS px is 0.75pt); an svg's default is 300px.
     internal double NaturalWidth => Vector is null ? Image!.PixelWidth * 0.75 : 225;
     internal int CommandCount => Vector?.CommandCount ?? 1;
-    // object-fit and object-position of a raster image; null for fill, which stretches it to the box.
-    internal ObjectPlacement? Placement => BoxStyle.ObjectPlacement.Fit == ObjectFit.Fill || Image is null ? null : BoxStyle.ObjectPlacement;
+    // object-fit and object-position of a raster image; null for fill at zero offset, which stretches without translating or clipping.
+    internal ObjectPlacement? Placement => Image is null || (BoxStyle.ObjectPlacement.Fit == ObjectFit.Fill
+        && BoxStyle.ObjectPlacement.X.Offset == 0 && BoxStyle.ObjectPlacement.Y.Offset == 0) ? null : BoxStyle.ObjectPlacement;
 }
 
 internal sealed class DocumentRoot

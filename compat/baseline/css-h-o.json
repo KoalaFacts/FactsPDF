@@ -15275,8 +15275,7 @@
       "inert": true
     },
     "css.margin-left/inline__length-percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.margin-left/list-item__anchor-size": {
       "outcome": "refused",
@@ -15628,8 +15627,7 @@
       "inert": true
     },
     "css.margin-right/inline__length-percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.margin-right/list-item__anchor-size": {
       "outcome": "refused",
@@ -16514,8 +16512,7 @@
       "inert": true
     },
     "css.margin/inline__margin-top-1-4": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.margin/list-item__generic": {
       "outcome": "same",
@@ -26498,8 +26495,7 @@
       "inert": true
     },
     "css.object-position/replaced__position__20px-10px": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.object-position/replaced__position__50-25": {
       "outcome": "same",

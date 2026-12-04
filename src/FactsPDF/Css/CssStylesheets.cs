@@ -1693,7 +1693,7 @@ internal sealed class CssStylesheets
             // background-clip moves the edge the background colour is painted to on a report panel,
             // paragraph or heading outside lists and tables. Elsewhere the colour is painted to the border
             // box, which is the initial value; any other clip there would be silently ignored.
-            if (declaration.Property == CssProperty.BackgroundClip && !ClipHost(subject, path))
+            if (declaration.Property == CssProperty.BackgroundClip && !ClipHost(subject, path) && !inlineBox)
             {
                 // Inline text, br and column boxes paint no background here, so no clip changes anything.
                 if (declaration.Value is "border-box" or "initial" or "unset" or "inherit"
@@ -1760,7 +1760,7 @@ internal sealed class CssStylesheets
                     "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces.",
                     declaration.Offset);
             if (inlineBox && InlineNoEffect(declaration.Property)) return;
-            if (RootZeroInset(subject, declaration) || InlineZeroBox(subject, declaration)
+            if (RootZeroInset(subject, declaration) || (!inlineBox && InlineZeroBox(subject, declaration))
                 || TablePartMargin(subject, declaration) || UnusedZeroInset(subject, declaration))
                 return;
             // orphans/widows count a block's line boxes. Inline text, br, img, hr and col hold no
@@ -3156,8 +3156,8 @@ internal sealed class CssStylesheets
     // The box properties an inline element lays out as an inline box (InlineBox).
     private static bool InlineBoxProperty(CssProperty property) =>
         property is >= CssProperty.PaddingTop and <= CssProperty.PaddingLeft or CssProperty.BackgroundColor
-            or >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor or CssProperty.MarginLeft or CssProperty.MarginRight
-            or CssProperty.BoxSizing;
+            or CssProperty.BackgroundClip or >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor
+            or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BoxSizing;
 
     // Width, height and the vertical margins do not apply to a non-replaced inline box, so a
     // declaration of them changes nothing and is validated and dropped, as a browser ignores it.

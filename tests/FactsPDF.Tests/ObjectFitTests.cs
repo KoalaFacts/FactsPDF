@@ -103,8 +103,13 @@ public sealed partial class ObjectFitTests
         var plain = Render("<img src='logo' style='width:100pt;height:100pt'>");
         Assert.That(Render("<img src='logo' style='width:100pt;height:100pt;object-fit:fill'>"), Is.EqualTo(plain));
         Assert.That(Render("<img src='logo' style='width:100pt;height:100pt;object-position:left top'>"), Is.EqualTo(plain));
+        Assert.That(Render("<img src='logo' style='width:100pt;height:100pt;object-position:50% 50%'>"), Is.EqualTo(plain));
         Assert.That(Render("<img src='logo' style='width:100pt;height:100pt;object-fit:cover;object-fit:fill'>"), Is.EqualTo(plain));
     }
+
+    [Test]
+    public void FillAppliesNonZeroLengthObjectPositionAndClips()
+        => Expect("object-position:20px 10px", 15, 7.5, 100, 100);
 
     [Test]
     public void TheContentBoxExcludesPaddingAndBorder()
