@@ -197,4 +197,26 @@ public sealed class InlineBoxModelTests
         Assert.That(Pdf("<p>A<span style='width:50pt;height:30pt;margin-top:9pt;margin-bottom:9pt'>B</span></p>"),
             Is.EqualTo(Pdf("<p>AB</p>")));
     }
+
+    [Test]
+    public void ZeroPaddingAndMarginOverrideEarlierNonZeroInlineRules()
+    {
+        var overridden = Pdf("<style>span{padding-top:12px;margin-left:12px;background:#ff0}.r{padding-top:0px;margin-left:0px}</style><p>A<span class='r'>B</span>A</p>");
+        var plain = Pdf("<style>span{background:#ff0}</style><p>A<span>B</span>A</p>");
+        Assert.That(overridden, Is.EqualTo(plain));
+    }
+
+    [Test]
+    public void BackgroundClipClipsInlineBoxBackgroundsIncludingWrappedFragments()
+    {
+        var options = Page with { PageWidth = 72 };
+        var content = System.Text.Encoding.Latin1.GetString(Pdf(
+            "<p><span style='padding:0 5pt;border:3pt solid #000;background:#f00;background-clip:content-box'>AAA AAA</span></p>", options));
+        Assert.That(content, Does.Contain("1 0 0 rg 28 "));
+        Assert.That(content, Does.Contain(" 18 "));
+        var padding = System.Text.Encoding.Latin1.GetString(Pdf(
+            "<p><span style='padding:0 5pt;border:3pt solid #000;background:#f00;background-clip:padding-box'>B</span></p>"));
+        Assert.That(padding, Does.Contain("1 0 0 rg 23 "));
+        Assert.That(padding, Does.Contain(" 16 "));
+    }
 }

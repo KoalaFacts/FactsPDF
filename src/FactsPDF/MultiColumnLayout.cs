@@ -203,7 +203,7 @@ internal static partial class FlexLayout
         }
         else
         {
-            // The content in one tall column, then the smallest height that fits the columns.
+            // The content in one tall column, then either sequential un-balanced fill or balanced height.
             var end = new FragmentEnd();
             List<LayoutPage>? single;
             try
@@ -230,18 +230,39 @@ internal static partial class FlexLayout
                 return new MeasuredFlex(TallPage, [], [], [], [], KeepWhole: false, Split: (first, fresh) => SplitRows(first, fresh, 0));
             }
             var natural = Math.Max(end.EndY, BalancePrecision);
-            var limit = height ?? maxHeight;
-            var high = limit is { } cap ? Math.Min(cap, natural) : natural;
-            if (Fit(Math.Max(high, BalancePrecision), count, null) is null)
+            if (height is null && container.BoxStyle.Flex.ColumnFillAuto)
             {
-                if (limit is not null) throw Overflow(offset);
-                high = natural;
+                var cap = maxHeight is { } mh ? Math.Min(mh, options.ContentHeight) : options.ContentHeight;
+                if (natural <= cap + BalancePrecision)
+                {
+                    columnHeight = natural;
+                    pages = single;
+                }
+                else if (maxHeight is { } bounded)
+                {
+                    pages = Fit(Math.Max(bounded, BalancePrecision), count, null) ?? throw Overflow(offset);
+                    columnHeight = bounded;
+                }
+                else
+                {
+                    return new MeasuredFlex(TallPage, [], [], [], [], KeepWhole: false, Split: (first, fresh) => SplitRows(first, fresh, 0));
+                }
             }
-            columnHeight = Balance(Math.Max(0, natural / count - BalancePrecision), Math.Max(high, BalancePrecision),
-                h => Fit(h, count, null) is not null);
-            // A fixed-height box whose content is taller than every column the balancing may use.
-            pages = Fit(columnHeight, count, null) ?? throw new FactsPdfException("FPDF1302",
-                "Multi-column content that overflows a fixed-height box and does not fit the balanced columns is not supported.", offset);
+            else
+            {
+                var limit = height ?? maxHeight;
+                var high = limit is { } cap ? Math.Min(cap, natural) : natural;
+                if (Fit(Math.Max(high, BalancePrecision), count, null) is null)
+                {
+                    if (limit is not null) throw Overflow(offset);
+                    high = natural;
+                }
+                columnHeight = Balance(Math.Max(0, natural / count - BalancePrecision), Math.Max(high, BalancePrecision),
+                    h => Fit(h, count, null) is not null);
+                // A fixed-height box whose content is taller than every column the balancing may use.
+                pages = Fit(columnHeight, count, null) ?? throw new FactsPdfException("FPDF1302",
+                    "Multi-column content that overflows a fixed-height box and does not fit the balanced columns is not supported.", offset);
+            }
         }
         var rowHeight = height ?? columnHeight;
         var unit = Columns(pages, 0, count, _ => 0, columnHeight, step.X, width, gap, rowHeight, container, budget, options, offset);
@@ -259,7 +280,16 @@ internal static partial class FlexLayout
             var unbalanced = Fit(fresh, maxColumns, index => index < count ? shortFirst : 0, rethrowPageLimit: true)
                 ?? throw new FactsPdfException("FPDF1302", "Multi-column content cannot be split between pages.", offset);
             var rows = (unbalanced.Count + count - 1) / count;
-            if (rows <= 1)
+            var lastStart = (rows - 1) * count;
+            double Offset(int index, double last) => index < count ? shortFirst : index >= lastStart ? fresh - last : 0;
+            double lastHeight;
+            List<LayoutPage> laid;
+            if (container.BoxStyle.Flex.ColumnFillAuto)
+            {
+                lastHeight = fresh;
+                laid = unbalanced;
+            }
+            else if (rows <= 1)
             {
                 var balanced = Balance(0, Math.Max(first, BalancePrecision),
                     h => Fit(fresh, count, _ => fresh - h) is not null);
@@ -267,10 +297,11 @@ internal static partial class FlexLayout
                     ?? throw new FactsPdfException("FPDF1302", "Multi-column content cannot be split between pages.", offset);
                 return [Columns(onePage, 0, count, _ => fresh - balanced, fresh, step.X, width, gap, balanced, container, budget, options, offset)];
             }
-            var lastStart = (rows - 1) * count;
-            double Offset(int index, double last) => index < count ? shortFirst : index >= lastStart ? fresh - last : 0;
-            var lastHeight = Balance(0, fresh, h => Fit(fresh, rows * count, index => Offset(index, h)) is not null);
-            var laid = Fit(fresh, rows * count, index => Offset(index, lastHeight)) ?? unbalanced;
+            else
+            {
+                lastHeight = Balance(0, fresh, h => Fit(fresh, rows * count, index => Offset(index, h)) is not null);
+                laid = Fit(fresh, rows * count, index => Offset(index, lastHeight)) ?? unbalanced;
+            }
             var slices = new List<MeasuredFlex>(rows);
             for (var r = 0; r < rows; r++)
             {

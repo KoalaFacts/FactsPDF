@@ -305,6 +305,8 @@ internal static class CssMath
                 return Leaf(token, context, token.Span.Start);
             case CssFunctionComponent function when IsMathFunction(function):
                 return Function(function, context, depth);
+            case CssFunctionComponent function when IsUnsupportedMathFunction(function.Name):
+                throw Invalid($"'{function.Name}()' is not supported in a math expression.", function.Span.Start, cssInvalid: false);
             case CssBlockComponent { Opening: CssSyntaxTokenKind.OpenParen } block:
                 if (depth > MaxDepth) throw Invalid("Math expressions nest at most 32 levels.", block.Span.Start);
                 return Sum(Trim(block.Values), context, depth + 1);
@@ -312,6 +314,10 @@ internal static class CssMath
                 throw Invalid("This value cannot appear in a math expression.", item.Span.Start);
         }
     }
+
+    private static bool IsUnsupportedMathFunction(string name) => name.ToLowerInvariant() is
+        "round" or "mod" or "rem" or "abs" or "sign" or "sin" or "cos" or "tan" or "asin" or "acos" or "atan" or "atan2"
+        or "pow" or "sqrt" or "hypot" or "log" or "exp";
 
     private static List<CssSyntaxComponent> Trim(IReadOnlyList<CssSyntaxComponent> values)
     {

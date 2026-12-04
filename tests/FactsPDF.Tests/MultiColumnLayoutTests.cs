@@ -117,6 +117,16 @@ public sealed class MultiColumnLayoutTests
     }
 
     [Test]
+    public void ColumnFillAutoWithoutHeightFillsSequentially()
+    {
+        var pages = Layout("<div style='column-count:2;column-fill:auto'>" + Lines(4) + "</div>");
+        foreach (var line in new[] { "L1", "L2", "L3", "L4" })
+            Assert.That(Run(pages, line).X, Is.EqualTo(20).Within(1e-9), line);
+        var balanced = Layout("<div style='column-count:2;column-fill:balance'>" + Lines(4) + "</div>");
+        Assert.That(Run(balanced, "L3").X, Is.EqualTo(156).Within(1e-9));
+    }
+
+    [Test]
     public void ColumnFillAutoFillsEachColumnToTheHeight()
     {
         // mc-fill-auto-height: four 14.4pt lines fit 60pt, the rest go to the second column.
