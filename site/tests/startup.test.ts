@@ -83,7 +83,7 @@ test('section tabs switch between Features, WPT Specs, Product, and Project case
   assert.equal(window.document.querySelectorAll('.data-table tbody tr').length, 36);
   (tabs[3] as HTMLButtonElement).click();
   await settled();
-  assert.match(window.document.body.textContent ?? '', /1062/);
+  assert.match(window.document.body.textContent ?? '', new RegExp(String(report.projectCases.cases)));
 });
 
 test('opening and closing details preserves history and list route', async (t) => {

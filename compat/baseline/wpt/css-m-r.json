@@ -1774,10 +1774,10 @@
       "message": "CSS property 'column-wrap' is not supported."
     },
     "wpt/css/css-multicol/columnfill-auto-max-height-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-multicol/columnfill-auto-max-height-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-multicol/columnfill-auto-max-height-003.html": {
       "outcome": "same"

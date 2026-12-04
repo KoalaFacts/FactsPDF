@@ -67,7 +67,8 @@
   },
   "css.padding": {
     "td-pct-padding": "<table style=\"\"><tbody><tr><td style=\"padding:5%\">a</td><td>b</td></tr></tbody></table>",
-    "padding-calc": "<div style='padding:calc(1px + 2px)'>text</div>"
+    "padding-calc": "<div style='padding:calc(1px + 2px)'>text</div>",
+    "inline-zero-reset": "<style>span{border:1pt solid #444;background:#e8eef8;padding-top:12px;margin-left:12px}.r{padding-top:0px;margin-left:0px}</style><p>Lead <span class='r'>Target</span> tail.</p>"
   },
   "css.border-spacing": {
     "border-spacing-2": "<table style=\"border-spacing:2px 4px\"><tbody><tr><td style=\"\">a</td><td>b</td></tr></tbody></table>"
@@ -263,7 +264,8 @@
     "nested-col": "<div style=\"columns:2\"><div style=\"columns:2\">a</div></div>",
     "forced-in-col": "<div style=\"columns:2\"><div>b</div><div style=\"break-before:page\">a</div></div>",
     "columns-row-gap": "<div style='columns:2;row-gap:3px'>text</div>",
-    "column-rule": "<div style='columns:2;column-rule:1px solid red'>text</div>"
+    "column-rule": "<div style='columns:2;column-rule:1px solid red'>text</div>",
+    "fill-auto": "<div style='column-count:2;column-fill:auto;width:220pt'><div>Line 1</div><div>Line 2</div><div>Line 3</div><div>Line 4</div></div>"
   },
   "css.orphans": {
     "orphans-calc": "<p style='orphans:calc(1 + 1)'>text</p>",
@@ -2577,5 +2579,20 @@
     "ctx-columns-width": "<div style='column-width:80px;row-gap:20px'>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </div>",
     "ctx-columns-span": "<div style='columns:2;row-gap:20px'>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word <h3 style='column-span:all'>all</h3>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </div>",
     "ctx-columns-page": "<div style='columns:2;row-gap:20px'>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </div>"
+  },
+  "css.background-clip": {
+    "inline-content-box": "<p>Lead <span style='border:1pt solid #444;padding:4pt;background:#e8eef8;background-clip:content-box'>Target</span> tail.</p>"
+  },
+  "css.object-position": {
+    "fill-offset": {
+      "html": "<img src='sample.png' alt='sample' style='width:64pt;height:48pt;border:1pt solid #444;background:#e8eef8;object-position:20px 10px'>",
+      "resources": [
+        {
+          "kind": "image",
+          "name": "sample.png",
+          "path": "../../tools/compat-render/grammar/assets/sample.png"
+        }
+      ]
+    }
   }
 }

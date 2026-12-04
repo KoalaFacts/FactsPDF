@@ -346,8 +346,9 @@
       "outcome": "differs"
     },
     "function.sqrt/basic": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "'sqrt()' is not supported in a math expression."
     },
     "function.symbols/basic": {
       "outcome": "refused",

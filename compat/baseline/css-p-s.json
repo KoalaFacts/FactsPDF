@@ -420,8 +420,7 @@
       "outcome": "same"
     },
     "css.padding-bottom/inline__length-percentage-0": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.padding-bottom/list-item__generic": {
       "outcome": "same",
@@ -888,8 +887,7 @@
       "outcome": "same"
     },
     "css.padding-left/inline__length-percentage-0": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.padding-left/list-item__generic": {
       "outcome": "same"
@@ -1009,8 +1007,7 @@
       "outcome": "same"
     },
     "css.padding-right/inline__length-percentage-0": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.padding-right/list-item__generic": {
       "outcome": "same",
@@ -1135,8 +1132,7 @@
       "outcome": "same"
     },
     "css.padding-top/inline__length-percentage-0": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.padding-top/list-item__generic": {
       "outcome": "same",
@@ -1256,8 +1252,7 @@
       "outcome": "same"
     },
     "css.padding/inline__padding-top-1-4": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.padding/list-item__generic": {
       "outcome": "same"
