@@ -108,6 +108,7 @@ export function writeHostEnvironment(filePath: string, env: Environment = loadEn
       bold: base.bold,
       italic: base.italic,
       boldItalic: base.boldItalic,
+      ...(base.extraFaces?.length ? { extraFaces: base.extraFaces } : {}),
     };
   });
 

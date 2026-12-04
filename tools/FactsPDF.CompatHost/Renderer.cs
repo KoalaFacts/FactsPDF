@@ -65,23 +65,23 @@ internal sealed class Renderer
                     var bold = LoadFont(family.Bold);
                     var italic = LoadFont(family.Italic);
                     var boldItalic = LoadFont(family.BoldItalic);
+                    var uniqueFonts = new List<PdfFont>(4 + (family.ExtraFaces?.Length ?? 0));
+                    void AddUnique(PdfFont f)
+                    {
+                        if (!uniqueFonts.Contains(f)) uniqueFonts.Add(f);
+                    }
+                    AddUnique(regular);
+                    AddUnique(bold);
+                    AddUnique(italic);
+                    AddUnique(boldItalic);
                     if (family.ExtraFaces is { Length: > 0 } extraFaces)
                     {
-                        var familyFonts = new PdfFont[4 + extraFaces.Length];
-                        familyFonts[0] = regular;
-                        familyFonts[1] = bold;
-                        familyFonts[2] = italic;
-                        familyFonts[3] = boldItalic;
-                        for (var i = 0; i < extraFaces.Length; i++)
+                        foreach (var extraFace in extraFaces)
                         {
-                            familyFonts[4 + i] = LoadFont(extraFaces[i]);
+                            AddUnique(LoadFont(extraFace));
                         }
-                        setup.Family(family.Name, familyFonts);
                     }
-                    else
-                    {
-                        setup.Family(family.Name, regular, bold, italic, boldItalic);
-                    }
+                    setup.Family(family.Name, [.. uniqueFonts]);
                     var quad = (regular, bold, italic, boldItalic);
                     resolvedFamilies.Add(quad);
                     byFamily.TryAdd(family.Name.Trim(), quad);

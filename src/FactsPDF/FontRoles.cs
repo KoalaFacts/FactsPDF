@@ -30,7 +30,7 @@ internal readonly record struct FontRole(FontFamilyList? Families, float Weight,
 
 internal static class FontRoles
 {
-    private const int MaxFontFaces = 32, MaxFontResources = 32;
+    private const int MaxFontFaces = 64, MaxFontResources = 32;
 
     internal static FontRole Role(TextStyle style)
     {

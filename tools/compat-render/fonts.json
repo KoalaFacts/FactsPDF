@@ -5,7 +5,13 @@
       "regular": "DejaVuSans.ttf",
       "bold": "DejaVuSans-Bold.ttf",
       "italic": "DejaVuSans-Oblique.ttf",
-      "boldItalic": "DejaVuSans-BoldOblique.ttf"
+      "boldItalic": "DejaVuSans-BoldOblique.ttf",
+      "extraFaces": [
+        "DejaVuSansCondensed.ttf",
+        "DejaVuSansCondensed-Bold.ttf",
+        "DejaVuSansCondensed-Oblique.ttf",
+        "DejaVuSansCondensed-BoldOblique.ttf"
+      ]
     },
     {
       "name": "DejaVu Serif",

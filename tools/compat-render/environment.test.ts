@@ -58,8 +58,32 @@ test('every alias and generic names a declared family and host environment fits 
       defaultFamily: string;
     };
     const totalFaces = hostEnv.families.reduce((sum, f) => sum + 4 + (f.extraFaces?.length ?? 0), 0);
-    assert.ok(totalFaces <= 32, `host faces (${totalFaces}) must not exceed MaxFontFaces (32)`);
+    assert.ok(totalFaces <= 64, `host faces (${totalFaces}) must not exceed MaxFontFaces (64)`);
     assert.equal(hostEnv.defaultFamily, env.defaultFamily);
+
+    const byHostName = new Map(hostEnv.families.map((f) => [f.name, f]));
+    assert.deepEqual(byHostName.get('Times New Roman')?.extraFaces, byHostName.get('DejaVu Serif')?.extraFaces);
+    assert.deepEqual(byHostName.get('Arial')?.extraFaces, byHostName.get('DejaVu Sans')?.extraFaces);
+    assert.deepEqual(byHostName.get('Helvetica')?.extraFaces, byHostName.get('DejaVu Sans')?.extraFaces);
+
+    const ahemHostEnvPath = join(dir, 'ahem-host-env.json');
+    const ahemEnv = loadEnvironment({
+      extraFamilies: [
+        {
+          name: 'Ahem',
+          regular: env.families[0].regular,
+          bold: env.families[0].regular,
+          italic: env.families[0].regular,
+          boldItalic: env.families[0].regular,
+        },
+      ],
+    });
+    writeHostEnvironment(ahemHostEnvPath, ahemEnv);
+    const ahemHost = JSON.parse(readFileSync(ahemHostEnvPath, 'utf8')) as {
+      families: { name: string; extraFaces?: string[] }[];
+    };
+    const ahemTotal = ahemHost.families.reduce((sum, f) => sum + 4 + (f.extraFaces?.length ?? 0), 0);
+    assert.ok(ahemTotal <= 64, `WPT host faces (${ahemTotal}) must not exceed MaxFontFaces (64)`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

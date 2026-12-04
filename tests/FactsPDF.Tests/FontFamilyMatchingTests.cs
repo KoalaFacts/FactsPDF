@@ -273,4 +273,23 @@ public sealed class FontFamilyMatchingTests
     [TestCase("font-stretch:-5%")]
     [TestCase("font-stretch:wide")]
     public void OutOfRangeAndBackslantValuesFail(string css) => Fails(Writer(), $"<p style='{css}'>A</p>", "FPDF1202");
+
+    [Test]
+    public void UpToSixtyFourRegisteredFacesAreAcceptedAndSixtyFifthThrows()
+    {
+        var sixtyFour = Pdf.Write().WithFonts(f =>
+        {
+            f.Regular(Regular);
+            for (var i = 0; i < 16; i++) f.Family($"Family{i}", Regular, Bold, Italic, Bold);
+        });
+        Assert.That(sixtyFour.ToBytes("<p style='font-family:Family15'>A</p>"), Is.Not.Empty);
+
+        var sixtyFive = Pdf.Write().WithFonts(f =>
+        {
+            f.Regular(Regular);
+            for (var i = 0; i < 16; i++) f.Family($"TooMany{i}", Regular, Bold, Italic, Bold);
+            f.Family("Overflow", Regular);
+        });
+        Assert.Throws<ArgumentException>(() => sixtyFive.ToBytes("<p>A</p>"));
+    }
 }
