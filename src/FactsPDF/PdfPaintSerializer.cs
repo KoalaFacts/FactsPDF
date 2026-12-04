@@ -87,7 +87,7 @@ internal static class PdfPaintSerializer
             {
                 TextDecoration.Underline => run.Baseline - (run.Style.UnderlineOffset ?? 0.12 * size),
                 TextDecoration.LineThrough => run.Baseline + 0.29 * size,
-                TextDecoration.Overline => run.Baseline + 0.78 * size,
+                TextDecoration.Overline => run.Baseline + (run.Font is { } overFont ? overFont.Ascent1000 / 1000 * size : 0.78 * size),
                 _ => throw new InvalidOperationException("Unsupported text decoration.")
             };
             var y = centre - thickness / 2;
@@ -136,6 +136,7 @@ internal static class PdfPaintSerializer
         IReadOnlyList<ClipRegion>? clips = null)
     {
         var chain = clips is { Count: > 0 } ? new List<int>() : null;
+        var hasOutlines = false;
         foreach (var box in boxes.OrderBy(x => x.Order))
         {
             if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, box.Clip, pageHeight);
@@ -160,6 +161,7 @@ internal static class PdfPaintSerializer
                 RoundedBox(output, box, pageHeight, maxOutputBytes, ref alpha);
                 continue;
             }
+            if (s.Outline.EffectiveWidth > 0 && width > 0 && height > 0) hasOutlines = true;
             if (s.BackgroundColor.HasValue)
             {
                 var (fillLeft, fillTop, fillRight, fillBottom) = ClipInsets(box);
@@ -174,7 +176,6 @@ internal static class PdfPaintSerializer
             if (BorderBands.Applies(s))
             {
                 BandedBorders(output, box, pageHeight, maxOutputBytes, ref alpha);
-                AppendOutline(output, box, pageHeight, maxOutputBytes, ref alpha);
                 continue;
             }
 
@@ -199,7 +200,18 @@ internal static class PdfPaintSerializer
             if (right > 0)
                 Border(output, s.BorderRight, box.TextColor, x + width - right, middleTop, right, middleHeight,
                     horizontal: false, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
-            AppendOutline(output, box, pageHeight, maxOutputBytes, ref alpha);
+        }
+        if (hasOutlines)
+        {
+            // Paint outlines after all box backgrounds and borders so an outline is not covered
+            // by a later sibling box's opaque fill (CSS 2.1 Appendix E / Chrome paint order).
+            foreach (var box in boxes.OrderBy(x => x.Order))
+            {
+                if (box.Style.Outline.EffectiveWidth <= 0 || box.Width <= 0 || box.Height <= 0 || box.Style.HasRoundedCorners) continue;
+                if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, box.Clip, pageHeight);
+                cancellation.ThrowIfCancellationRequested();
+                AppendOutline(output, box, pageHeight, maxOutputBytes, ref alpha);
+            }
         }
         if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, 0, pageHeight);
     }

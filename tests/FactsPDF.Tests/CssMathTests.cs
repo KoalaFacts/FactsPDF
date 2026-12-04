@@ -178,6 +178,9 @@ public sealed class CssMathTests
     [TestCase("width:calc(10ch + 1pt)")]
     [TestCase("width:calc(sqrt(16) * 20px)")]
     [TestCase("margin-left:calc(-5pt)")]
+    [TestCase("font-size-adjust:calc(1 + 2)")]
+    [TestCase("scale:clamp(2, 3, 4)")]
+    [TestCase("zoom:max(2, 3)")]
     public void ValidExpressionsThatCannotBeComputedFailExplicitlyInBothModes(string declaration)
     {
         var html = "<!doctype html><html><head><style>div{background:#cde}</style></head><body><div style='" + declaration + "'>A</div></body></html>";

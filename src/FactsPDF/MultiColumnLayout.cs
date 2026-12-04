@@ -161,7 +161,8 @@ internal static partial class FlexLayout
         // null when it does not fit maxPages columns. Every trial layout is counted, so balancing
         // stays within MaxBalanceTrials layouts of this content.
         var trials = 0;
-        List<LayoutPage>? Fit(double pageHeight, int maxPages, Func<int, double>? pageOffset, bool rethrowPageLimit = false)
+        List<LayoutPage>? Fit(double pageHeight, int maxPages, Func<int, double>? pageOffset,
+            bool rethrowPageLimit = false, bool rejectOrphansWidows = false)
         {
             cancellation.ThrowIfCancellationRequested();
             if (++trials > MaxBalanceTrials)
@@ -173,8 +174,11 @@ internal static partial class FlexLayout
             };
             try
             {
-                return TextLayout.LayoutFragment(fragment, fragmentOptions, resolved, new LayoutBudget(), new FragmentEnd(),
+                var fitEnd = new FragmentEnd();
+                var laid = TextLayout.LayoutFragment(fragment, fragmentOptions, resolved, new LayoutBudget(), fitEnd,
                     cancellation, pageOffset);
+                if (rejectOrphansWidows && fitEnd.ViolatedOrphansWidows) return null;
+                return laid;
             }
             catch (FactsPdfException error) when (error.Code == "FPDF1302" || !rethrowPageLimit && error.Code == "FPDF1303")
             {
@@ -236,10 +240,11 @@ internal static partial class FlexLayout
             var natural = Math.Max(end.EndY, BalancePrecision);
             if (height is null && sequentialAuto)
             {
+                var autoHeight = Math.Max(end.ContentEndY, BalancePrecision);
                 var cap = maxHeight is { } mh ? Math.Min(mh, options.ContentHeight) : options.ContentHeight;
-                if (natural <= cap + BalancePrecision)
+                if (autoHeight <= cap + BalancePrecision)
                 {
-                    columnHeight = natural;
+                    columnHeight = autoHeight;
                     layoutHeight = TallPage;
                     pages = single;
                 }
@@ -263,11 +268,12 @@ internal static partial class FlexLayout
                     if (limit is not null) throw Overflow(offset);
                     high = natural;
                 }
+                var strictOrphansWidows = height is null && Fit(Math.Max(high, BalancePrecision), count, null, rejectOrphansWidows: true) is not null;
                 columnHeight = Balance(Math.Max(0, natural / count - BalancePrecision), Math.Max(high, BalancePrecision),
-                    h => Fit(h, count, null) is not null);
+                    h => Fit(h, count, null, rejectOrphansWidows: strictOrphansWidows) is not null);
                 layoutHeight = columnHeight;
                 // A fixed-height box whose content is taller than every column the balancing may use.
-                pages = Fit(columnHeight, count, null) ?? throw new FactsPdfException("FPDF1302",
+                pages = Fit(columnHeight, count, null, rejectOrphansWidows: strictOrphansWidows) ?? throw new FactsPdfException("FPDF1302",
                     "Multi-column content that overflows a fixed-height box and does not fit the balanced columns is not supported.", offset);
             }
         }

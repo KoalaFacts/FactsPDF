@@ -71,6 +71,8 @@
 // font with GPOS or kern data is kerned, and gets the default ligatures (liga, clig, calt), as Chrome shapes it, so
 // glyph positions, line breaks and the shown glyph codes change. A run that rendered before and now fails FPDF1305
 // because a ligature or kerned pair would cross an element boundary that paints differently is this kind too.
+// overline-ascent — an existing example with text-decoration overline renders a different PDF on both sides (both exit
+// 0, same diagnostics): overlines on TrueType runs sit at the font's ascent rather than the fixed 0.78em Courier line.
 // Existing examples otherwise retain strict byte-for-byte parity.
 //
 // --work is a parent folder outside the repository (default: the system temp
@@ -110,7 +112,7 @@ const kindsOf = (difference: Difference): ExpectedKind[] =>
 
 export const expectedKinds = ['location-added', 'new-example-rendered', 'th-default-centred', 'orphans-widows-initial-2',
   'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf', 'block-box-model', 'synthesized-font-style',
-  'text-kerning'] as const;
+  'text-kerning', 'overline-ascent'] as const;
 export type ExpectedKind = (typeof expectedKinds)[number];
 
 function expectedKind(value: string): ExpectedKind {
@@ -344,8 +346,8 @@ export function onlyTagged(base: RunResult, head: RunResult): boolean {
 
 /** The known kind of an intended change two differing runs show, or null when it is no known kind. */
 export function classifyDifference(base: RunResult, head: RunResult, newExample = false, hasTh = false,
-  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false): ExpectedKind | null {
-  return classifyDifferences(base, head, newExample, hasTh, hasReplaced, hasList, hasBlock, hasTitle)[0] ?? null;
+  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false, hasOverline = false): ExpectedKind | null {
+  return classifyDifferences(base, head, newExample, hasTh, hasReplaced, hasList, hasBlock, hasTitle, hasOverline)[0] ?? null;
 }
 
 /**
@@ -354,7 +356,7 @@ export function classifyDifference(base: RunResult, head: RunResult, newExample 
  * later change declares on its own (a page with both a th and a div stays th-default-centred).
  */
 export function classifyDifferences(base: RunResult, head: RunResult, newExample = false, hasTh = false,
-  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false): ExpectedKind[] {
+  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false, hasOverline = false): ExpectedKind[] {
   const kinds: ExpectedKind[] = [];
   if (hasTitle && !newExample && rendersDifferently(base, head) && base.pdf !== null && head.pdf !== null &&
       !base.pdf.includes('/Title <') && head.pdf.includes('/Title <')) {
@@ -375,6 +377,9 @@ export function classifyDifferences(base: RunResult, head: RunResult, newExample
     withoutWrote(base.stderr) === withoutWrote(head.stderr);
   if (hasReplaced && !newExample && rendered) {
     kinds.push('inline-replaced-baseline');
+  }
+  if (hasOverline && !newExample && rendered) {
+    kinds.push('overline-ascent');
   }
   if (!newExample && (rendered || decoratedOverflow(base, head) || decoratedOverflow(head, base))) {
     kinds.push('orphans-widows-initial-2');
@@ -537,7 +542,7 @@ export async function checkParity(repo: string, options: ParityOptions): Promise
         const kinds = classifyDifferences(base, head, isNewExample, /<th[\s>]/i.test(source), /<(img|svg)[\s>]/i.test(source),
           /<(ul|ol|menu)[\s>]/i.test(source),
           /<(div|section|article|header|footer|main|nav|aside|blockquote|figure|figcaption|address|dl|dt|dd|li|hr|table)[\s>]/i.test(source),
-          /<title[\s>]/i.test(source));
+          /<title[\s>]/i.test(source), /\boverline\b/i.test(source));
         const kind = kinds[0] ?? null;
         if (isNewExample && kind === null) {
           // A new fixture is not silently exempt from parity: report why

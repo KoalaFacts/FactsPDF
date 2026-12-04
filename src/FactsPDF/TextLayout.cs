@@ -42,7 +42,7 @@ internal static class TextLayout
         public BlockLayoutStep? Unit;
         public OpenBlock[] Opened = [];
         public double Y, Strut, PendingTop, PendingClosed, RootBlockEnd, FirstLineBaseline, LastLineBaseline;
-        public bool BreakNext, BreakTop, FollowsKeptHeading, ClosedBoxOccupied;
+        public bool BreakNext, BreakTop, FollowsKeptHeading, ClosedBoxOccupied, ViolatedOrphansWidows;
     }
 
     [ThreadStatic] private static Dictionary<BlockNode, MarkerOverride>? activeMarkerStyles;
@@ -243,6 +243,7 @@ internal static class TextLayout
         // The last placed text was a break-after:avoid heading. A break before the paragraph that
         // follows it would violate that avoid, which Chrome ranks below breaking its orphans.
         var followsKeptHeading = false;
+        var violatedOrphansWidows = false;
         // Every line height of the current paragraph, measured before its first break is chosen.
         // One list per layout, reused by every paragraph.
         var heights = new List<double>();
@@ -1742,6 +1743,7 @@ internal static class TextLayout
             pendingClosedPadding = 0;
             contentEpoch++;
             var pendingMarker = item.Marker;
+            var lineFragmentStart = 0;
             var lineIndex = 0;
             var lineFragmentEnd = LineBreakControl.FragmentEnd(heights, 0, y, bottom, control);
             var clipLimit = ClipBottomLimit();
@@ -1758,7 +1760,12 @@ internal static class TextLayout
                         TallestGlyphOffset(line, paragraphOffset));
                 if (lineIndex == lineFragmentEnd || y + line.Height > bottom + 0.000001)
                 {
+                    var placed = lineIndex - lineFragmentStart;
+                    var remaining = heights.Count - lineIndex;
+                    if ((lineFragmentStart == 0 && placed < control.Orphans) || (remaining > 0 && remaining < control.Widows))
+                        violatedOrphansWidows = true;
                     NewPage(paragraphOffset);
+                    lineFragmentStart = lineIndex;
                     lineFragmentEnd = LineBreakControl.FragmentEnd(heights, lineIndex, y, bottom, control);
                 }
                 var lineWidth = item.ContentWidth - line.FirstLineIndent;
@@ -1856,7 +1863,7 @@ internal static class TextLayout
                 LastLineBaseline = end?.LastLineBaseline ?? double.NaN,
                 Y = y, Strut = strut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
                 BreakNext = breakNext, BreakTop = breakTop, FollowsKeptHeading = followsKeptHeading,
-                ClosedBoxOccupied = closedBoxOccupied, ContentEpoch = contentEpoch, PaintOrder = paintOrder,
+                ClosedBoxOccupied = closedBoxOccupied, ViolatedOrphansWidows = violatedOrphansWidows, ContentEpoch = contentEpoch, PaintOrder = paintOrder,
                 Regions = regions?.Count ?? 0, Fragments = fragments?.Count ?? 0
             };
         }
@@ -1901,7 +1908,7 @@ internal static class TextLayout
             }
             y = probe.Y; strut = probe.Strut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
             breakNext = probe.BreakNext; breakTop = probe.BreakTop; followsKeptHeading = probe.FollowsKeptHeading;
-            closedBoxOccupied = probe.ClosedBoxOccupied; contentEpoch = probe.ContentEpoch; paintOrder = probe.PaintOrder;
+            closedBoxOccupied = probe.ClosedBoxOccupied; violatedOrphansWidows = probe.ViolatedOrphansWidows; contentEpoch = probe.ContentEpoch; paintOrder = probe.PaintOrder;
             regions?.RemoveRange(probe.Regions, regions.Count - probe.Regions);
             fragments?.RemoveRange(probe.Fragments, fragments.Count - probe.Fragments);
         }
@@ -2107,7 +2114,12 @@ internal static class TextLayout
             try { Run(step); }
             catch (BoundaryViolation violation) { Resolve(violation.Probe); }
         }
-        if (end is not null) end.EndY = y + pendingTopPadding + pendingClosedPadding + strut;
+        if (end is not null)
+        {
+            end.EndY = y + pendingTopPadding + pendingClosedPadding + strut;
+            end.ContentEndY = y + pendingTopPadding + pendingClosedPadding;
+            end.ViolatedOrphansWidows = violatedOrphansWidows;
+        }
         if (regions is not null) CheckPositioned(pages, regions, fragments!, o);
         return pages;
     }
@@ -2273,11 +2285,13 @@ internal sealed class LayoutBudget
     }
 }
 
-/// <summary>Where a fragment layout ended: its root box's border-box bottom, flow cursor, and line baselines.</summary>
+/// <summary>Where a fragment layout ended: its root box's border-box bottom, flow cursor, content cursor without trailing margin, line baselines, and orphans/widows violation state.</summary>
 internal sealed class FragmentEnd
 {
     public double RootBlockEnd = -1;
     public double EndY;
+    public double ContentEndY;
     public double FirstLineBaseline = double.NaN;
     public double LastLineBaseline = double.NaN;
+    public bool ViolatedOrphansWidows;
 }

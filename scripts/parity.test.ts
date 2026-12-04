@@ -347,3 +347,15 @@ test('text-kerning explains changed glyph positions and shaping refusals', () =>
   assert.ok(kinds(before, refused).includes('text-kerning'), 'a ligature across differently painted elements now fails');
   assert.ok(!kinds(before, { ...refused, stderr: 'FPDF1305: U+0301 needs text processing.\n' }).includes('text-kerning'), 'another FPDF1305 is not this kind');
 });
+
+test('overline-ascent explains TrueType overline position changes on examples declaring overline', () => {
+  const before = ok('%PDF-1.7 old overline');
+  const after = ok('%PDF-1.7 ascent overline');
+  const kinds = (b: RunResult, a: RunResult, newExample = false, hasOverline = true) =>
+    classifyDifferences(b, a, newExample, false, false, false, false, false, hasOverline);
+  assert.ok(kinds(before, after).includes('overline-ascent'));
+  assert.ok(!kinds(before, after, false, false).includes('overline-ascent'), 'an example without overline is never this kind');
+  assert.deepEqual(kinds(before, after, true), [], 'a new example is not an existing one');
+  assert.ok(!kinds(before, { ...after, stderr: 'warning\n' }).includes('overline-ascent'), 'changed diagnostics are not this kind');
+  assert.ok(!kinds(before, { ...after, exitCode: 3, pdf: null }).includes('overline-ascent'), 'exit code diff is not this kind');
+});
