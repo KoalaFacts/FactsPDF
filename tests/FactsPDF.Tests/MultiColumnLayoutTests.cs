@@ -122,8 +122,15 @@ public sealed class MultiColumnLayoutTests
         var pages = Layout("<div style='column-count:2;column-fill:auto'>" + Lines(4) + "</div>");
         foreach (var line in new[] { "L1", "L2", "L3", "L4" })
             Assert.That(Run(pages, line).X, Is.EqualTo(20).Within(1e-9), line);
+        Assert.That(Run(pages, "L1").Baseline, Is.EqualTo(FirstBaseline).Within(1e-9));
+        Assert.That(Run(pages, "L4").Baseline, Is.EqualTo(FirstBaseline - 3 * 14.4).Within(0.01));
         var balanced = Layout("<div style='column-count:2;column-fill:balance'>" + Lines(4) + "</div>");
         Assert.That(Run(balanced, "L3").X, Is.EqualTo(156).Within(1e-9));
+
+        var withSpanner = Layout("<div style='column-count:2;column-fill:auto'>" + Lines(4)
+            + "<div style='column-span:all'>S</div><div>After1</div><div>After2</div></div>");
+        Assert.That(Run(withSpanner, "L3").X, Is.EqualTo(156).Within(1e-9));
+        Assert.That(Run(withSpanner, "After2").X, Is.EqualTo(20).Within(1e-9));
     }
 
     [Test]

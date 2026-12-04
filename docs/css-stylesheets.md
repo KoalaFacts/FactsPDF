@@ -3488,9 +3488,10 @@ content out in columns (CSS Multi-column Layout 1), as Chrome prints it:
   each column, so breaks between columns keep `orphans`, `widows`,
   `break-inside:avoid` and heading keeps, a box split between columns paints as
   slices, and the first child's top margin stays inside the container.
-- **Fill.** Columns are balanced to the smallest height that holds the content
-  (`column-fill:balance`); `column-fill:auto` fills each column sequentially
-  within a `height`, `max-height`, or the page area without balancing.
+- **Fill.** Columns before a spanner or under `column-fill:balance` are
+  balanced to the smallest height that holds the content; without a following
+  spanner, `column-fill:auto` fills each column sequentially within a `height`,
+  `max-height`, or the page area without balancing.
 - **Spanners.** A direct child with `column-span:all` spans every column: the
   columns before it are balanced above it and those after it below.
 - **Rules.** `column-rule` (and its `-width`, `-style`, `-color` longhands)

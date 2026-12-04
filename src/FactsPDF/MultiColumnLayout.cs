@@ -66,7 +66,7 @@ internal static partial class FlexLayout
             if (child is BlockNode { BoxStyle.Flex.ColumnSpanAll: true } spanner)
             {
                 spanners++;
-                if (content.Count > 0) units.Add(ColumnRow(content, step, count, width, gap, height, maxHeight, options, resolved, budget, cancellation));
+                if (content.Count > 0) units.Add(ColumnRow(content, step, count, width, gap, height, maxHeight, beforeSpanner: true, options, resolved, budget, cancellation));
                 content = [];
                 units.Add(Spanner(spanner, step, options, resolved, budget, cancellation));
                 continue;
@@ -74,7 +74,7 @@ internal static partial class FlexLayout
             RejectNested(child, cancellation);
             content.Add(child);
         }
-        if (content.Count > 0) units.Add(ColumnRow(content, step, count, width, gap, height, maxHeight, options, resolved, budget, cancellation));
+        if (content.Count > 0) units.Add(ColumnRow(content, step, count, width, gap, height, maxHeight, beforeSpanner: false, options, resolved, budget, cancellation));
         if (spanners > 0 && (height is not null || maxHeight is not null))
             throw new FactsPdfException("FPDF1201",
                 "column-span:all inside a multi-column container with a height or max-height is not supported.", offset);
@@ -144,13 +144,15 @@ internal static partial class FlexLayout
         return slice with { KeepWhole = true };
     }
 
-    // One row of columns: balanced (or filled to a fixed height), split between pages when placed.
+    // One row of columns: balanced (or filled to a fixed height, or sequential under column-fill:auto
+    // when not preceding a spanner), split between pages when placed.
     private static MeasuredFlex ColumnRow(List<BlockChild> children, LayoutColumns step, int count, double width, double gap,
-        double? height, double? maxHeight, PdfOptions options,
+        double? height, double? maxHeight, bool beforeSpanner, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
         LayoutBudget budget, CancellationToken cancellation)
     {
         var container = step.Container;
+        var sequentialAuto = container.BoxStyle.Flex.ColumnFillAuto && !beforeSpanner;
         var offset = container.SourceOffset;
         var fragment = new DocumentRoot { HasLists = true };
         foreach (var child in children) fragment.Children.Add(child);
@@ -194,12 +196,14 @@ internal static partial class FlexLayout
         }
 
         double columnHeight;
+        double layoutHeight;
         List<LayoutPage> pages;
         if (height is { } fixedHeight && container.BoxStyle.Flex.ColumnFillAuto)
         {
             // column-fill:auto with a height fills each column in turn to that height.
             pages = Fit(Math.Max(fixedHeight, 0.001), count, null) ?? throw Overflow(offset);
             columnHeight = fixedHeight;
+            layoutHeight = Math.Max(fixedHeight, 0.001);
         }
         else
         {
@@ -230,17 +234,19 @@ internal static partial class FlexLayout
                 return new MeasuredFlex(TallPage, [], [], [], [], KeepWhole: false, Split: (first, fresh) => SplitRows(first, fresh, 0));
             }
             var natural = Math.Max(end.EndY, BalancePrecision);
-            if (height is null && container.BoxStyle.Flex.ColumnFillAuto)
+            if (height is null && sequentialAuto)
             {
                 var cap = maxHeight is { } mh ? Math.Min(mh, options.ContentHeight) : options.ContentHeight;
                 if (natural <= cap + BalancePrecision)
                 {
                     columnHeight = natural;
+                    layoutHeight = TallPage;
                     pages = single;
                 }
                 else if (maxHeight is { } bounded)
                 {
-                    pages = Fit(Math.Max(bounded, BalancePrecision), count, null) ?? throw Overflow(offset);
+                    layoutHeight = Math.Max(bounded, BalancePrecision);
+                    pages = Fit(layoutHeight, count, null) ?? throw Overflow(offset);
                     columnHeight = bounded;
                 }
                 else
@@ -259,13 +265,14 @@ internal static partial class FlexLayout
                 }
                 columnHeight = Balance(Math.Max(0, natural / count - BalancePrecision), Math.Max(high, BalancePrecision),
                     h => Fit(h, count, null) is not null);
+                layoutHeight = columnHeight;
                 // A fixed-height box whose content is taller than every column the balancing may use.
                 pages = Fit(columnHeight, count, null) ?? throw new FactsPdfException("FPDF1302",
                     "Multi-column content that overflows a fixed-height box and does not fit the balanced columns is not supported.", offset);
             }
         }
         var rowHeight = height ?? columnHeight;
-        var unit = Columns(pages, 0, count, _ => 0, columnHeight, step.X, width, gap, rowHeight, container, budget, options, offset);
+        var unit = Columns(pages, 0, count, _ => 0, layoutHeight, step.X, width, gap, rowHeight, container, budget, options, offset);
         if (height is not null) return unit with { KeepWhole = false };
 
         // Placed across pages: the first page's columns take the space left, full pages follow and
@@ -284,7 +291,7 @@ internal static partial class FlexLayout
             double Offset(int index, double last) => index < count ? shortFirst : index >= lastStart ? fresh - last : 0;
             double lastHeight;
             List<LayoutPage> laid;
-            if (container.BoxStyle.Flex.ColumnFillAuto)
+            if (sequentialAuto)
             {
                 lastHeight = fresh;
                 laid = unbalanced;
