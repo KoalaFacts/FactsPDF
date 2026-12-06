@@ -3,7 +3,7 @@
     "chromium": "156.0.8078.4",
     "pdfjs": "6.4.299",
     "comparator": "7",
-    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+    "fonts": "e4988be2563a3b3204dbf5e3b091ff6684f19cdc61dfa191b6de8bda81256722"
   },
   "versions": {
     "webrefCss": "8.8.1",
@@ -127,7 +127,7 @@
       "fontFile": "noto-sans-kr-118-wght-normal.woff2"
     }
   ],
-  "generatorHash": "be7d48fa130c7053c439efefa032151db27e49932576d22d3a6b1cae6d8dedca",
+  "generatorHash": "5ed091394d8fd930b9fc64c9c73e14b156dfea25beb2d07e6cc5f49d3e540a09",
   "thinning": {
     "maxValuesPerAlternative": 24,
     "maxCombinationsPerProperty": 4,

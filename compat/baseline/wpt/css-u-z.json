@@ -3,7 +3,7 @@
     "chromium": "156.0.8078.4",
     "pdfjs": "6.4.299",
     "comparator": "7",
-    "fonts": "941ade45930edfc84c704bbe0e62f72611c566daada237955d0263f409958f3b"
+    "fonts": "8551aea24a5208582b5b601b6835369b1a5357cec88517f78ffb8691e9dbeda0"
   },
   "outcomes": {
     "wpt/css/WOFF2/blocks-extraneous-data-001.xht": {
