@@ -3,7 +3,7 @@
     "chromium": "156.0.8078.4",
     "pdfjs": "6.4.299",
     "comparator": "7",
-    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+    "fonts": "e4988be2563a3b3204dbf5e3b091ff6684f19cdc61dfa191b6de8bda81256722"
   },
   "outcomes": {
     "css.padding-block-end/block__generic__calc-8px-4px": {
@@ -13334,8 +13334,7 @@
     "css.rotate/page-break__x-y-z-number-3-angle": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "rotate supports only none: the report renderer does not implement other values.",
-      "inert": true
+      "message": "rotate supports only none: the report renderer does not implement other values."
     },
     "css.rotate/page__angle": {
       "outcome": "refused",
@@ -22019,12 +22018,14 @@
       "blocked": "FPDF1201"
     },
     "css.scale/block__generic__calc-1-2": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "scale supports only none: the report renderer does not implement other values."
     },
     "css.scale/block__generic__clamp-2-3-4": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "scale supports only none: the report renderer does not implement other values."
     },
     "css.scale/block__generic__inherit": {
       "outcome": "same",
@@ -22035,12 +22036,14 @@
       "inert": true
     },
     "css.scale/block__generic__max-2-3": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "scale supports only none: the report renderer does not implement other values."
     },
     "css.scale/block__generic__min-3-5": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "scale supports only none: the report renderer does not implement other values."
     },
     "css.scale/block__generic__revert": {
       "outcome": "same",

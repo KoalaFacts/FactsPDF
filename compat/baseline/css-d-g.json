@@ -3,7 +3,7 @@
     "chromium": "156.0.8078.4",
     "pdfjs": "6.4.299",
     "comparator": "7",
-    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+    "fonts": "e4988be2563a3b3204dbf5e3b091ff6684f19cdc61dfa191b6de8bda81256722"
   },
   "outcomes": {
     "css.d/block__generic__inherit": {
@@ -11325,12 +11325,14 @@
       "inert": true
     },
     "css.font-size-adjust/block__generic__calc-1-2": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "font-size-adjust supports only none: the report renderer does not implement other values."
     },
     "css.font-size-adjust/block__generic__clamp-2-3-4": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "font-size-adjust supports only none: the report renderer does not implement other values."
     },
     "css.font-size-adjust/block__generic__inherit": {
       "outcome": "same",
@@ -11341,12 +11343,14 @@
       "inert": true
     },
     "css.font-size-adjust/block__generic__max-2-3": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "font-size-adjust supports only none: the report renderer does not implement other values."
     },
     "css.font-size-adjust/block__generic__min-3-5": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "font-size-adjust supports only none: the report renderer does not implement other values."
     },
     "css.font-size-adjust/block__generic__revert": {
       "outcome": "same",
@@ -11896,28 +11900,24 @@
       "outcome": "same"
     },
     "css.font-stretch/block__condensed__condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__expanded__expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/block__extra-condensed__extra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__extra-expanded__extra-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/block__generic__calc-20-10": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__generic__clamp-10-25-60": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__generic__inherit": {
       "outcome": "same",
@@ -11928,12 +11928,10 @@
       "inert": true
     },
     "css.font-stretch/block__generic__max-10-25": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__generic__min-30-50": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__generic__revert": {
       "outcome": "same",
@@ -11956,44 +11954,37 @@
       "inert": true
     },
     "css.font-stretch/block__percentage__0": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__percentage__100": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-stretch/block__percentage__50": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__semi-condensed__semi-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__semi-expanded__semi-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/block__ultra-condensed__ultra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/block__ultra-expanded__ultra-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/flex-item__condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/flex-item__expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/flex-item__extra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/flex-item__extra-expanded": {
       "outcome": "same",
@@ -12008,36 +11999,31 @@
       "inert": true
     },
     "css.font-stretch/flex-item__percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/flex-item__semi-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/flex-item__semi-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/flex-item__ultra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/flex-item__ultra-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/grid-item__condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/grid-item__expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/grid-item__extra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/grid-item__extra-expanded": {
       "outcome": "same",
@@ -12052,36 +12038,31 @@
       "inert": true
     },
     "css.font-stretch/grid-item__percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/grid-item__semi-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/grid-item__semi-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/grid-item__ultra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/grid-item__ultra-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/inherited__condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/inherited__expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/inherited__extra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/inherited__extra-expanded": {
       "outcome": "same",
@@ -12096,36 +12077,31 @@
       "inert": true
     },
     "css.font-stretch/inherited__percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/inherited__semi-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/inherited__semi-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/inherited__ultra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/inherited__ultra-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/list-item__condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/list-item__expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/list-item__extra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/list-item__extra-expanded": {
       "outcome": "same",
@@ -12140,36 +12116,31 @@
       "inert": true
     },
     "css.font-stretch/list-item__percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/list-item__semi-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/list-item__semi-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/list-item__ultra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/list-item__ultra-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/overridden__condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/overridden__expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/overridden__extra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/overridden__extra-expanded": {
       "outcome": "same",
@@ -12184,36 +12155,31 @@
       "inert": true
     },
     "css.font-stretch/overridden__percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/overridden__semi-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/overridden__semi-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/overridden__ultra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/overridden__ultra-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/page-break__condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/page-break__expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/page-break__extra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/page-break__extra-expanded": {
       "outcome": "same",
@@ -12228,20 +12194,17 @@
       "inert": true
     },
     "css.font-stretch/page-break__percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/page-break__semi-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/page-break__semi-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/page-break__ultra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/page-break__ultra-expanded": {
       "outcome": "same",
@@ -12360,16 +12323,14 @@
       "inert": true
     },
     "css.font-stretch/table-cell__condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/table-cell__expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/table-cell__extra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/table-cell__extra-expanded": {
       "outcome": "same",
@@ -12384,20 +12345,17 @@
       "inert": true
     },
     "css.font-stretch/table-cell__percentage": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/table-cell__semi-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/table-cell__semi-expanded": {
       "outcome": "same",
       "inert": true
     },
     "css.font-stretch/table-cell__ultra-condensed": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.font-stretch/table-cell__ultra-expanded": {
       "outcome": "same",

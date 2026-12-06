@@ -3,7 +3,7 @@
     "chromium": "156.0.8078.4",
     "pdfjs": "6.4.299",
     "comparator": "7",
-    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+    "fonts": "e4988be2563a3b3204dbf5e3b091ff6684f19cdc61dfa191b6de8bda81256722"
   },
   "outcomes": {
     "css.hanging-punctuation/flex-item__first-force-end-allow-end-last": {
@@ -29019,13 +29019,13 @@
       "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
     },
     "css.outline-style/block__outline-line-style__dashed": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__dotted": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__double": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__groove": {
       "outcome": "refused",
@@ -29054,8 +29054,7 @@
       "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
     },
     "css.outline-style/block__outline-line-style__solid": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.outline-style/flex-item__auto": {
       "outcome": "refused",
@@ -29438,13 +29437,13 @@
       "inert": true
     },
     "css.outline/block__outline-width-outline-style-outline-color__dashed": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__dotted": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__double": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__groove": {
       "outcome": "refused",
@@ -29483,8 +29482,7 @@
       "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
     },
     "css.outline/block__outline-width-outline-style-outline-color__solid": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__thick": {
       "outcome": "same",

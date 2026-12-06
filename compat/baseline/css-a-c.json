@@ -3,7 +3,7 @@
     "chromium": "156.0.8078.4",
     "pdfjs": "6.4.299",
     "comparator": "7",
-    "fonts": "92577ad90dc0a5fa175bc1a27d1de144461713fc463ae4fb8e5bfc1c8873d5fe"
+    "fonts": "e4988be2563a3b3204dbf5e3b091ff6684f19cdc61dfa191b6de8bda81256722"
   },
   "outcomes": {
     "css.accent-color/block__auto__auto": {
@@ -34647,7 +34647,7 @@
       "inert": true
     },
     "css.column-fill/multicol__auto__auto": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.column-fill/multicol__balance-all__balance-all": {
       "outcome": "refused",
@@ -34656,31 +34656,25 @@
       "inert": true
     },
     "css.column-fill/multicol__balance__balance": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.column-fill/multicol__generic__inherit": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.column-fill/multicol__generic__initial": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.column-fill/multicol__generic__revert": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.column-fill/multicol__generic__revert-layer": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.column-fill/multicol__generic__unset": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.column-fill/multicol__generic__var---compat-v": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.column-fill/overridden__auto": {
       "outcome": "same",
@@ -40276,8 +40270,7 @@
     "css.columns/multicol__column-width-column-count-column-height__0px": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "column-width supports auto or a positive length.",
-      "blocked": "differs"
+      "message": "column-width supports auto or a positive length."
     },
     "css.columns/multicol__column-width-column-count-column-height__1": {
       "outcome": "refused",
@@ -40286,11 +40279,10 @@
       "blocked": "FPDF1202"
     },
     "css.columns/multicol__column-width-column-count-column-height__12px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.columns/multicol__column-width-column-count-column-height__auto": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.columns/multicol__column-width-column-count-column-height__auto-auto": {
       "outcome": "refused",
@@ -40298,10 +40290,10 @@
       "message": "Unsupported CSS value token."
     },
     "css.columns/multicol__generic__calc-8px-4px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.columns/multicol__generic__clamp-4px-12px-24px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.columns/multicol__generic__inherit": {
       "outcome": "same",
@@ -40312,10 +40304,10 @@
       "inert": true
     },
     "css.columns/multicol__generic__max-8px-16px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.columns/multicol__generic__min-12px-24px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.columns/multicol__generic__revert": {
       "outcome": "same",
