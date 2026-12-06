@@ -131,6 +131,19 @@ public sealed class MultiColumnLayoutTests
             + "<div style='column-span:all'>S</div><div>After1</div><div>After2</div></div>");
         Assert.That(Run(withSpanner, "L3").X, Is.EqualTo(156).Within(1e-9));
         Assert.That(Run(withSpanner, "After2").X, Is.EqualTo(20).Within(1e-9));
+
+        var trailingMargin = Layout("<div style='column-count:2;column-fill:auto'><p style='margin-bottom:20pt'>One</p></div><p>After</p>");
+        Assert.That(Run(trailingMargin, "After").Baseline, Is.EqualTo(FirstBaseline - 14.4).Within(0.01));
+    }
+
+    [Test]
+    public void BalancedNarrowColumnsEnforceParagraphOrphansAndWidows()
+    {
+        var pages = Layout("<div style='column-count:2;width:44pt'><p style='margin:0'>One two three four</p></div>");
+        Assert.That(Run(pages, "One").X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(pages, "two").X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(pages, "three").X, Is.EqualTo(48).Within(1e-9));
+        Assert.That(Run(pages, "four").X, Is.EqualTo(48).Within(1e-9));
     }
 
     [Test]

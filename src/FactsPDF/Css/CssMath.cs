@@ -150,9 +150,12 @@ internal static class CssMath
 
     /// <summary>Whether the values hold a math expression that is invalid CSS (so a browser drops the
     /// declaration), as opposed to a valid one this renderer cannot compute.</summary>
-    internal static bool ProvenInvalid(IReadOnlyList<CssSyntaxComponent> values)
+    internal static bool ProvenInvalid(IReadOnlyList<CssSyntaxComponent> values, string property = "width")
     {
-        try { Resolve(values, new(12, 12, 600, 800, 12), "width"); return false; }
+        var checkProperty = AcceptsNumber(property) || property is "font-size-adjust" or "scale" or "zoom"
+            ? "line-height"
+            : "width";
+        try { Resolve(values, new(12, 12, 600, 800, 12), checkProperty); return false; }
         catch (FactsPdfException error) { return error.Data.Contains(InvalidCssKey); }
     }
 

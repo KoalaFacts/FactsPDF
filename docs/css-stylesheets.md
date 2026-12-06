@@ -84,8 +84,9 @@ Use `outline:2pt dotted #285d91;outline-offset:3pt` on an ordinary
 `outline-width/style/color` longhands are independent cascade winners;
 shorthand omission resets width/style/ink to medium/none/currentColor.
 `!important` and CSS-wide `inherit/initial/unset` are supported.
-The visible PDF stroke is outside the border box: it does not consume
-layout width, shift searchable text or change page count. Side outlines
+The visible PDF stroke is outside the border box (painted after all box
+backgrounds and borders so later sibling backgrounds do not cover it): it
+does not consume layout width, shift searchable text or change page count. Side outlines
 continue on page fragments, with top/bottom strokes only on first/last
 fragments. Default/none preserves existing PDF bytes.
 
@@ -3485,13 +3486,16 @@ content out in columns (CSS Multi-column Layout 1), as Chrome prints it:
   that many columns share the width; with a width, as many columns as fit (at
   least one) stretch to fill it, capped by a count. `column-gap` separates them
   (`normal` is 1em). Inside, content is laid out by ordinary block layout in
-  each column, so breaks between columns keep `orphans`, `widows`,
-  `break-inside:avoid` and heading keeps, a box split between columns paints as
-  slices, and the first child's top margin stays inside the container.
+  each column, so breaks between columns keep `orphans`, `widows` (balanced
+  column heights reject orphans/widows violations when a taller valid balance
+  fits), `break-inside:avoid` and heading keeps, a box split between columns
+  paints as slices, and the first child's top margin stays inside the
+  container.
 - **Fill.** Columns before a spanner or under `column-fill:balance` are
   balanced to the smallest height that holds the content; without a following
   spanner, `column-fill:auto` fills each column sequentially within a `height`,
-  `max-height`, or the page area without balancing.
+  `max-height`, or the page area without balancing, excluding uncollapsed
+  trailing bottom margins after the last child when unconstrained by height.
 - **Spanners.** A direct child with `column-span:all` spans every column: the
   columns before it are balanced above it and those after it below.
 - **Rules.** `column-rule` (and its `-width`, `-style`, `-color` longhands)

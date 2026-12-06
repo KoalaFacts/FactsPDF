@@ -39,7 +39,9 @@ function renderElementMarkup(tag: string): { html: string; control: string; uses
           : name === 'hr'
             ? `<${name}>`
             : `<${name}>`
-      : `<${name}>Sample ${tag}</${name}>`;
+      : name === 'progress'
+        ? `<${name} value="0.6">Sample ${tag}</${name}>`
+        : `<${name}>Sample ${tag}</${name}>`;
 
     switch (tag) {
       case 'title':

@@ -369,7 +369,7 @@ public sealed class PdfFontSetup
     /// <summary>Registers faces under the family names in their name tables (typographic family and family), so CSS
     /// <c>font-family</c> selects them by name with the CSS font matching algorithm (weight, style and width come from
     /// each face's OS/2 table). A missing bold or italic face is synthesized from the matched face as Chrome does it, unless CSS font-synthesis forbids it.</summary>
-    /// <param name="fonts">Faces of one or more families; at most 32 registered faces in total.</param>
+    /// <param name="fonts">Faces of one or more families; at most 64 registered faces in total.</param>
     public PdfFontSetup Faces(params PdfFont[] fonts)
     {
         var faces = new List<RegisteredFontFace>(Options.FontFaces);
@@ -387,7 +387,7 @@ public sealed class PdfFontSetup
     /// <summary>Registers faces under a family name of your choosing, which CSS <c>font-family</c> then selects
     /// (ASCII case-insensitively) with the CSS font matching algorithm.</summary>
     /// <param name="name">The family name, as CSS writes it unquoted or in quotes (for example <c>Report Sans</c>).</param>
-    /// <param name="fonts">The family's faces; at most 32 registered faces in total.</param>
+    /// <param name="fonts">The family's faces; at most 64 registered faces in total.</param>
     public PdfFontSetup Family(string name, params PdfFont[] fonts)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

@@ -273,4 +273,43 @@ public sealed class FontFamilyMatchingTests
     [TestCase("font-stretch:-5%")]
     [TestCase("font-stretch:wide")]
     public void OutOfRangeAndBackslantValuesFail(string css) => Fails(Writer(), $"<p style='{css}'>A</p>", "FPDF1202");
+
+    [Test]
+    public void UpToSixtyFourRegisteredFacesAreAcceptedAndSixtyFifthThrows()
+    {
+        var sixtyFour = Pdf.Write().WithFonts(f =>
+        {
+            f.Regular(Regular);
+            for (var i = 0; i < 16; i++) f.Family($"Family{i}", Regular, Bold, Italic, Bold);
+        });
+        Assert.That(sixtyFour.ToBytes("<p style='font-family:Family15'>A</p>"), Is.Not.Empty);
+
+        var sixtyFive = Pdf.Write().WithFonts(f =>
+        {
+            f.Regular(Regular);
+            for (var i = 0; i < 16; i++) f.Family($"TooMany{i}", Regular, Bold, Italic, Bold);
+            f.Family("Overflow", Regular);
+        });
+        Assert.Throws<ArgumentException>(() => sixtyFive.ToBytes("<p>A</p>"));
+    }
+
+    [Test]
+    public void DefaultSerifFamilyResolvesNonNormalFontStretchWithoutFontFamilyDeclaration()
+    {
+        var condensed = Face(400, widthClass: 3);
+        var condensedBold = Face(700, 700, widthClass: 3);
+        var writer = Pdf.Write().WithFonts(f => f.Regular(Regular).Bold(Bold)
+            .Family("Default Serif", Regular, Bold, condensed, condensedBold)
+            .Generic("serif", "Default Serif"));
+
+        Assert.That(Fonts(writer, "<p>A</p>")[0], Is.SameAs(Regular));
+        Assert.That(Fonts(writer, "<p style='font-stretch:condensed'>A</p>")[0], Is.SameAs(condensed));
+        Assert.That(Fonts(writer, "<p style='font-stretch:condensed'><b>A</b></p>")[0], Is.SameAs(condensedBold));
+        Assert.That(Fonts(writer, "<p style='font-family:monospace;font-stretch:condensed'>A</p>")[0], Is.SameAs(Regular));
+
+        var unrelatedSerif = Pdf.Write().WithFonts(f => f.Regular(Regular).Bold(Bold)
+            .Family("Other Serif", Brand, condensed)
+            .Generic("serif", "Other Serif"));
+        Assert.That(Fonts(unrelatedSerif, "<p style='font-stretch:condensed'>A</p>")[0], Is.SameAs(Regular));
+    }
 }

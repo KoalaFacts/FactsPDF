@@ -75,6 +75,8 @@ internal sealed record PdfOptions
     internal IReadOnlyDictionary<string, PdfFont> FontResources { get; init; } = FontResourceDefaults.Empty;
     /// <summary>The synthesized default chains of this conversion (Chrome's fake bold/italic of a supplied chain), by role and font-synthesis; set by the converter, null computes them each time.</summary>
     internal Dictionary<(FontRoleKind Kind, byte Synthesis), IReadOnlyList<PdfFont>>? SyntheticChains { get; init; }
+    /// <summary>The registered default generic serif family when it shares the regular chain's lead font and adds non-normal stretch faces; set by the converter.</summary>
+    internal FontFamilyList? DefaultFamily { get; init; }
     /// <summary>Maximum combined size in bytes of all distinct supplied fonts (FPDF1503).</summary>
     public int MaxTotalFontBytes { get; init; } = 67_108_864;
     /// <summary>Explicit ordinal resource names used by standalone and image-only table-cell img elements; no implicit file or network resolution.</summary>

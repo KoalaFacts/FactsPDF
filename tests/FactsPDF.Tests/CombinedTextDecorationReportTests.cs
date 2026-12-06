@@ -105,7 +105,12 @@ public sealed class CombinedTextDecorationReportTests
         Assert.That(ReferenceEquals(run.Font, font), Is.True);
         Assert.That(run.Style.DecorationThickness, Is.EqualTo(1));
         var pdf = Encoding.Latin1.GetString(Pdf(html, options));
-        Assert.That(Regex.Count(pdf, @" re f Q"), Is.EqualTo(3));
+        var boxes = Regex.Matches(pdf, @"1 0 0 rg (?<x>-?[0-9.]+) (?<y>-?[0-9.]+) (?<w>[0-9.]+) (?<th>[0-9.]+) re f Q");
+        Assert.That(boxes.Count, Is.EqualTo(3));
+        var thickness = run.Style.DecorationThickness!.Value;
+        var overlineY = double.Parse(boxes[2].Groups["y"].Value, CultureInfo.InvariantCulture);
+        var expectedOverline = run.Baseline + font.Ascent1000 / 1000 * run.Style.FontSize - thickness / 2;
+        Assert.That(overlineY, Is.EqualTo(expectedOverline).Within(0.002));
     }
 
     [Test]

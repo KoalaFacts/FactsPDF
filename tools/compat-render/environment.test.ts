@@ -9,7 +9,7 @@ test('every declared font face file exists on disk', () => {
   const env = loadEnvironment();
   assert.ok(env.families.length >= 3);
   for (const family of env.families) {
-    for (const face of [family.regular, family.bold, family.italic, family.boldItalic]) {
+    for (const face of [family.regular, family.bold, family.italic, family.boldItalic, ...(family.extraFaces ?? [])]) {
       assert.ok(existsSync(face), `missing font face: ${face}`);
     }
   }
@@ -53,12 +53,37 @@ test('every alias and generic names a declared family and host environment fits 
     const hostEnvPath = join(dir, 'host-env.json');
     writeHostEnvironment(hostEnvPath, env);
     const hostEnv = JSON.parse(readFileSync(hostEnvPath, 'utf8')) as {
-      families: { name: string }[];
+      families: { name: string; extraFaces?: string[] }[];
       generics: Record<string, string>;
       defaultFamily: string;
     };
-    assert.ok(hostEnv.families.length * 4 <= 32, 'host faces must not exceed MaxFontFaces (32)');
+    const totalFaces = hostEnv.families.reduce((sum, f) => sum + 4 + (f.extraFaces?.length ?? 0), 0);
+    assert.ok(totalFaces <= 64, `host faces (${totalFaces}) must not exceed MaxFontFaces (64)`);
     assert.equal(hostEnv.defaultFamily, env.defaultFamily);
+
+    const byHostName = new Map(hostEnv.families.map((f) => [f.name, f]));
+    assert.deepEqual(byHostName.get('Times New Roman')?.extraFaces, byHostName.get('DejaVu Serif')?.extraFaces);
+    assert.deepEqual(byHostName.get('Arial')?.extraFaces, byHostName.get('DejaVu Sans')?.extraFaces);
+    assert.deepEqual(byHostName.get('Helvetica')?.extraFaces, byHostName.get('DejaVu Sans')?.extraFaces);
+
+    const ahemHostEnvPath = join(dir, 'ahem-host-env.json');
+    const ahemEnv = loadEnvironment({
+      extraFamilies: [
+        {
+          name: 'Ahem',
+          regular: env.families[0].regular,
+          bold: env.families[0].regular,
+          italic: env.families[0].regular,
+          boldItalic: env.families[0].regular,
+        },
+      ],
+    });
+    writeHostEnvironment(ahemHostEnvPath, ahemEnv);
+    const ahemHost = JSON.parse(readFileSync(ahemHostEnvPath, 'utf8')) as {
+      families: { name: string; extraFaces?: string[] }[];
+    };
+    const ahemTotal = ahemHost.families.reduce((sum, f) => sum + 4 + (f.extraFaces?.length ?? 0), 0);
+    assert.ok(ahemTotal <= 64, `WPT host faces (${ahemTotal}) must not exceed MaxFontFaces (64)`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

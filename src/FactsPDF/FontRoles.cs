@@ -30,13 +30,15 @@ internal readonly record struct FontRole(FontFamilyList? Families, float Weight,
 
 internal static class FontRoles
 {
-    private const int MaxFontFaces = 32, MaxFontResources = 32;
+    private const int MaxFontFaces = 64, MaxFontResources = 32;
 
     internal static FontRole Role(TextStyle style)
     {
-        // Without a resolved family only the default chains apply: canonical weights keep one
-        // cache entry per chain, as before font-family resolution existed.
-        if (style.Families is null or { IsEmpty: true })
+        // Without a resolved family only the default chains apply at normal stretch: canonical
+        // weights keep one cache entry per chain, as before font-family resolution existed.
+        // Preserve non-normal stretch (except on unmapped generic monospace, where IsEmpty is true)
+        // so Chain can match stretched faces on the mapped default serif family.
+        if (style.Families is { IsEmpty: true } || style.Families is null && style.Stretch == 100)
             return new(null, style.Weight > 500 ? 700 : 400, style.Slant == FontSlant.Normal ? FontSlant.Normal : FontSlant.Italic, 100, style.FontSynthesis);
         return new(style.Families, style.Weight, style.Slant, style.Stretch, style.FontSynthesis);
     }
@@ -55,6 +57,8 @@ internal static class FontRoles
         var fonts = DefaultChain(options, role);
         if (role.Families is { } families)
             fonts = families.Chain(role, fonts);
+        else if (role.Stretch != 100 && options.DefaultFamily is { } defaultFamily)
+            fonts = defaultFamily.Chain(role, fonts);
         if (role.Kind != FontRoleKind.Normal && fonts.Count == 0)
             throw new FactsPdfException("FPDF1507",
                 $"Supply an explicit font chain for {Name(role)} text.", sourceOffset);
@@ -157,11 +161,29 @@ internal static class FontRoles
                 if (totalFontBytes > options.MaxTotalFontBytes)
                     throw new FactsPdfException("FPDF1503", "Fonts exceed MaxTotalFontBytes.");
             }
+        FontFamilyList? defaultFamily = null;
+        if (snapshots[0].Length > 0 && options.GenericFamilies.TryGetValue("serif", out var serifFamily))
+        {
+            var serifFaces = new List<FontFaceCandidate>();
+            var matchesRegular = false;
+            var hasStretched = false;
+            for (var i = 0; i < faces.Length; i++)
+            {
+                if (faces[i].Family != serifFamily) continue;
+                var font = faces[i].Font;
+                serifFaces.Add(new FontFaceCandidate(serifFamily, font, -i));
+                if (ReferenceEquals(font, snapshots[0][0])) matchesRegular = true;
+                if (font.Stretch != 100) hasStretched = true;
+            }
+            if (matchesRegular && hasStretched)
+                defaultFamily = new FontFamilyList([serifFaces], [serifFamily], genericMonospaceOnly: false);
+        }
         return options with
         {
             Fonts = snapshots[0], BoldFonts = snapshots[1], ItalicFonts = snapshots[2], BoldItalicFonts = snapshots[3],
             FontFaces = faces,
             SyntheticChains = new(),
+            DefaultFamily = defaultFamily,
             FontResources = resources.Count == 0 ? FontResourceDefaults.Empty : new ReadOnlyDictionary<string, PdfFont>(resources),
             GenericFamilies = options.GenericFamilies.Count == 0 ? FontResourceDefaults.NoGenerics
                 : new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(options.GenericFamilies, StringComparer.Ordinal)),
