@@ -274,9 +274,11 @@ function expandBuiltinType(name: string, opts?: SyntaxOpts | null): TypeValues |
     case 'semitones':
       return { values: ['2st'] };
     case 'family-name':
+    case 'font-family-name':
       return { values: ['"DejaVu Sans"'] };
     case 'generic-family':
-      return { values: ['serif', 'sans-serif', 'monospace', 'system-ui'] };
+    case 'generic-font-family':
+      return { values: ['sans-serif', 'monospace', 'serif'] };
     case 'line-width':
       return { values: ['thin', 'medium', 'thick', '2px', '1pt'], supportsMath: true };
     case 'line-style':

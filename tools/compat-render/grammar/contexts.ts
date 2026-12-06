@@ -124,6 +124,35 @@ const PROPERTY_OPPOSITE_OVERRIDES: Record<string, Record<string, string>> = {
   'justify-content': { normal: 'center', 'flex-start': 'center' },
   'align-items': { normal: 'center', stretch: 'center' },
   content: { normal: '"compat"', none: '"compat"' },
+  'font-family': { serif: 'sans-serif' },
+  'outline-color': { currentcolor: '#c02040', auto: '#c02040' },
+  'overflow-wrap': { normal: 'break-word' },
+  'word-break': { normal: 'break-all' },
+  'text-wrap': { wrap: 'nowrap' },
+  'transform-origin': { center: 'left top', '50% 50%': 'left top', 'center center': 'left top' },
+  'vertical-align': { baseline: 'top' },
+  quotes: { auto: 'none', none: '"[" "]"' },
+  'counter-reset': { none: 'compat-ident 0' },
+  'counter-increment': { none: 'compat-ident 1' },
+  'counter-set': { none: 'compat-ident 0' },
+  'grid-column': { auto: '-1' },
+  'grid-row': { auto: '-1' },
+  'grid-template-areas': { none: '"compat"' },
+};
+
+const HOME_CONTEXT_OVERRIDES: Partial<Record<string, ContextId>> = {
+  'align-items': 'flex-container',
+  'place-content': 'flex-container',
+  'grid-column': 'grid-item',
+  'grid-row': 'grid-item',
+  'vertical-align': 'inline',
+  'overflow-wrap': 'block',
+  'word-break': 'block',
+  'white-space': 'block',
+  'white-space-collapse': 'block',
+  'tab-size': 'block',
+  hyphens: 'block',
+  'text-justify': 'block',
 };
 
 export function oppositeBaselineFor(prop: ExpandedProperty, testedValue: string): string | undefined {
@@ -213,7 +242,12 @@ export function selectContexts(prop: ExpandedProperty): SelectedContexts {
     addIfMissing(applicable, 'block');
   }
 
-  if (applicable.length === 0) {
+  const overrideHome = HOME_CONTEXT_OVERRIDES[name];
+  if (overrideHome) {
+    const idx = applicable.indexOf(overrideHome);
+    if (idx > 0) applicable.splice(idx, 1);
+    if (idx !== 0) applicable.unshift(overrideHome);
+  } else if (applicable.length === 0) {
     applicable.push('block');
   }
   const home = applicable[0];
@@ -277,11 +311,69 @@ function renderScaffoldCss(context: ContextId, sampleVar: string, extraRule: str
   }
 }
 
+function renderPropertyHomeScaffold(
+  propName: string,
+  context: ContextId,
+  sampleVar: string,
+  extraRule: string,
+  targetDecl: string,
+): string | undefined {
+  const normalizedVar = propName === 'outline-color' && sampleVar === 'auto' ? '#c02040' : sampleVar;
+  const vars = `:root{--compat-v:${normalizedVar};}`;
+  const common = `${vars}body{margin:0;font-size:12pt;line-height:1.4;color:#222}`;
+  const declSuffix = targetDecl ? `.target{${targetDecl}}` : '';
+
+  if (context === 'block') {
+    switch (propName) {
+      case 'outline-width':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;outline-style:solid;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text<br>Second line</div><div class="after">After</div></div>`;
+      case 'outline-color':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;outline-style:solid;outline-width:4pt;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text<br>Second line</div><div class="after">After</div></div>`;
+      case 'transform-origin':
+        return `<style>${common}.wrap{width:220pt;padding:48pt;background:#f4f4f6}.target{display:block;width:120pt;padding:4pt;border:1pt solid #444;background:#e8eef8;transform:rotate(15deg);${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text<br>Second line</div><div class="after">After</div></div>`;
+      case 'overflow-wrap':
+      case 'word-break':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:60pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Alpha Supercalifragilisticexpialidocious Omega</div><div class="after">After</div></div>`;
+      case 'white-space':
+      case 'white-space-collapse':
+      case 'text-wrap':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:72pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Alpha   Beta\nGamma Delta Epsilon Zeta</div><div class="after">After</div></div>`;
+      case 'tab-size':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;white-space:pre;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">A\tB\tC</div><div class="after">After</div></div>`;
+      case 'counter-reset':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6;counter-reset:compat-ident 5}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${declSuffix}.target::before{content:counter(compat-ident) " ";color:#b02040}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text</div><div class="after">After</div></div>`;
+      case 'counter-increment':
+      case 'counter-set':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6;counter-reset:compat-ident 2}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${declSuffix}.target::before{content:counter(compat-ident) " ";color:#b02040}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text</div><div class="after">After</div></div>`;
+      case 'quotes':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target"><q>Quoted</q> text</div><div class="after">After</div></div>`;
+      case 'text-underline-position':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;text-decoration:underline;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target gypq text<br>Second line</div><div class="after">After</div></div>`;
+      case 'text-justify':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:120pt;padding:4pt;border:1pt solid #444;background:#e8eef8;text-align:justify;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Alpha beta gamma delta epsilon zeta eta theta iota kappa</div><div class="after">After</div></div>`;
+      case 'hyphens':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:64pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap" lang="en"><div class="target">Internationalization demonstration</div><div class="after">After</div></div>`;
+      case 'text-wrap-style':
+        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:110pt;padding:4pt;border:1pt solid #444;background:#e8eef8;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">The quick brown fox jumps over the lazy dog today</div><div class="after">After</div></div>`;
+    }
+  } else if (context === 'inline' && propName === 'vertical-align') {
+    return `<style>${common}.wrap{width:220pt;background:#f4f4f6;padding:4pt}.target{border:1pt solid #444;background:#e8eef8;${extraRule}}${declSuffix}</style><p class="wrap"><span style="font-size:24pt">Tall</span> <span class="target">Target inline text</span> tail.</p>`;
+  } else if (context === 'table' && propName === 'table-layout') {
+    return `<style>${common}.target{width:200pt;border:1pt solid #444;background:#f4f4f6;${extraRule}}${declSuffix}td,th{border:1pt solid #777;padding:4pt}th:first-child{width:40pt}</style><table class="target"><caption>Cap</caption><tr><th>H1</th><th>H2</th></tr><tr><td>Superlongunbreakableword</td><td>B</td></tr></table>`;
+  } else if (context === 'grid-item' && propName === 'grid-row') {
+    return `<style>${common}.grid{display:grid;grid-template-columns:80pt 80pt;grid-template-rows:24pt 24pt;gap:6pt;width:200pt;background:#f4f4f6}.target{background:#78a0d8;border:1pt solid #235;color:#fff;${extraRule}}${declSuffix}.sib{height:24pt;background:#ccc}</style><div class="grid"><div class="target">Cell 1</div><div class="sib">Cell 2</div></div>`;
+  } else if (context === 'grid-container' && propName === 'grid-template-areas') {
+    return `<style>${common}.target{display:grid;grid-template-columns:60pt 60pt;width:200pt;min-height:60pt;padding:4pt;border:1pt solid #444;background:#f4f4f6;${extraRule}}${declSuffix}.item{height:24pt;background:#78a0d8;border:1pt solid #235;color:#fff}.item:last-child{grid-area:compat}</style><div class="target"><div class="item">1</div><div class="item">2</div><div class="item">3</div><div class="item">4</div></div>`;
+  }
+  return undefined;
+}
+
 export function buildPropertyDocument(
   prop: ExpandedProperty,
   context: ContextId,
   value: string,
   withDeclaration: boolean,
+  isHome = false,
 ): { html: string; usesImage: boolean } {
   const decl = withDeclaration ? `${prop.name}:${value};` : '';
   let baseRule = '';
@@ -293,7 +385,9 @@ export function buildPropertyDocument(
     if (opposite) baseRule = `${prop.name}:${opposite};`;
   }
 
-  const html = renderScaffoldCss(context, prop.sampleValue, baseRule, decl);
+  const html =
+    (isHome ? renderPropertyHomeScaffold(prop.name, context, prop.sampleValue, baseRule, decl) : undefined) ??
+    renderScaffoldCss(context, prop.sampleValue, baseRule, decl);
   const usesImage = context === 'replaced' || value.includes('sample.png') || prop.sampleValue.includes('sample.png');
   return { html, usesImage };
 }

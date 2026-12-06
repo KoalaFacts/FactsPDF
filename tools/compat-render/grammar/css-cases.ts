@@ -43,9 +43,10 @@ function makeCase(
   context: ContextId,
   value: string,
   caseName: string,
+  isHome = false,
 ): GeneratedCase {
-  const testDoc = buildPropertyDocument(prop, context, value, true);
-  const ctrlDoc = buildPropertyDocument(prop, context, value, false);
+  const testDoc = buildPropertyDocument(prop, context, value, true, isHome);
+  const ctrlDoc = buildPropertyDocument(prop, context, value, false, isHome);
   const resources: Resource[] = testDoc.usesImage || ctrlDoc.usesImage ? [SAMPLE_IMAGE_RESOURCE] : [];
   return {
     name: caseName,
@@ -92,7 +93,14 @@ export async function generateCssPropertyCases(): Promise<{
   for (const prop of properties) {
     const selected = selectContexts(prop);
 
-    const pushUnique = (alt: Alternative, context: ContextId, value: string, prefix: string, bucket: 'homeOwn' | 'homeGeneric' | 'contexts'): void => {
+    const pushUnique = (
+      alt: Alternative,
+      context: ContextId,
+      value: string,
+      prefix: string,
+      bucket: 'homeOwn' | 'homeGeneric' | 'contexts',
+      isHome = false,
+    ): void => {
       const baseName = `css.${prop.name}/${prefix}`;
       let name = baseName;
       let n = 2;
@@ -100,7 +108,7 @@ export async function generateCssPropertyCases(): Promise<{
         name = `${baseName}-${n++}`;
       }
       usedNames.add(name);
-      cases.push(makeCase(prop, alt, context, value, name));
+      cases.push(makeCase(prop, alt, context, value, name, isHome));
       stats[bucket]++;
       stats.total++;
     };
@@ -109,7 +117,7 @@ export async function generateCssPropertyCases(): Promise<{
     for (const alt of prop.alternatives) {
       const bucket = alt.generic ? 'homeGeneric' : 'homeOwn';
       for (const value of alt.values) {
-        pushUnique(alt, selected.home, value, `${selected.home}__${alt.id}__${sanitizeCaseSegment(value)}`, bucket);
+        pushUnique(alt, selected.home, value, `${selected.home}__${alt.id}__${sanitizeCaseSegment(value)}`, bucket, true);
       }
     }
 
