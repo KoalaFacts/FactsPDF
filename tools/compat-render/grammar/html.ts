@@ -200,6 +200,9 @@ function renderAttributeMarkup(hostTag: string, attr: string): { html: string; c
       }
       return `<${tag}${baseImg}${attrPart}>`;
     }
+    if (attr === 'lang') {
+      return `<${tag} style="text-transform:uppercase"${attrPart}>istanbul</${tag}>`;
+    }
     return `<${tag}${attrPart}>Attribute sample text</${tag}>`;
   };
 
