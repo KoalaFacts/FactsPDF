@@ -127,7 +127,7 @@
       "fontFile": "noto-sans-kr-118-wght-normal.woff2"
     }
   ],
-  "generatorHash": "271288cd194edc9293606161223526d75c0cf1dda43897b8662df57f7947f9e5",
+  "generatorHash": "11d914828dc92dfb36a199caac61c331c9e77e5f0be79701420c77ea2a600961",
   "thinning": {
     "maxValuesPerAlternative": 24,
     "maxCombinationsPerProperty": 4,

@@ -12346,24 +12346,16 @@
       "inert": true
     },
     "css.font-style/block__generic__oblique-calc-30deg-15deg": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "The unit 'deg' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
+      "outcome": "same"
     },
     "css.font-style/block__generic__oblique-clamp-15deg-30deg-60deg": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "The unit 'deg' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
+      "outcome": "same"
     },
     "css.font-style/block__generic__oblique-max-15deg-30deg": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "The unit 'deg' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
+      "outcome": "same"
     },
     "css.font-style/block__generic__oblique-min-45deg-90deg": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "The unit 'deg' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
+      "outcome": "same"
     },
     "css.font-style/block__generic__revert": {
       "outcome": "same",
