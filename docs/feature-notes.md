@@ -1,5 +1,9 @@
 ### Fixed-column cell text-flow declarations (source candidate)
 
+### CSS Values 4 math functions and angle arithmetic
+
+`CssMath` evaluates `abs()`, `sign()`, `round()` (`nearest`/`up`/`down`/`to-zero`), `mod()`, `rem()`, `sin()`, `cos()`, `tan()`, `asin()`, `acos()`, `atan()`, `atan2()`, `pow()`, `sqrt()`, `hypot()`, `log()` and `exp()` alongside `calc()`, `min()`, `max()` and `clamp()`, including angle arithmetic (`deg`/`grad`/`rad`/`turn`), math expressions inside `transform` functions (`rotate(acos(0.5))`, `scale(cos(60deg))`), `font-style: oblique <angle-math>`, and CSS colour channel angles. NUnit: `CssMathTests`, `CssColorChannelTests`.
+
 Ordinary `td/th` in explicit-column reports now consume `white-space`, `overflow-wrap` and `word-break` directly, inherited by anonymous text and flat `p` children. Supported values control measured PDF text wrapping, overflow errors, repeat headers and page splits. [Multi-page report](../examples/report-cell-text-flow.html), independent [explicit-p oracle](../examples/report-cell-text-flow-oracle.html), [NUnit tests](../tests/FactsPDF.Tests/TableCellTextFlowTests.cs), source [19c6e35eb2987aa84fc7b5ff16b2ccad57630c60](https://github.com/KoalaFacts/FactsPDF/commit/19c6e35eb2987aa84fc7b5ff16b2ccad57630c60). No general table layout, list/inline declarations or unsupported modes; all three capabilities stay partial pending gates.
 
 ### Fixed-track cell first-line indents (source candidate)

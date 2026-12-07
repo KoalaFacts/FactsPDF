@@ -2978,7 +2978,7 @@ internal sealed class CssStylesheets
         }
         // Math functions and viewport lengths resolve against this element's font sizes and the page
         // area, so a declaration holding one is compiled for every element (never shared by environment).
-        if (CssMath.Contains(values))
+        if (CssMath.Contains(values, name))
         {
             cacheable = false;
             values = CssMath.Resolve(values, MathContext(name), name);

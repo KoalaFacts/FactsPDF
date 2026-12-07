@@ -182,7 +182,7 @@ internal static class CssSyntaxAdapter
                 // A math function (calc(), min(), max(), clamp()) or a viewport length resolves against the
                 // element's font sizes and the page area, so the declaration is compiled per element once
                 // those are known, like a var() declaration. The expression is checked now.
-                if (CssMath.Contains(node.Values))
+                if (CssMath.Contains(node.Values, name))
                 {
                     // A viewport length is the same number of points for the size and the line height, so
                     // the shorthand resolves it like any longhand; a math function would need the parent's
@@ -190,7 +190,9 @@ internal static class CssSyntaxAdapter
                     if (name == "font" && node.Values.Any(CssMath.IsMathFunction))
                         throw new FactsPdfException("FPDF1202",
                             "Math functions are not supported inside the font shorthand; write font-size and line-height separately.", node.Span.Start);
-                    _ = CssMath.Resolve(node.Values, new(12, 12, 600, 800, name is "font-size" or "line-height" ? 12 : null), name);
+                    var preview = CssMath.Resolve(node.Values, new(12, 12, 600, 800, name is "font-size" or "line-height" ? 12 : null), name);
+                    if (name == "transform")
+                        _ = CssEffects.CompileTransform(node with { Values = preview.ToArray() });
                     if (name is "counter-reset" or "counter-increment" or "counter-set") budget.UsesCounters = true;
                     budget.UsesVariables = true;
                     output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
@@ -2659,7 +2661,7 @@ internal static class CssSyntaxAdapter
         {
             var item = entry;
             if (CssMath.IsMathFunction(item))
-                item = CssMath.Resolve([item], new CssMathContext(0, 0, 0, 0, null), "opacity")[0];
+                item = CssMath.Resolve([item], new CssMathContext(0, 0, 0, 0, null), "-color-channel")[0];
             if (item is not CssTokenComponent token)
                 throw new FactsPdfException("FPDF1202", "Nested colour functions are unsupported.", entry.Span.Start);
             if (token.Token.Kind != CssSyntaxTokenKind.Whitespace) tokens.Add(token.Token);
