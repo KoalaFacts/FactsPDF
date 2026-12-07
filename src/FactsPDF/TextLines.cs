@@ -191,11 +191,12 @@ internal static class TextLines
                 charge(commands, node.SourceOffset);
                 var decoration = commands == 0 ? null : new PaintedBox(-geometry.Left, -geometry.Top,
                     geometry.OuterWidth, geometry.OuterHeight, node.BoxStyle, node.Style.Color, 0, SourceOffset: node.SourceOffset);
-                charge(node.CommandCount + (placed.LinkUri is null ? 0 : 1), node.SourceOffset);
-                if (geometry.Width > 0 && geometry.Height > 0)
-                    images.Add(new PlacedImage(node.Image, x + geometry.Left, outerTop + geometry.Top,
-                        geometry.Width, geometry.Height, node.Vector, placed.LinkUri, node.SourceOffset, decoration,
-                        node.Placement));
+                var hasContent = geometry.Width > 0 && geometry.Height > 0;
+                charge((hasContent ? node.CommandCount : 0) + (placed.LinkUri is null ? 0 : 1), node.SourceOffset);
+                if (hasContent || decoration is not null)
+                    images.Add(new PlacedImage(hasContent ? node.Image : null, x + geometry.Left, outerTop + geometry.Top,
+                        geometry.Width, geometry.Height, hasContent ? node.Vector : null, placed.LinkUri, node.SourceOffset, decoration,
+                        hasContent ? node.Placement : null));
                 // A form control's text lines (label, value, placeholder) are ordinary text runs on top of its vector box.
                 if (node.Texts is { } controlTexts)
                     foreach (var controlText in controlTexts)

@@ -82,15 +82,15 @@ public sealed class BlockBoxTreeTests
     }
 
     [Test]
-    public void AnonymousParagraphKeepsLegacyFirstInlineLayoutStyleWithIndependentBlockStyle()
+    public void AnonymousParagraphUsesEnclosingBlockStyleWithIndependentInlineRuns()
     {
         var div = Box(Body("<div style='font-size:14pt'><span style='font-size:20pt'>X</span> Y</div>")
             .Children.Single());
         var leaf = Text(div.Children.Single());
         Assert.That(leaf.IsAnonymous, Is.True);
         Assert.That(div.Style.FontSize, Is.EqualTo(14), "The retained block has the proper parent style.");
-        Assert.That(leaf.Style.FontSize, Is.EqualTo(20),
-            "The existing text renderer retains the first inline style until block-aware layout is implemented.");
+        Assert.That(leaf.Style.FontSize, Is.EqualTo(14),
+            "The anonymous paragraph inherits the enclosing block's strut rather than the first inline child.");
         // The span with its own font size is an inline box: its edges are runs of their own, so read the text runs.
         var texts = Enumerable.Range(0, leaf.Runs.Count).Select(i => leaf.Runs[i]).Where(run => run is not InlineBoxRun).ToArray();
         Assert.That(texts[0].Style.FontSize, Is.EqualTo(20));
@@ -98,18 +98,18 @@ public sealed class BlockBoxTreeTests
     }
 
     [Test]
-    public void TreeLayoutDoesNotChangeExistingAlignmentOfSpanLedAnonymousText()
+    public void TreeLayoutUsesEnclosingBlockAlignmentForSpanLedAnonymousText()
     {
         const string html = "<div><span style='text-align:right'>A</span>B</div>";
         var options = new PdfOptions { Tagged = false };
         var outer = Box(Box(Tree(html, options).Children.Single()).Children.Single());
         var anonymous = Text(outer.Children.Single());
         Assert.That(outer.Style.Alignment, Is.EqualTo(TextAlignment.Left));
-        Assert.That(anonymous.Style.Alignment, Is.EqualTo(TextAlignment.Right),
-            "This structural milestone must retain the old PDF output for inline-led text.");
+        Assert.That(anonymous.Style.Alignment, Is.EqualTo(TextAlignment.Left),
+            "Inline elements do not override the enclosing block container's text-align.");
         var pages = TextLayout.Layout(HtmlDocumentReader.ReadTree(html, options, default),
             options, default);
-        Assert.That(pages[0].Runs[0].X, Is.GreaterThan(options.Margin + 100));
+        Assert.That(pages[0].Runs[0].X, Is.EqualTo(options.Margin + 6).Within(0.01));
     }
 
     [Test]
