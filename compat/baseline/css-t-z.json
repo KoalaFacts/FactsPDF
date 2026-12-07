@@ -13927,6 +13927,110 @@
       "outcome": "same",
       "inert": true
     },
+    "css.tab-size/block__generic__calc-1-2": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__clamp-2-3-4": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__inherit": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__initial": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__max-2-3": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__min-3-5": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__revert": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__revert-layer": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__unset": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__generic__var---compat-v": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__0px": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__12px": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2ch": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "tab-size supports only a non-negative number or length."
+    },
+    "css.tab-size/block__length__2cm": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2em": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2ex": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "tab-size supports only a non-negative number or length."
+    },
+    "css.tab-size/block__length__2in": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2lh": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "tab-size supports only a non-negative number or length."
+    },
+    "css.tab-size/block__length__2mm": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2pc": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2pt": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2q": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2rem": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "tab-size supports only a non-negative number or length."
+    },
+    "css.tab-size/block__length__2rlh": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "tab-size supports only a non-negative number or length."
+    },
+    "css.tab-size/block__length__2vh": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2vmax": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2vmin": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__length__2vw": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__number__0": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__number__0.5": {
+      "outcome": "same"
+    },
+    "css.tab-size/block__number__1": {
+      "outcome": "same",
+      "inert": true
+    },
     "css.tab-size/flex-item__generic": {
       "outcome": "same",
       "inert": true
@@ -13963,139 +14067,15 @@
       "outcome": "same",
       "inert": true
     },
-    "css.tab-size/inline__generic__calc-1-2": {
+    "css.tab-size/inline__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.tab-size/inline__generic__clamp-2-3-4": {
+    "css.tab-size/inline__length": {
       "outcome": "same",
       "inert": true
     },
-    "css.tab-size/inline__generic__inherit": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__generic__initial": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__generic__max-2-3": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__generic__min-3-5": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__generic__revert": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__generic__unset": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length.",
-      "inert": true
-    },
-    "css.tab-size/inline__length__0px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__12px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2ch": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length.",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2cm": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2em": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2ex": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length.",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2in": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length.",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2mm": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2pc": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2pt": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2q": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2rem": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length.",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length.",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2vh": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2vmax": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2vmin": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__length__2vw": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__number__0": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__number__0.5": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.tab-size/inline__number__1": {
+    "css.tab-size/inline__number": {
       "outcome": "same",
       "inert": true
     },
@@ -14297,12 +14277,10 @@
       "inert": true
     },
     "css.table-layout/table__auto__auto": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.table-layout/table__fixed__fixed": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.table-layout/table__generic__inherit": {
       "outcome": "same",
@@ -22747,6 +22725,62 @@
     "css.text-indent/table-cell__length-percentage-hanging-each-line": {
       "outcome": "same"
     },
+    "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__auto": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__auto-no-compress": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__inter-character": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "text-justify supports only auto: the report renderer does not implement other values."
+    },
+    "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__inter-word": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "text-justify supports only auto: the report renderer does not implement other values.",
+      "inert": true
+    },
+    "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__no-compress": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__none": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "text-justify supports only auto: the report renderer does not implement other values."
+    },
+    "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__ruby": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__generic__inherit": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__generic__initial": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__generic__revert": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__generic__revert-layer": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__generic__unset": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.text-justify/block__generic__var---compat-v": {
+      "outcome": "same",
+      "inert": true
+    },
     "css.text-justify/flex-item__auto-none-inter-word-inter-character-ruby-no-compress": {
       "outcome": "same",
       "inert": true
@@ -22771,61 +22805,11 @@
       "outcome": "same",
       "inert": true
     },
-    "css.text-justify/inline__auto-none-inter-word-inter-character-ruby-no-compress__auto": {
+    "css.text-justify/inline__auto-none-inter-word-inter-character-ruby-no-compress": {
       "outcome": "same",
       "inert": true
     },
-    "css.text-justify/inline__auto-none-inter-word-inter-character-ruby-no-compress__auto-no-compress": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.text-justify/inline__auto-none-inter-word-inter-character-ruby-no-compress__inter-character": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values.",
-      "inert": true
-    },
-    "css.text-justify/inline__auto-none-inter-word-inter-character-ruby-no-compress__inter-word": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values.",
-      "inert": true
-    },
-    "css.text-justify/inline__auto-none-inter-word-inter-character-ruby-no-compress__no-compress": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.text-justify/inline__auto-none-inter-word-inter-character-ruby-no-compress__none": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values.",
-      "inert": true
-    },
-    "css.text-justify/inline__auto-none-inter-word-inter-character-ruby-no-compress__ruby": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.text-justify/inline__generic__inherit": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.text-justify/inline__generic__initial": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.text-justify/inline__generic__revert": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.text-justify/inline__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.text-justify/inline__generic__unset": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.text-justify/inline__generic__var---compat-v": {
+    "css.text-justify/inline__generic": {
       "outcome": "same",
       "inert": true
     },
@@ -25246,8 +25230,7 @@
     "css.text-underline-position/block__from-font-under-left-right__under": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true
+      "message": "text-underline-position supports only auto: the report renderer does not implement other values."
     },
     "css.text-underline-position/block__generic__inherit": {
       "outcome": "same",
@@ -25966,8 +25949,7 @@
       "inert": true
     },
     "css.text-wrap/block__text-wrap-mode-text-wrap-style__nowrap": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.text-wrap/block__text-wrap-mode-text-wrap-style__pretty": {
       "outcome": "refused",
@@ -25982,8 +25964,7 @@
       "inert": true
     },
     "css.text-wrap/block__text-wrap-mode-text-wrap-style__wrap": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.text-wrap/block__text-wrap-mode-text-wrap-style__wrap-auto": {
       "outcome": "refused",
@@ -26050,7 +26031,8 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'text-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
+      "inert": true,
+      "blocked": "FPDF1201"
     },
     "css.text-wrap/replaced__generic": {
       "outcome": "same",
@@ -29624,180 +29606,138 @@
       "blocked": "FPDF1202"
     },
     "css.transform-origin/block__center-left-right-center-top-bottom-length__center-center": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__center-left-right-center-top-bottom-length__center-center-0px": {
       "outcome": "same",
       "inert": true
     },
     "css.transform-origin/block__center-left-right-center-top-bottom-length__left-center": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__center-left-right-center-top-bottom-length__right-center": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__calc-8px-4px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__clamp-4px-12px-24px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__inherit": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__initial": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__max-8px-16px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__min-12px-24px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__revert": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__unset": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-length-percentage-top-center-bottom-length-percentage-length__0px-top": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-length-percentage-top-center-bottom-length-percentage-length__center-top": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-length-percentage-top-center-bottom-length-percentage-length__left-top": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-length-percentage-top-center-bottom-length-percentage-length__left-top-0px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-length-percentage-top-center-bottom-length-percentage-length__right-top": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__0px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__12px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2ch": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2cm": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2em": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2ex": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2in": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2lh": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length.",
-      "inert": true
+      "message": "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length."
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2mm": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2pc": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2pt": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2q": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2rem": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2rlh": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length.",
-      "inert": true
+      "message": "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length."
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2vh": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2vmax": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2vmin": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2vw": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__4px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__bottom": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__center": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__left": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__right": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__top": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.transform-origin/flex-item__center-left-right-center-top-bottom-length": {
       "outcome": "same",
@@ -29899,7 +29839,8 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'transform-origin' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
+      "inert": true,
+      "blocked": "FPDF1201"
     },
     "css.transform-origin/page__generic": {
       "outcome": "refused",
@@ -32759,182 +32700,6 @@
       "message": "CSS property 'vector-effect' is not supported.",
       "inert": true
     },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__0px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__12px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__2cm": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__2em": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__2in": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__2mm": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__2pc": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__2pt": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__2q": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__4px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__alphabetic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__baseline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true,
-      "blocked": "FPDF1202"
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__baseline-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__central": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__first": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__first-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__first-baseline": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__hanging": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__ideographic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__last": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__mathematical": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__middle": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__text-bottom": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__first-last-alignment-baseline-baseline-shift__text-top": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__generic__calc-8px-4px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__generic__clamp-4px-12px-24px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true,
-      "blocked": "FPDF1202"
-    },
-    "css.vertical-align/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true,
-      "blocked": "FPDF1202"
-    },
-    "css.vertical-align/block__generic__max-8px-16px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__generic__min-12px-24px": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.vertical-align/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true,
-      "blocked": "FPDF1202"
-    },
-    "css.vertical-align/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true,
-      "blocked": "FPDF1202"
-    },
-    "css.vertical-align/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true,
-      "blocked": "FPDF1202"
-    },
-    "css.vertical-align/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'vertical-align: first' after var() substitution: vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
-      "inert": true
-    },
     "css.vertical-align/flex-item__first-last-alignment-baseline-baseline-shift": {
       "outcome": "refused",
       "code": "FPDF1202",
@@ -32973,6 +32738,161 @@
       "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
       "inert": true,
       "blocked": "FPDF1202"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__0px": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__12px": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__2cm": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__2em": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__2in": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__2mm": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__2pc": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__2pt": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__2q": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__4px": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__alphabetic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__baseline": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__baseline-0px": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Expected one supported CSS value.",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__central": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__first": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__first-0px": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Expected one supported CSS value.",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__first-baseline": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Expected one supported CSS value.",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__hanging": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__ideographic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__last": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__mathematical": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__middle": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__text-bottom": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__text-top": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__generic__calc-8px-4px": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__generic__clamp-4px-12px-24px": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__generic__inherit": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true,
+      "blocked": "FPDF1202"
+    },
+    "css.vertical-align/inline__generic__initial": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true,
+      "blocked": "FPDF1202"
+    },
+    "css.vertical-align/inline__generic__max-8px-16px": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__generic__min-12px-24px": {
+      "outcome": "same"
+    },
+    "css.vertical-align/inline__generic__revert": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true,
+      "blocked": "FPDF1202"
+    },
+    "css.vertical-align/inline__generic__revert-layer": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true,
+      "blocked": "FPDF1202"
+    },
+    "css.vertical-align/inline__generic__unset": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true,
+      "blocked": "FPDF1202"
+    },
+    "css.vertical-align/inline__generic__var---compat-v": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "'vertical-align: first' after var() substitution: vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).",
+      "inert": true
     },
     "css.vertical-align/list-item__first-last-alignment-baseline-baseline-shift": {
       "outcome": "refused",
@@ -37559,6 +37479,56 @@
       "message": "CSS property 'voice-volume' is not supported.",
       "inert": true
     },
+    "css.white-space-collapse/block__break-spaces__break-spaces": {
+      "outcome": "same"
+    },
+    "css.white-space-collapse/block__collapse__collapse": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space-collapse/block__discard__discard": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space-collapse supports collapse, preserve, preserve-breaks and break-spaces.",
+      "inert": true
+    },
+    "css.white-space-collapse/block__generic__inherit": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space-collapse/block__generic__initial": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space-collapse/block__generic__revert": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space-collapse/block__generic__revert-layer": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space-collapse/block__generic__unset": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space-collapse/block__generic__var---compat-v": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space-collapse/block__preserve-breaks__preserve-breaks": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space-collapse/block__preserve-spaces__preserve-spaces": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space-collapse supports collapse, preserve, preserve-breaks and break-spaces.",
+      "inert": true
+    },
+    "css.white-space-collapse/block__preserve__preserve": {
+      "outcome": "same"
+    },
     "css.white-space-collapse/flex-item__break-spaces": {
       "outcome": "same",
       "inert": true
@@ -37655,56 +37625,36 @@
       "message": "white-space-collapse supports collapse, preserve, preserve-breaks and break-spaces.",
       "inert": true
     },
-    "css.white-space-collapse/inline__break-spaces__break-spaces": {
+    "css.white-space-collapse/inline__break-spaces": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space-collapse/inline__collapse__collapse": {
+    "css.white-space-collapse/inline__collapse": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space-collapse/inline__discard__discard": {
+    "css.white-space-collapse/inline__discard": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "white-space-collapse supports collapse, preserve, preserve-breaks and break-spaces.",
       "inert": true
     },
-    "css.white-space-collapse/inline__generic__inherit": {
+    "css.white-space-collapse/inline__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space-collapse/inline__generic__initial": {
+    "css.white-space-collapse/inline__preserve": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space-collapse/inline__generic__revert": {
+    "css.white-space-collapse/inline__preserve-breaks": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space-collapse/inline__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space-collapse/inline__generic__unset": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space-collapse/inline__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space-collapse/inline__preserve-breaks__preserve-breaks": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space-collapse/inline__preserve-spaces__preserve-spaces": {
+    "css.white-space-collapse/inline__preserve-spaces": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "white-space-collapse supports collapse, preserve, preserve-breaks and break-spaces.",
-      "inert": true
-    },
-    "css.white-space-collapse/inline__preserve__preserve": {
-      "outcome": "same",
       "inert": true
     },
     "css.white-space-collapse/list-item__break-spaces": {
@@ -38185,6 +38135,141 @@
       "message": "CSS property 'white-space-trim' is not supported.",
       "inert": true
     },
+    "css.white-space/block__generic__inherit": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__generic__initial": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__generic__revert": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__generic__revert-layer": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__generic__unset": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__generic__var---compat-v": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__normal__normal": {
+      "outcome": "same"
+    },
+    "css.white-space/block__pre-line__pre-line": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__pre-wrap__pre-wrap": {
+      "outcome": "same"
+    },
+    "css.white-space/block__pre__pre": {
+      "outcome": "same"
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__break-spaces": {
+      "outcome": "same"
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__collapse": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__collapse-none": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__collapse-wrap": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Expected one supported CSS value.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__discard": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__discard-after": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__discard-after-discard-inner": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Expected one supported CSS value.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__discard-before": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__discard-before-discard-after": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Expected one supported CSS value.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__discard-before-discard-inner": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Expected one supported CSS value.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__discard-inner": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__none": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__nowrap": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "blocked": "FPDF1202"
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__preserve": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces."
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__preserve-breaks": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__preserve-spaces": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__wrap": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
+      "inert": true
+    },
+    "css.white-space/block__white-space-collapse-text-wrap-mode-white-space-trim__wrap-none": {
+      "outcome": "same",
+      "inert": true
+    },
     "css.white-space/flex-item__generic": {
       "outcome": "same",
       "inert": true
@@ -38263,145 +38348,30 @@
       "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
       "inert": true
     },
-    "css.white-space/inline__generic__inherit": {
+    "css.white-space/inline__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space/inline__generic__initial": {
+    "css.white-space/inline__normal": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space/inline__generic__revert": {
+    "css.white-space/inline__pre": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space/inline__generic__revert-layer": {
+    "css.white-space/inline__pre-line": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space/inline__generic__unset": {
+    "css.white-space/inline__pre-wrap": {
       "outcome": "same",
       "inert": true
     },
-    "css.white-space/inline__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space/inline__normal__normal": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space/inline__pre-line__pre-line": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space/inline__pre-wrap__pre-wrap": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space/inline__pre__pre": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__break-spaces": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__collapse": {
+    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__collapse-none": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__collapse-wrap": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__discard": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__discard-after": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__discard-after-discard-inner": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__discard-before": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__discard-before-discard-after": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__discard-before-discard-inner": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__discard-inner": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__none": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__nowrap": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true,
-      "blocked": "FPDF1202"
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__preserve": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__preserve-breaks": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__preserve-spaces": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__wrap": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.",
-      "inert": true
-    },
-    "css.white-space/inline__white-space-collapse-text-wrap-mode-white-space-trim__wrap-none": {
-      "outcome": "same",
       "inert": true
     },
     "css.white-space/list-item__generic": {
@@ -39458,6 +39428,55 @@
       "message": "CSS property 'window-drag' is not supported.",
       "inert": true
     },
+    "css.word-break/block__auto-phrase__auto-phrase": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "word-break supports only normal, break-all, keep-all and break-word.",
+      "inert": true
+    },
+    "css.word-break/block__break-all__break-all": {
+      "outcome": "same"
+    },
+    "css.word-break/block__break-word__break-word": {
+      "outcome": "same"
+    },
+    "css.word-break/block__generic__inherit": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.word-break/block__generic__initial": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.word-break/block__generic__revert": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.word-break/block__generic__revert-layer": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.word-break/block__generic__unset": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.word-break/block__generic__var---compat-v": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.word-break/block__keep-all__keep-all": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.word-break/block__manual__manual": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "word-break supports only normal, break-all, keep-all and break-word.",
+      "inert": true
+    },
+    "css.word-break/block__normal__normal": {
+      "outcome": "same"
+    },
     "css.word-break/flex-item__auto-phrase": {
       "outcome": "refused",
       "code": "FPDF1202",
@@ -39554,55 +39573,35 @@
       "outcome": "same",
       "inert": true
     },
-    "css.word-break/inline__auto-phrase__auto-phrase": {
+    "css.word-break/inline__auto-phrase": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "word-break supports only normal, break-all, keep-all and break-word.",
       "inert": true
     },
-    "css.word-break/inline__break-all__break-all": {
+    "css.word-break/inline__break-all": {
       "outcome": "same",
       "inert": true
     },
-    "css.word-break/inline__break-word__break-word": {
+    "css.word-break/inline__break-word": {
       "outcome": "same",
       "inert": true
     },
-    "css.word-break/inline__generic__inherit": {
+    "css.word-break/inline__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.word-break/inline__generic__initial": {
+    "css.word-break/inline__keep-all": {
       "outcome": "same",
       "inert": true
     },
-    "css.word-break/inline__generic__revert": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.word-break/inline__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.word-break/inline__generic__unset": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.word-break/inline__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.word-break/inline__keep-all__keep-all": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.word-break/inline__manual__manual": {
+    "css.word-break/inline__manual": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "word-break supports only normal, break-all, keep-all and break-word.",
       "inert": true
     },
-    "css.word-break/inline__normal__normal": {
+    "css.word-break/inline__normal": {
       "outcome": "same",
       "inert": true
     },
@@ -39743,7 +39742,8 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'word-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
+      "inert": true,
+      "blocked": "FPDF1201"
     },
     "css.word-break/replaced__auto-phrase": {
       "outcome": "refused",

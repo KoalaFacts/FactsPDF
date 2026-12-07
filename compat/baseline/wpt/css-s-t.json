@@ -11287,19 +11287,19 @@
       "outcome": "same"
     },
     "wpt/css/css-text/white-space/tab-stop-threshold-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/white-space/tab-stop-threshold-003.html": {
       "outcome": "same"
     },
     "wpt/css/css-text/white-space/tab-stop-threshold-004.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/white-space/tab-stop-threshold-005.html": {
       "outcome": "same"
     },
     "wpt/css/css-text/white-space/tab-stop-threshold-006.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/white-space/tab-stop-threshold-007.html": {
       "outcome": "refused",

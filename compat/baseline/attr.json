@@ -531,8 +531,7 @@
       "blocked": "FPDF1103"
     },
     "attr.lang/global": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "attr.language/script": {
       "outcome": "same",

@@ -4750,73 +4750,71 @@
       "outcome": "same",
       "inert": true
     },
-    "css.place-content/block__align-content-justify-content__baseline": {
+    "css.place-content/flex-container__align-content-justify-content__baseline": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
       "blocked": "FPDF1201"
     },
-    "css.place-content/block__align-content-justify-content__first-baseline": {
+    "css.place-content/flex-container__align-content-justify-content__first-baseline": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
       "inert": true
     },
-    "css.place-content/block__align-content-justify-content__normal": {
+    "css.place-content/flex-container__align-content-justify-content__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
       "inert": true
     },
-    "css.place-content/block__align-content-justify-content__normal-normal": {
+    "css.place-content/flex-container__align-content-justify-content__normal-normal": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
       "inert": true
     },
-    "css.place-content/block__align-content-justify-content__space-between": {
+    "css.place-content/flex-container__align-content-justify-content__space-between": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true
+      "message": "CSS property 'place-content' is not supported."
     },
-    "css.place-content/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
-    },
-    "css.place-content/block__generic__initial": {
+    "css.place-content/flex-container__generic__inherit": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
       "inert": true,
       "blocked": "FPDF1201"
     },
-    "css.place-content/block__generic__revert": {
+    "css.place-content/flex-container__generic__initial": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
       "inert": true,
       "blocked": "FPDF1201"
     },
-    "css.place-content/block__generic__revert-layer": {
+    "css.place-content/flex-container__generic__revert": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
       "inert": true,
       "blocked": "FPDF1201"
     },
-    "css.place-content/block__generic__unset": {
+    "css.place-content/flex-container__generic__revert-layer": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
       "inert": true,
       "blocked": "FPDF1201"
     },
-    "css.place-content/block__generic__var---compat-v": {
+    "css.place-content/flex-container__generic__unset": {
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "CSS property 'place-content' is not supported.",
+      "inert": true,
+      "blocked": "FPDF1201"
+    },
+    "css.place-content/flex-container__generic__var---compat-v": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'place-content' is not supported.",
@@ -9502,8 +9500,7 @@
       "inert": true
     },
     "css.quotes/block__auto__auto": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.quotes/block__generic__inherit": {
       "outcome": "same",
@@ -9530,20 +9527,16 @@
       "inert": true
     },
     "css.quotes/block__none__none": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.quotes/block__string-string__compat": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.quotes/block__string-string__compat-compat": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.quotes/block__string-string__compat-compat-compat-compat": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.quotes/flex-item__auto": {
       "outcome": "same",
@@ -9661,7 +9654,8 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'quotes' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
+      "inert": true,
+      "blocked": "FPDF1201"
     },
     "css.quotes/page__generic": {
       "outcome": "refused",

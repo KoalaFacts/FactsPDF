@@ -10076,85 +10076,65 @@
       "message": "CSS property 'flow-into' is not supported.",
       "inert": true
     },
-    "css.font-family/block__font-family-name-generic-font-family__compat": {
-      "outcome": "same",
-      "inert": true
+    "css.font-family/block__font-family-name-generic-font-family__DejaVu-Sans": {
+      "outcome": "same"
     },
-    "css.font-family/block__font-family-name-generic-font-family__compat-ident": {
-      "outcome": "same",
-      "inert": true
+    "css.font-family/block__font-family-name-generic-font-family__monospace": {
+      "outcome": "same"
     },
-    "css.font-family/block__font-family-name-generic-font-family__compat-ident-compat-ident": {
-      "outcome": "same",
-      "inert": true
+    "css.font-family/block__font-family-name-generic-font-family__sans-serif": {
+      "outcome": "same"
     },
-    "css.font-family/block__font-family-name-generic-font-family__val": {
-      "outcome": "same",
-      "inert": true
+    "css.font-family/block__font-family-name-generic-font-family__serif": {
+      "outcome": "same"
     },
     "css.font-family/block__generic__inherit": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/block__generic__initial": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/block__generic__revert": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/block__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/block__generic__unset": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/block__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/flex-item__font-family-name-generic-font-family": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/flex-item__generic": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/grid-item__font-family-name-generic-font-family": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/grid-item__generic": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/inherited__font-family-name-generic-font-family": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/inherited__generic": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/inline__font-family-name-generic-font-family": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/inline__generic": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/list-item__font-family-name-generic-font-family": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/list-item__generic": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/overridden__font-family-name-generic-font-family": {
       "outcome": "same",
@@ -10165,12 +10145,10 @@
       "inert": true
     },
     "css.font-family/page-break__font-family-name-generic-font-family": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/page-break__generic": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/page__font-family-name-generic-font-family": {
       "outcome": "refused",
@@ -10194,12 +10172,10 @@
       "inert": true
     },
     "css.font-family/table-cell__font-family-name-generic-font-family": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-family/table-cell__generic": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.font-feature-settings/block__feature-tag-value__compat": {
       "outcome": "refused",
@@ -17077,22 +17053,22 @@
       "outcome": "same",
       "inert": true
     },
-    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__medium-compat": {
+    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__medium-DejaVu-Sans": {
       "outcome": "same"
     },
-    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__normal-xx-small-compat": {
+    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__normal-xx-small-DejaVu-Sans": {
       "outcome": "differs"
     },
-    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__small-compat": {
+    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__small-DejaVu-Sans": {
       "outcome": "same"
     },
-    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__x-small-compat": {
+    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__x-small-DejaVu-Sans": {
       "outcome": "differs"
     },
-    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__xx-small-compat": {
+    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__xx-small-DejaVu-Sans": {
       "outcome": "differs"
     },
-    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__xx-small-normal-compat": {
+    "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__xx-small-normal-DejaVu-Sans": {
       "outcome": "differs"
     },
     "css.font/block__generic__inherit": {
@@ -17149,11 +17125,10 @@
       "message": "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly."
     },
     "css.font/flex-item__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/flex-item__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/flex-item__system-font-family-name": {
       "outcome": "refused",
@@ -17271,11 +17246,10 @@
       "inert": true
     },
     "css.font/table-cell__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/table-cell__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/table-cell__system-font-family-name": {
       "outcome": "refused",
@@ -20286,13 +20260,61 @@
       "outcome": "same",
       "inert": true
     },
-    "css.grid-column/grid-item__generic": {
+    "css.grid-column/grid-item__generic__calc-1-2": {
+      "outcome": "same"
+    },
+    "css.grid-column/grid-item__generic__clamp-2-3-4": {
+      "outcome": "same"
+    },
+    "css.grid-column/grid-item__generic__inherit": {
       "outcome": "same",
       "inert": true
     },
-    "css.grid-column/grid-item__grid-line-grid-line": {
+    "css.grid-column/grid-item__generic__initial": {
       "outcome": "same",
       "inert": true
+    },
+    "css.grid-column/grid-item__generic__max-2-3": {
+      "outcome": "same"
+    },
+    "css.grid-column/grid-item__generic__min-3-5": {
+      "outcome": "same"
+    },
+    "css.grid-column/grid-item__generic__revert": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-column/grid-item__generic__revert-layer": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-column/grid-item__generic__unset": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-column/grid-item__generic__var---compat-v": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-column/grid-item__grid-line-grid-line__1": {
+      "outcome": "same"
+    },
+    "css.grid-column/grid-item__grid-line-grid-line__1-2": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Grid placement supports auto, a line number, a line name, both, or span with a number or name.",
+      "inert": true,
+      "blocked": "FPDF1202"
+    },
+    "css.grid-column/grid-item__grid-line-grid-line__auto": {
+      "outcome": "same"
+    },
+    "css.grid-column/grid-item__grid-line-grid-line__auto-auto": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-column/grid-item__grid-line-grid-line__compat-ident": {
+      "outcome": "same"
     },
     "css.grid-column/inherited__generic": {
       "outcome": "same",
@@ -20337,68 +20359,14 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'grid-column' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__calc-1-2": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__clamp-2-3-4": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__inherit": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__initial": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__max-2-3": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__min-3-5": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__revert": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__unset": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__grid-line-grid-line__1": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__grid-line-grid-line__1-2": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Grid placement supports auto, a line number, a line name, both, or span with a number or name.",
       "inert": true,
-      "blocked": "FPDF1202"
+      "blocked": "FPDF1201"
     },
-    "css.grid-column/positioned__grid-line-grid-line__auto": {
+    "css.grid-column/positioned__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.grid-column/positioned__grid-line-grid-line__auto-auto": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-column/positioned__grid-line-grid-line__compat-ident": {
+    "css.grid-column/positioned__grid-line-grid-line": {
       "outcome": "same",
       "inert": true
     },
@@ -21187,13 +21155,61 @@
       "outcome": "same",
       "inert": true
     },
-    "css.grid-row/grid-item__generic": {
+    "css.grid-row/grid-item__generic__calc-1-2": {
+      "outcome": "same"
+    },
+    "css.grid-row/grid-item__generic__clamp-2-3-4": {
+      "outcome": "same"
+    },
+    "css.grid-row/grid-item__generic__inherit": {
       "outcome": "same",
       "inert": true
     },
-    "css.grid-row/grid-item__grid-line-grid-line": {
+    "css.grid-row/grid-item__generic__initial": {
       "outcome": "same",
       "inert": true
+    },
+    "css.grid-row/grid-item__generic__max-2-3": {
+      "outcome": "same"
+    },
+    "css.grid-row/grid-item__generic__min-3-5": {
+      "outcome": "same"
+    },
+    "css.grid-row/grid-item__generic__revert": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-row/grid-item__generic__revert-layer": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-row/grid-item__generic__unset": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-row/grid-item__generic__var---compat-v": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-row/grid-item__grid-line-grid-line__1": {
+      "outcome": "same"
+    },
+    "css.grid-row/grid-item__grid-line-grid-line__1-2": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Grid placement supports auto, a line number, a line name, both, or span with a number or name.",
+      "inert": true,
+      "blocked": "FPDF1202"
+    },
+    "css.grid-row/grid-item__grid-line-grid-line__auto": {
+      "outcome": "same"
+    },
+    "css.grid-row/grid-item__grid-line-grid-line__auto-auto": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.grid-row/grid-item__grid-line-grid-line__compat-ident": {
+      "outcome": "same"
     },
     "css.grid-row/inherited__generic": {
       "outcome": "same",
@@ -21238,68 +21254,14 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'grid-row' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__calc-1-2": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__clamp-2-3-4": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__inherit": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__initial": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__max-2-3": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__min-3-5": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__revert": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__unset": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__grid-line-grid-line__1": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__grid-line-grid-line__1-2": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Grid placement supports auto, a line number, a line name, both, or span with a number or name.",
       "inert": true,
-      "blocked": "FPDF1202"
+      "blocked": "FPDF1201"
     },
-    "css.grid-row/positioned__grid-line-grid-line__auto": {
+    "css.grid-row/positioned__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.grid-row/positioned__grid-line-grid-line__auto-auto": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.grid-row/positioned__grid-line-grid-line__compat-ident": {
+    "css.grid-row/positioned__grid-line-grid-line": {
       "outcome": "same",
       "inert": true
     },
@@ -21356,20 +21318,16 @@
       "inert": true
     },
     "css.grid-template-areas/grid-container__none__none": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.grid-template-areas/grid-container__string__compat": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.grid-template-areas/grid-container__string__compat-compat": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.grid-template-areas/grid-container__string__val": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.grid-template-areas/grid-item__generic": {
       "outcome": "same",
@@ -21442,7 +21400,8 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'grid-template-areas' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
+      "inert": true,
+      "blocked": "FPDF1201"
     },
     "css.grid-template-areas/page__string": {
       "outcome": "refused",

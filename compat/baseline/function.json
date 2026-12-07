@@ -115,6 +115,12 @@
       "code": "FPDF1202",
       "message": "opacity takes one number or percentage."
     },
+    "function.filter/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "inert": true
+    },
     "function.fit-content/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
@@ -211,6 +217,12 @@
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.palette-mix/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "font-palette supports only normal: the report renderer does not implement other values.",
+      "inert": true
     },
     "function.path/basic": {
       "outcome": "refused",
@@ -325,6 +337,11 @@
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "filter supports only none: the report renderer does not implement other values."
+    },
+    "function.shape/basic": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "clip-path supports only none: the report renderer does not implement other values."
     },
     "function.sign/basic": {
       "outcome": "refused",
