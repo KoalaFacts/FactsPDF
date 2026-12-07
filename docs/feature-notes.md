@@ -2447,7 +2447,8 @@ Unpainted blocks wider than the page now shrink it like painted ones. Details:
 
 Lines now break at the Unicode line breaking opportunities Chrome uses (UAX #14 with Chrome's tailoring: hyphen before a
 digit, slashes, `?`, CJK kinsoku, `keep-all`, `break-all`, `line-break`), `white-space` takes every value including
-`break-spaces` and applies to `span`, tabs follow `tab-size`, and text, boxes and images wider than their box overflow it
+`break-spaces` and applies to `span`, tabs follow `tab-size` (advancing past any stop
+within half a space width as in Blink, and accepting math functions), and text, boxes and images wider than their box overflow it
 instead of failing `FPDF1302`; content wider than the page prints scaled down (at most 1.5 times) as in Chrome.
 `overflow:hidden|clip` clips to the padding box with a PDF clip path, `text-overflow:ellipsis` ends overflowing nowrap lines,
 and `visibility:hidden|collapse` keeps the layout and paints nothing. Table cells clip too, on every page they span, and a

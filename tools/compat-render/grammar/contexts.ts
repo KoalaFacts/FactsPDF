@@ -326,7 +326,7 @@ function renderPropertyHomeScaffold(
   if (context === 'block') {
     switch (propName) {
       case 'outline-width':
-        return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;outline-style:solid;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text<br>Second line</div><div class="after">After</div></div>`;
+        return `<style>${common}.wrap{width:220pt;padding:16pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;outline-style:solid;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text<br>Second line</div><div class="after">After</div></div>`;
       case 'outline-color':
         return `<style>${common}.wrap{width:220pt;padding:6pt;background:#f4f4f6}.target{display:block;width:160pt;padding:4pt;border:1pt solid #444;background:#e8eef8;outline-style:solid;outline-width:4pt;${extraRule}}${declSuffix}.after{height:10pt;background:#ddd}</style><div class="wrap"><div class="target">Target text<br>Second line</div><div class="after">After</div></div>`;
       case 'transform-origin':

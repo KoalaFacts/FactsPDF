@@ -87,23 +87,29 @@ internal static class CssMath
 
     // Property ranges Chrome clamps a computed math result to, where the plain value would be invalid.
     private static Quantity ClampRange(Quantity quantity, string property)
-        => quantity.Kind is Kind.Number or Kind.Mixed || !NonNegative(property)
+        => !NonNegative(property) || quantity.Kind == Kind.Mixed
             ? quantity
-            : new(quantity.Kind, quantity.Number, Math.Max(0, quantity.Points), Math.Max(0, quantity.Percent));
+            : quantity.Kind == Kind.Number
+                ? new(quantity.Kind, Math.Max(0, quantity.Number), quantity.Points, quantity.Percent)
+                : new(quantity.Kind, quantity.Number, Math.Max(0, quantity.Points), Math.Max(0, quantity.Percent));
 
     private static bool NonNegative(string property) => property is "width" or "min-width" or "max-width" or "height"
         or "min-height" or "max-height" or "font-size" or "flex-basis" or "column-gap" or "row-gap" or "gap"
-        or "text-decoration-thickness"
+        or "text-decoration-thickness" or "tab-size"
         || property.StartsWith("padding", StringComparison.Ordinal) || property.StartsWith("border", StringComparison.Ordinal)
         || property.StartsWith("outline", StringComparison.Ordinal) && property != "outline-offset";
 
     // Properties that take lengths and percentages but no bare number: a calc() number there is invalid CSS.
-    private static bool LengthOnly(string property) => NonNegative(property) || property.StartsWith("margin", StringComparison.Ordinal)
+    private static bool LengthOnly(string property) => NonNegative(property) && property != "tab-size"
+        || property.StartsWith("margin", StringComparison.Ordinal)
         || property is "text-indent" or "letter-spacing" or "word-spacing";
 
     // Properties whose value may be a bare number.
     private static bool AcceptsNumber(string property) => property is "line-height" or "flex-grow" or "flex-shrink" or "flex"
-        or "orphans" or "widows" or "font-weight" or "order" or "opacity" or "z-index" or "flex-flow";
+        or "orphans" or "widows" or "font-weight" or "order" or "opacity" or "z-index" or "flex-flow"
+        or "counter-reset" or "counter-increment" or "counter-set"
+        or "grid-column" or "grid-row" or "grid-column-start" or "grid-column-end" or "grid-row-start" or "grid-row-end" or "grid-area"
+        or "tab-size";
 
     private static CssTokenComponent Token(Quantity quantity, string property, CssSourceSpan span, int offset = -1)
     {

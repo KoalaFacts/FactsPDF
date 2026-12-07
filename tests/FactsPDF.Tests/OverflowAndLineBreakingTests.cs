@@ -117,6 +117,10 @@ public sealed class OverflowAndLineBreakingTests
         Assert.That(Text("<div style='white-space:pre;tab-size:4'>abcd\te</div>").Single().Replace(" ", ""), Is.EqualTo("abcde"));
         Assert.That(Layout("<div style='white-space:pre;tab-size:4'>abcd\te</div>").SelectMany(page => page.Runs).Last().X,
             Is.EqualTo(Page.MarginLeft + 7.2 * 8).Within(0.01), "a tab at a stop runs to the next one");
+        // When less than half a space remains to the next stop (a is 7.2pt wide against a 9pt stop:
+        // 1.8pt < 3.6pt), Blink skips to the following stop at 18pt.
+        var skipped = Layout("<div style='white-space:pre;tab-size:12px'>a\tb</div>").SelectMany(page => page.Runs).OrderBy(run => run.X).ToArray();
+        Assert.That(skipped.Last().X, Is.EqualTo(Page.MarginLeft + 18).Within(0.01));
     }
 
     [Test]

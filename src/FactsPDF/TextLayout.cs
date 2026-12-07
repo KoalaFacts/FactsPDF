@@ -1248,8 +1248,14 @@ internal static class TextLayout
             if (step is LayoutGrid grid)
             {
                 var rows = FlexLayout.MeasureGrid(grid, o, resolved, budget, cancellation, out var rowGap);
+                var lead = 0d;
                 for (var i = 0; i < rows.Count; i++)
-                    PlaceItemRow(rows[i], grid.Container.SourceOffset, i == 0 ? 0 : rowGap);
+                {
+                    if (i > 0) lead += rowGap;
+                    if (FlexLayout.IsEmpty(rows[i])) continue;
+                    PlaceItemRow(rows[i], grid.Container.SourceOffset, lead);
+                    lead = 0;
+                }
                 return;
             }
             if (step is LayoutTable table)

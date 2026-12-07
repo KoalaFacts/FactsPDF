@@ -176,4 +176,14 @@ public sealed class GridLayoutTests
             + "<div style='grid-column:1 / span 2;width:200pt'>S</div><div>C1</div><div>C2</div></div>");
         Assert.That(Run(autoMin, "C2").X, Is.EqualTo(180).Within(1e-9));
     }
+
+    [Test]
+    public void RowGapAppliesAcrossEmptyImplicitGridRows()
+    {
+        var pages = Layout("<div style='display:grid;grid-template-columns:60pt 60pt;grid-template-rows:20pt 20pt;row-gap:10pt'>"
+            + "<div style='grid-row:unknown-line'>A</div><div>B</div></div>");
+        // NamedLine returns explicitEnd + 1 = line 3 (4th row): two 20pt explicit rows plus an
+        // empty implicit row 2 leaves 3 gaps -> 20 + 10 + 20 + 10 + 0 + 10 = 70pt.
+        Assert.That(FirstBaseline - Run(pages, "A").Baseline, Is.EqualTo(70).Within(1e-9));
+    }
 }
