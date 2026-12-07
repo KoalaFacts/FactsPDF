@@ -857,6 +857,12 @@ internal static class CssSyntaxAdapter
                         Emit(longhand.Target, longhand.Value, longhand.Offset, longhand.Name);
                     continue;
                 }
+                if (name is "place-content" or "place-items" or "place-self")
+                {
+                    foreach (var longhand in CompilePlaceShorthand(name, terms, valueTokens))
+                        Emit(longhand.Target, longhand.Value, longhand.Offset, longhand.Name);
+                    continue;
+                }
                 // Two-keyword alignment values (first baseline, last baseline, safe center, unsafe end)
                 // are kept as one space-joined value and parsed by CssFlexValues.
                 if (name is "align-items" or "align-self" or "justify-content" or "align-content" && terms.Count == 2
@@ -1174,6 +1180,31 @@ internal static class CssSyntaxAdapter
             or "-webkit-animation-timing-function" or "-webkit-animation-delay"
             or "-webkit-animation-iteration-count" or "-webkit-animation-direction"
             or "-webkit-animation-fill-mode" or "-webkit-animation-play-state" => name[8..],
+        // Logical sizing, corner radii and overflow map directly to their physical longhands
+        // under FactsPDF's horizontal left-to-right writing mode (non-horizontal writing-mode
+        // and non-ltr direction are rejected with FPDF1202).
+        "inline-size" => "width",
+        "block-size" => "height",
+        "min-inline-size" => "min-width",
+        "max-inline-size" => "max-width",
+        "min-block-size" => "min-height",
+        "max-block-size" => "max-height",
+        "border-start-start-radius" => "border-top-left-radius",
+        "border-start-end-radius" => "border-top-right-radius",
+        "border-end-start-radius" => "border-bottom-left-radius",
+        "border-end-end-radius" => "border-bottom-right-radius",
+        "overflow-inline" => "overflow-x",
+        "overflow-block" => "overflow-y",
+        // Legacy -webkit- aliases that Chromium maps directly to standard properties already
+        // modeled by FactsPDF.
+        "-webkit-border-top-left-radius" or "-webkit-border-top-right-radius"
+            or "-webkit-border-bottom-right-radius" or "-webkit-border-bottom-left-radius"
+            or "-webkit-background-clip" or "-webkit-background-origin" or "-webkit-background-size"
+            or "-webkit-align-content" or "-webkit-align-items" or "-webkit-align-self"
+            or "-webkit-justify-content" or "-webkit-order"
+            or "-webkit-flex" or "-webkit-flex-basis" or "-webkit-flex-direction"
+            or "-webkit-flex-flow" or "-webkit-flex-grow" or "-webkit-flex-shrink" or "-webkit-flex-wrap"
+            or "-webkit-transform-style" or "-webkit-perspective" => name[8..],
         _ => name
     };
 
@@ -2411,6 +2442,7 @@ internal static class CssSyntaxAdapter
         "column-rule-color" => CssProperty.ColumnRuleColor, "column-span" => CssProperty.ColumnSpan, "column-fill" => CssProperty.ColumnFill,
         // Shorthands, lowered to their longhands where they are compiled.
         "flex" => CssProperty.FlexGrow, "flex-flow" => CssProperty.FlexDirection, "gap" => CssProperty.RowGap,
+        "place-content" => CssProperty.AlignContent, "place-items" => CssProperty.AlignItems, "place-self" => CssProperty.AlignSelf,
         "list-style-type" or "list-style" => CssProperty.ListStyleType,
         "list-style-position" => CssProperty.ListStylePosition,
         "text-decoration" or "text-decoration-line" => CssProperty.TextDecoration,
@@ -3086,6 +3118,63 @@ internal static class CssSyntaxAdapter
         emit(CssProperty.FlexShrink, shrink, start, "flex-shrink");
         emit(CssProperty.FlexBasis, basis, start, "flex-basis");
         return longhands;
+    }
+
+    // Lowers place-content, place-items and place-self (CSS Box Alignment 3) to their
+    // align-* and justify-* longhands through the normal cascade.
+    private static List<(CssProperty Target, string Value, int Offset, string Name)> CompilePlaceShorthand(string name,
+        List<string> terms, CssTokenComponent[] tokens)
+    {
+        var (alignProp, alignName, justifyProp, justifyName) = name switch
+        {
+            "place-content" => (CssProperty.AlignContent, "align-content", CssProperty.JustifyContent, "justify-content"),
+            "place-items" => (CssProperty.AlignItems, "align-items", CssProperty.JustifyItems, "justify-items"),
+            _ => (CssProperty.AlignSelf, "align-self", CssProperty.JustifySelf, "justify-self")
+        };
+        var start = tokens.Length > 0 ? tokens[0].Token.Span.Start : 0;
+        if (tokens.Length != terms.Count)
+            throw new FactsPdfException("FPDF1202", $"{name} accepts one or two alignment keywords.", start);
+        for (var i = 0; i < tokens.Length; i++)
+            if (tokens[i].Token.Kind != CssSyntaxTokenKind.Ident)
+                throw new FactsPdfException("FPDF1202", $"{name} accepts alignment keywords.", tokens[i].Token.Span.Start);
+        if (terms.Count == 1 && Wide(terms[0]))
+            return [(alignProp, terms[0], start, alignName), (justifyProp, terms[0], start, justifyName)];
+        for (var i = 0; i < terms.Count; i++)
+            if (Wide(terms[i]))
+                throw new FactsPdfException("FPDF1202", "CSS-wide keyword must be the only shorthand value.",
+                    tokens[i].Token.Span.Start);
+        string? first = null, second = null;
+        int firstOffset = start, secondOffset = start;
+        var index = 0;
+        while (index < terms.Count)
+        {
+            var valueOffset = tokens[index].Token.Span.Start;
+            string value;
+            if (terms[index] is "first" or "last" && index + 1 < terms.Count && terms[index + 1] == "baseline")
+            {
+                value = terms[index] + " baseline";
+                index += 2;
+            }
+            else if (terms[index] is "safe" or "unsafe" && index + 1 < terms.Count)
+            {
+                value = terms[index] + " " + terms[index + 1];
+                index += 2;
+            }
+            else
+            {
+                value = terms[index];
+                index++;
+            }
+            if (first is null) { first = value; firstOffset = valueOffset; }
+            else if (second is null) { second = value; secondOffset = valueOffset; }
+            else throw new FactsPdfException("FPDF1202", $"{name} accepts at most two alignment values.", valueOffset);
+        }
+        var resolvedFirst = first ?? throw new FactsPdfException("FPDF1202", $"Empty {name} declaration.", start);
+        var resolvedSecond = second ?? resolvedFirst;
+        if (second is null) secondOffset = firstOffset;
+        CssFlexValues.Validate(alignName, resolvedFirst, firstOffset);
+        CssFlexValues.Validate(justifyName, resolvedSecond, secondOffset);
+        return [(alignProp, resolvedFirst, firstOffset, alignName), (justifyProp, resolvedSecond, secondOffset, justifyName)];
     }
 
     private static CssTokenComponent[] NonWhitespaceTokens(IReadOnlyList<CssSyntaxComponent> values)
