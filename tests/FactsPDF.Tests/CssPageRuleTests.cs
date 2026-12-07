@@ -446,4 +446,24 @@ public sealed class CssPageRuleTests
         Assert.That(string.Join('|', pages[0].Runs.Select(r => r.Text)), Is.EqualTo("Page 1|1/2"));
         Assert.That(string.Join('|', pages[1].Runs.Select(r => r.Text)), Is.EqualTo("Page 2|2/2|M|L"));
     }
+
+    [TestCase("<style>@page{@left-top{content:'a'}}</style><p>a</p>")]
+    [TestCase("<style>@page{size:300pt 400pt;margin:40pt;@right-top{content:'H'}}</style><p>Body</p>")]
+    [TestCase("<style>@page{size:300pt 400pt;margin:40pt;@right-middle{content:'H'}}</style><p>Body</p>")]
+    [TestCase("<style>@page{size:300pt 400pt;margin:40pt;@right-bottom{content:'H'}}</style><p>Body</p>")]
+    [TestCase("<style>@page{size:300pt 400pt;margin:40pt;@left-bottom{content:'H'}}</style><p>Body</p>")]
+    public void SideMarginBoxesUseRenderedLineMetricsInsteadOfFontWideBoundingBoxes(string html)
+    {
+        var fontBytes = FontFixture.Create(family: "WideBoxTest", extraScalars: Enumerable.Range(' ', 95));
+        var head = FontFixture.Table(fontBytes, "head");
+        FontFixture.U16(fontBytes, head + 18, 2048);
+        FontFixture.U16(fontBytes, head + 36, unchecked((ushort)(short)-1576));
+        FontFixture.U16(fontBytes, head + 40, 4312);
+        FontFixture.U16(fontBytes, head + 42, 2554);
+        var options = global::FactsPDF.Pdf.Write().WithFonts(f => f.Regular(PdfFont.FromBytes(fontBytes))).Options;
+
+        Assert.That(Pdf(html, options), Is.Not.Empty);
+        var pages = LayoutWithFurniture(html, options);
+        Assert.That(pages[0].Runs.Count, Is.EqualTo(2));
+    }
 }

@@ -122,7 +122,7 @@ internal static class PageFurnitureLayout
                 if (wrapWidth <= 0) throw Geometry(index, name, "margin is too shallow");
                 if (displayCommands + 1 > options.MaxDisplayCommands)
                     throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
-                var style = new TextStyle(field.FontSize, 1.2,
+                var style = new TextStyle(field.FontSize, TextStyle.NormalLineHeight,
                     new Rgb(field.Color.R / 255d, field.Color.G / 255d, field.Color.B / 255d),
                     TextAlignment.Left) { Bold = field.Bold, Italic = field.Italic };
                 var paragraph = new Paragraph(style);
@@ -141,22 +141,6 @@ internal static class PageFurnitureLayout
                 }
             }
 
-            (double Left, double Right, double Ascent, double Descent) MeasureInk(Line line, double x)
-            {
-                double left = x, right = x + line.Width, ascent = line.Ascent, descent = line.Descent, offset = 0d;
-                foreach (var glyph in line.Glyphs)
-                {
-                    cancellation.ThrowIfCancellationRequested();
-                    var size = glyph.Style.FontSize;
-                    left = Math.Min(left, x + offset + (glyph.Font?.XMin1000 ?? -23) * size / 1000);
-                    right = Math.Max(right, x + offset + (glyph.Font?.XMax1000 ?? 715) * size / 1000);
-                    ascent = Math.Max(ascent, (glyph.Font?.YMax1000 ?? 805) * size / 1000);
-                    descent = Math.Max(descent, -(glyph.Font?.YMin1000 ?? -250) * size / 1000);
-                    offset += glyph.Width;
-                }
-                return (left, right, ascent, descent);
-            }
-
             void Charge(int count, int sourceOffset)
             {
                 if (count > options.MaxDisplayCommands - displayCommands)
@@ -172,9 +156,9 @@ internal static class PageFurnitureLayout
                 if (displayCommands + CountCommands(line, cancellation) > options.MaxDisplayCommands)
                     throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
                 var x = leftEdge ? options.MarginLeft - line.Width : options.PageWidth - options.MarginRight;
-                var (left, right, ascent, descent) = MeasureInk(line, x);
-                if (left < -Epsilon || right > options.PageWidth + Epsilon)
+                if (x < -Epsilon || x + line.Width > options.PageWidth + Epsilon)
                     throw Geometry(index, entry.Name, "extends beyond the page-edge clearance");
+                double ascent = line.Ascent, descent = line.Descent;
                 var band = topMargin ? options.MarginTop : options.MarginBottom;
                 if (ascent + descent > band + Epsilon)
                     throw Geometry(index, entry.Name, "margin is too shallow");
@@ -199,9 +183,9 @@ internal static class PageFurnitureLayout
                     if (displayCommands + stagedCommands + commands > options.MaxDisplayCommands)
                         throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
                     var x = areaStart + (boxWidth - line.Width) / 2;
-                    var (left, right, ascent, descent) = MeasureInk(line, x);
-                    if (left < -Epsilon || right > options.PageWidth + Epsilon)
+                    if (x < -Epsilon || x + line.Width > options.PageWidth + Epsilon)
                         throw Geometry(index, name, "extends beyond the page-edge clearance");
+                    double ascent = line.Ascent, descent = line.Descent;
                     var baseline = slot switch
                     {
                         0 => options.PageHeight - options.MarginTop - ascent,
