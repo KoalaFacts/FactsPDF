@@ -146,25 +146,31 @@ internal static class CssMath
             case Kind.Number:
                 if (!AcceptsNumber(property))
                     throw Invalid($"A number is not a valid value of {property}: the expression has no unit.", at, cssInvalid: LengthOnly(property));
-                raw = Format(quantity.Number);
-                token = new(CssSyntaxTokenKind.Number, raw, raw, span, IsInteger: quantity.Number == Math.Floor(quantity.Number));
+                var num = Finite(quantity.Number, at);
+                raw = Format(num);
+                token = new(CssSyntaxTokenKind.Number, raw, raw, span, IsInteger: num == Math.Floor(num));
                 break;
             case Kind.Length:
-                raw = Format(quantity.Points) + "pt";
-                token = new(CssSyntaxTokenKind.Dimension, Format(quantity.Points), raw, span, Unit: "pt");
+                var pts = Finite(quantity.Points, at);
+                raw = Format(pts) + "pt";
+                token = new(CssSyntaxTokenKind.Dimension, Format(pts), raw, span, Unit: "pt");
                 break;
             case Kind.Percent:
-                raw = Format(quantity.Percent) + "%";
-                token = new(CssSyntaxTokenKind.Percentage, Format(quantity.Percent), raw, span);
+                var pct = Finite(quantity.Percent, at);
+                raw = Format(pct) + "%";
+                token = new(CssSyntaxTokenKind.Percentage, Format(pct), raw, span);
                 break;
             case Kind.Angle:
                 if (!AcceptsAngle(property))
                     throw Invalid($"An angle is not a valid value of {property}.", at, cssInvalid: LengthOnly(property) || AcceptsNumber(property));
-                raw = Format(quantity.Degrees) + "deg";
-                token = new(CssSyntaxTokenKind.Dimension, Format(quantity.Degrees), raw, span, Unit: "deg");
+                var deg = Finite(quantity.Degrees, at);
+                raw = Format(deg) + "deg";
+                token = new(CssSyntaxTokenKind.Dimension, Format(deg), raw, span, Unit: "deg");
                 break;
             default:
-                raw = Format(quantity.Percent) + "%" + (quantity.Points < 0 ? "-" : "+") + Format(Math.Abs(quantity.Points)) + "pt";
+                var mixPct = Finite(quantity.Percent, at);
+                var mixPts = Finite(quantity.Points, at);
+                raw = Format(mixPct) + "%" + (mixPts < 0 ? "-" : "+") + Format(Math.Abs(mixPts)) + "pt";
                 token = new(CssSyntaxTokenKind.Dimension, raw, raw, span, Unit: "pt");
                 break;
         }
@@ -176,14 +182,54 @@ internal static class CssMath
     // cssInvalid marks an expression the CSS grammar or type rules reject, which a browser drops; the
     // others (division by zero, units and comparisons that depend on layout) are valid CSS this renderer
     // cannot compute, so non-strict mode keeps failing for them.
-    private static FactsPdfException Invalid(string message, int offset, bool cssInvalid = true)
+    private static FactsPdfException Invalid(string message, int offset, bool cssInvalid = true, bool contextDependent = false)
     {
         var error = new FactsPdfException("FPDF1202", message, offset);
         if (cssInvalid) error.Data[InvalidCssKey] = true;
+        if (contextDependent) error.Data[ContextDependentKey] = true;
         return error;
     }
 
     private const string InvalidCssKey = "css-invalid";
+    private const string ContextDependentKey = "css-context-dependent";
+
+    /// <summary>Checks parse-time validity of a math-containing declaration while deferring runtime
+    /// arithmetic/domain failures when the expression depends on element font size or viewport.</summary>
+    internal static void ValidatePreview(IReadOnlyList<CssSyntaxComponent> values, string property)
+    {
+        var canonical = property.ToLowerInvariant();
+        var percentIsContext = canonical is "font-size" or "line-height";
+        try
+        {
+            _ = Resolve(values, new(12, 12, 600, 800, percentIsContext ? 12 : null), canonical);
+        }
+        catch (FactsPdfException error) when (!error.Data.Contains(InvalidCssKey)
+            && error.Data.Contains(ContextDependentKey)
+            && ContainsContextUnit(values, percentIsContext))
+        {
+            // Defer runtime arithmetic/domain checks until real element font size and @page viewport are known.
+        }
+    }
+
+    private static bool ContainsContextUnit(IReadOnlyList<CssSyntaxComponent> values, bool percentIsContext)
+    {
+        for (var i = 0; i < values.Count; i++)
+        {
+            switch (values[i])
+            {
+                case CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Percentage } when percentIsContext:
+                    return true;
+                case CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Dimension, Unit: { } unit } }
+                    when unit.ToLowerInvariant() is "em" or "rem" || ViewportUnit(unit) != 0:
+                    return true;
+                case CssFunctionComponent fn when ContainsContextUnit(fn.Values, percentIsContext):
+                    return true;
+                case CssBlockComponent block when ContainsContextUnit(block.Values, percentIsContext):
+                    return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>Whether the values hold a math expression that is invalid CSS (so a browser drops the
     /// declaration), as opposed to a valid one this renderer cannot compute.</summary>
@@ -238,7 +284,7 @@ internal static class CssMath
             {
                 if (arguments.Count != 1) throw Invalid("sign() takes one expression.", offset);
                 var a = RequireScalar(Sum(arguments[0], context, depth + 1), offset, "sign");
-                var v = ScalarOf(a);
+                var v = Finite(ScalarOf(a), offset);
                 return new(Kind.Number, v == 0 ? v : v > 0 ? 1 : -1, 0, 0);
             }
             case "round":
@@ -251,7 +297,7 @@ internal static class CssMath
                 SameScalarKind(first, second, offset, name);
                 var a = ScalarOf(first);
                 var b = ScalarOf(second);
-                if (b == 0) throw Invalid($"Division by zero in {name}().", offset, cssInvalid: false);
+                if (b == 0) throw Invalid($"Division by zero in {name}().", offset, cssInvalid: false, contextDependent: true);
                 var rem = a % b;
                 double res;
                 if (name == "mod")
@@ -275,7 +321,7 @@ internal static class CssMath
                 {
                     var norm = ((a.Degrees % 180) + 180) % 180;
                     if (Math.Abs(norm - 90) < 1e-12)
-                        throw Invalid("tan() at an odd multiple of 90deg is infinite.", offset, cssInvalid: false);
+                        throw Invalid("tan() at an odd multiple of 90deg is infinite.", offset, cssInvalid: false, contextDependent: true);
                 }
                 var rad = a.Kind == Kind.Angle ? a.Degrees * Math.PI / 180d : a.Number;
                 var val = name switch { "sin" => Math.Sin(rad), "cos" => Math.Cos(rad), _ => Math.Tan(rad) };
@@ -392,7 +438,7 @@ internal static class CssMath
         }
         var a = ScalarOf(first);
         var b = Math.Abs(ScalarOf(second));
-        if (b == 0) throw Invalid("round() step cannot be zero.", offset, cssInvalid: false);
+        if (b == 0) throw Invalid("round() step cannot be zero.", offset, cssInvalid: false, contextDependent: true);
         var rem = a % b;
         double res;
         if (rem == 0)
@@ -417,7 +463,7 @@ internal static class CssMath
 
     private static double Finite(double value, int offset)
     {
-        if (!double.IsFinite(value)) throw Invalid("Math expression result is not finite (NaN or infinity).", offset, cssInvalid: false);
+        if (!double.IsFinite(value)) throw Invalid("Math expression result is not finite (NaN or infinity).", offset, cssInvalid: false, contextDependent: true);
         return value;
     }
 
@@ -484,15 +530,22 @@ internal static class CssMath
         if (a.Kind == Kind.Angle || b.Kind == Kind.Angle)
         {
             if (a.Kind != b.Kind) throw Invalid("An angle can only be compared with another angle.", offset);
-            return larger ? (a.Degrees >= b.Degrees ? a : b) : (a.Degrees <= b.Degrees ? a : b);
+            var degA = Finite(a.Degrees, offset);
+            var degB = Finite(b.Degrees, offset);
+            return larger ? (degA >= degB ? a : b) : (degA <= degB ? a : b);
         }
         if (a.Kind == Kind.Number != (b.Kind == Kind.Number))
             throw Invalid("min(), max() and clamp() compare values of one type: a number and a length cannot be compared.", offset);
-        if (a.Kind == Kind.Number) return larger ? (a.Number >= b.Number ? a : b) : (a.Number <= b.Number ? a : b);
+        if (a.Kind == Kind.Number)
+        {
+            var numA = Finite(a.Number, offset);
+            var numB = Finite(b.Number, offset);
+            return larger ? (numA >= numB ? a : b) : (numA <= numB ? a : b);
+        }
         if (a.Kind == Kind.Mixed || b.Kind == Kind.Mixed || a.Kind != b.Kind)
             throw Invalid("min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone.", offset, cssInvalid: false);
-        var first = a.Kind == Kind.Percent ? a.Percent : a.Points;
-        var second = b.Kind == Kind.Percent ? b.Percent : b.Points;
+        var first = Finite(a.Kind == Kind.Percent ? a.Percent : a.Points, offset);
+        var second = Finite(b.Kind == Kind.Percent ? b.Percent : b.Points, offset);
         return larger ? (first >= second ? a : b) : (first <= second ? a : b);
     }
 
@@ -566,7 +619,7 @@ internal static class CssMath
                     throw Invalid("A quotient needs a number on the right.", op.Span.Start);
                 // Chrome computes a division by zero as infinity, which no page can lay out.
                 if (right.Number == 0)
-                    throw Invalid("Division by zero in a math expression: Chrome computes infinity, which cannot be laid out.", op.Span.Start, cssInvalid: false);
+                    throw Invalid("Division by zero in a math expression: Chrome computes infinity, which cannot be laid out.", op.Span.Start, cssInvalid: false, contextDependent: true);
                 result = new(result.Kind, result.Number / right.Number, result.Points / right.Number, result.Percent / right.Number, result.Degrees / right.Number);
             }
         }
