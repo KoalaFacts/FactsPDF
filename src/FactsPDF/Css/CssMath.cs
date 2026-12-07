@@ -239,7 +239,7 @@ internal static class CssMath
                 if (arguments.Count != 1) throw Invalid("sign() takes one expression.", offset);
                 var a = RequireScalar(Sum(arguments[0], context, depth + 1), offset, "sign");
                 var v = ScalarOf(a);
-                return new(Kind.Number, v > 0 ? 1 : v < 0 ? -1 : 0, 0, 0);
+                return new(Kind.Number, v == 0 ? v : v > 0 ? 1 : -1, 0, 0);
             }
             case "round":
                 return EvaluateRound(arguments, context, depth, offset);
@@ -257,7 +257,7 @@ internal static class CssMath
                 if (name == "mod")
                 {
                     res = rem != 0 && ((rem < 0) != (b < 0)) ? rem + b : rem;
-                    if (Math.Abs(res) == Math.Abs(b)) res = 0;
+                    if (Math.Abs(res) == Math.Abs(b)) res = Math.CopySign(0d, b);
                 }
                 else
                 {
@@ -413,7 +413,7 @@ internal static class CssMath
     private static double Finite(double value, int offset)
     {
         if (!double.IsFinite(value)) throw Invalid("Math expression result is not finite (NaN or infinity).", offset, cssInvalid: false);
-        return value == 0 ? 0 : value;
+        return value;
     }
 
     private static Quantity RequireScalar(Quantity q, int offset, string fnName)

@@ -190,9 +190,7 @@ internal static class CssSyntaxAdapter
                     if (name == "font" && node.Values.Any(CssMath.IsMathFunction))
                         throw new FactsPdfException("FPDF1202",
                             "Math functions are not supported inside the font shorthand; write font-size and line-height separately.", node.Span.Start);
-                    var preview = CssMath.Resolve(node.Values, new(12, 12, 600, 800, name is "font-size" or "line-height" ? 12 : null), name);
-                    if (name == "transform")
-                        _ = CssEffects.CompileTransform(node with { Values = preview.ToArray() });
+                    _ = CssMath.Resolve(node.Values, new(12, 12, 600, 800, name is "font-size" or "line-height" ? 12 : null), name);
                     if (name is "counter-reset" or "counter-increment" or "counter-set") budget.UsesCounters = true;
                     budget.UsesVariables = true;
                     output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
