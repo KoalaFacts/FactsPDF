@@ -534,71 +534,91 @@
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__anchor-origin__anchor-origin": {
+    "css.align-items/block__anchor-origin": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true
     },
-    "css.align-items/block__baseline-position__baseline": {
+    "css.align-items/block__baseline-position": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__baseline-position__first-baseline": {
+    "css.align-items/block__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__generic__inherit": {
+    "css.align-items/block__normal": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__generic__initial": {
+    "css.align-items/block__overflow-position-self-position": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__generic__revert": {
+    "css.align-items/block__stretch": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__generic__revert-layer": {
+    "css.align-items/flex-container__anchor-origin__anchor-origin": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
+      "inert": true
+    },
+    "css.align-items/flex-container__baseline-position__baseline": {
+      "outcome": "same"
+    },
+    "css.align-items/flex-container__baseline-position__first-baseline": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__generic__unset": {
+    "css.align-items/flex-container__generic__inherit": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__generic__var---compat-v": {
+    "css.align-items/flex-container__generic__initial": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__normal__normal": {
+    "css.align-items/flex-container__generic__revert": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__overflow-position-self-position__center": {
+    "css.align-items/flex-container__generic__revert-layer": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__overflow-position-self-position__end": {
+    "css.align-items/flex-container__generic__unset": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__overflow-position-self-position__self-start": {
+    "css.align-items/flex-container__generic__var---compat-v": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__overflow-position-self-position__start": {
+    "css.align-items/flex-container__normal__normal": {
+      "outcome": "same"
+    },
+    "css.align-items/flex-container__overflow-position-self-position__center": {
+      "outcome": "same"
+    },
+    "css.align-items/flex-container__overflow-position-self-position__end": {
+      "outcome": "same"
+    },
+    "css.align-items/flex-container__overflow-position-self-position__self-start": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__overflow-position-self-position__unsafe-center": {
+    "css.align-items/flex-container__overflow-position-self-position__start": {
       "outcome": "same",
       "inert": true
     },
-    "css.align-items/block__stretch__stretch": {
-      "outcome": "same",
-      "inert": true
+    "css.align-items/flex-container__overflow-position-self-position__unsafe-center": {
+      "outcome": "same"
+    },
+    "css.align-items/flex-container__stretch__stretch": {
+      "outcome": "same"
     },
     "css.align-items/flex-item__anchor-origin": {
       "outcome": "refused",
@@ -49383,60 +49403,47 @@
       "inert": true
     },
     "css.counter-increment/block__counter-name-integer__compat-ident": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__counter-name-integer__compat-ident-0": {
       "outcome": "same",
       "inert": true
     },
     "css.counter-increment/block__counter-name-integer__compat-ident-compat-ident": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__compat-ident-calc-1-2": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__compat-ident-clamp-2-3-4": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__compat-ident-max-2-3": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__compat-ident-min-3-5": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__inherit": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__initial": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__revert": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__unset": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/block__none__none": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-increment/flex-item__counter-name-integer": {
       "outcome": "same",
@@ -49567,60 +49574,46 @@
       "inert": true
     },
     "css.counter-reset/block__counter-name-integer-reversed-counter-name-integer__compat-ident": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__counter-name-integer-reversed-counter-name-integer__compat-ident-0": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__counter-name-integer-reversed-counter-name-integer__compat-ident-compat-ident": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__compat-ident-calc-1-2": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__compat-ident-clamp-2-3-4": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__compat-ident-max-2-3": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__compat-ident-min-3-5": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__inherit": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__initial": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__revert": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__unset": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/block__none__none": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-reset/flex-item__counter-name-integer-reversed-counter-name-integer": {
       "outcome": "same",
@@ -49751,60 +49744,46 @@
       "inert": true
     },
     "css.counter-set/block__counter-name-integer__compat-ident": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__counter-name-integer__compat-ident-0": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__counter-name-integer__compat-ident-compat-ident": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__compat-ident-calc-1-2": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__compat-ident-clamp-2-3-4": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__compat-ident-max-2-3": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__compat-ident-min-3-5": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__inherit": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__initial": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__revert": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__unset": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/block__none__none": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.counter-set/flex-item__counter-name-integer": {
       "outcome": "same",

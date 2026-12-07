@@ -246,7 +246,7 @@ test('buildReportFromDisk builds deterministic compact report over committed rep
 
   assert.equal(jsonA, jsonB, 'report output must be deterministic');
   assert.ok(jsonA.length < 5 * 1024 * 1024, `report JSON size ${jsonA.length} exceeds 5 MiB`);
-  assert.equal(reportA.summary.grammar.total, 37882);
+  assert.equal(reportA.summary.grammar.total, 37924);
   assert.equal(reportA.summary.wpt.imported, 23671);
   assert.equal(reportA.product.length, 36);
   assert.equal(reportA.projectCases.cases, 1070);

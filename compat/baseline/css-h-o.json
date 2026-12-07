@@ -1807,6 +1807,43 @@
       "inert": true,
       "blocked": "FPDF1201"
     },
+    "css.hyphens/block__auto__auto": {
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "hyphens:auto needs a hyphenation dictionary for the language, which Chrome loads at run time; use none or manual (soft hyphens)."
+    },
+    "css.hyphens/block__generic__inherit": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.hyphens/block__generic__initial": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.hyphens/block__generic__revert": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.hyphens/block__generic__revert-layer": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.hyphens/block__generic__unset": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.hyphens/block__generic__var---compat-v": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.hyphens/block__manual__manual": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.hyphens/block__none__none": {
+      "outcome": "same",
+      "inert": true
+    },
     "css.hyphens/flex-item__auto": {
       "outcome": "refused",
       "code": "FPDF1202",
@@ -1861,41 +1898,21 @@
       "outcome": "same",
       "inert": true
     },
-    "css.hyphens/inline__auto__auto": {
+    "css.hyphens/inline__auto": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "hyphens:auto needs a hyphenation dictionary for the language, which Chrome loads at run time; use none or manual (soft hyphens).",
       "inert": true
     },
-    "css.hyphens/inline__generic__inherit": {
+    "css.hyphens/inline__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.hyphens/inline__generic__initial": {
+    "css.hyphens/inline__manual": {
       "outcome": "same",
       "inert": true
     },
-    "css.hyphens/inline__generic__revert": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.hyphens/inline__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.hyphens/inline__generic__unset": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.hyphens/inline__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.hyphens/inline__manual__manual": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.hyphens/inline__none__none": {
+    "css.hyphens/inline__none": {
       "outcome": "same",
       "inert": true
     },
@@ -28473,28 +28490,22 @@
       "inert": true
     },
     "css.outline-color/block__border-top-color__11223344": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-color/block__border-top-color__c02040": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-color/block__border-top-color__currentcolor": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-color/block__border-top-color__hsl-210-70-45": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-color/block__border-top-color__rgb-30-120-210": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-color/block__border-top-color__transparent": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-color/block__generic__inherit": {
       "outcome": "refused",
@@ -28532,10 +28543,7 @@
       "blocked": "FPDF1202"
     },
     "css.outline-color/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'outline-color: auto' after var() substitution: Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-color/flex-item__auto": {
       "outcome": "refused",
@@ -28664,7 +28672,8 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'outline-color' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
+      "inert": true,
+      "blocked": "FPDF1201"
     },
     "css.outline-color/page__border-top-color": {
       "outcome": "refused",
@@ -29229,60 +29238,46 @@
       "blocked": "FPDF1202"
     },
     "css.outline-width/block__generic__calc-8px-4px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__clamp-4px-12px-24px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__inherit": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__initial": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__max-8px-16px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__min-12px-24px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__revert": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__unset": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__line-width__2px": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__line-width__medium": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__line-width__thick": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/block__line-width__thin": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "same"
     },
     "css.outline-width/flex-item__generic": {
       "outcome": "same",
@@ -33361,6 +33356,39 @@
       "message": "CSS property 'overflow-inline' is not supported.",
       "inert": true
     },
+    "css.overflow-wrap/block__anywhere__anywhere": {
+      "outcome": "same"
+    },
+    "css.overflow-wrap/block__break-word__break-word": {
+      "outcome": "same"
+    },
+    "css.overflow-wrap/block__generic__inherit": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.overflow-wrap/block__generic__initial": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.overflow-wrap/block__generic__revert": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.overflow-wrap/block__generic__revert-layer": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.overflow-wrap/block__generic__unset": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.overflow-wrap/block__generic__var---compat-v": {
+      "outcome": "same",
+      "inert": true
+    },
+    "css.overflow-wrap/block__normal__normal": {
+      "outcome": "same"
+    },
     "css.overflow-wrap/flex-item__anywhere": {
       "outcome": "same",
       "inert": true
@@ -33409,39 +33437,19 @@
       "outcome": "same",
       "inert": true
     },
-    "css.overflow-wrap/inline__anywhere__anywhere": {
+    "css.overflow-wrap/inline__anywhere": {
       "outcome": "same",
       "inert": true
     },
-    "css.overflow-wrap/inline__break-word__break-word": {
+    "css.overflow-wrap/inline__break-word": {
       "outcome": "same",
       "inert": true
     },
-    "css.overflow-wrap/inline__generic__inherit": {
+    "css.overflow-wrap/inline__generic": {
       "outcome": "same",
       "inert": true
     },
-    "css.overflow-wrap/inline__generic__initial": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.overflow-wrap/inline__generic__revert": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.overflow-wrap/inline__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.overflow-wrap/inline__generic__unset": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.overflow-wrap/inline__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
-    },
-    "css.overflow-wrap/inline__normal__normal": {
+    "css.overflow-wrap/inline__normal": {
       "outcome": "same",
       "inert": true
     },
@@ -33516,7 +33524,8 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true
+      "inert": true,
+      "blocked": "FPDF1201"
     },
     "css.overflow-wrap/replaced__anywhere": {
       "outcome": "same",
