@@ -22,6 +22,16 @@ internal static class PageFurnitureLayout
         yield return ("FooterLeft", regions.FooterLeft);
         yield return ("FooterCenter", regions.FooterCenter);
         yield return ("FooterRight", regions.FooterRight);
+        yield return ("TopLeftCorner", regions.TopLeftCorner);
+        yield return ("TopRightCorner", regions.TopRightCorner);
+        yield return ("BottomLeftCorner", regions.BottomLeftCorner);
+        yield return ("BottomRightCorner", regions.BottomRightCorner);
+        yield return ("LeftTop", regions.LeftTop);
+        yield return ("LeftMiddle", regions.LeftMiddle);
+        yield return ("LeftBottom", regions.LeftBottom);
+        yield return ("RightTop", regions.RightTop);
+        yield return ("RightMiddle", regions.RightMiddle);
+        yield return ("RightBottom", regions.RightBottom);
     }
 
     // Complete shape/numeric validation before resource snapshots and raw limits.
@@ -96,7 +106,124 @@ internal static class PageFurnitureLayout
                 : (furniture.Default, "Default.");
             var selected = Fields(regions).ToArray();
             AppendBand(selected[..3], true);
-            AppendBand(selected[3..], false);
+            AppendBand(selected[3..6], false);
+            AppendCorner(selected[6], topMargin: true, leftEdge: true);
+            AppendCorner(selected[7], topMargin: true, leftEdge: false);
+            AppendCorner(selected[8], topMargin: false, leftEdge: true);
+            AppendCorner(selected[9], topMargin: false, leftEdge: false);
+            AppendSideBand(selected[10..13], leftEdge: true);
+            AppendSideBand(selected[13..16], leftEdge: false);
+
+            Line? WrapMarginBox(string name, PdfPageText? field, double wrapWidth)
+            {
+                if (field is null) return null;
+                var text = Expand(field.Template, index + 1, pages.Count, group + name, cancellation);
+                if (text.Length == 0) return null;
+                if (wrapWidth <= 0) throw Geometry(index, name, "margin is too shallow");
+                if (displayCommands + 1 > options.MaxDisplayCommands)
+                    throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
+                var style = new TextStyle(field.FontSize, 1.2,
+                    new Rgb(field.Color.R / 255d, field.Color.G / 255d, field.Color.B / 255d),
+                    TextAlignment.Left) { Bold = field.Bold, Italic = field.Italic };
+                var paragraph = new Paragraph(style);
+                paragraph.Runs.Add(new TextRun(text, style));
+                try
+                {
+                    using var lines = Wrap(paragraph, wrapWidth, options, resolved, cancellation).GetEnumerator();
+                    if (!lines.MoveNext()) return null;
+                    var line = lines.Current with { Glyphs = [.. lines.Current.Glyphs] };
+                    if (lines.MoveNext()) throw Geometry(index, name, "cannot wrap to another line");
+                    return line;
+                }
+                catch (FactsPdfException error)
+                {
+                    throw new FactsPdfException(error.Code, $"Page {index + 1}, {name}: {error.Message}");
+                }
+            }
+
+            (double Left, double Right, double Ascent, double Descent) MeasureInk(Line line, double x)
+            {
+                double left = x, right = x + line.Width, ascent = line.Ascent, descent = line.Descent, offset = 0d;
+                foreach (var glyph in line.Glyphs)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                    var size = glyph.Style.FontSize;
+                    left = Math.Min(left, x + offset + (glyph.Font?.XMin1000 ?? -23) * size / 1000);
+                    right = Math.Max(right, x + offset + (glyph.Font?.XMax1000 ?? 715) * size / 1000);
+                    ascent = Math.Max(ascent, (glyph.Font?.YMax1000 ?? 805) * size / 1000);
+                    descent = Math.Max(descent, -(glyph.Font?.YMin1000 ?? -250) * size / 1000);
+                    offset += glyph.Width;
+                }
+                return (left, right, ascent, descent);
+            }
+
+            void Charge(int count, int sourceOffset)
+            {
+                if (count > options.MaxDisplayCommands - displayCommands)
+                    throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
+                displayCommands += count;
+            }
+
+            void AppendCorner((string Name, PdfPageText? Text) entry, bool topMargin, bool leftEdge)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                var boxWidth = leftEdge ? options.MarginLeft : options.MarginRight;
+                if (WrapMarginBox(entry.Name, entry.Text, boxWidth) is not { } line) return;
+                if (displayCommands + CountCommands(line, cancellation) > options.MaxDisplayCommands)
+                    throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
+                var x = leftEdge ? options.MarginLeft - line.Width : options.PageWidth - options.MarginRight;
+                var (left, right, ascent, descent) = MeasureInk(line, x);
+                if (left < -Epsilon || right > options.PageWidth + Epsilon)
+                    throw Geometry(index, entry.Name, "extends beyond the page-edge clearance");
+                var band = topMargin ? options.MarginTop : options.MarginBottom;
+                if (ascent + descent > band + Epsilon)
+                    throw Geometry(index, entry.Name, "margin is too shallow");
+                var baseline = topMargin
+                    ? options.PageHeight - (band - ascent - descent) / 2 - ascent
+                    : (band - ascent - descent) / 2 + descent;
+                AppendLine(line, x, baseline, page.Runs, Charge, cancellation, kind: RunKind.Artifact);
+            }
+
+            void AppendSideBand((string Name, PdfPageText? Text)[] fields, bool leftEdge)
+            {
+                var boxWidth = leftEdge ? options.MarginLeft : options.MarginRight;
+                var areaStart = leftEdge ? 0 : options.PageWidth - options.MarginRight;
+                var staged = new List<(string Name, Line Line, double X, double Baseline, double Top, double Bottom)>(3);
+                long stagedCommands = 0;
+                for (var slot = 0; slot < fields.Length; slot++)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                    var (name, field) = fields[slot];
+                    if (WrapMarginBox(name, field, boxWidth) is not { } line) continue;
+                    var commands = CountCommands(line, cancellation);
+                    if (displayCommands + stagedCommands + commands > options.MaxDisplayCommands)
+                        throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
+                    var x = areaStart + (boxWidth - line.Width) / 2;
+                    var (left, right, ascent, descent) = MeasureInk(line, x);
+                    if (left < -Epsilon || right > options.PageWidth + Epsilon)
+                        throw Geometry(index, name, "extends beyond the page-edge clearance");
+                    var baseline = slot switch
+                    {
+                        0 => options.PageHeight - options.MarginTop - ascent,
+                        1 => options.MarginBottom + (options.ContentHeight - ascent - descent) / 2 + descent,
+                        _ => options.MarginBottom + descent,
+                    };
+                    var top = baseline + ascent;
+                    var bottom = baseline - descent;
+                    if (top > options.PageHeight - options.MarginTop + Epsilon || bottom < options.MarginBottom - Epsilon)
+                        throw Geometry(index, name, "margin is too shallow");
+                    staged.Add((name, line, x, baseline, top, bottom));
+                    stagedCommands += commands;
+                }
+                for (var i = 1; i < staged.Count; i++)
+                    if (staged[i].Top + Clearance > staged[i - 1].Bottom + Epsilon)
+                        throw Geometry(index, staged[i - 1].Name + "/" + staged[i].Name, "overlapping regions");
+                foreach (var entry in staged)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                    AppendLine(entry.Line, entry.X, entry.Baseline, page.Runs, Charge, cancellation, kind: RunKind.Artifact);
+                }
+            }
 
             void AppendBand((string Name, PdfPageText? Text)[] fields, bool topMargin)
             {
@@ -198,12 +325,6 @@ internal static class PageFurnitureLayout
                 foreach (var box in page.PaintBoxes)
                     if (box.CommandCount > 0)
                         CheckBody(options.PageHeight - box.Top, options.PageHeight - box.Top - box.Height);
-                void Charge(int count, int sourceOffset)
-                {
-                    if (count > options.MaxDisplayCommands - displayCommands)
-                        throw new FactsPdfException("FPDF1401", "PDF display command limit exceeded.");
-                    displayCommands += count;
-                }
                 foreach (var entry in staged)
                 {
                     cancellation.ThrowIfCancellationRequested();

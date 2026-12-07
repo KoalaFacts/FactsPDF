@@ -2185,7 +2185,7 @@ or inside `@media print`/`all`:
 letter, legal, ledger) with or without `portrait`/`landscape`, an orientation
 alone, or one or two physical lengths. `margin` and its four longhands set
 each side, so margins can differ per side; the body moves, wraps and paginates
-inside them. The six top and bottom margin boxes take strings,
+inside them. All 16 top, bottom, left, right and corner margin boxes take strings,
 `counter(page)`, `counter(pages)` or `none`, with `color`, `font-size`,
 `font-weight` and `font-style` inherited from the html element as in Chrome,
 and render through the structured page furniture; a later
@@ -2194,7 +2194,7 @@ and render through the structured page furniture; a later
 An explicit writer or CLI page size or margin must agree with `@page`, and
 margin boxes cannot be combined with `--page-furniture`, `--page-numbers`,
 `--header-text`, `--footer-text` or their API equivalents: `FPDF1206`. Page
-selectors (`:first`), named pages, corner and side margin boxes fail
+selectors (`:first`), named pages and other `@page` at-rules fail
 `FPDF1204`; other properties `FPDF1201`; other values `FPDF1202`. Page sizes,
 margins and footer placement are within 0.8pt of Chrome printing the same page
 ([contract, precedence and the measured differences](css-stylesheets.md#css-page-paper-margins-and-margin-boxes),
