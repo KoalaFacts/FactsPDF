@@ -7091,7 +7091,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/forms/textarea-appearance-native-horizontal.optional.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-writing-modes/forms/textarea-appearance-native-vlr.optional.html": {

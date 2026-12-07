@@ -4002,7 +4002,7 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_flex-none-wrappable-content.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_flex-none.html": {
       "outcome": "same"
@@ -6843,7 +6843,7 @@
       "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-forms/input-no-resizer.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-forms/input-number-base-appearance-rendering.tentative.html": {

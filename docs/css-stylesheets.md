@@ -3818,7 +3818,7 @@ paints or not (an unpainted `div` 350pt wide on a 260pt page area prints at 260/
 (`width:240pt;margin-right:60pt` fits), and nothing inside a box that clips (`overflow:hidden`) or transforms counts beyond
 that box (measured on the Chrome 158 C15 reference pack, `shrink-*` cases). Overflow beyond that is cut off by the page. Page headers, footers and numbers cannot be combined
 with a scaled page (`FPDF1302`). Zero-width spaces, joiners, the word joiner and variation selectors advance nothing and paint
-nothing; a zero-sized image keeps an empty box and paints nothing; supplementary Han (planes 2 and 3), CJK compatibility forms and the enclosed and radical blocks are accepted.
+nothing; a zero-sized image keeps an empty box (painting its own border and background when present, without drawing an image); supplementary Han (planes 2 and 3), CJK compatibility forms and the enclosed and radical blocks are accepted.
 
 **overflow, overflow-x, overflow-y, text-overflow, visibility.** `overflow:hidden|clip` (and `visible`) on a block clips to
 its padding box with a PDF clip path, one region per page the box spans; `clip` beside a visible axis clips one axis. A fixed

@@ -60,9 +60,6 @@ internal static class FormControls
     private const double Border = 2, PushPaddingX = 6, TextPaddingX = 2, PaddingY = 1;
     private const int DefaultSize = 20;
     private const int MaxSize = 512;
-    // Chrome's average character width for the DejaVu faces, measured as 0.6 em for DejaVu Sans where the font's
-    // OS/2 xAvgCharWidth is 0.5068 em.
-    private const double AverageCharacterWidthScale = 1.1838;
 
     // Chrome's native part colours (light scheme): the control border, the accent of a checked control and
     // the background.
@@ -208,7 +205,7 @@ internal static class FormControls
                 if (size > MaxSize)
                     throw new FactsPdfException("FPDF1103", $"A text field size above {MaxSize} is not supported.", offset);
             }
-            var average = AverageCharacterWidth(font, fontPixels);
+            var average = Math.Round(AverageCharacterWidth(font, fontPixels), MidpointRounding.AwayFromZero);
             var maximum = Math.Round((font.XMax1000 - font.XMin1000) / 1000 * fontPixels, MidpointRounding.AwayFromZero);
             var content = Math.Ceiling(size * average + (maximum - average));
             boxWidth = Border * 2 + TextPaddingX * 2 + content;
@@ -354,7 +351,7 @@ internal static class FormControls
         var (font, fontPixels, lineHeight, baseline) = ControlFont(style, options, offset);
         var cols = PositiveInteger(attributes.GetValueOrDefault("cols"), DefaultCols, "cols", offset);
         var rows = PositiveInteger(attributes.GetValueOrDefault("rows"), DefaultRows, "rows", offset);
-        var columns = Math.Ceiling(cols * AverageCharacterWidth(font, fontPixels) * 64 - 0.000001) / 64;
+        var columns = Math.Ceiling(cols * AverageCharacterWidth(font, fontPixels) - 0.000001);
         const double Inset = TextareaBorder + TextareaPadding;
         var boxWidth = 2 * Inset + columns + ScrollbarGutter;
         var boxHeight = 2 * Inset + rows * lineHeight;
@@ -634,12 +631,12 @@ internal static class FormControls
         return new ImageNode(null, style, sized, offset, null, graphic, null, (top + PartSize) * PointsPerPixel);
     }
 
-    // Blink's text-control character width: a multiple of the font's average character width, which for
-    // the supplied TrueType font is derived from OS/2 xAvgCharWidth.
+    // Blink's text-control character width: OS/2 xAvgCharWidth scaled to fontPixels,
+    // falling back to 0.6em when the font has no OS/2 average width.
     private static double AverageCharacterWidth(PdfFont font, double fontPixels)
     {
         return font.AverageCharWidth1000 > 0
-            ? font.AverageCharWidth1000 / 1000 * AverageCharacterWidthScale * fontPixels : 0.6 * fontPixels;
+            ? font.AverageCharWidth1000 / 1000 * fontPixels : 0.6 * fontPixels;
     }
 
     // A rounded rectangle as four lines and four corner curves, clockwise from the left edge's top end.

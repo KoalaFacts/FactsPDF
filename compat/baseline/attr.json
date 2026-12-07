@@ -60,9 +60,8 @@
       "inert": true
     },
     "attr.alpha/input": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.alt/applet": {
       "outcome": "refused",
@@ -222,9 +221,8 @@
       "blocked": "FPDF1102"
     },
     "attr.colorspace/input": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.cols/frameset": {
       "outcome": "refused",
@@ -239,14 +237,12 @@
       "message": "Every table row must cover the table's column count."
     },
     "attr.command/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.commandfor/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.compact/dir": {
       "outcome": "refused",
@@ -320,14 +316,12 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'dirname' is not supported.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "attr.disabled/button": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'disabled' is not supported.",
-      "blocked": "differs"
+      "message": "Attribute 'disabled' is not supported."
     },
     "attr.download/a": {
       "outcome": "refused",
@@ -370,34 +364,28 @@
       "inert": true
     },
     "attr.form/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.formaction/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.formenctype/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.formmethod/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.formnovalidate/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.formtarget/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.frame/table": {
       "outcome": "refused",
@@ -544,9 +532,8 @@
       "inert": true
     },
     "attr.list/input": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.loading/iframe": {
       "outcome": "same",
@@ -591,13 +578,11 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'max' is not supported.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "attr.maxlength/input": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.media/link": {
       "outcome": "refused",
@@ -614,20 +599,17 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'min' is not supported.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "attr.minlength/input": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.multiple/input": {
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'multiple' is not supported.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "attr.muted/audio": {
       "outcome": "same",
@@ -695,9 +677,8 @@
       "inert": true
     },
     "attr.pattern/input": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.ping/a": {
       "outcome": "refused",
@@ -707,8 +688,7 @@
       "blocked": "FPDF1103"
     },
     "attr.placeholder/input": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "differs"
     },
     "attr.playsinline/video": {
       "outcome": "same",
@@ -720,14 +700,12 @@
       "message": "Attribute 'popover' is not supported."
     },
     "attr.popovertarget/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.popovertargetaction/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.poster/video": {
       "outcome": "refused",
@@ -751,9 +729,8 @@
       "blocked": "FPDF1102"
     },
     "attr.readonly/input": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.referrerpolicy/a": {
       "outcome": "refused",
@@ -770,9 +747,8 @@
       "blocked": "FPDF1103"
     },
     "attr.required/input": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.rev/a": {
       "outcome": "refused",
@@ -826,8 +802,7 @@
       "blocked": "FPDF1102"
     },
     "attr.selected/option": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "attr.shadowrootclonable/template": {
       "outcome": "same",
@@ -914,8 +889,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'step' is not supported.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "attr.style/global": {
       "outcome": "same"
@@ -974,9 +948,8 @@
       "inert": true
     },
     "attr.value/button": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "attr.valuetype/param": {
       "outcome": "refused",
@@ -1012,9 +985,11 @@
       "blocked": "FPDF1102"
     },
     "attr.wrap/textarea": {
-      "outcome": "differs",
+      "outcome": "refused",
+      "code": "FPDF1302",
+      "message": "A textarea line wider than its cols wraps in Chrome, which is not supported yet; raise cols or break the line.",
       "inert": true,
-      "blocked": "differs"
+      "blocked": "FPDF1302"
     },
     "attr.writingsuggestions/global": {
       "outcome": "same",

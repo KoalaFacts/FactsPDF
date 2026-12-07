@@ -767,8 +767,9 @@ same way (see the next section).
 `button`, `input` and `input type=hidden` print as Chrome's native controls instead of failing `FPDF1102`.
 A control is an atomic inline box: a vector rounded rectangle (inset 0.5px, radius 2px) filled and stroked
 1px #767676, with the label, value or placeholder as ordinary text on top, sitting on the text baseline.
-Chrome's metrics (probed with DejaVu faces): a push button is 16px wider than its text, a text field's
-content box is `size * avg + (max - avg)` wide (`size` 20 by default, an invalid value falls back to 20), and both are 6px taller than one
+Chrome's metrics: buttons and controls inherit `sans-serif` (and `textarea` `monospace`) from the user-agent
+stylesheet, a push button is 16px wider than its text, a text field's
+content box is `size * round(avg) + (max - round(avg))` wide using `OS/2` `xAvgCharWidth` (`size` 20 by default, an invalid value falls back to 20), and both are 6px taller than one
 `line-height:normal` line. Button fill is #efefef, text-field fill white with a 0.75-alpha stroke, a placeholder #757575.
 Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), submit, reset, button, hidden,
 checkbox and radio, with `value`, `placeholder`, `size`, `name`, `checked`, `readonly` (a read-only field paints like an

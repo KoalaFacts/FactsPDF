@@ -12464,16 +12464,16 @@
       "outcome": "same"
     },
     "wpt/css/css-text/word-break/word-break-break-all-inline-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/word-break/word-break-break-all-inline-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/word-break/word-break-break-all-inline-004.tentative.html": {
       "outcome": "differs"
     },
     "wpt/css/css-text/word-break/word-break-break-all-inline-005.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/word-break/word-break-break-all-inline-006.html": {
       "outcome": "differs"
@@ -12550,7 +12550,7 @@
       "message": "No supplied font contains U+4E2D."
     },
     "wpt/css/css-text/word-break/word-break-keep-all-063.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/word-break/word-break-keep-all-u002d.html": {
       "outcome": "same"

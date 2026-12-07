@@ -216,8 +216,10 @@ internal sealed partial class TagPlan
             for (var i = 0; i < page.Images.Count; i++)
             {
                 var element = structure.Find(page.Images[i].SourceOffset);
-                // Only an img or svg is a figure; paint with another source (the details disclosure triangle) is decoration.
-                imageNodes[imageBases[p] + i] = element < 0 || structure.Role(element) != StructureRole.Figure ? ArtifactNode
+                // Only an img or svg is a figure; paint with another source (the details disclosure triangle) or
+                // a decoration-only zero-sized image is decoration.
+                imageNodes[imageBases[p] + i] = page.Images[i].Image is null && page.Images[i].Vector is null
+                    || element < 0 || structure.Role(element) != StructureRole.Figure ? ArtifactNode
                     : NodeOfHolder(structure.Holder(element));
             }
 

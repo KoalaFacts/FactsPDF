@@ -238,8 +238,7 @@
     "selector.required/match": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": ":required on a form control is not supported.",
-      "blocked": "differs"
+      "message": ":required on a form control is not supported."
     },
     "selector.right/match": {
       "outcome": "refused",

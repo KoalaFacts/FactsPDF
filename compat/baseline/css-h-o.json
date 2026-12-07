@@ -496,7 +496,7 @@
       "outcome": "same"
     },
     "css.height/replaced__box-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.height/replaced__generic": {
       "outcome": "same",
@@ -4563,7 +4563,7 @@
       "outcome": "same"
     },
     "css.inline-size/replaced__box-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.inline-size/replaced__generic": {
       "outcome": "same",
@@ -21323,7 +21323,7 @@
       "inert": true
     },
     "css.max-block-size/replaced__box-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.max-block-size/replaced__generic": {
       "outcome": "same",
@@ -21649,7 +21649,7 @@
       "inert": true
     },
     "css.max-height/replaced__box-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.max-height/replaced__generic": {
       "outcome": "same",
@@ -21953,7 +21953,7 @@
       "inert": true
     },
     "css.max-inline-size/replaced__box-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.max-inline-size/replaced__generic": {
       "outcome": "same",
@@ -22619,7 +22619,7 @@
       "inert": true
     },
     "css.max-width/replaced__box-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.max-width/replaced__generic": {
       "outcome": "same",

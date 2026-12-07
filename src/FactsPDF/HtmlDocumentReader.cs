@@ -826,6 +826,16 @@ internal static class HtmlDocumentReader
             // An element that opens no frame has no descendants for a nested counter to serve.
             if (name is "br" or "img" or "svg" or "hr" or "col") counterScopes.Close(stack.Count - 1);
         }
+        Paragraph CreateAnonymousParagraph(int fallbackOffset = -1)
+        {
+            if (FlatCell() && table!.Cell is { } cell)
+                return new Paragraph(cell.Style, cell.SourceOffset);
+            for (var i = stack.Count - 1; i >= 0; i--)
+                if (stack[i].Box is not null || stack[i].FlexItem || stack[i].Name is "body" or "#root")
+                    return new Paragraph(stack[i].Style, stack[i].SourceOffset < 0 && fallbackOffset >= 0 ? fallbackOffset : stack[i].SourceOffset);
+            var top = stack[^1];
+            return new Paragraph(top.Style, top.SourceOffset < 0 && fallbackOffset >= 0 ? fallbackOffset : top.SourceOffset);
+        }
         void Add(string text, TextStyle style, bool lineBreak = false)
         {
             if (suppressed > 0) return;
@@ -848,13 +858,7 @@ internal static class HtmlDocumentReader
             ResumeInlines();
             if (current is null)
             {
-                // Preserve the existing text-layout paragraph style for a
-                // first-inline-run span (including text-align). The retained
-                // BlockNode.Style separately stores the actual containing-box
-                // computed style for future block-aware layout.
-                current = FlatCell() && table!.Cell is { } cell
-                    ? new Paragraph(cell.Style, cell.SourceOffset)
-                    : new Paragraph(stack[^1].Style, stack[^1].SourceOffset);
+                current = CreateAnonymousParagraph();
                 anonymous = true;
             }
             // Keep is a block hint, never part of glyph-run coalescing.
@@ -963,9 +967,7 @@ internal static class HtmlDocumentReader
             ResumeInlines();
             if (current is null)
             {
-                current = FlatCell() && table!.Cell is { } cell
-                    ? new Paragraph(cell.Style, cell.SourceOffset)
-                    : new Paragraph(parentStyle, stack[^1].SourceOffset < 0 ? offset : stack[^1].SourceOffset);
+                current = CreateAnonymousParagraph(offset);
                 anonymous = true;
             }
             current.Runs.Add(new InlineImageRun(node, parentStyle.KeepWithNext ? parentStyle with { KeepWithNext = false } : parentStyle));
@@ -1030,9 +1032,7 @@ internal static class HtmlDocumentReader
             ResumeInlines();
             if (current is null)
             {
-                current = FlatCell() && table!.Cell is { } cell
-                    ? new Paragraph(cell.Style, cell.SourceOffset)
-                    : new Paragraph(parentStyle, stack[^1].SourceOffset < 0 ? offset : stack[^1].SourceOffset);
+                current = CreateAnonymousParagraph(offset);
                 anonymous = true;
             }
             current.Runs.Add(new InlineBlockRun(node, parentStyle.KeepWithNext ? parentStyle with { KeepWithNext = false } : parentStyle));
@@ -1049,9 +1049,7 @@ internal static class HtmlDocumentReader
                 ResumeInlines();
                 if (current is null)
                 {
-                    current = FlatCell() && table!.Cell is { } cell
-                        ? new Paragraph(cell.Style, cell.SourceOffset)
-                        : new Paragraph(stack[^1].Style, stack[^1].SourceOffset);
+                    current = CreateAnonymousParagraph();
                     anonymous = true;
                     box.OpenedParagraph = true;
                 }

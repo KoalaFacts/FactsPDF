@@ -37291,7 +37291,7 @@
       "outcome": "same"
     },
     "css.width/replaced__box-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.width/replaced__generic": {
       "outcome": "same",
