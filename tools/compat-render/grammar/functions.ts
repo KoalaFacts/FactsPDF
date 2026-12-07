@@ -152,7 +152,7 @@ export function generateFunctionCases(spec: CssSpecData): {
     const baseStyle = isGrid
       ? `display:grid;width:160pt;border:1pt solid #444;${extraBase}`
       : isTransform
-        ? `width:100pt;height:40pt;padding:6pt;margin:48pt;border:1pt solid #444;background:#e8eef8;counter-reset:item 1;${extraBase}`
+        ? `width:120pt;height:48pt;padding:6pt;margin:48pt;border:1pt solid #444;background:#e8eef8;counter-reset:item 1;${extraBase}`
         : `width:120pt;height:48pt;padding:6pt;border:1pt solid #444;background:#e8eef8;counter-reset:item 1;${extraBase}`;
     const rule = isPseudoContent
       ? `.target::before{${sample.prop}:${sample.value};color:#b02040}`
