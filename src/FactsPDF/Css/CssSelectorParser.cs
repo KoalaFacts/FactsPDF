@@ -149,7 +149,7 @@ internal static class CssSelectorParser
     }
 
     // Pseudo-classes no printed page can satisfy: user actions, focus, links already visited, the URL fragment
-    // target, fullscreen and modal state, open popovers, dialogs and details, media playback, interaction-driven
+    // target, fullscreen and modal state, open popovers and dialogs, media playback, interaction-driven
     // form validity, autofill, the shadow tree and custom element states, view transitions, and the states of
     // scrollbar parts. The form states in the list are matched by CssElementState.FormState before this set is
     // read; they stay here for the pseudo-classes written after a pseudo-element, which never match.
@@ -517,7 +517,7 @@ internal static class CssSelectorParser
                     "read-write" => new(CssPseudoKind.ReadWrite),
                     "defined" => new(CssPseudoKind.Always),
                     "enabled" or "disabled" or "checked" or "required" or "optional" or "valid" or "invalid" or "default"
-                        or "indeterminate" or "placeholder-shown" => new(CssPseudoKind.FormState, Text: name),
+                        or "indeterminate" or "placeholder-shown" or "open" => new(CssPseudoKind.FormState, Text: name),
                     _ when NeverMatching.Contains(name) => new(CssPseudoKind.Never),
                     _ => throw Invalid($"Unknown pseudo-class ':{ident.Token.Value}'.", colon)
                 };

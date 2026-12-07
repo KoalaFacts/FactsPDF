@@ -770,7 +770,7 @@ A control is an atomic inline box: a vector rounded rectangle (inset 0.5px, radi
 Chrome's metrics: buttons and controls inherit `sans-serif` (and `textarea` `monospace`) from the user-agent
 stylesheet, a push button is 16px wider than its text, a text field's
 content box is `size * round(avg) + (max - round(avg))` wide using `OS/2` `xAvgCharWidth` (`size` 20 by default, an invalid value falls back to 20), and both are 6px taller than one
-`line-height:normal` line. Button fill is #efefef, text-field fill white with a 0.75-alpha stroke, a placeholder #757575.
+`line-height:normal` line. Button fill is #efefef, text-field fill white with an opaque #767676 stroke, a placeholder #757575.
 Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), submit, reset, button, hidden,
 checkbox and radio, with `value`, `placeholder`, `size`, `name`, `checked`, `readonly` (a read-only field paints like an
 editable one) and the other attributes that change nothing on paper. Fails explicitly:
@@ -799,7 +799,7 @@ box with Chrome's coordinates relative to the control's origin (`SelectTextareaG
 
 - **select** (13.3333px like the other controls): `ceil(widest option) + 22` px wide (1px border, 4px start padding,
   Chrome's 16px arrow box) and one `line-height:normal` line plus 4px tall; a white rounded rectangle (inset 0.5px,
-  radius 2px) stroked as a hairline (line width 0) in #767676 at 0.75 alpha, and a 2px chevron in the text colour from
+  radius 2px) stroked 1px in opaque #767676, and a 2px chevron in the text colour from
   `(W-13, floor(H/2)-2)` 4px down and up again, 8px wide. The shown option is the last one with `selected`, otherwise
   the first that is not disabled; its label (the `label` attribute or the collapsed text) starts 5px in on the select's
   baseline. Fails: `multiple` or `size` above 1 (a list box, whose scrollbar arrows Chrome draws with a system font),
@@ -807,11 +807,12 @@ box with Chrome's coordinates relative to the control's origin (`SelectTextareaG
   options with text (`FPDF1101`), option fonts, letter or word spacing or `text-transform` (they change Chrome's width;
   a universal `font-family` is accepted) and the usual author box styling and `line-height` (`FPDF1201`).
 - **textarea** (13.3333px, `font-family:monospace` from the user-agent sheet, which like `pre` keeps the supplied font):
-  `cols * avg` (ceiled to 1/64px) plus the 15px scrollbar gutter, plus 1px border and 2px padding a side, by `rows`
-  lines (20 and 2 by default); painted like the select with Chrome's resize grip (two black and two white hairline
-  diagonals at 0.45 alpha, 3px from the bottom-right corner). The text keeps its spaces and line breaks (the newline
-  right after the start tag is dropped; `textarea` is RCDATA, so markup inside is text); text starts 3px in and the box's
-  baseline is its first line's; an empty textarea shows its `placeholder` in #757575. Fails: more lines than `rows`
+  `cols * avg` (ceiled to whole px) plus the 15px scrollbar gutter, plus 1px border and 2px padding a side, by `rows`
+  lines (20 and 2 by default); painted like the select (1px opaque #767676 border) with Chrome's resize grip (two black
+  and two white 1px diagonals at 0.6 alpha, 3px from the bottom-right corner). The text keeps its spaces and line breaks
+  (the newline right after the start tag is dropped; `textarea` is RCDATA, so markup inside is text); text starts 3px
+  in and the box's baseline is its bottom margin edge; an empty textarea shows its `placeholder` in #757575. Fails:
+  more lines than `rows`
   (a scrollbar) and a line wider than `cols` (it would wrap) (`FPDF1302`), tabs, `disabled` and `cols`/`rows` above 1000
   (`FPDF1103`), author box styling (`FPDF1201`), `:placeholder-shown` on a textarea with a placeholder (`FPDF1203`).
 - **meter** and **progress**, at the measured 16px font size: 5em and 10em by 1em boxes aligned by the user-agent
