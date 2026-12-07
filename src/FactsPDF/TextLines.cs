@@ -677,7 +677,8 @@ internal static class TextLines
             return previous.Scalar == 32 ? !previous.Style.NoWrap : !(previous.Style.NoWrap && all[following].Style.NoWrap);
         }
 
-        // The advance of a glyph at offset x of its line; a tab runs to the next tab stop.
+        // The advance of a glyph at offset x of its line; a tab runs to the next tab stop
+        // (skipping to the following stop when less than half a space remains, as Blink does).
         private static double Advance(Glyph glyph, double x)
         {
             if (glyph.Scalar != 9) return glyph.Width;
@@ -685,7 +686,9 @@ internal static class TextLines
             var space = style.FontSize * glyph.Width1000 / 1000 + style.LetterSpacing + style.WordSpacing;
             var stop = style.TabSizeIsLength ? -style.TabSize : style.TabSize * space;
             if (!(stop > 0)) return 0;
-            return stop - x % stop;
+            var advance = stop - x % stop;
+            if (advance < space * 0.5) advance += stop;
+            return advance;
         }
 
         // Fills `current` with the next line and returns whether it ended at a soft wrap.
@@ -1252,9 +1255,9 @@ internal static class TextLines
                         ? align.Shift / 100 * LineHeight(box.Style, FontRoles.Chain(options, FontRoles.Role(box.Style), box.SourceOffset))
                         : align.Shift;
                 case InlineAlignKind.TextTop:
-                    return FontBoxRounded(box.ParentStyle, box.SourceOffset).Ascent - FontBoxRounded(box.Style, box.SourceOffset).Ascent;
+                    return FontBoxRounded(box.ParentStyle, box.SourceOffset).Ascent - Metrics(box.Style, box.SourceOffset).Ascent;
                 case InlineAlignKind.TextBottom:
-                    return FontBoxRounded(box.Style, box.SourceOffset).Descent - FontBoxRounded(box.ParentStyle, box.SourceOffset).Descent;
+                    return Metrics(box.Style, box.SourceOffset).Descent - FontBoxRounded(box.ParentStyle, box.SourceOffset).Descent;
                 case InlineAlignKind.Middle:
                 {
                     var (ascent, descent) = Metrics(box.Style, box.SourceOffset);

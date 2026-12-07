@@ -191,4 +191,17 @@ public sealed class CssMathTests
     [Test]
     public void MathInsideTheFontShorthandFailsExplicitly()
         => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf("<p style='font:calc(10pt + 2pt) serif'>A</p>"))!.Code, Is.EqualTo("FPDF1202"));
+
+    [Test]
+    public void MathFunctionsWorkOnCounterGridAndTabSize()
+    {
+        Assert.That(Pdf("<style>.c::before{content:counter(item)}</style><div class='c' style='counter-reset:item calc(1 + 2)'>A</div>"),
+            Is.EqualTo(Pdf("<style>.c::before{content:counter(item)}</style><div class='c' style='counter-reset:item 3'>A</div>")));
+        Assert.That(Pdf("<div style='display:grid;grid-template-columns:40pt 40pt'><div style='grid-column:calc(1 + 1)'>A</div><div>B</div></div>"),
+            Is.EqualTo(Pdf("<div style='display:grid;grid-template-columns:40pt 40pt'><div style='grid-column:2'>A</div><div>B</div></div>")));
+        Assert.That(Pdf("<div style='white-space:pre;tab-size:calc(1 + 2)'>a\tb</div>"),
+            Is.EqualTo(Pdf("<div style='white-space:pre;tab-size:3'>a\tb</div>")));
+        Assert.That(Pdf("<div style='white-space:pre;tab-size:calc(-1)'>a\tb</div>"),
+            Is.EqualTo(Pdf("<div style='white-space:pre;tab-size:0'>a\tb</div>")));
+    }
 }

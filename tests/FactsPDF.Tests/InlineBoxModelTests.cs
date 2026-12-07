@@ -219,4 +219,18 @@ public sealed class InlineBoxModelTests
         Assert.That(padding, Does.Contain("1 0 0 rg 23 "));
         Assert.That(padding, Does.Contain(" 16 "));
     }
+
+    [Test]
+    public void TextTopAndTextBottomAlignChildInlineBoxIncludingHalfLeading()
+    {
+        // Parent 20pt (normal 28px = 21pt? Actually FontFixture 1.2 * 20 = 24pt? Check: 20pt font has 16pt ascent rounded to 21px = 15.75pt).
+        // Child 10pt with normal line-height (14px = 10.5pt) has 1px half-leading, so shifting by inline-box ascent/descent
+        // differs cleanly from font-box ascent/descent by that half-leading.
+        var runsTop = Layout("<p style='font-size:20pt'>A<span style='font-size:10pt;vertical-align:text-top'>B</span></p>")[0].Runs.OrderBy(r => r.X).ToArray();
+        var runsBottom = Layout("<p style='font-size:20pt'>A<span style='font-size:10pt;vertical-align:text-bottom'>B</span></p>")[0].Runs.OrderBy(r => r.X).ToArray();
+        // Child inline-box ascent/descent = (10*0.8 + halfLeading, 10*0.2 + halfLeading); at normal line-height (14px = 10.5pt) and font-box (8+2 = 10pt), halfLeading = 0.25pt.
+        // Parent 20pt rounded font box: round(20 * 4/3 * 0.8) = 21px = 15.75pt ascent, round(20 * 4/3 * 0.2) = 5px = 3.75pt descent.
+        Assert.That(runsTop[1].Baseline - runsTop[0].Baseline, Is.EqualTo(15.75 - 8.25).Within(0.01));
+        Assert.That(runsBottom[1].Baseline - runsBottom[0].Baseline, Is.EqualTo(2.25 - 3.75).Within(0.01));
+    }
 }

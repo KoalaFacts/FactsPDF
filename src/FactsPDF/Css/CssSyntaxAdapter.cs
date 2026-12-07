@@ -108,7 +108,8 @@ internal static class CssSyntaxAdapter
                     CompileAll(node, budget, fixedOrder, output);
                     continue;
                 }
-                if (name == "tab-size" && !(node.Values.Count == 1 && node.Values[0] is CssTokenComponent { Token: var tabToken }
+                if (name == "tab-size" && !CssVariables.ContainsVar(node.Values) && !CssMath.Contains(node.Values)
+                    && !(node.Values.Count == 1 && node.Values[0] is CssTokenComponent { Token: var tabToken }
                     && (tabToken.Kind is CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Dimension
                         || tabToken.Kind == CssSyntaxTokenKind.Ident && Wide(tabToken.Value.ToLowerInvariant()))))
                     throw new FactsPdfException("FPDF1202", "tab-size supports only a non-negative number or length.", node.Span.Start);
@@ -127,6 +128,7 @@ internal static class CssSyntaxAdapter
                 if (CssVariables.ContainsVar(node.Values))
                 {
                     CssVariables.ValidateReferences(node.Values);
+                    if (name is "counter-reset" or "counter-increment" or "counter-set") budget.UsesCounters = true;
                     budget.UsesVariables = true;
                     output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
                         budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
@@ -189,6 +191,7 @@ internal static class CssSyntaxAdapter
                         throw new FactsPdfException("FPDF1202",
                             "Math functions are not supported inside the font shorthand; write font-size and line-height separately.", node.Span.Start);
                     _ = CssMath.Resolve(node.Values, new(12, 12, 600, 800, name is "font-size" or "line-height" ? 12 : null), name);
+                    if (name is "counter-reset" or "counter-increment" or "counter-set") budget.UsesCounters = true;
                     budget.UsesVariables = true;
                     output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
                         budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
