@@ -3047,18 +3047,18 @@
     },
     "wpt/css/css-multicol/multicol-span-all-rule-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-multicol/multicol-span-auto-size-in-vertical-writing-mode-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-multicol/multicol-span-auto-size-in-vertical-writing-mode-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-multicol/multicol-span-float-001.xht": {
       "outcome": "refused",
@@ -3153,12 +3153,12 @@
     "wpt/css/css-multicol/multicol-zero-height-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-multicol/multicol-zero-height-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-multicol/named-page.html": {
       "outcome": "refused",
@@ -4508,8 +4508,8 @@
     },
     "wpt/css/css-overflow/line-clamp/line-clamp-empty-line-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "line-clamp supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-overflow/line-clamp/line-clamp-form-button-001.tentative.html": {
       "outcome": "refused",
@@ -5510,7 +5510,7 @@
     "wpt/css/css-overflow/overflow-inline-block-with-opacity.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-overflow/overflow-negative-margin.html": {
       "outcome": "refused",
@@ -7139,13 +7139,13 @@
     },
     "wpt/css/css-position/position-absolute-center-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-position/position-absolute-center-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-position/position-absolute-center-003.html": {
       "outcome": "refused",
@@ -7189,23 +7189,23 @@
     },
     "wpt/css/css-position/position-absolute-in-inline-005.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-position/position-absolute-in-inline-006.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-position/position-absolute-in-inline-007a.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-position/position-absolute-in-inline-007b.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-position/position-absolute-in-inline-008a.html": {
       "outcome": "refused",
@@ -7219,8 +7219,8 @@
     },
     "wpt/css/css-position/position-absolute-in-inline-009.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-position/position-absolute-in-inline-010.html": {
       "outcome": "refused",
@@ -7229,8 +7229,8 @@
     },
     "wpt/css/css-position/position-absolute-in-inline-011.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-position/position-absolute-in-inline-012.html": {
       "outcome": "refused",
@@ -8349,8 +8349,8 @@
     },
     "wpt/css/css-ruby/break-within-bases/basic.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-ruby/break-within-bases/no-break-opportunity-at-end.html": {
       "outcome": "refused",
@@ -8359,8 +8359,8 @@
     },
     "wpt/css/css-ruby/break-within-bases/nowrap.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported.",
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby.",
       "inert": true
     },
     "wpt/css/css-ruby/collapse-trailing-whitespace.html": {

@@ -373,13 +373,13 @@
     },
     "wpt/css/css-align/baseline-rules/grid-item-input-type-number.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-align/baseline-rules/grid-item-input-type-text.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-align/baseline-rules/inline-table-inline-block-baseline-vert-rl-export.tentative.html": {
       "outcome": "refused",
@@ -498,7 +498,7 @@
     "wpt/css/css-align/content-distribution/place-content-shorthand-007.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "message": "CSS box property 'background' is only supported on block elements."
     },
     "wpt/css/css-align/distribution-values/space-evenly-001.html": {
       "outcome": "refused",
@@ -731,8 +731,8 @@
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-007.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-008.html": {
       "outcome": "refused",
@@ -1684,13 +1684,13 @@
     },
     "wpt/css/css-backgrounds/background-gradient-interpolation-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-background-clip' is not supported."
+      "code": "FPDF1202",
+      "message": "background-clip supports border-box, padding-box and content-box; 'text' is not rendered."
     },
     "wpt/css/css-backgrounds/background-gradient-interpolation-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-background-clip' is not supported."
+      "code": "FPDF1202",
+      "message": "background-clip supports border-box, padding-box and content-box; 'text' is not rendered."
     },
     "wpt/css/css-backgrounds/background-gradient-subpixel-fills-area.html": {
       "outcome": "refused",
@@ -5491,8 +5491,8 @@
     },
     "wpt/css/css-break/background-image-000.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token."
     },
     "wpt/css/css-break/background-image-001.html": {
       "outcome": "refused",
@@ -5697,23 +5697,23 @@
     },
     "wpt/css/css-break/box-decoration-break-clone-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/box-decoration-break-clone-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/box-decoration-break-clone-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/box-decoration-break-clone-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/box-decoration-break-clone-005.tentative.html": {
       "outcome": "refused",
@@ -5883,22 +5883,22 @@
     "wpt/css/css-break/box-shadow-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/box-shadow-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/box-shadow-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/box-shadow-005.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/br-clear-all.html": {
       "outcome": "refused",
@@ -6025,7 +6025,7 @@
     "wpt/css/css-break/break-inside-avoid-min-block-size-1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/break-inside-avoid-min-block-size-2.html": {
       "outcome": "refused",
@@ -6213,22 +6213,22 @@
     "wpt/css/css-break/flexbox/flex-item-content-overflow-001a.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/flexbox/flex-item-content-overflow-001b.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/flexbox/flex-item-content-overflow-002a.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/flexbox/flex-item-content-overflow-002b.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/flexbox/flex-item-content-overflow-003.html": {
       "outcome": "refused",
@@ -6482,13 +6482,13 @@
     },
     "wpt/css/css-break/flexbox/multi-line-column-flex-fragmentation-046.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-break/flexbox/multi-line-column-flex-fragmentation-047.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/flexbox/multi-line-column-flex-fragmentation-048.html": {
       "outcome": "refused",
@@ -6826,13 +6826,13 @@
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-056.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-057.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-058.html": {
       "outcome": "refused",
@@ -6905,14 +6905,12 @@
       "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-072.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-073.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-074.html": {
       "outcome": "refused",
@@ -7033,8 +7031,8 @@
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-092.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-093.html": {
       "outcome": "refused",
@@ -7283,8 +7281,8 @@
     },
     "wpt/css/css-break/flexbox/single-line-column-flex-fragmentation-045.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/flexbox/single-line-column-flex-fragmentation-046.html": {
       "outcome": "refused",
@@ -7362,9 +7360,7 @@
       "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/flexbox/single-line-column-flex-fragmentation-061.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-break/flexbox/single-line-column-flex-fragmentation-062.html": {
       "outcome": "refused",
@@ -7383,13 +7379,13 @@
     },
     "wpt/css/css-break/flexbox/single-line-column-flex-fragmentation-065-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1302",
+      "message": "A flex or grid row with an image or table item does not fit the rest of the page; Chrome would split the row between pages, which is supported only for rows of block and text items."
     },
     "wpt/css/css-break/flexbox/single-line-column-flex-fragmentation-066-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1302",
+      "message": "A flex or grid item holds a forced page break or is taller than the largest PDF page; such items are not supported."
     },
     "wpt/css/css-break/flexbox/single-line-column-flex-fragmentation-067.html": {
       "outcome": "refused",
@@ -7600,8 +7596,8 @@
     },
     "wpt/css/css-break/flexbox/single-line-row-flex-fragmentation-031.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/flexbox/single-line-row-flex-fragmentation-032.html": {
       "outcome": "refused",
@@ -7670,13 +7666,13 @@
     },
     "wpt/css/css-break/flexbox/single-line-row-flex-fragmentation-045-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1302",
+      "message": "A flex or grid row with an image or table item does not fit the rest of the page; Chrome would split the row between pages, which is supported only for rows of block and text items."
     },
     "wpt/css/css-break/flexbox/single-line-row-flex-fragmentation-046-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1302",
+      "message": "A flex or grid item holds a forced page break or is taller than the largest PDF page; such items are not supported."
     },
     "wpt/css/css-break/flexbox/single-line-row-flex-fragmentation-047.html": {
       "outcome": "refused",
@@ -8368,8 +8364,8 @@
     },
     "wpt/css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-011.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-012.html": {
       "outcome": "refused",
@@ -9311,8 +9307,8 @@
     },
     "wpt/css/css-break/monolithic-with-overflow.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/oof-in-self-collapsing-block-001.html": {
       "outcome": "refused",
@@ -9965,8 +9961,8 @@
     },
     "wpt/css/css-break/overflow-clip-000.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-break/overflow-clip-001.html": {
       "outcome": "refused",
@@ -10713,8 +10709,8 @@
     },
     "wpt/css/css-break/table/table-col-paint-htb-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "wpt/css/css-break/table/table-col-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -10734,7 +10730,7 @@
     "wpt/css/css-break/table/table-collapsed-borders-paint-htb-ltr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-collapsed-borders-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -10749,67 +10745,67 @@
     "wpt/css/css-break/table/table-fragmentation-001a-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-fragmentation-001b-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-fragmentation-001c-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/table/table-fragmentation-001d-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/table/table-fragmentation-002a-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-fragmentation-002b-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-fragmentation-002c-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/table/table-fragmentation-002d-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/table/table-fragmentation-003a-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-fragmentation-003b-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-fragmentation-003c-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/table/table-fragmentation-003d-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/table/table-grid-paint-htb-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "wpt/css/css-break/table/table-grid-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -10838,8 +10834,8 @@
     },
     "wpt/css/css-break/table/table-row-paint-htb-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "wpt/css/css-break/table/table-row-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -10858,8 +10854,8 @@
     },
     "wpt/css/css-break/table/table-section-paint-htb-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "wpt/css/css-break/table/table-section-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -10989,7 +10985,7 @@
     "wpt/css/css-break/transform-000.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "position:relative inside a flex or grid item is not supported."
     },
     "wpt/css/css-break/transform-001.html": {
       "outcome": "refused",
@@ -11004,7 +11000,7 @@
     "wpt/css/css-break/transform-003.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "position:relative inside a flex or grid item is not supported."
     },
     "wpt/css/css-break/transform-004.html": {
       "outcome": "refused",

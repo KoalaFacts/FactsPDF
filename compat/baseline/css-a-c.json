@@ -9803,384 +9803,258 @@
     },
     "css.block-size/block__anchor-size__anchor-size-width": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/block__auto__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/block__box-size__0": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/block__box-size__0px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.block-size/block__box-size__100": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/block__box-size__12px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2ch": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2cm": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2em": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2ex": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2in": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/block__box-size__2mm": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2pc": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2pt": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2q": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2rem": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2vh": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2vmax": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2vmin": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__2vw": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__box-size__50": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/block__box-size__contain": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Box length must be a finite decimal.",
       "inert": true
     },
     "css.block-size/block__box-size__min-content": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
       "inert": true
     },
     "css.block-size/block__box-size__stretch": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "Box length must be a finite decimal.",
+      "inert": true
     },
     "css.block-size/block__generic__calc-8px-4px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__generic__clamp-4px-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/block__generic__max-8px-16px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__generic__min-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/flex-item__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/flex-item__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/flex-item__box-size": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "differs",
+      "blocked": "differs"
     },
     "css.block-size/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/grid-item__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/grid-item__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/grid-item__box-size": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.block-size/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/inherited__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/inherited__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/inherited__box-size": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.block-size/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/inline__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/inline__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/inline__box-size": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/list-item__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/list-item__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/list-item__box-size": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.block-size/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/overridden__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "inert": true
     },
     "css.block-size/overridden__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/overridden__box-size": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.block-size/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/page-break__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/page-break__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/page-break__box-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "blocked": "FPDF1201"
+      "code": "FPDF1302",
+      "message": "Fixed-height report panel cannot span pages.",
+      "blocked": "FPDF1302"
     },
     "css.block-size/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/page__anchor-size": {
       "outcome": "refused",
@@ -10209,76 +10083,60 @@
     },
     "css.block-size/replaced__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "css.block-size/replaced__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "css.block-size/replaced__box-size": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "differs"
     },
     "css.block-size/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/table-cell__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/table-cell__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.block-size/table-cell__box-size": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.block-size/table__anchor-size": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
       "inert": true
     },
     "css.block-size/table__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows.",
       "inert": true
     },
     "css.block-size/table__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.block-size/table__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported.",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -17085,178 +16943,114 @@
       "outcome": "same"
     },
     "css.border-end-end-radius/block__border-radius__0px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-end-radius/block__border-radius__12px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-end-radius/block__border-radius__2pc": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-end-radius/block__border-radius__2pt": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-end-radius/block__generic__calc-8px-4px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-end-radius/block__generic__clamp-4px-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-end-radius/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/block__generic__max-8px-16px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-end-radius/block__generic__min-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-end-radius/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.border-end-end-radius/flex-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-end-radius/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/grid-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-end-radius/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/inherited__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-end-radius/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/inline__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-end-end-radius/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-end-end-radius/list-item__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-end-end-radius/list-item__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-end-end-radius/overridden__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/page-break__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-end-radius/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-end-radius/page__border-radius": {
       "outcome": "refused",
@@ -17275,202 +17069,138 @@
     "css.border-end-end-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-end-end-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-end-end-radius/table-cell__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-end-end-radius/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/block__border-radius__0px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-start-radius/block__border-radius__12px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-start-radius/block__border-radius__2pc": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-start-radius/block__border-radius__2pt": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-start-radius/block__generic__calc-8px-4px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-start-radius/block__generic__clamp-4px-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-start-radius/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/block__generic__max-8px-16px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-start-radius/block__generic__min-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-end-start-radius/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.border-end-start-radius/flex-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-start-radius/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/grid-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-start-radius/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/inherited__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-start-radius/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/inline__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/list-item__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/list-item__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/overridden__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/page-break__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-end-start-radius/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-end-start-radius/page__border-radius": {
       "outcome": "refused",
@@ -17489,26 +17219,26 @@
     "css.border-end-start-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/table-cell__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-end-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -24377,178 +24107,114 @@
       "inert": true
     },
     "css.border-start-end-radius/block__border-radius__0px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-end-radius/block__border-radius__12px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-end-radius/block__border-radius__2pc": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-end-radius/block__border-radius__2pt": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-end-radius/block__generic__calc-8px-4px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-end-radius/block__generic__clamp-4px-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-end-radius/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/block__generic__max-8px-16px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-end-radius/block__generic__min-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-end-radius/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.border-start-end-radius/flex-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-end-radius/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/grid-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-end-radius/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/inherited__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-end-radius/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/inline__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-start-end-radius/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-start-end-radius/list-item__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-start-end-radius/list-item__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-start-end-radius/overridden__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/page-break__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-end-radius/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-end-radius/page__border-radius": {
       "outcome": "refused",
@@ -24567,202 +24233,138 @@
     "css.border-start-end-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-start-end-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-start-end-radius/table-cell__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-start-end-radius/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-end-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/block__border-radius__0px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-start-radius/block__border-radius__12px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-start-radius/block__border-radius__2pc": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-start-radius/block__border-radius__2pt": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-start-radius/block__generic__calc-8px-4px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-start-radius/block__generic__clamp-4px-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-start-radius/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/block__generic__max-8px-16px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-start-radius/block__generic__min-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported."
+      "outcome": "same"
     },
     "css.border-start-start-radius/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.border-start-start-radius/flex-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-start-radius/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/grid-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-start-radius/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/inherited__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-start-radius/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/inline__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/list-item__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/list-item__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/overridden__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/page-break__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.border-start-start-radius/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.border-start-start-radius/page__border-radius": {
       "outcome": "refused",
@@ -24781,26 +24383,26 @@
     "css.border-start-start-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/table-cell__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-start-start-radius' is not supported.",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },

@@ -1405,7 +1405,12 @@ and `margin-block-end:8pt` adds real space below a paragraph or card.
 Each longhand takes **exactly one** value and participates independently in
 normal physical-side cascade, `!important`, `inherit/initial/unset`,
 print and font-relative lengths, box painting, page continuation and strict
-failure restoration. A 40-reference paginated report has a separately
+failure restoration. Under horizontal left-to-right flow, the logical sizing
+properties (`inline-size`, `block-size`, `min-inline-size`, `max-inline-size`,
+`min-block-size`, `max-block-size`), corner radii (`border-start-start-radius`,
+`border-start-end-radius`, `border-end-start-radius`, `border-end-end-radius`)
+and overflow axes (`overflow-inline`, `overflow-block`) also map directly to
+their physical longhands (`CssLogicalAndAlignmentShorthandTests.cs`). A 40-reference paginated report has a separately
 written physical-side [PDF oracle](../examples/report-logical-longhands-oracle.html)
 for the [logical-side example](../examples/report-logical-longhands.html).
 
@@ -2098,7 +2103,9 @@ with flexbox now render: `.cards{display:flex;flex-wrap:wrap;gap:8pt}`,
 `.sidebar{display:flex;flex-direction:column;min-height:200pt}` with a
 `flex-grow:1` body, and `flex-direction:row-reverse` button rows. Every
 `flex-direction` and `flex-wrap` value is laid out by the CSS flexbox
-algorithm: line breaking with the column gap, per-line flexible lengths,
+algorithm (and the legacy `-webkit-*` flex, alignment, corner-radius, background-layer,
+`transform-style` and `perspective` aliases, plus `place-content`/`place-items`/`place-self`
+shorthands, share the standard cascade slots and layout): line breaking with the column gap, per-line flexible lengths,
 `align-content` over a container's free height, `row-gap` between lines and
 column items, `justify-content` and `align-items`/`align-self` measured from
 the main and cross start of the direction (with `start`, `end`, `left` and

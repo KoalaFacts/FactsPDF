@@ -4752,152 +4752,97 @@
     },
     "css.place-content/flex-container__align-content-justify-content__baseline": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "align-content supports normal, stretch, flex-start, start, flex-end, end, center, space-between, space-around and space-evenly, with an optional safe or unsafe before a position; baseline values are not supported."
     },
     "css.place-content/flex-container__align-content-justify-content__first-baseline": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-content supports normal, stretch, flex-start, start, flex-end, end, center, space-between, space-around and space-evenly, with an optional safe or unsafe before a position; baseline values are not supported.",
       "inert": true
     },
     "css.place-content/flex-container__align-content-justify-content__normal": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/flex-container__align-content-justify-content__normal-normal": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/flex-container__align-content-justify-content__space-between": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "outcome": "same"
     },
     "css.place-content/flex-container__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/flex-container__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/flex-container__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/flex-container__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/flex-container__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/flex-container__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/flex-item__align-content-justify-content": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/grid-item__align-content-justify-content": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/inherited__align-content-justify-content": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/list-item__align-content-justify-content": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/overridden__align-content-justify-content": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/page-break__align-content-justify-content": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/page__align-content-justify-content": {
       "outcome": "refused",
@@ -4913,275 +4858,220 @@
       "blocked": "FPDF1201"
     },
     "css.place-content/replaced__align-content-justify-content": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-content/table-cell__align-content-justify-content": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-content/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/block__align-items-justify-items-z-align-items__baseline-normal": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/block__align-items-justify-items-z-align-items__first-baseline-normal": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/block__align-items-justify-items-z-align-items__normal-normal": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/block__align-items-justify-items-z-align-items__normal-normal-normal": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/block__align-items-justify-items-z-align-items__stretch-normal": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/block__align-items-justify-items__baseline": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "justify-items supports normal, stretch, start, end, center, left and right.",
+      "inert": true
     },
     "css.place-items/block__align-items-justify-items__first-baseline": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "justify-items supports normal, stretch, start, end, center, left and right.",
       "inert": true
     },
     "css.place-items/block__align-items-justify-items__normal": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/block__align-items-justify-items__normal-normal": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-items/block__align-items-justify-items__stretch": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-items/flex-item__align-items-justify-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/flex-item__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/grid-item__align-items-justify-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/grid-item__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/inherited__align-items-justify-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/inherited__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/inline__align-items-justify-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/inline__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "message": "CSS box property 'align-items' is only supported on block elements.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.place-items/list-item__align-items-justify-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/list-item__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/overridden__align-items-justify-items": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/overridden__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
+      "inert": true
     },
     "css.place-items/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/page-break__align-items-justify-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/page-break__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/page__align-items-justify-items": {
       "outcome": "refused",
@@ -5205,260 +5095,198 @@
     },
     "css.place-items/replaced__align-items-justify-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/replaced__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-items/table-cell__align-items-justify-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-items supports normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-items/table-cell__align-items-justify-items-z-align-items": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-items/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/block__align-self-justify-self-z-align-self__auto-auto": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/block__align-self-justify-self-z-align-self__auto-auto-auto": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/block__align-self-justify-self-z-align-self__center-auto": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/block__align-self-justify-self-z-align-self__normal-auto": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/block__align-self-justify-self-z-align-self__start-auto": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/block__align-self-justify-self__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/block__align-self-justify-self__auto-auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/block__align-self-justify-self__center": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported."
+      "outcome": "differs",
+      "ignored": true
     },
     "css.place-self/block__align-self-justify-self__normal": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "align-self supports auto, normal, stretch, baseline, first baseline, last baseline, anchor-center and flex-start, start, self-start, flex-end, end, self-end or center with an optional safe or unsafe.",
       "inert": true,
-      "blocked": "FPDF1201"
+      "blocked": "FPDF1202"
     },
     "css.place-self/block__align-self-justify-self__start": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/flex-item__align-self-justify-self": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/flex-item__align-self-justify-self-z-align-self": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/grid-item__align-self-justify-self": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/grid-item__align-self-justify-self-z-align-self": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/inherited__align-self-justify-self": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/inherited__align-self-justify-self-z-align-self": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/list-item__align-self-justify-self": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/list-item__align-self-justify-self-z-align-self": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/overridden__align-self-justify-self": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/overridden__align-self-justify-self-z-align-self": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
+      "inert": true
     },
     "css.place-self/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/page-break__align-self-justify-self": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/page-break__align-self-justify-self-z-align-self": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/page__align-self-justify-self": {
       "outcome": "refused",
@@ -5480,42 +5308,32 @@
       "blocked": "FPDF1201"
     },
     "css.place-self/replaced__align-self-justify-self": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/replaced__align-self-justify-self-z-align-self": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.place-self/table-cell__align-self-justify-self": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.place-self/table-cell__align-self-justify-self-z-align-self": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token.",
       "inert": true
     },
     "css.place-self/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-self' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.pointer-events/block__all__all": {
       "outcome": "same",

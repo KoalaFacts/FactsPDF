@@ -654,7 +654,7 @@
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/input-min-bsize-centered.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-block-size' is not supported."
+      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/input-text-indent.html": {
       "outcome": "refused",
@@ -752,23 +752,23 @@
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-bend-overlaps-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-bstart-moves-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-iend-overlaps-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-istart-moves-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/html/rendering/sections/headingoffset-and-headingreset.html": {
       "outcome": "refused",

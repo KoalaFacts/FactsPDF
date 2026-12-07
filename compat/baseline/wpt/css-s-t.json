@@ -566,8 +566,8 @@
     },
     "wpt/css/css-shapes/shape-outside/shape-image/gradients/shape-outside-linear-gradient-horizontal-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/shape-image/shape-image-000.html": {
       "outcome": "refused",
@@ -871,8 +871,8 @@
     },
     "wpt/css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-054.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/supported-shapes/circle/shape-outside-circle-055.html": {
       "outcome": "refused",
@@ -1106,8 +1106,8 @@
     },
     "wpt/css/css-shapes/shape-outside/supported-shapes/inset/shape-outside-inset-020.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/supported-shapes/inset/shape-outside-inset-021.html": {
       "outcome": "refused",
@@ -1791,8 +1791,8 @@
     },
     "wpt/css/css-sizing/aspect-ratio/fieldset-element-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-001.html": {
       "outcome": "refused",
@@ -2001,13 +2001,13 @@
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-043.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-044.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-045.html": {
       "outcome": "refused",
@@ -2266,8 +2266,8 @@
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-042.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-align-items-center.html": {
       "outcome": "refused",
@@ -3426,7 +3426,7 @@
     "wpt/css/css-sizing/range-percent-intrinsic-size-1.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-sizing/range-percent-intrinsic-size-2.html": {
       "outcome": "refused",
@@ -4754,7 +4754,7 @@
     "wpt/css/css-text-decor/text-decoration-inset-025.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "CSS property 'text-decoration-inset' is not supported."
     },
     "wpt/css/css-text-decor/text-decoration-inset-026.html": {
       "outcome": "refused",
@@ -7638,29 +7638,19 @@
       "outcome": "same"
     },
     "wpt/css/css-text/line-break/line-break-quotation-double-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-text/line-break/line-break-quotation-double-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-text/line-break/line-break-quotation-double-cjk-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-text/line-break/line-break-quotation-double-cjk-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-text/line-break/line-break-quotation-double-cjk-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-text/line-break/line-break-shaping-001.html": {
       "outcome": "refused",
@@ -9473,7 +9463,7 @@
     "wpt/css/css-text/text-fit/writing-mode.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "CSS property 'text-fit' is not supported."
     },
     "wpt/css/css-text/text-indent/anonymous-flex-item-001.html": {
       "outcome": "same"
@@ -9655,14 +9645,12 @@
       "message": "text-justify supports only auto: the report renderer does not implement other values."
     },
     "wpt/css/css-text/text-spacing-trim/text-spacing-trim-end-span-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "outcome": "differs"
     },
     "wpt/css/css-text/text-spacing-trim/text-spacing-trim-start-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-spacing-trim supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-text/text-stroke-width-subpixel.html": {
       "outcome": "refused",
@@ -11443,8 +11431,8 @@
     },
     "wpt/css/css-text/white-space/text-wrap-balance-overflow-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-wrap supports wrap and nowrap."
     },
     "wpt/css/css-text/white-space/text-wrap-balance-text-indent-001.html": {
       "outcome": "refused",

@@ -2282,8 +2282,8 @@
     },
     "wpt/css/css-flexbox/flex-item-min-block-size-intrinsic-max-block-size.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'max-block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-flexbox/flex-item-min-height-min-content-overflow.html": {
       "outcome": "refused",
@@ -3503,8 +3503,8 @@
     },
     "wpt/css/css-flexbox/flexbox-writing-mode-010.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox-writing-mode-011.html": {
       "outcome": "refused",
@@ -3523,13 +3523,13 @@
     },
     "wpt/css/css-flexbox/flexbox-writing-mode-014.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox-writing-mode-015.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox-writing-mode-016.html": {
       "outcome": "refused",
@@ -4072,9 +4072,7 @@
       "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox_justifycontent-end.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_justifycontent-flex-end.html": {
       "outcome": "same"
@@ -4128,9 +4126,7 @@
       "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox_justifycontent-start.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_justifycontent-stretch.html": {
       "outcome": "same"
@@ -4306,9 +4302,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/gap-001-ltr.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-001-rl.html": {
       "outcome": "refused",
@@ -4326,9 +4320,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/gap-002-ltr.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-002-rl.html": {
       "outcome": "refused",
@@ -4346,9 +4338,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/gap-003-ltr.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-003-rl.html": {
       "outcome": "refused",
@@ -4366,9 +4356,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/gap-004-ltr.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-004-rl.html": {
       "outcome": "refused",
@@ -4404,9 +4392,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/gap-006-ltr.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-006-rl.html": {
       "outcome": "refused",
@@ -4426,7 +4412,7 @@
     "wpt/css/css-flexbox/gap-007-ltr.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "message": "A stretched item (align-self stretch with an automatic width) in a multi-line column flex container is not supported; give it a width or another align-self."
     },
     "wpt/css/css-flexbox/gap-007-rl.html": {
       "outcome": "refused",
@@ -4439,19 +4425,13 @@
       "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/gap-008-ltr.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-009-ltr.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-010-ltr.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/gap-011.html": {
       "outcome": "refused",
@@ -4863,7 +4843,7 @@
     "wpt/css/css-flexbox/percentage-heights-019.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "A percentage height inside a flex item, grid item or table cell refers to a containing block height that is not supported; use a length."
     },
     "wpt/css/css-flexbox/percentage-heights-021.html": {
       "outcome": "refused",
@@ -7275,8 +7255,8 @@
     },
     "wpt/css/filter-effects/blur-text.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/filter-effects/clip-under-filter-001.html": {
       "outcome": "refused",

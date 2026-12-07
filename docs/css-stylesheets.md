@@ -1608,6 +1608,12 @@ the existing box model on permitted painted boxes, using nonnegative
 `pt/px/mm/cm/in/%/rem/em`, with vertical percentages resolved from the
 containing **width**. Relative `em` uses the element's final computed font,
 and `rem` the computed root font. Zero values retain original geometry.
+Logical sizing (`inline-size`, `block-size`, `min-inline-size`, `max-inline-size`,
+`min-block-size`, `max-block-size`), logical corner radii
+(`border-start-start-radius`, `border-start-end-radius`, `border-end-start-radius`,
+`border-end-end-radius`), and logical overflow (`overflow-inline`, `overflow-block`)
+map directly to `width`/`height`/`min-*`/`max-*`, physical `border-*-radius`, and
+`overflow-x`/`overflow-y` under the horizontal left-to-right writing mode (`writing-mode:horizontal-tb`, `direction:ltr`).
 All limits, table-cell restrictions and prohibited elements remain those of
 the equivalent physical side. `inherit` reads the appropriate computed
 parent side; neither margins nor padding become implicitly inherited.
@@ -3101,7 +3107,12 @@ engine spellings older themes still write: `-webkit-`/`-moz-border-radius`,
 exactly like the standard name, so `-webkit-transform:none` is dropped while
 `-webkit-box-shadow:0 1px 2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
 `-webkit-text-decoration` and `-webkit-text-decoration-line`/`-color`/`-style`
-are aliases of the text-decoration shorthand and longhands in the same way. For example:
+are aliases of the text-decoration shorthand and longhands in the same way, and
+`-webkit-border-top-left-radius`/`-top-right-radius`/`-bottom-right-radius`/`-bottom-left-radius`,
+`-webkit-background-clip`/`-origin`/`-size`, `-webkit-flex`/`-basis`/`-direction`/`-flow`/`-grow`/`-shrink`/`-wrap`,
+`-webkit-align-content`/`-items`/`-self`, `-webkit-justify-content`, `-webkit-order`,
+`-webkit-transform-style`, and `-webkit-perspective` share the cascade slots, values,
+applicability and errors of their unprefixed standard names. For example:
 
     <section style="box-sizing:border-box;width:140mm;padding:5mm;border:0.25mm solid #23446b">
       <p>Service summary</p>
@@ -3457,7 +3468,8 @@ prints it:
   height resolves, as in Chrome, against the height computed without it.
 - **Items.** `justify-items`/`justify-self` and `align-items`/`align-self`
   (`stretch`, `start`, `end`, `center`, `baseline`, `last baseline`, `safe`
-  positions) place an item in its area; an image keeps its size under the
+  positions) place an item in its area, and `place-content`, `place-items` and
+  `place-self` lower to their `align-*` and `justify-*` longhands; an image keeps its size under the
   normal alignment. A grid `li` is not a list item.
 - **Pagination.** Rows that no item spans across are separate units; a page may
   break between them, and the row gap at the break is dropped. A row of short

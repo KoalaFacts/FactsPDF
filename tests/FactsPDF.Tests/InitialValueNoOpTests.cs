@@ -333,7 +333,7 @@ public sealed class InitialValueNoOpTests
     [Test]
     public void OtherUnsupportedPropertiesStillFail()
     {
-        var error = Assert.Throws<FactsPdfException>(() => Pdf("<p style='place-items:center'>A</p>"));
+        var error = Assert.Throws<FactsPdfException>(() => Pdf("<p style='shape-margin:10px'>A</p>"));
         Assert.That(error!.Code, Is.EqualTo("FPDF1201"));
     }
 

@@ -3949,28 +3949,28 @@
     },
     "wpt/css/css-grid/alignment/grid-self-alignment-baseline-with-grid-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'y' is not supported in this development slice."
     },
     "wpt/css/css-grid/alignment/grid-self-alignment-baseline-with-grid-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'y' is not supported in this development slice."
     },
     "wpt/css/css-grid/alignment/grid-self-alignment-baseline-with-grid-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'y' is not supported in this development slice."
     },
     "wpt/css/css-grid/alignment/grid-self-alignment-baseline-with-grid-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'y' is not supported in this development slice."
     },
     "wpt/css/css-grid/alignment/grid-self-alignment-stretch-input-range.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
     },
     "wpt/css/css-grid/alignment/replaced-alignment-with-aspect-ratio-004.html": {
       "outcome": "refused",
@@ -4619,8 +4619,8 @@
     },
     "wpt/css/css-grid/grid-items/grid-item-aspect-ratio-percent-width-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "code": "FPDF1202",
+      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/grid-items/grid-item-block-axis-content-contribution-001.html": {
       "outcome": "same"
@@ -4718,18 +4718,18 @@
     },
     "wpt/css/css-grid/grid-items/grid-item-percentage-sizes-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/grid-items/grid-item-percentage-sizes-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/grid-items/grid-item-percentage-sizes-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/grid-items/grid-item-replaced-content-url-001.html": {
       "outcome": "refused",
@@ -6896,13 +6896,13 @@
     },
     "wpt/css/css-grid/grid-lanes/item-placement/fit-tolerance/fit-tolerance-percentage-column-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/fit-tolerance/fit-tolerance-percentage-intrinsic-column-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Expected one supported CSS value."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/fit-tolerance/fit-tolerance-percentage-intrinsic-row-001.html": {
       "outcome": "refused",
@@ -6917,8 +6917,8 @@
     },
     "wpt/css/css-grid/grid-lanes/item-placement/fit-tolerance/fit-tolerance-percentage-row-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/fit-tolerance/fit-tolerance-percentage-row-002.html": {
       "outcome": "refused",
@@ -10042,15 +10042,15 @@
     "wpt/css/css-grid/layout-algorithm/grid-track-ignores-max-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "message": "max-height is not supported on a flex or grid container."
     },
     "wpt/css/css-grid/min-size-auto-overflow-clip.html": {
       "outcome": "same"
     },
     "wpt/css/css-grid/nested-grid-item-block-size-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/placement/grid-layout-grid-span.html": {
       "outcome": "same"
@@ -10131,13 +10131,13 @@
     },
     "wpt/css/css-grid/subgrid/abs-pos-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/abs-pos-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/auto-track-sizing-001.html": {
       "outcome": "refused",
@@ -10161,8 +10161,8 @@
     },
     "wpt/css/css-grid/subgrid/baseline-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/contribution-size-flex-tracks-001.html": {
       "outcome": "refused",
@@ -10176,13 +10176,13 @@
     },
     "wpt/css/css-grid/subgrid/grid-gap-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/grid-gap-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/grid-gap-004.html": {
       "outcome": "refused",
@@ -10336,23 +10336,23 @@
     },
     "wpt/css/css-grid/subgrid/orthogonal-writing-mode-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/orthogonal-writing-mode-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/orthogonal-writing-mode-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/orthogonal-writing-mode-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/orthogonal-writing-mode-005.html": {
       "outcome": "refused",
@@ -10361,8 +10361,8 @@
     },
     "wpt/css/css-grid/subgrid/orthogonal-writing-mode-006.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/overflow-hidden-does-not-prohibit-subgrid.html": {
       "outcome": "refused",
@@ -10486,23 +10486,23 @@
     },
     "wpt/css/css-grid/subgrid/subgrid-baseline-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/subgrid-baseline-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-content' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/subgrid-baseline-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template-rows: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/subgrid-baseline-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'place-items' is not supported."
+      "code": "FPDF1202",
+      "message": "grid-template-columns: subgrid and masonry are not supported."
     },
     "wpt/css/css-grid/subgrid/subgrid-baseline-012.html": {
       "outcome": "refused",
@@ -12375,13 +12375,13 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-sunk-initial-slr.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-sunk-initial-srl.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-sunk-initial-vlr.html": {
       "outcome": "refused",
@@ -12496,63 +12496,63 @@
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-accumulation-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-accumulation-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-accumulation-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-accumulation-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-atomic-inline-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-block-in-inline-end-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-block-in-inline-end-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-block-in-inline-end-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-block-in-inline-end-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-block-in-inline-start-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-block-in-inline-start-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-block-in-inline-start-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-both-with-bottom-aligned-box.html": {
       "outcome": "refused",
@@ -12561,58 +12561,58 @@
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-end-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-end-empty-line-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-fieldset-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'min-inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-first-line-pseudo-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-first-line-pseudo-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-first-line-pseudo-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-first-line-pseudo-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-first-line-pseudo-005.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-float-clear-br-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-float-clear-br-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-float-clear-br-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-float-start-001.html": {
       "outcome": "refused",
@@ -12621,13 +12621,13 @@
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-fragmented-last-inline-box-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-fragmented-last-inline-box-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-half-leading-block-box-001.html": {
       "outcome": "refused",
@@ -12661,13 +12661,13 @@
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-height-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-height-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-initial-letter-end-001.html": {
       "outcome": "refused",
@@ -12681,63 +12681,63 @@
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-inline-box-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-inline-box-006.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-auto-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-auto-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-auto-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-auto-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "line-clamp supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-auto-block-in-inline-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-line-clamp-auto-block-in-inline-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-list-001.html": {
       "outcome": "refused",
@@ -12746,38 +12746,38 @@
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-multicol-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-multicol-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-multicol-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-multicol-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-multicol-005.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-multicol-006.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-multicol-007.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-multicol-008.html": {
       "outcome": "refused",
@@ -12811,23 +12811,23 @@
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-not-ignore-nested-text-box-edge.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-on-button.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-pseudo-before-after-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-pseudo-before-after-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-ruby-end-001.html": {
       "outcome": "refused",
@@ -12846,8 +12846,8 @@
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-tall-line-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'block-size' is not supported."
+      "code": "FPDF1202",
+      "message": "text-box-trim supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/text-box-trim/text-box-trim-text-emphasis-001.html": {
       "outcome": "refused",
@@ -13574,9 +13574,7 @@
       "message": "CSS property 'text-indent' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-logical/cascading-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-logical/logical-values-float-clear-1.html": {
       "outcome": "refused",
