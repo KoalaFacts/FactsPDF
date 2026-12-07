@@ -147,10 +147,13 @@ export function generateFunctionCases(spec: CssSpecData): {
     const isPseudoContent = sample.prop === 'content';
     const isGrid = sample.prop === 'grid-template-columns';
     const isList = sample.prop === 'list-style-type';
+    const isTransform = sample.prop === 'transform';
     const extraBase = sample.base ? sample.base : '';
     const baseStyle = isGrid
       ? `display:grid;width:160pt;border:1pt solid #444;${extraBase}`
-      : `width:120pt;height:48pt;padding:6pt;border:1pt solid #444;background:#e8eef8;counter-reset:item 1;${extraBase}`;
+      : isTransform
+        ? `width:120pt;height:48pt;padding:6pt;margin:48pt;border:1pt solid #444;background:#e8eef8;counter-reset:item 1;${extraBase}`
+        : `width:120pt;height:48pt;padding:6pt;border:1pt solid #444;background:#e8eef8;counter-reset:item 1;${extraBase}`;
     const rule = isPseudoContent
       ? `.target::before{${sample.prop}:${sample.value};color:#b02040}`
       : `.target{${sample.prop}:${sample.value}}`;

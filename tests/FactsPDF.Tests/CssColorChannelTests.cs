@@ -55,6 +55,8 @@ public sealed class CssColorChannelTests
     [TestCase("hsl(1e30turn 60% 40%)", "hsl(1e30turn 60% 40%)")]
     [TestCase("hsl(calc(60 * 2) 100% 25%)", "#008000")]
     [TestCase("hsl(120 calc(50% + 50%) 25%)", "#008000")]
+    [TestCase("hsl(calc(30deg) 50% 50%)", "hsl(30deg 50% 50%)")]
+    [TestCase("hsl(acos(0.5) 50% 50%)", "hsl(60deg 50% 50%)")]
     public void HslChannelsPaintAsTheClampedRoundedBytes(string hsl, string expected)
         => Assert.That(Render(Page(hsl)), Is.EqualTo(Render(Page(expected))));
 
@@ -87,7 +89,6 @@ public sealed class CssColorChannelTests
     [TestCase("color:rgb(from red r g b)")]
     [TestCase("color:hsl(from red h s l)")]
     [TestCase("color:light-dark(red, blue)")]
-    [TestCase("color:hsl(calc(30deg) 50% 50%)")]
     public void InvalidOrUnimplementedFormsFailExplicitly(string css)
     {
         using var stream = new MemoryStream();

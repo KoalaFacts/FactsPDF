@@ -7,29 +7,19 @@
   },
   "outcomes": {
     "function.abs/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.acos/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "rotate() takes comma-separated numbers, lengths, percentages or angles; nested functions are not supported."
+      "outcome": "same"
     },
     "function.asin/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "rotate() takes comma-separated numbers, lengths, percentages or angles; nested functions are not supported."
+      "outcome": "same"
     },
     "function.atan/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "rotate() takes comma-separated numbers, lengths, percentages or angles; nested functions are not supported."
+      "outcome": "same"
     },
     "function.atan2/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "rotate() takes comma-separated numbers, lengths, percentages or angles; nested functions are not supported."
+      "outcome": "same"
     },
     "function.attr/basic": {
       "outcome": "same"
@@ -79,9 +69,7 @@
       "message": "filter supports only none: the report renderer does not implement other values."
     },
     "function.cos/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "opacity takes one number or percentage."
+      "outcome": "same"
     },
     "function.counter/basic": {
       "outcome": "same"
@@ -111,9 +99,7 @@
       "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "function.exp/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "opacity takes one number or percentage."
+      "outcome": "same"
     },
     "function.filter/basic": {
       "outcome": "refused",
@@ -147,9 +133,7 @@
       "outcome": "same"
     },
     "function.hypot/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.image-set/basic": {
       "outcome": "refused",
@@ -183,9 +167,7 @@
       "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "function.log/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "opacity takes one number or percentage."
+      "outcome": "same"
     },
     "function.matrix/basic": {
       "outcome": "same"
@@ -203,9 +185,7 @@
       "outcome": "same"
     },
     "function.mod/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.oklab/basic": {
       "outcome": "same"
@@ -240,9 +220,7 @@
       "message": "clip-path supports only none: the report renderer does not implement other values."
     },
     "function.pow/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "opacity takes one number or percentage."
+      "outcome": "same"
     },
     "function.radial-gradient/basic": {
       "outcome": "refused",
@@ -250,9 +228,7 @@
       "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "function.rem/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.repeat/basic": {
       "outcome": "same"
@@ -282,10 +258,10 @@
       "outcome": "same"
     },
     "function.rotate/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.rotate3d/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.rotatex/basic": {
       "outcome": "differs"
@@ -294,12 +270,10 @@
       "outcome": "same"
     },
     "function.rotatez/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.round/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.saturate/basic": {
       "outcome": "refused",
@@ -307,19 +281,19 @@
       "message": "filter supports only none: the report renderer does not implement other values."
     },
     "function.scale/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.scale/basic-2": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.scale3d/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.scalex/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.scalex/basic-2": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.scaley/basic": {
       "outcome": "same"
@@ -344,14 +318,10 @@
       "message": "clip-path supports only none: the report renderer does not implement other values."
     },
     "function.sign/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "opacity takes one number or percentage."
+      "outcome": "same"
     },
     "function.sin/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "opacity takes one number or percentage."
+      "outcome": "same"
     },
     "function.skew/basic": {
       "outcome": "same"
@@ -360,12 +330,10 @@
       "outcome": "same"
     },
     "function.skewy/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.sqrt/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'sqrt()' is not supported in a math expression."
+      "outcome": "same"
     },
     "function.symbols/basic": {
       "outcome": "refused",
@@ -373,9 +341,7 @@
       "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "function.tan/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "opacity takes one number or percentage."
+      "outcome": "same"
     },
     "function.translate/basic": {
       "outcome": "same"

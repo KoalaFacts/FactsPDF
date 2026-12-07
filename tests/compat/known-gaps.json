@@ -102,26 +102,6 @@
     "code": "FPDF1201",
     "reason": "CSS box property 'column-gap' is only supported on block elements."
   },
-  "css.column-gap/value-abs-columns": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.column-gap/value-abs-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.column-gap/value-abs-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.column-gap/value-abs-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
   "css.column-gap/value-cap-columns": {
     "outcome": "refused",
     "code": "FPDF1202",
@@ -185,26 +165,6 @@
   "css.column-gap/value-large-columns": {
     "outcome": "differs",
     "reason": "a column-gap wider than the container is laid out differently"
-  },
-  "css.column-gap/value-round-columns": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.column-gap/value-round-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.column-gap/value-round-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.column-gap/value-round-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
   },
   "css.columns/balance-all": {
     "outcome": "refused",
@@ -321,26 +281,6 @@
     "code": "FPDF1201",
     "reason": "CSS box property 'row-gap' is only supported on block elements."
   },
-  "css.gap/value-abs-columns": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.gap/value-abs-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.gap/value-abs-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.gap/value-abs-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
   "css.gap/value-calc-percent-flex-row": {
     "outcome": "differs",
     "reason": "calc() with a percentage resolves against the wrong size when the flex container has an automatic height"
@@ -413,26 +353,6 @@
     "outcome": "refused",
     "code": "FPDF1302",
     "reason": "Flex items cannot shrink below their content heights to fit the column flex container."
-  },
-  "css.gap/value-round-columns": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.gap/value-round-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.gap/value-round-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.gap/value-round-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
   },
   "css.grid-template-columns/subgrid": {
     "outcome": "refused",
@@ -637,21 +557,6 @@
     "code": "FPDF1201",
     "reason": "CSS box property 'row-gap' is only supported on block elements."
   },
-  "css.row-gap/value-abs-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.row-gap/value-abs-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.row-gap/value-abs-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
   "css.row-gap/value-calc-percent-flex-row": {
     "outcome": "differs",
     "reason": "calc() with a percentage resolves against the wrong size when the flex container has an automatic height"
@@ -705,21 +610,6 @@
     "outcome": "refused",
     "code": "FPDF1302",
     "reason": "Flex items cannot shrink below their content heights to fit the column flex container."
-  },
-  "css.row-gap/value-round-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.row-gap/value-round-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
-  "css.row-gap/value-round-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
   },
   "css.text-decoration/deco-double": {
     "outcome": "refused",

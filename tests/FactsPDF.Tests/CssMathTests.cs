@@ -48,6 +48,55 @@ public sealed class CssMathTests
     [TestCase("padding:calc(1pt + 1pt) calc(3pt * 2)", "padding:2pt 6pt")]
     [TestCase("border:calc(1pt + 1pt) solid red", "border:2pt solid red")]
     [TestCase("margin:calc(2pt * 2) calc(5pt - 2pt)", "margin:4pt 3pt")]
+    [TestCase("width:calc(sqrt(16) * 20px)", "width:60pt")]
+    [TestCase("width:abs(-80px)", "width:60pt")]
+    [TestCase("opacity:sign(-5)", "opacity:0")]
+    [TestCase("opacity:sign(0)", "opacity:0")]
+    [TestCase("opacity:sign(5)", "opacity:1")]
+    [TestCase("width:round(to-zero, 95px, 20px)", "width:60pt")]
+    [TestCase("width:round(up, 11px, 4px)", "width:9pt")]
+    [TestCase("width:round(down, 19px, 8px)", "width:12pt")]
+    [TestCase("width:round(nearest, 10.5pt, 1pt)", "width:11pt")]
+    [TestCase("width:calc(round(-2.5) * -10pt)", "width:20pt")]
+    [TestCase("width:calc(round(1, 1e-310) * 10pt)", "width:10pt")]
+    [TestCase("font-size:20pt;width:mod(50pt, calc(1em - 12pt))", "font-size:20pt;width:2pt")]
+    [TestCase("font-size:20pt;width:rem(50pt, calc(1em - 12pt))", "font-size:20pt;width:2pt")]
+    [TestCase("font-size:20pt;width:round(down, 50pt, calc(1em - 12pt))", "font-size:20pt;width:48pt")]
+    [TestCase("width:calc(round(pi, 1) * 10pt)", "width:30pt")]
+    [TestCase("width:calc(round(e, 1) * 10pt)", "width:30pt")]
+    [TestCase("opacity:round(1.5)", "opacity:1")]
+    [TestCase("width:mod(130px, 80px)", "width:37.5pt")]
+    [TestCase("width:rem(130px, 80px)", "width:37.5pt")]
+    [TestCase("width:calc(mod(1e20, 3) * 10pt)", "width:10pt")]
+    [TestCase("width:calc(mod(10, -4) * -10pt)", "width:20pt")]
+    [TestCase("width:calc(rem(-10, 4) * -10pt)", "width:20pt")]
+    [TestCase("width:calc(mod(-10, 4) * 10pt)", "width:20pt")]
+    [TestCase("width:calc(rem(10, -4) * 10pt)", "width:20pt")]
+    [TestCase("width:hypot(30px, 40px)", "width:37.5pt")]
+    [TestCase("opacity:cos(60deg)", "opacity:0.5")]
+    [TestCase("opacity:sin(30deg)", "opacity:0.5")]
+    [TestCase("opacity:tan(45deg)", "opacity:1")]
+    [TestCase("opacity:pow(0.5, 2)", "opacity:0.25")]
+    [TestCase("width:calc(sqrt(9) * 10pt)", "width:30pt")]
+    [TestCase("opacity:exp(0)", "opacity:1")]
+    [TestCase("opacity:log(8, 2)", "opacity:3")]
+    [TestCase("opacity:log(1)", "opacity:0")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(acos(0.5))", "width:80pt;height:30pt;margin:40pt;transform:rotate(60deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;TRANSFORM:rotate(acos(0.5))", "width:80pt;height:30pt;margin:40pt;transform:rotate(60deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(asin(0.5))", "width:80pt;height:30pt;margin:40pt;transform:rotate(30deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(atan(1))", "width:80pt;height:30pt;margin:40pt;transform:rotate(45deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(atan2(1, 1))", "width:80pt;height:30pt;margin:40pt;transform:rotate(45deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(30deg + 15deg))", "width:80pt;height:30pt;margin:40pt;transform:rotate(45deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:scale(cos(60deg))", "width:80pt;height:30pt;margin:40pt;transform:scale(0.5)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:translateX(calc(50% - 10pt))", "width:80pt;height:30pt;margin:40pt;transform:translateX(30pt)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:translate(calc(-50% + 50pt), calc(50% - 5pt))", "width:80pt;height:30pt;margin:40pt;transform:translate(10pt, 10pt)")]
+    [TestCase("font-size:20pt;width:80pt;height:30pt;margin:40pt;transform:perspective(calc(1em - 15pt))", "font-size:20pt;width:80pt;height:30pt;margin:40pt;transform:perspective(5pt)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(sqrt(-1 * 0), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(-90deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(sign(-1 * 0), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(-90deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(mod(-4, 2), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(90deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(mod(4, -2), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(-90deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(round(nearest, -0.25, 1), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(-90deg)")]
+    [TestCase("font-style:oblique calc(30deg - 30deg)", "font-style:normal")]
     public void FoldsToTheValueChromeComputes(string written, string folded)
         => Assert.That(Pdf(Box(written)), Is.EqualTo(Pdf(Box(folded))));
 
@@ -160,6 +209,11 @@ public sealed class CssMathTests
     [TestCase("width:clamp(1pt, 2pt)")]
     [TestCase("width:calc(2 * 3)")]
     [TestCase("width:calc(10pt + auto)")]
+    [TestCase("width:acos(0.5)")]
+    [TestCase("opacity:asin(0.5)")]
+    [TestCase("width:round(10px)")]
+    [TestCase("width:abs(10px, 20px)")]
+    [TestCase("width:pow(10px, 2)")]
     public void InvalidExpressionsFail(string declaration)
     {
         var html = "<!doctype html><html><head><style>div{background:#cde}</style></head><body><div style='" + declaration + "'>A</div></body></html>";
@@ -176,7 +230,20 @@ public sealed class CssMathTests
     [TestCase("width:clamp(10%, 50pt, 90%)")]
     [TestCase("width:calc(10ex)")]
     [TestCase("width:calc(10ch + 1pt)")]
-    [TestCase("width:calc(sqrt(16) * 20px)")]
+    [TestCase("width:calc(sqrt(-1) * 10px)")]
+    [TestCase("opacity:sign(1e308 * 1e308 - 1e308 * 1e308)")]
+    [TestCase("width:calc(1e308 * 1e308 * 1pt)")]
+    [TestCase("width:max(calc((1e308 * 1e308 - 1e308 * 1e308) * 1pt), 10pt)")]
+    [TestCase("opacity:hypot(0, 1e308 * 1e308 - 1e308 * 1e308)")]
+    [TestCase("opacity:pow(1e308 * 1e308, 0)")]
+    [TestCase("transform:rotate(atan(1e308 * 1e308))")]
+    [TestCase("opacity:log(0)")]
+    [TestCase("opacity:tan(90deg)")]
+    [TestCase("transform:rotate(asin(2))")]
+    [TestCase("width:round(10px, 0px)")]
+    [TestCase("width:mod(10px, 0px)")]
+    [TestCase("width:rem(10px, 0px)")]
+    [TestCase("width:abs(calc(50% - 10px))")]
     [TestCase("margin-left:calc(-5pt)")]
     [TestCase("font-size-adjust:calc(1 + 2)")]
     [TestCase("scale:clamp(2, 3, 4)")]
@@ -191,6 +258,17 @@ public sealed class CssMathTests
     [Test]
     public void MathInsideTheFontShorthandFailsExplicitly()
         => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf("<p style='font:calc(10pt + 2pt) serif'>A</p>"))!.Code, Is.EqualTo("FPDF1202"));
+
+    [Test]
+    public void AngleMathResolvesInsideFontStyleOblique()
+    {
+        var font = PdfFont.FromBytes(FontFixture.Create());
+        var options = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20, Fonts = [font], ItalicFonts = [font] };
+        Assert.That(Pdf(Box("font-style:oblique calc(30deg + 15deg)"), options),
+            Is.EqualTo(Pdf(Box("font-style:oblique 45deg"), options)));
+        Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(Box("font-style:oblique calc(10deg - 20deg)"), options))!.Code,
+            Is.EqualTo("FPDF1202"));
+    }
 
     [Test]
     public void MathFunctionsWorkOnCounterGridAndTabSize()

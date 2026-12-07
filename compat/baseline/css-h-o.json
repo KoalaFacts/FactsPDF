@@ -2325,15 +2325,11 @@
       "inert": true
     },
     "css.image-orientation/block__generic__calc-30deg-15deg": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'image-orientation' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.image-orientation/block__generic__clamp-15deg-30deg-60deg": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'image-orientation' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.image-orientation/block__generic__inherit": {
@@ -2351,15 +2347,11 @@
       "blocked": "FPDF1201"
     },
     "css.image-orientation/block__generic__max-15deg-30deg": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'image-orientation' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.image-orientation/block__generic__min-45deg-90deg": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'image-orientation' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.image-orientation/block__generic__revert": {
@@ -27739,15 +27731,11 @@
       "inert": true
     },
     "css.offset-rotate/block__generic__calc-30deg-15deg": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "offset-rotate supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.offset-rotate/block__generic__clamp-15deg-30deg-60deg": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "offset-rotate supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.offset-rotate/block__generic__inherit": {
@@ -27759,15 +27747,11 @@
       "inert": true
     },
     "css.offset-rotate/block__generic__max-15deg-30deg": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "offset-rotate supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.offset-rotate/block__generic__min-45deg-90deg": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "offset-rotate supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.offset-rotate/block__generic__revert": {
