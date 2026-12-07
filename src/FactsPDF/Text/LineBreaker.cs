@@ -35,6 +35,7 @@ internal sealed class LineBreakAnalyzer
     internal const byte No = 0, Allowed = 1, Mandatory = 2;
 
     private byte[] unitClass = [];
+    private byte[] unitStyle = [];
     private int[] unitScalar = [];
     private int[] unitStart = [];
     private bool[] unitEndsWithJoiner = [];
@@ -44,6 +45,15 @@ internal sealed class LineBreakAnalyzer
 
     private int charCount, decided, lastNonSpaceUnit, regionalIndicatorRun;
     private bool finished;
+    private byte defaultStyle;
+    private bool uniformStyle = true;
+
+    internal static byte PackStyle(LineBreakStrictness strictness, WordBreakMode wordBreak)
+        => (byte)((int)strictness | ((int)wordBreak << 2));
+
+    private static LineBreakStrictness StrictnessOf(byte packed) => (LineBreakStrictness)(packed & 3);
+
+    private static WordBreakMode WordBreakOf(byte packed) => (WordBreakMode)((packed >> 2) & 3);
 
     /// <summary>The break opportunity before each scalar; the result is valid until the next call.</summary>
     /// <param name="text">The scalars, or a negative value for an atomic inline.</param>
@@ -65,6 +75,8 @@ internal sealed class LineBreakAnalyzer
     {
         this.wordBreak = wordBreak;
         this.strictness = strictness;
+        defaultStyle = PackStyle(strictness, wordBreak);
+        uniformStyle = true;
         charCount = unitCount = 0;
         decided = 1; lastNonSpaceUnit = -1; regionalIndicatorRun = 0; finished = false;
     }
@@ -81,12 +93,20 @@ internal sealed class LineBreakAnalyzer
     /// scalars, not to the text so far.
     /// </summary>
     internal void Append(ReadOnlySpan<int> text, bool final, CancellationToken cancellation = default)
+        => AppendCore(text, default, hasStyles: false, final, cancellation);
+
+    /// <summary>Appends scalars with per-scalar packed break styles (<see cref="PackStyle"/>).</summary>
+    internal void Append(ReadOnlySpan<int> text, ReadOnlySpan<byte> styles, bool final, CancellationToken cancellation = default)
+        => AppendCore(text, styles, hasStyles: true, final, cancellation);
+
+    private void AppendCore(ReadOnlySpan<int> text, ReadOnlySpan<byte> styles, bool hasStyles, bool final, CancellationToken cancellation)
     {
         var need = charCount + text.Length;
         if (breaks.Length < need)
         {
             var size = Math.Max(need, breaks.Length * 2);
-            Array.Resize(ref unitClass, size); Array.Resize(ref unitScalar, size); Array.Resize(ref unitStart, size);
+            Array.Resize(ref unitClass, size); Array.Resize(ref unitStyle, size);
+            Array.Resize(ref unitScalar, size); Array.Resize(ref unitStart, size);
             Array.Resize(ref unitEndsWithJoiner, size); Array.Resize(ref unitIsComplexScript, size);
             Array.Resize(ref unitNumber, size); Array.Resize(ref breaks, size);
         }
@@ -96,7 +116,11 @@ internal sealed class LineBreakAnalyzer
             var scalar = text[i];
             var at = charCount++;
             breaks[at] = No;
-            var cls = scalar < 0 ? LineBreakClass.CB : Resolve(scalar, strictness, wordBreak);
+            var style = hasStyles ? styles[i] : defaultStyle;
+            if (style != defaultStyle) uniformStyle = false;
+            var s = hasStyles ? StrictnessOf(style) : strictness;
+            var wb = hasStyles ? WordBreakOf(style) : wordBreak;
+            var cls = scalar < 0 ? LineBreakClass.CB : Resolve(scalar, s, wb);
             var units = unitCount;
             if (cls is LineBreakClass.CM or LineBreakClass.ZWJ)
             {
@@ -116,13 +140,15 @@ internal sealed class LineBreakAnalyzer
                 unitClass[units] = (byte)cls;
                 unitEndsWithJoiner[units] = false;
             }
+            unitStyle[units] = style;
             unitScalar[units] = scalar; unitStart[units] = at;
             unitIsComplexScript[units] = scalar >= 0 && ClassOf(scalar) == LineBreakClass.SA;
             // 1: a number NU (SY | IS)*, 2: such a number closed by CL or CP (the prefixes of LB25).
+            var rawCls = scalar < 0 ? LineBreakClass.CB : ClassOf(scalar);
             var inNumber = units > 0 && unitNumber[units - 1] == 1;
-            unitNumber[units] = (byte)(cls == LineBreakClass.NU ? 1
-                : (LineBreakClass)unitClass[units] is LineBreakClass.SY or LineBreakClass.IS && inNumber ? 1
-                : (LineBreakClass)unitClass[units] is LineBreakClass.CL or LineBreakClass.CP && inNumber ? 2 : 0);
+            unitNumber[units] = (byte)(rawCls == LineBreakClass.NU ? 1
+                : rawCls is LineBreakClass.SY or LineBreakClass.IS && inNumber ? 1
+                : rawCls is LineBreakClass.CL or LineBreakClass.CP && inNumber ? 2 : 0);
             unitCount = units + 1;
         }
         finished = final;
@@ -149,6 +175,7 @@ internal sealed class LineBreakAnalyzer
         if (drop == 0) return 0;
         var chars = unitStart[drop];
         Array.Copy(unitClass, drop, unitClass, 0, unitCount - drop);
+        Array.Copy(unitStyle, drop, unitStyle, 0, unitCount - drop);
         Array.Copy(unitScalar, drop, unitScalar, 0, unitCount - drop);
         Array.Copy(unitEndsWithJoiner, drop, unitEndsWithJoiner, 0, unitCount - drop);
         Array.Copy(unitIsComplexScript, drop, unitIsComplexScript, 0, unitCount - drop);
@@ -165,29 +192,40 @@ internal sealed class LineBreakAnalyzer
     private const LineBreakClass SotClass = (LineBreakClass)200, EotClass = (LineBreakClass)201;
     private int unitCount;
 
-    private LineBreakClass Class(int unit) =>
-        unit < 0 ? SotClass : unit >= unitCount ? EotClass : (LineBreakClass)unitClass[unit];
+    private LineBreakClass Class(int unit, byte style, LineBreakStrictness s, WordBreakMode wb)
+    {
+        if (unit < 0) return SotClass;
+        if (unit >= unitCount) return EotClass;
+        if (uniformStyle || unitStyle[unit] == style) return (LineBreakClass)unitClass[unit];
+        var scalar = unitScalar[unit];
+        if (scalar < 0) return LineBreakClass.CB;
+        var cls = Resolve(scalar, s, wb);
+        return cls is LineBreakClass.CM or LineBreakClass.ZWJ ? LineBreakClass.AL : cls;
+    }
 
     private WordBreakMode wordBreak;
     private LineBreakStrictness strictness;
 
     private byte Decide(int k, int lastNonSpace, int regionalIndicators)
     {
-        var standard = StandardDecision(k, lastNonSpace, regionalIndicators);
+        var kStyle = unitStyle[k];
+        var kStrictness = uniformStyle ? strictness : StrictnessOf(kStyle);
+        var kWordBreak = uniformStyle ? wordBreak : WordBreakOf(kStyle);
+        var standard = StandardDecision(k, lastNonSpace, regionalIndicators, kStyle, kStrictness, kWordBreak);
         if (standard == Mandatory || (LineBreakClass)unitClass[k] is LineBreakClass.BK or LineBreakClass.CR or LineBreakClass.LF or LineBreakClass.NL)
             return standard;
-        var a = Class(k - 1);
-        var b = Class(k);
+        var a = Class(k - 1, kStyle, kStrictness, kWordBreak);
+        var b = Class(k, kStyle, kStrictness, kWordBreak);
         var aScalar = unitScalar[k - 1];
         var bScalar = unitScalar[k];
         // line-break:anywhere breaks between any two typographic character units.
-        if (strictness == LineBreakStrictness.Anywhere)
+        if (kStrictness == LineBreakStrictness.Anywhere)
             return unitEndsWithJoiner[k - 1] || b == LineBreakClass.EM || a == LineBreakClass.RI && b == LineBreakClass.RI && regionalIndicators % 2 == 1
                 || IsHangulSyllableSequence(a, b) ? No : Allowed;
-        if (strictness == LineBreakStrictness.Loose && a == LineBreakClass.IN && b == LineBreakClass.IN) return Allowed;
+        if (kStrictness == LineBreakStrictness.Loose && a == LineBreakClass.IN && b == LineBreakClass.IN) return Allowed;
         // Blink breaks after every run of spaces, whatever follows it.
         if (a == LineBreakClass.SP) return b is LineBreakClass.SP or LineBreakClass.ZW or LineBreakClass.WJ ? standard : Allowed;
-        var breakAll = wordBreak == WordBreakMode.BreakAll;
+        var breakAll = kWordBreak == WordBreakMode.BreakAll;
         if (unitStart[k] == unitStart[k - 1] + 1 && AsciiLineBreakTables.IsCovered(aScalar) && AsciiLineBreakTables.IsCovered(bScalar))
         {
             // Two adjacent printable ASCII characters: Blink's table, where a minus sign before a digit
@@ -198,11 +236,11 @@ internal sealed class LineBreakAnalyzer
         }
         // A hyphen or dash that starts a word stays with the letter after it.
         if (a is LineBreakClass.HY or LineBreakClass.BA && b is LineBreakClass.AL or LineBreakClass.HL or LineBreakClass.SA
-            && Class(k - 2) is SotClass or LineBreakClass.BK or LineBreakClass.CR or LineBreakClass.LF or LineBreakClass.NL
+            && Class(k - 2, kStyle, kStrictness, kWordBreak) is SotClass or LineBreakClass.BK or LineBreakClass.CR or LineBreakClass.LF or LineBreakClass.NL
                 or LineBreakClass.SP or LineBreakClass.ZW or LineBreakClass.CB or LineBreakClass.GL)
             return No;
         // keep-all: no break between two letters, ideographs, kana or Hangul syllables.
-        if (wordBreak == WordBreakMode.KeepAll && standard == Allowed && IsLetterUnit(a) && IsLetterUnit(b)
+        if (kWordBreak == WordBreakMode.KeepAll && standard == Allowed && IsLetterUnit(a) && IsLetterUnit(b)
             && !unitIsComplexScript[k - 1] && !unitIsComplexScript[k]) return No;
         return standard;
     }
@@ -216,15 +254,16 @@ internal sealed class LineBreakAnalyzer
         or LineBreakClass.H2 or LineBreakClass.H3 or LineBreakClass.JL or LineBreakClass.JV or LineBreakClass.JT
         or LineBreakClass.HL or LineBreakClass.NS;
 
-    private byte StandardDecision(int k, int lastNonSpace, int regionalIndicators)
+    private byte StandardDecision(int k, int lastNonSpace, int regionalIndicators,
+        byte kStyle, LineBreakStrictness kStrictness, WordBreakMode kWordBreak)
     {
-        var a = Class(k - 1);
-        var b = Class(k);
-        var ns = Class(lastNonSpace);
-        var beforeNs = Class(lastNonSpace - 1);
+        var a = Class(k - 1, kStyle, kStrictness, kWordBreak);
+        var b = Class(k, kStyle, kStrictness, kWordBreak);
+        var ns = Class(lastNonSpace, kStyle, kStrictness, kWordBreak);
+        var beforeNs = Class(lastNonSpace - 1, kStyle, kStrictness, kWordBreak);
         var aScalar = unitScalar[k - 1];
         var bScalar = unitScalar[k];
-        var next = Class(k + 1);
+        var next = Class(k + 1, kStyle, kStrictness, kWordBreak);
         // LB4 to LB6: hard breaks.
         if (a == LineBreakClass.BK) return Mandatory;
         if (a == LineBreakClass.CR) return b == LineBreakClass.LF ? No : Mandatory;
@@ -265,13 +304,13 @@ internal sealed class LineBreakAnalyzer
         if (a == LineBreakClass.QU && (!IsEastAsian(bScalar) || k == 1 || !IsEastAsian(unitScalar[k - 2]))) return No;
         // LB20, LB20a.
         if (a == LineBreakClass.CB || b == LineBreakClass.CB) return Allowed;
-        if ((a == LineBreakClass.HY || aScalar == 0x2010) && b == LineBreakClass.AL && Class(k - 2) is SotClass or LineBreakClass.BK
+        if ((a == LineBreakClass.HY || aScalar == 0x2010) && b == LineBreakClass.AL && Class(k - 2, kStyle, kStrictness, kWordBreak) is SotClass or LineBreakClass.BK
             or LineBreakClass.CR or LineBreakClass.LF or LineBreakClass.NL or LineBreakClass.SP or LineBreakClass.ZW
             or LineBreakClass.CB or LineBreakClass.GL)
             return No;
         // LB21, LB21a, LB21b, LB22.
         if (b is LineBreakClass.BA or LineBreakClass.HY or LineBreakClass.NS || a == LineBreakClass.BB) return No;
-        if ((a == LineBreakClass.HY || a == LineBreakClass.BA && !IsEastAsian(aScalar)) && Class(k - 2) == LineBreakClass.HL
+        if ((a == LineBreakClass.HY || a == LineBreakClass.BA && !IsEastAsian(aScalar)) && Class(k - 2, kStyle, kStrictness, kWordBreak) == LineBreakClass.HL
             && b != LineBreakClass.HL)
             return No;
         if (a == LineBreakClass.SY && b == LineBreakClass.HL) return No;
@@ -284,14 +323,14 @@ internal sealed class LineBreakAnalyzer
             || a is LineBreakClass.ID or LineBreakClass.EB or LineBreakClass.EM && b == LineBreakClass.PO) return No;
         if (a is LineBreakClass.PR or LineBreakClass.PO && bLetter || aLetter && b is LineBreakClass.PR or LineBreakClass.PO) return No;
         // LB25.
-        var number = unitNumber[k - 1];
+        var number = kWordBreak == WordBreakMode.BreakAll ? 0 : unitNumber[k - 1];
         if (number != 0 && b is LineBreakClass.PO or LineBreakClass.PR) return No;
         if (number == 1 && b == LineBreakClass.NU) return No;
         if (a is LineBreakClass.PO or LineBreakClass.PR)
         {
             if (b == LineBreakClass.NU) return No;
             if (b == LineBreakClass.OP && (next == LineBreakClass.NU
-                || next == LineBreakClass.IS && Class(k + 2) == LineBreakClass.NU)) return No;
+                || next == LineBreakClass.IS && Class(k + 2, kStyle, kStrictness, kWordBreak) == LineBreakClass.NU)) return No;
         }
         if (a is LineBreakClass.HY or LineBreakClass.IS && b == LineBreakClass.NU) return No;
         // LB26, LB27.
@@ -305,7 +344,7 @@ internal sealed class LineBreakAnalyzer
         if (aLetter && bLetter) return No;
         if (a == LineBreakClass.AP && IsBrahmicBase(b, bScalar)) return No;
         if (IsBrahmicBase(a, aScalar) && b is LineBreakClass.VF or LineBreakClass.VI) return No;
-        if (a == LineBreakClass.VI && k >= 2 && IsBrahmicBase(Class(k - 2), unitScalar[k - 2])
+        if (a == LineBreakClass.VI && k >= 2 && IsBrahmicBase(Class(k - 2, kStyle, kStrictness, kWordBreak), unitScalar[k - 2])
             && (b == LineBreakClass.AK || bScalar == 0x25CC)) return No;
         if (IsBrahmicBase(a, aScalar) && IsBrahmicBase(b, bScalar) && next == LineBreakClass.VF) return No;
         // LB29, LB30.

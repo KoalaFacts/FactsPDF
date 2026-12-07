@@ -165,6 +165,72 @@ public sealed class FormControlAndInlineLayoutParityTests
         Assert.That(afterY, Is.EqualTo(withBlockStrut[0].Runs.Last().Baseline).Within(0.01));
     }
 
+    [TestCase("<div style='font-family:monospace;width:6.1ch'><span style='word-break:break-all'>bbbbbbbbbb</span></div>", "bbbbbb", "bbbb")]
+    [TestCase("<div style='font-family:monospace;width:6.1ch'>aaaaaaa<span style='word-break:break-all'>bbb</span></div>", "aaaaaaa", "bbb")]
+    [TestCase("<div style='font-family:monospace;width:6.1ch'>aaaa<span style='word-break:break-all'>bbbbbbbbbbb</span>ccccc</div>", "aaaabb", "bbbbbb", "bb", "bccccc")]
+    [TestCase("<div style='font-family:monospace;width:15ch;word-break:break-all'>A simple <span style='word-break:keep-all'>sentence</span> in english.</div>", "A simple", "sentence in eng", "lish.")]
+    public void InlineWordBreakAppliesPerSpanInAnonymousParagraphs(string html, params string[] expectedLines)
+    {
+        var options = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20 };
+        var pages = TextLayout.Layout(HtmlDocumentReader.ReadTree(html, options, default), options, default);
+        var lines = pages.SelectMany(page => page.Runs)
+            .GroupBy(run => Math.Round(run.Baseline, 1))
+            .OrderByDescending(group => group.Key)
+            .Select(group => string.Concat(group.OrderBy(run => run.X).Select(run => run.Text)).TrimEnd())
+            .ToArray();
+        Assert.That(lines, Is.EqualTo(expectedLines));
+    }
+
+    [Test]
+    public void LineBreakAnalyzerTracksMixedInlineStylesAndDiscard()
+    {
+        const string sample = "aaaabbbbbb123";
+        Span<int> scalars = stackalloc int[sample.Length];
+        Span<byte> styles = stackalloc byte[sample.Length];
+        for (var i = 0; i < sample.Length; i++)
+        {
+            scalars[i] = sample[i];
+            styles[i] = i is >= 4 and < 10
+                ? LineBreakAnalyzer.PackStyle(LineBreakStrictness.Normal, WordBreakMode.BreakAll)
+                : LineBreakAnalyzer.PackStyle(LineBreakStrictness.Normal, WordBreakMode.Normal);
+        }
+
+        var full = new LineBreakAnalyzer();
+        full.Reset(LineBreakStrictness.Normal, WordBreakMode.Normal);
+        full.Append(scalars, styles, final: true);
+        var fullBreaks = full.Breaks.ToArray();
+
+        for (var i = 5; i <= 9; i++)
+            Assert.That(fullBreaks[i], Is.EqualTo(LineBreakAnalyzer.Allowed), $"Break should be allowed inside break-all span at index {i}.");
+        Assert.That(fullBreaks[11], Is.EqualTo(LineBreakAnalyzer.No), "Digit boundary after span must remain unbroken under Normal.");
+        Assert.That(fullBreaks[12], Is.EqualTo(LineBreakAnalyzer.No), "Digit boundary must remain unbroken under Normal.");
+
+        var chunked = new LineBreakAnalyzer();
+        chunked.Reset(LineBreakStrictness.Normal, WordBreakMode.Normal);
+        chunked.Append(scalars[..7], styles[..7], final: false);
+        var dropped = chunked.Discard(5);
+        Assert.That(dropped, Is.GreaterThan(0));
+        chunked.Append(scalars[7..], styles[7..], final: true);
+        Assert.That(chunked.Breaks.ToArray(), Is.EqualTo(fullBreaks[dropped..]));
+
+        // KeepAll and LineBreakStrictness.Anywhere in one mixed run: CJK ideographs (U+4E2D) keep together under KeepAll
+        // and break anywhere under LineBreakStrictness.Anywhere.
+        int[] mixed = [0x4E2D, 0x4E2D, 0x4E2D, (int)'x', (int)'y'];
+        byte[] mixedStyles =
+        [
+            LineBreakAnalyzer.PackStyle(LineBreakStrictness.Normal, WordBreakMode.KeepAll),
+            LineBreakAnalyzer.PackStyle(LineBreakStrictness.Normal, WordBreakMode.KeepAll),
+            LineBreakAnalyzer.PackStyle(LineBreakStrictness.Normal, WordBreakMode.KeepAll),
+            LineBreakAnalyzer.PackStyle(LineBreakStrictness.Anywhere, WordBreakMode.Normal),
+            LineBreakAnalyzer.PackStyle(LineBreakStrictness.Anywhere, WordBreakMode.Normal),
+        ];
+        full.Reset(LineBreakStrictness.Normal, WordBreakMode.Normal);
+        full.Append(mixed, mixedStyles, final: true);
+        Assert.That(full.Breaks[1], Is.EqualTo(LineBreakAnalyzer.No));
+        Assert.That(full.Breaks[2], Is.EqualTo(LineBreakAnalyzer.No));
+        Assert.That(full.Breaks[4], Is.EqualTo(LineBreakAnalyzer.Allowed));
+    }
+
     [Test]
     public void NewSourceFileHasNoBom()
     {

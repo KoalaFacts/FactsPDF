@@ -359,7 +359,7 @@ internal static class TextLines
             foreach (var character in run.Text)
             {
                 cancellation.ThrowIfCancellationRequested();
-                if (!HtmlTokens.Space(character) || paragraph.Style.PreserveSpaces && (character == ' ' || character == '\t')) return true;
+                if (!HtmlTokens.Space(character) || run.Style.PreserveSpaces && (character == ' ' || character == '\t')) return true;
             }
         }
         return false;
@@ -570,6 +570,7 @@ internal static class TextLines
         private void Fill()
         {
             Span<int> chunk = stackalloc int[ReadChunk];
+            Span<byte> styles = stackalloc byte[ReadChunk];
             var added = 0;
             while (added < ReadChunk && !readerDone)
             {
@@ -579,13 +580,17 @@ internal static class TextLines
                     if (reader.Current.IsBoxEdge) analyzed.Add(-1);
                     else
                     {
+                        var glyphStyle = reader.Current.Style;
                         analyzed.Add(analyzedCount++);
-                        chunk[added++] = reader.Current.Scalar;
+                        chunk[added] = reader.Current.Scalar;
+                        styles[added] = LineBreakAnalyzer.PackStyle(glyphStyle.LineBreak,
+                            glyphStyle.KeepAll ? WordBreakMode.KeepAll : glyphStyle.BreakAll ? WordBreakMode.BreakAll : WordBreakMode.Normal);
+                        added++;
                     }
                 }
                 else readerDone = true;
             }
-            analyzer.Append(chunk[..added], readerDone, cancellation);
+            analyzer.Append(chunk[..added], styles[..added], readerDone, cancellation);
             chunker.Advance(all, readerDone);
         }
 
