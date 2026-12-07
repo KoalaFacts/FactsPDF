@@ -2978,10 +2978,11 @@ internal sealed class CssStylesheets
         }
         // Math functions and viewport lengths resolve against this element's font sizes and the page
         // area, so a declaration holding one is compiled for every element (never shared by environment).
-        if (CssMath.Contains(values, name))
+        var canonicalName = CssSyntaxAdapter.CanonicalName(name.ToLowerInvariant());
+        if (CssMath.Contains(values, canonicalName))
         {
             cacheable = false;
-            values = CssMath.Resolve(values, MathContext(name), name);
+            values = CssMath.Resolve(values, MathContext(canonicalName), canonicalName);
         }
         // A substituted CSS-wide keyword applies as that keyword (Chrome 158), so it compiles like the
         // literal declaration below.

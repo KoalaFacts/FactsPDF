@@ -42,7 +42,7 @@ internal static class CssMath
     /// <paramref name="property"/> (including directly inside a transform function).</summary>
     internal static bool Contains(IReadOnlyList<CssSyntaxComponent> values, string? property)
     {
-        var checkNested = property is "transform" or "-webkit-transform";
+        var checkNested = property?.ToLowerInvariant() is "transform" or "-webkit-transform";
         for (var i = 0; i < values.Count; i++)
         {
             if (IsMathFunction(values[i]) || IsViewportToken(values[i])) return true;
@@ -76,8 +76,9 @@ internal static class CssMath
     /// number may stand where a length is expected, and clamps ranges as the property does.</param>
     internal static List<CssSyntaxComponent> Resolve(IReadOnlyList<CssSyntaxComponent> values, in CssMathContext context, string property)
     {
+        var canonical = property.ToLowerInvariant();
         var resolved = new List<CssSyntaxComponent>(values.Count);
-        foreach (var value in values) resolved.Add(ResolveComponent(value, context, property));
+        foreach (var value in values) resolved.Add(ResolveComponent(value, context, canonical));
         return resolved;
     }
 
@@ -188,9 +189,10 @@ internal static class CssMath
     /// declaration), as opposed to a valid one this renderer cannot compute.</summary>
     internal static bool ProvenInvalid(IReadOnlyList<CssSyntaxComponent> values, string property = "width")
     {
-        var checkProperty = AcceptsAngle(property)
-            ? property
-            : AcceptsNumber(property) || property is "font-size-adjust" or "scale" or "zoom"
+        var canonical = property.ToLowerInvariant();
+        var checkProperty = AcceptsAngle(canonical)
+            ? canonical
+            : AcceptsNumber(canonical) || canonical is "font-size-adjust" or "scale" or "zoom"
                 ? "line-height"
                 : "width";
         try { Resolve(values, new(12, 12, 600, 800, 12), checkProperty); return false; }
@@ -250,15 +252,16 @@ internal static class CssMath
                 var a = ScalarOf(first);
                 var b = ScalarOf(second);
                 if (b == 0) throw Invalid($"Division by zero in {name}().", offset, cssInvalid: false);
+                var rem = a % b;
                 double res;
                 if (name == "mod")
                 {
-                    res = a == 0 ? 0 : a - b * Math.Floor(a / b);
+                    res = rem != 0 && ((rem < 0) != (b < 0)) ? rem + b : rem;
                     if (Math.Abs(res) == Math.Abs(b)) res = 0;
                 }
                 else
                 {
-                    res = a % b;
+                    res = rem;
                 }
                 return WithScalar(first.Kind, Finite(res, offset));
             }
@@ -366,12 +369,10 @@ internal static class CssMath
         if (arguments.Count is < 1 or > 3) throw Invalid("round() takes one to three arguments.", offset);
         var strategy = "nearest";
         var start = 0;
-        if (arguments[0].Count == 1 && arguments[0][0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word })
+        if (arguments[0].Count == 1 && arguments[0][0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word }
+            && word.Value.ToLowerInvariant() is "nearest" or "up" or "down" or "to-zero")
         {
-            var lower = word.Value.ToLowerInvariant();
-            if (lower is not ("nearest" or "up" or "down" or "to-zero"))
-                throw Invalid($"Unknown round() strategy '{word.Value}'.", word.Span.Start);
-            strategy = lower;
+            strategy = word.Value.ToLowerInvariant();
             start = 1;
         }
         var remaining = arguments.Count - start;
