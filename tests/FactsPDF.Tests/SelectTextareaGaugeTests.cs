@@ -38,10 +38,10 @@ public sealed class SelectTextareaGaugeTests
     {
         // The widest option (A, 8px) + 22 = 30px wide, one 14px line + 4 = 18px tall.
         var select = Content("<p><select><option>A</option><option>B</option></select></p>");
-        // A white fill and a hairline (0 w) #767676 border inset 0.5px with radius 2: the top edge ends at
+        // A white fill and a 1px (1 w) #767676 border inset 0.5px with radius 2: the top edge ends at
         // 30 - 0.5 - 2 and the right edge at 18 - 0.5 - 2.
         Assert.That(select, Does.Contain(" 1 1 1 rg 0.5 2.5 m"));
-        Assert.That(select, Does.Contain(" 0.4627 0.4627 0.4627 RG 0 w 4 M 0.5 2.5 m"));
+        Assert.That(select, Does.Contain(" 0.4627 0.4627 0.4627 RG 1 w 4 M 0.5 2.5 m"));
         Assert.That(select, Does.Contain(" 27.5 0.5 l"));
         Assert.That(select, Does.Contain(" 29.5 15.5 l"));
         // The chevron: a 2px stroke in the text colour from (W-13, floor(H/2)-2) down 4px and back up, 8px wide.
@@ -107,12 +107,12 @@ public sealed class SelectTextareaGaugeTests
         // 20 cols x 8px + 15px gutter + 2 x (1px border + 2px padding) = 181px; 2 rows x 14px + 6 = 34px.
         var empty = Content("<p><textarea></textarea></p>");
         Assert.That(empty, Does.Contain(" 1 1 1 rg 0.5 2.5 m"));
-        Assert.That(empty, Does.Contain(" 0.4627 0.4627 0.4627 RG 0 w 4 M 0.5 2.5 m"));
+        Assert.That(empty, Does.Contain(" 0.4627 0.4627 0.4627 RG 1 w 4 M 0.5 2.5 m"));
         Assert.That(empty, Does.Contain(" 178.5 0.5 l"));
         Assert.That(empty, Does.Contain(" 180.5 31.5 l"));
-        // The resize grip: black, then white, hairline diagonals at 0.45 alpha, 3px from the corner.
-        Assert.That(empty, Does.Contain(" 0 0 0 RG 0 w 4 M 178 24 m 171 31 l 178 28 m 175 31 l S Q"));
-        Assert.That(empty, Does.Contain(" 1 1 1 RG 0 w 4 M 178 25 m 172 31 l 178 29 m 176 31 l S Q"));
+        // The resize grip: black, then white, 1px diagonals at 0.6 alpha, 3px from the corner.
+        Assert.That(empty, Does.Contain(" 0 0 0 RG 1 w 4 M 178 24 m 171 31 l 178 28 m 175 31 l S Q"));
+        Assert.That(empty, Does.Contain(" 1 1 1 RG 1 w 4 M 178 25 m 172 31 l 178 29 m 176 31 l S Q"));
         // rows=4 cols=30: 6 + 240 + 15 = 261px by 6 + 4 x 14 = 62px.
         var sized = Content("<p><textarea rows=4 cols=30>A</textarea></p>");
         Assert.That(sized, Does.Contain(" 260.5 59.5 l"));

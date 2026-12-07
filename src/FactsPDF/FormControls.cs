@@ -16,8 +16,8 @@ namespace FactsPDF;
 /// #efefef, then stroked 1px #767676.</item>
 /// <item>A text field is the 2px border and <c>padding:1px 2px</c> around a content box
 /// <c>size * avg + (max - avg)</c> wide (size 20 by default), where max is the font's bounding box width and
-/// avg its average character width; painted the same way with a white fill and a #767676 stroke at 0.75
-/// alpha. Text starts 4px in.</item>
+/// avg its average character width; painted the same way with a white fill and a 1px #767676 stroke. Text
+/// starts 4px in.</item>
 /// <item>Both are 6px taller than one line of <c>line-height:normal</c>, and the text baseline lies 3px below
 /// the top plus the line's ascent.</item>
 /// <item>A placeholder is #757575; a password shows one U+2022 bullet per character.</item>
@@ -29,14 +29,14 @@ namespace FactsPDF;
 /// radio strokes its border in the accent and fills a centred accent dot inset 0.2 of the size.</item>
 /// <item>A closed select (Chrome 158 reference pack, wave C18) is the 1px border with <c>padding:1px 4px</c>
 /// and a 16px arrow box at the end: <c>ceil(widest option) + 22</c> wide and one line plus 4px tall. Painted as
-/// a rounded rectangle inset 0.5px, radius 2, filled white and stroked as a hairline (line width 0) in #767676
-/// at 0.75 alpha; the chevron is a 2px stroke in the text colour from (W-13, y) through (W-9, y+4) to
-/// (W-5, y) with y = floor(H/2) - 2. The selected option's label starts 5px in, its baseline 2px below the top
-/// plus the line's ascent.</item>
-/// <item>A textarea is the 1px border and 2px padding around <c>cols * avg</c> (ceiled to 1/64px) plus the 15px
-/// scrollbar gutter, by <c>rows</c> lines: painted like the select (white, hairline #767676 at 0.75 alpha) with
-/// Chrome's resize grip, two black and two white hairline diagonals at 0.45 alpha in the bottom-right corner.
-/// Text starts 3px in; each line's baseline is 3px plus the ascent plus whole lines below the top.</item>
+/// a rounded rectangle inset 0.5px, radius 2, filled white and stroked 1px in #767676; the chevron is a 2px
+/// stroke in the text colour from (W-13, y) through (W-9, y+4) to (W-5, y) with y = floor(H/2) - 2. The selected
+/// option's label starts 5px in, its baseline 2px below the top plus the line's ascent.</item>
+/// <item>A textarea is the 1px border and 2px padding around <c>cols * avg</c> (ceiled to whole px) plus the 15px
+/// scrollbar gutter, by <c>rows</c> lines: painted like the select (white, 1px #767676) with
+/// Chrome's resize grip, two black and two white 1px diagonals at 0.6 alpha in the bottom-right corner.
+/// Text starts 3px in; each line's baseline is 3px plus the ascent plus whole lines below the top, and the box's
+/// baseline is its bottom margin edge.</item>
 /// <item>meter and progress (at the measured 16px font size) are 5em and 10em by 1em boxes aligned by the
 /// user-agent <c>vertical-align:-0.2em</c>, with an 8px bar centred in them. meter: an #efefef track
 /// rounded with radius 4, a 1px #767676 ring at 77/255 alpha around an inner track inset 1px (radius 3),
@@ -216,7 +216,7 @@ internal static class FormControls
         }
 
         var fill = push ? new Rgb(239 / 255d, 239 / 255d, 239 / 255d) : new Rgb(1, 1, 1);
-        var stroke = push ? new Rgb(118 / 255d, 118 / 255d, 118 / 255d) : new Rgb(118 / 255d, 118 / 255d, 118 / 255d, 0.75);
+        var stroke = FieldBorder;
         var path = RoundedRectangle(0.5, 0.5, boxWidth - 1, boxHeight - 1, 2);
         var shapes = new[]
         {
@@ -272,8 +272,8 @@ internal static class FormControls
     // A textarea's border and padding, the scrollbar gutter its width reserves, and its default cols and rows.
     private const double TextareaBorder = 1, TextareaPadding = 2, ScrollbarGutter = 15;
     private const int DefaultCols = 20, DefaultRows = 2, MaxColsOrRows = 1000;
-    // The border of a select or textarea: #767676 at 0.75 alpha, stroked as a hairline (line width 0).
-    private static readonly Rgb FieldBorder = new(118 / 255d, 118 / 255d, 118 / 255d, 0.75);
+    // The border of a button, text field, select or textarea: opaque #767676, stroked 1px wide.
+    private static readonly Rgb FieldBorder = new(118 / 255d, 118 / 255d, 118 / 255d);
     private static readonly Rgb Placeholder = new(117 / 255d, 117 / 255d, 117 / 255d);
     // The gauge colours: the #efefef track, the meter's ring (#767676 at 77/255), the progress border (#767676 at
     // 128/255) and the meter's three gauge regions.
@@ -330,7 +330,7 @@ internal static class FormControls
         SvgShape[] shapes =
         [
             new SvgShape { Path = path, Transform = SvgMatrix.Identity, Fill = White, SourceOffset = offset },
-            new SvgShape { Path = path, Transform = SvgMatrix.Identity, Stroke = FieldBorder, StrokeWidth = 0, MiterLimit = 4, SourceOffset = offset },
+            new SvgShape { Path = path, Transform = SvgMatrix.Identity, Stroke = FieldBorder, StrokeWidth = 1, MiterLimit = 4, SourceOffset = offset },
             new SvgShape { Path = chevron, Transform = SvgMatrix.Identity, Stroke = style.Color, StrokeWidth = ArrowStroke, MiterLimit = 4, SourceOffset = offset },
         ];
         var textBaseline = (SelectBorder + SelectPaddingY + baseline) * PointsPerPixel;
@@ -380,8 +380,8 @@ internal static class FormControls
             texts.Add(new ControlText(glyphs, width, Inset * PointsPerPixel, (Inset + baseline + i * lineHeight) * PointsPerPixel));
         }
         var path = RoundedRectangle(0.5, 0.5, boxWidth - 1, boxHeight - 1, 2);
-        // The resize grip (LayoutScrollbarTheme's resizer): two black hairline diagonals 7px and 3px long, each with a
-        // white one 1px further in, at 0.45 alpha, 3px from the bottom-right corner.
+        // The resize grip (LayoutScrollbarTheme's resizer): two black 1px diagonals 7px and 3px long, each with a
+        // white one 1px further in, at 0.6 alpha, 3px from the bottom-right corner.
         double right = boxWidth - 3, bottom = boxHeight - 3;
         SvgSegment[] dark =
         [
@@ -396,13 +396,13 @@ internal static class FormControls
         SvgShape[] shapes =
         [
             new SvgShape { Path = path, Transform = SvgMatrix.Identity, Fill = White, SourceOffset = offset },
-            new SvgShape { Path = path, Transform = SvgMatrix.Identity, Stroke = FieldBorder, StrokeWidth = 0, MiterLimit = 4, SourceOffset = offset },
-            new SvgShape { Path = dark, Transform = SvgMatrix.Identity, Stroke = new Rgb(0, 0, 0, 0.45), StrokeWidth = 0, MiterLimit = 4, SourceOffset = offset },
-            new SvgShape { Path = light, Transform = SvgMatrix.Identity, Stroke = new Rgb(1, 1, 1, 0.45), StrokeWidth = 0, MiterLimit = 4, SourceOffset = offset },
+            new SvgShape { Path = path, Transform = SvgMatrix.Identity, Stroke = FieldBorder, StrokeWidth = 1, MiterLimit = 4, SourceOffset = offset },
+            new SvgShape { Path = dark, Transform = SvgMatrix.Identity, Stroke = new Rgb(0, 0, 0, 0.6), StrokeWidth = 1, MiterLimit = 4, SourceOffset = offset },
+            new SvgShape { Path = light, Transform = SvgMatrix.Identity, Stroke = new Rgb(1, 1, 1, 0.6), StrokeWidth = 1, MiterLimit = 4, SourceOffset = offset },
         ];
-        // The box's baseline is its first line's.
+        // Per CSS 2.1 section 10.8.1, an inline-block with non-visible overflow sits on its bottom margin edge.
         return Control(svg, shapes, boxWidth, boxHeight, style, box, offset, texts.Count == 0 ? null : texts.ToArray(),
-            (Inset + baseline) * PointsPerPixel);
+            boxHeight * PointsPerPixel);
     }
 
     // Chrome's meter (NativeThemeBase meter parts as printed in the C18 reference pack): the track, the ring around

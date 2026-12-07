@@ -11454,7 +11454,7 @@
       "inert": true
     },
     "wpt/css/css-text/white-space/textarea-always-preserves-spaces-001.tentative.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-text/white-space/textarea-break-spaces-001.html": {
@@ -16566,7 +16566,7 @@
       "outcome": "differs"
     },
     "wpt/css/selectors/selectors-4/details-open-pseudo-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/selectors/selectors-4/lang-000.html": {
       "outcome": "same"

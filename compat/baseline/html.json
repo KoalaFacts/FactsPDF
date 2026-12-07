@@ -528,7 +528,7 @@
       "outcome": "same"
     },
     "html.textarea/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "html.tfoot/basic": {
       "outcome": "differs",

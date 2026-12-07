@@ -2,7 +2,7 @@ namespace FactsPDF;
 
 /// <summary>
 /// The element states selectors read that the document itself decides: its language, whether it is a link,
-/// whether it is editable, and the form-control states its markup sets (checked, disabled, a shown
+/// whether it is editable, open details (<c>:open</c>), and the form-control states its markup sets (checked, disabled, a shown
 /// placeholder). A printed page has no user-action or focus state, so the pseudo-classes for those never
 /// match (see <see cref="CssPseudoKind.Never"/>). The form states that depend on other controls or on
 /// validation (:required and :optional on an input, :valid and :invalid, :default on a submit button,
@@ -108,6 +108,8 @@ internal static class CssElementState
                 if (tag == "input" && InputType(element) == "radio" || tag == "progress")
                     throw Unsupported(":indeterminate on a radio button or progress is not supported.", tree);
                 return false;
+            case "open":
+                return tag == "details" && element.Attributes.ContainsKey("open");
             default: throw new InvalidOperationException("Unknown form state.");
         }
     }

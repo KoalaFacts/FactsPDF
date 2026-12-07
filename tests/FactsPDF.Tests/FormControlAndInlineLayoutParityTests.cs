@@ -231,6 +231,39 @@ public sealed class FormControlAndInlineLayoutParityTests
         Assert.That(full.Breaks[4], Is.EqualTo(LineBreakAnalyzer.Allowed));
     }
 
+    [TestCase("<input type='text' value='abc'>")]
+    [TestCase("<input type='text' placeholder='hint'>")]
+    public void TextInputStrokesOpaque767676BorderWithoutAlphaState(string control)
+    {
+        var options = ControlFontOptions();
+        using var output = new MemoryStream();
+        PdfConverter.Convert(control, output, options);
+        var stream = StreamText(output.ToArray());
+
+        Assert.That(stream, Does.Contain(" 0.4627 0.4627 0.4627 RG 1 w 4 M 0.5 2.5 m"));
+        Assert.That(stream, Does.Not.Contain("/ABF gs"));
+    }
+
+    [Test]
+    public void TextareaSitsOnBottomMarginEdgeLikeChromeInlineBlockOverflow()
+    {
+        var options = ControlFontOptions();
+        const string html = "<p>Before</p><p>X <textarea>Sample textarea</textarea></p><p>After</p>";
+        var pages = TextLayout.Layout(HtmlDocumentReader.ReadTree(html, options, default), options, default);
+        var image = pages[0].Images.Single();
+        var xRun = pages[0].Runs.Single(run => run.Text.StartsWith('X'));
+        var textareaBottom = options.PageHeight - (image.Top + image.Height);
+        Assert.That(textareaBottom, Is.EqualTo(xRun.Baseline).Within(0.05));
+    }
+
+    [Test]
+    public void OpenPseudoClassMatchesOpenDetailsAndSkipsClosedDetails()
+    {
+        const string html = "<details id='o' open><summary>S1</summary></details><details id='c'><summary>S2</summary></details>";
+        var matched = SelectorOracle.Matched("details:open", html);
+        Assert.That(matched, Is.EqualTo(new[] { "o" }));
+    }
+
     [Test]
     public void NewSourceFileHasNoBom()
     {

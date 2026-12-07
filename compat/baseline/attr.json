@@ -688,7 +688,7 @@
       "blocked": "FPDF1103"
     },
     "attr.placeholder/input": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "attr.playsinline/video": {
       "outcome": "same",
