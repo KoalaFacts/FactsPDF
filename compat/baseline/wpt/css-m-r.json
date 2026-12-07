@@ -9679,7 +9679,7 @@
       "message": "input type 'file' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/printing/input-password-print.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/printing/mask-and-opacity-offset-print.html": {

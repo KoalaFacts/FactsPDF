@@ -10090,7 +10090,7 @@
       "outcome": "same"
     },
     "css.block-size/replaced__box-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.block-size/replaced__generic": {
       "outcome": "same",

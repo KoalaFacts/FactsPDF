@@ -44,19 +44,19 @@
       "message": "A select holds only option elements with text; other content is not supported."
     },
     "wpt/html/rendering/bindings/the-textarea-element-0/cols-default.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/bindings/the-textarea-element-0/cols-zero.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/bindings/the-textarea-element-0/rows-default.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/bindings/the-textarea-element-0/rows-zero.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/flow-content-0/div-align.html": {
@@ -79,7 +79,7 @@
       "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/html/rendering/non-replaced-elements/form-controls/input-placeholder-line-height.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/form-controls/select-sizing-001.html": {

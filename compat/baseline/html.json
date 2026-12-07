@@ -111,7 +111,7 @@
       "outcome": "same"
     },
     "html.code/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "html.col/basic": {
       "outcome": "differs",
@@ -246,7 +246,7 @@
       "outcome": "same"
     },
     "html.input/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "html.ins/basic": {
       "outcome": "same"
@@ -258,7 +258,7 @@
       "inert": true
     },
     "html.kbd/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "html.keygen/basic": {
       "outcome": "refused",
@@ -444,7 +444,7 @@
       "outcome": "same"
     },
     "html.samp/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "html.script/basic": {
       "outcome": "same"
@@ -473,7 +473,7 @@
       "inert": true
     },
     "html.small/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "html.source/basic": {
       "outcome": "same",
@@ -501,7 +501,7 @@
       "outcome": "same"
     },
     "html.sub/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "html.summary/basic": {
       "outcome": "same"
