@@ -384,13 +384,13 @@ internal static class CssMath
             {
                 var first = RequireScalar(Sum(arguments[0], context, depth + 1), offset, "hypot");
                 var values = new double[arguments.Count];
-                values[0] = ScalarOf(first);
+                values[0] = Finite(ScalarOf(first), offset);
                 var max = Math.Abs(values[0]);
                 for (var i = 1; i < arguments.Count; i++)
                 {
                     var next = Sum(arguments[i], context, depth + 1);
                     SameScalarKind(first, next, offset, "hypot");
-                    values[i] = ScalarOf(next);
+                    values[i] = Finite(ScalarOf(next), offset);
                     var abs = Math.Abs(values[i]);
                     if (abs > max) max = abs;
                 }
@@ -549,24 +549,33 @@ internal static class CssMath
         return larger ? (first >= second ? a : b) : (first <= second ? a : b);
     }
 
+    private static Quantity FiniteQuantity(Kind kind, double number, double points, double percent, double degrees, int offset) => kind switch
+    {
+        Kind.Number => new(Kind.Number, Finite(number, offset), 0, 0),
+        Kind.Length => new(Kind.Length, 0, Finite(points, offset), 0),
+        Kind.Percent => new(Kind.Percent, 0, 0, Finite(percent, offset)),
+        Kind.Angle => new(Kind.Angle, 0, 0, 0, Finite(degrees, offset)),
+        _ => new(Kind.Mixed, 0, Finite(points, offset), Finite(percent, offset))
+    };
+
     private static Quantity Add(Quantity a, Quantity b, bool subtract, int offset)
     {
         var sign = subtract ? -1 : 1;
         if (a.Kind == Kind.Angle || b.Kind == Kind.Angle)
         {
             if (a.Kind != b.Kind) throw Invalid("An angle can only be added to or subtracted from another angle.", offset);
-            return new(Kind.Angle, 0, 0, 0, a.Degrees + sign * b.Degrees);
+            return new(Kind.Angle, 0, 0, 0, Finite(a.Degrees + sign * b.Degrees, offset));
         }
         if (a.Kind == Kind.Number || b.Kind == Kind.Number)
         {
             if (a.Kind != b.Kind) throw Invalid("A sum or difference needs both sides of one type: a number cannot be added to a length or percentage.", offset);
-            return new(Kind.Number, a.Number + sign * b.Number, 0, 0);
+            return new(Kind.Number, Finite(a.Number + sign * b.Number, offset), 0, 0);
         }
         var points = a.Points + sign * b.Points;
         var percent = a.Percent + sign * b.Percent;
         var kind = a.Kind == Kind.Percent && b.Kind == Kind.Percent ? Kind.Percent
             : a.Kind == Kind.Length && b.Kind == Kind.Length ? Kind.Length : Kind.Mixed;
-        return new(kind, 0, points, percent);
+        return FiniteQuantity(kind, 0, points, percent, 0, offset);
     }
 
     // sum := product ( S+ ( "+" | "-" ) S+ product )*
@@ -610,8 +619,8 @@ internal static class CssMath
                 if (result.Kind != Kind.Number && right.Kind != Kind.Number)
                     throw Invalid("A product needs a number on at least one side.", op.Span.Start);
                 result = result.Kind == Kind.Number
-                    ? new(right.Kind, result.Number * right.Number, result.Number * right.Points, result.Number * right.Percent, result.Number * right.Degrees)
-                    : new(result.Kind, result.Number * right.Number, result.Points * right.Number, result.Percent * right.Number, result.Degrees * right.Number);
+                    ? FiniteQuantity(right.Kind, result.Number * right.Number, result.Number * right.Points, result.Number * right.Percent, result.Number * right.Degrees, op.Span.Start)
+                    : FiniteQuantity(result.Kind, result.Number * right.Number, result.Points * right.Number, result.Percent * right.Number, result.Degrees * right.Number, op.Span.Start);
             }
             else
             {
@@ -620,7 +629,7 @@ internal static class CssMath
                 // Chrome computes a division by zero as infinity, which no page can lay out.
                 if (right.Number == 0)
                     throw Invalid("Division by zero in a math expression: Chrome computes infinity, which cannot be laid out.", op.Span.Start, cssInvalid: false, contextDependent: true);
-                result = new(result.Kind, result.Number / right.Number, result.Points / right.Number, result.Percent / right.Number, result.Degrees / right.Number);
+                result = FiniteQuantity(result.Kind, result.Number / right.Number, result.Points / right.Number, result.Percent / right.Number, result.Degrees / right.Number, op.Span.Start);
             }
         }
     }
