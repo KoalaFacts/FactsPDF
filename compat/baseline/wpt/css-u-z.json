@@ -3540,8 +3540,8 @@
     },
     "wpt/css/css-viewport/zoom/explicit-inherit/webkit-flex-basis.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-flex-basis' is not supported."
+      "code": "FPDF1202",
+      "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/explicit-inherit/width.html": {
       "outcome": "refused",
@@ -4024,13 +4024,13 @@
     },
     "wpt/css/css-writing-modes/abs-pos-border-offset-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/abs-pos-border-offset-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/abs-pos-border-offset-003.html": {
       "outcome": "refused",
@@ -6855,8 +6855,8 @@
     },
     "wpt/css/css-writing-modes/forms/input-range-zero-inline-size.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/forms/meter-appearance-native-horizontal-rtl.optional.html": {
       "outcome": "refused",
@@ -8709,8 +8709,8 @@
     },
     "wpt/css/css-writing-modes/table-cell-align-005.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-cell-align-006.html": {
       "outcome": "refused",
