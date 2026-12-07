@@ -393,19 +393,24 @@ internal static class CssMath
         var a = ScalarOf(first);
         var b = Math.Abs(ScalarOf(second));
         if (b == 0) throw Invalid("round() step cannot be zero.", offset, cssInvalid: false);
+        var rem = a % b;
         double res;
-        switch (strategy)
+        if (rem == 0)
         {
-            case "up": res = Math.Ceiling(a / b) * b; break;
-            case "down": res = Math.Floor(a / b) * b; break;
-            case "to-zero": res = Math.Truncate(a / b) * b; break;
-            default:
+            res = a;
+        }
+        else
+        {
+            var truncated = a - rem;
+            res = strategy switch
             {
-                var low = Math.Floor(a / b) * b;
-                var up = low + b;
-                res = up - a <= a - low ? up : low;
-                break;
-            }
+                "up" => rem > 0 ? truncated + b : truncated,
+                "down" => rem < 0 ? truncated - b : truncated,
+                "to-zero" => truncated,
+                _ => rem > 0
+                    ? (b - rem <= rem ? truncated + b : truncated)
+                    : (b + rem >= -rem ? truncated : truncated - b)
+            };
         }
         return WithScalar(first.Kind, Finite(res == 0 ? Math.CopySign(0d, a) : res, offset));
     }

@@ -31,10 +31,11 @@ internal readonly record struct TransformOrigin(CssLength X, CssLength Y, double
 /// <summary>One box-shadow layer without blur: offsets and spread in points and its colour.</summary>
 internal sealed record BoxShadow(bool Inset, double X, double Y, double Spread, Rgb Color);
 
-internal enum TransformArgKind : byte { Number, Length, Percent, Angle }
+internal enum TransformArgKind : byte { Number, Length, Percent, Angle, Mixed }
 
-/// <summary>A transform function argument: a number, a length in points, a percentage or an angle in degrees.</summary>
-internal readonly record struct TransformArg(TransformArgKind Kind, double Value);
+/// <summary>A transform function argument: a number, a length in points, a percentage, an angle in degrees,
+/// or a mixed percentage plus point offset.</summary>
+internal readonly record struct TransformArg(TransformArgKind Kind, double Value, double Percent = 0);
 
 /// <summary>One transform function with its resolved arguments.</summary>
 internal sealed record CssTransformFunction(string Name, TransformArg[] Args);
@@ -62,7 +63,7 @@ internal static class CssEffects
     private static string Term(CssSyntaxToken token) => token.Kind switch
     {
         CssSyntaxTokenKind.Number => token.Value,
-        CssSyntaxTokenKind.Dimension => (token.Value + token.Unit).ToLowerInvariant(),
+        CssSyntaxTokenKind.Dimension => (token.Value.Contains('%') ? token.Value : token.Value + token.Unit).ToLowerInvariant(),
         CssSyntaxTokenKind.Percentage => token.Value + "%",
         CssSyntaxTokenKind.Ident => token.Value.ToLowerInvariant(),
         CssSyntaxTokenKind.Hash => "#" + token.Value.ToLowerInvariant(),
@@ -164,6 +165,15 @@ internal static class CssEffects
             if (!double.IsFinite(number)) throw new FactsPdfException(Invalid, "Transform numbers must be finite.", offset);
             return new(TransformArgKind.Number, number);
         }
+        if (term.IndexOf('%') is var percentAt and > 0 && percentAt < term.Length - 1
+            && term[percentAt + 1] is '+' or '-' && term.EndsWith("pt", StringComparison.Ordinal))
+        {
+            if (!double.TryParse(term.AsSpan(0, percentAt), NumberStyles.Float, CultureInfo.InvariantCulture, out var pct)
+                || !double.TryParse(term.AsSpan(percentAt + 1, term.Length - percentAt - 3), NumberStyles.Float, CultureInfo.InvariantCulture, out var pts)
+                || !double.IsFinite(pct) || !double.IsFinite(pts))
+                throw new FactsPdfException(Invalid, $"Invalid transform argument '{term}'.", offset);
+            return new(TransformArgKind.Mixed, pts, pct);
+        }
         var negative = term.StartsWith('-');
         var magnitude = negative || term.StartsWith('+') ? term[1..] : term;
         var unitStart = 0;
@@ -199,7 +209,7 @@ internal static class CssEffects
         static bool Scale(TransformArg a) => a.Kind is TransformArgKind.Number or TransformArgKind.Percent;
         static bool Angle(TransformArg a) => a.Kind == TransformArgKind.Angle || Zero(a);
         static bool Length(TransformArg a) => a.Kind == TransformArgKind.Length || Zero(a);
-        static bool LengthPercent(TransformArg a) => a.Kind is TransformArgKind.Length or TransformArgKind.Percent || Zero(a);
+        static bool LengthPercent(TransformArg a) => a.Kind is TransformArgKind.Length or TransformArgKind.Percent or TransformArgKind.Mixed || Zero(a);
         var valid = name switch
         {
             "matrix" => args.Length == 6 && args.All(Number),
@@ -284,8 +294,13 @@ internal static class CssEffects
 
     private static double ScaleOf(TransformArg arg) => arg.Kind == TransformArgKind.Percent ? arg.Value / 100 : arg.Value;
 
-    // A translation component: a length in points, or a percentage of the border box size on its axis.
-    private static double Offset(TransformArg arg, double size) => arg.Kind == TransformArgKind.Percent ? size * arg.Value / 100 : arg.Value;
+    // A translation component: a length in points, a percentage of the border box size on its axis, or both.
+    private static double Offset(TransformArg arg, double size) => arg.Kind switch
+    {
+        TransformArgKind.Percent => size * arg.Value / 100,
+        TransformArgKind.Mixed => size * arg.Percent / 100 + arg.Value,
+        _ => arg.Value
+    };
 
     private static double[] Matrix(CssTransformFunction function, double width, double height)
     {
