@@ -87,6 +87,9 @@ public sealed class CssMathTests
     [TestCase("font-size:20pt;width:80pt;height:30pt;margin:40pt;transform:perspective(calc(1em - 15pt))", "font-size:20pt;width:80pt;height:30pt;margin:40pt;transform:perspective(5pt)")]
     [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(sqrt(-1 * 0), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(-90deg)")]
     [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(sign(-1 * 0), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(-90deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(mod(-4, 2), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(90deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(mod(4, -2), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(-90deg)")]
+    [TestCase("width:80pt;height:30pt;margin:40pt;transform:rotate(calc(atan2(round(nearest, -0.25, 1), -1) / 2))", "width:80pt;height:30pt;margin:40pt;transform:rotate(-90deg)")]
     [TestCase("font-style:oblique calc(30deg - 30deg)", "font-style:normal")]
     public void FoldsToTheValueChromeComputes(string written, string folded)
         => Assert.That(Pdf(Box(written)), Is.EqualTo(Pdf(Box(folded))));

@@ -257,7 +257,7 @@ internal static class CssMath
                 if (name == "mod")
                 {
                     res = rem != 0 && ((rem < 0) != (b < 0)) ? rem + b : rem;
-                    if (Math.Abs(res) == Math.Abs(b)) res = Math.CopySign(0d, b);
+                    if (res == 0 || Math.Abs(res) == Math.Abs(b)) res = Math.CopySign(0d, b);
                 }
                 else
                 {
@@ -407,7 +407,7 @@ internal static class CssMath
                 break;
             }
         }
-        return WithScalar(first.Kind, Finite(res, offset));
+        return WithScalar(first.Kind, Finite(res == 0 ? Math.CopySign(0d, a) : res, offset));
     }
 
     private static double Finite(double value, int offset)
