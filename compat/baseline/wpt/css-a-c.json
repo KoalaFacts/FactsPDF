@@ -450,7 +450,7 @@
     "wpt/css/css-align/blocks/align-content-table-cell-004.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "message": "Attribute 'cellpadding' is not supported."
     },
     "wpt/css/css-align/blocks/align-content-table-cell-005.html": {
       "outcome": "refused",
@@ -10635,17 +10635,17 @@
     "wpt/css/css-break/table/table-caption-and-cells-fixed-width.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "message": "Attribute 'cellpadding' is not supported."
     },
     "wpt/css/css-break/table/table-caption-and-cells.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "message": "Attribute 'cellpadding' is not supported."
     },
     "wpt/css/css-break/table/table-caption-with-block.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "message": "Attribute 'cellpadding' is not supported."
     },
     "wpt/css/css-break/table/table-cell-border-001.html": {
       "outcome": "refused",

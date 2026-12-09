@@ -1,5 +1,9 @@
 {
   "attr.15": {
     "rowspan": "<table><tr><td rowspan=\"2\">a</td><td>b</td></tr><tr><td>c</td></tr></table>"
+  },
+  "attr.cellspacing": {
+    "separated-paint": "<style>html,body{margin:0}table{background:#fcc}td{padding:0;width:24px;height:16px;background:#cdf}</style><table cellspacing=\"6\"><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table>",
+    "layered-override": "<style>html,body{margin:0}table{background:#fcc}@layer theme{table{border-spacing:4px 8px}}td{padding:0;width:24px;height:16px;background:#cdf}</style><table cellspacing=\"12\"><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table>"
   }
 }

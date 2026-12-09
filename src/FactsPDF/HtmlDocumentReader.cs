@@ -1332,7 +1332,7 @@ internal static class HtmlDocumentReader
             int? listStart = null, listValue = null;
             var listReversed = false;
             ListMarkerKind? listTypeHint = null;
-            CssDeclaration? widthHint = null, heightHint = null;
+            CssDeclaration? widthHint = null, heightHint = null, spacingHint = null;
             foreach (var (attribute, value) in token.Attributes!)
             {
                 if (attribute == "style")
@@ -1415,6 +1415,8 @@ internal static class HtmlDocumentReader
                     widthHint = HtmlPresentationalHints.Declaration(CssProperty.Width, attribute, value, token.Offset);
                 else if (attribute == "height" && HtmlPresentationalHints.Height(name))
                     heightHint = HtmlPresentationalHints.Declaration(CssProperty.Height, attribute, value, token.Offset);
+                else if (attribute == "cellspacing" && name == "table")
+                    spacingHint = HtmlPresentationalHints.CellSpacing(value, token.Offset);
                 // The svg's own attributes (size, viewBox, paint, accessibility) are read by SvgReader.
                 else if (name == "svg" && SvgReader.RootAttribute(attribute)) { }
                 else if (name == "time" && attribute == "datetime" || name == "data" && attribute == "value"
@@ -1527,7 +1529,7 @@ internal static class HtmlDocumentReader
                     token.Offset, (token as StyledHtmlToken)?.InlineDeclarations ?? default, allowStyling: name != "br",
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
                     pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : null,
-                    inlineLevel: atomic || blockified);
+                    inlineLevel: atomic || blockified, spacingHint: spacingHint);
             // The display read ahead must be the one the cascade computes.
             if (displayRead && !(atomic || blockified
                     ? sheets.LastDisplay is "inline-block" or "inline-flex" or "inline-grid"

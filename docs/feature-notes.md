@@ -1705,6 +1705,10 @@ new private software, human reference approval, CI and customer rights are separ
 
 ### Border-spacing, row groups, repeated footers and wide tables (C12)
 
+Tables accept the legacy `cellspacing` attribute as a presentational hint for both axes. Author CSS
+can override it, including in cascade layers. See [table spacing](tables.md#border-spacing-and-empty-cells)
+and the [attribute render cases](../tests/compat/attr.json).
+
 Tables now print with Chrome's user-agent `border-spacing:2px`: in the separated border model every
 cell stands 1.5pt from its neighbours and from the table's padding, above every row and below the
 last, which earlier versions left out of every default table. `border-spacing` takes one or two

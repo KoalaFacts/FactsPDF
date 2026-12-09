@@ -23359,17 +23359,17 @@
     "wpt/css/CSS2/pagination/table-page-break-inside-avoid-6-print.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "message": "Attribute 'cellpadding' is not supported."
     },
     "wpt/css/CSS2/pagination/table-page-break-inside-avoid-7-print.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "message": "Attribute 'cellpadding' is not supported."
     },
     "wpt/css/CSS2/pagination/table-page-break-inside-avoid-8-print.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "message": "Attribute 'cellpadding' is not supported."
     },
     "wpt/css/CSS2/pagination/widows-001.xht": {
       "outcome": "refused",
