@@ -81,6 +81,51 @@ public sealed class TableSpacingAndGroupsTests
     public void SpacingComputesLikeChrome(string declared, string equivalent)
         => Assert.That(Pdf(Geometry + declared, "<div>" + TwoByTwo + "</div>"), Is.EqualTo(Pdf(Geometry + equivalent, "<div>" + TwoByTwo + "</div>")));
 
+    [TestCase("6", "6px")]
+    [TestCase("0", "0px")]
+    [TestCase("  6.9px", "6px")]
+    [TestCase("6.999px", "7px")]
+    [TestCase("&#x9;0007legacy", "7px")]
+    [TestCase("7 %", "7px")]
+    [TestCase("32767", "0px")]
+    [TestCase("9999999999999999999999999999", "0px")]
+    [TestCase("6%", "2px")]
+    [TestCase("6.%", "2px")]
+    [TestCase("6*", "2px")]
+    [TestCase("+6", "2px")]
+    [TestCase("-6", "2px")]
+    [TestCase("auto", "2px")]
+    [TestCase("", "2px")]
+    public void CellSpacingUsesChromiumsLegacyDimension(string attribute, string spacing)
+    {
+        var markup = TwoByTwo.Replace("<table>", $"<table cellspacing='{attribute}'>", StringComparison.Ordinal);
+        Assert.That(Pdf(Geometry, markup), Is.EqualTo(Pdf(Geometry + $"table{{border-spacing:{spacing}}}", TwoByTwo)));
+    }
+
+    [TestCase("table{border-spacing:3px 4px}", "3px 4px")]
+    [TestCase("@layer a{table{border-spacing:3px}}", "3px")]
+    [TestCase("table{border-spacing:revert}", "2px")]
+    [TestCase("table{border-spacing:revert-layer}", "6px")]
+    [TestCase("table{border-spacing:revert-layer!important}", "6px")]
+    [TestCase("@layer a{table{border-spacing:3px}}@layer b{table{border-spacing:revert-layer!important}}", "3px")]
+    [TestCase("@layer a{table{border-spacing:revert-layer!important}}@layer b{table{border-spacing:3px!important}}", "6px")]
+    [TestCase("@layer a{table{border-spacing:3px}}@layer b{table{border-spacing:var(--missing,revert-layer)}}", "3px")]
+    public void CellSpacingSitsBelowAuthorRules(string css, string spacing)
+    {
+        var markup = TwoByTwo.Replace("<table>", "<table cellspacing='6'>", StringComparison.Ordinal);
+        Assert.That(Pdf(Geometry + css, markup), Is.EqualTo(Pdf(Geometry + $"table{{border-spacing:{spacing}}}", TwoByTwo)));
+    }
+
+    [TestCase("table{border-collapse:collapse}", "cellspacing='6'", "table{border-collapse:collapse}")]
+    [TestCase("table{border-spacing:3px}", "cellspacing='6' style='border-spacing:revert-layer'", "table{border-spacing:3px}")]
+    [TestCase("table{border-spacing:3px}", "cellspacing='bogus' style='border-spacing:revert-layer'", "table{border-spacing:3px}")]
+    [TestCase("table{border-spacing:3px}", "cellspacing='6' style='border-spacing:9px'", "table{border-spacing:9px}")]
+    public void CellSpacingUsesNormalTableLayoutAndInlineCascade(string css, string attributes, string equivalent)
+    {
+        var markup = TwoByTwo.Replace("<table>", $"<table {attributes}>", StringComparison.Ordinal);
+        Assert.That(Pdf(Geometry + css, markup), Is.EqualTo(Pdf(Geometry + equivalent, TwoByTwo)));
+    }
+
     // spacing-percent-cols: percentage columns share the content width less the spacing.
     [Test]
     public void PercentageColumnsShareTheWidthLessTheSpacing()

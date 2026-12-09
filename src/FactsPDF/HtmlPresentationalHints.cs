@@ -1,13 +1,13 @@
+using System.Globalization;
 using System.Text;
 
 namespace FactsPDF;
 
 /// <summary>
-/// The width and height attributes as presentational hints: HTML maps them to the CSS width and
-/// height properties at the lowest cascade priority, below every author declaration. The value
-/// follows the HTML "rules for parsing dimension values": ASCII white space, then digits with an
-/// optional fraction, then an optional percent sign; anything after the number is ignored, and a
-/// value that does not start with a digit (a sign, a dot, text) is ignored as a whole.
+/// HTML dimension attributes as presentational hints. Leading ASCII white space is followed by
+/// digits and an optional fraction. Chromium recognizes a directly following percent sign or
+/// legacy relative marker, and ignores other suffixes. A value that does not start with a digit
+/// is ignored as a whole.
 /// </summary>
 internal static class HtmlPresentationalHints
 {
@@ -20,7 +20,7 @@ internal static class HtmlPresentationalHints
 
     /// <summary>The CSS length or percentage the attribute value stands for (such as 100px or 50%), or
     /// null when HTML ignores the value.</summary>
-    internal static string? Dimension(string value)
+    internal static string? Dimension(string value, bool absoluteOnly = false)
     {
         var i = 0;
         while (i < value.Length && HtmlTokens.Space(value[i])) i++;
@@ -28,11 +28,23 @@ internal static class HtmlPresentationalHints
         while (i < value.Length && char.IsAsciiDigit(value[i])) i++;
         if (i == start) return null;
         var end = i;
-        if (i + 1 < value.Length && value[i] == '.' && char.IsAsciiDigit(value[i + 1]))
+        if (i < value.Length && value[i] == '.'
+            && (absoluteOnly || (i + 1 < value.Length && char.IsAsciiDigit(value[i + 1]))))
         {
             i++;
             while (i < value.Length && char.IsAsciiDigit(value[i])) i++;
             end = i;
+        }
+        if (absoluteOnly)
+        {
+            if (i < value.Length && value[i] is '%' or '*') return null;
+            if (!double.TryParse(value.AsSpan(start, end - start), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var pixels))
+                return null;
+            // Chromium tolerates near-integer rounding error before converting spacing to a signed short.
+            // An out-of-range value computes to zero.
+            pixels += 0.01;
+            var wholePixels = pixels > TableSpacing.MaxPixels ? 0 : (int)pixels;
+            return wholePixels.ToString(CultureInfo.InvariantCulture) + "px";
         }
         var number = new StringBuilder(value, start, end - start, end - start);
         return number.Append(i < value.Length && value[i] == '%' ? "%" : "px").ToString();
@@ -41,4 +53,9 @@ internal static class HtmlPresentationalHints
     /// <summary>The hint declaration for one attribute, or null when its value is ignored.</summary>
     internal static CssDeclaration? Declaration(CssProperty property, string attribute, string value, int offset)
         => Dimension(value) is { } css ? CssDeclaration.Create(property, attribute, css, false, 0, offset) : null;
+
+    internal static CssDeclaration? CellSpacing(string value, int offset)
+        => Dimension(value, absoluteOnly: true) is { } css
+            ? CssDeclaration.Create(CssProperty.BorderSpacing, "cellspacing", css, false, 0, offset)
+            : null;
 }

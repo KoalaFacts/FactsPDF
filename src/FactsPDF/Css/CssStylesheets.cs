@@ -1561,10 +1561,12 @@ internal sealed class CssStylesheets
         bool paragraph, bool block, int elementOffset, InlineStyle inlineDeclarations, bool allowStyling = true, bool hidden = false,
         ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null,
         string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true,
-        bool inlineLevel = false)
+        bool inlineLevel = false, CssDeclaration? spacingHint = null)
     {
         Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) Array.Clear(extras.Animation); var element = path[^1];
-        if (budget.UsesRevertLayer) offered.Clear();
+        // A variable on a table can become border-spacing:revert-layer during substitution.
+        var trackSpacing = element.Name == "table" && budget.UsesVariables;
+        if (budget.UsesRevertLayer || trackSpacing) offered.Clear();
         // A pseudo-element is matched through its originating element but validated and computed
         // as the box it generates: an inline span or a block div. An element that lays out like
         // another (form, details and summary like a div, canvas and iframe like an svg) is
@@ -1621,7 +1623,7 @@ internal sealed class CssStylesheets
             if (declaration.Value is "revert" or "revert-layer")
             {
                 var reverting = new Winner(declaration, isInline, specificity, layer); var current = winners[(int)declaration.Property];
-                if (budget.UsesRevertLayer) offered.Add(reverting);
+                if (budget.UsesRevertLayer || (trackSpacing && declaration.Property == CssProperty.BorderSpacing)) offered.Add(reverting);
                 if (!current.HasValue || reverting.Beats(current.Value)) winners[(int)declaration.Property] = reverting;
                 return;
             }
@@ -2171,7 +2173,7 @@ internal sealed class CssStylesheets
                 throw new FactsPdfException("FPDF1201",
                     $"visibility:{declaration.Value} is not supported on table parts; hide the whole table or its content instead.", declaration.Offset);
             var candidate = new Winner(declaration, isInline, specificity, layer); var old = winners[(int)declaration.Property];
-            if (budget.UsesRevertLayer) offered.Add(candidate);
+            if (budget.UsesRevertLayer || (trackSpacing && declaration.Property == CssProperty.BorderSpacing)) offered.Add(candidate);
             if (!old.HasValue || candidate.Beats(old.Value)) winners[(int)declaration.Property] = candidate;
         }
         void Match(List<Rule> rules)
@@ -2254,16 +2256,22 @@ internal sealed class CssStylesheets
             }
         }
 
-        // The best declaration of the same property and importance in a layer below the rolling one (the
-        // style attribute sorts with the unlayered declarations), or none.
+        // The physical order of the stylesheet layers, before importance reverses their priority.
+        int SourceLayer(Winner winner) => !winner.Declaration.Important ? winner.Layer
+            : winner.Layer == int.MinValue ? int.MaxValue : layerCount - winner.Layer;
+
         Winner? RollBack(Winner rolling)
         {
+            // For table spacing, rollback excludes the current source layer before selecting
+            // the next cascade winner. Inline rollback leaves all stylesheet layers eligible.
+            var rollsBackSpacing = rolling.Declaration.Property == CssProperty.BorderSpacing;
             Winner? best = null;
             foreach (var candidate in offered)
             {
-                if (candidate.Declaration.Property != rolling.Declaration.Property || candidate.Inline
-                    || candidate.Declaration.Important != rolling.Declaration.Important
-                    || candidate.Layer >= rolling.Layer) continue;
+                if (candidate.Declaration.Property != rolling.Declaration.Property || candidate.Inline) continue;
+                if (rollsBackSpacing
+                    ? !rolling.Inline && SourceLayer(candidate) >= SourceLayer(rolling)
+                    : candidate.Declaration.Important != rolling.Declaration.Important || candidate.Layer >= rolling.Layer) continue;
                 if (best is not { } old || candidate.Beats(old)) best = candidate;
             }
             return best;
@@ -2294,6 +2302,12 @@ internal sealed class CssStylesheets
         for (var index = 0; index < winners.Length; index++)
         {
             while (winners[index] is { Declaration.Value: "revert-layer" } rolling) winners[index] = RollBack(rolling);
+            if (index == (int)CssProperty.BorderSpacing && spacingHint is not null)
+            {
+                // The attribute sits below all author layers and above the user-agent default.
+                // A winning revert still discards it with the rest of the author origin.
+                winners[index] ??= new Winner(spacingHint, false, default);
+            }
             if (winners[index] is not { Declaration.Value: "revert" or "revert-layer" } reverted) continue;
             winners[index] = null;
             if (reverted.Declaration.Value == "revert-layer") continue;
