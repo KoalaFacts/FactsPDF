@@ -24,7 +24,7 @@ test('measured report validates against computed score, status counts, product c
   assert.equal(report.product.length, 36);
   assert.equal(report.wptSpecs.length, 68);
   assert.equal(report.projectCases.uncounted, true);
-  assert.equal(report.projectCases.cases, 1072);
+  assert.equal(report.projectCases.cases, 1073);
   assert.ok(report.summary.featuresInScore > 0 && report.summary.featuresNoEffect > 0);
   assert.ok(report.summary.score > 0 && report.summary.score < 1);
   assert.ok(STATUSES.every((s) => typeof report.summary.statusCounts[s] === 'number'));

@@ -332,7 +332,8 @@ internal sealed class CssPageRules
         for (var i = 0; i < sides.Length; i++)
         {
             sides[i] = options.Margin;
-            if (margins[i] is not { } declaration || declaration.Value is "initial" or "unset" or "inherit" or "revert" or "revert-layer") continue;
+            if (!SetsMargin(i)) continue;
+            var declaration = margins[i]!;
             if (!CssBoxValues.TryLength(declaration.Value, out var length, out _, context.FontSize, allowRem: true,
                     context.FontSize, allowEm: true) || length.IsPercent || !double.IsFinite(length.Value) || length.Value < 0)
                 throw new FactsPdfException("FPDF1202",
@@ -370,6 +371,33 @@ internal sealed class CssPageRules
         {
             PageFurniture = new() { Default = rightPages, FirstPage = firstPage, LeftPages = leftPages }
         };
+    }
+
+    private bool SetsMargin(int side) =>
+        margins[side] is { Value: not ("initial" or "unset" or "inherit" or "revert" or "revert-layer") };
+
+    // CSS resolution uses the authored geometry. The used print area snaps before layout.
+    internal PdfOptions SnapContentArea(PdfOptions page)
+    {
+        var (left, right) = (page.MarginLeft, page.MarginRight);
+        var (top, bottom) = (page.MarginTop, page.MarginBottom);
+        if (SetsMargin(3) || SetsMargin(1)) (left, right) = SnapPageAxis(page.PageWidth, left, right);
+        if (SetsMargin(0) || SetsMargin(2)) (top, bottom) = SnapPageAxis(page.PageHeight, top, bottom);
+        if ((left, right, top, bottom) == (page.MarginLeft, page.MarginRight, page.MarginTop, page.MarginBottom)) return page;
+        return left == right && right == top && top == bottom
+            ? page with { Margin = left, SideMargins = null }
+            : page with { SideMargins = new PageMargins(top, right, bottom, left) };
+    }
+
+    private static (double Start, double End) SnapPageAxis(double paper, double start, double end)
+    {
+        // Chromium places the page area at the nearest whole CSS pixel and rounds its span up.
+        // Keep the physical PDF page at its requested size and clip the area at its trailing edge.
+        const double PointsPerPixel = 0.75;
+        var origin = Math.Round(start / PointsPerPixel, MidpointRounding.AwayFromZero) * PointsPerPixel;
+        if (origin >= paper) return (start, end);
+        var areaPixels = Math.Max(1, Math.Ceiling((paper - start - end) / PointsPerPixel - Tolerance));
+        return (origin, Math.Max(0, paper - origin - areaPixels * PointsPerPixel));
     }
 
     private static bool Beats(Cascaded<string?> candidate, int specificity, Cascaded<string?> current, int currentSpecificity)
