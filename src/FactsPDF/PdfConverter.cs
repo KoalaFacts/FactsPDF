@@ -68,6 +68,8 @@ internal static class PdfConverter
         if (document.MediaPageArea is { } mediaArea && !CssStylesheets.SameArea(mediaArea, (options.ContentWidth, options.ContentHeight)))
             throw new FactsPdfException("FPDF1204",
                 "Media queries read a page area other than the one the page prints on (@page margins in em or rem on a non-initial root font size); not supported.");
+        if (document.PageRules is { } printPage)
+            options = printPage.SnapContentArea(options);
         // Page furniture is drawn in fixed black text, which Chrome would draw in the dark scheme's CanvasText.
         if (document.Dark && (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null
             || options.FooterText is not null || document.PageRules?.HasMarginBoxes == true))
