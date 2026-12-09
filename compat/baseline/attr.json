@@ -143,9 +143,7 @@
       "message": "Attribute 'cellpadding' is not supported."
     },
     "attr.cellspacing/table": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "outcome": "same"
     },
     "attr.char/col": {
       "outcome": "refused",

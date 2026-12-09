@@ -396,7 +396,7 @@
     "wpt/html/rendering/non-replaced-elements/tables/table-width-150percent.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellspacing' is not supported."
+      "message": "Attribute 'cellpadding' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-width-s.html": {
       "outcome": "differs"
