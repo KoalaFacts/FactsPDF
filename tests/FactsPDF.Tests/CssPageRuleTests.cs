@@ -249,8 +249,7 @@ public sealed class CssPageRuleTests
     [TestCase("@page cover{margin:1cm}", "FPDF1204")]
     [TestCase("@page;", "FPDF1204")]
     [TestCase("@page{p{color:red}}", "FPDF1204")]
-    [TestCase("@page{@top-left-corner{content:'x'}}", "FPDF1204")]
-    [TestCase("@page{@left-middle{content:'x'}}", "FPDF1204")]
+    [TestCase("@page{@unknown-box{content:'x'}}", "FPDF1204")]
     [TestCase("@page{@media print{}}", "FPDF1204")]
     [TestCase("@page{@bottom-center x{content:'x'}}", "FPDF1204")]
     [TestCase("@page{@bottom-center{p{}}}", "FPDF1204")]
@@ -380,5 +379,91 @@ public sealed class CssPageRuleTests
             Assert.That(failed.Stderr, Does.Contain("FPDF1206"), string.Join(' ', conflict));
             Assert.That(failed.Pdf, Is.Empty);
         }
+    }
+
+    private static List<LayoutPage> LayoutWithFurniture(string html, PdfOptions? options = null)
+    {
+        options ??= new PdfOptions();
+        var document = HtmlDocumentReader.ReadTree(html, options, default);
+        var effective = document.PageRules?.Apply(options, document.RootStyle) ?? options;
+        var pages = TextLayout.Layout(document, effective, default);
+        PageFurnitureLayout.Append(pages, effective, 0, default);
+        return pages;
+    }
+
+    [TestCase("@top-left-corner")]
+    [TestCase("@top-right-corner")]
+    [TestCase("@bottom-left-corner")]
+    [TestCase("@bottom-right-corner")]
+    [TestCase("@left-top")]
+    [TestCase("@left-middle")]
+    [TestCase("@left-bottom")]
+    [TestCase("@right-top")]
+    [TestCase("@right-middle")]
+    [TestCase("@right-bottom")]
+    public void CornerAndSideMarginBoxesRenderAtExpectedPositionsAndRespectNone(string boxName)
+    {
+        var html = $"<style>@page{{size:300pt 400pt;margin:40pt;{boxName}{{content:'H';color:#b02040}}}}</style><p>Body</p>";
+        Assert.That(Pdf(html), Is.Not.Empty);
+        var pages = LayoutWithFurniture(html);
+        Assert.That(pages[0].Runs.Count, Is.EqualTo(2));
+        var boxRun = pages[0].Runs[1];
+
+        if (boxName.Contains("left", StringComparison.Ordinal))
+            Assert.That(boxRun.X, Is.LessThan(40));
+        else
+            Assert.That(boxRun.X, Is.GreaterThanOrEqualTo(260));
+
+        if (boxName.StartsWith("@top-", StringComparison.Ordinal))
+            Assert.That(boxRun.Baseline, Is.GreaterThan(360));
+        else if (boxName.StartsWith("@bottom-", StringComparison.Ordinal))
+            Assert.That(boxRun.Baseline, Is.LessThan(40));
+        else if (boxName.EndsWith("-top", StringComparison.Ordinal))
+            Assert.That(boxRun.Baseline, Is.InRange(335, 360));
+        else if (boxName.EndsWith("-middle", StringComparison.Ordinal))
+            Assert.That(boxRun.Baseline, Is.InRange(185, 215));
+        else
+            Assert.That(boxRun.Baseline, Is.InRange(40, 60));
+
+        var cleared = html.Replace("content:'H'", "content:none", StringComparison.Ordinal);
+        Assert.That(Pdf(cleared), Is.EqualTo(Pdf("<style>@page{size:300pt 400pt;margin:40pt}</style><p>Body</p>")));
+        Fails(html, "FPDF1206", new PdfOptions { PageNumbers = true });
+    }
+
+    [Test]
+    public void CornerAndSideMarginBoxesCascadeSelectorsAndCounters()
+    {
+        const string html = """
+            <style>
+            @page { size: 300pt 400pt; margin: 40pt; @top-left-corner { content: counter(page) '/' counter(pages); } @left-middle { content: 'M'; } }
+            @page :first { @left-middle { content: none; } }
+            @page :left { @right-bottom { content: 'L'; } }
+            </style>
+            <p>Page 1</p><div style='break-before:page'>Page 2</div>
+            """;
+        var pages = LayoutWithFurniture(html);
+        Assert.That(pages, Has.Count.EqualTo(2));
+        Assert.That(string.Join('|', pages[0].Runs.Select(r => r.Text)), Is.EqualTo("Page 1|1/2"));
+        Assert.That(string.Join('|', pages[1].Runs.Select(r => r.Text)), Is.EqualTo("Page 2|2/2|M|L"));
+    }
+
+    [TestCase("<style>@page{@left-top{content:'a'}}</style><p>a</p>")]
+    [TestCase("<style>@page{size:300pt 400pt;margin:40pt;@right-top{content:'H'}}</style><p>Body</p>")]
+    [TestCase("<style>@page{size:300pt 400pt;margin:40pt;@right-middle{content:'H'}}</style><p>Body</p>")]
+    [TestCase("<style>@page{size:300pt 400pt;margin:40pt;@right-bottom{content:'H'}}</style><p>Body</p>")]
+    [TestCase("<style>@page{size:300pt 400pt;margin:40pt;@left-bottom{content:'H'}}</style><p>Body</p>")]
+    public void SideMarginBoxesUseRenderedLineMetricsInsteadOfFontWideBoundingBoxes(string html)
+    {
+        var fontBytes = FontFixture.Create(family: "WideBoxTest", extraScalars: Enumerable.Range(' ', 95));
+        var head = FontFixture.Table(fontBytes, "head");
+        FontFixture.U16(fontBytes, head + 18, 2048);
+        FontFixture.U16(fontBytes, head + 36, unchecked((ushort)(short)-1576));
+        FontFixture.U16(fontBytes, head + 40, 4312);
+        FontFixture.U16(fontBytes, head + 42, 2554);
+        var options = global::FactsPDF.Pdf.Write().WithFonts(f => f.Regular(PdfFont.FromBytes(fontBytes))).Options;
+
+        Assert.That(Pdf(html, options), Is.Not.Empty);
+        var pages = LayoutWithFurniture(html, options);
+        Assert.That(pages[0].Runs.Count, Is.EqualTo(2));
     }
 }

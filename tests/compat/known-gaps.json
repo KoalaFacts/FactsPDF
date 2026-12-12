@@ -916,11 +916,6 @@
     "code": "FPDF1201",
     "reason": "CSS property 'color' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
   },
-  "rule.page/page-corner": {
-    "outcome": "refused",
-    "code": "FPDF1204",
-    "reason": "Page-margin box @top-left-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
-  },
   "rule.page/page-first-margin": {
     "outcome": "refused",
     "code": "FPDF1204",
@@ -940,11 +935,6 @@
     "outcome": "refused",
     "code": "FPDF1202",
     "reason": "Page-margin counters support only the decimal style."
-  },
-  "rule.page/page-side": {
-    "outcome": "refused",
-    "code": "FPDF1204",
-    "reason": "Page-margin box @left-top is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
   },
   "selector.pseudo-element/before-block-p": {
     "outcome": "refused",
