@@ -71,8 +71,6 @@ public sealed class FormControlTests
     [TestCase("<input type=checkbox disabled>", "FPDF1103")]
     [TestCase("<input type=checkbox style='margin:0'>", "FPDF1201")]
     [TestCase("<input type=radio style='width:20px'>", "FPDF1201")]
-    [TestCase("<input type=number>", "FPDF1103")]
-    [TestCase("<input disabled>", "FPDF1103")]
     [TestCase("<button><b>A</b></button>", "FPDF1101")]
     [TestCase("<button></button>", "FPDF1103")]
     [TestCase("<button type=menu>A</button>", "FPDF1103")]
@@ -82,6 +80,23 @@ public sealed class FormControlTests
     [TestCase("<input style='display:block'>", "FPDF1201")]
     public void UnsupportedControlsFailExplicitly(string control, string code)
         => Assert.That(Fails($"<p>{control}</p>").Code, Is.EqualTo(code));
+
+    [Test]
+    public void DisabledTextAndNumberFieldsRenderLikeChrome()
+    {
+        Assert.That(Pdf("<p><input disabled></p>"), Is.Not.EqualTo(Pdf("<p><input></p>")), "disabled text fields use the dimmed native parts");
+        Assert.That(Pdf("<p><input type=number min=1 max=10></p>"), Is.Not.EqualTo(Pdf("<p><input type=text></p>")), "a constrained number field is the compact 68px control");
+        Assert.That(Content("<p><input style='background:#dde8f8;color:#b02040' value=AB></p>"),
+            Does.Contain(" 0.1294 0.1294 0.1294 rg").And.Contain(" 0.7922 0.7922 0.7922 rg"), "author backgrounds switch to Chrome\x27s beveled text field");
+    }
+
+    [Test]
+    public void PlaceholderPseudoStylesTheHintWithoutChangingTheFieldBorder()
+    {
+        var styled = Content("<style>input::placeholder{color:#b02040;background:#dde8f8}</style><p><input placeholder=AB></p>");
+        Assert.That(styled, Does.Contain(" 0.690196 0.12549 0.25098 rg"), "placeholder text takes the pseudo-element colour");
+        Assert.That(styled, Does.Contain(" 0.8667 0.9098 0.9725 rg"), "the placeholder background paints the content box");
+    }
 
     [Test]
     public void ValueWiderThanTheFieldAndMissingFontFail()

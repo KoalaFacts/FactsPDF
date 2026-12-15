@@ -771,13 +771,19 @@ Chrome's metrics: buttons and controls inherit `sans-serif` (and `textarea` `mon
 stylesheet, a push button is 16px wider than its text, a text field's
 content box is `size * round(avg) + (max - round(avg))` wide using `OS/2` `xAvgCharWidth` (`size` 20 by default, an invalid value falls back to 20), and both are 6px taller than one
 `line-height:normal` line. Button fill is #efefef, text-field fill white with an opaque #767676 stroke, a placeholder #757575.
-Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), submit, reset, button, hidden,
+Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), number, submit, reset, button, hidden,
 checkbox and radio, with `value`, `placeholder`, `size`, `name`, `checked`, `readonly` (a read-only field paints like an
-editable one) and the other attributes that change nothing on paper. Fails explicitly:
-other input types (`FPDF1103`), elements inside a button (`FPDF1101`), disabled, a control inside a `fieldset disabled`
-and two checked radio buttons with one name (`FPDF1103`), an empty button label,
-author width, height, padding, margin, border, background or display on a control, `appearance:none`/`base` that can reach
-a control, `accent-color` with a checked checkbox or radio button, and any control on a dark `color-scheme` page (`FPDF1201`),
+editable one), `disabled` on text-like fields and buttons, `min`, `max`, `step` and the other attributes that change nothing on paper.
+A constrained `number` field with `min` or `max` is Chrome's compact 4.5em content box (68px border box at the default
+13.3333px font). A disabled text field or push button paints Chrome's dimmed native parts (a #a9a9a9 20% backdrop, a white
+60% face and a 30.2% #767676 border; disabled button labels are #101010 at 30.2% alpha and disabled field text #545454).
+An author `background` or `color` on a text-like field paints Chrome's beveled classic field: the author background covers the
+border box under a 2px border (#212121 top and left, #cacaca bottom and right); on a disabled field that border is composited
+at 30.2% alpha. Fails explicitly:
+other input types (`FPDF1103`), elements inside a button (`FPDF1101`), a disabled checkbox or radio, a control inside a `fieldset disabled`,
+a disabled select or textarea and two checked radio buttons with one name (`FPDF1103`), an empty button label,
+author width, height, padding, margin, border, background on a push button/select/textarea, or display on a control,
+`appearance:none`/`base` that can reach a control, `accent-color` with a checked checkbox or radio button, and any control on a dark `color-scheme` page (`FPDF1201`),
 a value wider than the field (`FPDF1302`), no supplied font for a control with text (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
 `selectedcontent`, `legend`, `option`/`optgroup` outside a `select` or `datalist` and `ruby`/`rt`/`rp` still fail
 `FPDF1102`, each with a message naming what Chrome paints (`FormControlTests.cs`).
@@ -789,9 +795,13 @@ radius 2px for the checkbox and a circle for the radio. A checked checkbox fills
 drops the border and strokes a white check mark (from 20%/50% down to 40%/70%, up to 80%/20% of the part, 2.08px wide);
 a checked radio button strokes its border in the accent and fills an accent dot inset 20%. A `vertical-align` length or
 percentage now raises a control's own baseline (its text baseline, or the bottom of a checkbox part) rather than its
-bottom edge. The form-state pseudo-classes follow the markup (`:checked`, `:enabled`, `:disabled`, `:read-write`,
-`:placeholder-shown`, `:default` on checkable controls); those that need validation or other controls fail `FPDF1203`
-where they could match (`FormStateSelectorTests.cs`).
+bottom edge. The form-state pseudo-classes follow the markup (`:checked`, `:enabled`, `:disabled`, `:required`, `:optional`,
+`:read-write`, `:placeholder-shown`, `:default` on checkable controls) and basic constraint validation: `:valid`/`:invalid`
+for required-empty, email and URL syntax, and number range/step, and `:in-range`/`:out-of-range` for number inputs with
+`min`/`max`. Controls barred from validation (disabled or readonly) match neither `:valid` nor `:invalid`. Aggregate
+form/fieldset validation, `:default` on a submit button and `:indeterminate` still fail `FPDF1203` where they could match.
+`::placeholder` and `::-webkit-input-placeholder` take `color` and `background-color` on the shown hint: the colour styles
+the hint text and the background paints the control's content box (`FormStateSelectorTests.cs`, `FormControlTests.cs`).
 
 A closed (drop-down) `select`, `textarea`, `meter` and `progress` print as Chrome 158 printed them in the C18 reference
 pack (headless `--print-to-pdf`, the DejaVu Sans file the tests use); the paths are drawn in CSS px inside each control's

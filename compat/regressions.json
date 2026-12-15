@@ -188,5 +188,25 @@
     "from": "same",
     "to": "differs",
     "reason": "Matching Chromium page-area geometry exposes an existing text-top vertical alignment subpixel difference."
+  },
+  "selector.enabled/match": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Author-styled form controls and state selectors now render; residual subpixel rounding against Chromium's print page height leaves a small anti-aliasing difference on long borders."
+  },
+  "selector.invalid/match": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Author-styled form controls and state selectors now render; residual subpixel rounding against Chromium's print page height leaves a small anti-aliasing difference on long borders."
+  },
+  "selector.optional/match": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Author-styled form controls and state selectors now render; residual subpixel rounding against Chromium's print page height leaves a small anti-aliasing difference on long borders."
+  },
+  "selector.read-write/match": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Author-styled form controls and state selectors now render; residual subpixel rounding against Chromium's print page height leaves a small anti-aliasing difference on long borders."
   }
 }

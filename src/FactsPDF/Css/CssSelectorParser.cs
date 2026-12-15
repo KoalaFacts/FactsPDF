@@ -428,6 +428,8 @@ internal static class CssSelectorParser
                 return name == "before" ? CssPseudoElement.Before : CssPseudoElement.After;
             // ::marker styles a list item's marker box (its text style and content); only the double-colon form exists.
             if (!function && double_ && name == "marker") return CssPseudoElement.Marker;
+            // ::placeholder and its WebKit spelling style the placeholder text and background of a form control.
+            if (!function && double_ && name is "placeholder" or "-webkit-input-placeholder") return CssPseudoElement.Placeholder;
             if (function)
             {
                 if (!ValidFunctionalPseudoElement(name, (CssFunctionComponent)item, depth, inHas))
@@ -517,7 +519,7 @@ internal static class CssSelectorParser
                     "read-write" => new(CssPseudoKind.ReadWrite),
                     "defined" => new(CssPseudoKind.Always),
                     "enabled" or "disabled" or "checked" or "required" or "optional" or "valid" or "invalid" or "default"
-                        or "indeterminate" or "placeholder-shown" or "open" => new(CssPseudoKind.FormState, Text: name),
+                        or "indeterminate" or "placeholder-shown" or "in-range" or "out-of-range" or "open" => new(CssPseudoKind.FormState, Text: name),
                     _ when NeverMatching.Contains(name) => new(CssPseudoKind.Never),
                     _ => throw Invalid($"Unknown pseudo-class ':{ident.Token.Value}'.", colon)
                 };

@@ -1348,6 +1348,7 @@ internal sealed class CssStylesheets
             usesStructure |= selector.UsesStructure;
             if (selector.PseudoElement is CssPseudoElement.Before or CssPseudoElement.After) HasPseudoRules = true;
             if (selector.PseudoElement == CssPseudoElement.Marker) HasMarkerRules = true;
+            if (selector.PseudoElement == CssPseudoElement.Placeholder) HasPlaceholderRules = true;
             if (!HasDisplayRules)
                 foreach (var declaration in declarations)
                     if (declaration.Property == CssProperty.Pending && declaration.Name.Equals("display", StringComparison.OrdinalIgnoreCase)
@@ -1402,6 +1403,8 @@ internal sealed class CssStylesheets
     internal bool HasPseudoRules { get; private set; }
     /// <summary>Whether any rule's selector ends in ::marker.</summary>
     internal bool HasMarkerRules { get; private set; }
+    /// <summary>Whether any rule's selector ends in ::placeholder.</summary>
+    internal bool HasPlaceholderRules { get; private set; }
 
     /// <summary>
     /// Whether a style rule declares a display that can turn an inline element into a block (block, flex or
