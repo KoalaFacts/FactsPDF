@@ -6033,8 +6033,8 @@
     },
     "wpt/css/css-page/margin-boxes/content-001-print.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Page-margin box @top-left-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+      "code": "FPDF1201",
+      "message": "CSS property 'width' is not supported in a page-margin box; only content, color, font-size, font-weight, font-style and font-family are."
     },
     "wpt/css/css-page/margin-boxes/content-002-print.html": {
       "outcome": "refused",
@@ -6168,8 +6168,8 @@
     },
     "wpt/css/css-page/margin-boxes/inapplicable-properties-print.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Page-margin box @top-left-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-align' is not supported in a page-margin box; only content, color, font-size, font-weight, font-style and font-family are."
     },
     "wpt/css/css-page/margin-boxes/overconstrained-001-print.html": {
       "outcome": "refused",
@@ -6178,18 +6178,18 @@
     },
     "wpt/css/css-page/margin-boxes/paint-order-001-print.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Page-margin box @top-left-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+      "code": "FPDF1201",
+      "message": "CSS property 'border' is not supported in a page-margin box; only content, color, font-size, font-weight, font-style and font-family are."
     },
     "wpt/css/css-page/margin-boxes/paint-order-002-print.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Page-margin box @left-top is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+      "code": "FPDF1201",
+      "message": "CSS property 'border' is not supported in a page-margin box; only content, color, font-size, font-weight, font-style and font-family are."
     },
     "wpt/css/css-page/margin-boxes/paint-order-003-print.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Page-margin box @top-left-corner is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
+      "code": "FPDF1201",
+      "message": "CSS property 'width' is not supported in a page-margin box; only content, color, font-size, font-weight, font-style and font-family are."
     },
     "wpt/css/css-page/media-queries-001-print.html": {
       "outcome": "differs"
