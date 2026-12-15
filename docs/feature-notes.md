@@ -914,9 +914,10 @@ script or a player would change fails explicitly instead of printing something e
   independent and defaulting to 300px and 150px; an `iframe` also has its `inset` border (2px, #eee and
   its darker shade whatever the text colour, `frameborder="0"` or `border:0` removes it); an author
   `border-color` on that inset border is shaded as Chrome shades an `inset` border. Their children are never rendered. A `video` with
-  `controls`, `src`, `poster` or a `source`, an `iframe` with `src`, `srcdoc` or `scrolling`, and a
-  `canvas` size that is not a positive integer fail `FPDF1103`; FactsPDF runs no scripts, so a canvas a script
-  would draw prints blank. An **`embed`** without `src` prints nothing (with `src` or `type`:
+  `controls`, `src`, `poster` or a `source`, an `iframe` with `src` or `scrolling` or a `srcdoc` holding HTML
+  markup, and a `canvas` size that is not a positive integer fail `FPDF1103`; an `iframe` whose `srcdoc` is plain
+  text prints that text in a fresh inner document (default black font, 16px size and 8px body margin) inside its
+  border. FactsPDF runs no scripts, so a canvas a script would draw prints blank. An **`embed`** without `src` prints nothing (with `src` or `type`:
   `FPDF1103`), and an **`object`** prints its fallback content inline (with `data`, `type` or `usemap`:
   `FPDF1103`, since FactsPDF never loads the resource).
 - **`center`, `dir`, `listing`, `plaintext`, `xmp`, `strike` and `tt`** print as Chrome's user-agent sheet styles
@@ -924,7 +925,7 @@ script or a player would change fails explicitly instead of printing something e
   inside any list is an anonymous block without a marker, and inline children are allowed); `listing`, `plaintext`
   and `xmp` are blocks in monospace with `white-space:pre` and 1em block margins (`plaintext` consumes the rest of
   the input as literal text; `xmp` is RAWTEXT up to `</xmp>`); `strike` is `line-through` and `tt` is monospace.
-- **Presentational attributes and `popover`:** `border="N"` on `img` maps to a solid N-pixel border in the current text colour as a presentational hint below author CSS; `bgcolor` and `text` on `body` map to `background-color` and `color` hints (named colours, #rgb/#rrggbb, and Chromium's quirky six-character legacy hex parse, where `text="compat"` is #c000a0); `noshade` on `hr` replaces its two-tone border with a flat gray 1px solid rule and gray background; `popover` on any printable element hides it with its subtree until opened, like `hidden`. A bare `a` without `href` is plain inline text. `cellpadding`, ragged `colspan`/`rowspan` tables, RTL `dir`, `srcdoc` and `srcset` resource selection remain unsupported.
+- **Presentational attributes and `popover`:** `border="N"` on `img` maps to a solid N-pixel border in the current text colour as a presentational hint below author CSS; `bgcolor` and `text` on `body` map to `background-color` and `color` hints (named colours, #rgb/#rrggbb, and Chromium's quirky six-character legacy hex parse, where `text="compat"` is #c000a0); `noshade` on `hr` replaces its two-tone border with a flat gray 1px solid rule and gray background; `popover` on any printable element hides it with its subtree until opened, like `hidden`. A bare `a` without `href` is plain inline text. `cellpadding="N"` on a table is a presentational hint giving every `td`/`th` N pixels of padding below author CSS; ragged `colspan`/`rowspan` tables, RTL `dir` and `srcset` resource selection remain unsupported. A `marquee` element prints Chrome's blank inline-block line (22px including its baseline strut) with its animated text hidden as Chrome hides it when printing.
 - **`ruby`, `rt` and `rtc`** still fail `FPDF1102`: Chrome draws `rt` as a half-size annotation above the base
   text and grows the line box and the ruby's width to fit it, which needs inline layout with
   per-segment ascent and width that the line breaker does not have.

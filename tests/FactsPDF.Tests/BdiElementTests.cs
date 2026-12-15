@@ -25,7 +25,6 @@ public sealed class BdiElementTests
 
     [TestCase("<h2><bdi><p>Block</p></bdi></h2>", "FPDF1101")]
     [TestCase("<bdi dir='rtl'>A</bdi>", "FPDF1103")]
-    [TestCase("<marquee>A</marquee>", "FPDF1102")]
     public void UnsupportedUsesStillFail(string html, string code)
     {
         using var output = new MemoryStream();

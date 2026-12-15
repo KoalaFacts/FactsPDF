@@ -288,9 +288,7 @@
       "outcome": "same"
     },
     "html.marquee/basic": {
-      "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "Element 'marquee' is not supported in this development slice."
+      "outcome": "same"
     },
     "html.menu/basic": {
       "outcome": "same"

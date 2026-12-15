@@ -833,9 +833,7 @@
       "inert": true
     },
     "attr.srcdoc/iframe": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "iframe srcdoc loads or scrolls a document, which is not supported; an iframe with none prints as an empty bordered box."
+      "outcome": "same"
     },
     "attr.srclang/track": {
       "outcome": "same",

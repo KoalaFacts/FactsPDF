@@ -313,7 +313,7 @@ internal static class FormControls
 
     // The supplied font a control's text prints in, its size in px, and Chrome's line-height:normal line (the
     // ascent, descent and line gap each rounded to whole px) with the baseline's place in it.
-    private static (PdfFont Font, double FontPixels, double LineHeight, double Baseline) ControlFont(TextStyle style,
+    internal static (PdfFont Font, double FontPixels, double LineHeight, double Baseline) ControlFont(TextStyle style,
         PdfOptions options, int offset)
     {
         var fonts = FontRoles.Chain(options, FontRoles.Role(style), offset);

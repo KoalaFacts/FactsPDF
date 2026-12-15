@@ -224,10 +224,10 @@ internal static class HtmlDocumentReader
                 return attribute is "autoplay" or "loop" or "muted" or "playsinline" or "preload" or "crossorigin"
                     or "disablepictureinpicture" or "disableremoteplayback";
             case "iframe":
-                if (attribute is "src" or "srcdoc" or "scrolling")
+                if (attribute is "src" or "scrolling")
                     throw new FactsPdfException("FPDF1103",
                         $"iframe {attribute} loads or scrolls a document, which is not supported; an iframe with none prints as an empty bordered box.", offset);
-                return attribute is "name" or "allow" or "allowfullscreen" or "sandbox" or "loading" or "referrerpolicy";
+                return attribute is "name" or "allow" or "allowfullscreen" or "sandbox" or "loading" or "referrerpolicy" or "srcdoc";
             case "embed":
                 if (attribute is "src" or "type")
                     throw new FactsPdfException("FPDF1103", $"embed {attribute} loads a plug-in resource, which is not supported.", offset);
@@ -992,7 +992,7 @@ internal static class HtmlDocumentReader
         // 150 CSS px by default) and keeps that ratio when CSS gives only one dimension; a video
         // and an iframe take the width and height attributes as CSS hints, each defaulting to
         // 300px or 150px independently.
-        ImageNode ReplacedBox(string tag, TextStyle style, BoxStyle box, string? widthAttribute, string? heightAttribute, int offset)
+        ImageNode ReplacedBox(string tag, TextStyle style, BoxStyle box, string? widthAttribute, string? heightAttribute, int offset, string? srcdoc = null)
         {
             svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
             if (tag == "canvas")
@@ -1006,7 +1006,31 @@ internal static class HtmlDocumentReader
             var width = box.Width ?? new CssLength(225);
             var height = box.Height ?? new CssLength(112.5);
             var empty = svg.Add(new SvgGraphic { ViewBox = (0, 0, 1, 1), Shapes = [] });
-            return new ImageNode(null, style, box with { Width = width, Height = height }, offset, null, empty);
+            ControlText[]? texts = null;
+            if (tag == "iframe" && !string.IsNullOrEmpty(srcdoc))
+            {
+                if (srcdoc.AsSpan().IndexOf('<') >= 0)
+                    throw new FactsPdfException("FPDF1103", "iframe srcdoc with markup is not supported yet; plain text only.", offset);
+                var text = string.Join(' ', srcdoc.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+                if (text.Length > 0)
+                {
+                    // A srcdoc document has its own defaults: black text, the default font and size, no outer CSS.
+                    var innerStyle = new TextStyle(options.FontSize, TextStyle.NormalLineHeight, new Rgb(0, 0, 0), TextAlignment.Left);
+                    double baseline;
+                    try { baseline = FormControls.ControlFont(innerStyle, options, offset).Baseline; }
+                    catch (FactsPdfException error) when (error.Code == "FPDF1301")
+                    {
+                        // No supplied font chain: TextLines uses the built-in standard font; use its normal baseline.
+                        baseline = 13;
+                    }
+                    var glyphs = TextLines.ShapeText(text, innerStyle, offset, options, controlGlyphs ??= new());
+                    var textWidth = 0d;
+                    foreach (var glyph in glyphs) textWidth += glyph.Width;
+                    // The inner document's body margin is 8px, then the first baseline in its font.
+                    texts = [new ControlText(glyphs, textWidth, 6, (8 + baseline) * 0.75)];
+                }
+            }
+            return new ImageNode(null, style, box with { Width = width, Height = height }, offset, null, empty, texts);
         }
 
         // The triangle of a summary's list-style:disclosure-closed or -open marker, measured against
@@ -1228,7 +1252,7 @@ internal static class HtmlDocumentReader
             }
             if (!(ParagraphTag(name) || Container(name) || InlineTag(name) || TableMarkup.IsTag(name)
                 || VoidInlineTag(name) || ReplacedTag(name) || HiddenTag(name) || FormControls.Tag(name)
-                || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base"))
+                || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base" or "marquee"))
             {
                 if (token.Kind == HtmlTokenKind.Start && token.SelfClosing && table is { Cell: null }) continue;
                 if (token.Kind == HtmlTokenKind.Start && table is { Cell: null })
@@ -1396,7 +1420,7 @@ internal static class HtmlDocumentReader
             var hidden = false;
             var linkRel = false;
             var baseHrefOrTarget = false;
-            string? widthAttribute = null, heightAttribute = null;
+            string? widthAttribute = null, heightAttribute = null, srcdoc = null;
             string? cellPaddingHint = null;
             var borderless = false;
             var noshade = false;
@@ -1542,6 +1566,7 @@ internal static class HtmlDocumentReader
                 {
                     if (attribute == "width") widthAttribute = value; else heightAttribute = value;
                 }
+                else if (name == "iframe" && attribute == "srcdoc") srcdoc = value;
                 else if (name == "iframe" && attribute == "frameborder")
                 {
                     if (value is "0" or "no") borderless = true;
@@ -1740,6 +1765,21 @@ internal static class HtmlDocumentReader
                 if (Realize(before) is GeneratedText cellText) Add(cellText.Text, cellText.Style);
                 continue;
             }
+            if (name == "marquee")
+            {
+                // Chrome's user-agent marquee is an inline-block whose animated text is not printed, leaving
+                // a blank box of its line height. The line box adds the baseline strut below its 18px height,
+                // so the blank block is 22px tall (16.5pt).
+                t = EndOfElement(tokens, t, name, null);
+                path.RemoveAt(path.Count - 1);
+                if (boxStyle.DisplayNone || suppressed > 0) continue;
+                Flush();
+                var blank = new BlockNode("div", style,
+                    boxStyle with { Height = new CssLength(16.5), MinHeight = null, MaxHeight = null }, token.Offset);
+                if (FlatCell() && table!.Cell is { } marqueeCell) marqueeCell.Contents.Add(new TableCellBlock(blank));
+                else children.Add(blank);
+                continue;
+            }
             if (FormControls.Tag(name))
             {
                 if (!boxStyle.DisplayNone && suppressed == 0 && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true })
@@ -1827,7 +1867,7 @@ internal static class HtmlDocumentReader
             }
             if (ReplacedTag(name))
             {
-                AddReplaced(ReplacedBox(name, style, boxStyle, widthAttribute, heightAttribute, token.Offset), name, token.Offset);
+                AddReplaced(ReplacedBox(name, style, boxStyle, widthAttribute, heightAttribute, token.Offset, srcdoc), name, token.Offset);
                 path.RemoveAt(path.Count - 1);
                 t = EndOfElement(tokens, t, name, name == "video"
                     ? source => throw new FactsPdfException("FPDF1103",
