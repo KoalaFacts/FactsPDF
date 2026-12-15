@@ -6971,7 +6971,7 @@
     "wpt/css/css-writing-modes/forms/range-input-appearance-native-horizontal.optional.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported.",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden.",
       "inert": true
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-native-sideways-lr-rtl.optional.html": {
@@ -7001,8 +7001,8 @@
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-none-horizontal.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-none-sideways-lr-rtl.optional.html": {
       "outcome": "refused",
