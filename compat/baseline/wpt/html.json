@@ -662,9 +662,7 @@
       "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/number-placeholder-right-aligned.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "input type 'number' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
+      "outcome": "differs"
     },
     "wpt/html/rendering/replaced-elements/the-option-element/option-label-whitespace-2.html": {
       "outcome": "differs",
@@ -961,7 +959,7 @@
     "wpt/html/rendering/widgets/input-checkbox-disabled-checked.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'disabled' is not supported.",
+      "message": "A disabled checkbox or radio is not supported yet.",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-checkbox-no-centering.html": {
@@ -982,7 +980,7 @@
     "wpt/html/rendering/widgets/input-checkbox-switch-states-checked-disabled.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'disabled' is not supported.",
+      "message": "A disabled checkbox or radio is not supported yet.",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-checkbox-switch-states-checked.html": {
@@ -992,7 +990,7 @@
     "wpt/html/rendering/widgets/input-checkbox-switch-states-disabled.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'disabled' is not supported.",
+      "message": "A disabled checkbox or radio is not supported yet.",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-checkbox-switch-states-rtl-checked.html": {
@@ -1074,20 +1072,16 @@
       "inert": true
     },
     "wpt/html/rendering/widgets/input-number-text-size.tentative.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "input type 'number' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden.",
+      "outcome": "differs",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-password-background-suppresses-appearance.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/html/rendering/widgets/input-radio-disabled-checked.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'disabled' is not supported.",
+      "message": "A disabled checkbox or radio is not supported yet.",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-radio-no-centering.html": {
@@ -1225,31 +1219,31 @@
     "wpt/html/semantics/forms/the-input-element/range-tick-marks-01.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported.",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden.",
       "inert": true
     },
     "wpt/html/semantics/forms/the-input-element/range-tick-marks-02.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported.",
+      "message": "Attribute 'dir' is not supported.",
       "inert": true
     },
     "wpt/html/semantics/forms/the-input-element/range-tick-marks-03.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported.",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden.",
       "inert": true
     },
     "wpt/html/semantics/forms/the-input-element/range-tick-marks-04.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported.",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden.",
       "inert": true
     },
     "wpt/html/semantics/forms/the-input-element/range-tick-marks-05.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'step' is not supported.",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden.",
       "inert": true
     },
     "wpt/html/semantics/forms/the-meter-element/meter-appearance-none-even-less-good-value-rendering.html": {

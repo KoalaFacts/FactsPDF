@@ -14805,13 +14805,13 @@
     },
     "wpt/css/css-transforms/transform-input-014.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-transforms/transform-input-015.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-transforms/transform-input-016.html": {
       "outcome": "refused",
@@ -16379,9 +16379,7 @@
       "inert": true
     },
     "wpt/css/selectors/is-default-ns-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'disabled' is not supported."
+      "outcome": "differs"
     },
     "wpt/css/selectors/is-default-ns-003.html": {
       "outcome": "refused",
@@ -16559,8 +16557,8 @@
     },
     "wpt/css/selectors/selector-required.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": ":required on a form control is not supported."
+      "code": "FPDF1201",
+      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "wpt/css/selectors/selector-structural-pseudo-root.html": {
       "outcome": "differs"
