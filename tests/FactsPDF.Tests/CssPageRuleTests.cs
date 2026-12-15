@@ -30,7 +30,9 @@ public sealed class CssPageRuleTests
     {
         options ??= new PdfOptions();
         var document = HtmlDocumentReader.ReadTree(html, options, default);
-        var effective = document.PageRules?.Apply(options, document.RootStyle) ?? options;
+        var effective = document.PageRules is { } rules
+            ? rules.SnapContentArea(rules.Apply(options, document.RootStyle))
+            : options;
         return TextLayout.Layout(document, effective, default);
     }
 
@@ -49,14 +51,29 @@ public sealed class CssPageRuleTests
     private static string MediaBox(double width, double height)
         => string.Create(CultureInfo.InvariantCulture, $"/MediaBox [0 0 {width:0.###} {height:0.###}]");
 
-    [TestCase("@page{size:240pt 120pt;margin:20pt}")]
-    [TestCase("@media print{@page{size:240pt 120pt;margin:20pt}}")]
-    [TestCase("@media all{@page{size:240pt 120pt}}@page{margin:20pt}")]
-    [TestCase("@page{size:240pt 120pt;margin:5pt;margin-top:20pt;margin-right:20pt;margin-bottom:20pt;margin-left:20pt}")]
+    [TestCase("@page{size:240pt 120pt;margin:21pt}")]
+    [TestCase("@media print{@page{size:240pt 120pt;margin:21pt}}")]
+    [TestCase("@media all{@page{size:240pt 120pt}}@page{margin:21pt}")]
+    [TestCase("@page{size:240pt 120pt;margin:5pt;margin-top:21pt;margin-right:21pt;margin-bottom:21pt;margin-left:21pt}")]
     public void SizeAndUniformMarginRenderLikeTheEquivalentWriterOptions(string css)
     {
-        var expected = Pdf(Body, new PdfOptions { PageWidth = 240, PageHeight = 120, Margin = 20 });
+        var expected = Pdf(Body, new PdfOptions { PageWidth = 240, PageHeight = 120, Margin = 21 });
         Assert.That(Pdf("<style>" + css + "</style>" + Body), Is.EqualTo(expected));
+    }
+
+    [TestCase("0.49px", 0, 300)]
+    [TestCase("0.5px", 0.75, 299.25)]
+    [TestCase("20pt", 20.25, 260.25)]
+    [TestCase("20.625pt", 21, 258.75)]
+    [TestCase("1cm", 28.5, 243.75)]
+    public void AuthoredPageMarginsSnapTheContentOriginAndSpan(string margin, double origin, double width)
+    {
+        var html = $"<style>@page{{size:300pt 400pt;margin:{margin}}}body{{margin:0}}div{{height:10pt;background:#f00}}</style><div></div>";
+        var box = Layout(html)[0].PaintBoxes.Single();
+        Assert.That(box.X, Is.EqualTo(origin));
+        Assert.That(box.Top, Is.EqualTo(origin));
+        Assert.That(box.Width, Is.EqualTo(width));
+        Assert.That(Encoding.Latin1.GetString(Pdf(html)), Does.Contain(MediaBox(300, 400)));
     }
 
     [TestCase("A4", 595.28, 841.89)]
@@ -105,7 +122,7 @@ public sealed class CssPageRuleTests
         Assert.That(effective.ContentHeight, Is.EqualTo(160));
         var pages = Layout(html);
         var runs = pages.SelectMany(p => p.Runs).ToArray();
-        Assert.That(runs.Min(r => r.X), Is.EqualTo(40).Within(0.000001), "Body starts at the left margin.");
+        Assert.That(runs.Min(r => r.X), Is.EqualTo(39.75).Within(0.000001), "The 40pt left margin snaps to 53 CSS pixels.");
         Assert.That(runs.Max(r => r.X + r.Width), Is.LessThanOrEqualTo(280 + 0.000001), "Body stays inside the right margin.");
         // 12pt lines: the first line box starts at the top margin and no line passes the bottom margin.
         Assert.That(pages[0].Runs.Max(r => r.Baseline), Is.GreaterThan(200 - 10 - 12).And.LessThan(200 - 10));
@@ -130,7 +147,7 @@ public sealed class CssPageRuleTests
     [Test]
     public void MarginBoxesRenderLikeTheEquivalentStructuredFurniture()
     {
-        const string css = "<style>@media print{@page{size:A4 portrait;margin:1cm;" +
+        const string css = "<style>@media print{@page{size:letter portrait;margin:30pt;" +
             "@bottom-center{content:counter(page) ' / ' counter(pages);font-size:0.8em}" +
             "@top-left{content:'Service {report}';color:#336699}" +
             "@top-right{content:'Page ' counter(page, decimal);font-size:9pt}}}</style>";
@@ -143,7 +160,7 @@ public sealed class CssPageRuleTests
                 FooterCenter = new() { Template = "{page} / {pages}", FontSize = 12 * 0.8 },
             }
         };
-        var expected = Pdf(Body, new PdfOptions { Margin = 72 / 2.54, PageFurniture = furniture });
+        var expected = Pdf(Body, new PdfOptions { PageWidth = 612, PageHeight = 792, Margin = 30, PageFurniture = furniture });
         Assert.That(Pdf(css + Body), Is.EqualTo(expected));
         Assert.That(Effective(css + Body).PageFurniture!.Default, Is.EqualTo(furniture.Default));
     }
@@ -177,7 +194,7 @@ public sealed class CssPageRuleTests
     public void LaterContentNoneRemovesAnEarlierMarginBoxUnlessItWasImportant()
     {
         const string footer = "@page{margin:1cm;@bottom-center{content:counter(page) ' / ' counter(pages);font-size:0.8em}}";
-        var plain = Pdf(Body, new PdfOptions { Margin = 72 / 2.54 });
+        var plain = Pdf("<style>@page{margin:1cm}</style>" + Body);
         Assert.That(Pdf("<style>@media print{" + footer + "}@page{@bottom-center{content:none}}</style>" + Body), Is.EqualTo(plain));
         Assert.That(Pdf("<style>" + footer + "@page{@bottom-center{content:normal}}</style>" + Body), Is.EqualTo(plain));
         Assert.That(Effective("<style>@page{@bottom-center{content:'kept' !important}}@page{@bottom-center{content:none}}</style><p>x</p>")
@@ -189,15 +206,15 @@ public sealed class CssPageRuleTests
     [Test]
     public void MarginBoxesCentreOnThePageAreaAndAlignToTheSideMargins()
     {
-        var options = Effective("<style>@page{size:300pt 200pt;margin:30pt 20pt 30pt 60pt;" +
+        var options = Effective("<style>@page{size:300pt 201pt;margin:30pt 21pt 30pt 60pt;" +
             "@top-left{content:'L'}@top-right{content:'R'}@bottom-center{content:'C'}}</style><p>x</p>");
-        var pages = Layout("<style>@page{size:300pt 200pt;margin:30pt 20pt 30pt 60pt}</style><p>x</p>");
+        var pages = Layout("<style>@page{size:300pt 201pt;margin:30pt 21pt 30pt 60pt}</style><p>x</p>");
         var bodyCommands = pages.Sum(p => (long)p.Runs.Count);
         PageFurnitureLayout.Append(pages, options, bodyCommands, default);
         var runs = pages[0].Runs.Skip(1).ToDictionary(r => r.Text);
         Assert.That(runs["L"].X, Is.EqualTo(60).Within(0.000001));
-        Assert.That(runs["R"].X + runs["R"].Width, Is.EqualTo(280).Within(0.000001));
-        Assert.That(runs["C"].X + runs["C"].Width / 2, Is.EqualTo(170).Within(0.000001), "Centre of the page area, not the page.");
+        Assert.That(runs["R"].X + runs["R"].Width, Is.EqualTo(279).Within(0.000001));
+        Assert.That(runs["C"].X + runs["C"].Width / 2, Is.EqualTo(169.5).Within(0.000001), "Centre of the page area.");
         Assert.That(runs["C"].Baseline, Is.LessThan(30));
         Assert.That(runs["L"].Baseline, Is.GreaterThan(170));
     }

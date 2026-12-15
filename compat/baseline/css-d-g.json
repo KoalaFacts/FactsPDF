@@ -11497,62 +11497,56 @@
       "outcome": "same"
     },
     "css.font-size/block__absolute-size__medium": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__absolute-size__small": {
       "outcome": "same"
     },
     "css.font-size/block__absolute-size__x-large": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.font-size/block__absolute-size__x-small": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__absolute-size__xx-large": {
       "outcome": "same"
     },
     "css.font-size/block__absolute-size__xx-small": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__absolute-size__xxx-large": {
       "outcome": "same"
     },
     "css.font-size/block__generic__calc-8px-4px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__generic__clamp-4px-12px-24px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__generic__inherit": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__generic__initial": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__generic__max-8px-16px": {
       "outcome": "same",
       "inert": true
     },
     "css.font-size/block__generic__min-12px-24px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__generic__revert": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__generic__revert-layer": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__generic__unset": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__generic__var---compat-v": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__0": {
       "outcome": "refused",
@@ -11562,15 +11556,13 @@
     "css.font-size/block__length-percentage__0px": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled).",
-      "blocked": "differs"
+      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
     },
     "css.font-size/block__length-percentage__100": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__12px": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__2ch": {
       "outcome": "refused",
@@ -11578,7 +11570,7 @@
       "message": "This length requires pt, px, mm, cm, in, pc, or q units."
     },
     "css.font-size/block__length-percentage__2cm": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.font-size/block__length-percentage__2em": {
       "outcome": "same"
@@ -11597,7 +11589,7 @@
       "message": "This length requires pt, px, mm, cm, in, pc, or q units."
     },
     "css.font-size/block__length-percentage__2mm": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__2pc": {
       "outcome": "same"
@@ -11617,19 +11609,19 @@
       "message": "This length requires pt, px, mm, cm, in, pc, or q units."
     },
     "css.font-size/block__length-percentage__2vh": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__2vmax": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__2vmin": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__2vw": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__50": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__math__math": {
       "outcome": "refused",
@@ -11638,17 +11630,16 @@
       "inert": true
     },
     "css.font-size/block__relative-size__larger": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.font-size/block__relative-size__smaller": {
       "outcome": "same"
     },
     "css.font-size/flex-item__absolute-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/flex-item__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/flex-item__length-percentage": {
       "outcome": "refused",
@@ -11665,11 +11656,10 @@
       "outcome": "same"
     },
     "css.font-size/grid-item__absolute-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/grid-item__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/grid-item__length-percentage": {
       "outcome": "refused",
@@ -11686,17 +11676,15 @@
       "outcome": "same"
     },
     "css.font-size/inherited__absolute-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/inherited__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/inherited__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled).",
-      "blocked": "differs"
+      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
     },
     "css.font-size/inherited__math": {
       "outcome": "refused",
@@ -11705,14 +11693,13 @@
       "inert": true
     },
     "css.font-size/inherited__relative-size": {
-      "outcome": "same"
-    },
-    "css.font-size/inline__absolute-size": {
       "outcome": "differs"
     },
+    "css.font-size/inline__absolute-size": {
+      "outcome": "same"
+    },
     "css.font-size/inline__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/inline__length-percentage": {
       "outcome": "refused",
@@ -11726,14 +11713,13 @@
       "inert": true
     },
     "css.font-size/inline__relative-size": {
-      "outcome": "same"
-    },
-    "css.font-size/list-item__absolute-size": {
       "outcome": "differs"
     },
+    "css.font-size/list-item__absolute-size": {
+      "outcome": "same"
+    },
     "css.font-size/list-item__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/list-item__length-percentage": {
       "outcome": "refused",
@@ -11750,44 +11736,37 @@
       "outcome": "same"
     },
     "css.font-size/overridden__absolute-size": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.font-size/overridden__generic": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.font-size/overridden__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled).",
-      "blocked": "differs"
+      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
     },
     "css.font-size/overridden__math": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "This length requires pt, px, mm, cm, in, pc, or q units.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "css.font-size/overridden__relative-size": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/page-break__absolute-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/page-break__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font-size/page-break__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled).",
-      "blocked": "differs"
+      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
     },
     "css.font-size/page-break__math": {
       "outcome": "refused",
@@ -11796,7 +11775,7 @@
       "inert": true
     },
     "css.font-size/page-break__relative-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/page__absolute-size": {
       "outcome": "refused",
@@ -11863,8 +11842,7 @@
     "css.font-size/table-cell__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled).",
-      "blocked": "differs"
+      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
     },
     "css.font-size/table-cell__math": {
       "outcome": "refused",
@@ -11873,7 +11851,7 @@
       "inert": true
     },
     "css.font-size/table-cell__relative-size": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.font-stretch/block__condensed__condensed": {
       "outcome": "same"
@@ -17049,42 +17027,37 @@
       "outcome": "same"
     },
     "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__normal-xx-small-DejaVu-Sans": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__small-DejaVu-Sans": {
       "outcome": "same"
     },
     "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__x-small-DejaVu-Sans": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__xx-small-DejaVu-Sans": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/block__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family__xx-small-normal-DejaVu-Sans": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/block__generic__inherit": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/block__generic__initial": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/block__generic__revert": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/block__generic__revert-layer": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/block__generic__unset": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/block__generic__var---compat-v": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/block__system-font-family-name__caption": {
       "outcome": "refused",
@@ -17139,11 +17112,10 @@
       "message": "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly."
     },
     "css.font/inherited__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/inherited__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/inherited__system-font-family-name": {
       "outcome": "refused",
@@ -17151,11 +17123,10 @@
       "message": "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly."
     },
     "css.font/inline__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/inline__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/inline__system-font-family-name": {
       "outcome": "refused",
@@ -17163,11 +17134,10 @@
       "message": "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly."
     },
     "css.font/list-item__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font/list-item__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.font/list-item__system-font-family-name": {
       "outcome": "refused",
@@ -17175,20 +17145,17 @@
       "message": "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly."
     },
     "css.font/overridden__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.font/overridden__generic": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.font/overridden__system-font-family-name": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly.",
-      "blocked": "differs"
+      "message": "A system font keyword in font needs a platform font, which the renderer never discovers: write font-size, font-weight, font-style and line-height explicitly."
     },
     "css.font/page-break__font-style-font-variant-css2-font-weight-font-width-css3-font-size-line-height-font-family": {
       "outcome": "refused",
@@ -19510,12 +19477,10 @@
       "outcome": "differs"
     },
     "css.grid-auto-rows/grid-container__generic__inherit": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.grid-auto-rows/grid-container__generic__initial": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.grid-auto-rows/grid-container__generic__max-8px-16px": {
       "outcome": "differs"
@@ -19524,19 +19489,16 @@
       "outcome": "differs"
     },
     "css.grid-auto-rows/grid-container__generic__revert": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.grid-auto-rows/grid-container__generic__revert-layer": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.grid-auto-rows/grid-container__generic__unset": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.grid-auto-rows/grid-container__generic__var---compat-v": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.grid-auto-rows/grid-container__track-size__0px": {
       "outcome": "differs",
@@ -22052,10 +22014,10 @@
       "inert": true
     },
     "css.grid-template/grid-container__generic__calc-8px-4px-none": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.grid-template/grid-container__generic__clamp-4px-12px-24px-none": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.grid-template/grid-container__generic__inherit": {
       "outcome": "same",
@@ -22069,7 +22031,7 @@
       "outcome": "same"
     },
     "css.grid-template/grid-container__generic__min-12px-24px-none": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.grid-template/grid-container__generic__revert": {
       "outcome": "same",
@@ -22090,10 +22052,10 @@
       "outcome": "same"
     },
     "css.grid-template/grid-container__grid-template-rows-grid-template-columns__12px-none": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.grid-template/grid-container__grid-template-rows-grid-template-columns__2pt-none": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.grid-template/grid-container__grid-template-rows-grid-template-columns__none-none": {
       "outcome": "same"
@@ -22282,16 +22244,16 @@
       "outcome": "same"
     },
     "css.grid/grid-container__generic__compat-calc-8px-4px": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.grid/grid-container__generic__compat-clamp-4px-12px-24px": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.grid/grid-container__generic__compat-max-8px-16px": {
       "outcome": "same"
     },
     "css.grid/grid-container__generic__compat-min-12px-24px": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.grid/grid-container__generic__inherit": {
       "outcome": "same",

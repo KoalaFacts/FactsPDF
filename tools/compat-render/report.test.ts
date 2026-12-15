@@ -249,7 +249,7 @@ test('buildReportFromDisk builds deterministic compact report over committed rep
   assert.equal(reportA.summary.grammar.total, 37924);
   assert.equal(reportA.summary.wpt.imported, 23671);
   assert.equal(reportA.product.length, 36);
-  assert.equal(reportA.projectCases.cases, 1072);
+  assert.equal(reportA.projectCases.cases, 1073);
   assert.equal(reportA.projectCases.uncounted, true);
   assert.equal(reportA.wptSpecs.length, 68);
 

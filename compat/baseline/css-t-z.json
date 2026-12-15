@@ -16478,7 +16478,8 @@
       "message": "Text decoration lines support underline, overline, line-through, or standalone none."
     },
     "css.text-decoration-line/block__none__none": {
-      "outcome": "same"
+      "outcome": "differs",
+      "blocked": "differs"
     },
     "css.text-decoration-line/block__spelling-error__spelling-error": {
       "outcome": "refused",
@@ -16492,16 +16493,16 @@
       "inert": true
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__line-through": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__overline": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__overline-line-through": {
       "outcome": "differs"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__underline": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__underline-blink": {
       "outcome": "refused",
@@ -16512,7 +16513,7 @@
       "outcome": "differs"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__underline-overline": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration-line/flex-item__generic": {
       "outcome": "same",
@@ -16645,7 +16646,8 @@
       "message": "Text decoration lines support underline, overline, line-through, or standalone none."
     },
     "css.text-decoration-line/page-break__none": {
-      "outcome": "same"
+      "outcome": "differs",
+      "blocked": "differs"
     },
     "css.text-decoration-line/page-break__spelling-error": {
       "outcome": "refused",
@@ -16653,7 +16655,7 @@
       "message": "Text decoration lines support underline, overline, line-through, or standalone none."
     },
     "css.text-decoration-line/page-break__underline-overline-line-through-blink": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration-line/page__generic": {
       "outcome": "refused",
@@ -19063,7 +19065,7 @@
       "inert": true
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__line-through": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__none": {
       "outcome": "same",
@@ -19088,7 +19090,7 @@
       "inert": true
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__overline": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__rgb-30-120-210": {
       "outcome": "refused",
@@ -19104,10 +19106,10 @@
       "blocked": "FPDF1202"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__underline": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__underline-overline": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__wavy": {
       "outcome": "refused",
@@ -23035,8 +23037,7 @@
       "inert": true
     },
     "css.text-transform/inherited__none": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.text-transform/inline__capitalize-uppercase-lowercase-full-width-full-size-kana__capitalize": {
       "outcome": "same"
@@ -23075,7 +23076,7 @@
       "outcome": "same"
     },
     "css.text-transform/inline__capitalize-uppercase-lowercase-full-width-full-size-kana__uppercase": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-transform/inline__generic__inherit": {
       "outcome": "same",
@@ -23108,8 +23109,7 @@
       "inert": true
     },
     "css.text-transform/inline__none__none": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.text-transform/list-item__capitalize-uppercase-lowercase-full-width-full-size-kana": {
       "outcome": "same"
@@ -23125,8 +23125,7 @@
       "inert": true
     },
     "css.text-transform/list-item__none": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.text-transform/overridden__capitalize-uppercase-lowercase-full-width-full-size-kana": {
       "outcome": "same"
@@ -23521,61 +23520,73 @@
       "inert": true
     },
     "css.text-underline-position/block__auto__auto": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__from-font-under-left-right__from-font": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__from-font-under-left-right__from-font-left": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__from-font-under-left-right__left": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__from-font-under-left-right__right": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__from-font-under-left-right__under": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-underline-position supports only auto: the report renderer does not implement other values."
+      "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
+      "blocked": "differs"
     },
     "css.text-underline-position/block__generic__inherit": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__generic__initial": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__generic__revert": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__generic__revert-layer": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__generic__unset": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/block__generic__var---compat-v": {
-      "outcome": "same",
-      "inert": true
+      "outcome": "differs",
+      "inert": true,
+      "blocked": "differs"
     },
     "css.text-underline-position/flex-item__auto": {
       "outcome": "same",
@@ -31160,7 +31171,7 @@
       "outcome": "same"
     },
     "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__text-top": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.vertical-align/inline__generic__calc-8px-4px": {
       "outcome": "same"

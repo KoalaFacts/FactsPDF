@@ -6338,11 +6338,10 @@
       "blocked": "FPDF1201"
     },
     "css.background-color/replaced__color": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.background-color/replaced__generic": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.background-color/table-cell__color": {
       "outcome": "same"
@@ -9943,8 +9942,7 @@
       "inert": true
     },
     "css.block-size/flex-item__box-size": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.block-size/flex-item__generic": {
       "outcome": "same",
@@ -13504,13 +13502,13 @@
       "outcome": "same"
     },
     "css.border-block-end/block__line-width-line-style-color__dotted": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.border-block-end/block__line-width-line-style-color__double": {
       "outcome": "same"
     },
     "css.border-block-end/block__line-width-line-style-color__groove": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.border-block-end/block__line-width-line-style-color__hsl-210-70-45": {
       "outcome": "same"
@@ -16152,13 +16150,13 @@
       "outcome": "same"
     },
     "css.border-bottom/block__line-width-line-style-color__dotted": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.border-bottom/block__line-width-line-style-color__double": {
       "outcome": "same"
     },
     "css.border-bottom/block__line-width-line-style-color__groove": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.border-bottom/block__line-width-line-style-color__hsl-210-70-45": {
       "outcome": "same"
@@ -20911,7 +20909,7 @@
       "inert": true
     },
     "css.border-inline-width/replaced__generic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.border-inline-width/table-cell__border-top-width-1-2": {
       "outcome": "same",
@@ -26002,7 +26000,7 @@
       "inert": true
     },
     "css.border-width/replaced__generic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.border-width/table-cell__border-top-width-1-4": {
       "outcome": "same",
@@ -26066,13 +26064,13 @@
       "outcome": "same"
     },
     "css.border/block__line-width-line-style-color__dotted": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.border/block__line-width-line-style-color__double": {
       "outcome": "same"
     },
     "css.border/block__line-width-line-style-color__groove": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.border/block__line-width-line-style-color__hsl-210-70-45": {
       "outcome": "same"

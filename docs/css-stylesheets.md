@@ -570,10 +570,13 @@ rules, and count toward the CSS declaration budget.
 
 `A4` and `letter` are exactly the writer's `A4()` (595.28 × 841.89pt) and
 `Letter()` (612 × 792pt); the other keywords are their exact millimetre or inch
-sizes. A side that `@page` does not set keeps the writer's margin (36pt by
-default). Different sides are real asymmetric margins: the body starts at the
-left and top margins, wraps in the page width minus both side margins and
-paginates in the height between the top and bottom margins.
+sizes. Unset margin sides start from the writer's margin (36pt by default).
+On each axis with authored CSS margins, the page area starts at the nearest
+whole CSS pixel and its span rounds up to the next whole CSS pixel, as in
+Chromium. The trailing edge stays within the physical PDF page. The body wraps
+and paginates in that area. Media queries and viewport-unit resolution use the
+authored dimensions. When the writer supplies all margins, the page area uses
+those point values.
 
 Margin boxes are the [structured page furniture](page-furniture-cli.md) under
 another name: `@top-left`/`center`/`right` are `HeaderLeft`/`Center`/`Right`

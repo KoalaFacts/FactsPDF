@@ -2171,6 +2171,12 @@ Source implementation is not a published NuGet binary or customer licence.
 
 ### Paper, margins and running footers from CSS `@page`
 
+The print area on an axis with CSS `@page` margins now uses Chromium's
+whole-pixel placement and area sizing. A 20pt top or left CSS margin places
+content at 27 CSS pixels (20.25pt). The PDF keeps its requested paper size,
+and margins set solely through the writer retain point precision. See the
+[page geometry contract](css-stylesheets.md#css-page-paper-margins-and-margin-boxes).
+
 Templates written for Chrome print can keep their `@page` rule, at top level
 or inside `@media print`/`all`:
 

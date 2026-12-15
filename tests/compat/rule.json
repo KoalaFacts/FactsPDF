@@ -8,6 +8,7 @@
     "page-color": "<style>@page{color:red}</style><p>a</p>",
     "page-attr": "<style>@page{@top-left{content:attr(x)}}</style><p>a</p>",
     "page-center": "<style>@page{margin:2cm;@top-center{content:counter(page)}}</style><p>a</p>",
-    "page-roman": "<style>@page{margin:2cm;@top-center{content:counter(page,upper-roman)}}</style><p>a</p>"
+    "page-roman": "<style>@page{margin:2cm;@top-center{content:counter(page,upper-roman)}}</style><p>a</p>",
+    "fractional-page-content-origin": "<style>@page{size:300pt 400pt;margin:20pt 0.49px 18pt 20.625pt}html,body{margin:0}.bar{height:16px;background:#dde8f8}.after{height:8px;background:#b02040}</style><div class=\"bar\"></div><div class=\"after\"></div>"
   }
 }
