@@ -35,6 +35,14 @@ internal sealed class TableMarkup(TableNode node)
     internal TableCell? Cell { get; private set; }
     // The HTML cellpadding attribute on the table, as a CSS length presentational hint for td/th padding.
     internal string? CellPaddingHint { get; set; }
+    // Foster parenting for an unknown element outside a cell: it is inserted before the table in its
+    // host list (as Chrome's HTML parser does), inheriting from the table's parent, and an empty table
+    // left behind is dropped.
+    internal List<BlockChild>? FosterHost { get; set; }
+    internal int FosterIndex { get; set; }
+    internal int FosterCount { get; set; }
+    internal TextStyle? FosterStyle { get; set; }
+    internal bool EmptyTable { get; private set; }
 
     /// <summary>The columns a cell may still span: the rest of the row's columns, or of <see cref="MaxColumns"/> while the first row sets the count.</summary>
     internal int RemainingColumns => (countingColumns ? MaxColumns : Node.Columns.Count) - coveredColumns;
@@ -156,7 +164,15 @@ internal sealed class TableMarkup(TableNode node)
                 if (countingColumns)
                 {
                     // The first row of a table without colgroup sets its columns, all automatic.
-                    if (coveredColumns == 0) throw Invalid("The first table row must contain a cell.", offset);
+                    // A row whose only content was foster-parented before the table has no cells;
+                    // Chrome leaves an empty table that paints nothing, which the reader drops.
+                    if (coveredColumns == 0)
+                    {
+                        countingColumns = false;
+                        phase = Phase.BetweenGroups;
+                        row = null;
+                        break;
+                    }
                     for (var i = 0; i < coveredColumns; i++) Node.Columns.Add(new(null, row!.SourceOffset));
                     countingColumns = false;
                 }
@@ -174,6 +190,11 @@ internal sealed class TableMarkup(TableNode node)
             case "table":
                 if (phase != Phase.BetweenGroups || headerRows + bodyRows + footerRows == 0)
                     throw Invalid("table requires an optional caption, an optional colgroup, then thead, tbody and tfoot row groups holding at least one row.", offset);
+                if (Node.Columns.Count == 0)
+                {
+                    EmptyTable = true;
+                    break;
+                }
                 // A table of header rows alone has nothing to repeat them over: they are its rows.
                 if (bodyRows + footerRows == 0)
                     for (var i = 0; i < Node.Rows.Count; i++) Node.Rows[i] = Node.Rows[i] with { IsHeader = false };

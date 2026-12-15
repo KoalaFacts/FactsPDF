@@ -95,10 +95,7 @@
       "outcome": "same"
     },
     "html.caption/basic": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "A caption wider than its table (its min-content width with padding and borders) is not supported.",
-      "blocked": "FPDF1101"
+      "outcome": "same"
     },
     "html.center/basic": {
       "outcome": "same"
@@ -492,8 +489,7 @@
       "blocked": "FPDF1101"
     },
     "html.td/basic": {
-      "outcome": "differs",
-      "blocked": "FPDF1101"
+      "outcome": "same"
     },
     "html.template/basic": {
       "outcome": "same"
@@ -507,8 +503,7 @@
       "blocked": "FPDF1101"
     },
     "html.th/basic": {
-      "outcome": "differs",
-      "blocked": "FPDF1101"
+      "outcome": "same"
     },
     "html.thead/basic": {
       "outcome": "differs",

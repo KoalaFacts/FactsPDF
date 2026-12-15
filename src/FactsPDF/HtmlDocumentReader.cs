@@ -411,6 +411,12 @@ internal static class HtmlDocumentReader
         Uri? baseUri = null;
         // The names in-document links (href="#name") point to, resolved to their elements at the end.
         HashSet<string>? fragmentNames = null;
+        // An unknown start tag met outside a table cell is foster-parented before the table, as Chrome's
+        // HTML parser does. Its text is collected into the inserted block until its matching end tag.
+        string? fosterTag = null;
+        int fosterDepth = 0;
+        Paragraph? fosterParagraph = null;
+        TextStyle? fosterTextStyle = null;
         // The source elements read so far directly in a picture, with that picture's source offset: the img
         // after them picks its image among them (ImageSource).
         List<(int Picture, HtmlToken Source)>? pictureSources = null;
@@ -1087,11 +1093,47 @@ internal static class HtmlDocumentReader
             }
             current.Runs.Add(new InlineBoxRun(box, false, box.Style));
         }
+        void FosterBeforeTable(string elementName, int offset)
+        {
+            if (table is not { FosterHost: { } fosterHost, FosterStyle: { } fosterStyle })
+                throw new FactsPdfException("FPDF1102", $"Element '{elementName}' is not supported in this development slice.", offset);
+            var fosterBlock = new BlockNode("div", fosterStyle, BoxStyle.Initial, offset);
+            fosterHost.Insert(Math.Min(fosterHost.Count, table.FosterIndex + table.FosterCount), fosterBlock);
+            table.FosterCount++;
+            var paragraph = new Paragraph(fosterStyle) { IsAnonymous = true };
+            fosterBlock.Add(paragraph);
+            fosterTag = elementName;
+            fosterDepth = 1;
+            fosterParagraph = paragraph;
+            fosterTextStyle = fosterStyle;
+        }
 
         for (var t = 0; t < tokens.Count; t++)
         {
             var token = tokens[t];
             cancellation.ThrowIfCancellationRequested();
+            if (fosterTag is not null)
+            {
+                if (token.Kind == HtmlTokenKind.Text)
+                {
+                    var fosterText = HtmlTokens.Decode(token.Value);
+                    if (fosterText.Length > 0 && fosterParagraph is { } fused && fosterTextStyle is { } fusedStyle)
+                        fused.Runs.Add(new(fosterText, fusedStyle, false, token.Offset));
+                    continue;
+                }
+                if (token.Kind == HtmlTokenKind.Start && token.Value == fosterTag) { fosterDepth++; continue; }
+                if (token.Kind == HtmlTokenKind.End && token.Value == fosterTag)
+                {
+                    if (--fosterDepth == 0)
+                    {
+                        fosterTag = null;
+                        fosterParagraph = null;
+                        fosterTextStyle = null;
+                    }
+                    continue;
+                }
+                throw new FactsPdfException("FPDF1102", "Only text inside a foster-parented unknown element in a table is supported.", token.Offset);
+            }
             if (token.Kind == HtmlTokenKind.StyleText) continue;
             if (token.Kind == HtmlTokenKind.Text)
             {
@@ -1186,8 +1228,16 @@ internal static class HtmlDocumentReader
             if (!(ParagraphTag(name) || Container(name) || InlineTag(name) || TableMarkup.IsTag(name)
                 || VoidInlineTag(name) || ReplacedTag(name) || HiddenTag(name) || FormControls.Tag(name)
                 || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base"))
+            {
+                if (token.Kind == HtmlTokenKind.Start && token.SelfClosing && table is { Cell: null }) continue;
+                if (token.Kind == HtmlTokenKind.Start && table is { Cell: null })
+                {
+                    FosterBeforeTable(name, token.Offset);
+                    continue;
+                }
                 throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason(name)
                     ?? $"Element '{name}' is not supported in this development slice.", token.Offset);
+            }
             if (token.Kind == HtmlTokenKind.Start && name == "legend" && AnyFrame(stack, frame => frame.Name == "fieldset"))
                 throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason("legend")!, token.Offset);
             if (token.Kind == HtmlTokenKind.End)
@@ -1202,6 +1252,11 @@ internal static class HtmlDocumentReader
                     table!.End(name, token.Offset);
                     if (name == "table")
                     {
+                        if (table.EmptyTable && table.FosterHost is { } trimmedHost)
+                        {
+                            for (var hi = trimmedHost.Count - 1; hi >= 0; hi--)
+                                if (ReferenceEquals(trimmedHost[hi], table.Node)) { trimmedHost.RemoveAt(hi); break; }
+                        }
                         if (outerTables is { Count: > 0 }) (table, cellBlocks) = outerTables.Pop();
                         else table = null;
                         // A display:none table leaves the paragraph around it to continue.
@@ -1254,6 +1309,12 @@ internal static class HtmlDocumentReader
             // becomes a block fragment, see TableCellBlocks), nested as deep as the limits allow.
             // Metadata in a cell is cell content the user-agent sheet hides; anywhere else in a table
             // the parser would move it in front of the table (foster parenting), which is not reproduced.
+            if (token.Kind == HtmlTokenKind.Start && table is { Cell: null } && name != "table" && IsCustomElement(source))
+            {
+                if (token.SelfClosing) continue;
+                FosterBeforeTable(source, token.Offset);
+                continue;
+            }
             if (name != "table" && !(MetadataTag(name) && table?.Cell is not null))
                 table?.CheckChild(CellChildParent(name), name, token.Offset, cellBlocks > 0);
             // A rule is a block: in a heading, a pre (or a p of a flat table cell) it would split that box
@@ -1660,7 +1721,13 @@ internal static class HtmlDocumentReader
                     cellBlocks = 0;
                 }
                 else if (!detached) children.Add(node);
-                table = new(node) { CellPaddingHint = cellPaddingHint };
+                table = new(node)
+                {
+                    CellPaddingHint = cellPaddingHint,
+                    FosterHost = outerTables is null && !detached ? children : null,
+                    FosterIndex = outerTables is null && !detached ? children.Count - 1 : 0,
+                    FosterStyle = stack[^1].Style
+                };
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: resume, Detached: detached));
                 continue;
             }
