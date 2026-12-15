@@ -1679,8 +1679,19 @@ internal static class HtmlDocumentReader
                 if (boxStyle.DisplayNone || suppressed > 0) { path.RemoveAt(path.Count - 1); continue; }
                 svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
                 forms ??= new FormContext(path, sheets);
+                FormControls.PlaceholderLook? placeholderLook = null;
+                if (sheets.HasPlaceholderRules && (name is "input" or "textarea"))
+                {
+                    var placeholderParent = style with { Color = FormControls.PlaceholderColor };
+                    var (placeholderStyle, placeholderBox) = sheets.Compute(ElementDefaults(placeholderParent, sharedDefaults), false,
+                        placeholderParent, root, rootFontSize, boxStyle, path, paragraph: false, block: false, token.Offset, default,
+                        pseudo: CssPseudoElement.Placeholder, pseudoName: "span");
+                    if (!(placeholderStyle.FontSize is > 0 and <= InlineCss.MaxFontSize))
+                        throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
+                    placeholderLook = new FormControls.PlaceholderLook(placeholderStyle, placeholderBox);
+                }
                 var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs, forms,
-                    selectOptions);
+                    selectOptions, placeholderLook);
                 path.RemoveAt(path.Count - 1);
                 if (control is null) continue;
                 AddReplaced(control, name, token.Offset);

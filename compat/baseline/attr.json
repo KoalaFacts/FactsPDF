@@ -317,9 +317,7 @@
       "inert": true
     },
     "attr.disabled/button": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'disabled' is not supported."
+      "outcome": "same"
     },
     "attr.download/a": {
       "outcome": "refused",
@@ -573,9 +571,7 @@
       "blocked": "FPDF1102"
     },
     "attr.max/input": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'max' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.maxlength/input": {
@@ -594,9 +590,7 @@
       "inert": true
     },
     "attr.min/input": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.minlength/input": {
@@ -884,9 +878,7 @@
       "outcome": "same"
     },
     "attr.step/input": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'step' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "attr.style/global": {

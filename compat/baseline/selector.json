@@ -26,15 +26,11 @@
       "inert": true
     },
     "selector.checked/match": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
+      "outcome": "same",
       "inert": true
     },
     "selector.default/match": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
+      "outcome": "same",
       "inert": true
     },
     "selector.defined/match": {
@@ -49,19 +45,14 @@
       "outcome": "same"
     },
     "selector.disabled/match": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'disabled' is not supported.",
-      "blocked": "FPDF1103"
+      "outcome": "same"
     },
     "selector.empty/match": {
       "outcome": "same",
       "inert": true
     },
     "selector.enabled/match": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "differs"
     },
     "selector.file-selector-button/match": {
       "outcome": "refused",
@@ -108,15 +99,10 @@
       "inert": true
     },
     "selector.in-range/match": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported.",
-      "blocked": "FPDF1103"
+      "outcome": "same"
     },
     "selector.invalid/match": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": ":invalid (constraint validation) is not supported."
+      "outcome": "differs"
     },
     "selector.is/match": {
       "outcome": "same"
@@ -167,39 +153,25 @@
       "outcome": "same"
     },
     "selector.optional/match": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": ":optional on a form control is not supported."
+      "outcome": "differs"
     },
     "selector.out-of-range/match": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'min' is not supported.",
-      "blocked": "FPDF1103"
+      "outcome": "same"
     },
     "selector.placeholder-shown/match": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "selector.placeholder/match": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "selector.read-only/match": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "selector.read-write/match": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "differs"
     },
     "selector.required/match": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": ":required on a form control is not supported."
+      "outcome": "same"
     },
     "selector.right/match": {
       "outcome": "refused",
@@ -216,13 +188,10 @@
       "outcome": "same"
     },
     "selector.valid/match": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": ":valid (constraint validation) is not supported."
+      "outcome": "same"
     },
     "selector.webkit-input-placeholder/match": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "selector.where/match": {
       "outcome": "same"

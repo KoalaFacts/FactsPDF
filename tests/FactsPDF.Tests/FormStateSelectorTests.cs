@@ -3,7 +3,8 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 // The form-control state pseudo-classes read the states the markup sets (checked, disabled, readonly, a shown
-// placeholder); the ones that depend on validation or on other controls fail where they could match.
+// placeholder) and basic constraint validation (required, optional, valid, invalid, range); aggregate form or
+// fieldset validation and interaction states still fail where they could match.
 [TestFixture]
 public sealed class FormStateSelectorTests
 {
@@ -41,16 +42,18 @@ public sealed class FormStateSelectorTests
     [TestCase(":placeholder-shown", "ph")]
     [TestCase("input:default, option:default", "cb rb o1")]
     [TestCase("input:in-range, input:out-of-range", "")]
+    [TestCase("input:required", "")]
+    [TestCase("input:optional", "t ph nl ro cb cu rb sb dt")]
+    [TestCase("input:valid", "t ph nl cb cu rb")]
+    [TestCase("input:invalid", "")]
     [TestCase("p:valid, p:required, p:indeterminate, p:default", "")]
     public void FormStatesMatchChrome(string selector, string expected)
         => Assert.That(Matched(selector), Is.EqualTo(expected), selector);
 
-    [TestCase("input:required")]
-    [TestCase("input:optional")]
     [TestCase("form:invalid")]
     [TestCase("fieldset:valid")]
     [TestCase("input:indeterminate")]
-    public void StatesThatNeedValidationOrOtherControlsFail(string selector)
+    public void AggregateValidationAndInteractionStatesStillFail(string selector)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Matched(selector))!.Code, Is.EqualTo("FPDF1203"));
 
     [TestCase("<button id=a>S</button>")]

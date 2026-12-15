@@ -11274,7 +11274,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-cascade/revert-layer-015.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-cascade/revert-val-001.html": {
       "outcome": "refused",

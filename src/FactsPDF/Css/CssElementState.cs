@@ -96,14 +96,14 @@ internal static class CssElementState
                     || tag == "input" && InputType(element) is "submit" or "image")
                     throw Unsupported(":default on a submit button (the default button of its form) is not supported.", tree);
                 return false;
-            case "required" or "optional":
-                if (tag is "input" or "select" or "textarea")
-                    throw Unsupported($":{name} on a form control is not supported.", tree);
-                return false;
+            case "required": return SupportsRequired(element) && element.Attributes.ContainsKey("required");
+            case "optional": return SupportsRequired(element) && !element.Attributes.ContainsKey("required");
             case "valid" or "invalid":
-                if (tag is "input" or "button" or "select" or "textarea" or "fieldset" or "form" or "output" or "object")
+                if (tag is "button" or "fieldset" or "form" or "output" or "object")
                     throw Unsupported($":{name} (constraint validation) is not supported.", tree);
-                return false;
+                return CanValidate(element, node, tree) && (name == "valid") == IsValid(element);
+            case "in-range": return InRange(element) == true;
+            case "out-of-range": return InRange(element) == false;
             case "indeterminate":
                 if (tag == "input" && InputType(element) == "radio" || tag == "progress")
                     throw Unsupported(":indeterminate on a radio button or progress is not supported.", tree);
@@ -114,6 +114,83 @@ internal static class CssElementState
         }
     }
 
+    // Whether a control can carry the required attribute (:required and :optional match only those).
+    private static bool SupportsRequired(in CssElement element) => element.Name is "input" or "select" or "textarea";
+
+    // Whether the control takes part in constraint validation: not disabled, not readonly and not a button-like input.
+    private static bool CanValidate(in CssElement element, int node, in CssTree tree)
+    {
+        if (element.Name is not ("input" or "select" or "textarea") || Disabled(element, node, tree)) return false;
+        if (element.Attributes.ContainsKey("readonly") && (element.Name is "input" or "textarea")) return false;
+        return element.Name != "input" || InputType(element) is not ("hidden" or "button" or "submit" or "reset" or "image");
+    }
+
+    // Validity for the form cases printed here: required-empty, email and URL syntax, and number range/step.
+    private static bool IsValid(in CssElement element)
+    {
+        if (element.Name != "input") return true;
+        var type = InputType(element);
+        var value = element.Attributes.GetValueOrDefault("value") ?? "";
+        var required = element.Attributes.ContainsKey("required");
+        switch (type)
+        {
+            case "email":
+                return value.Length == 0 ? !required : IsEmail(value);
+            case "url":
+                return value.Length == 0 ? !required : Uri.TryCreate(value, UriKind.Absolute, out var uri)
+                    && uri.Scheme is "http" or "https" or "ftp";
+            case "number":
+                return value.Length == 0 ? !required : NumberValid(element, value);
+            case "checkbox":
+                return !required || element.Attributes.ContainsKey("checked");
+            default:
+                return value.Length != 0 || !required;
+        }
+    }
+
+    private static bool IsEmail(string value)
+    {
+        var at = value.LastIndexOf('@');
+        if (at <= 0 || at == value.Length - 1) return false;
+        if (value.IndexOfAny([' ', '\t', '\r', '\n']) >= 0) return false;
+        var domain = value.AsSpan(at + 1);
+        return domain.IndexOf('.') > 0 && domain[^1] != '.' && value[0] != '.';
+    }
+
+    private static bool NumberValid(in CssElement element, string value)
+    {
+        if (!double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number)
+            || !double.IsFinite(number)) return false;
+        if (TryNumber(element.Attributes.GetValueOrDefault("min"), out var min) && number < min) return false;
+        if (TryNumber(element.Attributes.GetValueOrDefault("max"), out var max) && number > max) return false;
+        if (TryNumber(element.Attributes.GetValueOrDefault("step"), out var step) && step > 0)
+        {
+            var baseValue = TryNumber(element.Attributes.GetValueOrDefault("min"), out var stepBase) ? stepBase : 0;
+            var steps = (number - baseValue) / step;
+            if (Math.Abs(steps - Math.Round(steps)) > 1e-6) return false;
+        }
+        return true;
+    }
+
+    // :in-range / :out-of-range for number and range inputs with a min or max limit; null when the state does not apply.
+    private static bool? InRange(in CssElement element)
+    {
+        if (element.Name != "input" || InputType(element) != "number") return null;
+        var value = element.Attributes.GetValueOrDefault("value");
+        if (!TryNumber(value, out var number)) return null;
+        var hasMin = TryNumber(element.Attributes.GetValueOrDefault("min"), out var min);
+        var hasMax = TryNumber(element.Attributes.GetValueOrDefault("max"), out var max);
+        if (!hasMin && !hasMax) return null;
+        return (!hasMin || number >= min) && (!hasMax || number <= max);
+    }
+
+    private static bool TryNumber(string? text, out double value)
+    {
+        value = 0;
+        return !string.IsNullOrWhiteSpace(text)
+            && double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out value)
+            && double.IsFinite(value);
+    }
     private static FactsPdfException Unsupported(string message, in CssTree tree) => new("FPDF1203", message, tree.Offset);
 
     // The input's type, lower-cased; a missing, empty or unknown type is text.
