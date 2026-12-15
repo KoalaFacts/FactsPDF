@@ -65,8 +65,6 @@ public sealed class ListStructureTests
     }
 
     [TestCase("<li>A</li>")]
-    [TestCase("<ol>A</ol>")]
-    [TestCase("<ol>&#160;</ol>")]
     [TestCase("<ol><p>A</p></ol>")]
     [TestCase("<ol><ul></ul></ol>")]
     [TestCase("<ol><style>p{color:red}</style></ol>")]
@@ -74,6 +72,18 @@ public sealed class ListStructureTests
     [TestCase("<ol><li><b>A<li>B</ol>")]
     [TestCase("<ol><li><strong>A</ol>B")]
     public void InvalidListStructureProtectsOutput(string html) => Fails(html, "FPDF1101");
+
+    [TestCase("<ol>A</ol>")]
+    [TestCase("<ol>Loose text</ol>")]
+    public void LooseTextInAListRendersAsAnAnonymousBlockLikeChrome(string html)
+        => Assert.That(PdfConverterBytes(html), Is.Not.Empty);
+
+    private static byte[] PdfConverterBytes(string html)
+    {
+        using var output = new MemoryStream();
+        PdfConverter.Convert(html, output, new PdfOptions { Tagged = false });
+        return output.ToArray();
+    }
 
     [TestCase("<ol start='x'><li>A</li></ol>")]
     [TestCase("<ol reversed='false'><li>A</li></ol>")]

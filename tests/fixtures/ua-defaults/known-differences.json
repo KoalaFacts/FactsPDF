@@ -31,5 +31,6 @@
   {"element":"dialog/dialog#0","property":"border-left-style","chrome":"solid","factspdf":"(not modelled)","reason":"a closed dialog is display:none: no box is built, so its margin, padding and border are not modelled"}
  ],
  "geometry":[
+
  ]
 }

@@ -2088,7 +2088,7 @@ Selectors are parsed from CSS Syntax components (`CssSelectorParser`) as Chrome 
 - `:nth-child(An+B of S)` and `:nth-last-child(An+B of S)` count the siblings that match the selector list `S` (the keyword is lower-case `of`, as in Chrome); `:nth-of-type()` has no `of` form.
 - `:lang(range)` takes one identifier (Chrome 158 accepts no list, string or wildcard) and matches the nearest `lang` attribute by prefix up to a hyphen, ASCII case-insensitively; an empty `lang` means no language. `:dir(ltr)` matches every element (every run is laid out left to right), `:dir(rtl)` none. `:link` and `:any-link` match `a` and `area` with `href` (and svg `a` with `href` or `xlink:href`); `:read-write` matches `contenteditable` elements and what they contain, `:read-only` the other HTML elements.
 - A printed page has no user action, focus, visited link, URL fragment, fullscreen, popover, media playback or form interaction, so `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:visited`, `:target`, `:fullscreen`, `:modal`, `:popover-open`, `:user-valid`, `:user-invalid`, `:autofill`, `:host`, `:host()`, `:state()`, and the media states never match, and `:not(:hover)` matches everything. `:open` matches a `details` element with an `open` attribute. The form states follow the markup (see `CssElementState`): `:checked` (a checkbox or radio button with `checked`, an option with `selected`), `:enabled` and `:disabled` (input, button, select, textarea, fieldset, option and optgroup; disabled by the element's own `disabled`, an ancestor `fieldset disabled` or, for an option, its optgroup's), `:read-write` (a text-like input or textarea that is neither `readonly` nor disabled; other inputs and buttons are `:read-only`), `:required` and `:optional` on input, select and textarea, `:placeholder-shown` (an empty text-like input whose placeholder has a character other than a line break; on a textarea with a placeholder it fails `FPDF1203`, since its emptiness is its content), `:default` on a checkbox, radio button or option, and basic constraint validation: `:valid`/`:invalid` for required-empty, email/URL syntax and number range/step, plus `:in-range`/`:out-of-range` for number inputs with `min`/`max`; disabled or readonly controls are barred and match neither. Aggregate validation on `form`, `fieldset`, `output` or `object` and on buttons, `:default` on a submit button and `:indeterminate` on a radio button fail `FPDF1203` where they could match (`FormStateSelectorTests.cs`).
-- Attribute selectors read every attribute the markup carries. An attribute name is any run of characters except white space, quotes, `/`, `<`, `=` and `>`, lower-cased in ASCII only, so `[data-x]`, `[a\:b]`, `[é]` and `[*|href]` work; element and attribute names match ASCII case-insensitively in HTML documents. The values of the HTML enumerated attributes (`type`, `dir`, `rel`, `target`, `lang`, `align`, ...) compare ASCII case-insensitively on HTML elements, every other value case-sensitively, and the `i` flag folds ASCII letters. Chrome 158 does not know the `s` flag, so it makes the selector invalid. Empty operands of `^=`, `$=`, `*=` and `~=` match nothing and `|=""` matches only an empty value. An attribute that HTML or SVG defines and the reader does not model still fails `FPDF1103` (`align`, `border`, `popover`); an attribute neither defines, and `role`, `aria-*`, `tabindex`, `contenteditable` and the other global attributes that print nothing, are accepted and kept.
+- Attribute selectors read every attribute the markup carries. An attribute name is any run of characters except white space, quotes, `/`, `<`, `=` and `>`, lower-cased in ASCII only, so `[data-x]`, `[a\:b]`, `[é]` and `[*|href]` work; element and attribute names match ASCII case-insensitively in HTML documents. The values of the HTML enumerated attributes (`type`, `dir`, `rel`, `target`, `lang`, `align`, ...) compare ASCII case-insensitively on HTML elements, every other value case-sensitively, and the `i` flag folds ASCII letters. Chrome 158 does not know the `s` flag, so it makes the selector invalid. Empty operands of `^=`, `$=`, `*=` and `~=` match nothing and `|=""` matches only an empty value. An attribute that HTML or SVG defines and the reader does not model still fails `FPDF1103` (`align`, `cellpadding`, `srcdoc`); `border` on `img` and `popover` have presentational meaning and are handled, while an attribute neither defines, and `role`, `aria-*`, `tabindex` and the other global attributes that print nothing, are accepted and kept.
 - Identifiers use the full CSS escape syntax (`#\31 23`, `.a\:b`, `.\1F600`, non-ASCII names); an ID selector must be an identifier (`#1a` is invalid, `#\31 a` is not). Class and ID values compare case-sensitively.
 - `@namespace [prefix] url(...)|"..."` must precede every rule but `@charset`, `@import` and `@layer` statements; a late or malformed one is dropped (`FPDF1204` in strict mode). `ns|E`, `*|E`, `|E`, `ns|*` and `[ns|attr]` follow Chrome in HTML documents: HTML elements are in the XHTML namespace and the descendants of an svg element in the SVG namespace (except inside `foreignObject`, `desc` and `title`); a default namespace limits every compound, also inside `:not()` and `:is()`; an undeclared prefix is invalid; `|E`, MathML and any other URI select nothing.
 - The nesting selector `&` may stand anywhere (`.x &`, `& + &`, `span&`, `:not(&)`): a single parent selector merges into its compound, a parent list or a complex parent becomes `:is()`, so no expansion limit applies.
@@ -2137,12 +2137,13 @@ appended to `body`. Implied elements count against no element or depth limit
 and carry no source position, and an implied `body` without box declarations
 adds no box, so such a page's read tree and PDF are unchanged unless a rule
 styles it. A repeated or misplaced `html`, `head` or `body` start tag is ignored
-as the parser ignores it; with attributes, which the parser would merge into
-the existing element, it fails `FPDF1101`.
+as the parser ignores it. Attributes on a repeated `body` start tag merge into the
+existing body; attributes on a repeated `html` or `head` start tag still fail
+`FPDF1101` (the reader does not reproduce their merge).
 
 A `tr` directly in a `table` (or after its `colgroup`, `caption` or `thead`) is put in a `tbody` the parser implies (the HTML "in table" insertion mode), closed by the next `thead`, `tbody` or `tfoot` or the table's end tag; it takes part in selectors like an explicit `tbody`.
 
-`background-color` on `html` is the page canvas: as Chrome prints it, it covers each whole sheet, margins included, under every other paint. Opaque white and transparent paint nothing; other box properties on `html` still fail `FPDF1201`. With `html{display:flex}` the `body` is a flex item, so a `body` wider than the page content box shrinks to it (`flex-shrink` 1, never below its min-content width) and lays out like an auto-width body; a `body` that cannot shrink (`flex-shrink:0`, a `min-width`, or min-content wider than the page) fails `FPDF1201`.
+`background-color` on `html`, or on `body` when `html` has none, is the page canvas: as Chrome prints it, it covers the page content area under every other paint and is clipped at the page margins. Opaque white and transparent paint nothing; other box properties on `html` still fail `FPDF1201`. With `html{display:flex}` the `body` is a flex item, so a `body` wider than the page content box shrinks to it (`flex-shrink` 1, never below its min-content width) and lays out like an auto-width body; a `body` that cannot shrink (`flex-shrink:0`, a `min-width`, or min-content wider than the page) fails `FPDF1201`.
 
 ### HTML tree construction
 
@@ -2173,8 +2174,9 @@ cascade and layout read the same tree as Chrome (`HtmlTreeBuilderTests.cs`):
   when another end tag already closed that form) is ignored with its
   attributes, so `<form><form>A</form>B</form>` prints like
   `<div>A</div>B`; a repeated `head` start tag is ignored with its attributes.
-  A repeated `html` or `body` start tag with attributes (which the parser
-  merges into the existing element) still fails `FPDF1101`.
+  A repeated `body` start tag with attributes merges them into the existing body
+  (attributes already present win, new ones are appended). A repeated `html` start
+  tag with attributes still fails `FPDF1101` (its merge is not reproduced).
 - **End of input** closes every open element, so `<div><p>A` prints like
   `<div><p>A</p></div>`.
 - **Not reproduced:** the parser closes a formatting element (`a`, `b`, `big`,
@@ -2226,8 +2228,9 @@ event handlers (`on*`), `role`, `aria-*`, `tabindex`, `accesskey`, `inert`,
 `writingsuggestions`, `draggable`, `translate`, the microdata attributes
 (`itemscope`, `itemprop`, `itemtype`, `itemid`, `itemref`), `slot`, `part`,
 `exportparts` and `nonce`, and `xmlns` on `html` with the HTML namespace.
-`contenteditable` (it changes line breaking), `popover` (hidden until shown)
-and `autofocus` (a focus ring) still fail `FPDF1103`.
+`popover` is accepted on printable elements and hides the element with its subtree
+until opened, like `hidden`; `contenteditable` (it changes line breaking) and
+`autofocus` (a focus ring) still fail `FPDF1103`.
 
 **Language:** `lang` (the element's own or the nearest ancestor's) drives
 `:lang()` with one primary language subtag (`:lang(fr)` matches `lang=fr` and

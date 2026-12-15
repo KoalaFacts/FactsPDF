@@ -39,8 +39,8 @@
     },
     "attr.alink/body": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element.",
+      "code": "FPDF1103",
+      "message": "Attribute 'alink' is not supported.",
       "inert": true
     },
     "attr.allow/iframe": {
@@ -116,14 +116,12 @@
     },
     "attr.background/body": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element.",
+      "code": "FPDF1103",
+      "message": "Attribute 'background' is not supported.",
       "inert": true
     },
     "attr.bgcolor/body": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element."
+      "outcome": "same"
     },
     "attr.blocking/link": {
       "outcome": "refused",
@@ -133,9 +131,7 @@
       "blocked": "FPDF1103"
     },
     "attr.border/img": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported."
+      "outcome": "same"
     },
     "attr.cellpadding/table": {
       "outcome": "refused",
@@ -161,8 +157,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'charset' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.checked/input": {
       "outcome": "same"
@@ -244,10 +239,9 @@
     },
     "attr.compact/dir": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "Element 'dir' is not supported in this development slice.",
-      "inert": true,
-      "blocked": "FPDF1102"
+      "code": "FPDF1103",
+      "message": "Attribute 'compact' is not supported.",
+      "inert": true
     },
     "attr.content/meta": {
       "outcome": "same",
@@ -266,8 +260,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'coords' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.crossorigin/audio": {
       "outcome": "same",
@@ -323,8 +316,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'download' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.draggable/global": {
       "outcome": "same",
@@ -417,15 +409,13 @@
       "inert": true
     },
     "attr.href/a": {
-      "outcome": "differs",
-      "blocked": "FPDF1103"
+      "outcome": "same"
     },
     "attr.hreflang/a": {
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'hreflang' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.hspace/applet": {
       "outcome": "refused",
@@ -523,8 +513,8 @@
     },
     "attr.link/body": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element.",
+      "code": "FPDF1103",
+      "message": "Attribute 'link' is not supported.",
       "inert": true
     },
     "attr.list/input": {
@@ -611,8 +601,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'name' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.nohref/area": {
       "outcome": "refused",
@@ -636,9 +625,7 @@
       "blocked": "FPDF1102"
     },
     "attr.noshade/hr": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'noshade' is not supported."
+      "outcome": "same"
     },
     "attr.novalidate/form": {
       "outcome": "same",
@@ -676,8 +663,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'ping' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.placeholder/input": {
       "outcome": "same"
@@ -687,9 +673,7 @@
       "inert": true
     },
     "attr.popover/global": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'popover' is not supported."
+      "outcome": "same"
     },
     "attr.popovertarget/button": {
       "outcome": "same",
@@ -728,15 +712,13 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'referrerpolicy' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.rel/a": {
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "a rel 'compat' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.required/input": {
       "outcome": "same",
@@ -746,8 +728,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'rev' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.reversed/ol": {
       "outcome": "same"
@@ -822,8 +803,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'shape' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.size/basefont": {
       "outcome": "refused",
@@ -895,16 +875,11 @@
       "inert": true
     },
     "attr.target/a": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "outcome": "same",
+      "inert": true
     },
     "attr.text/body": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element."
+      "outcome": "same"
     },
     "attr.title/global": {
       "outcome": "same",
@@ -918,8 +893,7 @@
       "outcome": "refused",
       "code": "FPDF1103",
       "message": "Attribute 'type' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1103"
+      "inert": true
     },
     "attr.typemustmatch/object": {
       "outcome": "refused",
@@ -956,8 +930,8 @@
     },
     "attr.vlink/body": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A repeated or misplaced body start tag with attributes is not supported: the HTML parser would merge them into the existing body element.",
+      "code": "FPDF1103",
+      "message": "Attribute 'vlink' is not supported.",
       "inert": true
     },
     "attr.vspace/applet": {

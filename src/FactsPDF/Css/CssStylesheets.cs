@@ -1564,7 +1564,7 @@ internal sealed class CssStylesheets
         bool paragraph, bool block, int elementOffset, InlineStyle inlineDeclarations, bool allowStyling = true, bool hidden = false,
         ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null,
         string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true,
-        bool inlineLevel = false, CssDeclaration? spacingHint = null)
+        bool inlineLevel = false, CssDeclaration? spacingHint = null, IReadOnlyList<CssDeclaration>? extraHints = null)
     {
         Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) Array.Clear(extras.Animation); var element = path[^1];
         // A variable on a table can become border-spacing:revert-layer during substitution.
@@ -2192,6 +2192,8 @@ internal sealed class CssStylesheets
         // specificity zero that precede every rule, so any author declaration wins.
         if (widthHint is not null) Offer(widthHint, false, default, LayerOrder(null, false));
         if (heightHint is not null) Offer(heightHint, false, default, LayerOrder(null, false));
+        if (extraHints is not null)
+            for (var i = 0; i < extraHints.Count; i++) Offer(extraHints[i], false, default, LayerOrder(null, false));
         // The user-agent sheet is the lowest origin: its winners are kept apart and only fill in the
         // properties no author declaration decides. A pseudo-element generates no user-agent style here.
         ulong userAgentMatched = 0;
@@ -2668,6 +2670,23 @@ internal sealed class CssStylesheets
         }
         else if (uaSubject == "iframe-borderless" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true })
             box = box with { BorderTop = BorderEdge.Initial, BorderRight = BorderEdge.Initial, BorderBottom = BorderEdge.Initial, BorderLeft = BorderEdge.Initial };
+        else if (uaSubject == "hr-noshade" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true })
+        {
+            // The noshade attribute replaces the sheet's two-tone hr border with a flat gray solid rule
+            // and a gray background, still below every author declaration.
+            var gray = new Rgb(128 / 255d, 128 / 255d, 128 / 255d);
+            BorderEdge Flat(BorderEdge edge, CssProperty style, CssProperty color) => winners[(int)style] is { UserAgent: true }
+                ? edge with { Pattern = BorderPattern.Solid, Color = winners[(int)color] is { UserAgent: true } ? gray : edge.Color }
+                : edge;
+            box = box with
+            {
+                BackgroundColor = box.BackgroundColor ?? (winners[(int)CssProperty.BackgroundColor] is null ? gray : box.BackgroundColor),
+                BorderTop = Flat(box.BorderTop, CssProperty.BorderTopStyle, CssProperty.BorderTopColor),
+                BorderRight = Flat(box.BorderRight, CssProperty.BorderRightStyle, CssProperty.BorderRightColor),
+                BorderBottom = Flat(box.BorderBottom, CssProperty.BorderBottomStyle, CssProperty.BorderBottomColor),
+                BorderLeft = Flat(box.BorderLeft, CssProperty.BorderLeftStyle, CssProperty.BorderLeftColor)
+            };
+        }
         // The iframe's user-agent border is Chrome's 2px inset: its currentcolor two tones are #9a9a9a and
         // #eeeeee whatever the text colour (the sheet's colours), and an author colour is shaded as inset.
         else if (uaSubject == "iframe")

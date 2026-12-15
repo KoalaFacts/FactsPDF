@@ -78,10 +78,14 @@ public sealed class LinkHrefFallbackTests
         Assert.That(warnings!.Items, Is.Empty);
     }
 
-    // A link without any href is still no link in either mode: there is no target to drop.
+    // A link without any href is no link in either mode: it prints as plain inline text.
     [Test]
-    public void AnAnchorWithoutHrefStillFailsInNonStrictMode()
-        => Assert.That(Assert.Throws<FactsPdfException>(() => Writer.WithStrict(false).ToBytes("<p><a>text</a></p>"))!.Code, Is.EqualTo("FPDF1103"));
+    public void AnAnchorWithoutHrefRendersPlainTextInNonStrictMode()
+    {
+        var (pdf, warnings) = NonStrict("<p><a>text</a></p>");
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes("<p>text</p>")));
+        Assert.That(warnings!.Items, Is.Empty);
+    }
 
     [Test]
     public void ANestedLinkStillFailsWhateverItsHref()

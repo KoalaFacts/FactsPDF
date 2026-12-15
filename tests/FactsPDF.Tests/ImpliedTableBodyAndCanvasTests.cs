@@ -39,13 +39,13 @@ public sealed class ImpliedTableBodyAndCanvasTests
     }
 
     [Test]
-    public void HtmlBackgroundPaintsEveryWholeSheet()
+    public void HtmlBackgroundPaintsThePageContentArea()
     {
         var options = new PdfOptions { Tagged = false, PageWidth = 200, PageHeight = 100, Margin = 10 };
         var lines = string.Concat(Enumerable.Range(1, 12).Select(i => $"<p style='margin:0'>L{i}</p>"));
         var text = Encoding.Latin1.GetString(Pdf("<style>html{background-color:#eef3f7}</style>" + lines, options));
-        // One full-sheet rectangle in the canvas colour on each of the pages.
-        var sheets = text.Split("0 0 200 100 re f").Length - 1;
+        // One page-content rectangle in the canvas colour on each page; Chrome clips backgrounds at the page margins.
+        var sheets = text.Split("10 10 180 80 re f").Length - 1;
         Assert.That(sheets, Is.GreaterThan(1));
         Assert.That(sheets, Is.EqualTo(text.Split("/Type /Page ").Length - 1));
     }

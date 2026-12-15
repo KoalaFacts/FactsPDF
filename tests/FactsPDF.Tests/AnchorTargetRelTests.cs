@@ -48,10 +48,14 @@ public sealed class AnchorTargetRelTests
     }
 
     [Test]
-    public void ALinkWithoutHrefStillFails()
+    public void ALinkWithoutHrefRendersAsPlainText()
     {
-        using var output = new MemoryStream();
-        var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert("<p><a target=_blank rel=noopener>x</a></p>", output, Page))!;
-        Assert.That(ex.Code, Is.EqualTo("FPDF1103"));
+        static byte[] Untagged(string html)
+        {
+            using var output = new MemoryStream();
+            PdfConverter.Convert(html, output, Page with { Tagged = false });
+            return output.ToArray();
+        }
+        Assert.That(Untagged("<p><a target=_blank rel=noopener>x</a></p>"), Is.EqualTo(Untagged("<p>x</p>")));
     }
 }

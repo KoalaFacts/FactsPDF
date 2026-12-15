@@ -83,7 +83,13 @@ internal sealed class HtmlImpliedElements
         if (mode == Mode.InBody)
         {
             if (token.Kind == HtmlTokenKind.End && token.Value is "body" or "html" or "head") return false;
-            if (token.Kind == HtmlTokenKind.Start && token.Value is "html" or "head" or "body") { Ignore(token); return false; }
+            if (token.Kind == HtmlTokenKind.Start && token.Value == "body")
+            {
+                if (token.Attributes is { Count: > 0 }) MergeBodyAttributes(tokens, token);
+                else Ignore(token);
+                return false;
+            }
+            if (token.Kind == HtmlTokenKind.Start && token.Value is "html" or "head") { Ignore(token); return false; }
             return AddInBody(tokens, token);
         }
         if (openInHead is not null)
@@ -163,6 +169,29 @@ internal sealed class HtmlImpliedElements
         foreign = 0;
         formPointer = NoForm;
         if (open.Capacity <= MaxPooledOpen) pooledOpen = open;
+    }
+
+    // A second body start tag in body merges its attributes into the existing body, as the HTML parser
+    // does: attributes already present are ignored and new ones are appended.
+    private static void MergeBodyAttributes(List<HtmlToken> tokens, HtmlToken token)
+    {
+        for (var i = tokens.Count - 1; i >= 0; i--)
+        {
+            var existing = tokens[i];
+            if (existing.Kind != HtmlTokenKind.Start || existing.Value != "body") continue;
+            var old = existing.Attributes;
+            var merged = new List<KeyValuePair<string, string>>();
+            if (old is not null) foreach (var pair in old) merged.Add(pair);
+            foreach (var pair in token.Attributes!)
+                if (old is null || !old.ContainsKey(pair.Key)) merged.Add(pair);
+            if (merged.Count == (old?.Count ?? 0)) return;
+            var attributes = new HtmlAttributes(merged.ToArray());
+            tokens[i] = existing is StyledHtmlToken styled
+                ? new StyledHtmlToken("body", attributes, false, existing.Offset, styled.StyleValueOffset, styled.StyleOriginOffsets)
+                    { InlineDeclarations = styled.InlineDeclarations }
+                : new AttributedHtmlToken("body", attributes, false, existing.Offset);
+            return;
+        }
     }
 
     private bool AddInBody(List<HtmlToken> tokens, HtmlToken token)

@@ -194,7 +194,6 @@ public sealed class ReportHyperlinksTests
         finally { directory.Delete(recursive: true); }
     }
 
-    [TestCase("<a>Missing destination</a>", "FPDF1103")]
     [TestCase("<a href='http://example.com'>Insecure</a>", "FPDF1103")]
     [TestCase("<a href='javascript:alert(1)'>Script</a>", "FPDF1103")]
     [TestCase("<a href='file:///secret'>Local path</a>", "FPDF1103")]
@@ -210,6 +209,11 @@ public sealed class ReportHyperlinksTests
     [TestCase("<a href='https://example.com'><a href='https://example.com'>Nested</a></a>", "FPDF1101")]
     public void UnsupportedLinksRejectAtomically(string html, string error)
         => Reject("<p>" + html + "</p>", error);
+
+    [Test]
+    public void AnchorWithoutHrefRendersPlainText()
+        => Assert.That(Pdf("<p><a>Missing destination</a></p>", Page with { Tagged = false }),
+            Is.EqualTo(Pdf("<p>Missing destination</p>", Page with { Tagged = false })));
 
     [Test]
     public void LinkAnnotationConsumesDisplayBudgetAndOutputLimit()

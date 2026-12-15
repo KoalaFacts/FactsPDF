@@ -22,9 +22,9 @@ internal static class UserAgentStyleSheet
 
     private const string Source = """
         body{margin:8px}
-        p,pre,dl{margin-top:1em;margin-bottom:1em}
-        pre{white-space:pre}
-        pre,code,kbd,samp{font-family:monospace}
+        p,pre,dl,listing,plaintext,xmp{margin-top:1em;margin-bottom:1em}
+        pre,listing,plaintext,xmp{white-space:pre}
+        pre,code,kbd,samp,tt,listing,plaintext,xmp{font-family:monospace}
         h1{font-size:2em;font-weight:bold;margin-top:.67em;margin-bottom:.67em}
         h2{font-size:1.5em;font-weight:bold;margin-top:.83em;margin-bottom:.83em}
         h3{font-size:1.17em;font-weight:bold;margin-top:1em;margin-bottom:1em}
@@ -41,12 +41,12 @@ internal static class UserAgentStyleSheet
         mark{background-color:yellow;color:black}
         big{font-size:larger}
         u,ins{text-decoration:underline}
-        s,del{text-decoration:line-through}
-        a{color:#0000ee;text-decoration:underline}
+        s,del,strike{text-decoration:line-through}
+        a[href]{color:#0000ee;text-decoration:underline}
         abbr[title]{text-decoration-line:underline;text-decoration-style:dotted}
-        ul,menu{list-style-type:disc}
+        ul,menu,dir{list-style-type:disc}
         ol{list-style-type:decimal}
-        ul,ol,menu{margin-top:1em;margin-bottom:1em;padding-left:40px}
+        ul,ol,menu,dir{margin-top:1em;margin-bottom:1em;padding-left:40px}
         ul ul,ol ul,menu ul,ul menu,ol menu,menu menu{list-style-type:circle}
         ul ul ul,ol ul ul,menu ul ul,ul ol ul,ol ol ul,menu ol ul,ul menu ul,ol menu ul,menu menu ul,ul ul menu,ol ul menu,menu ul menu,ul ol menu,ol ol menu,menu ol menu,ul menu menu,ol menu menu,menu menu menu{list-style-type:square}
         ul ul,ul ol,ul menu,ol ul,ol ol,ol menu,menu ul,menu ol,menu menu{margin-top:0;margin-bottom:0}
@@ -59,6 +59,8 @@ internal static class UserAgentStyleSheet
         meter,progress{vertical-align:-.2em}
         td,th{padding:1px;vertical-align:inherit}
         thead,tbody,tfoot,tr{vertical-align:middle}
+        center{text-align:center}
+        legend{padding-left:2px;padding-right:2px}
         """;
 
     // The rules by the type their selector ends in. Built once by the first conversion that needs it;
@@ -68,7 +70,7 @@ internal static class UserAgentStyleSheet
     // On the dark scheme (a color-scheme that resolves to dark) the one colour the sheet gives is LinkText,
     // #9e9eff; the root text colour and the canvas are CanvasText and Canvas, set where the root is computed.
     private static readonly Lazy<Compiled> compiledDark = new(
-        () => Compile(Source.Replace("a{color:#0000ee", "a{color:#9e9eff", StringComparison.Ordinal)), LazyThreadSafetyMode.ExecutionAndPublication);
+        () => Compile(Source.Replace("a[href]{color:#0000ee", "a[href]{color:#9e9eff", StringComparison.Ordinal)), LazyThreadSafetyMode.ExecutionAndPublication);
 
     private sealed record Compiled(Dictionary<string, Rule[]> Rules, CssProperty[] Properties, Dictionary<CssProperty, int> Slots);
 

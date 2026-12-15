@@ -78,19 +78,24 @@ public sealed class SelectTextareaGaugeTests
     [TestCase("<select multiple><option>A</select>", "FPDF1103")]
     [TestCase("<select size=3><option>A<option>B</select>", "FPDF1103")]
     [TestCase("<select disabled><option>A</select>", "FPDF1103")]
-    [TestCase("<select></select>", "FPDF1103")]
     [TestCase("<select><option disabled>A</select>", "FPDF1103")]
     [TestCase("<select><optgroup label=g><option>A</optgroup></select>", "FPDF1103")]
     // The tree builder ends the select at an hr, leaving the next option outside it.
     [TestCase("<select><option>A<hr><option>B</select>", "FPDF1102")]
     [TestCase("<select><option hidden>A</select>", "FPDF1103")]
-    [TestCase("<select>B<option>A</select>", "FPDF1101")]
-    [TestCase("<select><option>A<b>B</b></option></select>", "FPDF1101")]
     [TestCase("<select style='width:60pt'><option>A</select>", "FPDF1201")]
     [TestCase("<select style='line-height:2'><option>A</select>", "FPDF1201")]
     [TestCase("<select><option style='font-size:20px'>A</select>", "FPDF1201")]
     public void UnsupportedSelectsFailExplicitly(string select, string code)
         => Assert.That(Fails($"<p>{select}</p>").Code, Is.EqualTo(code));
+
+    [Test]
+    public void SelectIgnoresDirectTextAndUnknownTagsLikeChrome()
+    {
+        Assert.That(Pdf("<p><select>B<option>A</select></p>"), Is.EqualTo(Pdf("<p><select><option>A</option></select></p>")));
+        Assert.That(Pdf("<p><select><option>A<b>B</b></option></select></p>"), Is.EqualTo(Pdf("<p><select><option>AB</option></select></p>")));
+        Assert.That(Pdf("<p><select></select></p>"), Is.Not.Empty, "an empty select draws Chrome's 22px control with its chevron");
+    }
 
     [Test]
     public void AuthorOptionFontsFailButAUniversalFamilyIsAccepted()
