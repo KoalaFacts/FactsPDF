@@ -294,7 +294,7 @@ internal static class CssSyntaxAdapter
                 }
                 // A string list-style-type (also in the list-style shorthand, with an optional inside or outside)
                 // is the marker's whole text, compiled as a leading quote and the decoded string.
-                if (name is "list-style-type" or "list-style" && StringListStyle(node, name) is { } listString)
+                if (name is "list-style-type" or "list-style" && StringListStyle(node, name, budget) is { } listString)
                 {
                     var stringOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
                     output.Add(CssDeclaration.Create(CssProperty.ListStyleType, "list-style-type", "\"" + listString.Text,
@@ -3035,7 +3035,7 @@ internal static class CssSyntaxAdapter
 
     // The string and position of a list-style-type or list-style declaration whose marker type is a string,
     // or null when it holds no string (a keyword type is compiled with the other keywords).
-    private static (string Text, string Position)? StringListStyle(CssDeclarationNode node, string name)
+    private static (string Text, string Position)? StringListStyle(CssDeclarationNode node, string name, CssBudget budget)
     {
         string? text = null;
         string? position = null;
@@ -3057,6 +3057,12 @@ internal static class CssSyntaxAdapter
                     continue;
                 }
                 throw new FactsPdfException("FPDF1202", "symbols() supports one cyclic or fixed string symbol.", symbols.Span.Start);
+            }
+            if (text is null && component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } styleName }
+                && budget.CounterStyles is { } counterStyles && counterStyles.TryGetValue(styleName.Value, out var customMarker))
+            {
+                text = customMarker;
+                continue;
             }
             if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } literal } && text is null)
             {

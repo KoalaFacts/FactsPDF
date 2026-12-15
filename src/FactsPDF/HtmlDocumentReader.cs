@@ -1100,6 +1100,7 @@ internal static class HtmlDocumentReader
             var fosterBlock = new BlockNode("div", fosterStyle, BoxStyle.Initial, offset);
             fosterHost.Insert(Math.Min(fosterHost.Count, table.FosterIndex + table.FosterCount), fosterBlock);
             table.FosterCount++;
+            table.MarkFoster();
             var paragraph = new Paragraph(fosterStyle) { IsAnonymous = true };
             fosterBlock.Add(paragraph);
             fosterTag = elementName;

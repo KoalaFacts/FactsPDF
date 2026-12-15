@@ -25,6 +25,10 @@ internal sealed class CssBudget(PdfOptions options, CancellationToken token)
     internal bool UsesCounters { get; set; }
     /// <summary>Whether any compiled declaration is revert-layer, which the cascade resolves against the other declarations offered.</summary>
     internal bool UsesRevertLayer { get; set; }
+    /// <summary>Custom counter styles declared by @counter-style, mapped to their single symbol and suffix.</summary>
+    internal Dictionary<string, string>? CounterStyles { get; set; }
+    /// <summary>Registered custom properties (@property) mapped to their initial-value token sequence.</summary>
+    internal Dictionary<string, CssVariableValue>? RegisteredInitials { get; set; }
     internal void Characters(int count, int offset)
     { token.ThrowIfCancellationRequested(); characters += count; Check(characters <= options.MaxCssCharacters, "CSS character budget exceeded.", offset); }
     internal void Selector(int offset)

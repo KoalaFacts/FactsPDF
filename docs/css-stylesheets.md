@@ -2098,6 +2098,14 @@ Selectors are parsed from CSS Syntax components (`CssSelectorParser`) as Chrome 
 
 The block of `@media`, `@supports`, `@layer`, `@container`, `@scope` and `@starting-style` outside a style rule is a rule list (CSS Syntax "consume a list of rules"): a declaration written there starts a qualified rule whose prelude runs to the next block, so its invalid selector drops it together with that rule, and a trailing declaration is dropped alone (`FPDF1203` in strict mode). Inside a style rule the block holds declarations and nested rules. An empty `@media{}` query list matches every medium.
 
+### Scoped rules, registered properties and custom counter styles
+
+`@scope (<scope-start>) { ... }` limits every inner style rule to descendants of the scope-start selector: the scope root is prepended as an ancestor compound (a child combinator at the start of an inner selector stays a child). The basic one-parenthesized-selector form without a `to (...)` limit is supported; nested `@scope` and other forms fail `FPDF1204`.
+
+`@property --name { syntax: "<color>"; inherits: false; initial-value: #b02040; }` registers a custom property's initial value: `var(--name)` uses it when the property is not declared on the element or an ancestor. The three standard descriptors are validated and the initial-value tokens are substituted like any custom property; other descriptors fail `FPDF1201`.
+
+`@counter-style name { system: cyclic | fixed; symbols: "<one string>"; suffix: "<string>"; }` defines a one-symbol custom counter style for `list-style-type` and `list-style`; the marker is the symbol followed by the suffix (the default suffix is `. `). Other systems, descriptors or multiple symbols fail `FPDF1201`.
+
 ### Sibling combinators
 
 `+` (the next sibling) and `~` (any later sibling) select by element siblings under one parent: text and comments never count, `script` and `template` elements (which render nothing) do, an implied `p`, `li`, `td` or `html`/`head`/`body` is an element as the HTML parser builds it, and a left operand may be any compound (a type, classes, attributes, `:nth-child()`, `:not()`). They compose with `>` and the descendant combinator in any chain (`section > p + span ~ b`) and add nothing to specificity (the compounds' own do). Matching walks the element positions the structural pseudo-classes already use, charges every step to `MaxCssMatchOperations` and tries each (compound, element) pair once, so a hostile document costs a bounded number of operations (`FPDF1205` past the budget). Inside an svg the same positions apply to its shapes. A doubled, leading or trailing combinator, or one inside `:not()`, is an invalid selector (`FPDF1203`). Chrome oracle: the cases in `SiblingCombinatorTests.cs` (text, comments, scripts, templates, chains, specificity ties).
@@ -2383,7 +2391,7 @@ The supported `ol`, `ul` and `li` report lists accept `list-style-position:outsi
 
 `list-style-type` and `list-style-position` are inherited, so they are also accepted on block containers (`div`, `section`, `body`, paragraphs ...), where they reach the lists below: an `ul` or `ol` keeps its own user-agent marker type (Chrome 158 prints discs for `list-style-type:square` on the `div`) unless it says `inherit`, while the position is inherited; on inline text, `br`, `img`, `svg`, `hr` and `col`, which hold no list, the validated value is dropped (`*{list-style:none}` renders), and on table parts it still fails `FPDF1201` (`HeadAndVoidElementStyleTests.cs`).
 
-No `list-style-image`, `@counter-style`, inline list items, general layout modes, RTL/vertical writing or full CSS Lists conformance. Unsupported combinations and bad values, including in unmatched CSS, reject explicitly with FPDF1201/FPDF1202 rather than silently ignoring terms. The original output file is protected on error.
+No `list-style-image`, multi-symbol `@counter-style` systems, inline list items, general layout modes, RTL/vertical writing or full CSS Lists conformance. Unsupported combinations and bad values, including in unmatched CSS, reject explicitly with FPDF1201/FPDF1202 rather than silently ignoring terms. The original output file is protected on error.
 
 Evidence: `tests/FactsPDF.Tests/ListMarkerPositionTests.cs`, `examples/report-list-marker-inside.html`, an independently authored explicit-longhand oracle, an outside-control PDF, and `scripts/verify_native_feature_paths.py` (Native AOT/qpdf/Poppler positional witness and negative recovery).
 

@@ -378,6 +378,7 @@ distribution remain separate.
 - `justify-self: center | end` (also through `place-self`) now positions a normal-flow block-level box inside its containing block when its used width leaves free space; flex and grid items already used these longhands.
 - `-webkit-text-fill-color` paints glyphs (and list markers) with a fill colour independent of `color`: decorations and borders keep `color`, `currentcolor` follows `color`, and the property inherits and supports CSS-wide keywords, `var()` and alpha colours.
 - `env(name, fallback)` resolves Chrome’s desktop safe-area environment variables to `0px` and substitutes the fallback for other unknown variables; `symbols(cyclic | fixed "<symbol>")` in `list-style-type` prints the symbol with Chrome’s space suffix; `light-dark()` and `color-mix(in srgb, ...)` are supported in colour values as described under modern colour functions.
+- `@scope (<selector>) { ... }` restricts inner rules to descendants of the scope root; `@property --name { syntax; inherits; initial-value }` makes `var(--name)` fall back to the registered initial value when the custom property is not declared; `@counter-style name { system: cyclic | fixed; symbols: "<string>"; suffix: "<string>"; }` turns a one-symbol custom counter style into the marker for `list-style` and `list-style-type`.
 ### Opaque `rgb()` and `rgba(…,1)` colours (source-only)
 
 Controlled report templates can use opaque `rgb(35, 68, 107)`, `rgb(35 68 107)` and `rgba(35,68,107,1)` for text, backgrounds and solid borders, and hex with a fully opaque alpha (`#23446bff`, `#abcf`) wherever hex is accepted (`OpaqueAlphaHexColorTests.cs`). These produce the same painted PDF as matching hex colours; gradients still fail explicitly.
@@ -1800,7 +1801,7 @@ and `value` take zero and negative integers, `value` works in `ul`/`menu`, and a
 `counter-increment`/`counter-set` of `list-item` renumbers it. `::marker` sets the marker's colour, font,
 spacing and content; `content` adds `attr()` and `open-quote`/`close-quote`/`no-open-quote`/
 `no-close-quote`, which share their depth with `q`; and `quotes` now picks the marks. Still failing:
-`list-style-image`, `content:url()`, `@counter-style`, the CJK informal/formal systems, armenian from
+`list-style-image`, `content:url()`, multi-symbol `@counter-style` systems, the CJK informal/formal systems, armenian from
 10000, `counter-reset` of `list-item`, quotes:auto outside English. Pinned by
 `ListMarkerChromeGeometryTests`, `ReportListControlsTests`, `QuoteElementTests` and `CssCounterTests`.
 Details: [lists](lists.md#markers-counter-styles-and-marker-as-chrome-prints-them-c13).

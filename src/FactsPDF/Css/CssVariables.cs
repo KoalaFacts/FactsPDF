@@ -66,6 +66,12 @@ internal sealed class CssCustomEnvironment
             layers++;
         }
         if (layers > 1) budget.Work(offset, layers - 1);
+        // A registered custom property that is not declared on any ancestor takes its initial-value.
+        if (budget.RegisteredInitials is { } registered && registered.TryGetValue(name, out var initial))
+        {
+            value = initial;
+            return true;
+        }
         value = null!;
         return false;
     }

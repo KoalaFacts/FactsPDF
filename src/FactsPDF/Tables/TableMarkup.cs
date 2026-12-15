@@ -43,6 +43,8 @@ internal sealed class TableMarkup(TableNode node)
     internal int FosterCount { get; set; }
     internal TextStyle? FosterStyle { get; set; }
     internal bool EmptyTable { get; private set; }
+    private bool rowFostered;
+    internal void MarkFoster() => rowFostered = true;
 
     /// <summary>The columns a cell may still span: the rest of the row's columns, or of <see cref="MaxColumns"/> while the first row sets the count.</summary>
     internal int RemainingColumns => (countingColumns ? MaxColumns : Node.Columns.Count) - coveredColumns;
@@ -168,9 +170,11 @@ internal sealed class TableMarkup(TableNode node)
                     // Chrome leaves an empty table that paints nothing, which the reader drops.
                     if (coveredColumns == 0)
                     {
+                        if (!rowFostered) throw Invalid("The first table row must contain a cell.", offset);
                         countingColumns = false;
                         phase = Phase.BetweenGroups;
                         row = null;
+                        rowFostered = false;
                         break;
                     }
                     for (var i = 0; i < coveredColumns; i++) Node.Columns.Add(new(null, row!.SourceOffset));
@@ -178,7 +182,7 @@ internal sealed class TableMarkup(TableNode node)
                 }
                 if (coveredColumns != Node.Columns.Count)
                     throw Invalid("Every table row must cover the table's column count.", offset);
-                row = null; break;
+                row = null; rowFostered = false; break;
             case "td": case "th":
                 if (!Node.Style.CollapseBorders && TableSpacing.HideEmptyCells(Cell!.Style) && IsEmpty(Cell))
                     HideEmptyCell();
