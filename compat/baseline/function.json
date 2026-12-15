@@ -264,7 +264,7 @@
       "outcome": "same"
     },
     "function.rotatex/basic": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "function.rotatey/basic": {
       "outcome": "same"

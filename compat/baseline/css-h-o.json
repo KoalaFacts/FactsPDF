@@ -349,8 +349,7 @@
       "inert": true
     },
     "css.height/flex-item__box-size": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.height/flex-item__generic": {
       "outcome": "same",
@@ -15001,8 +15000,7 @@
       "outcome": "same"
     },
     "css.margin-left/block__length-percentage__100": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "differs"
     },
     "css.margin-left/block__length-percentage__12px": {
       "outcome": "same"
@@ -15020,7 +15018,7 @@
       "outcome": "same"
     },
     "css.margin-left/block__length-percentage__2in": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.margin-left/block__length-percentage__2lh": {
       "outcome": "same"
@@ -15066,7 +15064,7 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "css.margin-left/block__length-percentage__50": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.margin-left/flex-item__anchor-size": {
       "outcome": "refused",

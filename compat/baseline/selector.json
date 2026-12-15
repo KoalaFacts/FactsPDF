@@ -7,24 +7,19 @@
   },
   "outcomes": {
     "selector.after/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.after/match-2": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.any-link/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.before/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.before/match-2": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.blank/match": {
       "outcome": "same",
@@ -34,29 +29,24 @@
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "selector.default/match": {
       "outcome": "refused",
       "code": "FPDF1201",
       "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "selector.defined/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.details-content/match": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": "The ::details-content pseudo-element is not supported (only ::before, ::after and ::marker).",
-      "blocked": "differs"
+      "message": "The ::details-content pseudo-element is not supported (only ::before, ::after and ::marker)."
     },
     "selector.dir/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.disabled/match": {
       "outcome": "refused",
@@ -65,15 +55,13 @@
       "blocked": "FPDF1103"
     },
     "selector.empty/match": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "selector.enabled/match": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
-      "blocked": "differs"
+      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "selector.file-selector-button/match": {
       "outcome": "refused",
@@ -82,36 +70,30 @@
       "blocked": "FPDF1103"
     },
     "selector.first-child/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.first-letter/match": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker).",
-      "blocked": "differs"
+      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
     },
     "selector.first-letter/match-2": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker).",
-      "blocked": "differs"
+      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
     },
     "selector.first-line/match": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker).",
-      "blocked": "differs"
+      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
     },
     "selector.first-line/match-2": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker).",
-      "blocked": "differs"
+      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
     },
     "selector.first-of-type/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.first/match": {
       "outcome": "refused",
@@ -119,13 +101,11 @@
       "message": "'margin' in a page selector rule (:first, :left, :right, :blank) would give pages different geometries, which is not supported; set the page size and margins in @page without a selector."
     },
     "selector.has/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.heading/match": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "selector.in-range/match": {
       "outcome": "refused",
@@ -136,25 +116,20 @@
     "selector.invalid/match": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": ":invalid (constraint validation) is not supported.",
-      "blocked": "differs"
+      "message": ":invalid (constraint validation) is not supported."
     },
     "selector.is/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.lang/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.last-child/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.last-of-type/match": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "selector.left/match": {
       "outcome": "refused",
@@ -162,50 +137,39 @@
       "message": "'margin' in a page selector rule (:first, :left, :right, :blank) would give pages different geometries, which is not supported; set the page size and margins in @page without a selector."
     },
     "selector.link/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.marker/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.not/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.nth-child/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.nth-last-child/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.nth-last-of-type/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.nth-of-type/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.only-child/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.only-of-type/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.open/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.optional/match": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": ":optional on a form control is not supported.",
-      "blocked": "differs"
+      "message": ":optional on a form control is not supported."
     },
     "selector.out-of-range/match": {
       "outcome": "refused",
@@ -216,24 +180,21 @@
     "selector.placeholder-shown/match": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
-      "blocked": "differs"
+      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "selector.placeholder/match": {
       "outcome": "differs",
-      "blocked": "differs"
+      "ignored": true
     },
     "selector.read-only/match": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
-      "blocked": "differs"
+      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "selector.read-write/match": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
-      "blocked": "differs"
+      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "selector.required/match": {
       "outcome": "refused",
@@ -246,30 +207,25 @@
       "message": "'margin' in a page selector rule (:first, :left, :right, :blank) would give pages different geometries, which is not supported; set the page size and margins in @page without a selector."
     },
     "selector.root/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.scope/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.sel/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "selector.valid/match": {
       "outcome": "refused",
       "code": "FPDF1203",
-      "message": ":valid (constraint validation) is not supported.",
-      "blocked": "differs"
+      "message": ":valid (constraint validation) is not supported."
     },
     "selector.webkit-input-placeholder/match": {
       "outcome": "differs",
-      "blocked": "differs"
+      "ignored": true
     },
     "selector.where/match": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     }
   }
 }

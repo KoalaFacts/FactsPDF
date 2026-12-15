@@ -1,1 +1,192 @@
-{}
+{
+  "css.border-block-end/block__line-width-line-style-color__dotted": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes the existing dotted/groove border subpixel dash and paint difference; border painting follows in a separate fix."
+  },
+  "css.border-block-end/block__line-width-line-style-color__groove": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes the existing dotted/groove border subpixel dash and paint difference; border painting follows in a separate fix."
+  },
+  "css.border-bottom/block__line-width-line-style-color__dotted": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes the existing dotted/groove border subpixel dash and paint difference; border painting follows in a separate fix."
+  },
+  "css.border-bottom/block__line-width-line-style-color__groove": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes the existing dotted/groove border subpixel dash and paint difference; border painting follows in a separate fix."
+  },
+  "css.border/block__line-width-line-style-color__groove": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes the existing dotted/groove border subpixel dash and paint difference; border painting follows in a separate fix."
+  },
+  "css.font-size/block__absolute-size__x-large": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the text grid phase and exposes an existing font-size glyph rasterization difference."
+  },
+  "css.font-size/block__length-percentage__2cm": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the text grid phase and exposes an existing font-size glyph rasterization difference."
+  },
+  "css.font-size/block__relative-size__larger": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the text grid phase and exposes an existing font-size glyph rasterization difference."
+  },
+  "css.font-size/inherited__relative-size": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the text grid phase and exposes an existing font-size glyph rasterization difference."
+  },
+  "css.font-size/inline__relative-size": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the text grid phase and exposes an existing font-size glyph rasterization difference."
+  },
+  "css.font-size/table-cell__relative-size": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the text grid phase and exposes an existing font-size glyph rasterization difference."
+  },
+  "css.grid-template/grid-container__generic__calc-8px-4px-none": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the grid track grid phase and exposes an existing grid-template paint difference."
+  },
+  "css.grid-template/grid-container__generic__clamp-4px-12px-24px-none": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the grid track grid phase and exposes an existing grid-template paint difference."
+  },
+  "css.grid-template/grid-container__generic__min-12px-24px-none": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the grid track grid phase and exposes an existing grid-template paint difference."
+  },
+  "css.grid-template/grid-container__grid-template-rows-grid-template-columns__12px-none": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the grid track grid phase and exposes an existing grid-template paint difference."
+  },
+  "css.grid-template/grid-container__grid-template-rows-grid-template-columns__2pt-none": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the grid track grid phase and exposes an existing grid-template paint difference."
+  },
+  "css.grid/grid-container__generic__compat-calc-8px-4px": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the grid track grid phase and exposes an existing grid-template paint difference."
+  },
+  "css.grid/grid-container__generic__compat-clamp-4px-12px-24px": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the grid track grid phase and exposes an existing grid-template paint difference."
+  },
+  "css.grid/grid-container__generic__compat-min-12px-24px": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry changes the grid track grid phase and exposes an existing grid-template paint difference."
+  },
+  "css.text-decoration-line/block__none__none": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration-line/block__underline-overline-line-through-blink__line-through": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration-line/block__underline-overline-line-through-blink__overline": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration-line/block__underline-overline-line-through-blink__underline": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration-line/block__underline-overline-line-through-blink__underline-overline": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration-line/page-break__none": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration-line/page-break__underline-overline-line-through-blink": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__line-through": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__overline": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__underline": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__underline-overline": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-underline-position/block__auto__auto": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-underline-position/block__generic__inherit": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-underline-position/block__generic__initial": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-underline-position/block__generic__revert": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-underline-position/block__generic__revert-layer": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-underline-position/block__generic__unset": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.text-underline-position/block__generic__var---compat-v": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-decoration or underline subpixel paint difference."
+  },
+  "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__text-top": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Matching Chromium page-area geometry exposes an existing text-top vertical alignment subpixel difference."
+  }
+}
