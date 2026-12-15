@@ -148,13 +148,20 @@ internal static class BlockLayout
                         };
                     (double Min, double Max)? contentSizes = NeedsContentSizes(style)
                         ? ContentSizes(node, options, resolved, cancellation, intrinsic ??= new(options)) : null;
-                    var (marginLeft, _, width) = ResolveMargins(style, containing, node.SourceOffset, contentSizes);
+                    var (marginLeft, marginRight, width) = ResolveMargins(style, containing, node.SourceOffset, contentSizes);
+                    var box = ResolveBox(style, width, node.SourceOffset, containing, contentSizes);
+                    // Chrome applies justify-self to a block-level box in normal flow: centre or end
+                    // align its margin box in the containing block when the width leaves free space.
+                    if (style.Flex.JustifySelf is { } justify && justify is FlexAlign.Center or FlexAlign.End or FlexAlign.FlexEnd or FlexAlign.SafeEnd or FlexAlign.SafeFlexEnd)
+                    {
+                        var free = containing - box.OuterWidth - marginLeft - marginRight;
+                        if (free > 0) marginLeft += justify == FlexAlign.Center ? free / 2 : free;
+                    }
                     var x = frame.X + marginLeft;
                     // An outside marker box ends where its item's border box starts (Chrome); the marker's
                     // own width and suffix space set how far left it is painted (see ListMarker).
                     var markerRight = node.Name == "li" ? x : frame.MarkerRightX;
                     if (node.Name == "li") lists?.EnterItem(node, x);
-                    var box = ResolveBox(style, width, node.SourceOffset, containing, contentSizes);
                     // Margins live outside the painted box. They advance the
                     // vertical cursor once, unlike continuation-page padding.
                     var marginTop = Checked(style.MarginTop.Resolve(containing), node.SourceOffset);
@@ -216,7 +223,22 @@ internal static class BlockLayout
                     double? fixedContent = style.Height is { } fixedHeight
                         ? Math.Max(minimumContent, Math.Min(ContentHeight(fixedHeight), maximumContent ?? double.PositiveInfinity))
                         : null;
-                    var minimumOuterHeight = style.MinHeight is not null ? minimumContent + decoration : 0;
+                    // aspect-ratio with an auto height is a preferred height from the used inline size;
+                    // content taller than the ratio still grows the box, so it acts as a minimum height.
+                    var aspectContent = style.Height is null && style.AspectRatioWidth > 0 && style.AspectRatioHeight > 0
+                        ? (style.BorderBoxSizing
+                            ? Math.Max(0, (box.Inner + decoration) * style.AspectRatioHeight / style.AspectRatioWidth - decoration)
+                            : box.Inner * style.AspectRatioHeight / style.AspectRatioWidth)
+                        : 0;
+                    if (!double.IsFinite(aspectContent) || aspectContent > 14_400)
+                        throw new FactsPdfException("FPDF1302", "Aspect-ratio height exceeds supported bounds.", node.SourceOffset);
+                    if (aspectContent > 0)
+                    {
+                        aspectContent = Math.Max(aspectContent, minimumContent);
+                        if (maximumContent is { } cap) aspectContent = Math.Min(aspectContent, cap);
+                        minimumContent = aspectContent;
+                    }
+                    var minimumOuterHeight = style.MinHeight is not null || aspectContent > 0 ? minimumContent + decoration : 0;
                     if (!double.IsFinite(minimumOuterHeight) || minimumOuterHeight > 14_400)
                         throw new FactsPdfException("FPDF1302",
                             "Computed minimum panel height exceeds supported bounds.", node.SourceOffset);

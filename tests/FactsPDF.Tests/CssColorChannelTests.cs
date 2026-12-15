@@ -88,7 +88,6 @@ public sealed class CssColorChannelTests
     [TestCase("color:hwb(50% 0% 0%)")]
     [TestCase("color:rgb(from red r g b)")]
     [TestCase("color:hsl(from red h s l)")]
-    [TestCase("color:light-dark(red, blue)")]
     public void InvalidOrUnimplementedFormsFailExplicitly(string css)
     {
         using var stream = new MemoryStream();
@@ -96,6 +95,13 @@ public sealed class CssColorChannelTests
             () => PdfConverter.Convert($"<div style='{css}'>A</div>", stream, Options));
         Assert.That(error!.Code, Is.EqualTo("FPDF1202"), css);
         Assert.That(stream.Length, Is.Zero);
+    }
+
+    [Test]
+    public void PrintUsesTheLightBranchAndMixesInSrgb()
+    {
+        Assert.That(Render("<div style='color:light-dark(#c02040, #2040c0)'>A</div>"), Is.EqualTo(Render("<div style='color:#c02040'>A</div>")));
+        Assert.That(Render("<div style='color:color-mix(in srgb, #c02040 50%, #2040c0)'>A</div>"), Is.EqualTo(Render("<div style='color:#703080'>A</div>")));
     }
 
     [Test]

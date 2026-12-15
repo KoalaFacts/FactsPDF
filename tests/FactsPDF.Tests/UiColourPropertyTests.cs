@@ -47,6 +47,7 @@ public sealed class UiColourPropertyTests
     [TestCase("-WEBKIT-TAP-HIGHLIGHT-COLOR:TRANSPARENT;CARET-COLOR:AUTO")]
     [TestCase("caret-color:inherit;accent-color:unset;scrollbar-color:initial;scrollbar-gutter:inherit")]
     [TestCase("-webkit-tap-highlight-color:transparent !important")]
+    [TestCase("accent-color:color-mix(in srgb, red, blue)")]
     public void ValuesRenderLikeThePageWithoutThem(string declarations)
     {
         Assert.That(Pdf(Report(declarations)), Is.EqualTo(Pdf(Report(""))));
@@ -58,7 +59,6 @@ public sealed class UiColourPropertyTests
     [TestCase("caret-color:notacolour", "caret-color supports only auto or a colour")]
     [TestCase("caret-color:url(x.png)", "caret-color supports only auto or a colour")]
     [TestCase("caret-color:rgb(1,2)", "caret-color supports only auto or a colour")]
-    [TestCase("accent-color:color-mix(in srgb, red, blue)", "accent-color supports only auto or a colour")]
     [TestCase("accent-color:#ggg", "accent-color supports only auto or a colour")]
     [TestCase("scrollbar-color:red", "scrollbar-color supports only auto or two colours")]
     [TestCase("scrollbar-color:auto red", "scrollbar-color supports only auto or two colours")]

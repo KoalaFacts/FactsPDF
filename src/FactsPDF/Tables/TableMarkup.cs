@@ -33,6 +33,8 @@ internal sealed class TableMarkup(TableNode node)
     private bool countingColumns;
     internal TableNode Node { get; } = node;
     internal TableCell? Cell { get; private set; }
+    // The HTML cellpadding attribute on the table, as a CSS length presentational hint for td/th padding.
+    internal string? CellPaddingHint { get; set; }
 
     /// <summary>The columns a cell may still span: the rest of the row's columns, or of <see cref="MaxColumns"/> while the first row sets the count.</summary>
     internal int RemainingColumns => (countingColumns ? MaxColumns : Node.Columns.Count) - coveredColumns;

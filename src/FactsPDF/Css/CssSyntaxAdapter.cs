@@ -134,6 +134,9 @@ internal static class CssSyntaxAdapter
                         budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
                     continue;
                 }
+                // env(name, fallback): desktop print has no safe-area or viewport-segment environment
+                // values, so Chrome uses the fallback. Substitute it before length/colour validation.
+                if (HasEnv(node.Values)) node = SubstituteEnv(node);
                 // Properties the report renderer does not implement, declared at the one value it
                 // already lays out (position: static, float: none, opacity: 1, ...): the declaration
                 // changes nothing, so it is validated and dropped. Every other value, including any
@@ -299,6 +302,48 @@ internal static class CssSyntaxAdapter
                     if (name == "list-style")
                         output.Add(CssDeclaration.Create(CssProperty.ListStylePosition, "list-style-position", listString.Position,
                             node.Important, stringOrder, node.Span.Start));
+                    continue;
+                }
+                // aspect-ratio: auto or a positive width / height ratio (optionally prefixed
+                // with auto), kept normalised for the box cascade. The slash is not a box term.
+                if (name == "aspect-ratio")
+                {
+                    var ratioTokens = new List<CssSyntaxToken>();
+                    foreach (var component in node.Values)
+                    {
+                        if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+                        if (component is not CssTokenComponent part)
+                            throw new FactsPdfException("FPDF1202", "aspect-ratio supports auto, a positive ratio w / h, or auto w / h.", component.Span.Start);
+                        ratioTokens.Add(part.Token);
+                    }
+                    string? ratioValue = null;
+                    if (ratioTokens.Count == 1 && ratioTokens[0].Kind == CssSyntaxTokenKind.Ident)
+                    {
+                        var word = ratioTokens[0].Value.ToLowerInvariant();
+                        if (Wide(word) || word == "auto") ratioValue = word;
+                    }
+                    else
+                    {
+                        var start = 0;
+                        var prefix = "";
+                        if (ratioTokens.Count > 0 && ratioTokens[0].Kind == CssSyntaxTokenKind.Ident
+                            && ratioTokens[0].Value.Equals("auto", StringComparison.OrdinalIgnoreCase))
+                        { start = 1; prefix = "auto "; }
+                        if (ratioTokens.Count - start == 3 && ratioTokens[start].Kind == CssSyntaxTokenKind.Number
+                            && ratioTokens[start + 1] is { Kind: CssSyntaxTokenKind.Delim, Value: "/" }
+                            && ratioTokens[start + 2].Kind == CssSyntaxTokenKind.Number
+                            && double.TryParse(ratioTokens[start].Value, System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, out var ratioW)
+                            && double.TryParse(ratioTokens[start + 2].Value, System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, out var ratioH)
+                            && double.IsFinite(ratioW) && double.IsFinite(ratioH) && ratioW > 0 && ratioH > 0)
+                            ratioValue = $"{prefix}{ratioTokens[start].Value} / {ratioTokens[start + 2].Value}";
+                    }
+                    if (ratioValue is null)
+                        throw new FactsPdfException("FPDF1202", "aspect-ratio supports auto, a positive ratio w / h, or auto w / h.", node.Span.Start);
+                    if (ratioValue == "revert-layer") budget.UsesRevertLayer = true;
+                    output.Add(CssDeclaration.Create(property, name, ratioValue, node.Important,
+                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
                     continue;
                 }
                 // RGB and HSL functions are lowered to their equivalent hex colour
@@ -1355,7 +1400,7 @@ internal static class CssSyntaxAdapter
         // Named pages: every page has the one geometry and furniture of the writer's options (and the
         // unnamed @page rule), so only the initial page:auto asks for what is printed; a page name would
         // force a page break wherever it changes and apply its own @page size and margins.
-        "page" => "auto",
+
         // Transform, masking and float-shape resets: like transform:none, the individual
         // transforms and perspective at none and transform-style:flat move nothing; no mask or
         // float shape is ever applied, so none asks for exactly what is drawn.
@@ -1380,7 +1425,7 @@ internal static class CssSyntaxAdapter
         // Aspect-ratio and mask longhand resets: images always keep their pixel ratio and other
         // boxes have none, which is aspect-ratio:auto; with no mask ever applied (only mask:none
         // is accepted), the mask longhands at their initial values describe exactly that.
-        "aspect-ratio" or "mask-size" => "auto",
+        "mask-size" => "auto",
         "mask-repeat" => "repeat",
         "mask-origin" or "mask-clip" => "border-box",
         "mask-mode" => "match-source",
@@ -1431,7 +1476,7 @@ internal static class CssSyntaxAdapter
         "zoom" => "normal",
         "contain" => "none",
         "content-visibility" => "visible",
-        "text-justify" or "image-rendering" => "auto",
+        "image-rendering" => "auto",
         // Motion path, drop cap and emphasis colour resets: no box is ever placed along a path
         // (only transform:none and position:static are accepted), no first letter is enlarged
         // into a drop cap, and no emphasis mark is drawn (only text-emphasis:none is accepted),
@@ -2395,13 +2440,13 @@ internal static class CssSyntaxAdapter
 
     private static CssProperty Property(string name, int offset) => name switch
     {
-        "font-size" => CssProperty.FontSize, "color" => CssProperty.Color,
+        "font-size" => CssProperty.FontSize, "color" => CssProperty.Color, "-webkit-text-fill-color" => CssProperty.TextFillColor,
         "font-weight" => CssProperty.FontWeight, "font-style" => CssProperty.FontStyle,
         "font-stretch" => CssProperty.FontStretch, "font-family" => CssProperty.FontFamily,
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
         "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
-        "text-align-last" => CssProperty.TextAlignLast,
+        "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify,
         "border-collapse" => CssProperty.BorderCollapse,
         "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "empty-cells" => CssProperty.EmptyCells,
         "orphans" => CssProperty.Orphans, "widows" => CssProperty.Widows,
@@ -2463,7 +2508,7 @@ internal static class CssSyntaxAdapter
         "break-inside" => CssProperty.BreakInside,
         "width" => CssProperty.Width, "min-width" => CssProperty.MinWidth, "max-width" => CssProperty.MaxWidth,
         "min-height" => CssProperty.MinHeight, "height" => CssProperty.Height,
-        "max-height" => CssProperty.MaxHeight,
+        "max-height" => CssProperty.MaxHeight, "aspect-ratio" => CssProperty.AspectRatio, "page" => CssProperty.Page,
         "box-sizing" => CssProperty.BoxSizing,
         "outline" or "outline-width" => CssProperty.OutlineWidth,
         "outline-style" => CssProperty.OutlineStyle,
@@ -2524,6 +2569,7 @@ internal static class CssSyntaxAdapter
     {
         if (component is not CssFunctionComponent function) return component;
         var name = function.Name.ToLowerInvariant();
+        if (name is "light-dark" or "color-mix") return ColorMixFunction(name, function);
         if (name is "lab" or "lch" or "oklab" or "oklch" or "color") return ModernColor(name, function);
         if (name is not ("rgb" or "rgba" or "hsl" or "hsla" or "hwb"))
             throw new FactsPdfException("FPDF1202",
@@ -2791,6 +2837,126 @@ internal static class CssSyntaxAdapter
         return new CssTokenComponent(new CssSyntaxToken(CssSyntaxTokenKind.Hash, hex, "#" + hex, function.Span));
     }
 
+    // light-dark() picks the light colour in print (which prefers the light scheme unless the root
+    // overrides it) after validating both branches. color-mix() implements the common opaque or
+    // translucent in srgb mix, including percentage normalisation and premultiplied alpha.
+    private static CssTokenComponent ColorMixFunction(string name, CssFunctionComponent function)
+    {
+        var arguments = new List<List<CssSyntaxComponent>>();
+        var current = new List<CssSyntaxComponent>();
+        foreach (var component in function.Values)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Comma })
+            {
+                arguments.Add(current);
+                current = new List<CssSyntaxComponent>();
+                continue;
+            }
+            current.Add(component);
+        }
+        arguments.Add(current);
+        if (name == "light-dark")
+        {
+            if (arguments.Count != 2 || arguments[0].Count != 1 || arguments[1].Count != 1)
+                throw new FactsPdfException("FPDF1202", "light-dark() needs two colour arguments.", function.Span.Start);
+            var light = CanonicalColor(arguments[0][0]);
+            var dark = CanonicalColor(arguments[1][0]);
+            if (!IsColorComponent(light) || !IsColorComponent(dark))
+                throw new FactsPdfException("FPDF1202", "light-dark() needs two colour arguments.", function.Span.Start);
+            return (CssTokenComponent)light;
+        }
+        if (arguments.Count != 3 || arguments[0].Count != 2
+            || arguments[0][0] is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } inWord }
+            || !inWord.Value.Equals("in", StringComparison.OrdinalIgnoreCase)
+            || arguments[0][1] is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } spaceWord }
+            || !spaceWord.Value.Equals("srgb", StringComparison.OrdinalIgnoreCase))
+            throw new FactsPdfException("FPDF1202", "color-mix() supports only in srgb with two colour percentages.", function.Span.Start);
+        var mixed = new (int R, int G, int B, int A, double Percent, bool HasPercent)[2];
+        for (var i = 0; i < 2; i++)
+        {
+            var argument = arguments[i + 1];
+            var hasPercent = argument.Count == 2 && argument[1] is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Percentage };
+            if (argument.Count - (hasPercent ? 1 : 0) != 1)
+                throw new FactsPdfException("FPDF1202", "color-mix() colour stops are one colour with optional percentage.", function.Span.Start);
+            var percent = 50d;
+            if (hasPercent)
+            {
+                var token = ((CssTokenComponent)argument[1]).Token;
+                if (!double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out percent) || percent is < 0 or > 100)
+                    throw new FactsPdfException("FPDF1202", "color-mix() percentages must be from 0% to 100%.", token.Span.Start);
+            }
+            var colour = CanonicalColor(argument[0]);
+            if (colour is not CssTokenComponent tokenColour || !IsColorComponent(tokenColour))
+                throw new FactsPdfException("FPDF1202", "color-mix() needs two valid colours.", function.Span.Start);
+            mixed[i] = (0, 0, 0, 0, percent, hasPercent);
+            mixed[i] = DecodeColour(tokenColour) is { } decoded
+                ? (decoded.R, decoded.G, decoded.B, decoded.A, percent, hasPercent)
+                : throw new FactsPdfException("FPDF1202", "color-mix() needs opaque or translucent sRGB colours.", function.Span.Start);
+        }
+        var p0 = mixed[0].HasPercent ? mixed[0].Percent : mixed[1].HasPercent ? 100 - mixed[1].Percent : 50;
+        var p1 = mixed[1].HasPercent ? mixed[1].Percent : mixed[0].HasPercent ? 100 - mixed[0].Percent : 50;
+        if (p0 + p1 <= 0)
+            throw new FactsPdfException("FPDF1202", "color-mix() percentages cannot both be zero.", function.Span.Start);
+        var sum = p0 + p1;
+        var w0 = p0 / sum;
+        var w1 = p1 / sum;
+        var a0 = mixed[0].A / 255d;
+        var a1 = mixed[1].A / 255d;
+        var alpha = Math.Min(1, sum / 100d) * (a0 * w0 + a1 * w1);
+        if (alpha <= 0)
+            return HexColorToken("#00000000", function.Span);
+        static int Byte(double value) => Math.Clamp((int)Math.Round(value, MidpointRounding.AwayFromZero), 0, 255);
+        var red = Byte((mixed[0].R * a0 * w0 + mixed[1].R * a1 * w1) / (a0 * w0 + a1 * w1));
+        var green = Byte((mixed[0].G * a0 * w0 + mixed[1].G * a1 * w1) / (a0 * w0 + a1 * w1));
+        var blue = Byte((mixed[0].B * a0 * w0 + mixed[1].B * a1 * w1) / (a0 * w0 + a1 * w1));
+        var alphaByte = Byte(alpha * 255);
+        var hex = $"{red:x2}{green:x2}{blue:x2}" + (alphaByte < 255 ? alphaByte.ToString("x2", System.Globalization.CultureInfo.InvariantCulture) : "");
+        return HexColorToken("#" + hex, function.Span);
+    }
+
+    private static CssTokenComponent HexColorToken(string raw, CssSourceSpan span) =>
+        new(new CssSyntaxToken(CssSyntaxTokenKind.Hash, raw[1..], raw, span));
+
+    private static bool IsColorComponent(CssSyntaxComponent component)
+    {
+        if (component is not CssTokenComponent { Token: var token }) return false;
+        if (token.Kind == CssSyntaxTokenKind.Ident)
+        {
+            var word = token.Value.ToLowerInvariant();
+            return word is "transparent" or "currentcolor" || CssNamedColors.Hex(word) is not null;
+        }
+        if (token.Kind != CssSyntaxTokenKind.Hash || token.Value.Length is not (3 or 4 or 6 or 8)) return false;
+        foreach (var ch in token.Value.AsSpan())
+            if (!char.IsAsciiHexDigit(ch)) return false;
+        return true;
+    }
+
+    private static (int R, int G, int B, int A)? DecodeColour(CssTokenComponent component)
+    {
+        var token = component.Token;
+        string? hex = token.Kind switch
+        {
+            CssSyntaxTokenKind.Hash => token.Value,
+            CssSyntaxTokenKind.Ident when token.Value.Equals("transparent", StringComparison.OrdinalIgnoreCase) => "00000000",
+            CssSyntaxTokenKind.Ident => CssNamedColors.Hex(token.Value.ToLowerInvariant())?[1..],
+            _ => null
+        };
+        if (hex is null) return null;
+        if (hex.Length is 3 or 4)
+        {
+            var expanded = string.Concat(hex.Select(ch => new string(ch, 2)));
+            hex = expanded;
+        }
+        static int Part(string value) => int.Parse(value, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
+        return hex.Length switch
+        {
+            6 => (Part(hex[..2]), Part(hex[2..4]), Part(hex[4..6]), 255),
+            8 => (Part(hex[..2]), Part(hex[2..4]), Part(hex[4..6]), Part(hex[6..8])),
+            _ => null
+        };
+    }
     // CSS clamps colour alpha (a number or a percentage) to [0, 1]. Chrome paints it as one
     // byte, rounded in single precision exactly as Skia's SkPaint::getAlpha does, so the same
     // byte drives the PDF /ca and /CA values.
@@ -2808,6 +2974,52 @@ internal static class CssSyntaxAdapter
 
     // The declaration with colour functions lowered (see CanonicalColor); the node
     // itself when it has no function value.
+    private static bool HasEnv(IReadOnlyList<CssSyntaxComponent> values)
+    {
+        for (var i = 0; i < values.Count; i++)
+            if (values[i] is CssFunctionComponent function && function.Name.Equals("env", StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
+    }
+
+    private static CssDeclarationNode SubstituteEnv(CssDeclarationNode node)
+    {
+        var expanded = new List<CssSyntaxComponent>(node.Values.Count);
+        foreach (var component in node.Values)
+        {
+            if (component is CssFunctionComponent function && function.Name.Equals("env", StringComparison.OrdinalIgnoreCase))
+            {
+                var comma = -1;
+                CssSyntaxToken? envName = null;
+                for (var i = 0; i < function.Values.Count; i++)
+                {
+                    if (function.Values[i] is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Comma }) { comma = i; break; }
+                    if (function.Values[i] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } name }) envName ??= name;
+                }
+                var known = envName is { } ident && ident.Value.ToLowerInvariant() is
+                    "safe-area-inset-top" or "safe-area-inset-right" or "safe-area-inset-bottom" or "safe-area-inset-left"
+                    or "safe-area-max-inset-top" or "safe-area-max-inset-right" or "safe-area-max-inset-bottom" or "safe-area-max-inset-left";
+                if (known)
+                {
+                    // Chrome defines the safe-area environment variables as zero in a desktop print viewport;
+                    // a defined variable is zero even when env() carries a fallback.
+                    expanded.Add(new CssTokenComponent(new CssSyntaxToken(CssSyntaxTokenKind.Dimension, "0", "0px", function.Span, Unit: "px")));
+                    continue;
+                }
+                if (comma < 0 || comma == function.Values.Count - 1)
+                {
+                    // Unknown variables without a fallback stay for the property parser to reject with its own message.
+                    expanded.Add(component);
+                    continue;
+                }
+                for (var i = comma + 1; i < function.Values.Count; i++) expanded.Add(function.Values[i]);
+                continue;
+            }
+            expanded.Add(component);
+        }
+        return node with { Values = expanded };
+    }
+
     private static CssDeclarationNode CanonicalValues(CssDeclarationNode node)
     {
         var values = node.Values;
@@ -2830,6 +3042,22 @@ internal static class CssSyntaxAdapter
         foreach (var component in node.Values)
         {
             if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (text is null && component is CssFunctionComponent symbols && symbols.Name.Equals("symbols", StringComparison.OrdinalIgnoreCase))
+            {
+                // Chrome's symbols() counter style with one cyclic or fixed symbol; the default suffix is a space.
+                var arguments = new List<CssSyntaxComponent>();
+                foreach (var part in symbols.Values)
+                    if (part is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) arguments.Add(part);
+                if (arguments.Count == 2
+                    && arguments[0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } systemWord }
+                    && systemWord.Value.ToLowerInvariant() is "cyclic" or "fixed"
+                    && arguments[1] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } symbol })
+                {
+                    text = symbol.Value + " ";
+                    continue;
+                }
+                throw new FactsPdfException("FPDF1202", "symbols() supports one cyclic or fixed string symbol.", symbols.Span.Start);
+            }
             if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } literal } && text is null)
             {
                 text = literal.Value;
@@ -3424,6 +3652,11 @@ internal static class CssSyntaxAdapter
         else if (name is "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left")
             _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         else if (name is "background" or "background-color") _ = CssPaintValues.Background(token, offset);
+        else if (name == "page")
+        {
+            if (token != "auto" && (token.Length == 0 || !(char.IsAsciiLetter(token[0]) || token[0] is '_' or '-')))
+                throw new FactsPdfException("FPDF1202", "page supports auto or a custom identifier.", offset);
+        }
         else if (name == "border-collapse")
         {
             if (token is not ("separate" or "collapse"))

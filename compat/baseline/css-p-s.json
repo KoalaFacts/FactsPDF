@@ -2158,9 +2158,7 @@
       "inert": true
     },
     "css.page/flex-item__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.page/flex-item__generic": {
@@ -2172,9 +2170,7 @@
       "inert": true
     },
     "css.page/grid-item__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.page/grid-item__generic": {
@@ -2186,9 +2182,7 @@
       "inert": true
     },
     "css.page/inherited__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.page/inherited__generic": {
@@ -2200,9 +2194,7 @@
       "inert": true
     },
     "css.page/inline__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.page/inline__generic": {
@@ -2214,9 +2206,7 @@
       "inert": true
     },
     "css.page/list-item__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.page/list-item__generic": {
       "outcome": "same",
@@ -2227,9 +2217,7 @@
       "inert": true
     },
     "css.page/overridden__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.page/overridden__generic": {
@@ -2241,9 +2229,7 @@
       "inert": true
     },
     "css.page/page-break__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.page/page-break__generic": {
       "outcome": "same",
@@ -2307,9 +2293,7 @@
       "inert": true
     },
     "css.page/replaced__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.page/replaced__generic": {
@@ -2321,9 +2305,7 @@
       "inert": true
     },
     "css.page/table-cell__custom-ident": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.page/table-cell__generic": {
@@ -5166,8 +5148,7 @@
       "inert": true
     },
     "css.place-self/block__align-self-justify-self__center": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.place-self/block__align-self-justify-self__normal": {
       "outcome": "refused",

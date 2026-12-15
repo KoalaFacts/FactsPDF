@@ -1335,6 +1335,7 @@ internal static class HtmlDocumentReader
             var linkRel = false;
             var baseHrefOrTarget = false;
             string? widthAttribute = null, heightAttribute = null;
+            string? cellPaddingHint = null;
             var borderless = false;
             var noshade = false;
             var detailsOpen = false;
@@ -1446,6 +1447,8 @@ internal static class HtmlDocumentReader
                     heightHint = HtmlPresentationalHints.Declaration(CssProperty.Height, attribute, value, token.Offset);
                 else if (attribute == "cellspacing" && name == "table")
                     spacingHint = HtmlPresentationalHints.CellSpacing(value, token.Offset);
+                else if (attribute == "cellpadding" && name == "table")
+                    cellPaddingHint = HtmlPresentationalHints.Dimension(value, absoluteOnly: true);
                 // The svg's own attributes (size, viewBox, paint, accessibility) are read by SvgReader.
                 else if (name == "svg" && SvgReader.RootAttribute(attribute)) { }
                 else if (name == "time" && attribute == "datetime" || name == "data" && attribute == "value"
@@ -1550,6 +1553,9 @@ internal static class HtmlDocumentReader
                 children.Add(new BlockNode("div", voidStyle, voidBox, token.Offset));
                 continue;
             }
+            if (name is "td" or "th" && table?.CellPaddingHint is { } cellPadding
+                && HtmlPresentationalHints.CellPadding(cellPadding, token.Offset) is { } paddingHints)
+                (extraHints ??= []).AddRange(paddingHints);
             path.Add(preRead ?? CssElement.From(token, t));
             if (name is not ("head" or "title"))
                 (style, boxStyle) = sheets.Compute(style, styleOwned, parent, root, rootFontSize, parentBox, path,
@@ -1654,7 +1660,7 @@ internal static class HtmlDocumentReader
                     cellBlocks = 0;
                 }
                 else if (!detached) children.Add(node);
-                table = new(node);
+                table = new(node) { CellPaddingHint = cellPaddingHint };
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: resume, Detached: detached));
                 continue;
             }

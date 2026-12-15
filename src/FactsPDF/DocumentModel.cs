@@ -1,6 +1,7 @@
 namespace FactsPDF;
 
 internal enum TextAlignment { Left, Center, Right, Justify }
+internal enum TextJustifyKind : byte { Auto, None, InterWord, InterCharacter }
 // Table-cell content placement within a measured whole row; not CSS inline baseline alignment.
 // DefaultMiddle is the user-agent sheet's middle: it centres a cell in a row that stays whole and, since a
 // split row cannot centre, leaves the cell at the top there; an authored middle fails in a split row.
@@ -130,6 +131,9 @@ internal sealed record TextStyle
     /// <summary>Whether line-height computes to normal (neither a multiplier nor a length).</summary>
     internal bool HasNormalLineHeight => AbsoluteLineHeight is null && LineHeight < 0;
     public Rgb Color { get; set; }
+    // -webkit-text-fill-color: null is currentColor, otherwise glyphs paint this colour while
+    // text decorations and borders keep Color.
+    public Rgb? TextFillColor { get; set; }
     public TextAlignment Alignment { get; set; }
     public double MarginBefore { get; set; }
     public double MarginAfter { get; set; }
@@ -175,6 +179,8 @@ internal sealed record TextStyle
     public CssLength FirstLineIndent { get; set; }
     public double LetterSpacing { get; set; }
     public double WordSpacing { get; set; }
+    // text-justify: auto and inter-word justify at spaces; none leaves ragged; inter-character spreads all glyphs.
+    public TextJustifyKind TextJustify { get; set; }
     public TextTransform Transform { get; set; }
     /// <summary>The case rules text-transform follows: the language (lang) of the element, set only on text that transforms.</summary>
     public CaseLanguage CaseLanguage { get; set; }
@@ -644,6 +650,11 @@ internal sealed record BoxStyle
     public CssLength? MaxHeight { get; set; }
     // Fixed block height; a percentage of an indefinite containing block height is auto.
     public CssLength? Height { get; set; }
+    // aspect-ratio width / height ratio; both zero is auto. It is not inherited.
+    public double AspectRatioWidth { get; set; }
+    public double AspectRatioHeight { get; set; }
+    // CSS page: the named page this block starts and ends; null is auto.
+    public string? PageName { get; set; }
     // Explicit before/after page boundaries for ordinary report panels.
     // These never inherit unless the winning CSS keyword is inherit.
     public bool BreakBefore { get; set; }

@@ -2160,6 +2160,8 @@ internal sealed class CssStylesheets
                 && !(declaration.Property == CssProperty.Height && subject == "tr")
                 && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight && subject == "html")
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
+                // aspect-ratio and page place nothing on an inline box; they are validated and dropped there.
+                && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page)
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")

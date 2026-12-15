@@ -54,6 +54,19 @@ internal static class HtmlPresentationalHints
     internal static CssDeclaration? Declaration(CssProperty property, string attribute, string value, int offset)
         => Dimension(value) is { } css ? CssDeclaration.Create(property, attribute, css, false, 0, offset) : null;
 
+    /// <summary>The cellpadding attribute on table maps to padding on every td and th, below author CSS.</summary>
+    internal static CssDeclaration[]? CellPadding(string value, int offset)
+    {
+        if (Dimension(value, absoluteOnly: true) is not { } padding) return null;
+        return
+        [
+            CssDeclaration.Create(CssProperty.PaddingTop, "padding-top", padding, false, 0, offset),
+            CssDeclaration.Create(CssProperty.PaddingRight, "padding-right", padding, false, 0, offset),
+            CssDeclaration.Create(CssProperty.PaddingBottom, "padding-bottom", padding, false, 0, offset),
+            CssDeclaration.Create(CssProperty.PaddingLeft, "padding-left", padding, false, 0, offset),
+        ];
+    }
+
     internal static CssDeclaration? CellSpacing(string value, int offset)
         => Dimension(value, absoluteOnly: true) is { } css
             ? CssDeclaration.Create(CssProperty.BorderSpacing, "cellspacing", css, false, 0, offset)

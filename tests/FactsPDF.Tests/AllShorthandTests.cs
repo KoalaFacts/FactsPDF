@@ -117,11 +117,11 @@ public sealed class AllShorthandTests
         Assert.That(Failure($"<style>span{{{css}}}</style><p><span>x</span></p>").Code, Is.EqualTo("FPDF1202"));
 
     [Test]
-    public void PageAutoIsAcceptedAndPageNamesFail()
+    public void PageAutoAndNamedPagesAreAcceptedButNamedPageRulesFail()
     {
         Assert.That(Render("<style>div{page:auto}</style><div>x</div>"), Is.EqualTo(Render("<div>x</div>")));
         Assert.That(Render("<style>div{page:initial}</style><div>x</div>"), Is.EqualTo(Render("<div>x</div>")));
-        Assert.That(Failure("<style>div{page:wide}</style><div>x</div>").Code, Is.EqualTo("FPDF1202"));
+        Assert.That(Render("<style>div{page:wide}</style><div>x</div>"), Is.EqualTo(Render("<div>x</div>")));
         Assert.That(Failure("<style>@page wide{margin:10pt}</style><div>x</div>").Code, Is.EqualTo("FPDF1204"));
     }
 }

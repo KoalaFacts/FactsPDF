@@ -369,8 +369,15 @@ distribution remain separate.
 
 ### The full rgb(), hsl() and hwb() channel grammar
 
-`rgb()`/`rgba()` and `hsl()`/`hsla()` read every channel form Chrome reads: the legacy comma form (rgb channels all numbers or all percentages, hsl saturation and lightness percentages) and the modern space form, where numbers and percentages mix freely, `none` is a missing channel or alpha (painted as zero) and hsl saturation and lightness may be plain numbers. Fractional channels round half up to a byte; out-of-range channels clamp (rgb to 0-255 or 0-100%, saturation and lightness to 0-100%); any finite hue is reduced modulo 360 degrees; calc(), min(), max() and clamp() of numbers and percentages fold into a channel or the alpha. `hwb()` is new: whiteness and blackness adding up to 100% or more give the grey w / (w + b), otherwise the pure hue scaled by 1 - w - b and lifted by w. The same forms reach SVG paint attributes and the validated UI colour properties (`caret-color` ...). Relative colour syntax (`from`), `color-mix()`, `light-dark()`, system colours and angles inside a math function fail `FPDF1202`; `rgb(1%,2,3)` (mixed legacy channels), `none` in the legacy form and a comma-separated `hwb()` are invalid in Chrome too. Tests: `CssColorChannelTests`.
+`rgb()`/`rgba()` and `hsl()`/`hsla()` read every channel form Chrome reads: the legacy comma form (rgb channels all numbers or all percentages, hsl saturation and lightness percentages) and the modern space form, where numbers and percentages mix freely, `none` is a missing channel or alpha (painted as zero) and hsl saturation and lightness may be plain numbers. Fractional channels round half up to a byte; out-of-range channels clamp (rgb to 0-255 or 0-100%, saturation and lightness to 0-100%); any finite hue is reduced modulo 360 degrees; calc(), min(), max() and clamp() of numbers and percentages fold into a channel or the alpha. `hwb()` is new: whiteness and blackness adding up to 100% or more give the grey w / (w + b), otherwise the pure hue scaled by 1 - w - b and lifted by w. The same forms reach SVG paint attributes and the validated UI colour properties (`caret-color` ...). Relative colour syntax (`from`), system colours and angles inside a math function fail `FPDF1202`; `light-dark()` uses its light branch (print prefers the light scheme), and `color-mix()` mixes two sRGB colours with optional percentages and premultiplied alpha; `rgb(1%,2,3)` (mixed legacy channels), `none` in the legacy form and a comma-separated `hwb()` are invalid in Chrome too. Tests: `CssColorChannelTests`.
 
+### Aspect ratio, text justification, justification of blocks, text fill and value functions
+
+- `aspect-ratio: <ratio>` (and `auto <ratio>`) on a block with auto height uses the used inline size as a preferred height: the content height is the width divided by the ratio, and taller content still grows the box. The ratio applies to the content box, or the border box under `box-sizing:border-box`; `inherit` works, while inline boxes accept and drop the property.
+- `text-justify: none | inter-word | inter-character | distribute` works with `text-align:justify`: `none` leaves wrapped lines ragged, `inter-word`/`auto` stretch word spaces as before, and `inter-character`/`distribute` give every gap between typographic characters the same extra advance (implemented as per-glyph letter spacing so the PDF positions match Chrome).
+- `justify-self: center | end` (also through `place-self`) now positions a normal-flow block-level box inside its containing block when its used width leaves free space; flex and grid items already used these longhands.
+- `-webkit-text-fill-color` paints glyphs (and list markers) with a fill colour independent of `color`: decorations and borders keep `color`, `currentcolor` follows `color`, and the property inherits and supports CSS-wide keywords, `var()` and alpha colours.
+- `env(name, fallback)` resolves Chrome’s desktop safe-area environment variables to `0px` and substitutes the fallback for other unknown variables; `symbols(cyclic | fixed "<symbol>")` in `list-style-type` prints the symbol with Chrome’s space suffix; `light-dark()` and `color-mix(in srgb, ...)` are supported in colour values as described under modern colour functions.
 ### Opaque `rgb()` and `rgba(…,1)` colours (source-only)
 
 Controlled report templates can use opaque `rgb(35, 68, 107)`, `rgb(35 68 107)` and `rgba(35,68,107,1)` for text, backgrounds and solid borders, and hex with a fully opaque alpha (`#23446bff`, `#abcf`) wherever hex is accepted (`OpaqueAlphaHexColorTests.cs`). These produce the same painted PDF as matching hex colours; gradients still fail explicitly.
@@ -1063,7 +1070,7 @@ failures explicit (full contracts in [CSS stylesheets](css-stylesheets.md#proper
   `::after` content, with Chrome's scoping and the implicit `list-item` counter.
 - `all` expands at its position into every modelled property; `revert` works everywhere, the other
   keywords wherever the element's `display` stays what it is.
-- `page: auto` is accepted; named pages fail (one page geometry per document).
+- `page: auto | <custom-ident>` forces a page break whenever a block's page name changes from the page already being filled (before a named block and before the following auto sibling); named `@page name {}` geometry still fails `FPDF1204`.
 
 ### The font shorthand
 
@@ -1727,8 +1734,8 @@ new private software, human reference approval, CI and customer rights are separ
 
 ### Border-spacing, row groups, repeated footers and wide tables (C12)
 
-Tables accept the legacy `cellspacing` attribute as a presentational hint for both axes. Author CSS
-can override it, including in cascade layers. See [table spacing](tables.md#border-spacing-and-empty-cells)
+Tables accept the legacy `cellspacing` attribute as a presentational hint for both axes, and `cellpadding` maps to that many pixels of padding on every `td` and `th` of the table (each nested table keeps its own). Author CSS
+can override both, including in cascade layers. See [table spacing](tables.md#border-spacing-and-empty-cells)
 and the [attribute render cases](../tests/compat/attr.json).
 
 Tables now print with Chrome's user-agent `border-spacing:2px`: in the separated border model every
@@ -2135,7 +2142,7 @@ with flexbox now render: `.cards{display:flex;flex-wrap:wrap;gap:8pt}`,
 `flex-direction` and `flex-wrap` value is laid out by the CSS flexbox
 algorithm (and the legacy `-webkit-*` flex, alignment, corner-radius, background-layer,
 `transform-style` and `perspective` aliases, plus `place-content`/`place-items`/`place-self`
-shorthands, share the standard cascade slots and layout): line breaking with the column gap, per-line flexible lengths,
+shorthands, share the standard cascade slots and layout; `place-self` also centres or end-aligns a normal-flow block-level box through `justify-self`): line breaking with the column gap, per-line flexible lengths,
 `align-content` over a container's free height, `row-gap` between lines and
 column items, `justify-content` and `align-items`/`align-self` measured from
 the main and cross start of the direction (with `start`, `end`, `left` and
