@@ -6,8 +6,8 @@ namespace FactsPDF;
 
 /// <summary>
 /// The page context of CSS Paged Media, compiled from every <c>@page</c> rule (top level or inside
-/// <c>@media print</c>/<c>all</c>): <c>size</c>, <c>margin</c> and its longhands, and the six top and
-/// bottom page-margin boxes with <c>content</c> strings, <c>counter(page)</c>, <c>counter(pages)</c>
+/// <c>@media print</c>/<c>all</c>): <c>size</c>, <c>margin</c> and its longhands, and the 16 top,
+/// bottom, left, right and corner page-margin boxes with <c>content</c> strings, <c>counter(page)</c>, <c>counter(pages)</c>
 /// and text styles. The rules cascade by importance and source order like element rules. They resolve
 /// against the writer's options once the document is read (the page context inherits from the html
 /// element), and the margin boxes render through the structured page furniture.
@@ -19,9 +19,12 @@ internal sealed class CssPageRules
 
     private const double Tolerance = 0.000001;
     private static readonly double Millimetre = 72d / 25.4d;
-    private static readonly string[] BoxNames = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"];
-    private static readonly string[] UnsupportedBoxNames = ["top-left-corner", "top-right-corner", "bottom-left-corner",
-        "bottom-right-corner", "left-top", "left-middle", "left-bottom", "right-top", "right-middle", "right-bottom"];
+    private static readonly string[] BoxNames =
+    [
+        "top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right",
+        "top-left-corner", "top-right-corner", "bottom-left-corner", "bottom-right-corner",
+        "left-top", "left-middle", "left-bottom", "right-top", "right-middle", "right-bottom",
+    ];
 
     private readonly record struct Cascaded<T>(T Value, bool Important, int Order, int Offset);
     // Width and Height are set together by lengths or a keyword; Landscape by an orientation keyword.
@@ -39,11 +42,12 @@ internal sealed class CssPageRules
     // The six margin boxes of each page selector: @page, :first, :left and :right (Selector). A page's
     // box cascades over the selectors that match it by importance, then specificity (:first above
     // :left/:right above none, CSS Paged Media 3 section 4.2), then source order.
-    private readonly MarginBox?[][] boxes = [new MarginBox?[6], new MarginBox?[6], new MarginBox?[6], new MarginBox?[6]];
+    private readonly MarginBox?[][] boxes =
+        [new MarginBox?[BoxNames.Length], new MarginBox?[BoxNames.Length], new MarginBox?[BoxNames.Length], new MarginBox?[BoxNames.Length]];
     private const int Base = 0, First = 1, Left = 2, Right = 3;
     private static readonly int[] Specificity = [0, 2, 1, 1];
 
-    /// <summary>Whether any page-margin box (@top-left ... @bottom-right) was declared.</summary>
+    /// <summary>Whether any page-margin box was declared.</summary>
     internal bool HasMarginBoxes => Array.Exists(boxes, set => Array.Exists(set, box => box is not null));
     /// <summary>Whether a rule sets the page size or a margin, which changes the page area.</summary>
     internal bool ChangesPageArea => size is not null || Array.Exists(margins, m => m is not null);
@@ -144,9 +148,7 @@ internal sealed class CssPageRules
         var name = box.Name.ToLowerInvariant();
         var index = Array.IndexOf(BoxNames, name);
         if (index < 0)
-            throw new FactsPdfException("FPDF1204", Array.IndexOf(UnsupportedBoxNames, name) >= 0
-                ? $"Page-margin box @{name} is not supported; use @top-left, @top-center, @top-right, @bottom-left, @bottom-center or @bottom-right."
-                : $"@{box.Name} is not supported inside @page.", box.Span.Start);
+            throw new FactsPdfException("FPDF1204", $"@{box.Name} is not supported inside @page.", box.Span.Start);
         if (box.Contents is null || HasPrelude(box.Prelude))
             throw new FactsPdfException("FPDF1204", $"@{name} needs a declaration block and no prelude.", box.Span.Start);
         // A :blank box is validated into a throwaway box.
@@ -405,6 +407,10 @@ internal sealed class CssPageRules
         {
             HeaderLeft = texts[0], HeaderCenter = texts[1], HeaderRight = texts[2],
             FooterLeft = texts[3], FooterCenter = texts[4], FooterRight = texts[5],
+            TopLeftCorner = texts[6], TopRightCorner = texts[7],
+            BottomLeftCorner = texts[8], BottomRightCorner = texts[9],
+            LeftTop = texts[10], LeftMiddle = texts[11], LeftBottom = texts[12],
+            RightTop = texts[13], RightMiddle = texts[14], RightBottom = texts[15],
         };
     }
 

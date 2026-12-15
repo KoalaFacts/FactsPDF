@@ -36,6 +36,16 @@ public sealed record PdfPageFurnitureRegions
     public PdfPageText? FooterCenter { get; init; }
     /// <summary>Right-aligned text in the bottom margin.</summary>
     public PdfPageText? FooterRight { get; init; }
+    internal PdfPageText? TopLeftCorner { get; init; }
+    internal PdfPageText? TopRightCorner { get; init; }
+    internal PdfPageText? BottomLeftCorner { get; init; }
+    internal PdfPageText? BottomRightCorner { get; init; }
+    internal PdfPageText? LeftTop { get; init; }
+    internal PdfPageText? LeftMiddle { get; init; }
+    internal PdfPageText? LeftBottom { get; init; }
+    internal PdfPageText? RightTop { get; init; }
+    internal PdfPageText? RightMiddle { get; init; }
+    internal PdfPageText? RightBottom { get; init; }
 }
 
 /// <summary>Optional formal page furniture; FirstPage replaces all six default fields.</summary>

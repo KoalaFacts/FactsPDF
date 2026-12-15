@@ -618,9 +618,8 @@ geometries and fails `FPDF1204`. A counter other than `page` and `pages` in a ma
 prints `0`, as in Chrome (the page context has no element counters).
 
 Named pages (`@page name`, the `page` property), other page selectors (`:nth()`, a
-selector list, two pseudo-classes) fail `FPDF1204`, as do the corner and side margin boxes (`@top-left-corner`,
-`@left-middle` and the others), other at-rules or nested rules inside `@page`,
-and an `@page` size or margin together with media features that read the page area. An `@page` inside a non-matching `@media` (`@media screen`) is ignored with its block. Other properties in `@page` (`padding`,
+selector list, two pseudo-classes) fail `FPDF1204`, as do other at-rules or nested rules inside `@page`
+and an `@page` size or margin together with media features that read the page area. All 16 CSS Paged Media 3 page-margin boxes (`@top-left`, `@top-center`, `@top-right`, `@bottom-left`, `@bottom-center`, `@bottom-right`, `@top-left-corner`, `@top-right-corner`, `@bottom-left-corner`, `@bottom-right-corner`, `@left-top`, `@left-middle`, `@left-bottom`, `@right-top`, `@right-middle`, `@right-bottom`) are supported. An `@page` inside a non-matching `@media` (`@media screen`) is ignored with its block. Other properties in `@page` (`padding`,
 `bleed`, `marks`, logical margins) or in a margin box (`text-align`,
 `vertical-align`, `width`, borders) fail `FPDF1201`. Other `size` forms,
 percentage or `auto` margins, margins that leave no page area, `counter()` in
