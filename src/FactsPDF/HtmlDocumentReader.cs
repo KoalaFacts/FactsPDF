@@ -58,7 +58,8 @@ internal static class HtmlDocumentReader
     // indent of the HTML user-agent sheet (see CssStylesheets).
     internal static bool Container(string name) => name is "div" or "section" or "article" or "header" or "footer"
         or "main" or "nav" or "aside" or "hgroup" or "search" or "body" or "html" or "ol" or "ul" or "menu" or "li" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
-        or "form" or "details" or "summary" or "fieldset";
+        or "form" or "details" or "summary" or "fieldset"
+        or "center" or "dir" or "listing" or "plaintext" or "xmp" or "legend";
 
     private const string BlockInParagraph =
         "A block inside a paragraph, heading or pre (p, h1-h6, pre) would split that element into anonymous blocks, which is not supported yet; close the element before the block.";
@@ -106,7 +107,7 @@ internal static class HtmlDocumentReader
 
     // datalist and a closed dialog are display:none, and an audio without controls is
     // display:none !important: the subtree is read for its end tag and dropped.
-    internal static bool HiddenTag(string name) => name is "datalist" or "dialog" or "audio";
+    internal static bool HiddenTag(string name) => name is "datalist" or "dialog" or "audio" or "noembed" or "noframes" or "rp";
 
     // form, details, summary and fieldset are blocks that lay out like a div, so author CSS is
     // validated as it is for a div; canvas, video and iframe like an svg.
@@ -134,6 +135,7 @@ internal static class HtmlDocumentReader
     internal static bool InlineTag(string name) => name is "span" or "b" or "strong" or "i" or "em"
         or "small" or "big" or "u" or "s" or "del" or "ins" or "a" or "code" or "kbd" or "samp" or "var" or "cite" or "dfn"
         or "time" or "data" or "abbr" or "q" or "bdi" or "label" or "output" or "map" or "picture" or "bdo" or "object" or "slot" or "sub" or "sup" or "mark"
+        or "strike" or "tt"
         || IsCustomElement(name);
 
     /// <summary>A valid custom element name (HTML Standard): a lower-case ASCII letter first, a hyphen
@@ -890,9 +892,8 @@ internal static class HtmlDocumentReader
                 if (inner.Kind == HtmlTokenKind.Text)
                 {
                     var decoded = HtmlTokens.Decode(inner.Value);
+                    // The HTML parser ignores character tokens that are not inside an option.
                     if (text is not null) text.Append(decoded);
-                    else if (!HtmlTokens.AllSpace(decoded))
-                        throw new FactsPdfException("FPDF1101", "Text directly inside a select is not supported; put it in an option.", inner.Offset);
                 }
                 else if (inner.Kind == HtmlTokenKind.Start && inner.Value == "option" && text is null && !inner.SelfClosing)
                 {
@@ -924,6 +925,13 @@ internal static class HtmlDocumentReader
                     throw new FactsPdfException("FPDF1103", "optgroup in a select is not supported yet: Chrome's closed select with option groups is not measured.", inner.Offset);
                 else if (inner.Kind == HtmlTokenKind.Start && inner.Value == "hr")
                     throw new FactsPdfException("FPDF1103", "hr in a select (a separator in its drop-down list) is not supported yet.", inner.Offset);
+                else if (inner.Kind is HtmlTokenKind.Start or HtmlTokenKind.End
+                    && inner.Value is not ("option" or "select" or "optgroup" or "hr"))
+                {
+                    // Chrome's "in select" insertion mode ignores unknown start and end tags, and the
+                    // text inside them becomes a direct text token that is ignored too.
+                    continue;
+                }
                 else
                     throw new FactsPdfException("FPDF1101", "A select holds only option elements with text; other content is not supported.", inner.Offset);
             }
@@ -1099,7 +1107,7 @@ internal static class HtmlDocumentReader
                 if (stack[^1].Name == "pre" && t > 0 && tokens[t - 1] is { Kind: HtmlTokenKind.Start, Value: "pre" } && raw.Length > 0)
                     raw = raw.StartsWith("\r\n", StringComparison.Ordinal) ? raw[2..] : raw[0] is '\n' or '\r' ? raw[1..] : raw;
                 var decoded = HtmlTokens.Decode(raw);
-                if (ListTag(stack[^1].Name) || table is not null && table.Cell is null)
+                if (table is not null && table.Cell is null)
                 {
                     if (!HtmlTokens.AllSpace(decoded))
                         throw new FactsPdfException("FPDF1101", "Structural list/table elements cannot contain direct text.", token.Offset);
@@ -1180,6 +1188,8 @@ internal static class HtmlDocumentReader
                 || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base"))
                 throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason(name)
                     ?? $"Element '{name}' is not supported in this development slice.", token.Offset);
+            if (token.Kind == HtmlTokenKind.Start && name == "legend" && AnyFrame(stack, frame => frame.Name == "fieldset"))
+                throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason("legend")!, token.Offset);
             if (token.Kind == HtmlTokenKind.End)
             {
                 if (stack.Count == 1 || stack[^1].Name != name)
@@ -1264,7 +1274,7 @@ internal static class HtmlDocumentReader
             // display:contents: it is no box, so a block inside it joins the block around the slot.
             if ((ParagraphTag(name) || Container(name) || name is "hr" or "table") && !atomic)
                 SplitInlines(token.Offset);
-            if (ListTag(stack[^1].Name) && name != "li" && !MetadataTag(name) || name == "li" && !ListTag(stack[^1].Name))
+            if (ListTag(stack[^1].Name) && name != "li" && !MetadataTag(name) && !InlineTag(name) || name == "li" && !ListTag(stack[^1].Name))
                 throw new FactsPdfException("FPDF1101", "li must be a direct child of ol/ul, whose only element children are li.", token.Offset);
             if (ListTag(name)) result.HasLists = true;
             if (stack[^1].Name == "title" || (stack[^1].Name == "head" && name is not ("title" or "meta" or "link" or "base")))
@@ -1321,18 +1331,19 @@ internal static class HtmlDocumentReader
             }
             var columnSpan = 1;
             string? href = null;
-            var hrefGiven = false;
             var hidden = false;
             var linkRel = false;
             var baseHrefOrTarget = false;
             string? widthAttribute = null, heightAttribute = null;
             var borderless = false;
+            var noshade = false;
             var detailsOpen = false;
             var contentTypePragma = false;
             int? listStart = null, listValue = null;
             var listReversed = false;
             ListMarkerKind? listTypeHint = null;
             CssDeclaration? widthHint = null, heightHint = null, spacingHint = null;
+            List<CssDeclaration>? extraHints = null;
             foreach (var (attribute, value) in token.Attributes!)
             {
                 if (attribute == "style")
@@ -1349,7 +1360,6 @@ internal static class HtmlDocumentReader
                     // Non-strict mode keeps the text as a link (blue, underlined) without an annotation
                     // when the target is not an absolute HTTPS or mailto URI. An in-document link ("#name")
                     // jumps to a named destination at the element the name targets (LinkTargets).
-                    hrefGiven = true;
                     href = PdfLinkAnnotations.ValidateUri(value, token.Offset, options.CssWarnings, baseUri);
                     if (href is { Length: > 1 } && href[0] == PdfLinkAnnotations.FragmentMarker)
                         (fragmentNames ??= new(StringComparer.Ordinal)).Add(href[1..]);
@@ -1411,6 +1421,25 @@ internal static class HtmlDocumentReader
                 // annotation and paints nothing in Chrome's print output, so it changes nothing on paper.
                 else if (name == "img" && attribute is "src" or "alt" or "srcset" or "sizes" or "usemap") { }
                 // Presentational hints for CSS width and height, below every author declaration.
+                else if (name == "img" && attribute == "border")
+                {
+                    if (HtmlPresentationalHints.Border(value, token.Offset) is { } borderHints)
+                        (extraHints ??= []).AddRange(borderHints);
+                }
+                else if (name == "body" && attribute is "bgcolor" or "text")
+                {
+                    var property = attribute == "bgcolor" ? CssProperty.BackgroundColor : CssProperty.Color;
+                    if (HtmlPresentationalHints.Colour(property, value, token.Offset) is { } colourHint)
+                        (extraHints ??= []).Add(colourHint);
+                }
+                else if (name == "hr" && attribute == "noshade") noshade = true;
+                else if (attribute == "popover")
+                {
+                    if (!(name is "source" or "track" or "area" or "embed" || HiddenTag(name) || HideableElement(name)))
+                        throw new FactsPdfException("FPDF1103",
+                            "popover is not supported on html, body, head metadata, table rows, row groups, cells, captions or columns, or wbr.", token.Offset);
+                    hidden = true;
+                }
                 else if (attribute == "width" && HtmlPresentationalHints.Width(name))
                     widthHint = HtmlPresentationalHints.Declaration(CssProperty.Width, attribute, value, token.Offset);
                 else if (attribute == "height" && HtmlPresentationalHints.Height(name))
@@ -1463,7 +1492,6 @@ internal static class HtmlDocumentReader
             }
             if (source == "a")
             {
-                if (!hrefGiven) throw new FactsPdfException("FPDF1103", "a requires a bounded HTTPS or mailto href.", token.Offset);
                 if (AnyFrame(stack, frame => (frame.Source ?? frame.Name) == "a"))
                     throw new FactsPdfException("FPDF1101", "Nested links are not supported.", token.Offset);
                 if (href is not null)
@@ -1528,8 +1556,8 @@ internal static class HtmlDocumentReader
                     ParagraphTag(name), BoxTag(name) || HiddenTag(name) || FormControls.Tag(name),
                     token.Offset, (token as StyledHtmlToken)?.InlineDeclarations ?? default, allowStyling: name != "br",
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
-                    pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : null,
-                    inlineLevel: atomic || blockified, spacingHint: spacingHint);
+                    pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : name == "hr" && noshade ? "hr-noshade" : null,
+                    inlineLevel: atomic || blockified, spacingHint: spacingHint, extraHints: extraHints);
             // The display read ahead must be the one the cascade computes.
             if (displayRead && !(atomic || blockified
                     ? sheets.LastDisplay is "inline-block" or "inline-flex" or "inline-grid"

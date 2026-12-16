@@ -1,37 +1,27 @@
 {
-  "selector.enabled/match": {
+  "wpt/html/semantics/forms/the-select-element/customizable-select/select-text-only.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "Author-styled form controls and state selectors now render; residual subpixel rounding against Chromium's print page height leaves a small anti-aliasing difference on long borders."
+    "reason": "Legacy HTML element and presentational attribute support changes these WPT pages from an explicit refusal to a rendered page whose remaining layout difference is not yet pixel-identical."
   },
-  "selector.invalid/match": {
+  "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-size-empty-001.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "Author-styled form controls and state selectors now render; residual subpixel rounding against Chromium's print page height leaves a small anti-aliasing difference on long borders."
+    "reason": "Legacy HTML element and presentational attribute support changes these WPT pages from an explicit refusal to a rendered page whose remaining layout difference is not yet pixel-identical."
   },
-  "selector.optional/match": {
+  "wpt/css/css-text/line-breaking/line-breaking-atomic-020.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "Author-styled form controls and state selectors now render; residual subpixel rounding against Chromium's print page height leaves a small anti-aliasing difference on long borders."
+    "reason": "Legacy HTML element and presentational attribute support changes these WPT pages from an explicit refusal to a rendered page whose remaining layout difference is not yet pixel-identical."
   },
-  "selector.read-write/match": {
+  "wpt/html/semantics/forms/the-select-element/customizable-select/selectedcontent-color.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "Author-styled form controls and state selectors now render; residual subpixel rounding against Chromium's print page height leaves a small anti-aliasing difference on long borders."
+    "reason": "Legacy HTML element and presentational attribute support changes these WPT pages from an explicit refusal to a rendered page whose remaining layout difference is not yet pixel-identical."
   },
-  "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/number-placeholder-right-aligned.html": {
+  "wpt/html/semantics/popovers/popover-and-svg.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "Number-input and default-state form rendering is now accepted instead of refused; residual print layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/html/rendering/widgets/input-number-text-size.tentative.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Number-input and default-state form rendering is now accepted instead of refused; residual print layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/selectors/is-default-ns-002.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Number-input and default-state form rendering is now accepted instead of refused; residual print layout and anti-aliasing differences remain against Chromium."
+    "reason": "Legacy HTML element and presentational attribute support changes these WPT pages from an explicit refusal to a rendered page whose remaining layout difference is not yet pixel-identical."
   }
 }

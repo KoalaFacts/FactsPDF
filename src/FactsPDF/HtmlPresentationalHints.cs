@@ -58,4 +58,73 @@ internal static class HtmlPresentationalHints
         => Dimension(value, absoluteOnly: true) is { } css
             ? CssDeclaration.Create(CssProperty.BorderSpacing, "cellspacing", css, false, 0, offset)
             : null;
+
+    /// <summary>The CSS colour a legacy HTML colour attribute (bgcolor, text) stands for, or null when
+    /// the value is not a named colour or #rgb/#rrggbb.</summary>
+    internal static string? LegacyColor(string value)
+    {
+        var colour = value.Trim();
+        if (colour.Length == 0) return null;
+        if (colour[0] == '#')
+        {
+            if (colour.Length is not (4 or 7)) return null;
+            foreach (var ch in colour.AsSpan(1))
+                if (!char.IsAsciiHexDigit(ch)) return null;
+            return colour.ToLowerInvariant();
+        }
+        if (CssNamedColors.Hex(colour.ToLowerInvariant()) is { } named) return named;
+        // Chromium also accepts quirky non-hex legacy colour strings: up to three characters are
+        // treated as one hex nibble per component, and four to six characters as pairs of nibbles
+        // (an invalid nibble is zero). The generated text="compat" fixture relies on this (#c000a0).
+        if (colour.Length <= 3)
+        {
+            var r = Nibble(colour[0]);
+            var g = colour.Length > 1 ? Nibble(colour[1]) : 0;
+            var b = colour.Length > 2 ? Nibble(colour[2]) : 0;
+            return $"#{r:x2}{g:x2}{b:x2}";
+        }
+        if (colour.Length <= 6)
+        {
+            var r = (Nibble(colour[0]) << 4) | Nibble(colour[1]);
+            var g = colour.Length > 3 ? (Nibble(colour[2]) << 4) | Nibble(colour[3]) : 0;
+            var b = colour.Length > 5 ? (Nibble(colour[4]) << 4) | Nibble(colour[5]) : 0;
+            return $"#{r:x2}{g:x2}{b:x2}";
+        }
+        return null;
+
+        static int Nibble(char ch) => ch switch
+        {
+            >= '0' and <= '9' => ch - '0',
+            >= 'a' and <= 'f' => ch - 'a' + 10,
+            >= 'A' and <= 'F' => ch - 'A' + 10,
+            _ => 0
+        };
+    }
+
+    /// <summary>A presentational colour hint below every author declaration, or null when HTML ignores the value.</summary>
+    internal static CssDeclaration? Colour(CssProperty property, string value, int offset)
+        => LegacyColor(value) is { } css ? CssDeclaration.Create(property, property == CssProperty.Color ? "color" : "background-color", css, false, 0, offset) : null;
+
+    /// <summary>The border attribute on img maps to solid N-pixel borders in the current text colour.
+    /// Null when the value is ignored; a zero width still declares a solid zero border.</summary>
+    internal static CssDeclaration[]? Border(string value, int offset)
+    {
+        if (Dimension(value, absoluteOnly: true) is not { } css) return null;
+        var width = css.EndsWith("px", StringComparison.Ordinal) ? css : css + "px";
+        return
+        [
+            CssDeclaration.Create(CssProperty.BorderTopWidth, "border-top-width", width, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderRightWidth, "border-right-width", width, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderBottomWidth, "border-bottom-width", width, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderLeftWidth, "border-left-width", width, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderTopStyle, "border-top-style", "solid", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderRightStyle, "border-right-style", "solid", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderBottomStyle, "border-bottom-style", "solid", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderLeftStyle, "border-left-style", "solid", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderTopColor, "border-top-color", "currentcolor", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderRightColor, "border-right-color", "currentcolor", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderBottomColor, "border-bottom-color", "currentcolor", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderLeftColor, "border-left-color", "currentcolor", false, 0, offset),
+        ];
+    }
 }

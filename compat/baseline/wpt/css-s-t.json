@@ -142,7 +142,7 @@
       "message": "Declarative shadow DOM (template shadowrootmode) is not supported."
     },
     "wpt/css/css-shadow/host-in-document-descendant.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-shadow/host-is-006.html": {
       "outcome": "refused",
@@ -7937,17 +7937,15 @@
       "outcome": "differs"
     },
     "wpt/css/css-text/line-breaking/line-breaking-atomic-020.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "outcome": "differs"
     },
     "wpt/css/css-text/line-breaking/line-breaking-atomic-021.html": {
       "outcome": "differs"
     },
     "wpt/css/css-text/line-breaking/line-breaking-atomic-022.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1305",
+      "message": "U+0F08 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/line-breaking/line-breaking-atomic-023.html": {
       "outcome": "refused",
@@ -7956,8 +7954,8 @@
     },
     "wpt/css/css-text/line-breaking/line-breaking-atomic-024.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1305",
+      "message": "U+0F0C needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/line-breaking/line-breaking-atomic-025.html": {
       "outcome": "refused",
@@ -7966,8 +7964,8 @@
     },
     "wpt/css/css-text/line-breaking/line-breaking-atomic-026.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1305",
+      "message": "U+0F12 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/line-breaking/line-breaking-atomic-027.html": {
       "outcome": "refused",
@@ -16561,7 +16559,7 @@
       "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "wpt/css/selectors/selector-structural-pseudo-root.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/selectors/selectors-4/details-open-pseudo-001.html": {
       "outcome": "same"

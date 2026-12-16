@@ -85,8 +85,11 @@ public sealed class HtmlSyntaxLeniencyTests
     }
 
     [TestCase("<p align='center'>A</p>", Description = "a presentational attribute HTML defines")]
-    [TestCase("<p popover>A</p>", Description = "popover hides the element until it is opened")]
     [TestCase("<p border='1'>A</p>")]
     public void DefinedAttributesThatChangeRenderingStillFail(string html)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1103"));
+
+    [Test]
+    public void PopoverHidesTheElementUntilItIsOpened()
+        => Assert.That(Pdf("<p>A</p><p popover>B</p>"), Is.EqualTo(Pdf("<p>A</p>")));
 }

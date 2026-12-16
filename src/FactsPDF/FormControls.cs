@@ -367,14 +367,12 @@ internal static class FormControls
         if (attributes.ContainsKey("multiple") || NonNegativeInteger(attributes.GetValueOrDefault("size")) > 1)
             throw new FactsPdfException("FPDF1103",
                 "A list box (a select with multiple or a size above 1) prints its rows beside a scrollbar whose arrows Chrome draws with a system font, which is not supported; only the closed drop-down select is.", offset);
-        if (selectOptions.Count == 0)
-            throw new FactsPdfException("FPDF1103", "A select without options is not supported yet.", offset);
         CheckUnstyled(box, offset);
         var (_, _, lineHeight, baseline) = ControlFont(style, options, offset);
         var shown = -1;
         for (var i = 0; i < selectOptions.Count; i++) if (selectOptions[i].Selected) shown = i;
         for (var i = 0; shown < 0 && i < selectOptions.Count; i++) if (!selectOptions[i].Disabled) shown = i;
-        if (shown < 0)
+        if (shown < 0 && selectOptions.Count > 0)
             throw new FactsPdfException("FPDF1103", "A select whose options are all disabled, none selected, shows no option, which is not supported.", offset);
         List<TextLines.Glyph>? shownGlyphs = null;
         double widest = 0, shownWidth = 0;

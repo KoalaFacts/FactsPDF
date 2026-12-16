@@ -150,14 +150,15 @@ HTML parser builds them: `body > p`, `html body p`, `:root p` and
 Chrome, where before they silently matched nothing. `meta`, `link` and `base`
 before body content go into the implied `head` instead of failing `FPDF1101`.
 An implied `body` without box declarations adds no box, so unstyled pages render
-unchanged; a repeated or misplaced `html`/`head`/`body` tag with attributes
-fails `FPDF1101` ([exact contract](css-stylesheets.md#implied-html-head-and-body),
+unchanged; a repeated `head` or `html` start tag with attributes fails `FPDF1101`,
+while attributes on a repeated `body` start tag merge into the existing body as
+the HTML parser does ([exact contract](css-stylesheets.md#implied-html-head-and-body),
 `ImpliedDocumentElementTests.cs`). Rows written directly in a `table` (or after
 its `colgroup`, `caption` or `thead`) go into a `tbody` the parser implies, so
 they render exactly like the same rows in an explicit `tbody` and match
-`tbody > tr` selectors. The `html` element's `background-color` is the page
-canvas: Chrome prints it over each whole sheet, margins included, and so does
-FactsPDF (white or transparent paints nothing). With `html{display:flex}` a
+`tbody > tr` selectors. The `html` and `body` background is the page canvas:
+Chrome prints it over the page content area, clipped at the page margins, and so
+does FactsPDF (white or transparent paints nothing). With `html{display:flex}` a
 `body` wider than the page (such as `width:210mm` on A4 with margins) shrinks to
 the page like a flex item, where before it failed `FPDF1302`
 (`ImpliedTableBodyAndCanvasTests.cs`).
@@ -812,10 +813,12 @@ box with Chrome's coordinates relative to the control's origin (`SelectTextareaG
   radius 2px) stroked 1px in opaque #767676, and a 2px chevron in the text colour from
   `(W-13, floor(H/2)-2)` 4px down and up again, 8px wide. The shown option is the last one with `selected`, otherwise
   the first that is not disabled; its label (the `label` attribute or the collapsed text) starts 5px in on the select's
-  baseline. Fails: `multiple` or `size` above 1 (a list box, whose scrollbar arrows Chrome draws with a system font),
-  `disabled`, no option or only disabled ones, `optgroup` and `hr` inside (`FPDF1103`), text or elements other than
-  options with text (`FPDF1101`), option fonts, letter or word spacing or `text-transform` (they change Chrome's width;
-  a universal `font-family` is accepted) and the usual author box styling and `line-height` (`FPDF1201`).
+  baseline. An empty select (no option, or only text directly inside it, which Chrome's "in select" mode ignores)
+  draws the same control 22px wide; unknown start/end tags inside a select are ignored and text inside an option
+  keeps concatenating across them, as in Chrome. Fails: `multiple` or `size` above 1 (a list box, whose scrollbar
+  arrows Chrome draws with a system font), `disabled` or only disabled options, `optgroup` and `hr` inside
+  (`FPDF1103`), option fonts, letter or word spacing or `text-transform` (they change Chrome's width; a universal
+  `font-family` is accepted) and the usual author box styling and `line-height` (`FPDF1201`).
 - **textarea** (13.3333px, `font-family:monospace` from the user-agent sheet, which like `pre` keeps the supplied font):
   `cols * avg` (ceiled to whole px) plus the 15px scrollbar gutter, plus 1px border and 2px padding a side, by `rows`
   lines (20 and 2 by default); painted like the select (1px opaque #767676 border) with Chrome's resize grip (two black
@@ -878,7 +881,9 @@ script or a player would change fails explicitly instead of printing something e
   element inside does not fail, the elements still count toward `MaxElements`). An author `display`
   that shows a `dialog` or `datalist` fails `FPDF1201`, `dialog[open]` (positioned absolutely and centred)
   fails `FPDF1103`, and `audio[controls]` (a player is painted) fails `FPDF1103`. `option` and
-  `optgroup` are accepted inside `datalist` only; elsewhere they still fail `FPDF1102`.
+  `optgroup` are accepted inside `datalist` only; elsewhere in `select` they are refused as above.
+  **`noembed`, `noframes` and a standalone `rp`** are `display:none` in Chrome's user-agent sheet and dropped with
+  their subtree like `datalist` (raw text for the first two, as with scripting enabled).
 - **`details` and `summary`**: `details` is a block and its first `summary` a list item whose
   `list-style: inside disclosure-closed` marker is a triangle (right-pointing while closed, down-pointing
   with `open`, 1.059em wide on the baseline, in the summary's text colour; `list-style:none` removes
@@ -892,8 +897,9 @@ script or a player would change fails explicitly instead of printing something e
   (the content box's own styles) fails `FPDF1203`.
 - **`fieldset`** (margins, padding and border colour come from the user-agent sheet, `UserAgentStyleSheet.cs`; the groove bands are drawn by the paint code) is a block with a 2px `groove` border in `ThreeDFace` (#f0f0f0, outer band darker),
   2px side margins and `0.35em 0.75em 0.625em` padding of the fieldset's own font size; author borders
-  and padding replace them. Its `legend` is not supported (`FPDF1102`): a legend is drawn over the top
-  border, which needs layout this engine does not have.
+  and padding replace them. A `legend` inside a `fieldset` is still not supported (`FPDF1102`): a legend is drawn
+  over the top border, which needs layout this engine does not have. A standalone `legend` prints as a block with
+  Chrome's 2px left and right padding.
 - **`canvas`, `video` and `iframe`** are replaced boxes with nothing to draw: a `canvas` is as large as its
   `width` and `height` attributes (300 by 150 CSS px by default) and keeps that ratio when CSS gives one
   dimension; `video` and `iframe` take `width` and `height` (px or percent) as CSS hints, each
@@ -905,7 +911,13 @@ script or a player would change fails explicitly instead of printing something e
   would draw prints blank. An **`embed`** without `src` prints nothing (with `src` or `type`:
   `FPDF1103`), and an **`object`** prints its fallback content inline (with `data`, `type` or `usemap`:
   `FPDF1103`, since FactsPDF never loads the resource).
-- **`ruby`, `rt` and `rp`** still fail `FPDF1102`: Chrome draws `rt` as a half-size annotation above the base
+- **`center`, `dir`, `listing`, `plaintext`, `xmp`, `strike` and `tt`** print as Chrome's user-agent sheet styles
+  them: `center` is a block whose text is centred; `dir` is a list block with `ul` margins and padding (loose text
+  inside any list is an anonymous block without a marker, and inline children are allowed); `listing`, `plaintext`
+  and `xmp` are blocks in monospace with `white-space:pre` and 1em block margins (`plaintext` consumes the rest of
+  the input as literal text; `xmp` is RAWTEXT up to `</xmp>`); `strike` is `line-through` and `tt` is monospace.
+- **Presentational attributes and `popover`:** `border="N"` on `img` maps to a solid N-pixel border in the current text colour as a presentational hint below author CSS; `bgcolor` and `text` on `body` map to `background-color` and `color` hints (named colours, #rgb/#rrggbb, and Chromium's quirky six-character legacy hex parse, where `text="compat"` is #c000a0); `noshade` on `hr` replaces its two-tone border with a flat gray 1px solid rule and gray background; `popover` on any printable element hides it with its subtree until opened, like `hidden`. A bare `a` without `href` is plain inline text. `cellpadding`, ragged `colspan`/`rowspan` tables, RTL `dir`, `srcdoc` and `srcset` resource selection remain unsupported.
+- **`ruby`, `rt` and `rtc`** still fail `FPDF1102`: Chrome draws `rt` as a half-size annotation above the base
   text and grows the line box and the ruby's width to fit it, which needs inline layout with
   per-segment ascent and width that the line breaker does not have.
 
@@ -945,7 +957,7 @@ charset FactsPDF does not decode (`MetaNameContentTests.cs`).
 
 **Dark colour scheme.** A root `color-scheme` that resolves to dark (`html{color-scheme:dark}`,
 `:root{...}`, the html `style` attribute, or the first valid meta; the root declaration beats the meta, and
-print prefers light so `light dark` stays light) prints as Chrome does: a #121212 canvas over each sheet
+print prefers light so `light dark` stays light) prints as Chrome does: a #121212 canvas over each page content area
 unless the root paints its own, the default text colour CanvasText (white, also what `color:initial` and
 a default border take) and links in LinkText `#9e9eff`; author colours are untouched. It was silently
 dropped before. A dark scheme on any other element (`body`, `div`, `html.x`, a selector list holding
@@ -1962,7 +1974,9 @@ URL (free text, a relative path, a fragment, `http:`, `javascript:`, `file:`) st
 draws its text exactly as an ordinary link looks (blue, underlined, byte-identical
 to that text in a `span`), writes **no** link annotation and reports the same
 `FPDF1103` as a warning at the `<a>`; no unsafe target is ever written to the PDF
-(`LinkHrefFallbackTests.cs`). An `a` without any `href` still fails. Nested anchors,
+(`LinkHrefFallbackTests.cs`). An `a` without any `href` is not a link: it renders
+its content as ordinary inline text (no blue underline, no annotation) in both
+modes. Nested anchors,
 block descendants and general DOM navigation fail. `target` (`_blank`, `_self`,
 `_parent`, `_top` or a name) and hyperlink `rel` types (`noopener`, `noreferrer`,
 `nofollow`, `external`, `sponsored`, `ugc` …) are validated and ignored, since a

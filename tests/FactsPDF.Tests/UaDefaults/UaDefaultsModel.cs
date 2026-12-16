@@ -164,7 +164,7 @@ internal sealed class UaDefaultsModel
             verticalAlign = image.BoxStyle.InlineAlign.Kind.ToString().ToLowerInvariant();
         }
         // Elements the reader reads and drops: a display:none element builds no box.
-        else if (tag is "source" or "track" or "area" or "embed" or "datalist" or "dialog" or "audio")
+        else if (tag is "source" or "track" or "area" or "embed" or "datalist" or "dialog" or "audio" or "noembed" or "noframes" or "rp")
         {
             text = null; display = "none";
         }

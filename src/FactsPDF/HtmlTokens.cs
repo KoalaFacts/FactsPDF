@@ -199,12 +199,18 @@ internal static class HtmlTokens
                 yield return new(HtmlTokenKind.StyleText, html[i..end], false, i);
                 i = end;
             }
-            else if (name is "noscript" or "iframe")
+            else if (name == "plaintext")
+            {
+                // PLAINTEXT consumes the rest of the input as literal text; there is no end tag.
+                if (i < html.Length) yield return new(HtmlTokenKind.Text, html[i..], false, i);
+                i = html.Length;
+            }
+            else if (name is "noscript" or "iframe" or "xmp" or "noembed" or "noframes")
             {
                 // With scripting enabled (as when a browser prints a page) the HTML parser reads
-                // noscript as a raw text element, and iframe always: the content is data up to the
-                // first "</noscript" or "</iframe" followed by a delimiter, never markup, and the
-                // element's content is never rendered.
+                // noscript as a raw text element, and iframe, xmp, noembed and noframes always: the
+                // content is data up to the first matching end tag followed by a delimiter, never
+                // markup. Only xmp renders its (undecoded) text; the others have no box.
                 var end = i;
                 var close = "</" + name;
                 while (true)
@@ -216,6 +222,7 @@ internal static class HtmlTokens
                     if (after < html.Length && (Space(html[after]) || html[after] is '>' or '/')) break;
                     end = after;
                 }
+                if (name == "xmp" && end > i) yield return new(HtmlTokenKind.Text, html[i..end], false, i);
                 i = end;
             }
             else if (rcdata)

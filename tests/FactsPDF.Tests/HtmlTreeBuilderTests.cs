@@ -150,15 +150,18 @@ public sealed class HtmlTreeBuilderTests
         });
     }
 
-    // contenteditable changes line breaking, popover hides the element until shown and autofocus
-    // may print a focus ring, so they still fail; xmlns is accepted only with the HTML namespace.
+    // contenteditable changes line breaking and autofocus may print a focus ring, so they still fail;
+    // xmlns is accepted only with the HTML namespace.
     [TestCase("<p dir=rtl>A</p>")]
-    [TestCase("<p popover>A</p>")]
     [TestCase("<p align=center>A</p>")]
     [TestCase("<html xmlns='http://www.w3.org/2000/svg'><p>A</p></html>")]
     [TestCase("<p xmlns='http://www.w3.org/1999/xhtml'>A</p>")]
     public void AttributesThatChangeThePageStillFail(string html)
         => Assert.That(Fails(html).Code, Is.EqualTo("FPDF1103"));
+
+    [Test]
+    public void PopoverHidesTheElementUntilShown()
+        => Assert.That(Render("<p>A</p><p popover>B</p>"), Is.EqualTo(Render("<p>A</p>")));
 
     // :lang() matches the element's language, its own lang or the nearest ancestor's, as the range
     // itself or the range and a hyphen, ASCII case-insensitively; an empty lang is no language.

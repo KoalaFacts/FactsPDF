@@ -37,7 +37,10 @@ public sealed class MenuElementTests
         Assert.That(Pdf($"<menu>{items}</menu>"), Is.EqualTo(Pdf($"<ul>{items}</ul>")));
     }
 
-    [TestCase("<menu>Loose text</menu>")]
+    [Test]
+    public void LooseTextRendersLikeUl()
+        => Assert.That(Pdf("<menu>Loose text</menu>"), Is.EqualTo(Pdf("<ul>Loose text</ul>")));
+
     [TestCase("<menu href='x'><li>A</li></menu>")]
     public void FailsLikeUl(string html)
     {

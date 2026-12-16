@@ -86,9 +86,17 @@ public sealed class ImpliedDocumentElementTests
             Is.EqualTo("FPDF1002"));
     }
 
-    [TestCase("<html><body><p>A</p></body></html><body class=late><p>B</p></body>")]
+    [Test]
+    public void RepeatedBodyAttributesMergeIntoTheExistingBody()
+    {
+        const string style = "<style>body.late p{color:red}</style>";
+        Assert.That(Pdf(style + "<p>A</p><body class=late><p>B</p></body>"),
+            Is.EqualTo(Pdf(style + "<body class=late><p>A</p><p>B</p></body>")));
+    }
+
+    [TestCase("<html><body><p>A</p></body></html><html lang=en><p>B</p></html>")]
     [TestCase("<p>A</p><html lang=en><p>B</p>")]
-    public void RepeatedDocumentTagsWithAttributesFail(string html)
+    public void RepeatedHtmlAttributesStillFail(string html)
     {
         var error = Assert.Throws<FactsPdfException>(() => Pdf(html))!;
         Assert.That(error.Code, Is.EqualTo("FPDF1101"));

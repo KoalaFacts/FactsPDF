@@ -40,8 +40,8 @@
     },
     "wpt/html/rendering/bindings/the-select-element-0/listbox-option-in-div.html": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A select holds only option elements with text; other content is not supported."
+      "code": "FPDF1103",
+      "message": "A list box (a select with multiple or a size above 1) prints its rows beside a scrollbar whose arrows Chrome draws with a system font, which is not supported; only the closed drop-down select is."
     },
     "wpt/html/rendering/bindings/the-textarea-element-0/cols-default.html": {
       "outcome": "same",
@@ -94,8 +94,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/lists/dir-type.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "Element 'dir' is not supported in this development slice.",
+      "code": "FPDF1103",
+      "message": "Attribute 'type' is not supported.",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/lists/li-type-supported-xhtml.xhtml": {
@@ -615,7 +615,7 @@
     "wpt/html/rendering/non-replaced-elements/the-page/body_text_00ffff.xhtml": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'text' is not supported.",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported.",
       "inert": true
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/img-dim.html": {
@@ -626,7 +626,7 @@
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/img_border_percent.xhtml": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'border' is not supported.",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported.",
       "inert": true
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/input-align-right-1.html": {
@@ -690,9 +690,7 @@
       "message": "The unit 'lh' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-size-empty-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "A select without options is not supported yet."
+      "outcome": "differs"
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-size-empty-002-ref2.html": {
       "outcome": "refused",
@@ -1174,7 +1172,7 @@
       "message": "A stylesheet link requires a non-empty href."
     },
     "wpt/html/semantics/document-metadata/the-link-element/stylesheet-with-base.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/html/semantics/document-metadata/the-style-element/html_style_in_comment.xhtml": {
       "outcome": "differs"
@@ -1397,19 +1395,15 @@
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-size-multiple-new-content.html": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A select holds only option elements with text; other content is not supported.",
+      "code": "FPDF1103",
+      "message": "hr in a select (a separator in its drop-down list) is not supported yet.",
       "inert": true
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-text-only.html": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Text directly inside a select is not supported; put it in an option."
+      "outcome": "differs"
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/selectedcontent-color.html": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "A select holds only option elements with text; other content is not supported."
+      "outcome": "differs"
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/standalone-optgroup-no-shadow-tree.html": {
       "outcome": "refused",
@@ -2019,9 +2013,7 @@
       "inert": true
     },
     "wpt/html/semantics/popovers/popover-and-svg.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'popover' is not supported."
+      "outcome": "differs"
     },
     "wpt/html/semantics/scripting-1/the-template-element/additions-to-the-css-user-agent-style-sheet/css-user-agent-style-sheet-test-001.html": {
       "outcome": "same",

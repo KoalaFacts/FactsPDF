@@ -230,10 +230,13 @@ public sealed class StructuralPseudoClassTests
             Is.EqualTo(new[] { Red, Blue }));
     }
 
-    [TestCase("<p>A</p><body class=x><p>B</p></body>")]
-    [TestCase("<html><head></head><body><div><html lang=en><p>A</p></html></div></body></html>")]
-    public void IgnoredDocumentTagsWithAttributesFail(string html)
-        => Fails("<style>p:first-child{color:red}</style>" + html, "FPDF1101");
+    [Test]
+    public void BodyAttributesMergeButRepeatedHtmlAttributesFail()
+    {
+        Assert.That(Runs("<style>body.x p{color:red}</style><p>A</p><body class=x><p>B</p></body>"),
+            Is.EqualTo(new[] { Red, Red }));
+        Fails("<style>p:first-child{color:red}</style><html><head></head><body><div><html lang=en><p>A</p></html></div></body></html>", "FPDF1101");
+    }
 
     [Test]
     public void EmptyMatchesNoChildElementsOrTextIncludingWhitespaceLikeChrome()

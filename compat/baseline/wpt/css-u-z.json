@@ -1517,8 +1517,8 @@
     },
     "wpt/css/css-ui/appearance-auto-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-auto-details-list-item.html": {
       "outcome": "differs"
@@ -1531,48 +1531,48 @@
     },
     "wpt/css/css-ui/appearance-button-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-checkbox-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-listbox-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-menulist-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-menulist-button-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-menulist-button-002.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-meter-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-progress-bar-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-radio-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-revert-001.tentative.html": {
       "outcome": "refused",
@@ -1582,18 +1582,18 @@
     },
     "wpt/css/css-ui/appearance-searchfield-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-textarea-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/appearance-textfield-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/box-sizing-001.html": {
       "outcome": "refused",
@@ -1960,8 +1960,8 @@
     },
     "wpt/css/css-ui/webkit-appearance-auto-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-auto-input-non-widget-001.html": {
       "outcome": "refused",
@@ -1971,63 +1971,63 @@
     },
     "wpt/css/css-ui/webkit-appearance-button-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-checkbox-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-listbox-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-menulist-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-menulist-button-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-menulist-button-002.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-meter-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-progress-bar-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-radio-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-searchfield-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-textarea-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/webkit-appearance-textfield-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "a requires a bounded HTTPS or mailto href."
+      "code": "FPDF1201",
+      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
     },
     "wpt/css/css-ui/widget-percentage-height-001.html": {
       "outcome": "refused",

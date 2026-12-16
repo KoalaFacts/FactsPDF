@@ -95,6 +95,17 @@
   {"id": "form", "body": "<p>AAA</p><form><p>XXX</p></form><p>BBB</p>", "targets": [{"key": "form#0"}]},
   {"id": "fieldset", "body": "<p>AAA</p><fieldset><p>XXX</p></fieldset><p>BBB</p>", "targets": [{"key": "fieldset#0"}]},
   {"id": "details", "body": "<p>AAA</p><details><summary>XXX</summary>YYY</details><p>BBB</p>", "targets": [{"key": "details#0"}, {"key": "summary#0"}]},
-  {"id": "details-open", "body": "<p>AAA</p><details open><summary>XXX</summary>YYY</details><p>BBB</p>", "targets": [{"key": "details#0"}]}
+  {"id": "details-open", "body": "<p>AAA</p><details open><summary>XXX</summary>YYY</details><p>BBB</p>", "targets": [{"key": "details#0"}]},
+  {"id": "center", "body": "<p>AAA</p><center>XXX</center><p>BBB</p>", "targets": [{"key": "center#0"}]},
+  {"id": "dir", "body": "<p>AAA</p><dir>XXX</dir><p>BBB</p>", "targets": [{"key": "dir#0"}]},
+  {"id": "legend", "body": "<p>AAA</p><legend>XXX</legend><p>BBB</p>", "targets": [{"key": "legend#0"}]},
+  {"id": "listing", "body": "<p>AAA</p><listing>XXX</listing><p>BBB</p>", "targets": [{"key": "listing#0"}]},
+  {"id": "plaintext", "body": "<p>AAA</p><plaintext>XXX</plaintext><p>BBB</p>", "targets": [{"key": "plaintext#0"}]},
+  {"id": "xmp", "body": "<p>AAA</p><xmp>XXX</xmp><p>BBB</p>", "targets": [{"key": "xmp#0"}]},
+  {"id": "strike", "body": "<p>AAA</p><div><strike>XXX</strike></div><p>BBB</p>", "targets": [{"key": "strike#0"}]},
+  {"id": "tt", "body": "<p>AAA</p><div><tt>XXX</tt></div><p>BBB</p>", "targets": [{"key": "tt#0"}]},
+  {"id": "noembed", "body": "<p>AAA</p><noembed>XXX</noembed><p>BBB</p>", "targets": [{"key": "noembed#0"}]},
+  {"id": "noframes", "body": "<p>AAA</p><noframes>XXX</noframes><p>BBB</p>", "targets": [{"key": "noframes#0"}]},
+  {"id": "rp", "body": "<p>AAA</p><rp>XXX</rp><p>BBB</p>", "targets": [{"key": "rp#0"}]}
  ]
 }
