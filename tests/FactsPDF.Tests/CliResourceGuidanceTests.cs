@@ -147,7 +147,7 @@ public sealed class CliResourceGuidanceTests
     [Test]
     public void UnsupportedInputIsNotMisdiagnosedAsMissingResources()
     {
-        const string html = "<marquee>not supported</marquee>";
+        const string html = "<blink>not supported</blink>";
         using var expectedOutput = new MemoryStream();
         var expected = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, expectedOutput));
         var result = Run(["-", "-"], html);

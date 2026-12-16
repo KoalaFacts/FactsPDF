@@ -45,9 +45,8 @@ public sealed class TableRichTests
         var error = Assert.Throws<FactsPdfException>(() => HtmlDocumentReader.ReadTree(over, new(), default))!;
         Assert.That(error.Code, Is.EqualTo("FPDF1101"));
         Assert.That(error.SourceOffset, Is.EqualTo(over.IndexOf("<td>Z", StringComparison.Ordinal)));
-        var underflow = Assert.Throws<FactsPdfException>(() => HtmlDocumentReader.ReadTree(under, new(), default))!;
-        Assert.That(underflow.SourceOffset, Is.EqualTo(under.IndexOf("</tr>", StringComparison.Ordinal)));
-        TableStructureTests.Fails(over, "FPDF1101"); TableStructureTests.Fails(under, "FPDF1101");
+        Assert.That(HtmlDocumentReader.ReadTree(under, new(), default), Is.Not.Null);
+        TableStructureTests.Fails(over, "FPDF1101");
     }
     [Test]
     public void OrderedFlowKeepsParagraphsInsideCellAndAnonymousCellStyle()

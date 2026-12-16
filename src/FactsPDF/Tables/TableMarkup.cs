@@ -186,6 +186,7 @@ internal sealed class TableMarkup(TableNode node)
                 }
                 if (coveredColumns > Node.Columns.Count)
                     throw Invalid("Every table row must cover the table's column count.", offset);
+                var hadCells = coveredColumns > 0;
                 // A short row is padded with anonymous empty cells, as Chrome's table model fills the
                 // missing cells through the table's column count (colspan already counted).
                 while (coveredColumns < Node.Columns.Count)
@@ -195,6 +196,8 @@ internal sealed class TableMarkup(TableNode node)
                     row.Cells.Add(implicitCell);
                     coveredColumns++;
                 }
+                if (!hadCells && !rowFostered)
+                    throw Invalid("Every table row must cover the table's column count.", offset);
                 row = null; rowFostered = false; break;
             case "td": case "th":
                 if (!Node.Style.CollapseBorders && TableSpacing.HideEmptyCells(Cell!.Style) && IsEmpty(Cell))

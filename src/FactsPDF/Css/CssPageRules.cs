@@ -318,14 +318,6 @@ internal sealed class CssPageRules
         var context = rootStyle ?? initial;
 
         var (width, height) = (options.PageWidth, options.PageHeight);
-        // `size: auto` asks for the user agent's default paper: Chrome prints it on the default Letter
-        // sheet rather than the writer's custom page dimensions. An explicitly chosen writer page size
-        // (PdfPageSetup) remains the caller's paper choice.
-        if (size is { Value.Auto: true } && !options.PageSizeExplicit)
-        {
-            width = 612;
-            height = 792;
-        }
         if (size is { Value.Auto: false } declared)
         {
             var value = declared.Value;

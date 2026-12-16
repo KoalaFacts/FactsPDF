@@ -250,7 +250,6 @@ public sealed class TableAutoLayoutTests
         Assert.That(Assert.Throws<FactsPdfException>(() => TableLayoutTests.Layout(html))!.Message, Does.Contain(message));
     }
 
-    [TestCase("<tbody><tr><td>A</td><td>B</td></tr><tr><td>A</td></tr></tbody>")]
     [TestCase("<tbody><tr><td>A</td></tr><tr><td>A</td><td>B</td></tr></tbody>")]
     [TestCase("<thead><tr><th>A</th></tr></thead><tbody><tr><td>A</td><td>B</td></tr></tbody>")]
     [TestCase("<tbody><tr></tr></tbody>")]
