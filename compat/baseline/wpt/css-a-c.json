@@ -1620,10 +1620,10 @@
       "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-backgrounds/background-color-body-propagation-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-backgrounds/background-color-body-propagation-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-backgrounds/background-color-body-propagation-004.html": {
       "outcome": "refused",
@@ -11274,7 +11274,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-cascade/revert-layer-015.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-cascade/revert-val-001.html": {
       "outcome": "refused",
@@ -11362,7 +11362,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/a98rgb-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/a98rgb-004.html": {
       "outcome": "same"
@@ -11633,13 +11633,13 @@
       "outcome": "same"
     },
     "wpt/css/css-color/display-p3-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/display-p3-004.html": {
       "outcome": "same"
     },
     "wpt/css/css-color/display-p3-005.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/display-p3-006.html": {
       "outcome": "same"
@@ -11776,7 +11776,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/lab-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/lab-004.html": {
       "outcome": "same"
@@ -11806,7 +11806,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/lch-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/lch-004.html": {
       "outcome": "same"
@@ -11824,7 +11824,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/lch-009.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/lch-010.html": {
       "outcome": "same"
@@ -11860,7 +11860,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/oklab-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/oklab-004.html": {
       "outcome": "same"
@@ -11899,7 +11899,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/oklch-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/oklch-004.html": {
       "outcome": "same"
@@ -11917,7 +11917,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/oklch-009.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/oklch-010.html": {
       "outcome": "same"
@@ -11943,7 +11943,7 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-color/out-of-gamut-legacy-rgb.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/predefined-001.html": {
       "outcome": "same"
@@ -11985,7 +11985,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/prophoto-rgb-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/prophoto-rgb-004.html": {
       "outcome": "same"
@@ -12000,7 +12000,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/rec2020-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/rec2020-004.html": {
       "outcome": "same"
@@ -12173,7 +12173,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/srgb-linear-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/srgb-linear-004.html": {
       "outcome": "same"
@@ -12527,7 +12527,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/xyz-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/xyz-004.html": {
       "outcome": "same"
@@ -12542,7 +12542,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/xyz-d50-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/xyz-d50-004.html": {
       "outcome": "same"
@@ -12557,7 +12557,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/xyz-d65-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-color/xyz-d65-004.html": {
       "outcome": "same"
@@ -12590,10 +12590,10 @@
       "message": "counter styles supported are decimal, decimal-leading-zero, lower-alpha, lower-latin, upper-alpha, upper-latin, lower-roman, upper-roman, lower-greek, armenian, upper-armenian, lower-armenian, georgian, cjk-decimal, cjk-earthly-branch, cjk-heavenly-stem, hiragana, katakana, hiragana-iroha, katakana-iroha and none."
     },
     "wpt/css/css-conditional/at-media-whitespace-optional-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-conditional/at-media-whitespace-optional-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-conditional/at-supports-001.html": {
       "outcome": "same"

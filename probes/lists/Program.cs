@@ -20,8 +20,7 @@ var errors = new List<object>();
 foreach (var (name, input, settings, expected) in new[]
 {
     // Lists nest past two levels and number from zero or below as in Chrome (wave C13; rendered below);
-    // text directly in a list and ordinals outside -999999..999999 still fail.
-    ("third-level-text", "<ol><li><ul><li><ol>Loose text</ol></li></ul></li></ol>", options, "FPDF1101"),
+    // ordinals outside -999999..999999 still fail.
     ("orphan", "<li>A</li>", options, "FPDF1101"),
     ("attribute", "<ol start='1000000'><li>A</li></ol>", options, "FPDF1103"),
     // list-style-type is now a recognized, bounded property. An unsupported
@@ -47,6 +46,7 @@ var rendered = new List<string>();
 foreach (var (name, input) in new[]
 {
     ("third-level", "<ol><li>A<ul><li>B<ol><li>C<ul><li>D</li></ul></li></ol></li></ul></li></ol>"),
+    ("loose-list-text", "<ol><li><ul><li><ol>Loose text</ol></li></ul></li></ol>"),
     ("zero-start", "<ol start='0'><li>A</li></ol>"),
     ("negative-value", "<ol><li value='-2'>A</li></ol>")
 })

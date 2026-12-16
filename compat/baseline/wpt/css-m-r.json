@@ -5885,7 +5885,7 @@
       "outcome": "same"
     },
     "wpt/css/css-page/basic-pagination-001-print.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-page/basic-pagination-002-print.html": {
       "outcome": "refused",
@@ -5893,13 +5893,13 @@
       "message": "CSS property 'break-before' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-page/basic-pagination-003-print.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-page/basic-pagination-004-print.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-page/basic-pagination-005-print.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-page/body-background-slr-print.html": {
       "outcome": "refused",
@@ -6192,7 +6192,7 @@
       "message": "CSS property 'width' is not supported in a page-margin box; only content, color, font-size, font-weight, font-style and font-family are."
     },
     "wpt/css/css-page/media-queries-001-print.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-page/monolithic-overflow-001-print.html": {
       "outcome": "refused",
@@ -8134,9 +8134,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-pseudo/placeholder-input-number.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "input type 'number' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
+      "outcome": "same"
     },
     "wpt/css/css-pseudo/placeholder-vertical-align.html": {
       "outcome": "refused",
