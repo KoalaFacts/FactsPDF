@@ -381,6 +381,7 @@ distribution remain separate.
 - `@scope (<selector>) { ... }` restricts inner rules to descendants of the scope root; `@property --name { syntax; inherits; initial-value }` makes `var(--name)` fall back to the registered initial value when the custom property is not declared; `@counter-style name { system: cyclic | fixed; symbols: "<string>"; suffix: "<string>"; }` turns a one-symbol custom counter style into the marker for `list-style` and `list-style-type`.
 - `clip-path` clips a report panel, paragraph or heading (and flex/grid items) to a basic shape (`inset()`, `circle()`, `ellipse()`, `polygon()`, `path()`, `xywh()`, `shape()`) and/or geometry box (`border-box`, `padding-box`, `content-box`, `margin-box`, `fill-box`, `stroke-box`, `view-box`) with a real PDF clipping path over the box's background, border, text, markers and descendants. Inline text, list items, table cells, replaced elements and shapes on boxes spanning pages fail `FPDF1201`; `url()` references fail `FPDF1202`; rounded inset/xywh corners and circle radius keywords fail `FPDF1201`.
 - `text-shadow` paints one or more offset copies of a text run's glyphs behind it (default colour `currentcolor`, optional colour before or after the lengths, inherited, `calc()`/`min()`/`max()`/`clamp()` lengths); `0 0` shadows and coloured same-position shadows reproduce Chrome's double-painted antialiasing. Nonzero blur radii and `inset` fail `FPDF1202`.
+- `::first-letter` and `::first-line` (double- or legacy single-colon) paint their `color`, font properties and `background-color` across the first typographic character or first line of a paragraph/heading; `::details-content` does the same for a details' content block. Backgrounds are real filled rectangles behind the run glyph box (font ascent/descent and advance width); other box properties on these style-only pseudo-elements fail `FPDF1201`.
 ### Opaque `rgb()` and `rgba(…,1)` colours (source-only)
 
 Controlled report templates can use opaque `rgb(35, 68, 107)`, `rgb(35 68 107)` and `rgba(35,68,107,1)` for text, backgrounds and solid borders, and hex with a fully opaque alpha (`#23446bff`, `#abcf`) wherever hex is accepted (`OpaqueAlphaHexColorTests.cs`). These produce the same painted PDF as matching hex colours; gradients still fail explicitly.
@@ -904,7 +905,8 @@ script or a player would change fails explicitly instead of printing something e
   summary of its user-agent shadow tree, Chrome's en-US label "Details" after the marker, which author
   rules never match and which inherits from the details. `details::before` precedes the summary and
   `details::after` follows the content block; both show while the details is closed. `::details-content`
-  (the content box's own styles) fails `FPDF1203`.
+  applies its colour, font properties and background colour to the content child after the summary
+  (other box properties fail `FPDF1201`).
 - **`fieldset`** (margins, padding and border colour come from the user-agent sheet, `UserAgentStyleSheet.cs`; the groove bands are drawn by the paint code) is a block with a 2px `groove` border in `ThreeDFace` (#f0f0f0, outer band darker),
   2px side margins and `0.35em 0.75em 0.625em` padding of the fieldset's own font size; author borders
   and padding replace them. A `legend` inside a `fieldset` is still not supported (`FPDF1102`): a legend is drawn

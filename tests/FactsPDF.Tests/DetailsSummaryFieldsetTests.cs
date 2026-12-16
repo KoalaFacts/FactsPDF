@@ -147,7 +147,7 @@ public sealed class DetailsSummaryFieldsetTests
     [TestCase("<details><summary>S</summary></details>x<details><summary dir=rtl>S</summary></details>", "FPDF1103")]
     [TestCase("<details dir=rtl><summary>S</summary></details>", "FPDF1103")]
     // The content box's own styles (and content-visibility, which can show a closed details' content) are not modelled.
-    [TestCase("<style>details::details-content{padding:4pt}</style><details open><summary>S</summary>C</details>", "FPDF1203")]
+    [TestCase("<style>details::details-content{padding:4pt}</style><details open><summary>S</summary>C</details>", "FPDF1201")]
     [TestCase("<style>details[open]::details-content::before{content:'x'}</style><details><summary>S</summary></details>", "FPDF1203")]
     public void AMarkerOrAttributeThatIsNotSupportedFails(string html, string code)
         => Assert.That(Fails(html).Code, Is.EqualTo(code));

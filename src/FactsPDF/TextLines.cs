@@ -262,7 +262,7 @@ internal static class TextLines
                     var shadowStyle = first.Style with
                     {
                         Color = shadow.Color, TextFillColor = null, Decoration = TextDecoration.None,
-                        DecorationColor = null, LinkUri = null, TextShadows = null
+                        DecorationColor = null, LinkUri = null, TextShadows = null, TextBackground = null
                     };
                     target.Add(new PlacedText(text, x + shadow.X, runBaseline - shadow.Y, shadowStyle, first.Font, width));
                 }

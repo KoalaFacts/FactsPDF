@@ -430,6 +430,10 @@ internal static class CssSelectorParser
             if (!function && double_ && name == "marker") return CssPseudoElement.Marker;
             // ::placeholder and its WebKit spelling style the placeholder text and background of a form control.
             if (!function && double_ && name is "placeholder" or "-webkit-input-placeholder") return CssPseudoElement.Placeholder;
+            // The legacy single-colon spellings are the same pseudo-elements as the double-colon forms.
+            if (!function && name == "first-letter") return CssPseudoElement.FirstLetter;
+            if (!function && name == "first-line") return CssPseudoElement.FirstLine;
+            if (!function && double_ && name == "details-content") return CssPseudoElement.DetailsContent;
             if (function)
             {
                 if (!ValidFunctionalPseudoElement(name, (CssFunctionComponent)item, depth, inHas))
@@ -441,8 +445,6 @@ internal static class CssSelectorParser
             if (!double_ && !(name is "first-line" or "first-letter")) throw Invalid("Unknown pseudo-class.", colon);
             friendly = name.StartsWith("-webkit-", StringComparison.Ordinal) || PseudoClassFriendlyElements.Contains(name);
             chainablePseudoElement = name is "slotted" or "part" or "details-content";
-            // ::details-content is the box that holds a details' content: its styles would paint and lay out.
-            if (name is "first-line" or "first-letter" or "details-content") unsupportedPseudoElement = name;
             return CssPseudoElement.None;
         }
 

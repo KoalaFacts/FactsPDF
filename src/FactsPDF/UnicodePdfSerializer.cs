@@ -316,6 +316,18 @@ internal static class UnicodePdfSerializer
                     {
                         var run = pages[i].Runs[runIndex];
                         runClipping?.Enter(content, runIndex);
+            if (run.Style.TextBackground is { IsInvisible: false } runBackground && run.Width > 0)
+            {
+                if (marks is not null) marks.Artifact(content);
+                var ascent = (run.Font?.Ascent1000 ?? 800) / 1000 * run.Style.FontSize;
+                var descent = (run.Font?.Descent1000 ?? -200) / 1000 * run.Style.FontSize;
+                var backgroundHeight = ascent - descent;
+                if (backgroundHeight > 0)
+                    alpha.BeginPaint(content, runBackground).AppendInvariant(runBackground.R, Number).Append(' ')
+                        .AppendInvariant(runBackground.G, Number).Append(' ').AppendInvariant(runBackground.B, Number).Append(" rg ")
+                        .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline + descent, Number).Append(' ')
+                        .AppendInvariant(run.Width, Number).Append(' ').AppendInvariant(backgroundHeight, Number).Append(" re f Q\n");
+            }
                         var use = run.Font is null ? null : byFont[run.Font.Program]; var color = run.Style.TextFillColor ?? run.Style.Color;
                         var fakeBold = run.Font?.SyntheticBold == true; var fakeItalic = run.Font?.SyntheticItalic == true;
                         if (color.IsInvisible)
@@ -445,6 +457,17 @@ internal static class UnicodePdfSerializer
         foreach (var run in view.Runs)
         {
             runClipping?.Enter(content, runIndex++);
+            if (run.Style.TextBackground is { IsInvisible: false } runBackground && run.Width > 0)
+            {
+                var ascent = (run.Font?.Ascent1000 ?? 800) / 1000 * run.Style.FontSize;
+                var descent = (run.Font?.Descent1000 ?? -200) / 1000 * run.Style.FontSize;
+                var backgroundHeight = ascent - descent;
+                if (backgroundHeight > 0)
+                    alpha.BeginPaint(content, runBackground).AppendInvariant(runBackground.R, Number).Append(' ')
+                        .AppendInvariant(runBackground.G, Number).Append(' ').AppendInvariant(runBackground.B, Number).Append(" rg ")
+                        .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline + descent, Number).Append(' ')
+                        .AppendInvariant(run.Width, Number).Append(' ').AppendInvariant(backgroundHeight, Number).Append(" re f Q\n");
+            }
             var use = run.Font is null ? null : byFont[run.Font.Program]; var color = run.Style.TextFillColor ?? run.Style.Color;
             var fakeBold = run.Font?.SyntheticBold == true; var fakeItalic = run.Font?.SyntheticItalic == true;
             if (color.IsInvisible)

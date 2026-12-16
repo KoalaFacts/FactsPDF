@@ -185,6 +185,8 @@ internal sealed record TextStyle
     // text-justify: auto and inter-word justify at spaces; none leaves ragged; inter-character spreads all glyphs.
     public TextJustifyKind TextJustify { get; set; }
     public TextShadow[]? TextShadows { get; set; }
+    // Inline text background rectangle painted behind a run (::first-letter / ::first-line / ::details-content).
+    public Rgb? TextBackground { get; set; }
     public TextTransform Transform { get; set; }
     /// <summary>The case rules text-transform follows: the language (lang) of the element, set only on text that transforms.</summary>
     public CaseLanguage CaseLanguage { get; set; }

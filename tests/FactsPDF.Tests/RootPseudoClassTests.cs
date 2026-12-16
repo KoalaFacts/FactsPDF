@@ -109,8 +109,6 @@ public sealed class RootPseudoClassTests
             Is.EqualTo(Pdf(Document("body > p:first-of-type{color:#1f4e79}"))));
     }
 
-    [TestCase("::first-line{color:red}", "The ::first-line pseudo-element is not supported")]
-    [TestCase(":root::first-line{color:red}", "The ::first-line pseudo-element is not supported")]
     [TestCase(": root{color:red}", "Expected a pseudo-class name after ':'.")]
     [TestCase(":root(){color:red}", "Unknown pseudo-class ':root()'.")]
     [TestCase(":rooted{color:red}", "Unknown pseudo-class ':rooted'.")]
