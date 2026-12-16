@@ -254,6 +254,19 @@ internal static class TextLines
                 RunKind.Marker => RunOwner.Marker(first.SourceOffset),
                 _ => first.SourceOffset,
             };
+            if (first.Style.TextShadows is { Length: > 0 } textShadows)
+            {
+                // Shadows paint behind the glyphs at their offset; CSS y grows downward while PDF baselines grow upward.
+                foreach (var shadow in textShadows)
+                {
+                    var shadowStyle = first.Style with
+                    {
+                        Color = shadow.Color, TextFillColor = null, Decoration = TextDecoration.None,
+                        DecorationColor = null, LinkUri = null, TextShadows = null
+                    };
+                    target.Add(new PlacedText(text, x + shadow.X, runBaseline - shadow.Y, shadowStyle, first.Font, width));
+                }
+            }
             target.Add(sourceOffset >= 0 && (first.Style.Decoration != TextDecoration.None || first.Style.LinkUri is not null)
                 ? new LocatedText(text, x, runBaseline, first.Style, first.Font, width, sourceOffset, owner)
                 : owner == RunOwner.Unowned ? new PlacedText(text, x, runBaseline, first.Style, first.Font, width)

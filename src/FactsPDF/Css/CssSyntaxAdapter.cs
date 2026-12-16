@@ -200,6 +200,14 @@ internal static class CssSyntaxAdapter
                         budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
                     continue;
                 }
+                if (name == "text-shadow")
+                {
+                    var shadowValue = CssEffects.CompileTextShadow(node);
+                    if (shadowValue == "revert-layer") budget.UsesRevertLayer = true;
+                    output.Add(CssDeclaration.Create(property, name, shadowValue, node.Important,
+                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    continue;
+                }
                 // clip-path basic shapes and geometry boxes; the parsed source is resolved per element once
                 // its font sizes are known and against the border box at layout time.
                 if (name == "clip-path")
@@ -1372,7 +1380,7 @@ internal static class CssSyntaxAdapter
         // float places nothing beside the line boxes (W19 keeps it to none). position, the box
         // offsets, z-index and clear are compiled below.
         "float" => "none",
-        "text-shadow" or "filter" or "background-image" => "none",
+        "filter" or "background-image" => "none",
         // Compositing and clipping resets: nothing is blended, isolated or clipped.
         "backdrop-filter" => "none",
         "mix-blend-mode" => "normal",
@@ -1572,7 +1580,7 @@ internal static class CssSyntaxAdapter
         "grid-template-rows", "grid-template-areas", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow",
         "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end",
         "column-count", "column-width", "column-rule-width", "column-rule-style", "column-rule-color", "column-span", "column-fill",
-        "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
+        "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color", "text-shadow",
         "text-decoration-style", "text-decoration-thickness", "text-underline-offset", "border-top-left-radius",
         "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius", "margin-top",
         "margin-bottom", "margin-left", "margin-right", "break-before", "break-after", "break-inside", "width",
@@ -2458,7 +2466,7 @@ internal static class CssSyntaxAdapter
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
         "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
-        "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify, "clip-path" => CssProperty.ClipPath,
+        "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify, "text-shadow" => CssProperty.TextShadow, "clip-path" => CssProperty.ClipPath,
         "border-collapse" => CssProperty.BorderCollapse,
         "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "empty-cells" => CssProperty.EmptyCells,
         "orphans" => CssProperty.Orphans, "widows" => CssProperty.Widows,

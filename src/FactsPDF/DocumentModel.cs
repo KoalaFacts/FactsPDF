@@ -8,6 +8,9 @@ internal enum TextJustifyKind : byte { Auto, None, InterWord, InterCharacter }
 internal enum CellVerticalAlign { Top, Middle, Bottom, DefaultMiddle }
 [Flags]
 internal enum TextDecoration { None = 0, Underline = 1, LineThrough = 2, Overline = 4 }
+
+// One text-shadow layer with its resolved colour; offsets are page points (positive x right, positive y down).
+internal readonly record struct TextShadow(double X, double Y, Rgb Color);
 internal static class TextDecorationCommands
 {
     internal static int Count(TextDecoration decoration) =>
@@ -181,6 +184,7 @@ internal sealed record TextStyle
     public double WordSpacing { get; set; }
     // text-justify: auto and inter-word justify at spaces; none leaves ragged; inter-character spreads all glyphs.
     public TextJustifyKind TextJustify { get; set; }
+    public TextShadow[]? TextShadows { get; set; }
     public TextTransform Transform { get; set; }
     /// <summary>The case rules text-transform follows: the language (lang) of the element, set only on text that transforms.</summary>
     public CaseLanguage CaseLanguage { get; set; }

@@ -21738,9 +21738,7 @@
       "inert": true
     },
     "css.text-shadow/flex-item__shadow": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/grid-item__generic": {
       "outcome": "same",
@@ -21751,9 +21749,7 @@
       "inert": true
     },
     "css.text-shadow/grid-item__shadow": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inherited__generic": {
       "outcome": "same",
@@ -21764,19 +21760,13 @@
       "inert": true
     },
     "css.text-shadow/inherited__shadow": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__generic__calc-8px-4px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__generic__clamp-4px-12px-24px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__generic__inherit": {
       "outcome": "same",
@@ -21787,14 +21777,10 @@
       "inert": true
     },
     "css.text-shadow/inline__generic__max-8px-16px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__generic__min-12px-24px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__generic__revert": {
       "outcome": "same",
@@ -21817,40 +21803,28 @@
       "inert": true
     },
     "css.text-shadow/inline__shadow__0px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__shadow__0px-0px-0px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__shadow__0px-0px-inset": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values.",
+      "message": "text-shadow does not take inset.",
       "inert": true
     },
     "css.text-shadow/inline__shadow__12px-12px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__shadow__2pt-2pt": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__shadow__4px--4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/inline__shadow__c02040-0px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/list-item__generic": {
       "outcome": "same",
@@ -21861,9 +21835,7 @@
       "inert": true
     },
     "css.text-shadow/list-item__shadow": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/overridden__generic": {
       "outcome": "same",
@@ -21874,9 +21846,7 @@
       "inert": true
     },
     "css.text-shadow/overridden__shadow": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/page-break__generic": {
       "outcome": "same",
@@ -21887,9 +21857,7 @@
       "inert": true
     },
     "css.text-shadow/page-break__shadow": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-shadow/page__generic": {
       "outcome": "refused",
@@ -21919,9 +21887,7 @@
       "inert": true
     },
     "css.text-shadow/replaced__shadow": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-shadow/table-cell__generic": {
@@ -21933,9 +21899,7 @@
       "inert": true
     },
     "css.text-shadow/table-cell__shadow": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-size-adjust/block__auto__auto": {
       "outcome": "same",

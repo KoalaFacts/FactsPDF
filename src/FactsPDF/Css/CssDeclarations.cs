@@ -2,7 +2,7 @@ namespace FactsPDF;
 
 internal enum CssProperty
 {
-    FontSize, FontWeight, FontStyle, Color, TextFillColor, LineHeight, TextAlign, MarginTop, MarginBottom, BreakBefore, BreakAfter, TextDecoration,
+    FontSize, FontWeight, FontStyle, Color, TextFillColor, TextShadow, LineHeight, TextAlign, MarginTop, MarginBottom, BreakBefore, BreakAfter, TextDecoration,
     WhiteSpaceCollapse, TextWrapMode, OverflowWrap, TextIndent, LetterSpacing, WordSpacing, TextTransform, Width, PaddingTop, PaddingRight, PaddingBottom, PaddingLeft, BackgroundColor,
     BorderTopWidth, BorderRightWidth, BorderBottomWidth, BorderLeftWidth,
     BorderTopStyle, BorderRightStyle, BorderBottomStyle, BorderLeftStyle,
@@ -280,12 +280,18 @@ internal static class CssDeclarations
                 style.Color = parent.Color;
                 return style;
             }
+            if (property == CssProperty.TextShadow)
+            {
+                style.TextShadows = CssEffects.ParseTextShadows(declaration.Value, declaration.Offset,
+                    rootFontSize, style.FontSize, style.Color);
+                return style;
+            }
             InlineCss.Apply(style, declaration.Name, declaration.Value, paragraph, inline: false, declaration.Offset);
             // A decoration propagates: a descendant's value adds to the ancestors' lines and never removes them.
             if (property == CssProperty.TextDecoration) style.Decoration |= parent.Decoration;
             return style;
         }
-        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.Color or CssProperty.TextFillColor or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.TextJustify or CssProperty.BorderCollapse
+        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.Color or CssProperty.TextFillColor or CssProperty.TextShadow or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.TextJustify or CssProperty.BorderCollapse
             or CssProperty.Orphans or CssProperty.Widows or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells;
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
@@ -301,6 +307,7 @@ internal static class CssDeclarations
             case CssProperty.TextRendering: style.Shaping = (byte)((style.Shaping & ~TextShaping.OptimizeSpeed) | (source.Shaping & TextShaping.OptimizeSpeed)); break;
             case CssProperty.Color: style.Color = source.Color; break;
             case CssProperty.TextFillColor: style.TextFillColor = source.TextFillColor; break;
+            case CssProperty.TextShadow: style.TextShadows = source.TextShadows; break;
             case CssProperty.LineHeight: style.LineHeight = source.LineHeight; style.AbsoluteLineHeight = source.AbsoluteLineHeight; break;
             case CssProperty.TextAlign: style.Alignment = source.Alignment; break;
             case CssProperty.TextAlignLast: style.LastLineAlignment = source.LastLineAlignment; break;

@@ -133,7 +133,6 @@ public sealed class InitialValueNoOpTests
     [TestCase("opacity:0.5 0.5")]
     [TestCase("opacity:visible")]
     [TestCase("box-shadow:0 0 2pt #000")]
-    [TestCase("text-shadow:1px 1px #ccc")]
     [TestCase("transform:perspective(-1px)")]
     [TestCase("filter:grayscale(1)")]
     [TestCase("background-image:url(a.png)")]

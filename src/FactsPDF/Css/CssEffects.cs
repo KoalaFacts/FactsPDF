@@ -524,6 +524,80 @@ internal static class CssEffects
         return shadows.Count == 0 ? null : [.. shadows];
     }
 
+    /// <summary>The normalised value of a text-shadow declaration: none, a CSS-wide keyword, or
+    /// comma-separated layers of horizontal and vertical offsets (blur must be zero) and a colour.</summary>
+    internal static string CompileTextShadow(CssDeclarationNode node)
+    {
+        var components = Components(node.Values);
+        if (WideKeyword(components) is { } keyword) return keyword;
+        if (components.Count == 1 && components[0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } none }
+            && none.Value.Equals("none", StringComparison.OrdinalIgnoreCase))
+            return "none";
+        var text = new StringBuilder();
+        var layer = new List<CssSyntaxToken>();
+        void Flush(int at)
+        {
+            if (layer.Count == 0) throw new FactsPdfException(Invalid, "text-shadow has an empty layer.", at);
+            string? color = null; var lengths = new List<string>(3); var lengthsDone = false;
+            foreach (var token in layer)
+            {
+                var term = Term(token);
+                if (token.Kind == CssSyntaxTokenKind.Ident && term == "inset")
+                    throw new FactsPdfException(Invalid, "text-shadow does not take inset.", token.Span.Start);
+                if (token.Kind is CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Dimension && !lengthsDone)
+                {
+                    if (token.Kind == CssSyntaxTokenKind.Number && !CssBoxValues.IsExactlyUnitlessZero(term))
+                        throw new FactsPdfException(Invalid, "text-shadow lengths need a unit (or are 0).", token.Span.Start);
+                    lengths.Add(token.Kind == CssSyntaxTokenKind.Number ? "0" : term);
+                    continue;
+                }
+                if (lengths.Count > 0) lengthsDone = true;
+                if (color is null && token.Kind is CssSyntaxTokenKind.Hash or CssSyntaxTokenKind.Ident)
+                {
+                    if (term != "currentcolor") _ = InlineCss.Color(term, token.Span.Start);
+                    color = term;
+                    continue;
+                }
+                throw new FactsPdfException(Invalid, "text-shadow layers take two or three lengths and a colour.", token.Span.Start);
+            }
+            if (lengths.Count is < 2 or > 3)
+                throw new FactsPdfException(Invalid, "text-shadow layers take two or three lengths.", layer[0].Span.Start);
+            for (var i = 0; i < lengths.Count; i++) _ = SignedLength(lengths[i], layer[0].Span.Start, 16, 16);
+            if (lengths.Count == 3 && SignedLength(lengths[2], layer[0].Span.Start, 16, 16) != 0)
+                throw new FactsPdfException(Invalid,
+                    "A blurred text-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur.", layer[0].Span.Start);
+            if (text.Length > 0) text.Append(',');
+            text.Append(lengths[0]).Append(' ').Append(lengths[1]).Append(' ').Append(color ?? "currentcolor");
+            layer.Clear();
+        }
+        foreach (var component in components)
+        {
+            if (component is not CssTokenComponent { Token: var token })
+                throw new FactsPdfException(Invalid, "text-shadow supports lengths and colours only.", component.Span.Start);
+            if (token.Kind == CssSyntaxTokenKind.Comma) { Flush(token.Span.Start); continue; }
+            layer.Add(token);
+        }
+        Flush(node.Span.Start);
+        return text.ToString();
+    }
+
+    internal static TextShadow[]? ParseTextShadows(string value, int offset, double rootFontSize, double elementFontSize, Rgb elementColor)
+    {
+        if (value == "none") return null;
+        var layers = value.Split(',');
+        var shadows = new List<TextShadow>(layers.Length);
+        foreach (var layer in layers)
+        {
+            var terms = layer.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (terms.Length != 3) throw new FactsPdfException(Invalid, "Invalid compiled text-shadow.", offset);
+            var color = terms[2] == "currentcolor" ? elementColor : InlineCss.Color(terms[2], offset);
+            if (color.IsInvisible) continue;
+            shadows.Add(new TextShadow(SignedLength(terms[0], offset, rootFontSize, elementFontSize),
+                SignedLength(terms[1], offset, rootFontSize, elementFontSize), color));
+        }
+        return shadows.Count == 0 ? null : [.. shadows];
+    }
+
     private static double SignedLength(string term, int offset, double rootFontSize, double elementFontSize)
     {
         var negative = term.StartsWith('-');
