@@ -215,10 +215,9 @@ def main():
     else: raise AssertionError('Inspector accepted displaced body')
     errors = []
     for mode, command in [('cli', [args.dotnet, args.cli_dll]), ('native', [args.native_cli])]:
-        # Deep nesting and zero/negative ordinals render now (wave C13, rendered by the API probe); text
-        # directly in a list and ordinals outside -999999..999999 still fail.
-        for name, html, code in [('third-level-text', '<ol><li><ul><li><ol>Loose text</ol></li></ul></li></ol>', 'FPDF1101'),
-                                ('attribute', '<ol start="1000000"><li>A</li></ol>', 'FPDF1103'),
+        # Deep nesting, loose text in lists and zero/negative ordinals render now (rendered by the API probe);
+        # ordinals outside -999999..999999 still fail.
+        for name, html, code in [('attribute', '<ol start="1000000"><li>A</li></ol>', 'FPDF1103'),
                                 ('marker-style', '<style>@font-face{font-family:W;src:url(w.woff2)}</style><ol><li style="font-family:W"><p style="font-family:serif">A</p></li></ol>', 'FPDF1508')]:
             input_path = out / f'{mode}-{name}.html'; input_path.write_text(html)
             for destination in ['stdout', 'existing', 'new']:
