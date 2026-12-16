@@ -25,9 +25,8 @@ export const listAscii = {
   text: '1. First Nested 0. Third 2. Second', pages: 2, fonts: false,
 };
 export const listErrors = [
-  // Deep nesting and zero/negative ordinals are valid now (C13); text directly in a list and ordinals
-  // outside -999999..999999 still fail.
-  { name: 'lists-third-level-text', html: '<ol><li><ul><li><ol>Loose text</ol></li></ul></li></ol>', code: 'FPDF1101' },
+  // Deep nesting, loose text in lists and zero/negative ordinals are valid now (C13);
+  // ordinals outside -999999..999999 still fail.
   { name: 'lists-attribute', html: '<ol start="1000000"><li>A</li></ol>', code: 'FPDF1103' },
   { name: 'lists-marker-style', html: '<style>@font-face{font-family:W;src:url(w.woff2)}</style><ol><li style="font-family:W"><p style="font-family:serif">A</p></li></ol>', code: 'FPDF1508' },
 ];
