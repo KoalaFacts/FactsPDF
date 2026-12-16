@@ -45,6 +45,8 @@ internal sealed class TableMarkup(TableNode node)
     internal bool EmptyTable { get; private set; }
     private bool rowFostered;
     internal void MarkFoster() => rowFostered = true;
+    private TextStyle? rowStyle;
+    private BoxStyle? rowBox;
 
     /// <summary>The columns a cell may still span: the rest of the row's columns, or of <see cref="MaxColumns"/> while the first row sets the count.</summary>
     internal int RemainingColumns => (countingColumns ? MaxColumns : Node.Columns.Count) - coveredColumns;
@@ -118,6 +120,8 @@ internal sealed class TableMarkup(TableNode node)
                 phase = sawFooter ? Phase.Body : Phase.Footer; break;
             case "tr":
                 coveredColumns = 0;
+                rowStyle = style;
+                rowBox = box;
                 rowBackground = box.BackgroundColor;
                 row = new(phase == Phase.Header, offset, box.AvoidBreakInside)
                 {
@@ -180,8 +184,17 @@ internal sealed class TableMarkup(TableNode node)
                     for (var i = 0; i < coveredColumns; i++) Node.Columns.Add(new(null, row!.SourceOffset));
                     countingColumns = false;
                 }
-                if (coveredColumns != Node.Columns.Count)
+                if (coveredColumns > Node.Columns.Count)
                     throw Invalid("Every table row must cover the table's column count.", offset);
+                // A short row is padded with anonymous empty cells, as Chrome's table model fills the
+                // missing cells through the table's column count (colspan already counted).
+                while (coveredColumns < Node.Columns.Count)
+                {
+                    var implicitCell = new TableCell(rowStyle ?? Node.Style, rowBox ?? BoxStyle.Initial, row!.SourceOffset, 1);
+                    implicitCell.Contents.Add(new TableCellText(new Paragraph(implicitCell.Style, implicitCell.SourceOffset)));
+                    row.Cells.Add(implicitCell);
+                    coveredColumns++;
+                }
                 row = null; rowFostered = false; break;
             case "td": case "th":
                 if (!Node.Style.CollapseBorders && TableSpacing.HideEmptyCells(Cell!.Style) && IsEmpty(Cell))

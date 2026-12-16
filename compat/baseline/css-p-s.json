@@ -30530,11 +30530,10 @@
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "@page size takes auto, one or two lengths, or a page-size keyword (A5, A4, A3, B5, B4, JIS-B5, JIS-B4, letter, legal, ledger) with or without portrait or landscape.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "css.size/page__width-height": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.size/replaced__generic": {
       "outcome": "refused",

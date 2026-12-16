@@ -223,9 +223,7 @@
       "blocked": "FPDF1102"
     },
     "attr.colspan/td": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Every table row must cover the table's column count."
+      "outcome": "same"
     },
     "attr.command/button": {
       "outcome": "same",

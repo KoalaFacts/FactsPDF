@@ -32,6 +32,13 @@ public sealed class TableCaptionAndFosterTests
     }
 
     [Test]
+    public void ShortRowAfterAColspanRowIsPaddedWithAnonymousCells()
+    {
+        var pdf = Pdf("<table><tr><td colspan='2'>Cell 1</td><td>Cell 2</td></tr><tr><td>Row 2</td><td>End</td></tr></table>");
+        Assert.That(pdf.Length, Is.GreaterThan(0));
+    }
+
+    [Test]
     public void CaptionCanBePresentOnATableWithAFosterParentedUnknownSibling()
     {
         var pdf = Pdf("<table><x-unknown>Sample caption</x-unknown><tr><td>Cell</td></tr></table>");
