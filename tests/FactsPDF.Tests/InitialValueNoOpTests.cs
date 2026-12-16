@@ -143,7 +143,6 @@ public sealed class InitialValueNoOpTests
     [TestCase("position:")]
     [TestCase("mix-blend-mode:multiply")]
     [TestCase("isolation:isolate")]
-    [TestCase("clip-path:circle(50%)")]
     [TestCase("backdrop-filter:blur(4px)")]
     [TestCase("font-feature-settings:'tnum'")]
     [TestCase("-webkit-font-feature-settings:'liga' 0")]

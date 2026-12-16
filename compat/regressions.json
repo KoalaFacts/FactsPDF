@@ -1,1 +1,12 @@
-{}
+{
+  "css.clip-path/block__basic-shape-geometry-box__border-box": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "clip-path basic shapes now clip the box; the padding-box edge differs from Chromium by its 1/64 CSS px layout-unit quantisation of padding and line-height, and the border-box control keeps that padding-box clip."
+  },
+  "css.clip-path/block__basic-shape-geometry-box__padding-box": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "clip-path basic shapes now clip the box; the padding-box edge differs from Chromium by its 1/64 CSS px layout-unit quantisation of padding and line-height, and the border-box control keeps that padding-box clip."
+  }
+}

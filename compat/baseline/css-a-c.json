@@ -32179,291 +32179,264 @@
       "inert": true
     },
     "css.clip-path/block__basic-shape-geometry-box__border-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "differs",
+      "blocked": "differs"
     },
     "css.clip-path/block__basic-shape-geometry-box__circle-40": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/block__basic-shape-geometry-box__content-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.clip-path/block__basic-shape-geometry-box__fill-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/block__basic-shape-geometry-box__half-border-box": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path supports none, a basic shape (inset, circle, ellipse, polygon, path, xywh, shape) and an optional geometry box.",
       "inert": true
     },
     "css.clip-path/block__basic-shape-geometry-box__inset-4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/block__basic-shape-geometry-box__inset-4px-content-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/block__basic-shape-geometry-box__margin-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/block__basic-shape-geometry-box__padding-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "css.clip-path/block__basic-shape-geometry-box__stroke-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/block__basic-shape-geometry-box__view-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/block__clip-source__url-sample.png": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/block__generic__inherit": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/block__generic__initial": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/block__generic__revert": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/block__generic__revert-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/block__generic__unset": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/block__generic__var---compat-v": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'clip-path: url(\"sample.png\")' after var() substitution: clip-path supports only none: the report renderer does not implement other values.",
+      "message": "'clip-path: url(\"sample.png\")' after var() substitution: clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/block__none__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/flex-item__basic-shape-geometry-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/flex-item__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/flex-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/flex-item__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/grid-item__basic-shape-geometry-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/grid-item__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/grid-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/grid-item__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/inherited__basic-shape-geometry-box": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.clip-path/inherited__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/inherited__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/inherited__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/inline__basic-shape-geometry-box": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "css.clip-path/inline__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/inline__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/list-item__basic-shape-geometry-box": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "css.clip-path/list-item__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/list-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/list-item__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/overridden__basic-shape-geometry-box": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "blocked": "FPDF1202"
     },
     "css.clip-path/overridden__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/overridden__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/overridden__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/page-break__basic-shape-geometry-box": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clip-path on a box spanning pages is not supported; keep the clipped box on one page."
     },
     "css.clip-path/page-break__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/page-break__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/page-break__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -32495,51 +32468,51 @@
     },
     "css.clip-path/replaced__basic-shape-geometry-box": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "css.clip-path/replaced__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/replaced__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/table-cell__basic-shape-geometry-box": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "css.clip-path/table-cell__clip-source": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true
     },
     "css.clip-path/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.clip-path/table-cell__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values.",
+      "message": "clip-path function url() is not supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },

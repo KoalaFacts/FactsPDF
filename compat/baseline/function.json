@@ -43,9 +43,7 @@
       "outcome": "same"
     },
     "function.circle/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "function.clamp/basic": {
       "outcome": "same"
@@ -87,9 +85,7 @@
       "message": "filter supports only none: the report renderer does not implement other values."
     },
     "function.ellipse/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "function.env/basic": {
       "outcome": "same"
@@ -137,9 +133,7 @@
       "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "function.inset/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "function.invert/basic": {
       "outcome": "refused",
@@ -199,9 +193,7 @@
       "inert": true
     },
     "function.path/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "function.perspective/basic": {
       "outcome": "refused",
@@ -209,9 +201,7 @@
       "message": "A transform whose perspective acts on a 3D rotation is not supported; Chrome prints it as a projection that PDF cannot express exactly."
     },
     "function.polygon/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "function.pow/basic": {
       "outcome": "same"
@@ -307,9 +297,7 @@
       "message": "filter supports only none: the report renderer does not implement other values."
     },
     "function.shape/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "function.sign/basic": {
       "outcome": "same"
@@ -366,9 +354,7 @@
       "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "function.xywh/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     }
   }
 }
