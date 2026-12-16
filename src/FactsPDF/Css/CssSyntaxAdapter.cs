@@ -200,6 +200,18 @@ internal static class CssSyntaxAdapter
                         budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
                     continue;
                 }
+                // clip-path basic shapes and geometry boxes; the parsed source is resolved per element once
+                // its font sizes are known and against the border box at layout time.
+                if (name == "clip-path")
+                {
+                    var (clipValue, clipSource) = CssClipPath.Compile(node);
+                    if (clipValue == "revert-layer") budget.UsesRevertLayer = true;
+                    var clipOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                    output.Add(clipSource is null
+                        ? CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start)
+                        : CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start, clipSource));
+                    continue;
+                }
                 // Paint effects (CssEffects): opacity, transform, transform-origin and box-shadow, kept as
                 // normalised text and computed per element once its font sizes and colour are known.
                 if (name is "opacity" or "transform" or "transform-origin" or "box-shadow")
@@ -1362,7 +1374,7 @@ internal static class CssSyntaxAdapter
         "float" => "none",
         "text-shadow" or "filter" or "background-image" => "none",
         // Compositing and clipping resets: nothing is blended, isolated or clipped.
-        "clip-path" or "backdrop-filter" => "none",
+        "backdrop-filter" => "none",
         "mix-blend-mode" => "normal",
         "isolation" => "auto",
         // Font tuning resets (Tailwind preflight writes font-feature-settings and
@@ -1556,7 +1568,7 @@ internal static class CssSyntaxAdapter
         "border-collapse", "border-spacing", "caption-side", "empty-cells", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
-        "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
+        "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self", "clip-path",
         "grid-template-rows", "grid-template-areas", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow",
         "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end",
         "column-count", "column-width", "column-rule-width", "column-rule-style", "column-rule-color", "column-span", "column-fill",
@@ -2446,7 +2458,7 @@ internal static class CssSyntaxAdapter
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
         "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
-        "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify,
+        "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify, "clip-path" => CssProperty.ClipPath,
         "border-collapse" => CssProperty.BorderCollapse,
         "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "empty-cells" => CssProperty.EmptyCells,
         "orphans" => CssProperty.Orphans, "widows" => CssProperty.Widows,

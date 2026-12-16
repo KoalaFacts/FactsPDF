@@ -777,6 +777,34 @@ internal static class TextLayout
                 throw new FactsPdfException("FPDF1302",
                     "A transform moves content past the right edge of the page area, where Chrome prints the page scaled down; not supported.", sourceOffset);
         }
+        // Clips everything a box paints (its own background and border, its descendants' ink and its runs,
+        // discs and images) to its resolved CSS clip-path basic shape. The active shapes are supported on a
+        // single page-flow box; a spanning box needs per-fragment clip coordinates that are not modelled.
+        void ApplyClipPath(OpenBlock scope, double paddingBottom, double minimumExtra)
+        {
+            if (scope.Style.ClipPath is not { } spec) return;
+            var finalPage = pages.Count - 1;
+            if (scope.StartPage != finalPage)
+                throw new FactsPdfException("FPDF1201",
+                    "clip-path on a box spanning pages is not supported; keep the clipped box on one page.", scope.SourceOffset);
+            var page = pages[finalPage];
+            if (page.Runs.Count == scope.RunStart && page.Discs.Count == scope.DiscStart
+                && page.Images.Count == scope.ImageStart && page.PaintBoxes.Count == scope.BoxStart) return;
+            var minimumEnd = scope.StartY + scope.Top;
+            var finish = Math.Max(minimumEnd, y + pendingTopPadding + pendingClosedPadding) + paddingBottom + minimumExtra;
+            if (scope.FixedOuterHeight is { } fixedHeight) finish = Math.Max(finish, scope.StartY + fixedHeight);
+            var height = Math.Max(0, finish - scope.StartY);
+            if (CssClipPath.ResolveOutline(spec, scope.Style, scope.Width, height) is not { } outline) return;
+            var region = new ClipRegion(scope.X, scope.StartY, scope.Width, height, true, true,
+                scope.RunStart, page.Runs.Count, scope.DiscStart, page.Discs.Count,
+                scope.ImageStart, page.Images.Count, default, outline);
+            var id = page.Clips.Count + 1;
+            for (var c = scope.ClipStart; c < page.Clips.Count; c++)
+                if (page.Clips[c].Parent == 0) page.Clips[c].Parent = id;
+            page.WritableClips.Add(region);
+            for (var b = scope.BoxStart; b < page.PaintBoxes.Count; b++)
+                if (page.PaintBoxes[b].Clip == 0) page.PaintBoxes[b] = page.PaintBoxes[b] with { Clip = id };
+        }
         // A closing position:relative box (CSS 2.1 section 9.4.3): laid out where it stands, then
         // everything it painted (its text, markers, images, boxes and clip regions) moves by its offset,
         // leaving the flow around it as it was. Its page fragments are recorded for CheckPositioned.
@@ -1158,6 +1186,8 @@ internal static class TextLayout
                             emittedPaint |= painted.CommandCount > 0;
                     }
                 }
+                if (scope.Style.ClipPath is not null)
+                    ApplyClipPath(scope, closing.PaddingBottom, minimumExtra);
                 if (scope.Relative is { } relative) PlaceRelative(scope, relative);
                 if (scope.Style.Effects.CreatesStackingContext)
                     AddEffectRegions(scope, closing.PaddingBottom, minimumExtra);

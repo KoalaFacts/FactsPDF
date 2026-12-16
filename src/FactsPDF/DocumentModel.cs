@@ -441,7 +441,8 @@ internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, do
 
 // Radii: the rounded corners of a box that clips both axes and has border-radius (default: a rectangle).
 internal sealed record ClipRegion(double X, double Top, double Width, double Height, bool ClipX, bool ClipY,
-    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, CornerRadii Radii = default)
+    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, CornerRadii Radii = default,
+    ClipOutline? Outline = null)
 {
     public int Parent { get; set; }
 }
@@ -676,6 +677,8 @@ internal sealed record BoxStyle
     // intact rather than letting its paragraphs split between PDF pages.
     public bool AvoidBreakInside { get; set; }
     public Rgb? BackgroundColor { get; set; } // null: transparent
+    // clip-path basic shape resolved against this box's border-box geometry; null: no clipping.
+    public ClipPathSpec? ClipPath { get; set; }
     // The box edge the background colour is painted to (background-clip); not inherited.
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.

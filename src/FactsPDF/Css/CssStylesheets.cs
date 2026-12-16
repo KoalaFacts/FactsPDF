@@ -1875,6 +1875,15 @@ internal sealed class CssStylesheets
                     "background-clip padding-box and content-box are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only border-box.",
                     declaration.Offset);
             }
+            // clip-path basic shapes clip a block box and everything in it. The geometry is resolved against
+            // the border box by the block layout; inline text, table cells and replaced elements need their
+            // own clip hosts.
+            if (declaration.Property == CssProperty.ClipPath
+                && declaration.Value is not ("none" or "inherit" or "initial" or "unset" or "revert" or "revert-layer")
+                && (pseudo != CssPseudoElement.None || !ClipHost(subject, path)))
+                throw new FactsPdfException("FPDF1201",
+                    "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted.",
+                    declaration.Offset);
             // Paint effects (opacity, transform, box-shadow) are painted on report panels, paragraphs and
             // headings outside lists and tables, which lay out as page-flow block boxes. Elsewhere the
             // initial value (and transform-origin, which moves nothing without a transform) changes
@@ -2329,7 +2338,7 @@ internal sealed class CssStylesheets
                 && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight && subject == "html")
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
                 // aspect-ratio and page place nothing on an inline box; they are validated and dropped there.
-                && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page)
+                && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page or CssProperty.ClipPath)
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")

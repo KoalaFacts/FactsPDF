@@ -8,7 +8,7 @@ internal enum CssProperty
     BorderTopStyle, BorderRightStyle, BorderBottomStyle, BorderLeftStyle,
     BorderTopColor, BorderRightColor, BorderBottomColor, BorderLeftColor,
     MarginRight, MarginLeft, BoxSizing, MinWidth, MaxWidth, Display, ListStyleType, VerticalAlign,
-    TextDecorationColor, TextDecorationStyle, BorderRadius, MinHeight, Height, AspectRatio,
+    TextDecorationColor, TextDecorationStyle, BorderRadius, MinHeight, Height, AspectRatio, ClipPath,
     BorderTopLeftRadius, BorderTopRightRadius, BorderBottomRightRadius, BorderBottomLeftRadius,
     WordBreak, MaxHeight, BreakInside, TextDecorationThickness, TextUnderlineOffset, ListStylePosition, TextJustify, Page,
     OutlineWidth, OutlineStyle, OutlineColor, OutlineOffset, TextAlignLast, BorderCollapse, Orphans, Widows,
@@ -341,7 +341,7 @@ internal static class CssDeclarations
         or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius
         or CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow or CssProperty.OverflowClipMargin
         or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
-        or CssProperty.AspectRatio or CssProperty.Page or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
+        or CssProperty.AspectRatio or CssProperty.ClipPath or CssProperty.Page or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
         or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes
         or CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
         || IsPositionProperty(property)
@@ -403,6 +403,24 @@ internal static class CssDeclarations
         var wide = value is "inherit" or "initial" or "unset";
         var from = value == "inherit" ? parent : BoxStyle.Initial;
 
+        if (property == CssProperty.ClipPath)
+        {
+            if (value is "inherit" or "initial" or "unset")
+            {
+                var clipSource = value == "inherit" ? parent : BoxStyle.Initial;
+                current.ClipPath = clipSource.ClipPath;
+                return current;
+            }
+            if (value == "none")
+            {
+                current.ClipPath = null;
+                return current;
+            }
+            if (declaration.Payload is not ClipPathSource clipSpec)
+                throw new FactsPdfException("FPDF1202", "clip-path needs a basic shape or geometry box.", declaration.Offset);
+            current.ClipPath = CssClipPath.Resolve(clipSpec, declaration.Offset, rootFontSize, elementFontSize);
+            return current;
+        }
         if (property == CssProperty.Page)
         {
             if (wide)

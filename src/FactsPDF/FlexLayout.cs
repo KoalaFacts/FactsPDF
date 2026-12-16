@@ -656,7 +656,7 @@ internal static partial class FlexLayout
             clip.RunStart + runBase, clip.RunEnd + runBase,
             clip.DiscStart + discBase, clip.DiscEnd + discBase,
             clip.ImageStart + imageBase, clip.ImageEnd + imageBase,
-            clip.Radii)
+            clip.Radii, clip.Outline)
         {
             Parent = clip.Parent > 0 ? clip.Parent + clipBase : 0
         };
