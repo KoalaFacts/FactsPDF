@@ -12214,9 +12214,7 @@
       "outcome": "same"
     },
     "css.tab-size/block__length__2ch": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length."
+      "outcome": "same"
     },
     "css.tab-size/block__length__2cm": {
       "outcome": "same"
@@ -12225,17 +12223,13 @@
       "outcome": "same"
     },
     "css.tab-size/block__length__2ex": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length."
+      "outcome": "same"
     },
     "css.tab-size/block__length__2in": {
       "outcome": "same"
     },
     "css.tab-size/block__length__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length."
+      "outcome": "same"
     },
     "css.tab-size/block__length__2mm": {
       "outcome": "same"
@@ -12250,14 +12244,10 @@
       "outcome": "same"
     },
     "css.tab-size/block__length__2rem": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length."
+      "outcome": "same"
     },
     "css.tab-size/block__length__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length."
+      "outcome": "same"
     },
     "css.tab-size/block__length__2vh": {
       "outcome": "same"
@@ -27904,9 +27894,7 @@
       "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length."
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2mm": {
       "outcome": "same"
@@ -27924,9 +27912,7 @@
       "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length."
+      "outcome": "same"
     },
     "css.transform-origin/block__left-center-right-top-bottom-length-percentage__2vh": {
       "outcome": "same"
@@ -38336,19 +38322,14 @@
       "inert": true
     },
     "css.word-spacing/inline__length-percentage__0": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "This length requires pt, px, mm, cm, in, pc, or q units.",
+      "outcome": "same",
       "inert": true
     },
     "css.word-spacing/inline__length-percentage__0px": {
       "outcome": "same"
     },
     "css.word-spacing/inline__length-percentage__100": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "This length requires pt, px, mm, cm, in, pc, or q units.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.word-spacing/inline__length-percentage__12px": {
       "outcome": "same"
@@ -38402,17 +38383,13 @@
       "outcome": "same"
     },
     "css.word-spacing/inline__length-percentage__4": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "This length requires pt, px, mm, cm, in, pc, or q units."
+      "outcome": "same"
     },
     "css.word-spacing/inline__length-percentage__4px": {
       "outcome": "same"
     },
     "css.word-spacing/inline__length-percentage__50": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "This length requires pt, px, mm, cm, in, pc, or q units."
+      "outcome": "same"
     },
     "css.word-spacing/inline__normal__normal": {
       "outcome": "same",

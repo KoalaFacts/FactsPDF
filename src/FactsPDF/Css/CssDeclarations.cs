@@ -280,6 +280,23 @@ internal static class CssDeclarations
                 style.Color = parent.Color;
                 return style;
             }
+            if (property == CssProperty.TabSize)
+            {
+                if (double.TryParse(declaration.Value, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var tabs)
+                    && double.IsFinite(tabs) && tabs >= 0 && tabs <= 1000 && !declaration.Value.StartsWith('+'))
+                {
+                    style.TabSize = (float)tabs;
+                    return style;
+                }
+                if (!CssBoxValues.TryLength(declaration.Value, out var tabLength, out _, rootFontSize,
+                        allowRem: true, elementFontSize: style.FontSize, allowEm: true)
+                    || tabLength.IsPercent || !double.IsFinite(tabLength.Value)
+                    || tabLength.Value < 0 || tabLength.Value > 14_400)
+                    throw new FactsPdfException("FPDF1202", "tab-size supports only a non-negative number or length.", declaration.Offset);
+                style.TabSize = -(float)tabLength.Value; // a length is stored negated
+                return style;
+            }
             if (property == CssProperty.TextShadow)
             {
                 style.TextShadows = CssEffects.ParseTextShadows(declaration.Value, declaration.Offset,

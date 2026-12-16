@@ -165,17 +165,17 @@ internal static class InlineCss
                 style.AbsoluteLineHeight = null;
                 break;
             case "letter-spacing":
-                // A deliberately bounded fixed advance; no font metrics,
-                // relative units or shaping are inferred at parse time.
-                var tracking = value == "normal" ? 0 : Length(value, offset);
-                if (!double.IsFinite(tracking) || tracking is < 0 or > 1000)
-                    throw Invalid("letter-spacing must be from 0pt to 1000pt.", offset);
+                // A deliberately bounded fixed advance; percentages resolve against this element's font size
+                // and negative values tighten glyph spacing, as in Chrome.
+                var tracking = SpacingLength(style, value, offset);
+                if (!double.IsFinite(tracking) || tracking is < -1000 or > 1000)
+                    throw Invalid("letter-spacing must be from -1000pt to 1000pt.", offset);
                 style.LetterSpacing = tracking;
                 break;
             case "word-spacing":
-                // Only collapsed U+0020 space glyphs receive a fixed extra advance. Any length, negative
-                // included, as in Chrome: a negative gap narrows (or overlaps) the words it separates.
-                var wordGap = value == "normal" ? 0 : Length(value, offset);
+                // Only collapsed U+0020 space glyphs receive a fixed extra advance. Percentages resolve against
+                // the element's font size; any negative length narrows the words it separates.
+                var wordGap = SpacingLength(style, value, offset);
                 if (!double.IsFinite(wordGap))
                     throw Invalid("word-spacing must be a finite length.", offset);
                 style.WordSpacing = wordGap;
@@ -243,9 +243,9 @@ internal static class InlineCss
                 else
                 {
                     double tabLength;
-                    if (value.EndsWith("em", StringComparison.Ordinal) && !value.EndsWith("rem", StringComparison.Ordinal)
-                        && double.TryParse(value[..^2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ems))
-                        tabLength = ems * style.FontSize;
+                    if (CssBoxValues.TryLength(value, out var metricLength, out _, allowRem: true,
+                            elementFontSize: style.FontSize, allowEm: true) && !metricLength.IsPercent)
+                        tabLength = metricLength.Value;
                     else try { tabLength = Length(value, offset); }
                     catch (FactsPdfException) { throw Invalid("tab-size supports only a non-negative number or length.", offset); }
                     if (!double.IsFinite(tabLength) || tabLength < 0 || tabLength > 14_400) throw Invalid("tab-size supports only a non-negative number or length.", offset);
@@ -468,6 +468,13 @@ internal static class InlineCss
         if (multiple < 0)
             throw Invalid("A percentage or em line-height must not be negative.", offset);
         return multiple;
+    }
+
+    private static double SpacingLength(TextStyle style, string value, int offset)
+    {
+        if (value == "normal") return 0;
+        if (value.EndsWith('%')) return style.FontSize * Number(value[..^1], offset) / 100;
+        return Length(value, offset);
     }
 
     private static double Length(string value, int offset)

@@ -1882,7 +1882,7 @@ internal static class CssSyntaxAdapter
                 continue;
             var length = token.Kind == CssSyntaxTokenKind.Dimension
                 && token.Unit?.ToLowerInvariant() is "px" or "pt" or "pc" or "in" or "cm" or "mm" or "q"
-                    or "em" or "rem" or "ex" or "ch" or "vh" or "vw" or "vmin" or "vmax";
+                    or "em" or "rem" or "ex" or "ch" or "lh" or "rlh" or "vh" or "vw" or "vmin" or "vmax";
             var kind = token.Kind == CssSyntaxTokenKind.Number || length
                 || padding && token.Kind == CssSyntaxTokenKind.Percentage;
             if (!kind || !double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
@@ -1961,7 +1961,7 @@ internal static class CssSyntaxAdapter
             };
         var length = token.Kind == CssSyntaxTokenKind.Dimension
             && token.Unit?.ToLowerInvariant() is "px" or "pt" or "pc" or "in" or "cm" or "mm" or "q"
-                or "em" or "rem" or "ex" or "ch" or "vh" or "vw" or "vmin" or "vmax";
+                or "em" or "rem" or "ex" or "ch" or "lh" or "rlh" or "vh" or "vw" or "vmin" or "vmax";
         if (!length && token.Kind is not (CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Percentage)) return 0;
         if (!double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out var amount) || !double.IsFinite(amount))
@@ -1984,7 +1984,7 @@ internal static class CssSyntaxAdapter
         (token.Kind == CssSyntaxTokenKind.Number
             || token.Kind == CssSyntaxTokenKind.Dimension
                 && token.Unit?.ToLowerInvariant() is "px" or "pt" or "pc" or "in" or "cm" or "mm" or "q"
-                    or "em" or "rem" or "ex" or "ch")
+                    or "em" or "rem" or "ex" or "ch" or "lh" or "rlh")
         && double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.InvariantCulture, out var size)
         && double.IsFinite(size) && size >= 0;
