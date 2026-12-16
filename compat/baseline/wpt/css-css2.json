@@ -22960,8 +22960,8 @@
     },
     "wpt/css/CSS2/pagination/block-page-break-inside-avoid-11-print.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/CSS2/pagination/block-page-break-inside-avoid-12-print.html": {
       "outcome": "same"
@@ -23358,18 +23358,18 @@
     },
     "wpt/css/CSS2/pagination/table-page-break-inside-avoid-6-print.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1101",
+      "message": "A caption holds only text and inline elements; block content in a caption is not supported."
     },
     "wpt/css/CSS2/pagination/table-page-break-inside-avoid-7-print.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1101",
+      "message": "A caption holds only text and inline elements; block content in a caption is not supported."
     },
     "wpt/css/CSS2/pagination/table-page-break-inside-avoid-8-print.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1101",
+      "message": "A caption holds only text and inline elements; block content in a caption is not supported."
     },
     "wpt/css/CSS2/pagination/widows-001.xht": {
       "outcome": "refused",

@@ -450,7 +450,7 @@
     "wpt/css/css-align/blocks/align-content-table-cell-004.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "message": "Attribute 'rowspan' is not supported."
     },
     "wpt/css/css-align/blocks/align-content-table-cell-005.html": {
       "outcome": "refused",
@@ -7681,8 +7681,8 @@
     },
     "wpt/css/css-break/flexbox/single-line-row-flex-fragmentation-048.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/flexbox/single-line-row-flex-fragmentation-049.html": {
       "outcome": "same"
@@ -10634,18 +10634,18 @@
     },
     "wpt/css/css-break/table/table-caption-and-cells-fixed-width.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-caption-and-cells.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-caption-with-block.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1101",
+      "message": "A caption holds only text and inline elements; block content in a caption is not supported."
     },
     "wpt/css/css-break/table/table-cell-border-001.html": {
       "outcome": "refused",
@@ -10850,7 +10850,7 @@
     "wpt/css/css-break/table/table-rowspan-001.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "message": "Attribute 'rowspan' is not supported."
     },
     "wpt/css/css-break/table/table-section-paint-htb-ltr.html": {
       "outcome": "refused",
@@ -11291,17 +11291,17 @@
     "wpt/css/css-cascade/scope-implicit-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "message": "@scope supports one parenthesized scope-start selector without a to() limit."
     },
     "wpt/css/css-cascade/scope-implicit-002-print.html": {
       "outcome": "refused",
       "code": "FPDF1204",
-      "message": "In stylesheet 'resources/scope-implicit.css': Only block-form @media and @supports rules are supported."
+      "message": "In stylesheet 'resources/scope-implicit.css': @scope supports one parenthesized scope-start selector without a to() limit."
     },
     "wpt/css/css-cascade/scope-implicit-003-print.html": {
       "outcome": "refused",
       "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "message": "@scope supports one parenthesized scope-start selector without a to() limit."
     },
     "wpt/css/css-cascade/scope-implicit-004-print.xhtml": {
       "outcome": "refused",
@@ -11316,17 +11316,15 @@
     "wpt/css/css-cascade/scope-implicit-006-print.html": {
       "outcome": "refused",
       "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "message": "@scope supports one parenthesized scope-start selector without a to() limit."
     },
     "wpt/css/css-cascade/scope-pseudo-element.html": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "outcome": "differs"
     },
     "wpt/css/css-cascade/scope-ua-shadow-host.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
     },
     "wpt/css/css-cascade/unset-val-001.html": {
       "outcome": "refused",
@@ -11434,37 +11432,37 @@
     "wpt/css/css-color/color-mix-currentcolor-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color-mix() needs opaque or translucent sRGB colours."
     },
     "wpt/css/css-color/color-mix-currentcolor-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color-mix() supports only in srgb with two colour percentages."
     },
     "wpt/css/css-color/color-mix-currentcolor-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color-mix() needs opaque or translucent sRGB colours."
     },
     "wpt/css/css-color/color-mix-currentcolor-nested-for-color-property.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color-mix() needs opaque or translucent sRGB colours."
     },
     "wpt/css/css-color/color-mix-currentcolor-visited.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color-mix() needs opaque or translucent sRGB colours."
     },
     "wpt/css/css-color/color-mix-percents-01.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color-mix() supports only in srgb with two colour percentages."
     },
     "wpt/css/css-color/color-mix-percents-02.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color-mix() supports only in srgb with two colour percentages."
     },
     "wpt/css/css-color/color-svg-visited.html": {
       "outcome": "refused",
@@ -11484,7 +11482,7 @@
     "wpt/css/css-color/contrast-color-style-query.html": {
       "outcome": "refused",
       "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "message": "@container style() queries are not supported; only size queries, which never match because no element is a size container."
     },
     "wpt/css/css-color/currentcolor-001.html": {
       "outcome": "same"
@@ -11836,9 +11834,7 @@
       "outcome": "same"
     },
     "wpt/css/css-color/light-dark-currentcolor.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "wpt/css/css-color/light-dark-image-none.html": {
       "outcome": "refused",
@@ -12870,7 +12866,7 @@
     "wpt/css/css-conditional/container-queries/flex-basis-with-container-type.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-conditional/container-queries/inline-size-bfc-floats.html": {
       "outcome": "refused",
@@ -12910,7 +12906,7 @@
     "wpt/css/css-conditional/container-queries/query-style-color.html": {
       "outcome": "refused",
       "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "message": "@container style() queries are not supported; only size queries, which never match because no element is a size container."
     },
     "wpt/css/css-conditional/container-queries/size-container-with-quotes.html": {
       "outcome": "refused",
@@ -14934,8 +14930,8 @@
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/broken-symbols.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported.",
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol.",
       "inert": true
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/dependent-builtin.html": {
@@ -15005,8 +15001,8 @@
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-suffix.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-symbols-invalid.html": {
       "outcome": "refused",
@@ -15020,18 +15016,18 @@
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/disclosure-closed-extends-direction-001.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/disclosure-closed-extends-direction-002.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/disclosure-closed-extends-direction-003.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/disclosure-line-height.html": {
       "outcome": "refused",
@@ -15040,23 +15036,23 @@
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/disclosure-open-vs-closed-001.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/disclosure-open-vs-closed-002.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/disclosure-styles.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/empty-string-symbol.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style descriptor is not supported."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html": {
       "outcome": "refused",

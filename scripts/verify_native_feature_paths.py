@@ -544,7 +544,7 @@ def verify_native_multiline_notes(executable, output, work):
         assert labels.count(f'REF{i:03d}') == 1, ('Missing or duplicate source note', i)
     assert labels.count('FINALCHECK') == 1, 'Missing closing summary'
     for name, html, code in (
-        ('unsupported-element', '<p style="white-space:pre-line"><marquee>BAD</marquee></p>', 'FPDF1102'),):
+        ('unsupported-element', '<p style="white-space:pre-line"><blink>BAD</blink></p>', 'FPDF1102'),):
         bad = output / ('multiline-' + name + '.html')
         dest = output / ('multiline-' + name + '.pdf')
         bad.write_text(html, encoding='utf-8')
@@ -596,7 +596,7 @@ def verify_native_preserved_space_notes(executable, output, work):
         assert all(abs(y - old_y) < 0.01 for (_, y), (_, old_y) in zip(real, baseline)), (
             'Preserved spaces altered authored line baselines unexpectedly', name)
     for name, html, code in (
-        ('unsupported', '<p style="white-space:pre-wrap"><marquee>AB</marquee></p>', 'FPDF1102'),
+        ('unsupported', '<p style="white-space:pre-wrap"><blink>AB</blink></p>', 'FPDF1102'),
     ):
         bad = output / f'prewrap-{name}.html'
         dest = output / f'prewrap-{name}.pdf'
@@ -710,7 +710,7 @@ def verify_native_preformatted_audit(executable, output, work):
     assert 10.7 < delta < 12.7, ('Literal U+0020 glyph advances missing in PDF', delta)
 
     invalid = output / 'preformatted-tab.html'
-    invalid.write_text('<pre><marquee>AB</marquee></pre>', encoding='utf-8')
+    invalid.write_text('<pre><blink>AB</blink></pre>', encoding='utf-8')
     dest = output / 'preformatted-recovery.pdf'
     dest.write_bytes(b'preformatted sentinel')
     result = subprocess.run([str(executable), str(invalid), str(dest), '--overwrite'],
@@ -1248,7 +1248,7 @@ def verify_native_word_break(executable, output, work):
     invalid = work / 'word-break-invalid.html'
     retained = output / 'word-break-retained.pdf'
     for html, code in (
-        ('<p style="word-break:break-all"><marquee>BAD</marquee></p>', b'FPDF1102'),
+        ('<p style="word-break:break-all"><blink>BAD</blink></p>', b'FPDF1102'),
     ):
         invalid.write_text(html, encoding='utf-8')
         retained.write_bytes(b'previous customer PDF')

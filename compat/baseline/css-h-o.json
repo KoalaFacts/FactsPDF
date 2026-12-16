@@ -9563,8 +9563,7 @@
     "css.justify-self/block__baseline-position": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "justify-self supports auto, normal, stretch, start, end, center, left and right.",
-      "blocked": "differs"
+      "message": "justify-self supports auto, normal, stretch, start, end, center, left and right."
     },
     "css.justify-self/block__generic": {
       "outcome": "same",
@@ -9774,8 +9773,7 @@
     "css.justify-self/page-break__baseline-position": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "justify-self supports auto, normal, stretch, start, end, center, left and right.",
-      "blocked": "differs"
+      "message": "justify-self supports auto, normal, stretch, start, end, center, left and right."
     },
     "css.justify-self/page-break__generic": {
       "outcome": "same",
@@ -9856,8 +9854,7 @@
     "css.justify-self/positioned__baseline-position__baseline": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "justify-self supports auto, normal, stretch, start, end, center, left and right.",
-      "blocked": "differs"
+      "message": "justify-self supports auto, normal, stretch, start, end, center, left and right."
     },
     "css.justify-self/positioned__baseline-position__first-baseline": {
       "outcome": "refused",
@@ -9890,12 +9887,10 @@
       "inert": true
     },
     "css.justify-self/positioned__overflow-position-normal-self-position-left-right__center": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.justify-self/positioned__overflow-position-normal-self-position-left-right__end": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "same"
     },
     "css.justify-self/positioned__overflow-position-normal-self-position-left-right__normal": {
       "outcome": "refused",

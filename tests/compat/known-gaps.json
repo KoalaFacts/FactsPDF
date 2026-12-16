@@ -389,11 +389,6 @@
     "code": "FPDF1202",
     "reason": "This length requires pt, px, mm, cm, in, pc, or q units."
   },
-  "css.list-style-type/counter-style": {
-    "outcome": "refused",
-    "code": "FPDF1204",
-    "reason": "Only block-form @media and @supports rules are supported."
-  },
   "css.list-style/list-style-image": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -765,11 +760,6 @@
     "outcome": "refused",
     "code": "FPDF1201",
     "reason": "A list item with a marker that holds a rule and no text is not supported: Chrome places its marker beside the rule. Add text or use list-style:none."
-  },
-  "html.iframe/iframe-srcdoc": {
-    "outcome": "refused",
-    "code": "FPDF1103",
-    "reason": "iframe srcdoc loads or scrolls a document, which is not supported; an iframe with none prints as an empty bordered box."
   },
   "html.li/li-table": {
     "outcome": "refused",

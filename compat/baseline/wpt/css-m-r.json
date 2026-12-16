@@ -1861,8 +1861,8 @@
     },
     "wpt/css/css-multicol/intrinsic-size-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A multi-column container cannot be sized from its content (in a flex or grid item, an automatic table column or an inline-block); give it a width."
     },
     "wpt/css/css-multicol/moz-multicol3-column-balancing-break-inside-avoid-1.html": {
       "outcome": "refused",
@@ -3162,8 +3162,8 @@
     },
     "wpt/css/css-multicol/named-page.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-multicol/nested-after-float-clearance.html": {
       "outcome": "refused",
@@ -3251,9 +3251,7 @@
       "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-multicol/page-property-ignored.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-multicol/parallel-flow-after-spanner-001.html": {
       "outcome": "refused",
@@ -6537,7 +6535,7 @@
     "wpt/css/css-page/page-name-000-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-page/page-name-000.xht": {
       "outcome": "refused",
@@ -6551,9 +6549,7 @@
       "message": "Named pages (@page name, the page property) and page selectors other than one of :first, :left, :right and :blank are not supported."
     },
     "wpt/css/css-page/page-name-002-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-003-print.html": {
       "outcome": "refused",
@@ -6563,7 +6559,7 @@
     "wpt/css/css-page/page-name-abspos-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-page/page-name-abspos-002-print.html": {
       "outcome": "refused",
@@ -6573,32 +6569,22 @@
     "wpt/css/css-page/page-name-abspos-003-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-page/page-name-and-break-001-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-and-break-002-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-and-break-003-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-and-break-004-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-display-none-child-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-fixed-pos-001-print.html": {
       "outcome": "refused",
@@ -6606,71 +6592,55 @@
       "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
     },
     "wpt/css/css-page/page-name-flex-001-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-flex-002-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-flex-003-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-flex-004-print.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "A flex or grid item holds a forced page break or is taller than the largest PDF page; such items are not supported."
     },
     "wpt/css/css-page/page-name-float-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-page/page-name-float-002-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-page/page-name-img-001-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-img-002-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-img-003-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-img-004-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-page/page-name-inline-block-001-print.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "code": "FPDF1302",
+      "message": "An inline-block is taller than the usable page height; inline-blocks are not split across pages.",
       "inert": true
     },
     "wpt/css/css-page/page-name-inline-block-002-print.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "An inline-block is taller than the usable page height; inline-blocks are not split across pages."
     },
     "wpt/css/css-page/page-name-inline-block-003-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-margin-001-print.html": {
       "outcome": "refused",
@@ -6683,14 +6653,10 @@
       "message": "Named pages (@page name, the page property) and page selectors other than one of :first, :left, :right and :blank are not supported."
     },
     "wpt/css/css-page/page-name-multicol-001-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-multicol-002-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-orthogonal-writing-001-print.html": {
       "outcome": "refused",
@@ -6714,75 +6680,55 @@
       "inert": true
     },
     "wpt/css/css-page/page-name-propagated-001-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values.",
+      "outcome": "differs",
       "inert": true
     },
     "wpt/css/css-page/page-name-propagated-002-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-propagated-003-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-page/page-name-propagated-004-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-page/page-name-propagated-005-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-page/page-name-propagated-006-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-page/page-name-propagated-007-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-propagated-008-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-propagated-009-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-siblings-001-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-siblings-002-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-page/page-name-siblings-003-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-siblings-004-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-siblings-005-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-name-table-001-print.html": {
       "outcome": "refused",
@@ -6790,9 +6736,7 @@
       "message": "CSS property 'background' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
     },
     "wpt/css/css-page/page-name-zero-height-001-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "page supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-page/page-orientation-on-landscape-001-print.html": {
       "outcome": "refused",
@@ -7643,33 +7587,29 @@
     },
     "wpt/css/css-properties-values-api/registered-property-computation-color-001.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1202",
+      "message": "A dark color-scheme is supported only on html or :root (it repaints the canvas and default colours); Chrome's colours inside the page cannot be followed."
     },
     "wpt/css/css-properties-values-api/registered-property-computation-color-002.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1202",
+      "message": "A dark color-scheme is supported only on html or :root (it repaints the canvas and default colours); Chrome's colours inside the page cannot be followed."
     },
     "wpt/css/css-properties-values-api/registered-property-computation-color-003.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1202",
+      "message": "A dark color-scheme is supported only on html or :root (it repaints the canvas and default colours); Chrome's colours inside the page cannot be followed."
     },
     "wpt/css/css-properties-values-api/registered-property-computation-color-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "outcome": "differs"
     },
     "wpt/css/css-properties-values-api/registered-property-computation-color-005.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1202",
+      "message": "'background-color: color(srgb 0 calc(0.5 * sibling-index()) 0)' after var() substitution: This value cannot appear in a math expression."
     },
     "wpt/css/css-properties-values-api/registered-property-computation-color-006.html": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "outcome": "same"
     },
     "wpt/css/css-pseudo/before-as-flex-container.html": {
       "outcome": "same"
