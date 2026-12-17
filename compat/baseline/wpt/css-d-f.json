@@ -6862,8 +6862,8 @@
     },
     "wpt/css/fill-stroke/paint-order-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "code": "FPDF1202",
+      "message": "paint-order supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/filter-effects/azimuth-and-elevation.html": {
       "outcome": "refused",

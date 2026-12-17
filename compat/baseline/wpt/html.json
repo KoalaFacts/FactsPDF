@@ -1797,8 +1797,8 @@
     },
     "wpt/html/semantics/permission-element/geolocation-element/text-stroke-and-fill.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
+      "code": "FPDF1102",
+      "message": "Element 'geolocation' is not supported in this development slice.",
       "inert": true
     },
     "wpt/html/semantics/permission-element/geolocation-element/webkit-text-security-on-parent.tentative.html": {
@@ -1884,8 +1884,8 @@
     },
     "wpt/html/semantics/permission-element/install/text-stroke-and-fill.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
+      "code": "FPDF1102",
+      "message": "Element 'install' is not supported in this development slice.",
       "inert": true
     },
     "wpt/html/semantics/permission-element/microphone/icon-css-property-fill-rule-reftest.html": {
@@ -1980,8 +1980,8 @@
     },
     "wpt/html/semantics/permission-element/text-stroke-and-fill.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
+      "code": "FPDF1102",
+      "message": "Element 'usermedia' is not supported in this development slice.",
       "inert": true
     },
     "wpt/html/semantics/permission-element/usermedia-element-with-comment.tentative.html": {
