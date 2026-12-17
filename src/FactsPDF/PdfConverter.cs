@@ -59,7 +59,7 @@ internal static class PdfConverter
         // CSS @page sets the page geometry and margin boxes before any layout reads them.
         if (document.PageRules is { } pageRules)
         {
-            options = pageRules.Apply(options, document.RootStyle);
+            options = pageRules.Apply(options, document.RootStyle, document.RootBox);
             if (Problem(options) is { } problem)
                 throw new FactsPdfException("FPDF1202", "@page produces invalid page options: " + problem.Message);
         }
@@ -108,6 +108,12 @@ internal static class PdfConverter
         // The root background is the canvas: Chrome prints it over the page content area, clipping
         // it at the page margins. Opaque white paints nothing visible on paper, so it adds no command.
         // On the dark scheme the canvas is #121212 unless the root paints its own (even white).
+        if (options.PageBackground is { IsInvisible: false } pageInk)
+        {
+            var pageSheet = BoxStyle.Initial with { BackgroundColor = pageInk };
+            foreach (var page in pages)
+                page.InsertBackdrop(new PaintedBox(0, 0, options.PageWidth, options.PageHeight, pageSheet, pageInk, int.MinValue));
+        }
         Rgb? paintedCanvas = document.CanvasColor is { IsInvisible: false } own ? own : document.Dark ? new Rgb(18 / 255d, 18 / 255d, 18 / 255d) : null;
         if (paintedCanvas is { } canvas && (document.Dark || canvas != new Rgb(1, 1, 1)))
         {

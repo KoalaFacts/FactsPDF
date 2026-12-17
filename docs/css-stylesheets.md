@@ -616,14 +616,13 @@ section 4.2), then source order, so `@page :first{@top-center{content:none}}` re
 header from the first page only. Chrome 158 prints no blank page for a `left`, `right`,
 `recto` or `verso` break (they break like `page`), so a `:blank` rule never matches a
 printed page: it is validated and ignored. A page selector rule may hold only margin
-boxes: `size` or a margin in `:first`, `:left` or `:right` would give pages different
-geometries and fails `FPDF1204`. A counter other than `page` and `pages` in a margin box
+boxes: `size`, a margin or padding in `:first`, `:left` or `:right` would give pages different
+geometries and fails `FPDF1204`; `background-color` there also fails `FPDF1204`. A counter other than `page` and `pages` in a margin box
 prints `0`, as in Chrome (the page context has no element counters).
 
 Named page rules (`@page name`), other page selectors (`:nth()`, a
 selector list, two pseudo-classes) fail `FPDF1204`, as do other at-rules or nested rules inside `@page`
-and an `@page` size or margin together with media features that read the page area. All 16 CSS Paged Media 3 page-margin boxes (`@top-left`, `@top-center`, `@top-right`, `@bottom-left`, `@bottom-center`, `@bottom-right`, `@top-left-corner`, `@top-right-corner`, `@bottom-left-corner`, `@bottom-right-corner`, `@left-top`, `@left-middle`, `@left-bottom`, `@right-top`, `@right-middle`, `@right-bottom`) are supported. An `@page` inside a non-matching `@media` (`@media screen`) is ignored with its block. Other properties in `@page` (`padding`,
-`bleed`, `marks`, logical margins) or in a margin box (`text-align`,
+and an `@page` size or margin together with media features that read the page area. All 16 CSS Paged Media 3 page-margin boxes (`@top-left`, `@top-center`, `@top-right`, `@bottom-left`, `@bottom-center`, `@bottom-right`, `@top-left-corner`, `@top-right-corner`, `@bottom-left-corner`, `@bottom-right-corner`, `@left-top`, `@left-middle`, `@left-bottom`, `@right-top`, `@right-middle`, `@right-bottom`) are supported. A base `@page` rule also accepts `background-color` and `padding`/`padding-top`/`padding-right`/`padding-bottom`/`padding-left` plus the logical padding shorthands and longhands. Page background colour paints the full sheet behind the root background; `inherit` resolves to the html element's background. Nonnegative padding lengths add inside the page margins and shift the content area, but cannot be combined with margin boxes or writer furniture (`FPDF1201`). `inherit` on page margin/padding descriptors is ignored so an earlier rule keeps winning, matching Chrome. An `@page` inside a non-matching `@media` (`@media screen`) is ignored with its block. Other properties in `@page` (`bleed`, `marks`, borders) or in a margin box (`text-align`,
 `vertical-align`, `width`, borders) fail `FPDF1201`. Other `size` forms,
 percentage or `auto` margins, margins that leave no page area, `counter()` in
 another style than decimal, `counters()`, `attr()`, `string()` and other

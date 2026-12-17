@@ -5938,22 +5938,22 @@
     "wpt/css/css-page/margin-boxes/alignment-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'font-family' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'font-family' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/auto-margins-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/auto-margins-002-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/auto-margins-003-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/content-001-print.html": {
       "outcome": "refused",
@@ -5988,7 +5988,7 @@
     "wpt/css/css-page/margin-boxes/content-008-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'counter-increment' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'counter-increment' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/content-009-print.html": {
       "outcome": "refused",
@@ -5998,22 +5998,22 @@
     "wpt/css/css-page/margin-boxes/content-010-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'counter-increment' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'counter-increment' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/content-011-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'counter-increment' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'counter-increment' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/content-012-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'counter-reset' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'counter-reset' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/content-013-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'counter-increment' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'counter-increment' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-001-print.html": {
       "outcome": "refused",
@@ -6028,37 +6028,37 @@
     "wpt/css/css-page/margin-boxes/dimensions-003-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-004-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-005-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-006-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-007-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-008-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-009-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-010-print.html": {
       "outcome": "refused",
@@ -6068,17 +6068,17 @@
     "wpt/css/css-page/margin-boxes/dimensions-011-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-012-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-013-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/dimensions-014-print.html": {
       "outcome": "refused",
@@ -6088,7 +6088,7 @@
     "wpt/css/css-page/margin-boxes/dimensions-015-print.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/inapplicable-properties-print.html": {
       "outcome": "refused",
@@ -6098,7 +6098,7 @@
     "wpt/css/css-page/margin-boxes/overconstrained-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/margin-boxes/paint-order-001-print.html": {
       "outcome": "refused",
@@ -6301,7 +6301,7 @@
     "wpt/css/css-page/page-background-004-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-borders-000.xht": {
       "outcome": "refused",
@@ -6311,42 +6311,42 @@
     "wpt/css/css-page/page-box-000-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'background' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'background' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-002-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'background' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'background' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-003-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'background' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'background' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-004-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'padding' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-005-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'color' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'color' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-006-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'background' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'background' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-007-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'padding' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'background' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-008-print.html": {
       "outcome": "refused",
@@ -6356,17 +6356,17 @@
     "wpt/css/css-page/page-box-009-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'writing-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'writing-mode' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-010-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'outline' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-box-011-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'display' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'display' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-context-inherits-from-root-custom-property-print.html": {
       "outcome": "refused",
@@ -6446,7 +6446,7 @@
     "wpt/css/css-page/page-margin-auto-negative-print.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-margin-auto-print.html": {
       "outcome": "refused",
@@ -6659,7 +6659,7 @@
     "wpt/css/css-page/page-name-table-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'background' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'background' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-name-zero-height-001-print.html": {
       "outcome": "same"
@@ -6823,8 +6823,8 @@
     },
     "wpt/css/css-page/page-size-012-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "code": "FPDF1204",
+      "message": "'margin-inline-start' in a page selector rule (:first, :left, :right, :blank) would give pages different geometries, which is not supported; set the page size and margins in @page without a selector."
     },
     "wpt/css/css-page/page-size-012.xht": {
       "outcome": "refused",
@@ -6834,22 +6834,22 @@
     "wpt/css/css-page/page-size-013-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-size-014-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-size-015-print.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-size-016-print.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'width' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'width' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/page-size-017-print.tentative.html": {
       "outcome": "refused",
@@ -6859,7 +6859,7 @@
     "wpt/css/css-page/page-visibility-hidden-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'visibility' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'visibility' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/pseudo-first-margin-001-print.html": {
       "outcome": "refused",
@@ -6884,7 +6884,7 @@
     "wpt/css/css-page/root-element-display-none-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/subpixel-page-size-001-print.html": {
       "outcome": "same"
@@ -6895,17 +6895,17 @@
     "wpt/css/css-page/tentative/safe-printable-inset-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'page-margin-safety' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'page-margin-safety' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/tentative/safe-printable-inset-002-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'page-margin-safety' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'page-margin-safety' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-page/tentative/safe-printable-inset-003-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'border' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "wpt/css/css-painting/outline-huge-offset-not-clipped.html": {
       "outcome": "refused",
