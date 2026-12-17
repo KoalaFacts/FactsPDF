@@ -19,7 +19,7 @@ internal enum CssProperty
     ColumnCount, ColumnWidth, ColumnRuleWidth, ColumnRuleStyle, ColumnRuleColor, ColumnSpan, ColumnFill,
     BackgroundClip, TableLayout, Hyphens, ObjectFit, ObjectPosition, CounterReset, CounterIncrement, CounterSet,
     TabSize, LineBreak, Visibility, OverflowX, OverflowY, TextOverflow, OverflowClipMargin,
-    Opacity, Transform, TransformOrigin, BoxShadow,
+    Opacity, Transform, TransformOrigin, BoxShadow, Translate, Rotate, Scale,
     // The font matching inputs besides weight and style (inherited text properties, see FontRoles).
     FontStretch, FontVariantCaps, FontFamily, FontSynthesisWeight, FontSynthesisStyle,
     // The shaping switches (inherited text properties, see TextShaping).
@@ -428,7 +428,7 @@ internal static class CssDeclarations
         or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
         or CssProperty.AspectRatio or CssProperty.ClipPath or CssProperty.Page or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
         or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes
-        or CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
+        or CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
         || IsPositionProperty(property)
         || CssFlexValues.IsFlexOrGridProperty(property);
 
@@ -801,8 +801,9 @@ internal static class CssDeclarations
             }
             return current;
         }
-        // opacity, transform, transform-origin and box-shadow: paint effects, none inherited.
-        if (property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow)
+        // opacity, transform, transform-origin, individual transforms and box-shadow: paint effects, none inherited.
+        if (property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
+            or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale)
         {
             var effects = current.Effects;
             var source = from.Effects;
@@ -812,6 +813,18 @@ internal static class CssDeclarations
                 CssProperty.Transform => effects with
                 {
                     Transform = wide ? source.Transform : CssEffects.Transform(value, declaration.Offset, rootFontSize, elementFontSize)
+                },
+                CssProperty.Translate => effects with
+                {
+                    Translate = wide ? source.Translate : CssEffects.IndividualTransform(value, declaration.Offset, rootFontSize, elementFontSize)
+                },
+                CssProperty.Rotate => effects with
+                {
+                    Rotate = wide ? source.Rotate : CssEffects.IndividualTransform(value, declaration.Offset, rootFontSize, elementFontSize)
+                },
+                CssProperty.Scale => effects with
+                {
+                    Scale = wide ? source.Scale : CssEffects.IndividualTransform(value, declaration.Offset, rootFontSize, elementFontSize)
                 },
                 CssProperty.TransformOrigin => effects with
                 {

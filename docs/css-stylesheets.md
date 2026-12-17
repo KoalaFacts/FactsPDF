@@ -2700,6 +2700,10 @@ None is inherited.
   without perspective: the orthographic projection onto the page (`rotateX(60deg)` prints like
   `scaleY(.5)`). A transform that collapses the box (`scale(0)`, `rotateY(90deg)`) paints nothing.
   Layout is unchanged: the box keeps its place in the flow.
+  The individual **translate** (`one to three lengths/percentages`) and **scale** (`one to three
+  numbers/percentages`) properties feed the same effect and compose before the transform list in the
+  order translate, then scale, then transform. Unitless `calc()` results are numbers for `scale` and an
+  identity translate/scale paints as absent.
 - **transform-origin** keeps its accepted values on every element; it moves the pivot of a
   transformed box (`em`, `rem`, print lengths and percentages); `ex`, `ch` and viewport units fail
   `FPDF1202` only on a box that also has a transform.

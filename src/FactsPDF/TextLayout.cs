@@ -691,7 +691,7 @@ internal static class TextLayout
         {
             var effects = scope.Style.Effects;
             var finalPage = pages.Count - 1;
-            if (effects.Transform is not null && scope.StartPage != finalPage)
+            if (effects.HasTransform && scope.StartPage != finalPage)
                 throw new FactsPdfException("FPDF1302",
                     "A transformed box cannot span pages: Chrome transforms the box's page fragments, which is not supported; keep it on one page (break-inside:avoid).",
                     scope.SourceOffset);
@@ -706,7 +706,7 @@ internal static class TextLayout
                 if (page.Runs.Count == runStart && page.Discs.Count == discStart && page.Images.Count == imageStart
                     && page.PaintBoxes.Count == boxStart) continue;
                 PdfMatrix? matrix = null;
-                if (effects.Transform is not null)
+                if (effects.HasTransform)
                 {
                     var top = first ? scope.StartY : o.MarginTop;
                     var end = last ? finish : bottom;
@@ -853,7 +853,7 @@ internal static class TextLayout
         void RecordLayoutRight(double right)
         {
             for (var i = 0; i < opened.Count; i++)
-                if (opened[i].ClipX || opened[i].Style.Effects.Transform is not null) return;
+                if (opened[i].ClipX || opened[i].Style.Effects.HasTransform) return;
             if (right > pages[^1].LayoutRight) pages[^1].LayoutRight = right;
         }
         void Process(BlockLayoutStep step)

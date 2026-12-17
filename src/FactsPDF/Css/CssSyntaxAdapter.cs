@@ -281,11 +281,12 @@ internal static class CssSyntaxAdapter
                 }
                 // Paint effects (CssEffects): opacity, transform, transform-origin and box-shadow, kept as
                 // normalised text and computed per element once its font sizes and colour are known.
-                if (name is "opacity" or "transform" or "transform-origin" or "box-shadow")
+                if (name is "opacity" or "transform" or "transform-origin" or "box-shadow" or "translate" or "scale")
                 {
                     string effectValue;
                     if (name == "opacity") effectValue = CssEffects.CompileOpacity(node);
                     else if (name == "transform") effectValue = CssEffects.CompileTransform(node);
+                    else if (name is "translate" or "scale") effectValue = CssEffects.CompileIndividual(name, node);
                     else if (name == "box-shadow") effectValue = CssEffects.CompileShadows(CanonicalValues(node));
                     else
                     {
@@ -1666,7 +1667,7 @@ internal static class CssSyntaxAdapter
         // Transform, masking and float-shape resets: like transform:none, the individual
         // transforms and perspective at none and transform-style:flat move nothing; no mask or
         // float shape is ever applied, so none asks for exactly what is drawn.
-        "rotate" or "scale" or "translate" or "perspective" => "none",
+        "rotate" or "perspective" => "none",
         "transform-style" => "flat",
         "mask" or "mask-image" or "-webkit-mask" or "-webkit-mask-image" => "none",
         "shape-outside" => "none",
@@ -1831,7 +1832,7 @@ internal static class CssSyntaxAdapter
         "border-bottom-style", "border-left-style", "border-top-color", "border-right-color",
         "border-bottom-color", "border-left-color", "table-layout", "object-fit", "object-position",
         "counter-reset", "counter-increment", "counter-set", "vertical-align",
-        "opacity", "transform", "transform-origin", "box-shadow", "overflow-clip-margin"
+        "opacity", "transform", "transform-origin", "box-shadow", "translate", "scale", "overflow-clip-margin"
     ];
 
     private static void CompileAll(CssDeclarationNode node, CssBudget budget, int fixedOrder, List<CssDeclaration> output)
@@ -2782,7 +2783,7 @@ internal static class CssSyntaxAdapter
         "padding-left" or "padding-inline" or "padding-inline-start" => CssProperty.PaddingLeft,
         "background" or "background-color" => CssProperty.BackgroundColor,
         "background-clip" => CssProperty.BackgroundClip,
-        "opacity" => CssProperty.Opacity, "transform" => CssProperty.Transform,
+        "opacity" => CssProperty.Opacity, "transform" => CssProperty.Transform, "translate" => CssProperty.Translate, "scale" => CssProperty.Scale,
         "transform-origin" => CssProperty.TransformOrigin, "box-shadow" => CssProperty.BoxShadow,
         "object-fit" => CssProperty.ObjectFit,
         "table-layout" => CssProperty.TableLayout,
