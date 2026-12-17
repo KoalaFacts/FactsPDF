@@ -9965,161 +9965,100 @@
       "inert": true
     },
     "css.-webkit-text-stroke-color/block__color__11223344": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/block__color__c02040": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/block__color__hsl-210-70-45": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/block__color__rgb-30-120-210": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/flex-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/grid-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/inherited__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/inline__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/list-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/overridden__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/page-break__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/page__color": {
       "outcome": "refused",
@@ -10135,186 +10074,106 @@
       "blocked": "FPDF1201"
     },
     "css.-webkit-text-stroke-color/replaced__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-color/table-cell__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-color/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-width/block__generic__calc-8px-4px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__clamp-4px-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__max-8px-16px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__min-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__line-width__2px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__line-width__medium": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__line-width__thick": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/block__line-width__thin": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/flex-item__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/grid-item__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/inherited__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/inline__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/list-item__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-width/overridden__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-width/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/page-break__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/page__generic": {
       "outcome": "refused",
@@ -10330,221 +10189,128 @@
       "inert": true
     },
     "css.-webkit-text-stroke-width/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke-width/replaced__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke-width/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke-width/table-cell__line-width": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__calc-8px-4px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__clamp-4px-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__max-8px-16px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__min-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__line-width-color__11223344": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke/block__line-width-color__1pt": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__line-width-color__2px": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__line-width-color__c02040": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke/block__line-width-color__currentcolor": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke/block__line-width-color__hsl-210-70-45": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke/block__line-width-color__medium": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__line-width-color__rgb-30-120-210": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke/block__line-width-color__thick": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__line-width-color__thin": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/block__line-width-color__thin-c02040": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "differs"
     },
     "css.-webkit-text-stroke/block__line-width-color__transparent": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/flex-item__line-width-color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/grid-item__line-width-color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/inherited__line-width-color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/list-item__line-width-color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke/overridden__line-width-color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/page-break__line-width-color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/page__generic": {
       "outcome": "refused",
@@ -10560,28 +10326,18 @@
       "inert": true
     },
     "css.-webkit-text-stroke/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-stroke/replaced__line-width-color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-stroke/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-stroke/table-cell__line-width-color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-transform-origin/block__center-left-right-center-top-bottom-length__center-center": {
       "outcome": "same",

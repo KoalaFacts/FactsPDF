@@ -23,7 +23,7 @@ internal enum CssProperty
     // The font matching inputs besides weight and style (inherited text properties, see FontRoles).
     FontStretch, FontVariantCaps, FontFamily, FontSynthesisWeight, FontSynthesisStyle,
     // The shaping switches (inherited text properties, see TextShaping).
-    FontKerning, TextRendering,
+    FontKerning, TextRendering, WebkitTextStrokeWidth, WebkitTextStrokeColor,
     // The inherited table properties, packed into TextStyle.TableBits (see TableSpacing).
     BorderSpacing, CaptionSide, EmptyCells,
     // quotes (inherited): the marks q elements and open-quote/close-quote content insert.
@@ -280,6 +280,20 @@ internal static class CssDeclarations
                 style.Color = parent.Color;
                 return style;
             }
+            if (property == CssProperty.WebkitTextStrokeWidth)
+            {
+                if (!CssBoxValues.TryLength(declaration.Value, out var strokeWidth, out _, rootFontSize,
+                        allowRem: true, elementFontSize: style.FontSize, allowEm: true)
+                    || strokeWidth.IsPercent || !double.IsFinite(strokeWidth.Value) || strokeWidth.Value < 0 || strokeWidth.Value > 14_400)
+                    throw new FactsPdfException("FPDF1202", "-webkit-text-stroke-width needs a non-negative length.", declaration.Offset);
+                style.TextStrokeWidth = strokeWidth.Value;
+                return style;
+            }
+            if (property == CssProperty.WebkitTextStrokeColor)
+            {
+                style.TextStrokeColor = declaration.Value == "currentcolor" ? null : InlineCss.Color(declaration.Value, declaration.Offset);
+                return style;
+            }
             if (property == CssProperty.FontVariantCaps)
             {
                 style.FontVariantCaps = declaration.Value switch
@@ -322,7 +336,7 @@ internal static class CssDeclarations
             if (property == CssProperty.TextDecoration) style.Decoration |= parent.Decoration;
             return style;
         }
-        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontVariantCaps or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.Color or CssProperty.TextFillColor or CssProperty.TextShadow or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.TextJustify or CssProperty.BorderCollapse
+        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontVariantCaps or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.WebkitTextStrokeWidth or CssProperty.WebkitTextStrokeColor or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.Color or CssProperty.TextFillColor or CssProperty.TextShadow or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.TextJustify or CssProperty.BorderCollapse
             or CssProperty.Orphans or CssProperty.Widows or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells;
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
@@ -332,6 +346,8 @@ internal static class CssDeclarations
             case CssProperty.FontStyle: style.Slant = source.Slant; break;
             case CssProperty.FontStretch: style.Stretch = source.Stretch; break;
             case CssProperty.FontVariantCaps: style.FontVariantCaps = source.FontVariantCaps; break;
+            case CssProperty.WebkitTextStrokeWidth: style.TextStrokeWidth = source.TextStrokeWidth; break;
+            case CssProperty.WebkitTextStrokeColor: style.TextStrokeColor = source.TextStrokeColor; break;
             case CssProperty.FontFamily: style.Families = source.Families; break;
             case CssProperty.FontSynthesisWeight: style.FontSynthesis = (byte)((style.FontSynthesis & ~1) | (source.FontSynthesis & 1)); break;
             case CssProperty.FontSynthesisStyle: style.FontSynthesis = (byte)((style.FontSynthesis & ~2) | (source.FontSynthesis & 2)); break;

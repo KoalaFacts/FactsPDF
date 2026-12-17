@@ -345,6 +345,9 @@ internal static class UnicodePdfSerializer
                         // A translucent run selects its alpha inside q/Q, which also restores Tc. Chrome's fake bold strokes
                         // the outline as well as filling it (text render mode 2, so the text stays real and searchable),
                         // and q/Q restores the line width and render mode like Tc.
+                        var strokeWidth = run.Style.TextStrokeWidth;
+                        var strokeInk = run.Style.TextStrokeColor ?? run.Style.Color;
+                        var hasStroke = strokeWidth > 0 && !strokeInk.IsInvisible;
                         var translucent = color.A < 1;
                         var wrapped = translucent || fakeBold;
                         var tracked = previousTracking != run.Style.LetterSpacing;
@@ -357,14 +360,28 @@ internal static class UnicodePdfSerializer
                             .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
                             .Append(" rg ");
                         if (fakeBold)
+                        {
                             content
                                 .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
                                 .Append(" RG ").AppendInvariant(PdfFont.FakeBoldStrokeWidth(run.Style.FontSize), Number).Append(" w 2 Tr ");
+                        }
                         // Chrome's fake italic: a quarter horizontal skew in the text matrix; advances are unchanged.
                         content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
                             .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
                         AppendShowText(content, run, use);
                         if (wrapped) content.Append("Q\n");
+                        if (hasStroke)
+                        {
+                            content.Append("q BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
+                            content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
+                            content
+                                .AppendInvariant(strokeInk.R, Number).Append(' ').AppendInvariant(strokeInk.G, Number).Append(' ').AppendInvariant(strokeInk.B, Number)
+                                .Append(" RG ").AppendInvariant(strokeWidth, Number).Append(" w 4 M 1 Tr ");
+                            content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
+                                .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
+                            AppendShowText(content, run, use);
+                            content.Append("ET Q\n");
+                        }
                         if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
                         PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
                         if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
@@ -478,6 +495,9 @@ internal static class UnicodePdfSerializer
             // A translucent run selects its alpha inside q/Q, which also restores Tc. Chrome's fake bold strokes
             // the outline as well as filling it (text render mode 2, so the text stays real and searchable),
             // and q/Q restores the line width and render mode like Tc.
+            var strokeWidth = run.Style.TextStrokeWidth;
+            var strokeInk = run.Style.TextStrokeColor ?? run.Style.Color;
+            var hasStroke = strokeWidth > 0 && !strokeInk.IsInvisible;
             var translucent = color.A < 1;
             var wrapped = translucent || fakeBold;
             var tracked = previousTracking != run.Style.LetterSpacing;
@@ -490,14 +510,28 @@ internal static class UnicodePdfSerializer
                 .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
                 .Append(" rg ");
             if (fakeBold)
+            {
                 content
                     .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
                     .Append(" RG ").AppendInvariant(PdfFont.FakeBoldStrokeWidth(run.Style.FontSize), Number).Append(" w 2 Tr ");
+            }
             // Chrome's fake italic: a quarter horizontal skew in the text matrix; advances are unchanged.
             content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
                 .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
             AppendShowText(content, run, use);
             if (wrapped) content.Append("Q\n");
+            if (hasStroke)
+            {
+                content.Append("q BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
+                content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
+                content
+                    .AppendInvariant(strokeInk.R, Number).Append(' ').AppendInvariant(strokeInk.G, Number).Append(' ').AppendInvariant(strokeInk.B, Number)
+                    .Append(" RG ").AppendInvariant(strokeWidth, Number).Append(" w 4 M 1 Tr ");
+                content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
+                    .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
+                AppendShowText(content, run, use);
+                content.Append("ET Q\n");
+            }
             PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
             if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
         }
