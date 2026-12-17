@@ -68,6 +68,16 @@ internal static class UnicodePdfSerializer
             (ClusterTexts ??= []).Add(code, value);
         }
 
+        internal void RegisterFallback(int scalar)
+        {
+            if (Codes.ContainsKey(scalar)) return;
+            if (Characters.Count >= 65535) throw new FactsPdfException("FPDF1503", "Too many distinct scalars for a single embedded font resource.");
+            if (Font.Cff is not null) throw new FactsPdfException("FPDF1504", "A used character has no glyph in its assigned font.");
+            var code = checked((ushort)(Characters.Count + 1));
+            Codes.Add(scalar, code);
+            Characters.Add((scalar, 0, Font.Width1000(0), code));
+        }
+
         internal ushort ClusterCode(ushort glyph, ReadOnlySpan<char> text)
         {
             foreach (var (existing, code) in Clusters![glyph]) if (text.SequenceEqual(existing)) return code;
@@ -136,6 +146,38 @@ internal static class UnicodePdfSerializer
         }
         content.Append(adjusted ? ">] TJ ET\n" : "> Tj ET\n");
     }
+    private static void AppendEmphasis(StringBuilder content, PlacedText run, FontUse? use, ref PdfAlphaStates alpha)
+    {
+        if (use is null || run.Font is null || run.Style.Emphasis?.Mark is not { Length: > 0 } markText) return;
+        var markInk = run.Style.Emphasis?.Color ?? run.Style.Color;
+        if (markInk.IsInvisible) return;
+        var markRunes = markText.EnumerateRunes();
+        if (!markRunes.MoveNext()) return;
+        var markScalar = markRunes.Current.Value;
+        if (!use.Codes.TryGetValue(markScalar, out var markCode)) return;
+        var size = run.Style.FontSize;
+        var markSize = size * 0.5;
+        var markGlyph = run.Font.GlyphFor(markScalar);
+        var markWidth = run.Font.Width1000(markGlyph == 0 ? (ushort)0 : markGlyph) * markSize / 1000;
+        var baseline = run.Baseline + size * 0.9375;
+        var shaped = TextShaping.ShapeRun(run.Font, run.Style, run.Text);
+        var pen = run.X;
+        foreach (var glyph in shaped)
+        {
+            var advance = glyph.Width;
+            if (glyph.Scalar != 32 && !glyph.LigatureTail)
+            {
+                var markX = pen + advance / 2 - markWidth / 2;
+                alpha.BeginPaint(content, markInk)
+                    .AppendInvariant(markInk.R, Number).Append(' ').AppendInvariant(markInk.G, Number).Append(' ').AppendInvariant(markInk.B, Number)
+                    .Append(" rg BT /").Append(use.Resource).Append(' ').AppendInvariant(markSize, Number).Append(" Tf 1 0 0 1 ")
+                    .AppendInvariant(markX, Number).Append(' ').AppendInvariant(baseline, Number).Append(" Tm <")
+                    .AppendHex(markCode, 4).Append("> Tj ET Q\n");
+            }
+            pen += advance;
+        }
+    }
+
     internal static PdfBuffer Build(List<LayoutPage> pages, PdfOptions o, CancellationToken cancellation)
     {
         var images = new PdfImageWriter(pages, cancellation);
@@ -151,6 +193,17 @@ internal static class UnicodePdfSerializer
                 if (!byFont.TryGetValue(font, out var use)) { use = new FontUse(font, fonts.Count); fonts.Add(use); byFont.Add(font, use); }
                 if (font.Layout is null) foreach (var rune in run.Text.EnumerateRunes()) use.Register(rune.Value);
                 else RegisterShaped(use, run);
+                if (run.Style.Emphasis is { Mark: { Length: > 0 } emphasisMark } emphasisPaint
+                    && !(emphasisPaint.Color ?? run.Style.Color).IsInvisible)
+                {
+                    var markRunes = emphasisMark.EnumerateRunes();
+                    if (markRunes.MoveNext())
+                    {
+                        var markScalar = markRunes.Current.Value;
+                        if (font.GlyphFor(markScalar) == 0) use.RegisterFallback(markScalar);
+                        else use.Register(markScalar);
+                    }
+                }
             }
         var output = new PdfBuffer(o.MaxOutputBytes, cancellation); var offsets = new RentedList<long>(); offsets.Add(0);
         var content = ReusableBuilders.RentContent();
@@ -207,7 +260,7 @@ internal static class UnicodePdfSerializer
                 var cff = font.Cff is not null;
                 var subset = o.SubsetFonts && font.AllowsSubsetting && !cff
                     ? TrueTypeSubsetter.Create(font, use.Characters.Select(c => c.Scalar).ToArray(),
-                        use.Clusters is null ? null : use.Characters.Select(c => c.Glyph).ToArray(), cancellation) : null;
+                        use.Clusters is null ? null : use.Characters.Select(c => c.Glyph).Where(g => g != 0).ToArray(), allowNotdef: true, cancellation: cancellation) : null;
                 var name = subset?.PostScriptName ?? font.PostScriptName;
                 ReadOnlySpan<byte> embeddedData = subset is null ? font.Data : subset.Bytes.AsSpan();
                 // The three font dictionaries are appended into the reused builder: no width string per
@@ -382,6 +435,7 @@ internal static class UnicodePdfSerializer
                             AppendShowText(content, run, use);
                             content.Append("ET Q\n");
                         }
+                        AppendEmphasis(content, run, use, ref alpha);
                         if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
                         PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
                         if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
@@ -532,6 +586,7 @@ internal static class UnicodePdfSerializer
                 AppendShowText(content, run, use);
                 content.Append("ET Q\n");
             }
+            AppendEmphasis(content, run, use, ref alpha);
             PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
             if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
         }

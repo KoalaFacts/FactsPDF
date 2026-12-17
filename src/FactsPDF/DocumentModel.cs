@@ -115,6 +115,8 @@ internal readonly record struct Rgb
 // equal styles coalesce by value. The setters exist only so CSS computing can apply all of one
 // element's text declarations to a single private copy (HtmlDocumentReader, CssStylesheets.Compute),
 // instead of allocating a full copy per declaration. Nothing else may assign these properties.
+internal sealed record TextEmphasisPaint(string? Mark, Rgb? Color);
+
 internal sealed record TextStyle
 {
     internal TextStyle(double fontSize, double lineHeight, Rgb color, TextAlignment alignment)
@@ -191,6 +193,8 @@ internal sealed record TextStyle
     // -webkit-text-stroke: outline width in points painted over the glyph fill; colour null is currentColor.
     public double TextStrokeWidth { get; set; }
     public Rgb? TextStrokeColor { get; set; }
+    // text-emphasis-style/color live in one nullable paint record so an ordinary TextStyle stays small.
+    public TextEmphasisPaint? Emphasis { get; set; }
     public TextShadow[]? TextShadows { get; set; }
     // Inline text background rectangle painted behind a run (::first-letter / ::first-line / ::details-content).
     public Rgb? TextBackground { get; set; }

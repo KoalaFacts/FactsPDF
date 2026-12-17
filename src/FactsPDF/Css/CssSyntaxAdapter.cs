@@ -425,6 +425,126 @@ internal static class CssSyntaxAdapter
                         fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
                     continue;
                 }
+                // text-emphasis-style, text-emphasis-color and their shorthand: inherited marks above each
+                // typographic character (Chrome's fixed 0.5em marks). String values keep only their first scalar.
+                if (name is "text-emphasis-style" or "text-emphasis-color" or "text-emphasis")
+                {
+                    static bool EmphasisWide(string word) => word is "inherit" or "initial" or "unset" or "revert" or "revert-layer";
+                    static string EmphasisFirstRune(string value, int offset)
+                    {
+                        var e = value.EnumerateRunes();
+                        if (!e.MoveNext()) throw new FactsPdfException("FPDF1202", "text-emphasis-style strings must not be empty.", offset);
+                        return e.Current.ToString();
+                    }
+                    static string EmphasisShape(string shape, bool filled) => shape switch
+                    {
+                        "dot" => filled ? "\u2022" : "\u25e6",
+                        "circle" => filled ? "\u25cf" : "\u25cb",
+                        "double-circle" => filled ? "\u25c9" : "\u25ce",
+                        "triangle" => filled ? "\u25b2" : "\u25b3",
+                        "sesame" => filled ? "\ufe45" : "\ufe46",
+                        _ => throw new InvalidOperationException()
+                    };
+                    static bool TryEmphasisColor(CssTokenComponent component, out string colour)
+                    {
+                        colour = "";
+                        var token = component.Token;
+                        if (token.Kind == CssSyntaxTokenKind.Ident)
+                        {
+                            var word = token.Value.ToLowerInvariant();
+                            if (word == "currentcolor") { colour = word; return true; }
+                            try { _ = InlineCss.Color(word, token.Span.Start); colour = word; return true; }
+                            catch (FactsPdfException) { return false; }
+                        }
+                        if (token.Kind == CssSyntaxTokenKind.Hash)
+                        {
+                            var hex = "#" + token.Value.ToLowerInvariant();
+                            try { _ = InlineCss.Color(hex, token.Span.Start); colour = hex; return true; }
+                            catch (FactsPdfException) { return false; }
+                        }
+                        return false;
+                    }
+                    static string ParseEmphasisStyle(CssTokenComponent[] tokens, int declarationOffset)
+                    {
+                        if (tokens.Length == 1 && tokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                            && tokens[0].Token.Value.ToLowerInvariant() is var wide && EmphasisWide(wide)) return wide;
+                        if (tokens.Length == 1 && tokens[0].Token.Kind == CssSyntaxTokenKind.String)
+                            return EmphasisFirstRune(tokens[0].Token.Value, tokens[0].Token.Span.Start);
+                        var filledFlag = false; var openFlag = false; string? shape = null;
+                        foreach (var component in tokens)
+                        {
+                            if (component.Token.Kind != CssSyntaxTokenKind.Ident)
+                                throw new FactsPdfException("FPDF1202",
+                                    "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.", component.Token.Span.Start);
+                            var word = component.Token.Value.ToLowerInvariant();
+                            if (word == "none")
+                            {
+                                if (tokens.Length != 1) throw new FactsPdfException("FPDF1202", "text-emphasis-style:none must stand alone.", component.Token.Span.Start);
+                                return "none";
+                            }
+                            if (word is "filled" or "open")
+                            {
+                                if (filledFlag || openFlag) throw new FactsPdfException("FPDF1202", "Duplicate text-emphasis-style fill keyword.", component.Token.Span.Start);
+                                if (word == "filled") filledFlag = true; else openFlag = true;
+                                continue;
+                            }
+                            if (word is "dot" or "circle" or "double-circle" or "triangle" or "sesame")
+                            {
+                                if (shape is not null) throw new FactsPdfException("FPDF1202", "Duplicate text-emphasis-style shape.", component.Token.Span.Start);
+                                shape = word; continue;
+                            }
+                            throw new FactsPdfException("FPDF1202",
+                                "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.", component.Token.Span.Start);
+                        }
+                        if (tokens.Length == 0 || shape is null && !filledFlag && !openFlag)
+                            throw new FactsPdfException("FPDF1202", "text-emphasis-style needs a style keyword or string.", declarationOffset);
+                        return EmphasisShape(shape ?? "dot", !openFlag);
+                    }
+                    var emphasisTokens = NonWhitespaceTokens(CanonicalValues(node).Values);
+                    if (emphasisTokens.Length == 0)
+                        throw new FactsPdfException("FPDF1202", "Empty text-emphasis declaration.", node.Span.Start);
+                    var emphasisOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                    void EmitEmphasis(CssProperty ep, string ev, int at)
+                    {
+                        if (ev == "revert-layer") budget.UsesRevertLayer = true;
+                        output.Add(CssDeclaration.Create(ep, name, ev, node.Important, emphasisOrder, at));
+                    }
+                    if (name == "text-emphasis-color")
+                    {
+                        if (emphasisTokens.Length == 1 && emphasisTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                            && EmphasisWide(emphasisTokens[0].Token.Value.ToLowerInvariant()))
+                            EmitEmphasis(CssProperty.TextEmphasisColor, emphasisTokens[0].Token.Value.ToLowerInvariant(), emphasisTokens[0].Token.Span.Start);
+                        else if (emphasisTokens.Length == 1 && TryEmphasisColor(emphasisTokens[0], out var onlyColour))
+                            EmitEmphasis(CssProperty.TextEmphasisColor, onlyColour, emphasisTokens[0].Token.Span.Start);
+                        else
+                            throw new FactsPdfException("FPDF1202",
+                                "text-emphasis-color takes one colour, currentcolor or a CSS-wide keyword.", node.Span.Start);
+                        continue;
+                    }
+                    if (name == "text-emphasis-style")
+                    {
+                        EmitEmphasis(CssProperty.TextEmphasisStyle, ParseEmphasisStyle(emphasisTokens, node.Span.Start), emphasisTokens[0].Token.Span.Start);
+                        continue;
+                    }
+                    if (emphasisTokens.Length == 1 && emphasisTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                        && EmphasisWide(emphasisTokens[0].Token.Value.ToLowerInvariant()))
+                    {
+                        var wide = emphasisTokens[0].Token.Value.ToLowerInvariant();
+                        EmitEmphasis(CssProperty.TextEmphasisStyle, wide, emphasisTokens[0].Token.Span.Start);
+                        EmitEmphasis(CssProperty.TextEmphasisColor, wide, emphasisTokens[0].Token.Span.Start);
+                        continue;
+                    }
+                    string? shorthandColour = null; var emphasisStyleTokens = new List<CssTokenComponent>();
+                    foreach (var component in emphasisTokens)
+                    {
+                        if (shorthandColour is null && TryEmphasisColor(component, out var partColour)) { shorthandColour = partColour; continue; }
+                        emphasisStyleTokens.Add(component);
+                    }
+                    var shorthandStyle = emphasisStyleTokens.Count == 0 ? "none" : ParseEmphasisStyle([.. emphasisStyleTokens], node.Span.Start);
+                    EmitEmphasis(CssProperty.TextEmphasisStyle, shorthandStyle, emphasisTokens[0].Token.Span.Start);
+                    EmitEmphasis(CssProperty.TextEmphasisColor, shorthandColour ?? "currentcolor", emphasisTokens[0].Token.Span.Start);
+                    continue;
+                }
                 // RGB and HSL functions are lowered to their equivalent hex colour
                 // (#rrggbb, or #rrggbbaa when translucent), so the cascade, box paint
                 // and PDF serializers share one colour path.
@@ -1520,10 +1640,9 @@ internal static class CssSyntaxAdapter
         "font-variant" or "font-variant-east-asian"
             or "font-variant-alternates" or "font-variant-position" => "normal",
         // Font language, emoji and colour-palette selection at normal (the font's own default)
-        // and no emphasis marks: the renderer applies no language-specific glyph forms, emoji
-        // presentation switches or palettes, and draws no East Asian emphasis marks.
+        // and no emphasis marks are handled by their own compiler branch: the renderer applies no
+        // language-specific glyph forms, emoji presentation switches or palettes.
         "font-language-override" or "font-variant-emoji" or "font-palette" => "normal",
-        "text-emphasis" or "text-emphasis-style" => "none",
         "font-optical-sizing" => "auto",
         "font-size-adjust" => "none",
         // Writing-direction resets at their initial value: the renderer lays out only
@@ -1620,14 +1739,12 @@ internal static class CssSyntaxAdapter
         "contain" => "none",
         "content-visibility" => "visible",
         "image-rendering" => "auto",
-        // Motion path, drop cap and emphasis colour resets: no box is ever placed along a path
-        // (only transform:none and position:static are accepted), no first letter is enlarged
-        // into a drop cap, and no emphasis mark is drawn (only text-emphasis:none is accepted),
-        // so the initial values describe exactly what is painted.
+        // Motion path and drop cap resets: no box is ever placed along a path (only transform:none
+        // and position:static are accepted) and no first letter is enlarged into a drop cap.
+        // text-emphasis-color is compiled by the emphasis branch instead.
         "offset-path" => "none",
         "offset-rotate" or "offset-anchor" => "auto",
         "initial-letter" => "normal",
-        "text-emphasis-color" => "currentcolor",
         _ => null
     };
 
@@ -1699,7 +1816,7 @@ internal static class CssSyntaxAdapter
         "border-collapse", "border-spacing", "caption-side", "empty-cells", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
-        "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self", "clip-path", "-webkit-text-stroke-width", "-webkit-text-stroke-color",
+        "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self", "clip-path", "-webkit-text-stroke-width", "-webkit-text-stroke-color", "text-emphasis-style", "text-emphasis-color",
         "grid-template-rows", "grid-template-areas", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow",
         "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end",
         "column-count", "column-width", "column-rule-width", "column-rule-style", "column-rule-color", "column-span", "column-fill",
@@ -2589,6 +2706,7 @@ internal static class CssSyntaxAdapter
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
         "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
         "-webkit-text-stroke" => CssProperty.WebkitTextStrokeWidth, "-webkit-text-stroke-width" => CssProperty.WebkitTextStrokeWidth, "-webkit-text-stroke-color" => CssProperty.WebkitTextStrokeColor,
+        "text-emphasis" => CssProperty.TextEmphasisStyle, "text-emphasis-style" => CssProperty.TextEmphasisStyle, "text-emphasis-color" => CssProperty.TextEmphasisColor,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
         "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify, "text-shadow" => CssProperty.TextShadow, "clip-path" => CssProperty.ClipPath,
         "border-collapse" => CssProperty.BorderCollapse,

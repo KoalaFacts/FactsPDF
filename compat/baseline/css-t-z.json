@@ -18872,148 +18872,92 @@
       "inert": true
     },
     "css.text-emphasis-color/flex-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/grid-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inherited__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__color__11223344": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inline__color__c02040": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inline__color__hsl-210-70-45": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inline__color__rgb-30-120-210": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inline__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'text-emphasis-color: #c02040' after var() substitution: text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/list-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/overridden__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/page-break__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/page__color": {
       "outcome": "refused",
@@ -19029,30 +18973,20 @@
       "blocked": "FPDF1201"
     },
     "css.text-emphasis-color/replaced__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/table-cell__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-position/flex-item__generic": {
       "outcome": "refused",
@@ -19441,9 +19375,7 @@
       "inert": true
     },
     "css.text-emphasis-style/flex-item__filled-open-dot-circle-double-circle-triangle-sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/flex-item__generic": {
       "outcome": "same",
@@ -19454,14 +19386,10 @@
       "inert": true
     },
     "css.text-emphasis-style/flex-item__string": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/grid-item__filled-open-dot-circle-double-circle-triangle-sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/grid-item__generic": {
       "outcome": "same",
@@ -19472,14 +19400,10 @@
       "inert": true
     },
     "css.text-emphasis-style/grid-item__string": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inherited__filled-open-dot-circle-double-circle-triangle-sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inherited__generic": {
       "outcome": "same",
@@ -19490,49 +19414,31 @@
       "inert": true
     },
     "css.text-emphasis-style/inherited__string": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__filled-open-dot-circle-double-circle-triangle-sesame__circle": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__filled-open-dot-circle-double-circle-triangle-sesame__dot": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__filled-open-dot-circle-double-circle-triangle-sesame__double-circle": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__filled-open-dot-circle-double-circle-triangle-sesame__filled": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__filled-open-dot-circle-double-circle-triangle-sesame__filled-dot": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__filled-open-dot-circle-double-circle-triangle-sesame__open": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__filled-open-dot-circle-double-circle-triangle-sesame__sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__filled-open-dot-circle-double-circle-triangle-sesame__triangle": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__generic__inherit": {
       "outcome": "same",
@@ -19563,19 +19469,13 @@
       "inert": true
     },
     "css.text-emphasis-style/inline__string__compat": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/inline__string__val": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/list-item__filled-open-dot-circle-double-circle-triangle-sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/list-item__generic": {
       "outcome": "same",
@@ -19586,14 +19486,10 @@
       "inert": true
     },
     "css.text-emphasis-style/list-item__string": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/overridden__filled-open-dot-circle-double-circle-triangle-sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/overridden__generic": {
       "outcome": "same",
@@ -19604,14 +19500,10 @@
       "inert": true
     },
     "css.text-emphasis-style/overridden__string": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/page-break__filled-open-dot-circle-double-circle-triangle-sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/page-break__generic": {
       "outcome": "same",
@@ -19622,9 +19514,7 @@
       "inert": true
     },
     "css.text-emphasis-style/page-break__string": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/page__filled-open-dot-circle-double-circle-triangle-sesame": {
       "outcome": "refused",
@@ -19652,9 +19542,7 @@
       "inert": true
     },
     "css.text-emphasis-style/replaced__filled-open-dot-circle-double-circle-triangle-sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/replaced__generic": {
       "outcome": "same",
@@ -19665,14 +19553,10 @@
       "inert": true
     },
     "css.text-emphasis-style/replaced__string": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/table-cell__filled-open-dot-circle-double-circle-triangle-sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis-style/table-cell__generic": {
       "outcome": "same",
@@ -19683,9 +19567,7 @@
       "inert": true
     },
     "css.text-emphasis-style/table-cell__string": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__generic__inherit": {
       "outcome": "same",
@@ -19712,91 +19594,61 @@
       "inert": true
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__11223344": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__c02040": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__circle": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__compat": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__dot": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__double-circle": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__filled": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__filled-dot": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__hsl-210-70-45": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__none-c02040": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__open": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__rgb-30-120-210": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__sesame": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__triangle": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__val": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-emphasis/flex-item__generic": {
       "outcome": "same",
@@ -19805,7 +19657,7 @@
     "css.text-emphasis/flex-item__text-emphasis-style-text-emphasis-color": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -19816,7 +19668,7 @@
     "css.text-emphasis/grid-item__text-emphasis-style-text-emphasis-color": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -19827,7 +19679,7 @@
     "css.text-emphasis/inherited__text-emphasis-style-text-emphasis-color": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -19838,7 +19690,7 @@
     "css.text-emphasis/list-item__text-emphasis-style-text-emphasis-color": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -19857,7 +19709,7 @@
     "css.text-emphasis/page-break__text-emphasis-style-text-emphasis-color": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -19882,7 +19734,7 @@
     "css.text-emphasis/replaced__text-emphasis-style-text-emphasis-color": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -19893,7 +19745,7 @@
     "css.text-emphasis/table-cell__text-emphasis-style-text-emphasis-color": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true,
       "blocked": "FPDF1202"
     },

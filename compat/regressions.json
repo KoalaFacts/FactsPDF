@@ -1,47 +1,22 @@
 {
-  "wpt/css/css-multicol/multicol-span-all-005.html": {
+  "wpt/css/css-text-decor/text-emphasis-punctuation-1.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
   },
-  "wpt/css/css-multicol/multicol-span-all-007.html": {
+  "wpt/css/css-text/letter-spacing/letter-spacing-211.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
   },
-  "wpt/css/css-ui/outline-004.html": {
+  "wpt/css/selectors/text-emphasis-visited-inheritance.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
   },
-  "wpt/css/css-ui/outline-016.html": {
+  "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__sesame": {
     "from": "refused",
     "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
-  },
-  "wpt/css/css-ui/outline-020.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
-  },
-  "wpt/css/css-ui/outline-024.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
-  },
-  "wpt/css/css-ui/outline-026.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
-  },
-  "wpt/css/css-ui/outline-svg-g-auto-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
-  },
-  "wpt/css/css-values/calc-rounding-002.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+    "reason": "text-emphasis now renders the sesame mark using the font's .notdef tofu; sharp rectangle antialiasing differs slightly from Chromium on the two-line block while all other emphasis marks match"
   }
 }

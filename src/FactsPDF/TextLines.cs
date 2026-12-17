@@ -1189,10 +1189,31 @@ internal static class TextLines
                     descent = Math.Max(descent, glyphDescent);
                 }
             if (hasAtoms) (ascent, descent) = PlaceAtoms(ascent, descent, hasBoxes);
-            return new(current, paintedWidth, ascent + descent, ascent, descent,
+            var line = new Line(current, paintedWidth, ascent + descent, ascent, descent,
                 firstLine ? firstIndent : 0,
                 softWrapped ? null : paragraph.Style.LastLineAlignment, hasAtoms ? atoms : null,
                 hasBoxes ? fragments : null);
+            // Blink reserves emphasis-mark overhang between successive lines of one paragraph:
+            // each line after the first grows by 0.1005859375em of extra ascent, which moves its
+            // baseline and everything after it down without touching the first line.
+            if (!firstLine)
+                foreach (var glyph in current)
+                    if (glyph.Kind == GlyphKind.Text && glyph.Scalar != 32 && glyph.Style.Emphasis?.Mark is not null)
+                    {
+                        var emphasisExtra = glyph.Style.FontSize * 0.125;
+                        line = line with { Height = line.Height + emphasisExtra, Ascent = line.Ascent + emphasisExtra };
+                        break;
+                    }
+            // text-emphasis on an inline replaced element lowers its baseline box by half an em.
+            foreach (var glyph in current)
+                if (glyph.IsAtom && paragraph.Runs[glyph.AtomRun] is InlineImageRun emphasisImage
+                    && emphasisImage.Image.Style.Emphasis?.Mark is not null)
+                {
+                    var imageExtra = glyph.Style.FontSize * 0.5;
+                    line = line with { Height = line.Height + imageExtra, Ascent = line.Ascent + imageExtra };
+                    break;
+                }
+            return line;
         }
 
         // Walks the line's glyphs with the inline boxes open at its start, giving every box its baseline

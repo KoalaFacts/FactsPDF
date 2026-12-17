@@ -5109,23 +5109,23 @@
     },
     "wpt/css/css-text-decor/text-emphasis-color-property-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-color-property-001a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-color-property-001b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-color-property-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-line-height-001a.html": {
       "outcome": "refused",
@@ -5139,8 +5139,8 @@
     },
     "wpt/css/css-text-decor/text-emphasis-line-height-001z.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'all' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-text-decor/text-emphasis-line-height-002a.html": {
       "outcome": "refused",
@@ -5194,18 +5194,18 @@
     },
     "wpt/css/css-text-decor/text-emphasis-position-auto-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-auto-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-default-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-over-left-001.xht": {
       "outcome": "refused",
@@ -5229,203 +5229,203 @@
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-001a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-001b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-001c.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-002a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-002b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-002c.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'text-emphasis-position' is not supported."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-003a.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-003b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-003c.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-003d.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-003e.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-003f.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-003g.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-004a.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-004b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-004c.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-004d.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-004e.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-004f.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-004g.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-005a.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-005b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-005c.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-005d.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-005e.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-005f.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-005g.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-006a.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-006b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-006c.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-006d.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-006e.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-006f.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-property-006g.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-position-under-left-001.xht": {
       "outcome": "refused",
@@ -5454,38 +5454,36 @@
     },
     "wpt/css/css-text-decor/text-emphasis-property-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-property-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-property-003a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-property-003b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-property-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-property-004a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-punctuation-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-text-decor/text-emphasis-punctuation-2.html": {
       "outcome": "refused",
@@ -5494,8 +5492,8 @@
     },
     "wpt/css/css-text-decor/text-emphasis-punctuation-3.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "code": "FPDF1305",
+      "message": "U+0609 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text-decor/text-emphasis-ruby-001.html": {
       "outcome": "refused",
@@ -5528,45 +5526,31 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-emphasis-style-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-text-decor/text-emphasis-style-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-emphasis-style-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-emphasis-style-008.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-emphasis-style-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+FE45."
     },
     "wpt/css/css-text-decor/text-emphasis-style-012.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-emphasis-style-016.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-emphasis-style-021.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-emphasis-style-filled-001.xht": {
       "outcome": "refused",
@@ -5590,8 +5574,8 @@
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-003.html": {
       "outcome": "refused",
@@ -5615,138 +5599,138 @@
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-011a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-011b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-012.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-012a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-012b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-012c.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-013.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-013a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-013b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-014.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-014a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-014b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+FE45."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-015a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+FE45."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-015b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+FE45."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-016.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-016a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-017.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-017a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-017b.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-018.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-018a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-019.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-019a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+8A66."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-020.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+FE46."
     },
     "wpt/css/css-text-decor/text-emphasis-style-property-020a.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-style supports only none: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+FE46."
     },
     "wpt/css/css-text-decor/text-emphasis-style-shape-001.xht": {
       "outcome": "refused",
@@ -7007,9 +6991,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-text/letter-spacing/letter-spacing-211.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-text/letter-spacing/letter-spacing-212.html": {
       "outcome": "refused",
@@ -16458,9 +16440,7 @@
       "message": "CSS property 'fill' is not supported."
     },
     "wpt/css/selectors/text-emphasis-visited-inheritance.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/selectors/text-fill-color-visited-inheritance.html": {
       "outcome": "differs"
