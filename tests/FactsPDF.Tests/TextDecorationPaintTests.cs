@@ -52,9 +52,9 @@ public sealed class TextDecorationPaintTests
         Assert.That(stream, Does.Not.Contain(" re W n "));
     }
 
-    [TestCase("underline", -0.12)]
-    [TestCase("line-through", 0.29)]
-    [TestCase("overline", 0.78)]
+    [TestCase("underline", -0.05)]
+    [TestCase("line-through", 0.395)]
+    [TestCase("overline", 0.905)]
     public void SolidCustomInkPaintsAtRealFontMeasuredGlyphPosition(string kind, double baselineFactor)
     {
         var html = "<p style='font-size:10pt;color:blue;text-decoration-line:" +
@@ -145,6 +145,23 @@ public sealed class TextDecorationPaintTests
         Assert.That(Regex.Count(paged, @" re W n "), Is.EqualTo(expectedCount));
     }
 
+    [Test]
+    public void DeprecatedBlinkIsIgnoredAndErrorMarkersPaintWavyStrokes()
+    {
+        Assert.That(Pdf("<p style='text-decoration-line:underline blink'>AB</p>"),
+            Is.EqualTo(Pdf("<p style='text-decoration-line:underline'>AB</p>")));
+        Assert.That(Pdf("<p style='text-decoration-line:underline overline line-through blink'>AB</p>"),
+            Is.EqualTo(Pdf("<p style='text-decoration-line:underline overline line-through'>AB</p>")));
+        var grammar = Encoding.Latin1.GetString(Pdf("<p style='text-decoration-line:grammar-error'>AB</p>"));
+        Assert.That(grammar, Does.Contain("0.753 0.753 0.753 RG "));
+        Assert.That(grammar, Does.Contain(" c S Q"));
+        Assert.That(grammar, Does.Not.Contain(" re f Q"));
+        var spelling = Encoding.Latin1.GetString(Pdf("<p style='text-decoration-line:spelling-error'>AB</p>"));
+        Assert.That(spelling, Does.Contain("1 0 0 RG "));
+        Assert.That(spelling, Does.Contain(" c S Q"));
+        Assert.That(spelling, Is.Not.EqualTo(grammar));
+    }
+
     [TestCase("text-decoration:underline wavy", "FPDF1202")]
     [TestCase("text-decoration:underline dashed dotted", "FPDF1202")]
     [TestCase("text-decoration:underline red blue", "FPDF1202")]
@@ -182,3 +199,4 @@ public sealed class TextDecorationPaintTests
         Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new())));
     }
 }
+

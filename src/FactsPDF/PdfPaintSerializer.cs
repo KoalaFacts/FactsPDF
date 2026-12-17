@@ -13,7 +13,7 @@ namespace FactsPDF;
 internal static class PdfPaintSerializer
 {
     private static readonly TextDecoration[] DecorationOrder =
-        [TextDecoration.Underline, TextDecoration.LineThrough, TextDecoration.Overline];
+        [TextDecoration.Underline, TextDecoration.LineThrough, TextDecoration.Overline, TextDecoration.GrammarError, TextDecoration.SpellingError];
     internal static void AppendDiscs(StringBuilder output, IReadOnlyList<PlacedDisc> discs,
         int maxOutputBytes, CancellationToken cancellation, ref PdfAlphaStates alpha, PdfClipping? clipping = null)
     {
@@ -83,11 +83,16 @@ internal static class PdfPaintSerializer
         foreach (var line in DecorationOrder)
         {
             if ((run.Style.Decoration & line) == TextDecoration.None) continue;
+            if (line is TextDecoration.GrammarError or TextDecoration.SpellingError)
+            {
+                AppendErrorWave(output, run, line == TextDecoration.SpellingError, maxOutputBytes, ref alpha);
+                continue;
+            }
             var centre = line switch
             {
-                TextDecoration.Underline => run.Baseline - (run.Style.UnderlineOffset ?? 0.12 * size),
-                TextDecoration.LineThrough => run.Baseline + 0.29 * size,
-                TextDecoration.Overline => run.Baseline + (run.Font is { } overFont ? overFont.Ascent1000 / 1000 * size : 0.78 * size),
+                TextDecoration.Underline => run.Baseline - (run.Style.UnderlineOffset ?? 0.05 * size),
+                TextDecoration.LineThrough => run.Baseline + 0.395 * size,
+                TextDecoration.Overline => run.Baseline + (run.Font is { } overFont ? overFont.Ascent1000 / 1000 * size : 0.78 * size) + 0.125 * size,
                 _ => throw new InvalidOperationException("Unsupported text decoration.")
             };
             var y = centre - thickness / 2;
@@ -129,6 +134,39 @@ internal static class PdfPaintSerializer
                 throw new FactsPdfException("FPDF1401", "PDF text decoration exceeds MaxOutputBytes.", run.SourceOffset);
         }
 
+    }
+
+    // Chrome prints spelling and grammar markers as a thin light-grey wavy stroke under each run,
+    // independent of the author text colour. The wave has a 5pt period and a 1.25pt amplitude.
+    private static void AppendErrorWave(StringBuilder output, PlacedText run, bool spelling, int maxOutputBytes, ref PdfAlphaStates alpha)
+    {
+        var size = run.Style.FontSize;
+        var thickness = Math.Max(0.45, 0.045 * size);
+        var centre = run.Baseline - 0.175 * size;
+        var period = Math.Max(4.2, 0.42 * size);
+        var amplitude = 0.105 * size;
+        // Grammar markers are light grey; spelling markers are pure red in Chrome's print output.
+        var color = spelling ? new Rgb(1, 0, 0) : new Rgb(0.7529411764705882, 0.7529411764705882, 0.7529411764705882);
+        var right = run.X + run.Width;
+        var x = run.X;
+        alpha.BeginPaint(output, color).AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ')
+            .AppendInvariant(color.B, Number).Append(" RG ").AppendInvariant(thickness, Number).Append(" w 1 J 1 j ")
+            .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(centre - amplitude - thickness, Number).Append(' ')
+            .AppendInvariant(run.Width, Number).Append(' ').AppendInvariant(2 * amplitude + 2 * thickness, Number).Append(" re W n ")
+            .AppendInvariant(x, Number).Append(' ').AppendInvariant(centre, Number).Append(" m ");
+        var sign = 1;
+        while (x < right + period)
+        {
+            var half = period / 2;
+            output.AppendInvariant(x + half / 3, Number).Append(' ').AppendInvariant(centre + sign * amplitude * 4 / 3, Number).Append(' ')
+                .AppendInvariant(x + 2 * half / 3, Number).Append(' ').AppendInvariant(centre + sign * amplitude * 4 / 3, Number).Append(' ')
+                .AppendInvariant(x + half, Number).Append(' ').AppendInvariant(centre, Number).Append(" c ");
+            x += half;
+            sign = -sign;
+        }
+        output.Append("S Q\n");
+        if (output.Length > maxOutputBytes)
+            throw new FactsPdfException("FPDF1401", "PDF text decoration exceeds MaxOutputBytes.", run.SourceOffset);
     }
 
     internal static void Append(StringBuilder output, IReadOnlyList<PaintedBox> boxes,

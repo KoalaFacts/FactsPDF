@@ -1035,10 +1035,10 @@ internal static class CssSyntaxAdapter
                 // validate even unmatched selectors before entering the cascade.
                 if (name == "text-decoration-line")
                 {
-                    if (terms.Count > 3 || valueTokens.Length != terms.Count ||
+                    if (terms.Count > 4 || valueTokens.Length != terms.Count ||
                         valueTokens.Any(t => t.Token.Kind != CssSyntaxTokenKind.Ident))
                         throw new FactsPdfException("FPDF1202",
-                            "text-decoration-line accepts up to three distinct line keywords.", node.Span.Start);
+                            "text-decoration-line accepts up to four distinct line keywords.", node.Span.Start);
                     var at = valueTokens[0].Token.Span.Start;
                     var lines = string.Join(" ", terms);
                     if (!(terms.Count == 1 && Wide(terms[0])))
@@ -1053,9 +1053,9 @@ internal static class CssSyntaxAdapter
                 // new shorthand resets omitted components rather than ignoring them.
                 if (name == "text-decoration")
                 {
-                    if (terms.Count > 6)
+                    if (terms.Count > 7)
                         throw new FactsPdfException("FPDF1202",
-                            "Text decoration accepts up to three lines, one stroke, thickness and colour.", node.Span.Start);
+                            "Text decoration accepts up to four lines, one stroke, thickness and colour.", node.Span.Start);
                     if (terms.Count == 1 && Wide(terms[0]))
                     {
                         var wideOffset = valueTokens[0].Token.Span.Start;
@@ -1065,7 +1065,7 @@ internal static class CssSyntaxAdapter
                         Emit(CssProperty.TextDecorationThickness, terms[0], wideOffset, "text-decoration-thickness");
                         continue;
                     }
-                    var lines = new List<string>(3);
+                    var lines = new List<string>(4);
                     var stroke = "solid";
                     var ink = "currentcolor";
                     var thickness = "auto";
