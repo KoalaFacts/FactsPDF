@@ -1467,9 +1467,7 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-006.html": {
       "outcome": "refused",
@@ -1483,29 +1481,25 @@
       "inert": true
     },
     "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-008.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-010.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/aspect-ratio-nonreplaced-max-content-contribution-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/aspect-ratio-transferred-max-size.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "max-height on a flex or grid item is not supported."
     },
     "wpt/css/css-flexbox/auto-height-with-flex.html": {
       "outcome": "same"
@@ -1726,7 +1720,7 @@
     "wpt/css/css-flexbox/checkbox-aspect-ratio-calc-height-in-flex.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-flexbox/column-flex-child-center-with-indefinite-height.html": {
       "outcome": "refused",
@@ -1872,17 +1866,17 @@
     "wpt/css/css-flexbox/flex-aspect-ratio-content-box-padding-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-cross-size-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-cross-size-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-column-001.html": {
       "outcome": "refused",
@@ -2259,8 +2253,8 @@
     },
     "wpt/css/css-flexbox/flex-item-aspect-ratio-svg-use-symbol-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'fill' is not supported."
     },
     "wpt/css/css-flexbox/flex-item-content-is-min-width-max-content.html": {
       "outcome": "same"
@@ -4659,8 +4653,8 @@
     },
     "wpt/css/css-flexbox/item-with-table-with-infinite-max-intrinsic-width.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-flexbox/justify-content-001.htm": {
       "outcome": "refused",
@@ -5159,8 +5153,8 @@
     },
     "wpt/css/css-flexbox/table-with-infinite-max-intrinsic-width.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-flexbox/text-overflow-on-flexbox-001.html": {
       "outcome": "same"

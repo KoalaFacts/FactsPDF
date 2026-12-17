@@ -144,7 +144,7 @@ def main():
         if 'Item paid in full' not in run('pdftotext', '-raw', narrow_pdf, '-').decode('utf-8').splitlines():
             raise AssertionError('Native AOT overwide nowrap label did not stay on one line')
         unsupported = temp / 'unsupported.html'
-        unsupported.write_text('<marquee>Item paid in full</marquee>', encoding='utf-8')
+        unsupported.write_text('<blink>Item paid in full</blink>', encoding='utf-8')
         narrow_pdf.write_bytes(b'retained-report')
         failed = subprocess.run([str(exe), str(unsupported), str(narrow_pdf), '--overwrite'],
                                 capture_output=True, timeout=120)
@@ -175,7 +175,7 @@ def main():
             raise AssertionError('Native first-line indentation lost or altered report text')
         indent_bad = temp / 'invalid-indent.html'
         indent_recovery = temp / 'indent-recovery.pdf'
-        indent_bad.write_text("<p style='width:40pt;text-indent:35pt'><marquee>LONG</marquee></p>", encoding='utf-8')
+        indent_bad.write_text("<p style='width:40pt;text-indent:35pt'><blink>LONG</blink></p>", encoding='utf-8')
         indent_recovery.write_bytes(b'keep-original')
         indent_failure = subprocess.run([str(exe), str(indent_bad), str(indent_recovery), '--overwrite'],
                                         capture_output=True, timeout=120)

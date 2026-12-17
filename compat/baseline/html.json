@@ -109,14 +109,13 @@
     "html.col/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.colgroup/basic": {
       "outcome": "refused",
       "code": "FPDF1101",
       "message": "Structural list/table elements cannot contain direct text.",
-      "inert": true,
-      "blocked": "FPDF1101"
+      "inert": true
     },
     "html.data/basic": {
       "outcome": "same",
@@ -484,7 +483,7 @@
     "html.tbody/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.td/basic": {
       "outcome": "same"
@@ -498,7 +497,7 @@
     "html.tfoot/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.th/basic": {
       "outcome": "same"
@@ -506,7 +505,7 @@
     "html.thead/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.time/basic": {
       "outcome": "same",
@@ -518,7 +517,7 @@
     "html.tr/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.track/basic": {
       "outcome": "same",

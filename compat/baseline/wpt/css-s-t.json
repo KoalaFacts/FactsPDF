@@ -1402,32 +1402,32 @@
     "wpt/css/css-sizing/aspect-ratio/abspos-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-007.html": {
       "outcome": "refused",
@@ -1442,27 +1442,27 @@
     "wpt/css/css-sizing/aspect-ratio/abspos-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-014.html": {
       "outcome": "refused",
@@ -1472,7 +1472,7 @@
     "wpt/css/css-sizing/aspect-ratio/abspos-015.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-016.html": {
       "outcome": "refused",
@@ -1492,12 +1492,12 @@
     "wpt/css/css-sizing/aspect-ratio/abspos-019.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-020.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/abspos-021.html": {
       "outcome": "refused",
@@ -1505,9 +1505,7 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/aspect-ratio-percentage-height.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/auto-margins-001.html": {
       "outcome": "refused",
@@ -1515,14 +1513,10 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-003.html": {
       "outcome": "refused",
@@ -1530,49 +1524,31 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-005.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-006.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-008.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-009.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-010.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-011.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-013.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-014.html": {
       "outcome": "refused",
@@ -1580,14 +1556,10 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-015.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-016.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-017.html": {
       "outcome": "refused",
@@ -1595,9 +1567,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-018.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-019.html": {
       "outcome": "refused",
@@ -1605,169 +1575,113 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-020.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-021.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-022.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-023.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-025.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-026.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-027.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-030.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-032.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-033.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-034.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-035.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-036.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-037.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-038.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-039.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-040.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-041.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-042.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-043.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-044.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-045.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-046.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-047.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-048.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-049.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-050.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-052.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-053.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-054.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-055.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-056.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-057.tentative.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-058.html": {
       "outcome": "refused",
@@ -1786,138 +1700,110 @@
     },
     "wpt/css/css-sizing/aspect-ratio/fieldset-element-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
     },
     "wpt/css/css-sizing/aspect-ratio/fieldset-element-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-005.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-008.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-009.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-011.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-012.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-013.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A multi-line column flex container with a height cannot be sized from its content."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-014.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A multi-line column flex container with a height cannot be sized from its content."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-016.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-017.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-018.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-019.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-020.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-021.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-022.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-023.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-024.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-025.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "max-height on a flex or grid item is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-026.html": {
       "outcome": "refused",
@@ -1926,8 +1812,8 @@
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-027.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-028.html": {
       "outcome": "refused",
@@ -1945,34 +1831,26 @@
       "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-031.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-032.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A percentage height inside a flex item, grid item or table cell refers to a containing block height that is not supported; use a length."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-033.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A percentage height inside a flex item, grid item or table cell refers to a containing block height that is not supported; use a length."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-034.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-035.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-036.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-037.html": {
       "outcome": "refused",
@@ -1986,83 +1864,77 @@
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-039.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "max-height on a flex or grid item is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-040.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-041.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-043.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "max-height is not supported on a flex or grid container."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-044.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "max-height is not supported on a flex or grid container."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-045.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-046.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-047.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-048.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-049.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-050.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-051.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-052.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-053.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-054.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-055.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/floats-aspect-ratio-001.html": {
       "outcome": "refused",
@@ -2200,89 +2072,65 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-028.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-029.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-030.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-031.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-032.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-033.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-034.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-035.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-036.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-037.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-038.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-039.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-041.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-042.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "max-height is not supported on a flex or grid container."
     },
     "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-align-items-center.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-003.html": {
       "outcome": "refused",
@@ -2292,22 +2140,18 @@
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-006.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-009.html": {
       "outcome": "refused",
@@ -2318,37 +2162,27 @@
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-012.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-013.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-014.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-015.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-016.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/intrinsic-size-017.html": {
       "outcome": "refused",
@@ -2396,119 +2230,107 @@
       "message": "width:max-content is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items."
     },
     "wpt/css/css-sizing/aspect-ratio/percentage-resolution-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/percentage-resolution-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/percentage-resolution-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/percentage-resolution-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/percentage-resolution-005.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "A percentage svg height is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-012.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-014.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-015.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-016.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-024.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-025.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-029.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-030.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-031.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-032.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-033.html": {
       "outcome": "refused",
@@ -2518,7 +2340,7 @@
     "wpt/css/css-sizing/aspect-ratio/replaced-element-034.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-sizing/aspect-ratio/replaced-element-037.html": {
       "outcome": "refused",
@@ -2542,63 +2364,63 @@
     },
     "wpt/css/css-sizing/aspect-ratio/select-element-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "wpt/css/css-sizing/aspect-ratio/table-element-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "min-width:min-content is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/aspect-ratio/zero-or-infinity-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/auto-scrollbar-inside-stf-abspos.html": {
       "outcome": "refused",
@@ -2672,7 +2494,7 @@
     "wpt/css/css-sizing/border-box-and-max-content-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-sizing/border-box-and-max-content-003.html": {
       "outcome": "refused",
@@ -3287,9 +3109,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/intrinsic-percent-non-replaced-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-sizing/intrinsic-percent-non-replaced-008.html": {
       "outcome": "refused",
@@ -3315,12 +3135,12 @@
     "wpt/css/css-sizing/intrinsic-percent-replaced-015.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "Percentage heights are not supported on images."
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-016.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "Percentage heights are not supported on images."
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-017.html": {
       "outcome": "refused",
@@ -3746,8 +3566,8 @@
     },
     "wpt/css/css-sizing/svg-intrinsic-size-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "Percentage image sizes are not supported in automatic table layout; give every column an explicit col width."
     },
     "wpt/css/css-sizing/svg-intrinsic-size-007.tentative.html": {
       "outcome": "differs"
@@ -4037,8 +3857,8 @@
     },
     "wpt/css/css-tables/collapsed-border-background-inset-spanning-and-missing-cells.html": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Every table row must cover the table's column count."
+      "code": "FPDF1302",
+      "message": "A spanning cell cannot have its own width in automatic table layout."
     },
     "wpt/css/css-tables/collapsed-border-background-inset.html": {
       "outcome": "same"
@@ -4353,9 +4173,7 @@
       "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-tables/table-cell-width-0-excess-width-distribution.html": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Every table row must cover the table's column count."
+      "outcome": "same"
     },
     "wpt/css/css-tables/table-cell-width-0.html": {
       "outcome": "same"
@@ -4412,8 +4230,8 @@
     },
     "wpt/css/css-tables/table_grid_size_col_colspan.html": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Every table row must cover the table's column count."
+      "code": "FPDF1103",
+      "message": "colspan requires ASCII digits representing an explicit positive column count."
     },
     "wpt/css/css-tables/tentative/border-collapse-spanning-cells-001.html": {
       "outcome": "refused",
@@ -4611,7 +4429,7 @@
     "wpt/css/css-text-decor/text-decoration-color.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "message": "CSS property '-webkit-text-stroke-width' is not supported."
     },
     "wpt/css/css-text-decor/text-decoration-decorating-box-001.html": {
       "outcome": "differs"
@@ -7262,7 +7080,7 @@
     "wpt/css/css-text/letter-spacing/letter-spacing-ligatures-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "message": "font-variant-ligatures supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-text/letter-spacing/letter-spacing-ligatures-002.html": {
       "outcome": "refused",
@@ -7272,7 +7090,7 @@
     "wpt/css/css-text/letter-spacing/letter-spacing-ligatures-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-text/letter-spacing/letter-spacing-ligatures-004.html": {
       "outcome": "refused",
@@ -9554,32 +9372,26 @@
     "wpt/css/css-text/text-justify/text-justify-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-text/text-justify/text-justify-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-text/text-justify/text-justify-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-text/text-justify/text-justify-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1305",
+      "message": "U+0645 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/text-justify/text-justify-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1305",
+      "message": "U+0645 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/text-justify/text-justify-006.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-text/text-justify/text-justify-and-trailing-spaces-001.html": {
       "outcome": "differs"
@@ -9609,38 +9421,38 @@
     },
     "wpt/css/css-text/text-justify/text-justify-distribute-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+6587."
     },
     "wpt/css/css-text/text-justify/text-justify-inter-character-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+6587."
     },
     "wpt/css/css-text/text-justify/text-justify-inter-character-atomic-inline.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-text/text-justify/text-justify-inter-character-cursive.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-text/text-justify/text-justify-inter-word-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+65E5."
     },
     "wpt/css/css-text/text-justify/text-justify-none-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+65E5."
     },
     "wpt/css/css-text/text-justify/text-justify-word-separators.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1305",
+      "message": "U+1361 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/text-spacing-trim/text-spacing-trim-end-span-001.html": {
       "outcome": "differs"
@@ -16659,9 +16471,7 @@
       "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values."
     },
     "wpt/css/selectors/text-fill-color-visited-inheritance.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "differs"
     },
     "wpt/css/selectors/text-stroke-color-visited-inheritance.html": {
       "outcome": "refused",

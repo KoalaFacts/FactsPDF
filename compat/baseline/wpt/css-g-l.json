@@ -3680,7 +3680,7 @@
     "wpt/css/css-grid/alignment/grid-content-distribution-029.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-grid/alignment/grid-content-distribution-with-collapsed-tracks-001.html": {
       "outcome": "refused",
@@ -4343,14 +4343,12 @@
       "message": "minmax() takes a minimum and a maximum track size."
     },
     "wpt/css/css-grid/grid-definition/grid-auto-repeat-aspect-ratio-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-grid/grid-definition/grid-auto-repeat-aspect-ratio-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Percentage heights on a flex or grid container are not supported; use a length."
     },
     "wpt/css/css-grid/grid-definition/grid-auto-repeat-minmax.html": {
       "outcome": "differs"
@@ -4469,18 +4467,18 @@
     },
     "wpt/css/css-grid/grid-items/aspect-ratio-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-grid/grid-items/aspect-ratio-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-grid/grid-items/aspect-ratio-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-grid/grid-items/aspect-ratio-004.html": {
       "outcome": "refused",
@@ -4489,13 +4487,13 @@
     },
     "wpt/css/css-grid/grid-items/aspect-ratio-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-grid/grid-items/aspect-ratio-nonreplaced-max-content-contribution-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), declared by a style rule or attribute without var(); not on paragraphs, headings, lists, list items, table parts or this element."
     },
     "wpt/css/css-grid/grid-items/explicitly-sized-grid-item-as-table.html": {
       "outcome": "refused",
@@ -4620,7 +4618,7 @@
     "wpt/css/css-grid/grid-items/grid-item-aspect-ratio-percent-width-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h."
     },
     "wpt/css/css-grid/grid-items/grid-item-block-axis-content-contribution-001.html": {
       "outcome": "same"
@@ -4690,7 +4688,7 @@
     "wpt/css/css-grid/grid-items/grid-item-minmax-img-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values.",
+      "message": "aspect-ratio supports auto, a positive ratio w / h, or auto w / h.",
       "inert": true
     },
     "wpt/css/css-grid/grid-items/grid-item-minmax-img-002.html": {
@@ -5049,8 +5047,8 @@
     },
     "wpt/css/css-grid/grid-items/item-with-table-with-infinite-max-intrinsic-width.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-grid/grid-items/overflow-hidden-min-content-contribution-in-abs-pos-grid-in-flexbox.html": {
       "outcome": "refused",
@@ -5089,8 +5087,8 @@
     },
     "wpt/css/css-grid/grid-items/table-with-infinite-max-intrinsic-width.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-grid/grid-items/whitespace-in-grid-item-001.html": {
       "outcome": "refused",
@@ -9869,9 +9867,7 @@
       "outcome": "same"
     },
     "wpt/css/css-grid/grid-with-aspect-ratio-uses-content-box-height-for-track-sizing.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-with-orthogonal-child-within-flexbox.html": {
       "outcome": "refused",
@@ -10049,8 +10045,8 @@
     },
     "wpt/css/css-grid/nested-grid-item-block-size-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
     },
     "wpt/css/css-grid/placement/grid-layout-grid-span.html": {
       "outcome": "same"
@@ -12861,8 +12857,8 @@
     },
     "wpt/css/css-lists/content-property/marker-text-matches-circle.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-lists/content-property/marker-text-matches-decimal-leading-zero.html": {
       "outcome": "same"
@@ -12872,8 +12868,8 @@
     },
     "wpt/css/css-lists/content-property/marker-text-matches-disc.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-lists/content-property/marker-text-matches-georgian.html": {
       "outcome": "refused",
@@ -12891,8 +12887,8 @@
     },
     "wpt/css/css-lists/content-property/marker-text-matches-square.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-lists/content-property/marker-text-matches-upper-latin.html": {
       "outcome": "same"
@@ -13380,8 +13376,8 @@
     },
     "wpt/css/css-lists/list-marker-counter-style-fallback-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "code": "FPDF1201",
+      "message": "@counter-style descriptor is not supported."
     },
     "wpt/css/css-lists/list-marker-paint-order.html": {
       "outcome": "refused",
@@ -13488,8 +13484,8 @@
     },
     "wpt/css/css-lists/marker-webkit-text-fill-color.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "code": "FPDF1202",
+      "message": "counter styles supported are decimal, decimal-leading-zero, lower-alpha, lower-latin, upper-alpha, upper-latin, lower-roman, upper-roman, lower-greek, armenian, upper-armenian, lower-armenian, georgian, cjk-decimal, cjk-earthly-branch, cjk-heavenly-stem, hiragana, katakana, hiragana-iroha, katakana-iroha and none."
     },
     "wpt/css/css-lists/nested-marker-styling.html": {
       "outcome": "refused",
