@@ -188,6 +188,9 @@ internal sealed record TextStyle
     // text-justify: auto and inter-word justify at spaces; none leaves ragged; inter-character spreads all glyphs.
     public TextJustifyKind TextJustify { get; set; }
     public FontVariantCaps FontVariantCaps { get; set; }
+    // -webkit-text-stroke: outline width in points painted over the glyph fill; colour null is currentColor.
+    public double TextStrokeWidth { get; set; }
+    public Rgb? TextStrokeColor { get; set; }
     public TextShadow[]? TextShadows { get; set; }
     // Inline text background rectangle painted behind a run (::first-letter / ::first-line / ::details-content).
     public Rgb? TextBackground { get; set; }

@@ -69,7 +69,6 @@ public sealed class FontSmoothingHintTests
     }
 
     [TestCase("font-smooth:always")]
-    [TestCase("-webkit-text-stroke:1px")]
     public void NeighbouringUnsupportedNamesStillFail(string declaration)
     {
         var error = Assert.Throws<FactsPdfException>(() => Pdf($"<p style='{declaration}'>A</p>"));

@@ -128,13 +128,21 @@ internal static class PdfSerializer
                             else marks.Artifact(contents, pagination: run.Owner == RunOwner.Artifact);
                         }
                         // A translucent run selects its alpha inside q/Q, which also restores Tc.
+                        var strokeWidth = run.Style.TextStrokeWidth;
+                        var strokeInk = run.Style.TextStrokeColor ?? run.Style.Color;
+                        var hasStroke = strokeWidth > 0 && !strokeInk.IsInvisible;
                         var translucent = color.A < 1;
+                        var wrapped = translucent || hasStroke;
                         var tracked = previousTracking != run.Style.LetterSpacing;
-                        if (!translucent) previousTracking = run.Style.LetterSpacing;
+                        if (!wrapped) previousTracking = run.Style.LetterSpacing;
                         if (translucent) alpha.BeginPaint(contents, color);
+                        else if (hasStroke) contents.Append("q\n");
                         contents.Append("BT /F1 ").AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
                         if (tracked) contents.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
                         contents.AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number).Append(" rg ");
+                        if (hasStroke)
+                            contents.AppendInvariant(strokeInk.R, Number).Append(' ').AppendInvariant(strokeInk.G, Number).Append(' ').AppendInvariant(strokeInk.B, Number)
+                                .Append(" RG ").AppendInvariant(strokeWidth, Number).Append(" w 4 M 2 Tr ");
                         contents.Append("1 0 0 1 ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
                         if (run.Style.WordSpacing == 0 || !run.Text.Contains(' '))
                         {
@@ -165,7 +173,7 @@ internal static class PdfSerializer
                             }
                             contents.Append("] TJ ET\n");
                         }
-                        if (translucent) contents.Append("Q\n");
+                        if (wrapped) contents.Append("Q\n");
                         if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(contents);
                         PdfPaintSerializer.AppendTextDecoration(contents, run, o.MaxOutputBytes, ref alpha);
                         if (contents.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
@@ -278,13 +286,21 @@ internal static class PdfSerializer
                 continue;
             }
             // A translucent run selects its alpha inside q/Q, which also restores Tc.
+            var strokeWidth = run.Style.TextStrokeWidth;
+            var strokeInk = run.Style.TextStrokeColor ?? run.Style.Color;
+            var hasStroke = strokeWidth > 0 && !strokeInk.IsInvisible;
             var translucent = color.A < 1;
+            var wrapped = translucent || hasStroke;
             var tracked = previousTracking != run.Style.LetterSpacing;
-            if (!translucent) previousTracking = run.Style.LetterSpacing;
+            if (!wrapped) previousTracking = run.Style.LetterSpacing;
             if (translucent) alpha.BeginPaint(contents, color);
+            else if (hasStroke) contents.Append("q\n");
             contents.Append("BT /F1 ").AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
             if (tracked) contents.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
             contents.AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number).Append(" rg ");
+            if (hasStroke)
+                contents.AppendInvariant(strokeInk.R, Number).Append(' ').AppendInvariant(strokeInk.G, Number).Append(' ').AppendInvariant(strokeInk.B, Number)
+                    .Append(" RG ").AppendInvariant(strokeWidth, Number).Append(" w 4 M 2 Tr ");
             contents.Append("1 0 0 1 ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
             if (run.Style.WordSpacing == 0 || !run.Text.Contains(' '))
             {
@@ -315,7 +331,7 @@ internal static class PdfSerializer
                 }
                 contents.Append("] TJ ET\n");
             }
-            if (translucent) contents.Append("Q\n");
+            if (wrapped) contents.Append("Q\n");
             PdfPaintSerializer.AppendTextDecoration(contents, run, o.MaxOutputBytes, ref alpha);
             if (contents.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
         }

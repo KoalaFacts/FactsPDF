@@ -434,6 +434,70 @@ internal static class CssSyntaxAdapter
                 if (terms.Count == 0)
                     throw new FactsPdfException("FPDF1202", "Empty CSS declaration.", node.Span.Start);
 
+                if (name is "-webkit-text-stroke" or "-webkit-text-stroke-width" or "-webkit-text-stroke-color")
+                {
+                    static string StrokeTerm(CssTokenComponent component)
+                    {
+                        var strokeToken = component.Token;
+                        return strokeToken.Kind switch
+                        {
+                            CssSyntaxTokenKind.Number => strokeToken.Value,
+                            CssSyntaxTokenKind.Dimension => (strokeToken.Value + strokeToken.Unit).ToLowerInvariant(),
+                            CssSyntaxTokenKind.Ident => strokeToken.Value.ToLowerInvariant(),
+                            CssSyntaxTokenKind.Hash => "#" + strokeToken.Value.ToLowerInvariant(),
+                            _ => throw new FactsPdfException("FPDF1202", "-webkit-text-stroke supports a line width and a colour.", strokeToken.Span.Start)
+                        };
+                    }
+                    string? width = null, strokeColor = null;
+                    var strokeOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                    if (valueTokens.Length == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                        && Wide(valueTokens[0].Token.Value.ToLowerInvariant()))
+                    {
+                        var wide = valueTokens[0].Token.Value.ToLowerInvariant();
+                        if (wide == "revert-layer") budget.UsesRevertLayer = true;
+                        if (name != "-webkit-text-stroke-color")
+                            output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeWidth, name, wide, node.Important, strokeOrder, node.Span.Start));
+                        if (name != "-webkit-text-stroke-width")
+                            output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeColor, name, wide, node.Important, strokeOrder, node.Span.Start));
+                        continue;
+                    }
+                    foreach (var component in valueTokens)
+                    {
+                        var strokeToken = component.Token;
+                        var term = StrokeTerm(component);
+                        if (name != "-webkit-text-stroke-color" && width is null
+                            && strokeToken.Kind == CssSyntaxTokenKind.Ident && term is "thin" or "medium" or "thick")
+                        {
+                            width = term switch { "thin" => "0.25pt", "medium" => "0.75pt", _ => "1.25pt" };
+                            continue;
+                        }
+                        if (name != "-webkit-text-stroke-color" && width is null
+                            && strokeToken.Kind is CssSyntaxTokenKind.Dimension or CssSyntaxTokenKind.Number
+                            && CssBoxValues.TryLength(term, out var parsedWidth, out _)
+                            && !parsedWidth.IsPercent && parsedWidth.Value >= 0)
+                        {
+                            width = term; continue;
+                        }
+                        if (name != "-webkit-text-stroke-width" && strokeColor is null)
+                        {
+                            if (term == "currentcolor") { strokeColor = term; continue; }
+                            try { _ = InlineCss.Color(term, strokeToken.Span.Start); strokeColor = term; continue; }
+                            catch (FactsPdfException) { }
+                        }
+                        throw new FactsPdfException("FPDF1202",
+                            "-webkit-text-stroke supports one non-negative line width and/or one colour.", strokeToken.Span.Start);
+                    }
+                    if (width is null && strokeColor is null)
+                        throw new FactsPdfException("FPDF1202", "-webkit-text-stroke needs a line width or a colour.", node.Span.Start);
+                    if (name != "-webkit-text-stroke-color")
+                    {
+                        var strokeWidthValue = width ?? "0";
+                        output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeWidth, name, strokeWidthValue, node.Important, strokeOrder, node.Span.Start));
+                    }
+                    if (name != "-webkit-text-stroke-width")
+                        output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeColor, name, strokeColor ?? "currentcolor", node.Important, strokeOrder, node.Span.Start));
+                    continue;
+                }
                 void Emit(CssProperty target, string value, int offset = -1, string? targetName = null)
                 {
                     var sourceOffset = offset < 0 ? node.Span.Start : offset;
@@ -1635,7 +1699,7 @@ internal static class CssSyntaxAdapter
         "border-collapse", "border-spacing", "caption-side", "empty-cells", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
-        "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self", "clip-path",
+        "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self", "clip-path", "-webkit-text-stroke-width", "-webkit-text-stroke-color",
         "grid-template-rows", "grid-template-areas", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow",
         "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end",
         "column-count", "column-width", "column-rule-width", "column-rule-style", "column-rule-color", "column-span", "column-fill",
@@ -2524,6 +2588,7 @@ internal static class CssSyntaxAdapter
         "font-stretch" => CssProperty.FontStretch, "font-variant-caps" => CssProperty.FontVariantCaps, "font-family" => CssProperty.FontFamily,
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
         "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
+        "-webkit-text-stroke" => CssProperty.WebkitTextStrokeWidth, "-webkit-text-stroke-width" => CssProperty.WebkitTextStrokeWidth, "-webkit-text-stroke-color" => CssProperty.WebkitTextStrokeColor,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
         "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify, "text-shadow" => CssProperty.TextShadow, "clip-path" => CssProperty.ClipPath,
         "border-collapse" => CssProperty.BorderCollapse,
