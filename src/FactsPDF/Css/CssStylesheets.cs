@@ -832,6 +832,25 @@ internal sealed class CssStylesheets
             catch (FactsPdfException error) when (budget.Warnings is { } warnings) { warnings.Add(error); }
             return;
         }
+        // @counter-style with one symbol and suffix: the custom name becomes that marker text in list-style.
+        if (at.Name.Equals("counter-style", StringComparison.OrdinalIgnoreCase) && !nested && at.Contents is not null)
+        {
+            RegisterCounterStyle(at);
+            return;
+        }
+        // @property registers a custom property's initial-value (and syntax/inherits descriptors).
+        if (at.Name.Equals("property", StringComparison.OrdinalIgnoreCase) && !nested && at.Contents is not null)
+        {
+            RegisterProperty(at);
+            return;
+        }
+        // @scope: inner rules only match descendants of the scope-start root. The scope root is
+        // prepended as an ancestor compound when each inner selector is compiled.
+        if (at.Name.Equals("scope", StringComparison.OrdinalIgnoreCase) && !nested && at.Contents is not null)
+        {
+            ParseScopeRule(at, layer);
+            return;
+        }
         // An unknown at-rule, and @media without a block, are invalid: a browser drops
         // the whole at-rule (to its semicolon or with its block).
         var isMedia = at.Name.Equals("media", StringComparison.OrdinalIgnoreCase);
@@ -910,6 +929,154 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1204",
                 "Nested media, other at-rules and loose declarations are unsupported.", at.Span.Start);
         ParseBlock(contents, parents, layer);
+    }
+
+    // A minimal @counter-style: one cyclic or fixed symbol with an optional suffix (default ". ").
+    private void RegisterCounterStyle(CssAtRuleNode at)
+    {
+        string? styleName = null;
+        foreach (var component in at.Prelude)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (styleName is null && component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } ident })
+            {
+                styleName = ident.Value;
+                continue;
+            }
+            throw new FactsPdfException("FPDF1204", "@counter-style takes one custom-ident name.", at.Span.Start);
+        }
+        if (styleName is null) throw new FactsPdfException("FPDF1204", "@counter-style takes one custom-ident name.", at.Span.Start);
+        string? symbol = null, suffix = ". ", system = null;
+        foreach (var item in at.Contents!)
+        {
+            if (item is not CssDeclarationNode declaration)
+                throw new FactsPdfException("FPDF1204", "@counter-style holds descriptors, not rules.", item.Span.Start);
+            var values = new List<CssSyntaxComponent>();
+            foreach (var component in declaration.Values)
+                if (component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) values.Add(component);
+            switch (declaration.Name.ToLowerInvariant())
+            {
+                case "system":
+                    if (values.Count == 1 && values[0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } sys })
+                    {
+                        system = sys.Value.ToLowerInvariant();
+                        break;
+                    }
+                    throw new FactsPdfException("FPDF1201", "@counter-style system must be cyclic or fixed.", declaration.Span.Start);
+                case "symbols":
+                    if (values.Count == 1 && values[0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } sym })
+                    {
+                        symbol = sym.Value;
+                        break;
+                    }
+                    throw new FactsPdfException("FPDF1201", "@counter-style supports one string symbol.", declaration.Span.Start);
+                case "suffix":
+                    if (values.Count == 1 && values[0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } suf })
+                    {
+                        suffix = suf.Value;
+                        break;
+                    }
+                    throw new FactsPdfException("FPDF1201", "@counter-style suffix must be one string.", declaration.Span.Start);
+                default:
+                    throw new FactsPdfException("FPDF1201", "@counter-style descriptor is not supported.", declaration.Span.Start);
+            }
+        }
+        if (system is not ("cyclic" or "fixed"))
+            throw new FactsPdfException("FPDF1201", "@counter-style supports only cyclic or fixed systems.", at.Span.Start);
+        if (symbol is null) throw new FactsPdfException("FPDF1201", "@counter-style needs one string symbol.", at.Span.Start);
+        (budget.CounterStyles ??= new(StringComparer.Ordinal))[styleName] = symbol + suffix;
+    }
+
+    // A minimal @property: syntax, inherits and initial-value. The initial value is used by var()
+    // when the custom property is not declared on the element or an ancestor.
+    private void RegisterProperty(CssAtRuleNode at)
+    {
+        string? propertyName = null;
+        foreach (var component in at.Prelude)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (propertyName is null && component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } ident }
+                && ident.Value.StartsWith("--", StringComparison.Ordinal))
+            {
+                propertyName = ident.Value;
+                continue;
+            }
+            throw new FactsPdfException("FPDF1204", "@property takes one custom property name.", at.Span.Start);
+        }
+        if (propertyName is null) throw new FactsPdfException("FPDF1204", "@property takes one custom property name.", at.Span.Start);
+        CssVariableValue? initial = null;
+        var sawSyntax = false;
+        foreach (var item in at.Contents!)
+        {
+            if (item is not CssDeclarationNode declaration)
+                throw new FactsPdfException("FPDF1204", "@property holds descriptors, not rules.", item.Span.Start);
+            var values = new List<CssSyntaxComponent>();
+            foreach (var component in declaration.Values)
+                if (component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) values.Add(component);
+            switch (declaration.Name.ToLowerInvariant())
+            {
+                case "syntax":
+                    if (values.Count != 1 || values[0] is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } })
+                        throw new FactsPdfException("FPDF1201", "@property syntax must be one string.", declaration.Span.Start);
+                    sawSyntax = true;
+                    break;
+                case "inherits":
+                    if (values.Count != 1 || values[0] is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } inherits }
+                        || inherits.Value.ToLowerInvariant() is not ("true" or "false"))
+                        throw new FactsPdfException("FPDF1201", "@property inherits must be true or false.", declaration.Span.Start);
+                    break;
+                case "initial-value":
+                    var raw = declaration.Values.ToArray();
+                    initial = new CssVariableValue(raw, CssVariables.CountNodes(raw, out var depth), depth, 0);
+                    break;
+                default:
+                    throw new FactsPdfException("FPDF1201", "@property descriptor is not supported.", declaration.Span.Start);
+            }
+        }
+        if (!sawSyntax || initial is null)
+            throw new FactsPdfException("FPDF1201", "@property needs syntax and initial-value.", at.Span.Start);
+        (budget.RegisteredInitials ??= new(StringComparer.Ordinal))[propertyName] = initial;
+    }
+
+    // Active @scope roots while its block is parsed; null outside @scope. Inner selectors gain the
+    // scope root as an ancestor compound, so they match only inside the root's subtree.
+    private CssSelector[]? scopeRoots;
+
+    private void ParseScopeRule(CssAtRuleNode at, Layer? layer)
+    {
+        var prelude = new List<CssSyntaxComponent>();
+        foreach (var component in at.Prelude)
+            if (component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) prelude.Add(component);
+        if (prelude.Count != 1 || prelude[0] is not CssBlockComponent { Opening: CssSyntaxTokenKind.OpenParen } start)
+            throw new FactsPdfException("FPDF1204", "@scope supports one parenthesized scope-start selector without a to() limit.", at.Span.Start);
+        var roots = CssSyntaxAdapter.CompileSelectors(start.Values, budget, at.Span.Start, nested: false, namespaces);
+        if (roots.Length == 0) throw new FactsPdfException("FPDF1204", "@scope needs a scope-start selector.", at.Span.Start);
+        foreach (var root in roots)
+            if (root.PseudoElement != CssPseudoElement.None)
+                throw new FactsPdfException("FPDF1204", "@scope scope-start selectors cannot end in a pseudo-element.", at.Span.Start);
+        var previous = scopeRoots;
+        scopeRoots = roots;
+        try { ParseBlock(at.Contents!, null, layer); }
+        finally { scopeRoots = previous; }
+    }
+
+    private static CssSelector[] ApplyScope(CssSelector[] inner, CssSelector[] roots, int offset)
+    {
+        var result = new List<CssSelector>(inner.Length * roots.Length);
+        foreach (var scoped in inner)
+            foreach (var root in roots)
+            {
+                var parts = new CssCompound[root.Parts.Length + scoped.Parts.Length];
+                Array.Copy(root.Parts, 0, parts, 0, root.Parts.Length);
+                var first = scoped.Parts[0];
+                parts[root.Parts.Length] = first with
+                {
+                    Combinator = first.Combinator == CssCombinator.Child ? CssCombinator.Child : CssCombinator.Descendant
+                };
+                for (var i = 1; i < scoped.Parts.Length; i++) parts[root.Parts.Length + i] = scoped.Parts[i];
+                result.Add(new CssSelector(parts, offset, scoped.PseudoElement));
+            }
+        return result.ToArray();
     }
 
     // An @container block. Every element's container-type is normal: it is a style container but no
@@ -1334,6 +1501,7 @@ internal sealed class CssStylesheets
         // Relative to the enclosing style rule (or, outside one, to the root element, as :scope is).
         if (parents is not null || selectors.Any(s => s.NestingCount > 0))
             selectors = CssSelector.ResolveNesting(selectors, parents ?? [CssSelector.RootParent], budget, rule.Span.Start);
+        if (scopeRoots is not null) selectors = ApplyScope(selectors, scopeRoots, rule.Span.Start);
         var contents = WithoutUnknownAtRules(rule.Contents, "Nested CSS rules are not supported by the PDF renderer.", "FPDF1203", rule.Span.Start);
         if (budget.Warnings is null && contents.Any(x => x is CssAtRuleNode nested && CssSpecValidity.UnknownAtRule(nested.Name)))
             throw new FactsPdfException("FPDF1203", "Nested CSS rules are not supported by the PDF renderer.", rule.Span.Start);
@@ -2160,6 +2328,8 @@ internal sealed class CssStylesheets
                 && !(declaration.Property == CssProperty.Height && subject == "tr")
                 && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight && subject == "html")
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
+                // aspect-ratio and page place nothing on an inline box; they are validated and dropped there.
+                && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page)
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")

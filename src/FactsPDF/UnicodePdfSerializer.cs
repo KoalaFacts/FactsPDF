@@ -316,7 +316,7 @@ internal static class UnicodePdfSerializer
                     {
                         var run = pages[i].Runs[runIndex];
                         runClipping?.Enter(content, runIndex);
-                        var use = run.Font is null ? null : byFont[run.Font.Program]; var color = run.Style.Color;
+                        var use = run.Font is null ? null : byFont[run.Font.Program]; var color = run.Style.TextFillColor ?? run.Style.Color;
                         var fakeBold = run.Font?.SyntheticBold == true; var fakeItalic = run.Font?.SyntheticItalic == true;
                         if (color.IsInvisible)
                         {
@@ -445,7 +445,7 @@ internal static class UnicodePdfSerializer
         foreach (var run in view.Runs)
         {
             runClipping?.Enter(content, runIndex++);
-            var use = run.Font is null ? null : byFont[run.Font.Program]; var color = run.Style.Color;
+            var use = run.Font is null ? null : byFont[run.Font.Program]; var color = run.Style.TextFillColor ?? run.Style.Color;
             var fakeBold = run.Font?.SyntheticBold == true; var fakeItalic = run.Font?.SyntheticItalic == true;
             if (color.IsInvisible)
             {

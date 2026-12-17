@@ -7,7 +7,7 @@ namespace FactsPDF.Tests;
 /// text-shadow, filter, background-image, clip-path, backdrop-filter, mix-blend-mode,
 /// isolation and the font tuning properties (font-feature-settings, font-variation-settings,
 /// font-variant-ligatures/-numeric, font-stretch, font-optical-sizing, font-size-adjust), zoom,
-/// contain, content-visibility, line-break, text-justify and image-rendering are accepted at
+/// contain, content-visibility, line-break and image-rendering are accepted at
 /// the one value the report renderer already lays out (their initial value, or a CSS-wide
 /// keyword that computes to it): the page renders byte-identical to the page without them.
 /// Every other value still fails with FPDF1202, and nothing is written.
@@ -254,8 +254,6 @@ public sealed class InitialValueNoOpTests
     [TestCase("background-origin:content-box")]
     [TestCase("container-type:inline-size")]
     [TestCase("container:card / inline-size")]
-    [TestCase("aspect-ratio:16 / 9")]
-    [TestCase("aspect-ratio:auto 1 / 1")]
     [TestCase("mask-repeat:no-repeat")]
     [TestCase("mask-size:cover")]
     [TestCase("mask-type:alpha")]
@@ -264,7 +262,6 @@ public sealed class InitialValueNoOpTests
     [TestCase("zoom:reset")]
     [TestCase("contain:layout")]
     [TestCase("content-visibility:auto")]
-    [TestCase("text-justify:inter-word")]
     [TestCase("image-rendering:pixelated")]
     [TestCase("border-spacing:-1px")]
     [TestCase("border-spacing:0 0 0")]

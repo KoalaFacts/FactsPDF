@@ -236,9 +236,20 @@ internal static class TableLayout
             if (minWidth is { } fixedFloor) fixedWidth = Math.Max(fixedWidth, fixedFloor);
             fixedWidth = TableAutoLayout.ResolveFixed(table, Math.Max(0, fixedWidth - gaps), tracks) + gaps;
         }
+        // A caption wider than the columns' natural width widens an auto-layout table to the
+        // caption's min-content width; the extra space is shared among the columns like any
+        // constrained table width (Chrome's table width algorithm).
+        double? captionFloor = null;
+        if (automatic && specifiedWidth is null && table.Caption is { } captionMeasure)
+        {
+            var (captionMinimum, _) = TableAutoLayout.CellWidths(captionMeasure, options, resolved, cancellation);
+            captionFloor = captionMinimum - edges.Left - edges.Right - gaps;
+        }
+        var layoutMin = minWidth is null ? (double?)null : minWidth - gaps;
+        if (captionFloor is { } captionTrackFloor && captionTrackFloor > (layoutMin ?? double.NegativeInfinity)) layoutMin = captionTrackFloor;
         var width = fixedLayout ? fixedWidth : automatic
             ? TableAutoLayout.Resolve(table, constrainedWidth - gaps, item.AvailableWidth - edges.Left - edges.Right - gaps, tracks,
-                options, resolved, cancellation, minWidth - gaps, maxWidth - gaps) + gaps
+                options, resolved, cancellation, layoutMin, maxWidth - gaps) + gaps
             : specifiedWidth ?? item.AvailableWidth - edges.Left - edges.Right;
         var outerWidth = width + edges.Left + edges.Right;
         if (width <= 0 || outerWidth > item.AvailableWidth + 0.000001)

@@ -2,15 +2,15 @@ namespace FactsPDF;
 
 internal enum CssProperty
 {
-    FontSize, FontWeight, FontStyle, Color, LineHeight, TextAlign, MarginTop, MarginBottom, BreakBefore, BreakAfter, TextDecoration,
+    FontSize, FontWeight, FontStyle, Color, TextFillColor, LineHeight, TextAlign, MarginTop, MarginBottom, BreakBefore, BreakAfter, TextDecoration,
     WhiteSpaceCollapse, TextWrapMode, OverflowWrap, TextIndent, LetterSpacing, WordSpacing, TextTransform, Width, PaddingTop, PaddingRight, PaddingBottom, PaddingLeft, BackgroundColor,
     BorderTopWidth, BorderRightWidth, BorderBottomWidth, BorderLeftWidth,
     BorderTopStyle, BorderRightStyle, BorderBottomStyle, BorderLeftStyle,
     BorderTopColor, BorderRightColor, BorderBottomColor, BorderLeftColor,
     MarginRight, MarginLeft, BoxSizing, MinWidth, MaxWidth, Display, ListStyleType, VerticalAlign,
-    TextDecorationColor, TextDecorationStyle, BorderRadius, MinHeight, Height,
+    TextDecorationColor, TextDecorationStyle, BorderRadius, MinHeight, Height, AspectRatio,
     BorderTopLeftRadius, BorderTopRightRadius, BorderBottomRightRadius, BorderBottomLeftRadius,
-    WordBreak, MaxHeight, BreakInside, TextDecorationThickness, TextUnderlineOffset, ListStylePosition,
+    WordBreak, MaxHeight, BreakInside, TextDecorationThickness, TextUnderlineOffset, ListStylePosition, TextJustify, Page,
     OutlineWidth, OutlineStyle, OutlineColor, OutlineOffset, TextAlignLast, BorderCollapse, Orphans, Widows,
     FlexDirection, FlexWrap, JustifyContent, AlignItems, AlignSelf, AlignContent, FlexGrow, FlexShrink, FlexBasis,
     ColumnGap, RowGap, Order, Content, GridTemplateColumns, JustifyItems, JustifySelf,
@@ -285,7 +285,7 @@ internal static class CssDeclarations
             if (property == CssProperty.TextDecoration) style.Decoration |= parent.Decoration;
             return style;
         }
-        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.BorderCollapse
+        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.Color or CssProperty.TextFillColor or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.TextJustify or CssProperty.BorderCollapse
             or CssProperty.Orphans or CssProperty.Widows or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells;
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
@@ -300,9 +300,11 @@ internal static class CssDeclarations
             case CssProperty.FontKerning: style.Shaping = (byte)((style.Shaping & ~TextShaping.NoKerning) | (source.Shaping & TextShaping.NoKerning)); break;
             case CssProperty.TextRendering: style.Shaping = (byte)((style.Shaping & ~TextShaping.OptimizeSpeed) | (source.Shaping & TextShaping.OptimizeSpeed)); break;
             case CssProperty.Color: style.Color = source.Color; break;
+            case CssProperty.TextFillColor: style.TextFillColor = source.TextFillColor; break;
             case CssProperty.LineHeight: style.LineHeight = source.LineHeight; style.AbsoluteLineHeight = source.AbsoluteLineHeight; break;
             case CssProperty.TextAlign: style.Alignment = source.Alignment; break;
             case CssProperty.TextAlignLast: style.LastLineAlignment = source.LastLineAlignment; break;
+            case CssProperty.TextJustify: style.TextJustify = source.TextJustify; break;
             case CssProperty.BorderCollapse: style.CollapseBorders = source.CollapseBorders; break;
             case CssProperty.BorderSpacing: style.TableBits = (style.TableBits & ~TableSpacing.SpacingMask) | (source.TableBits & TableSpacing.SpacingMask); break;
             case CssProperty.CaptionSide: style.TableBits = (style.TableBits & ~TableSpacing.CaptionBottomBit) | (source.TableBits & TableSpacing.CaptionBottomBit); break;
@@ -339,7 +341,7 @@ internal static class CssDeclarations
         or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius
         or CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow or CssProperty.OverflowClipMargin
         or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
-        or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
+        or CssProperty.AspectRatio or CssProperty.Page or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
         or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes
         or CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
         || IsPositionProperty(property)
@@ -401,6 +403,52 @@ internal static class CssDeclarations
         var wide = value is "inherit" or "initial" or "unset";
         var from = value == "inherit" ? parent : BoxStyle.Initial;
 
+        if (property == CssProperty.Page)
+        {
+            if (wide)
+            {
+                current.PageName = value == "inherit" ? parent.PageName : null;
+                return current;
+            }
+            if (value == "auto")
+            {
+                current.PageName = null;
+                return current;
+            }
+            if (value.Length == 0 || !(char.IsAsciiLetter(value[0]) || value[0] is '_' or '-'))
+                throw new FactsPdfException("FPDF1202", "page supports auto or a custom identifier.", declaration.Offset);
+            current.PageName = value;
+            return current;
+        }
+        if (property == CssProperty.AspectRatio)
+        {
+            if (wide)
+            {
+                var source = value == "inherit" ? parent : BoxStyle.Initial;
+                current.AspectRatioWidth = source.AspectRatioWidth;
+                current.AspectRatioHeight = source.AspectRatioHeight;
+                return current;
+            }
+            if (value == "auto")
+            {
+                current.AspectRatioWidth = 0;
+                current.AspectRatioHeight = 0;
+                return current;
+            }
+            var ratio = value;
+            if (ratio.StartsWith("auto ", StringComparison.Ordinal)) ratio = ratio[5..].TrimStart();
+            var slash = ratio.IndexOf('/');
+            if (slash <= 0 || slash == ratio.Length - 1
+                || !double.TryParse(ratio[..slash].Trim(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var rw)
+                || !double.TryParse(ratio[(slash + 1)..].Trim(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var rh)
+                || !double.IsFinite(rw) || !double.IsFinite(rh) || rw <= 0 || rh <= 0)
+                throw new FactsPdfException("FPDF1202", "aspect-ratio supports auto, a positive ratio w / h, or auto w / h.", declaration.Offset);
+            current.AspectRatioWidth = rw;
+            current.AspectRatioHeight = rh;
+            return current;
+        }
         if (CssFlexValues.IsFlexOrGridProperty(property))
         {
             CssFlexValues.Apply(current, parent, declaration, rootFontSize, elementFontSize);

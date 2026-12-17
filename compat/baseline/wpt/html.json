@@ -8,13 +8,11 @@
   "outcomes": {
     "wpt/html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-min-intrinsic-size.html": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "Element 'marquee' is not supported in this development slice."
+      "code": "FPDF1201",
+      "message": "CSS box property 'border' is only supported on block elements."
     },
     "wpt/html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-with-trusted-types.html": {
-      "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "Element 'marquee' is not supported in this development slice."
+      "outcome": "differs"
     },
     "wpt/html/rendering/bindings/the-button-element/button-type-menu-historical.html": {
       "outcome": "refused",
@@ -396,7 +394,7 @@
     "wpt/html/rendering/non-replaced-elements/tables/table-width-150percent.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'cellpadding' is not supported."
+      "message": "Attribute 'border' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-width-s.html": {
       "outcome": "differs"

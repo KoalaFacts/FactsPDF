@@ -95,10 +95,7 @@
       "outcome": "same"
     },
     "html.caption/basic": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "A caption wider than its table (its min-content width with padding and borders) is not supported.",
-      "blocked": "FPDF1101"
+      "outcome": "same"
     },
     "html.center/basic": {
       "outcome": "same"
@@ -112,14 +109,13 @@
     "html.col/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.colgroup/basic": {
       "outcome": "refused",
       "code": "FPDF1101",
       "message": "Structural list/table elements cannot contain direct text.",
-      "inert": true,
-      "blocked": "FPDF1101"
+      "inert": true
     },
     "html.data/basic": {
       "outcome": "same",
@@ -291,9 +287,7 @@
       "outcome": "same"
     },
     "html.marquee/basic": {
-      "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "Element 'marquee' is not supported in this development slice."
+      "outcome": "same"
     },
     "html.menu/basic": {
       "outcome": "same"
@@ -489,11 +483,10 @@
     "html.tbody/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.td/basic": {
-      "outcome": "differs",
-      "blocked": "FPDF1101"
+      "outcome": "same"
     },
     "html.template/basic": {
       "outcome": "same"
@@ -504,16 +497,15 @@
     "html.tfoot/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.th/basic": {
-      "outcome": "differs",
-      "blocked": "FPDF1101"
+      "outcome": "same"
     },
     "html.thead/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.time/basic": {
       "outcome": "same",
@@ -525,7 +517,7 @@
     "html.tr/basic": {
       "outcome": "differs",
       "inert": true,
-      "blocked": "FPDF1101"
+      "blocked": "FPDF1102"
     },
     "html.track/basic": {
       "outcome": "same",

@@ -155,7 +155,7 @@ public sealed class ConversionTests
         Assert.That(pdf, Is.EqualTo(Render("<p style='font-size:12pt'>A</p>").Pdf));
     }
 
-    [TestCase("<marquee>alert(1)</marquee>", "FPDF1102")]
+    [TestCase("<blink>alert(1)</blink>", "FPDF1102")]
     [TestCase("<img src='https://example.invalid/image.png'>", "FPDF1103")]
     // Several tbody groups are valid (C12); a row with more cells than the first row sets is not.
     [TestCase("<table><tbody><tr><td>A</td></tr><tr><td>A</td><td>B</td></tr></tbody></table>", "FPDF1101")]

@@ -5424,28 +5424,20 @@
       "inert": true
     },
     "css.aspect-ratio/block__auto-ratio__1-1": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.aspect-ratio/block__auto-ratio__16-9": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.aspect-ratio/block__auto-ratio__4-3": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.aspect-ratio/block__auto-ratio__auto": {
       "outcome": "same",
       "inert": true
     },
     "css.aspect-ratio/block__auto-ratio__auto-16-9": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "aspect-ratio supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.aspect-ratio/block__generic__inherit": {
       "outcome": "same",

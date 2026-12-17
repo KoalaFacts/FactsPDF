@@ -142,7 +142,7 @@
     {
       "id": "cell-count",
       "file": "cell-count.html",
-      "sha256": "04ca167dc6df6ba36d7cc6c368773575756f82d2aa44178d39be6c9f57eadfb3",
+      "sha256": "bd7fc8bd1aa6716921ae9663af3ac5b8d0e274804f527f64d966a3437649abd6",
       "historicalPreparationCode": "FPDF1102",
       "expected": {
         "code": "FPDF1101"

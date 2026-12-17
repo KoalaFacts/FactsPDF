@@ -224,10 +224,10 @@ internal static class HtmlDocumentReader
                 return attribute is "autoplay" or "loop" or "muted" or "playsinline" or "preload" or "crossorigin"
                     or "disablepictureinpicture" or "disableremoteplayback";
             case "iframe":
-                if (attribute is "src" or "srcdoc" or "scrolling")
+                if (attribute is "src" or "scrolling")
                     throw new FactsPdfException("FPDF1103",
                         $"iframe {attribute} loads or scrolls a document, which is not supported; an iframe with none prints as an empty bordered box.", offset);
-                return attribute is "name" or "allow" or "allowfullscreen" or "sandbox" or "loading" or "referrerpolicy";
+                return attribute is "name" or "allow" or "allowfullscreen" or "sandbox" or "loading" or "referrerpolicy" or "srcdoc";
             case "embed":
                 if (attribute is "src" or "type")
                     throw new FactsPdfException("FPDF1103", $"embed {attribute} loads a plug-in resource, which is not supported.", offset);
@@ -411,6 +411,12 @@ internal static class HtmlDocumentReader
         Uri? baseUri = null;
         // The names in-document links (href="#name") point to, resolved to their elements at the end.
         HashSet<string>? fragmentNames = null;
+        // An unknown start tag met outside a table cell is foster-parented before the table, as Chrome's
+        // HTML parser does. Its text is collected into the inserted block until its matching end tag.
+        string? fosterTag = null;
+        int fosterDepth = 0;
+        Paragraph? fosterParagraph = null;
+        TextStyle? fosterTextStyle = null;
         // The source elements read so far directly in a picture, with that picture's source offset: the img
         // after them picks its image among them (ImageSource).
         List<(int Picture, HtmlToken Source)>? pictureSources = null;
@@ -986,7 +992,7 @@ internal static class HtmlDocumentReader
         // 150 CSS px by default) and keeps that ratio when CSS gives only one dimension; a video
         // and an iframe take the width and height attributes as CSS hints, each defaulting to
         // 300px or 150px independently.
-        ImageNode ReplacedBox(string tag, TextStyle style, BoxStyle box, string? widthAttribute, string? heightAttribute, int offset)
+        ImageNode ReplacedBox(string tag, TextStyle style, BoxStyle box, string? widthAttribute, string? heightAttribute, int offset, string? srcdoc = null)
         {
             svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
             if (tag == "canvas")
@@ -1000,7 +1006,31 @@ internal static class HtmlDocumentReader
             var width = box.Width ?? new CssLength(225);
             var height = box.Height ?? new CssLength(112.5);
             var empty = svg.Add(new SvgGraphic { ViewBox = (0, 0, 1, 1), Shapes = [] });
-            return new ImageNode(null, style, box with { Width = width, Height = height }, offset, null, empty);
+            ControlText[]? texts = null;
+            if (tag == "iframe" && !string.IsNullOrEmpty(srcdoc))
+            {
+                if (srcdoc.AsSpan().IndexOf('<') >= 0)
+                    throw new FactsPdfException("FPDF1103", "iframe srcdoc with markup is not supported yet; plain text only.", offset);
+                var text = string.Join(' ', srcdoc.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+                if (text.Length > 0)
+                {
+                    // A srcdoc document has its own defaults: black text, the default font and size, no outer CSS.
+                    var innerStyle = new TextStyle(options.FontSize, TextStyle.NormalLineHeight, new Rgb(0, 0, 0), TextAlignment.Left);
+                    double baseline;
+                    try { baseline = FormControls.ControlFont(innerStyle, options, offset).Baseline; }
+                    catch (FactsPdfException error) when (error.Code == "FPDF1301")
+                    {
+                        // No supplied font chain: TextLines uses the built-in standard font; use its normal baseline.
+                        baseline = 13;
+                    }
+                    var glyphs = TextLines.ShapeText(text, innerStyle, offset, options, controlGlyphs ??= new());
+                    var textWidth = 0d;
+                    foreach (var glyph in glyphs) textWidth += glyph.Width;
+                    // The inner document's body margin is 8px, then the first baseline in its font.
+                    texts = [new ControlText(glyphs, textWidth, 6, (8 + baseline) * 0.75)];
+                }
+            }
+            return new ImageNode(null, style, box with { Width = width, Height = height }, offset, null, empty, texts);
         }
 
         // The triangle of a summary's list-style:disclosure-closed or -open marker, measured against
@@ -1087,11 +1117,48 @@ internal static class HtmlDocumentReader
             }
             current.Runs.Add(new InlineBoxRun(box, false, box.Style));
         }
+        void FosterBeforeTable(string elementName, int offset)
+        {
+            if (table is not { FosterHost: { } fosterHost, FosterStyle: { } fosterStyle })
+                throw new FactsPdfException("FPDF1102", $"Element '{elementName}' is not supported in this development slice.", offset);
+            var fosterBlock = new BlockNode("div", fosterStyle, BoxStyle.Initial, offset);
+            fosterHost.Insert(Math.Min(fosterHost.Count, table.FosterIndex + table.FosterCount), fosterBlock);
+            table.FosterCount++;
+            table.MarkFoster();
+            var paragraph = new Paragraph(fosterStyle) { IsAnonymous = true };
+            fosterBlock.Add(paragraph);
+            fosterTag = elementName;
+            fosterDepth = 1;
+            fosterParagraph = paragraph;
+            fosterTextStyle = fosterStyle;
+        }
 
         for (var t = 0; t < tokens.Count; t++)
         {
             var token = tokens[t];
             cancellation.ThrowIfCancellationRequested();
+            if (fosterTag is not null)
+            {
+                if (token.Kind == HtmlTokenKind.Text)
+                {
+                    var fosterText = HtmlTokens.Decode(token.Value);
+                    if (fosterText.Length > 0 && fosterParagraph is { } fused && fosterTextStyle is { } fusedStyle)
+                        fused.Runs.Add(new(fosterText, fusedStyle, false, token.Offset));
+                    continue;
+                }
+                if (token.Kind == HtmlTokenKind.Start && token.Value == fosterTag) { fosterDepth++; continue; }
+                if (token.Kind == HtmlTokenKind.End && token.Value == fosterTag)
+                {
+                    if (--fosterDepth == 0)
+                    {
+                        fosterTag = null;
+                        fosterParagraph = null;
+                        fosterTextStyle = null;
+                    }
+                    continue;
+                }
+                throw new FactsPdfException("FPDF1102", "Only text inside a foster-parented unknown element in a table is supported.", token.Offset);
+            }
             if (token.Kind == HtmlTokenKind.StyleText) continue;
             if (token.Kind == HtmlTokenKind.Text)
             {
@@ -1185,9 +1252,17 @@ internal static class HtmlDocumentReader
             }
             if (!(ParagraphTag(name) || Container(name) || InlineTag(name) || TableMarkup.IsTag(name)
                 || VoidInlineTag(name) || ReplacedTag(name) || HiddenTag(name) || FormControls.Tag(name)
-                || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base"))
+                || name is "img" or "svg" or "hr" or "br" or "head" or "title" or "meta" or "link" or "base" or "marquee"))
+            {
+                if (token.Kind == HtmlTokenKind.Start && token.SelfClosing && table is { Cell: null }) continue;
+                if (token.Kind == HtmlTokenKind.Start && table is { Cell: null })
+                {
+                    FosterBeforeTable(name, token.Offset);
+                    continue;
+                }
                 throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason(name)
                     ?? $"Element '{name}' is not supported in this development slice.", token.Offset);
+            }
             if (token.Kind == HtmlTokenKind.Start && name == "legend" && AnyFrame(stack, frame => frame.Name == "fieldset"))
                 throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason("legend")!, token.Offset);
             if (token.Kind == HtmlTokenKind.End)
@@ -1202,6 +1277,11 @@ internal static class HtmlDocumentReader
                     table!.End(name, token.Offset);
                     if (name == "table")
                     {
+                        if (table.EmptyTable && table.FosterHost is { } trimmedHost)
+                        {
+                            for (var hi = trimmedHost.Count - 1; hi >= 0; hi--)
+                                if (ReferenceEquals(trimmedHost[hi], table.Node)) { trimmedHost.RemoveAt(hi); break; }
+                        }
                         if (outerTables is { Count: > 0 }) (table, cellBlocks) = outerTables.Pop();
                         else table = null;
                         // A display:none table leaves the paragraph around it to continue.
@@ -1254,6 +1334,12 @@ internal static class HtmlDocumentReader
             // becomes a block fragment, see TableCellBlocks), nested as deep as the limits allow.
             // Metadata in a cell is cell content the user-agent sheet hides; anywhere else in a table
             // the parser would move it in front of the table (foster parenting), which is not reproduced.
+            if (token.Kind == HtmlTokenKind.Start && table is { Cell: null } && name != "table" && IsCustomElement(source))
+            {
+                if (token.SelfClosing) continue;
+                FosterBeforeTable(source, token.Offset);
+                continue;
+            }
             if (name != "table" && !(MetadataTag(name) && table?.Cell is not null))
                 table?.CheckChild(CellChildParent(name), name, token.Offset, cellBlocks > 0);
             // A rule is a block: in a heading, a pre (or a p of a flat table cell) it would split that box
@@ -1334,7 +1420,8 @@ internal static class HtmlDocumentReader
             var hidden = false;
             var linkRel = false;
             var baseHrefOrTarget = false;
-            string? widthAttribute = null, heightAttribute = null;
+            string? widthAttribute = null, heightAttribute = null, srcdoc = null;
+            string? cellPaddingHint = null;
             var borderless = false;
             var noshade = false;
             var detailsOpen = false;
@@ -1446,6 +1533,8 @@ internal static class HtmlDocumentReader
                     heightHint = HtmlPresentationalHints.Declaration(CssProperty.Height, attribute, value, token.Offset);
                 else if (attribute == "cellspacing" && name == "table")
                     spacingHint = HtmlPresentationalHints.CellSpacing(value, token.Offset);
+                else if (attribute == "cellpadding" && name == "table")
+                    cellPaddingHint = HtmlPresentationalHints.Dimension(value, absoluteOnly: true);
                 // The svg's own attributes (size, viewBox, paint, accessibility) are read by SvgReader.
                 else if (name == "svg" && SvgReader.RootAttribute(attribute)) { }
                 else if (name == "time" && attribute == "datetime" || name == "data" && attribute == "value"
@@ -1477,6 +1566,7 @@ internal static class HtmlDocumentReader
                 {
                     if (attribute == "width") widthAttribute = value; else heightAttribute = value;
                 }
+                else if (name == "iframe" && attribute == "srcdoc") srcdoc = value;
                 else if (name == "iframe" && attribute == "frameborder")
                 {
                     if (value is "0" or "no") borderless = true;
@@ -1550,6 +1640,9 @@ internal static class HtmlDocumentReader
                 children.Add(new BlockNode("div", voidStyle, voidBox, token.Offset));
                 continue;
             }
+            if (name is "td" or "th" && table?.CellPaddingHint is { } cellPadding
+                && HtmlPresentationalHints.CellPadding(cellPadding, token.Offset) is { } paddingHints)
+                (extraHints ??= []).AddRange(paddingHints);
             path.Add(preRead ?? CssElement.From(token, t));
             if (name is not ("head" or "title"))
                 (style, boxStyle) = sheets.Compute(style, styleOwned, parent, root, rootFontSize, parentBox, path,
@@ -1654,7 +1747,13 @@ internal static class HtmlDocumentReader
                     cellBlocks = 0;
                 }
                 else if (!detached) children.Add(node);
-                table = new(node);
+                table = new(node)
+                {
+                    CellPaddingHint = cellPaddingHint,
+                    FosterHost = outerTables is null && !detached ? children : null,
+                    FosterIndex = outerTables is null && !detached ? children.Count - 1 : 0,
+                    FosterStyle = stack[^1].Style
+                };
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: resume, Detached: detached));
                 continue;
             }
@@ -1664,6 +1763,21 @@ internal static class HtmlDocumentReader
                 if (name == "col") { path.RemoveAt(path.Count - 1); continue; }
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: after));
                 if (Realize(before) is GeneratedText cellText) Add(cellText.Text, cellText.Style);
+                continue;
+            }
+            if (name == "marquee")
+            {
+                // Chrome's user-agent marquee is an inline-block whose animated text is not printed, leaving
+                // a blank box of its line height. The line box adds the baseline strut below its 18px height,
+                // so the blank block is 22px tall (16.5pt).
+                t = EndOfElement(tokens, t, name, null);
+                path.RemoveAt(path.Count - 1);
+                if (boxStyle.DisplayNone || suppressed > 0) continue;
+                Flush();
+                var blank = new BlockNode("div", style,
+                    boxStyle with { Height = new CssLength(16.5), MinHeight = null, MaxHeight = null }, token.Offset);
+                if (FlatCell() && table!.Cell is { } marqueeCell) marqueeCell.Contents.Add(new TableCellBlock(blank));
+                else children.Add(blank);
                 continue;
             }
             if (FormControls.Tag(name))
@@ -1753,7 +1867,7 @@ internal static class HtmlDocumentReader
             }
             if (ReplacedTag(name))
             {
-                AddReplaced(ReplacedBox(name, style, boxStyle, widthAttribute, heightAttribute, token.Offset), name, token.Offset);
+                AddReplaced(ReplacedBox(name, style, boxStyle, widthAttribute, heightAttribute, token.Offset, srcdoc), name, token.Offset);
                 path.RemoveAt(path.Count - 1);
                 t = EndOfElement(tokens, t, name, name == "video"
                     ? source => throw new FactsPdfException("FPDF1103",

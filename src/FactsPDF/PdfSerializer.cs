@@ -102,7 +102,7 @@ internal static class PdfSerializer
                     {
                         var run = pages[i].Runs[runIndex];
                         runClipping?.Enter(contents, runIndex);
-                        var color = run.Style.Color;
+                        var color = run.Style.TextFillColor ?? run.Style.Color;
                         if (color.IsInvisible)
                         {
                             if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(contents);
@@ -248,7 +248,7 @@ internal static class PdfSerializer
         foreach (var run in view.Runs)
         {
             runClipping?.Enter(contents, runIndex++);
-            var color = run.Style.Color;
+            var color = run.Style.TextFillColor ?? run.Style.Color;
             if (color.IsInvisible)
             {
                 PdfPaintSerializer.AppendTextDecoration(contents, run, o.MaxOutputBytes, ref alpha);

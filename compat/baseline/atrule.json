@@ -28,9 +28,7 @@
       "blocked": "FPDF1202"
     },
     "atrule.counter-style/basic": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "outcome": "same"
     },
     "atrule.font-face/basic": {
       "outcome": "same"
@@ -63,9 +61,7 @@
       "outcome": "same"
     },
     "atrule.property/basic": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "outcome": "same"
     },
     "atrule.right-bottom/basic": {
       "outcome": "same"
@@ -77,9 +73,7 @@
       "outcome": "same"
     },
     "atrule.scope/basic": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "Only block-form @media and @supports rules are supported."
+      "outcome": "same"
     },
     "atrule.supports/basic": {
       "outcome": "same"

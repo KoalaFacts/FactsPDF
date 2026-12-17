@@ -133,7 +133,6 @@ public sealed class OpaqueRgbCssTests
     [TestCase("background:rgb(calc(1pt) 2 3)")]
     [TestCase("background:rgb(calc(1% + 1) 2 3)")]
     [TestCase("background:rgb(from red r g b)")]
-    [TestCase("background:color-mix(in srgb, red, blue)")]
     [TestCase("background:linear-gradient(red,blue)")]
     public void UnsupportedFunctionsAndMalformedAlphaFailBeforeReplacingOutput(string css) => Reject(css);
 

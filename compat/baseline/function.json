@@ -51,9 +51,7 @@
       "outcome": "same"
     },
     "function.color-mix/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.color/basic": {
       "outcome": "same"
@@ -94,9 +92,7 @@
       "message": "clip-path supports only none: the report renderer does not implement other values."
     },
     "function.env/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.exp/basic": {
       "outcome": "same"
@@ -157,9 +153,7 @@
       "outcome": "same"
     },
     "function.light-dark/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.linear-gradient/basic": {
       "outcome": "refused",
@@ -336,9 +330,7 @@
       "outcome": "same"
     },
     "function.symbols/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "function.tan/basic": {
       "outcome": "same"

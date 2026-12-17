@@ -102,7 +102,7 @@ public sealed class TableFooterElementTests
         => Assert.That(Pdf($"<table style='width:180pt'>{Columns}<tfoot>{Rows(3, 30)}</tfoot><thead><tr><th>A</th><th>B</th></tr></thead><tbody>{Rows(30)}</tbody></table>"),
             Is.EqualTo(Pdf($"<table style='width:180pt'>{Columns}<thead><tr><th>A</th><th>B</th></tr></thead><tbody>{Rows(30)}</tbody><tfoot>{Rows(3, 30)}</tfoot></table>")));
 
-    [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot><tr><td>A</td></tr></tfoot></table>", "FPDF1101")]
+    [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot><tr><td>A</td><td>B</td><td>C</td></tr></tfoot></table>", "FPDF1101")]
     [TestCase("<p>A<tfoot></tfoot></p>", "FPDF1101")]
     [TestCase("<table style='width:180pt'>" + Columns + "<tbody><tr><td>A</td><td>B</td></tr></tbody><tfoot href='x'><tr><td>A</td><td>B</td></tr></tfoot></table>", "FPDF1103")]
     public void UnsupportedUsesStillFail(string html, string code)

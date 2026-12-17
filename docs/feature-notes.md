@@ -369,8 +369,16 @@ distribution remain separate.
 
 ### The full rgb(), hsl() and hwb() channel grammar
 
-`rgb()`/`rgba()` and `hsl()`/`hsla()` read every channel form Chrome reads: the legacy comma form (rgb channels all numbers or all percentages, hsl saturation and lightness percentages) and the modern space form, where numbers and percentages mix freely, `none` is a missing channel or alpha (painted as zero) and hsl saturation and lightness may be plain numbers. Fractional channels round half up to a byte; out-of-range channels clamp (rgb to 0-255 or 0-100%, saturation and lightness to 0-100%); any finite hue is reduced modulo 360 degrees; calc(), min(), max() and clamp() of numbers and percentages fold into a channel or the alpha. `hwb()` is new: whiteness and blackness adding up to 100% or more give the grey w / (w + b), otherwise the pure hue scaled by 1 - w - b and lifted by w. The same forms reach SVG paint attributes and the validated UI colour properties (`caret-color` ...). Relative colour syntax (`from`), `color-mix()`, `light-dark()`, system colours and angles inside a math function fail `FPDF1202`; `rgb(1%,2,3)` (mixed legacy channels), `none` in the legacy form and a comma-separated `hwb()` are invalid in Chrome too. Tests: `CssColorChannelTests`.
+`rgb()`/`rgba()` and `hsl()`/`hsla()` read every channel form Chrome reads: the legacy comma form (rgb channels all numbers or all percentages, hsl saturation and lightness percentages) and the modern space form, where numbers and percentages mix freely, `none` is a missing channel or alpha (painted as zero) and hsl saturation and lightness may be plain numbers. Fractional channels round half up to a byte; out-of-range channels clamp (rgb to 0-255 or 0-100%, saturation and lightness to 0-100%); any finite hue is reduced modulo 360 degrees; calc(), min(), max() and clamp() of numbers and percentages fold into a channel or the alpha. `hwb()` is new: whiteness and blackness adding up to 100% or more give the grey w / (w + b), otherwise the pure hue scaled by 1 - w - b and lifted by w. The same forms reach SVG paint attributes and the validated UI colour properties (`caret-color` ...). Relative colour syntax (`from`), system colours and angles inside a math function fail `FPDF1202`; `light-dark()` uses its light branch (print prefers the light scheme), and `color-mix()` mixes two sRGB colours with optional percentages and premultiplied alpha; `rgb(1%,2,3)` (mixed legacy channels), `none` in the legacy form and a comma-separated `hwb()` are invalid in Chrome too. Tests: `CssColorChannelTests`.
 
+### Aspect ratio, text justification, justification of blocks, text fill and value functions
+
+- `aspect-ratio: <ratio>` (and `auto <ratio>`) on a block with auto height uses the used inline size as a preferred height: the content height is the width divided by the ratio, and taller content still grows the box. The ratio applies to the content box, or the border box under `box-sizing:border-box`; `inherit` works, while inline boxes accept and drop the property.
+- `text-justify: none | inter-word | inter-character | distribute` works with `text-align:justify`: `none` leaves wrapped lines ragged, `inter-word`/`auto` stretch word spaces as before, and `inter-character`/`distribute` give every gap between typographic characters the same extra advance (implemented as per-glyph letter spacing so the PDF positions match Chrome).
+- `justify-self: center | end` (also through `place-self`) now positions a normal-flow block-level box inside its containing block when its used width leaves free space; flex and grid items already used these longhands.
+- `-webkit-text-fill-color` paints glyphs (and list markers) with a fill colour independent of `color`: decorations and borders keep `color`, `currentcolor` follows `color`, and the property inherits and supports CSS-wide keywords, `var()` and alpha colours.
+- `env(name, fallback)` resolves Chrome’s desktop safe-area environment variables to `0px` and substitutes the fallback for other unknown variables; `symbols(cyclic | fixed "<symbol>")` in `list-style-type` prints the symbol with Chrome’s space suffix; `light-dark()` and `color-mix(in srgb, ...)` are supported in colour values as described under modern colour functions.
+- `@scope (<selector>) { ... }` restricts inner rules to descendants of the scope root; `@property --name { syntax; inherits; initial-value }` makes `var(--name)` fall back to the registered initial value when the custom property is not declared; `@counter-style name { system: cyclic | fixed; symbols: "<string>"; suffix: "<string>"; }` turns a one-symbol custom counter style into the marker for `list-style` and `list-style-type`.
 ### Opaque `rgb()` and `rgba(…,1)` colours (source-only)
 
 Controlled report templates can use opaque `rgb(35, 68, 107)`, `rgb(35 68 107)` and `rgba(35,68,107,1)` for text, backgrounds and solid borders, and hex with a fully opaque alpha (`#23446bff`, `#abcf`) wherever hex is accepted (`OpaqueAlphaHexColorTests.cs`). These produce the same painted PDF as matching hex colours; gradients still fail explicitly.
@@ -906,9 +914,10 @@ script or a player would change fails explicitly instead of printing something e
   independent and defaulting to 300px and 150px; an `iframe` also has its `inset` border (2px, #eee and
   its darker shade whatever the text colour, `frameborder="0"` or `border:0` removes it); an author
   `border-color` on that inset border is shaded as Chrome shades an `inset` border. Their children are never rendered. A `video` with
-  `controls`, `src`, `poster` or a `source`, an `iframe` with `src`, `srcdoc` or `scrolling`, and a
-  `canvas` size that is not a positive integer fail `FPDF1103`; FactsPDF runs no scripts, so a canvas a script
-  would draw prints blank. An **`embed`** without `src` prints nothing (with `src` or `type`:
+  `controls`, `src`, `poster` or a `source`, an `iframe` with `src` or `scrolling` or a `srcdoc` holding HTML
+  markup, and a `canvas` size that is not a positive integer fail `FPDF1103`; an `iframe` whose `srcdoc` is plain
+  text prints that text in a fresh inner document (default black font, 16px size and 8px body margin) inside its
+  border. FactsPDF runs no scripts, so a canvas a script would draw prints blank. An **`embed`** without `src` prints nothing (with `src` or `type`:
   `FPDF1103`), and an **`object`** prints its fallback content inline (with `data`, `type` or `usemap`:
   `FPDF1103`, since FactsPDF never loads the resource).
 - **`center`, `dir`, `listing`, `plaintext`, `xmp`, `strike` and `tt`** print as Chrome's user-agent sheet styles
@@ -916,7 +925,7 @@ script or a player would change fails explicitly instead of printing something e
   inside any list is an anonymous block without a marker, and inline children are allowed); `listing`, `plaintext`
   and `xmp` are blocks in monospace with `white-space:pre` and 1em block margins (`plaintext` consumes the rest of
   the input as literal text; `xmp` is RAWTEXT up to `</xmp>`); `strike` is `line-through` and `tt` is monospace.
-- **Presentational attributes and `popover`:** `border="N"` on `img` maps to a solid N-pixel border in the current text colour as a presentational hint below author CSS; `bgcolor` and `text` on `body` map to `background-color` and `color` hints (named colours, #rgb/#rrggbb, and Chromium's quirky six-character legacy hex parse, where `text="compat"` is #c000a0); `noshade` on `hr` replaces its two-tone border with a flat gray 1px solid rule and gray background; `popover` on any printable element hides it with its subtree until opened, like `hidden`. A bare `a` without `href` is plain inline text. `cellpadding`, ragged `colspan`/`rowspan` tables, RTL `dir`, `srcdoc` and `srcset` resource selection remain unsupported.
+- **Presentational attributes and `popover`:** `border="N"` on `img` maps to a solid N-pixel border in the current text colour as a presentational hint below author CSS; `bgcolor` and `text` on `body` map to `background-color` and `color` hints (named colours, #rgb/#rrggbb, and Chromium's quirky six-character legacy hex parse, where `text="compat"` is #c000a0); `noshade` on `hr` replaces its two-tone border with a flat gray 1px solid rule and gray background; `popover` on any printable element hides it with its subtree until opened, like `hidden`. A bare `a` without `href` is plain inline text. `cellpadding="N"` on a table is a presentational hint giving every `td`/`th` N pixels of padding below author CSS; a table row shorter than the first row's columns is padded with anonymous empty cells (so `colspan` rows followed by fewer cells lay out as Chrome fills them), while a row with extra cells beyond the table's columns, `rowspan`, RTL `dir` and `srcset` resource selection remain unsupported. A `marquee` element prints Chrome's blank inline-block line (22px including its baseline strut) with its animated text hidden as Chrome hides it when printing.
 - **`ruby`, `rt` and `rtc`** still fail `FPDF1102`: Chrome draws `rt` as a half-size annotation above the base
   text and grows the line box and the ruby's width to fit it, which needs inline layout with
   per-segment ascent and width that the line breaker does not have.
@@ -1063,7 +1072,7 @@ failures explicit (full contracts in [CSS stylesheets](css-stylesheets.md#proper
   `::after` content, with Chrome's scoping and the implicit `list-item` counter.
 - `all` expands at its position into every modelled property; `revert` works everywhere, the other
   keywords wherever the element's `display` stays what it is.
-- `page: auto` is accepted; named pages fail (one page geometry per document).
+- `page: auto | <custom-ident>` forces a page break whenever a block's page name changes from the page already being filled (before a named block and before the following auto sibling); named `@page name {}` geometry still fails `FPDF1204`.
 
 ### The font shorthand
 
@@ -1727,8 +1736,8 @@ new private software, human reference approval, CI and customer rights are separ
 
 ### Border-spacing, row groups, repeated footers and wide tables (C12)
 
-Tables accept the legacy `cellspacing` attribute as a presentational hint for both axes. Author CSS
-can override it, including in cascade layers. See [table spacing](tables.md#border-spacing-and-empty-cells)
+Tables accept the legacy `cellspacing` attribute as a presentational hint for both axes, and `cellpadding` maps to that many pixels of padding on every `td` and `th` of the table (each nested table keeps its own). Author CSS
+can override both, including in cascade layers. See [table spacing](tables.md#border-spacing-and-empty-cells)
 and the [attribute render cases](../tests/compat/attr.json).
 
 Tables now print with Chrome's user-agent `border-spacing:2px`: in the separated border model every
@@ -1793,7 +1802,7 @@ and `value` take zero and negative integers, `value` works in `ul`/`menu`, and a
 `counter-increment`/`counter-set` of `list-item` renumbers it. `::marker` sets the marker's colour, font,
 spacing and content; `content` adds `attr()` and `open-quote`/`close-quote`/`no-open-quote`/
 `no-close-quote`, which share their depth with `q`; and `quotes` now picks the marks. Still failing:
-`list-style-image`, `content:url()`, `@counter-style`, the CJK informal/formal systems, armenian from
+`list-style-image`, `content:url()`, multi-symbol `@counter-style` systems, the CJK informal/formal systems, armenian from
 10000, `counter-reset` of `list-item`, quotes:auto outside English. Pinned by
 `ListMarkerChromeGeometryTests`, `ReportListControlsTests`, `QuoteElementTests` and `CssCounterTests`.
 Details: [lists](lists.md#markers-counter-styles-and-marker-as-chrome-prints-them-c13).
@@ -2135,7 +2144,7 @@ with flexbox now render: `.cards{display:flex;flex-wrap:wrap;gap:8pt}`,
 `flex-direction` and `flex-wrap` value is laid out by the CSS flexbox
 algorithm (and the legacy `-webkit-*` flex, alignment, corner-radius, background-layer,
 `transform-style` and `perspective` aliases, plus `place-content`/`place-items`/`place-self`
-shorthands, share the standard cascade slots and layout): line breaking with the column gap, per-line flexible lengths,
+shorthands, share the standard cascade slots and layout; `place-self` also centres or end-aligns a normal-flow block-level box through `justify-self`): line breaking with the column gap, per-line flexible lengths,
 `align-content` over a container's free height, `row-gap` between lines and
 column items, `justify-content` and `align-items`/`align-self` measured from
 the main and cross start of the direction (with `start`, `end`, `left` and

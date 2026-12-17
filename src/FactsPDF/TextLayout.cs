@@ -15,7 +15,7 @@ internal static class TextLayout
         TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
         int RunStart = 0, int DiscStart = 0, int ImageStart = 0, int BoxStart = 0,
         RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0,
-        double? MaximumOuterHeight = null)
+        double? MaximumOuterHeight = null, string PageName = "auto")
     {
         // The border-box height a max-height box is capped at (never below its minimum), or null.
         internal double? MaximumCap => MaximumOuterHeight is { } maximum ? Math.Max(maximum, MinimumOuterHeight) : null;
@@ -30,6 +30,7 @@ internal static class TextLayout
     {
         public readonly List<BlockLayoutStep> Group = group;
         public readonly int SourceOffset = sourceOffset;
+        public string PageName = "auto";
         public int FirstPage, BreakCount, Commands, ContentEpoch, PaintOrder, Regions, Fragments;
         public int[] Counts = [];
         // Avoided breaks between boxes (break-before/break-after:avoid): Serial orders captures, so a
@@ -257,6 +258,8 @@ internal static class TextLayout
         // margin on a still-open ancestor; only the former justifies a page.
         var closedBoxOccupied = false;
         var opened = new List<OpenBlock>();
+        // The page name of the content most recently placed; page:name forces a break when it changes.
+        var currentPageName = "auto";
         // break-inside:avoid boxes are laid out where they stand and rolled back to move whole to the
         // next page when a break the browser may not make inside them happens first. Created on the
         // first such box, so documents without one allocate nothing for it.
@@ -856,6 +859,18 @@ internal static class TextLayout
                 // Only real prior page content warrants an extra page: deferred
                 // top margins alone cannot produce a phantom leading page.
                 RecordLayoutRight(begin.X + begin.OuterWidth);
+                // Named pages: a block with page:<ident> starts a new page when the current page has
+                // content under another name, and the following auto sibling starts another.
+                var pageName = begin.Style.PageName ?? (opened.Count > 0 ? opened[^1].PageName : "auto");
+                if (!string.Equals(pageName, currentPageName, StringComparison.Ordinal))
+                {
+                    if (CurrentPageOccupied())
+                    {
+                        NewPage(begin.SourceOffset, forced: true);
+                        MoveUnconsumedBlocksToNewPage(forced: true);
+                    }
+                    currentPageName = pageName;
+                }
                 var forcePanelBreak = begin.Style.BreakBefore;
                 if (forcePanelBreak || breakNext && (begin.Style.HasLayoutPaint ||
                     begin.MinimumOuterHeight > 0 || begin.FixedOuterHeight.HasValue || begin.PaddingTop > 0 ||
@@ -953,7 +968,7 @@ internal static class TextLayout
                     RunStart: pages[^1].Runs.Count, DiscStart: pages[^1].Discs.Count,
                     ImageStart: pages[^1].Images.Count, BoxStart: pages[^1].PaintBoxes.Count,
                     Relative: begin.Relative, ClipStart: pages[^1].Clips.Count, RegionStart: regions?.Count ?? 0,
-                    MaximumOuterHeight: begin.MaximumOuterHeight));
+                    MaximumOuterHeight: begin.MaximumOuterHeight, PageName: pageName));
                 if (closesTop)
                 {
                     // Padding, a border or a formatting-context edge keeps this margin from
@@ -1808,7 +1823,7 @@ internal static class TextLayout
                         ChargeDisplayCommands(1, marker.SourceOffset);
                         var radius = marker.Width / 2;
                         pages[^1].Discs.Add(new(markerX + radius,
-                            baseline + marker.Rise - radius, radius, marker.Style.Color, marker.Kind, marker.SourceOffset));
+                            baseline + marker.Rise - radius, radius, marker.Style.TextFillColor ?? marker.Style.Color, marker.Kind, marker.SourceOffset));
                     }
                 }
                 if (pendingMarker is not null) ReleaseMarkers(pendingMarker, markerRuns, markerDiscs);
@@ -1863,7 +1878,7 @@ internal static class TextLayout
             {
                 Serial = ++captureSerial, JournalCount = journal?.Count ?? 0,
                 Armed = armed is { Count: > 0 } ? armed.ToArray() : [],
-                FirstPage = firstPage, Counts = counts, Opened = opened.ToArray(), BreakCount = breakForced!.Count,
+                FirstPage = firstPage, Counts = counts, Opened = opened.ToArray(), PageName = currentPageName, BreakCount = breakForced!.Count,
                 Commands = budget.DisplayCommands, RootBlockEnd = end?.RootBlockEnd ?? -1,
                 FirstLineBaseline = end?.FirstLineBaseline ?? double.NaN,
                 LastLineBaseline = end?.LastLineBaseline ?? double.NaN,
@@ -1897,7 +1912,7 @@ internal static class TextLayout
                 pages[i].Discs.RemoveRange(probe.Counts[k + 2], pages[i].Discs.Count - probe.Counts[k + 2]);
                 pages[i].Images.RemoveRange(probe.Counts[k + 3], pages[i].Images.Count - probe.Counts[k + 3]);
             }
-            opened.Clear(); opened.AddRange(probe.Opened);
+            opened.Clear(); opened.AddRange(probe.Opened); currentPageName = probe.PageName;
             if (breakForced!.Count > probe.BreakCount) breakForced.RemoveRange(probe.BreakCount, breakForced.Count - probe.BreakCount);
             // Boundaries taken after this capture describe a layout that no longer exists.
             if (boundaries is not null)

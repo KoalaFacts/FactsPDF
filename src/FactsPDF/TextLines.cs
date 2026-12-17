@@ -1089,26 +1089,56 @@ internal static class TextLines
             // ragged end. Stretch existing collapsed U+0020 space advances;
             // this uses the same WordSpacing/TJ paint path as authored gaps.
             var paintedWidth = width;
-            if (softWrapped && paragraph.Style.Alignment == TextAlignment.Justify ||
+            if ((softWrapped && paragraph.Style.Alignment == TextAlignment.Justify ||
                 !softWrapped && paragraph.Style.LastLineAlignment == TextAlignment.Justify)
+                && paragraph.Style.TextJustify != TextJustifyKind.None)
             {
-                var spaces = 0;
-                foreach (var glyph in current)
-                    if (glyph.Scalar == 32) spaces++;
                 var remaining = (firstLine ? available - firstIndent : available) - width;
-                if (spaces > 0 && remaining > 0.000001)
+                if (paragraph.Style.TextJustify == TextJustifyKind.InterCharacter)
                 {
-                    var extra = remaining / spaces;
+                    // inter-character justification distributes the free space over the gaps between
+                    // typographic characters: give every glyph but the last the same extra advance.
+                    var gaps = 0;
                     for (var i = 0; i < current.Count; i++)
                     {
                         var glyph = current[i];
-                        if (glyph.Scalar == 32)
-                            current[i] = glyph with
-                            {
-                                Style = glyph.Style with { WordSpacing = glyph.Style.WordSpacing + extra }
-                            };
+                        if (glyph.Kind == GlyphKind.Text && glyph.Scalar is not (WordBreakOpportunity or ZeroWidthNonJoiner) && !glyph.LigatureTail)
+                            gaps++;
                     }
-                    paintedWidth = width + extra * spaces;
+                    gaps--;
+                    if (gaps > 0 && remaining > 0.000001)
+                    {
+                        var extra = remaining / gaps;
+                        var left = gaps;
+                        for (var i = 0; i < current.Count && left > 0; i++)
+                        {
+                            var glyph = current[i];
+                            if (glyph.Kind != GlyphKind.Text || glyph.Scalar is WordBreakOpportunity or ZeroWidthNonJoiner || glyph.LigatureTail) continue;
+                            left--;
+                            current[i] = glyph with { Style = glyph.Style with { LetterSpacing = glyph.Style.LetterSpacing + extra } };
+                        }
+                        paintedWidth = width + extra * gaps;
+                    }
+                }
+                else
+                {
+                    var spaces = 0;
+                    foreach (var glyph in current)
+                        if (glyph.Scalar == 32) spaces++;
+                    if (spaces > 0 && remaining > 0.000001)
+                    {
+                        var extra = remaining / spaces;
+                        for (var i = 0; i < current.Count; i++)
+                        {
+                            var glyph = current[i];
+                            if (glyph.Scalar == 32)
+                                current[i] = glyph with
+                                {
+                                    Style = glyph.Style with { WordSpacing = glyph.Style.WordSpacing + extra }
+                                };
+                        }
+                        paintedWidth = width + extra * spaces;
+                    }
                 }
             }
             var (ascent, descent) = Metrics(paragraph.Style, paragraph.SourceOffset);

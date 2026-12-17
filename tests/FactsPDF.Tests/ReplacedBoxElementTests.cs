@@ -127,7 +127,7 @@ public sealed class ReplacedBoxElementTests
     [TestCase("<video poster='p.png'></video>", "FPDF1103")]
     [TestCase("<video><source src='a.mp4'></video>", "FPDF1103")]
     [TestCase("<iframe src='a.html'></iframe>", "FPDF1103")]
-    [TestCase("<iframe srcdoc='x'></iframe>", "FPDF1103")]
+    [TestCase("<iframe srcdoc='<b>x</b>'></iframe>", "FPDF1103")]
     [TestCase("<iframe scrolling='yes'></iframe>", "FPDF1103")]
     [TestCase("<iframe frameborder='2'></iframe>", "FPDF1103")]
     [TestCase("<canvas width='0'></canvas>", "FPDF1103")]

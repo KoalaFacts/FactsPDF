@@ -9641,139 +9641,78 @@
       "blocked": "FPDF1202"
     },
     "css.-webkit-text-fill-color/block__color__11223344": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__color__c02040": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__color__hsl-210-70-45": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__color__rgb-30-120-210": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/flex-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/grid-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/inherited__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/inline__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/list-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/overridden__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-fill-color/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-fill-color/page-break__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/page__color": {
       "outcome": "refused",
@@ -9789,28 +9728,18 @@
       "blocked": "FPDF1201"
     },
     "css.-webkit-text-fill-color/replaced__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-text-fill-color/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-text-fill-color/table-cell__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported."
+      "outcome": "same"
     },
     "css.-webkit-text-fill-color/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-fill-color' is not supported.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-text-size-adjust/block__auto__auto": {
       "outcome": "same",
@@ -21057,14 +20986,10 @@
       "inert": true
     },
     "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__inter-character": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__inter-word": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__no-compress": {
@@ -21072,9 +20997,7 @@
       "inert": true
     },
     "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__none": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-justify supports only auto: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.text-justify/block__auto-none-inter-word-inter-character-ruby-no-compress__ruby": {
       "outcome": "same",

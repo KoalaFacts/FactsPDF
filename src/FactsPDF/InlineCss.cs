@@ -109,6 +109,11 @@ internal static class InlineCss
                 // CSS winner selection leaves style.Color at the parent ink.
                 style.Color = value == "currentcolor" ? style.Color : Color(value, offset);
                 break;
+            case "-webkit-text-fill-color":
+                // Only glyphs use this fill; decorations and borders keep color. Null is currentColor,
+                // resolved at paint time so a later color declaration still reaches the glyphs.
+                style.TextFillColor = value == "currentcolor" ? null : Color(value, offset);
+                break;
             case "text-decoration" or "text-decoration-line":
                 style.Decoration = ParseDecorationLines(value, offset);
                 break;
@@ -293,6 +298,14 @@ internal static class InlineCss
                     "left" or "start" => TextAlignment.Left, "center" => TextAlignment.Center, "right" or "end" => TextAlignment.Right,
                     "justify" => TextAlignment.Justify,
                     _ => throw Invalid("Only left, center, right, LTR start/end and word-space justify alignment are supported.", offset)
+                };
+                break;
+            case "text-justify" when !inline:
+                style.TextJustify = value switch
+                {
+                    "auto" => TextJustifyKind.Auto, "none" => TextJustifyKind.None, "inter-word" => TextJustifyKind.InterWord,
+                    "inter-character" or "distribute" => TextJustifyKind.InterCharacter,
+                    _ => throw Invalid("text-justify supports auto, none, inter-word, inter-character and distribute.", offset)
                 };
                 break;
             case "orphans": style.Orphans = LineCount(value, offset); break;
