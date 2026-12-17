@@ -945,5 +945,9 @@
     "outcome": "refused",
     "code": "FPDF1202",
     "reason": "width:min-content is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items."
+  },
+  "html.span/span-outline": {
+    "outcome": "differs",
+    "reason": "an outline on inline text paints, with residual inline-fragment geometry and antialiasing differences against Chrome"
   }
 }
