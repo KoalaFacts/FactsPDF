@@ -95,17 +95,13 @@
     },
     "css.padding-block-end/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-block-end/page__padding-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.padding-block-end/replaced__generic": {
       "outcome": "same",
@@ -210,16 +206,12 @@
     },
     "css.padding-block-start/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-block-start/page__padding-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.padding-block-start/replaced__generic": {
       "outcome": "same",
@@ -324,16 +316,12 @@
     },
     "css.padding-block/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-block/page__padding-top-1-2": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.padding-block/replaced__generic": {
       "outcome": "same",
@@ -444,17 +432,13 @@
     },
     "css.padding-bottom/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-bottom' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-bottom/page__length-percentage-0": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-bottom' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.padding-bottom/replaced__generic": {
       "outcome": "same",
@@ -563,17 +547,13 @@
     },
     "css.padding-inline-end/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-inline-end/page__padding-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.padding-inline-end/replaced__generic": {
       "outcome": "same",
@@ -678,16 +658,12 @@
     },
     "css.padding-inline-start/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-inline-start/page__padding-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.padding-inline-start/replaced__generic": {
       "outcome": "same",
@@ -791,16 +767,12 @@
     },
     "css.padding-inline/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-inline/page__padding-top-1-2": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.padding-inline/replaced__generic": {
       "outcome": "same",
@@ -910,16 +882,12 @@
     },
     "css.padding-left/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-left/page__length-percentage-0": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.padding-left/replaced__generic": {
       "outcome": "same",
@@ -1034,17 +1002,13 @@
     },
     "css.padding-right/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-right/page__length-percentage-0": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.padding-right/replaced__generic": {
       "outcome": "same",
@@ -1156,16 +1120,12 @@
     },
     "css.padding-top/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-top' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding-top/page__length-percentage-0": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding-top' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.padding-top/replaced__generic": {
       "outcome": "same",
@@ -1275,16 +1235,12 @@
     },
     "css.padding/page__generic": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "code": "FPDF1202",
+      "message": "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
+      "inert": true
     },
     "css.padding/page__padding-top-1-4": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'padding' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.padding/replaced__generic": {
       "outcome": "same",

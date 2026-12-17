@@ -6319,15 +6319,10 @@
       "outcome": "same"
     },
     "css.background-color/page__color": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'background-color' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "outcome": "same"
     },
     "css.background-color/page__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'background-color' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.background-color/replaced__color": {
       "outcome": "same"

@@ -11,6 +11,8 @@ internal sealed record PdfOptions
     public double Margin { get; init; } = 36;
     /// <summary>Per-side margins from a CSS <c>@page</c> rule whose sides differ; null uses <see cref="Margin"/> on every side.</summary>
     internal PageMargins? SideMargins { get; init; }
+    /// <summary>Background colour from a base @page rule; null leaves the canvas to the root element.</summary>
+    internal Rgb? PageBackground { get; init; }
     /// <summary>
     /// How much larger the layout page is than the printed one: content wider than the page is laid
     /// out at a wider page and printed scaled down by this factor, as Chrome does (see PdfConverter).

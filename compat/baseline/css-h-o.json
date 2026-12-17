@@ -13558,18 +13558,12 @@
       "inert": true
     },
     "css.margin-block-end/page__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-block-end/page__margin-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-block-end/replaced__generic": {
       "outcome": "refused",
@@ -13692,17 +13686,11 @@
       "outcome": "same"
     },
     "css.margin-block-start/page__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-block-start/page__margin-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.margin-block-start/replaced__generic": {
       "outcome": "refused",
@@ -13824,17 +13812,11 @@
       "outcome": "same"
     },
     "css.margin-block/page__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-block/page__margin-top-1-2": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.margin-block/replaced__generic": {
       "outcome": "refused",
@@ -14627,18 +14609,12 @@
       "inert": true
     },
     "css.margin-inline-end/page__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-inline-end/page__margin-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-inline-end/replaced__generic": {
       "outcome": "refused",
@@ -14761,17 +14737,11 @@
       "outcome": "same"
     },
     "css.margin-inline-start/page__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-inline-start/page__margin-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.margin-inline-start/replaced__generic": {
       "outcome": "refused",
@@ -14893,17 +14863,11 @@
       "outcome": "same"
     },
     "css.margin-inline/page__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-inline/page__margin-top-1-2": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.margin-inline/replaced__generic": {
       "outcome": "refused",

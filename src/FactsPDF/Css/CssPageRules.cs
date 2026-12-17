@@ -39,6 +39,8 @@ internal sealed class CssPageRules
     private Cascaded<PageSize>? size;
     // Top, right, bottom, left.
     private readonly CssDeclaration?[] margins = new CssDeclaration?[4];
+    private readonly CssDeclaration?[] paddings = new CssDeclaration?[4];
+    private CssDeclaration? background;
     // The six margin boxes of each page selector: @page, :first, :left and :right (Selector). A page's
     // box cascades over the selectors that match it by importance, then specificity (:first above
     // :left/:right above none, CSS Paged Media 3 section 4.2), then source order.
@@ -50,7 +52,20 @@ internal sealed class CssPageRules
     /// <summary>Whether any page-margin box was declared.</summary>
     internal bool HasMarginBoxes => Array.Exists(boxes, set => Array.Exists(set, box => box is not null));
     /// <summary>Whether a rule sets the page size or a margin, which changes the page area.</summary>
-    internal bool ChangesPageArea => size is not null || Array.Exists(margins, m => m is not null);
+    internal bool ChangesPageArea => size is not null || Array.Exists(margins, m => m is not null) || Array.Exists(paddings, m => m is not null);
+
+    private static bool SingleInherit(CssDeclarationNode declaration)
+    {
+        var found = false;
+        foreach (var component in declaration.Values)
+        {
+            if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+            if (found || component is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word }
+                || !word.Value.Equals("inherit", StringComparison.OrdinalIgnoreCase)) return false;
+            found = true;
+        }
+        return found;
+    }
 
     private static bool Wins(bool important, int order, bool currentImportant, int currentOrder)
         => important != currentImportant ? important : order >= currentOrder;
@@ -63,6 +78,7 @@ internal sealed class CssPageRules
         // rule never matches a printed page: it is validated and kept nowhere.
         var selector = Selector(rule.Prelude, rule.Span.Start);
         var marginNodes = new List<CssDeclarationNode>();
+        var paddingNodes = new List<CssDeclarationNode>();
         foreach (var content in rule.Contents)
         {
             budget.Token.ThrowIfCancellationRequested();
@@ -70,7 +86,12 @@ internal sealed class CssPageRules
             {
                 case CssDeclarationNode declaration:
                     var name = declaration.Name.ToLowerInvariant();
-                    var geometry = name is "size" or "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left";
+                    var geometry = name is "size" or "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left"
+                or "margin-block" or "margin-inline" or "margin-block-start" or "margin-block-end"
+                or "margin-inline-start" or "margin-inline-end"
+                or "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left"
+                or "padding-block" or "padding-inline" or "padding-block-start" or "padding-block-end"
+                or "padding-inline-start" or "padding-inline-end";
                     if (selector < 0 && geometry) break;
                     if (selector != Base && geometry)
                         throw new FactsPdfException("FPDF1204",
@@ -85,15 +106,39 @@ internal sealed class CssPageRules
                         if (size is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
                             size = new(value, declaration.Important, order, declaration.Span.Start);
                     }
-                    else if (name is "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left")
+                    else if (name is "margin" or "margin-top" or "margin-right" or "margin-bottom" or "margin-left"
+                        or "margin-block" or "margin-inline" or "margin-block-start" or "margin-block-end"
+                        or "margin-inline-start" or "margin-inline-end")
                     {
                         if (CssVariables.ContainsVar(declaration.Values))
                             throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
-                        marginNodes.Add(declaration);
+                        // Chrome ignores inherit on page margin descriptors: an earlier rule keeps winning.
+                        if (!SingleInherit(declaration)) marginNodes.Add(declaration);
+                    }
+                    else if (name is "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left"
+                        or "padding-block" or "padding-inline" or "padding-block-start" or "padding-block-end"
+                        or "padding-inline-start" or "padding-inline-end")
+                    {
+                        if (CssVariables.ContainsVar(declaration.Values))
+                            throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
+                        if (!SingleInherit(declaration)) paddingNodes.Add(declaration);
+                    }
+                    else if (name == "background-color")
+                    {
+                        if (selector != Base)
+                            throw new FactsPdfException("FPDF1204",
+                                "'background-color' in a page selector rule would give pages different backgrounds, which is not supported; set it in @page without a selector.",
+                                declaration.Span.Start);
+                        var order = budget.Declaration(declaration.Span.Start);
+                        var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
+                        var colour = compiled.FirstOrDefault(d => d.Property == CssProperty.BackgroundColor)
+                            ?? throw new FactsPdfException("FPDF1202", "@page background-color needs a colour.", declaration.Span.Start);
+                        if (background is not { } current || Wins(colour.Important, order, current.Important, current.Order))
+                            background = colour;
                     }
                     else
                         throw new FactsPdfException("FPDF1201",
-                            $"CSS property '{declaration.Name}' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+                            $"CSS property '{declaration.Name}' is not supported in @page; only size, margins, paddings and background-color are.",
                             declaration.Span.Start);
                     break;
                 case CssAtRuleNode box:
@@ -114,6 +159,17 @@ internal sealed class CssPageRules
             };
             if (margins[side] is not { } current || Wins(declaration.Important, declaration.Order, current.Important, current.Order))
                 margins[side] = declaration;
+        }
+        foreach (var declaration in CssSyntaxAdapter.CompileKnownDeclarations(paddingNodes, budget))
+        {
+            var side = declaration.Property switch
+            {
+                CssProperty.PaddingTop => 0, CssProperty.PaddingRight => 1,
+                CssProperty.PaddingBottom => 2, CssProperty.PaddingLeft => 3,
+                _ => throw new InvalidOperationException("Unexpected @page padding property.")
+            };
+            if (paddings[side] is not { } current || Wins(declaration.Important, declaration.Order, current.Important, current.Order))
+                paddings[side] = declaration;
         }
     }
 
@@ -312,7 +368,7 @@ internal sealed class CssPageRules
     /// A CSS value the writer also set explicitly must agree with it (FPDF1206), and margin boxes
     /// cannot be combined with writer page furniture, page numbers or header/footer text.
     /// </summary>
-    internal PdfOptions Apply(PdfOptions options, TextStyle? rootStyle)
+    internal PdfOptions Apply(PdfOptions options, TextStyle? rootStyle, BoxStyle? rootBox = null)
     {
         var initial = new TextStyle(options.FontSize, 1.2, new Rgb(0, 0, 0), TextAlignment.Left);
         var context = rootStyle ?? initial;
@@ -349,13 +405,47 @@ internal sealed class CssPageRules
         if (sides[0] + sides[2] >= height || sides[1] + sides[3] >= width)
             throw new FactsPdfException("FPDF1202", "@page margins leave no page area.",
                 margins.FirstOrDefault(m => m is not null)?.Offset ?? size?.Offset ?? -1);
+        var pad = new double[4];
+        for (var i = 0; i < pad.Length; i++)
+        {
+            if (paddings[i] is not { } declaredPadding) continue;
+            if (!CssBoxValues.TryLength(declaredPadding.Value, out var length, out _, context.FontSize, allowRem: true,
+                    context.FontSize, allowEm: true) || length.IsPercent || !double.IsFinite(length.Value) || length.Value < 0)
+                throw new FactsPdfException("FPDF1202",
+                    "@page padding needs a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.", declaredPadding.Offset);
+            pad[i] = length.Value;
+        }
+        if (pad[0] + pad[2] >= height || pad[1] + pad[3] >= width)
+            throw new FactsPdfException("FPDF1202", "@page padding leaves no page area.",
+                paddings.FirstOrDefault(m => m is not null)?.Offset ?? size?.Offset ?? -1);
+        if (pad.Any(v => v > 0) && (HasMarginBoxes || options.PageFurniture is not null || options.PageNumbers
+            || options.HeaderText is not null || options.FooterText is not null))
+            throw new FactsPdfException("FPDF1201",
+                "@page padding cannot be combined with page margin boxes or writer page furniture; keep page padding on plain pages.",
+                paddings.FirstOrDefault(m => m is not null)?.Offset ?? -1);
+        for (var i = 0; i < sides.Length; i++) sides[i] += pad[i];
+        if (sides[0] + sides[2] >= height || sides[1] + sides[3] >= width)
+            throw new FactsPdfException("FPDF1202", "@page padding leaves no page area.",
+                paddings.FirstOrDefault(m => m is not null)?.Offset ?? size?.Offset ?? -1);
         var uniform = sides[0] == sides[1] && sides[1] == sides[2] && sides[2] == sides[3];
+        Rgb? pageBackground = null;
+        if (background is { Value: var backgroundValue } declaredBackground)
+        {
+            pageBackground = backgroundValue switch
+            {
+                "inherit" => rootBox?.BackgroundColor,
+                "initial" or "unset" or "revert" or "revert-layer" => null,
+                "currentcolor" => rootStyle?.Color ?? new Rgb(0, 0, 0),
+                _ => InlineCss.Color(backgroundValue, declaredBackground.Offset)
+            };
+        }
         options = options with
         {
             PageWidth = width,
             PageHeight = height,
             Margin = uniform ? sides[0] : options.Margin,
             SideMargins = uniform ? null : new PageMargins(sides[0], sides[1], sides[2], sides[3]),
+            PageBackground = pageBackground,
         };
 
         // Page 1 is a right page (left-to-right progression), so it takes @page, :right and :first;

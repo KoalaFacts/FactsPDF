@@ -2242,9 +2242,17 @@ and render through the structured page furniture; a later
 
 An explicit writer or CLI page size or margin must agree with `@page`, and
 margin boxes cannot be combined with `--page-furniture`, `--page-numbers`,
-`--header-text`, `--footer-text` or their API equivalents: `FPDF1206`. Page
-selectors (`:first`), named pages and other `@page` at-rules fail
-`FPDF1204`; other properties `FPDF1201`; other values `FPDF1202`. Page sizes,
+`--header-text`, `--footer-text` or their API equivalents: `FPDF1206`.
+
+A base `@page` rule also accepts `background-color` and `padding` with its
+physical and logical longhands/shorthands. `background-color` paints the whole
+page sheet behind the root background (including the page margins), and
+`inherit` takes the html element's background colour. Nonnegative physical-
+length padding is added inside the page margins, shifting content like
+Chromium's page box; it cannot be combined with margin boxes or writer page
+furniture (`FPDF1201`). Page selectors (`:first`), named pages and other
+`@page` at-rules fail `FPDF1204`; remaining unsupported properties `FPDF1201`;
+other values `FPDF1202`. Page sizes,
 margins and footer placement are within 0.8pt of Chrome printing the same page
 ([contract, precedence and the measured differences](css-stylesheets.md#css-page-paper-margins-and-margin-boxes),
 `CssPageRuleTests.cs`).
