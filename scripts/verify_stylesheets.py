@@ -209,7 +209,7 @@ def main():
         if b'0.72 Tc' not in tracked_qdf.read_bytes():
             raise AssertionError('Native PDF lacks the measured 0.72pt character-spacing command')
         tracking_bad = temp / 'tracking-bad.html'
-        tracking_bad.write_text("<p style='letter-spacing:-1pt'>Protected report</p>", encoding='utf-8')
+        tracking_bad.write_text("<p style='letter-spacing:10'>Protected report</p>", encoding='utf-8')
         tracked_pt_pdf.write_bytes(b'keep-existing')
         failure = subprocess.run([str(exe), str(tracking_bad), str(tracked_pt_pdf), '--overwrite'],
                                  capture_output=True, timeout=120)
@@ -244,7 +244,7 @@ def main():
         if b'] TJ' not in word_qdf.read_bytes():
             raise AssertionError('Native report does not contain PDF TJ word displacement')
         bad_words = temp / 'word-gap-invalid.html'
-        bad_words.write_text("<p style='word-spacing:12%'>Keep the original report</p>",
+        bad_words.write_text("<p style='word-spacing:1rex'>Keep the original report</p>",
                              encoding='utf-8')
         words_pt_pdf.write_bytes(b'keep-existing')
         word_failure = subprocess.run([str(exe), str(bad_words), str(words_pt_pdf), '--overwrite'],
@@ -762,9 +762,9 @@ def main():
             if phrase not in content:
                 raise AssertionError('Native relative text spacing report lost text: ' + phrase)
         bad, destination = temp / 'invalid.html', temp / 'existing.pdf'
-        for declaration, code in (('letter-spacing:-0.1em', b'FPDF1202'),
-                                  ('word-spacing:1rex', b'FPDF1202'),
-                                  ('word-spacing:10%', b'FPDF1202')):
+        for declaration, code in (('letter-spacing:1000.01pt', b'FPDF1202'),
+                                  ('letter-spacing:--1em', b'FPDF1202'),
+                                  ('word-spacing:1rex', b'FPDF1202')):
             bad.write_text("<html style='font-size:14pt'><body><p style='" +
                            declaration + "'>Keep existing</p></body></html>", encoding='utf-8')
             destination.write_bytes(b'keep-existing')
