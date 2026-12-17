@@ -5186,13 +5186,13 @@
     },
     "wpt/css/css-fonts/cluster-matching-canonical-equivalence-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1305",
+      "message": "U+0300 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-fonts/cluster-matching-canonical-equivalence-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1305",
+      "message": "U+030C needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-fonts/downloadable-font-print.html": {
       "outcome": "refused",
@@ -5967,13 +5967,11 @@
     },
     "wpt/css/css-fonts/font-synthesis-06.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1508",
+      "message": "@font-face source 'support/fonts/FontWithFancyFeatures.otf' for font-family 'fwf' was not supplied; bind the exact URL text as a font resource (WithFontResource, CLI --font-resource url=path). Fonts are never downloaded."
     },
     "wpt/css/css-fonts/font-synthesis-07.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-fonts/font-synthesis-08.html": {
       "outcome": "same"
@@ -5984,24 +5982,16 @@
       "message": "font-variant-position supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-synthesis-small-caps-first-letter.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-small-caps-first-line.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-small-caps-not-applied.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-fonts/font-synthesis-small-caps.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-fonts/font-synthesis-style-binary.html": {
       "outcome": "same"
@@ -6041,7 +6031,7 @@
     "wpt/css/css-fonts/font-variant-02.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords."
     },
     "wpt/css/css-fonts/font-variant-03.html": {
       "outcome": "refused",
@@ -6051,7 +6041,7 @@
     "wpt/css/css-fonts/font-variant-04.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords."
     },
     "wpt/css/css-fonts/font-variant-alternates-01.html": {
       "outcome": "refused",
@@ -6161,32 +6151,32 @@
     "wpt/css/css-fonts/font-variant-caps-02.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "message": "font-feature-settings supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-variant-caps-03.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "message": "font-feature-settings supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-variant-caps-04.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "message": "font-feature-settings supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-variant-caps-05.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "message": "font-feature-settings supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-variant-caps-06.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "message": "font-feature-settings supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-variant-caps-07.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "message": "font-feature-settings supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-variant-east-asian-01.html": {
       "outcome": "refused",
@@ -6606,14 +6596,12 @@
       "message": "@font-face size-adjust supports only 100%: the renderer does not scale a face's glyphs."
     },
     "wpt/css/css-fonts/small-caps-letter-spacing-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-fonts/small-caps-letter-spacing-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1305",
+      "message": "U+FB03 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-fonts/standard-font-family-10.html": {
       "outcome": "same"

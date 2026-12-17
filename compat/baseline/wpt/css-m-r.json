@@ -7815,9 +7815,7 @@
       "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-pseudo/marker-font-properties.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-pseudo/marker-font-variant-numeric-default.html": {
       "outcome": "refused",
@@ -7838,9 +7836,7 @@
       "outcome": "same"
     },
     "wpt/css/css-pseudo/marker-inherit-values.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-pseudo/marker-letter-spacing.html": {
       "outcome": "refused",
