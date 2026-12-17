@@ -144,7 +144,6 @@ public sealed class NonStrictCssTests
     [TestCase("p{column-span:2}")]
     [TestCase("p{background:url(x.png)}")]
     [TestCase("div{display:var(--missing, initial)}", "<div>x</div>")]
-    [TestCase("p::first-line{color:red}")]
     [TestCase("@font-face{font-family:x;src:url(x.woff2);unicode-range:U+0-7F}")]
     [TestCase("@page:first{margin:0}")]
     [TestCase("@media (hover:hover){p{color:red}}")]

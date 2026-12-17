@@ -137,6 +137,43 @@ internal static class CssSyntaxAdapter
                 // env(name, fallback): desktop print has no safe-area or viewport-segment environment
                 // values, so Chrome uses the fallback. Substitute it before length/colour validation.
                 if (HasEnv(node.Values)) node = SubstituteEnv(node);
+                // font-variant: the supported subset maps onto font-variant-caps; common-ligatures is
+                // the shaping default and normal resets caps. Other font-variant features fail explicitly.
+                if (name == "font-variant")
+                {
+                    var words = new List<string>();
+                    var badVariant = false;
+                    foreach (var component in node.Values)
+                    {
+                        if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+                        if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } variant })
+                            words.Add(variant.Value.ToLowerInvariant());
+                        else { badVariant = true; break; }
+                    }
+                    string? caps = null;
+                    var valid = !badVariant && words.Count > 0;
+                    foreach (var word in words)
+                    {
+                        if (word is "small-caps" or "all-small-caps" or "petite-caps" or "all-petite-caps" or "unicase" or "titling-caps")
+                        {
+                            if (caps is not null) { valid = false; break; }
+                            caps = word;
+                        }
+                        else if (word == "common-ligatures") continue;
+                        else if (word is "normal" or "inherit" or "initial" or "unset" or "revert" or "revert-layer")
+                        {
+                            if (words.Count != 1) { valid = false; break; }
+                            caps = word;
+                        }
+                        else { valid = false; break; }
+                    }
+                    if (!valid) throw new FactsPdfException("FPDF1202",
+                        "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.", node.Span.Start);
+                    if (caps == "revert-layer") budget.UsesRevertLayer = true;
+                    output.Add(CssDeclaration.Create(CssProperty.FontVariantCaps, name, caps ?? "normal", node.Important,
+                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    continue;
+                }
                 // Properties the report renderer does not implement, declared at the one value it
                 // already lays out (position: static, float: none, opacity: 1, ...): the declaration
                 // changes nothing, so it is validated and dropped. Every other value, including any
@@ -198,6 +235,48 @@ internal static class CssSyntaxAdapter
                     budget.UsesVariables = true;
                     output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
                         budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
+                    continue;
+                }
+                if (name == "font-variant-caps")
+                {
+                    string? keyword = null;
+                    foreach (var component in node.Values)
+                        if (component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace })
+                        {
+                            if (keyword is not null || component is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word })
+                                throw new FactsPdfException("FPDF1202",
+                                    "font-variant-caps supports normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps or a CSS-wide keyword.",
+                                    component.Span.Start);
+                            keyword = word.Value.ToLowerInvariant();
+                        }
+                    if (keyword is null || keyword is not ("normal" or "small-caps" or "all-small-caps" or "petite-caps" or "all-petite-caps" or "unicase" or "titling-caps")
+                        && !(keyword is not null && Wide(keyword)))
+                        throw new FactsPdfException("FPDF1202",
+                            "font-variant-caps supports normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps or a CSS-wide keyword.",
+                            node.Span.Start);
+                    if (keyword == "revert-layer") budget.UsesRevertLayer = true;
+                    output.Add(CssDeclaration.Create(property, name, keyword!, node.Important,
+                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    continue;
+                }
+                if (name == "text-shadow")
+                {
+                    var shadowValue = CssEffects.CompileTextShadow(node);
+                    if (shadowValue == "revert-layer") budget.UsesRevertLayer = true;
+                    output.Add(CssDeclaration.Create(property, name, shadowValue, node.Important,
+                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    continue;
+                }
+                // clip-path basic shapes and geometry boxes; the parsed source is resolved per element once
+                // its font sizes are known and against the border box at layout time.
+                if (name == "clip-path")
+                {
+                    var (clipValue, clipSource) = CssClipPath.Compile(node);
+                    if (clipValue == "revert-layer") budget.UsesRevertLayer = true;
+                    var clipOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                    output.Add(clipSource is null
+                        ? CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start)
+                        : CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start, clipSource));
                     continue;
                 }
                 // Paint effects (CssEffects): opacity, transform, transform-origin and box-shadow, kept as
@@ -1360,9 +1439,9 @@ internal static class CssSyntaxAdapter
         // float places nothing beside the line boxes (W19 keeps it to none). position, the box
         // offsets, z-index and clear are compiled below.
         "float" => "none",
-        "text-shadow" or "filter" or "background-image" => "none",
+        "filter" or "background-image" => "none",
         // Compositing and clipping resets: nothing is blended, isolated or clipped.
-        "clip-path" or "backdrop-filter" => "none",
+        "backdrop-filter" => "none",
         "mix-blend-mode" => "normal",
         "isolation" => "auto",
         // Font tuning resets (Tailwind preflight writes font-feature-settings and
@@ -1374,7 +1453,7 @@ internal static class CssSyntaxAdapter
         // The remaining font-variant longhands and the font-variant shorthand at normal
         // (email and print templates reset them) ask for no small caps, East Asian forms,
         // alternates or sub/superscript glyphs, which the renderer never substitutes.
-        "font-variant" or "font-variant-caps" or "font-variant-east-asian"
+        "font-variant" or "font-variant-east-asian"
             or "font-variant-alternates" or "font-variant-position" => "normal",
         // Font language, emoji and colour-palette selection at normal (the font's own default)
         // and no emphasis marks: the renderer applies no language-specific glyph forms, emoji
@@ -1552,15 +1631,15 @@ internal static class CssSyntaxAdapter
     private static readonly string[] AllProperties =
     [
         "position", "top", "right", "bottom", "left", "z-index",
-        "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "font-kerning", "text-rendering", "color", "line-height", "text-align", "text-align-last",
+        "font-size", "font-weight", "font-style", "font-stretch", "font-variant-caps", "font-family", "font-synthesis-weight", "font-synthesis-style", "font-kerning", "text-rendering", "color", "line-height", "text-align", "text-align-last",
         "border-collapse", "border-spacing", "caption-side", "empty-cells", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
-        "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self",
+        "column-gap", "row-gap", "order", "grid-template-columns", "justify-items", "justify-self", "clip-path",
         "grid-template-rows", "grid-template-areas", "grid-auto-rows", "grid-auto-columns", "grid-auto-flow",
         "grid-row-start", "grid-row-end", "grid-column-start", "grid-column-end",
         "column-count", "column-width", "column-rule-width", "column-rule-style", "column-rule-color", "column-span", "column-fill",
-        "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color",
+        "list-style-type", "list-style-position", "text-decoration-line", "text-decoration-color", "text-shadow",
         "text-decoration-style", "text-decoration-thickness", "text-underline-offset", "border-top-left-radius",
         "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius", "margin-top",
         "margin-bottom", "margin-left", "margin-right", "break-before", "break-after", "break-inside", "width",
@@ -1862,7 +1941,7 @@ internal static class CssSyntaxAdapter
                 continue;
             var length = token.Kind == CssSyntaxTokenKind.Dimension
                 && token.Unit?.ToLowerInvariant() is "px" or "pt" or "pc" or "in" or "cm" or "mm" or "q"
-                    or "em" or "rem" or "ex" or "ch" or "vh" or "vw" or "vmin" or "vmax";
+                    or "em" or "rem" or "ex" or "ch" or "lh" or "rlh" or "vh" or "vw" or "vmin" or "vmax";
             var kind = token.Kind == CssSyntaxTokenKind.Number || length
                 || padding && token.Kind == CssSyntaxTokenKind.Percentage;
             if (!kind || !double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
@@ -1941,7 +2020,7 @@ internal static class CssSyntaxAdapter
             };
         var length = token.Kind == CssSyntaxTokenKind.Dimension
             && token.Unit?.ToLowerInvariant() is "px" or "pt" or "pc" or "in" or "cm" or "mm" or "q"
-                or "em" or "rem" or "ex" or "ch" or "vh" or "vw" or "vmin" or "vmax";
+                or "em" or "rem" or "ex" or "ch" or "lh" or "rlh" or "vh" or "vw" or "vmin" or "vmax";
         if (!length && token.Kind is not (CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Percentage)) return 0;
         if (!double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out var amount) || !double.IsFinite(amount))
@@ -1964,7 +2043,7 @@ internal static class CssSyntaxAdapter
         (token.Kind == CssSyntaxTokenKind.Number
             || token.Kind == CssSyntaxTokenKind.Dimension
                 && token.Unit?.ToLowerInvariant() is "px" or "pt" or "pc" or "in" or "cm" or "mm" or "q"
-                    or "em" or "rem" or "ex" or "ch")
+                    or "em" or "rem" or "ex" or "ch" or "lh" or "rlh")
         && double.TryParse(token.Value, System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.InvariantCulture, out var size)
         && double.IsFinite(size) && size >= 0;
@@ -2442,11 +2521,11 @@ internal static class CssSyntaxAdapter
     {
         "font-size" => CssProperty.FontSize, "color" => CssProperty.Color, "-webkit-text-fill-color" => CssProperty.TextFillColor,
         "font-weight" => CssProperty.FontWeight, "font-style" => CssProperty.FontStyle,
-        "font-stretch" => CssProperty.FontStretch, "font-family" => CssProperty.FontFamily,
+        "font-stretch" => CssProperty.FontStretch, "font-variant-caps" => CssProperty.FontVariantCaps, "font-family" => CssProperty.FontFamily,
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
         "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
-        "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify,
+        "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify, "text-shadow" => CssProperty.TextShadow, "clip-path" => CssProperty.ClipPath,
         "border-collapse" => CssProperty.BorderCollapse,
         "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "empty-cells" => CssProperty.EmptyCells,
         "orphans" => CssProperty.Orphans, "widows" => CssProperty.Widows,

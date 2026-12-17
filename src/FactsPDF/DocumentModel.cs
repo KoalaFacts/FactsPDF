@@ -8,6 +8,9 @@ internal enum TextJustifyKind : byte { Auto, None, InterWord, InterCharacter }
 internal enum CellVerticalAlign { Top, Middle, Bottom, DefaultMiddle }
 [Flags]
 internal enum TextDecoration { None = 0, Underline = 1, LineThrough = 2, Overline = 4 }
+
+// One text-shadow layer with its resolved colour; offsets are page points (positive x right, positive y down).
+internal readonly record struct TextShadow(double X, double Y, Rgb Color);
 internal static class TextDecorationCommands
 {
     internal static int Count(TextDecoration decoration) =>
@@ -46,6 +49,9 @@ internal readonly record struct InlineVerticalAlign(InlineAlignKind Kind, double
     }
 }
 internal enum TextTransform { None, Uppercase, Lowercase, Capitalize }
+
+// CSS font-variant-caps: Chrome synthesises small capitals for these faces at 11/16 of the font size.
+internal enum FontVariantCaps { Normal, SmallCaps, AllSmallCaps, PetiteCaps, AllPetiteCaps, Unicase, TitlingCaps }
 internal enum TextVisibility : byte { Visible, Hidden, Collapse }
 /// <summary>
 /// The font-size keyword a size derives from (Blink's FontDescription::KeywordSize): an absolute-size
@@ -181,6 +187,10 @@ internal sealed record TextStyle
     public double WordSpacing { get; set; }
     // text-justify: auto and inter-word justify at spaces; none leaves ragged; inter-character spreads all glyphs.
     public TextJustifyKind TextJustify { get; set; }
+    public FontVariantCaps FontVariantCaps { get; set; }
+    public TextShadow[]? TextShadows { get; set; }
+    // Inline text background rectangle painted behind a run (::first-letter / ::first-line / ::details-content).
+    public Rgb? TextBackground { get; set; }
     public TextTransform Transform { get; set; }
     /// <summary>The case rules text-transform follows: the language (lang) of the element, set only on text that transforms.</summary>
     public CaseLanguage CaseLanguage { get; set; }
@@ -441,7 +451,8 @@ internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, do
 
 // Radii: the rounded corners of a box that clips both axes and has border-radius (default: a rectangle).
 internal sealed record ClipRegion(double X, double Top, double Width, double Height, bool ClipX, bool ClipY,
-    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, CornerRadii Radii = default)
+    int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, CornerRadii Radii = default,
+    ClipOutline? Outline = null)
 {
     public int Parent { get; set; }
 }
@@ -676,6 +687,8 @@ internal sealed record BoxStyle
     // intact rather than letting its paragraphs split between PDF pages.
     public bool AvoidBreakInside { get; set; }
     public Rgb? BackgroundColor { get; set; } // null: transparent
+    // clip-path basic shape resolved against this box's border-box geometry; null: no clipping.
+    public ClipPathSpec? ClipPath { get; set; }
     // The box edge the background colour is painted to (background-clip); not inherited.
     // The rarely set properties share one lazily created reference, so a box that sets none of them costs
     // eight bytes: background-clip, object-fit and object-position, table-layout and the counter lists.

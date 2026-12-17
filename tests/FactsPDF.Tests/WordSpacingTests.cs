@@ -111,8 +111,6 @@ public sealed class WordSpacingTests
         Assert.That(pdf, Does.Not.Contain(" Tw "));
     }
 
-    [TestCase("word-spacing:12%")]
-    [TestCase("word-spacing:-12%")]
     [TestCase("word-spacing:--1em")]
     [TestCase("word-spacing:env(x)")]
     [TestCase("word-spacing:2pt 3pt")]
@@ -122,6 +120,12 @@ public sealed class WordSpacingTests
     [Test]
     public void UnmatchedBadStylesheetStillRejected()
         => Reject("<style>.missing{word-spacing:-1pc 2pt}</style><p>Actual report</p>", "FPDF1202");
+
+    [TestCase("word-spacing:12%", "word-spacing:1.44pt")]
+    [TestCase("word-spacing:-12%", "word-spacing:-1.44pt")]
+    public void PercentageWordSpacingResolvesAgainstFontSize(string percent, string points)
+        => Assert.That(Pdf($"<p style='font-size:12pt;{percent}'>A B</p>"),
+            Is.EqualTo(Pdf($"<p style='font-size:12pt;{points}'>A B</p>")));
 
     // Chrome accepts any word-spacing length, negative and above 1000pt included: a negative gap narrows
     // each U+0020 advance (the PDF TJ adjustment is positive), em and rem resolve with their sign.

@@ -17,7 +17,8 @@ internal static class HtmlDocumentReader
     private readonly record struct Frame(string Name, TextStyle Style, BoxStyle BoxStyle, BlockNode? Box,
         int SourceOffset = -1, int ChildStart = 0, bool AlignStart = true, bool FlexItem = false, object? After = null,
         string? Source = null, InlineBox? Inline = null, bool Suppressed = false, bool Detached = false,
-        OuterParagraph? Outer = null);
+        OuterParagraph? Outer = null, PseudoText? FirstLetter = null, PseudoText? FirstLine = null,
+        PseudoText? DetailsContent = null);
 
     // The paragraph an atomic inline box interrupts while its own content is read (see Frame.Outer).
     private sealed class OuterParagraph(Paragraph? current, bool anonymous, BoxStyle? padding, bool trimLeading, TableCellText? lastCellText)
@@ -31,6 +32,15 @@ internal static class HtmlDocumentReader
 
     // The text and computed style of an inline ::before or ::after box.
     private sealed record GeneratedText(string Text, TextStyle Style);
+
+    // Computed ::first-letter, ::first-line or ::details-content style. Consumed marks the first line ending
+    // (or the single first character) so the pseudo style applies once per block.
+    private sealed class PseudoText(TextStyle text, Rgb? background)
+    {
+        internal readonly TextStyle Text = text;
+        internal readonly Rgb? Background = background;
+        internal bool Consumed;
+    }
 
     // A ::before or ::after box whose style is computed but whose content is not yet known: its counters
     // are read when the box is placed (::before after its element opens, ::after when it closes), after
@@ -744,6 +754,37 @@ internal static class HtmlDocumentReader
             };
             return new MarkerOverride(markerStyle, text);
         }
+        // The computed style of a style-only pseudo-element (::first-letter, ::first-line, ::details-content).
+        PseudoText? PseudoFor(CssPseudoElement pseudo, bool block, TextStyle parentStyle, BoxStyle parentBox, int offset)
+        {
+            var defaults = ElementDefaults(parentStyle, sharedDefaults);
+            var (computed, computedBox) = sheets.Compute(defaults, false, parentStyle, root, rootFontSize, parentBox, path,
+                paragraph: false, block: block, offset, default, pseudo: pseudo, pseudoName: block ? "div" : "span");
+            var unsupportedBox = computedBox with { BackgroundColor = null, BackgroundUsesCurrentColor = false };
+            if (unsupportedBox != BoxStyle.Initial)
+                throw new FactsPdfException("FPDF1201",
+                    $"Only colour, font properties and background-color are supported on ::{pseudo switch { CssPseudoElement.FirstLetter => "first-letter", CssPseudoElement.FirstLine => "first-line", _ => "details-content" }}.",
+                    offset);
+            var changed = computed.Color != parentStyle.Color || computed.TextFillColor != parentStyle.TextFillColor
+                || computed.FontSize != parentStyle.FontSize || computed.Weight != parentStyle.Weight || computed.Slant != parentStyle.Slant
+                || computed.Stretch != parentStyle.Stretch || !ReferenceEquals(computed.Families, parentStyle.Families)
+                || computed.LetterSpacing != parentStyle.LetterSpacing || computed.WordSpacing != parentStyle.WordSpacing
+                || computed.Transform != parentStyle.Transform || computed.TextShadows is not null
+                || computedBox.BackgroundColor is not null;
+            return changed ? new PseudoText(computed, computedBox.BackgroundColor) : null;
+        }
+        static TextStyle WithPseudo(TextStyle parent, PseudoText pseudo)
+        {
+            var text = pseudo.Text;
+            var styled = parent with
+            {
+                Color = text.Color, TextFillColor = text.TextFillColor, FontSize = text.FontSize,
+                Weight = text.Weight, Slant = text.Slant, Stretch = text.Stretch, Families = text.Families,
+                FontSynthesis = text.FontSynthesis, LetterSpacing = text.LetterSpacing, WordSpacing = text.WordSpacing,
+                Transform = text.Transform, TextShadows = text.TextShadows
+            };
+            return pseudo.Background is { } background ? styled with { TextBackground = background } : styled;
+        }
         // Places a pseudo-element box: applies its own counter properties, evaluates its content against
         // the counters in scope (the stack's innermost frame is its originating element) and builds the
         // inline text or block box. Done once; ::after is realised when its element closes.
@@ -847,6 +888,33 @@ internal static class HtmlDocumentReader
         void Add(string text, TextStyle style, bool lineBreak = false)
         {
             if (suppressed > 0) return;
+            if (lineBreak)
+            {
+                for (var si = stack.Count - 1; si >= 0; si--)
+                    if (stack[si].FirstLine is { } endedLine) { endedLine.Consumed = true; break; }
+            }
+            else
+            {
+                for (var si = stack.Count - 1; si >= 0; si--)
+                    if (stack[si].FirstLine is { Consumed: false } lineStyle)
+                    { style = WithPseudo(style, lineStyle); break; }
+                for (var si = stack.Count - 1; si >= 0; si--)
+                    if (stack[si].FirstLetter is { Consumed: false } letterStyle)
+                    {
+                        var first = 0;
+                        while (first < text.Length && char.IsWhiteSpace(text[first])) first++;
+                        if (first < text.Length)
+                        {
+                            var length = char.IsHighSurrogate(text[first]) && first + 1 < text.Length ? 2 : 1;
+                            letterStyle.Consumed = true;
+                            if (first > 0) Add(text[..first], style);
+                            Add(text.Substring(first, length), WithPseudo(style, letterStyle));
+                            if (first + length < text.Length) Add(text[(first + length)..], style);
+                            return;
+                        }
+                        break;
+                    }
+            }
             if (trimLeading)
             {
                 if (lineBreak) trimLeading = false;
@@ -1699,6 +1767,15 @@ internal static class HtmlDocumentReader
                 result.CanvasColor = boxStyle.BackgroundColor;
                 if (boxStyle.IsFlexContainer) result.FlexRootOffset = Math.Max(token.Offset, 0);
             }
+            // ::details-content wraps the content after the summary: apply its colour and background to a
+            // direct content child before the painted box is created.
+            if (suppressed == 0 && stack.Count > 0 && name != "summary"
+                && stack[^1].Name == "details" && stack[^1].DetailsContent is { } detailsPseudo)
+            {
+                style = style with { Color = detailsPseudo.Text.Color, TextFillColor = detailsPseudo.Text.TextFillColor };
+                if (detailsPseudo.Background is { } detailsBackground)
+                    boxStyle = boxStyle with { BackgroundColor = detailsBackground };
+            }
             // CSS Backgrounds 3, section 2.11.2: when the root element has no background the body's
             // background paints the canvas, and the body box itself paints none.
             var paintedBodyBox = boxStyle;
@@ -1900,6 +1977,21 @@ internal static class HtmlDocumentReader
             // A display:none element without a box (inline text, a flat cell paragraph) is suppressed: it
             // adds nothing and does not end the paragraph around it.
             var frameSuppressed = !boxed && (boxStyle.DisplayNone || suppressed > 0);
+            // Style-only pseudo-elements are computed from the originating element's box and then applied to
+            // the matching glyph range or details content.
+            PseudoText? firstLetter = null, firstLine = null, detailsContent = null;
+            if (!frameSuppressed && name is not ("head" or "title"))
+            {
+                if (name == "details" && sheets.HasDetailsContentRules)
+                    detailsContent = PseudoFor(CssPseudoElement.DetailsContent, true, style, boxStyle, token.Offset);
+                if (ParagraphTag(name))
+                {
+                    if (sheets.HasFirstLetterRules)
+                        firstLetter = PseudoFor(CssPseudoElement.FirstLetter, false, style, boxStyle, token.Offset);
+                    if (sheets.HasFirstLineRules)
+                        firstLine = PseudoFor(CssPseudoElement.FirstLine, false, style, boxStyle, token.Offset);
+                }
+            }
             if ((ParagraphTag(name) || Container(name)) && !frameSuppressed && !atomic) Flush();
             // `html`, head/title metadata and spans remain structural
             // inheritance/style contexts, never painted block boxes.
@@ -1943,7 +2035,8 @@ internal static class HtmlDocumentReader
             var elementBox = !frameSuppressed && InlineTag(name) && !flexItem && InlineBox.Needed(boxStyle, style, parent)
                 ? new InlineBox(boxStyle, style, parent, token.Offset) : null;
             stack.Add(new(name, style, boxStyle, box, token.Offset, children.Count, alignStart, flexItem, after,
-                name != source ? source : null, elementBox, Suppressed: frameSuppressed, Outer: outer));
+                name != source ? source : null, elementBox, Suppressed: frameSuppressed, Outer: outer,
+                FirstLetter: firstLetter, FirstLine: firstLine, DetailsContent: detailsContent));
             if (frameSuppressed) suppressed++;
             if (box is not null && table?.Cell is not null) cellBlocks++;
             if (elementBox is not null) AddInlineBoxEdge(elementBox, true);

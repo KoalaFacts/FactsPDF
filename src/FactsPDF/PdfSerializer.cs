@@ -102,6 +102,18 @@ internal static class PdfSerializer
                     {
                         var run = pages[i].Runs[runIndex];
                         runClipping?.Enter(contents, runIndex);
+            if (run.Style.TextBackground is { IsInvisible: false } runBackground && run.Width > 0)
+            {
+                if (marks is not null) marks.Artifact(contents);
+                var ascent = (run.Font?.Ascent1000 ?? 800) / 1000 * run.Style.FontSize;
+                var descent = (run.Font?.Descent1000 ?? -200) / 1000 * run.Style.FontSize;
+                var backgroundHeight = ascent - descent;
+                if (backgroundHeight > 0)
+                    alpha.BeginPaint(contents, runBackground).AppendInvariant(runBackground.R, Number).Append(' ')
+                        .AppendInvariant(runBackground.G, Number).Append(' ').AppendInvariant(runBackground.B, Number).Append(" rg ")
+                        .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline + descent, Number).Append(' ')
+                        .AppendInvariant(run.Width, Number).Append(' ').AppendInvariant(backgroundHeight, Number).Append(" re f Q\n");
+            }
                         var color = run.Style.TextFillColor ?? run.Style.Color;
                         if (color.IsInvisible)
                         {
@@ -248,6 +260,17 @@ internal static class PdfSerializer
         foreach (var run in view.Runs)
         {
             runClipping?.Enter(contents, runIndex++);
+            if (run.Style.TextBackground is { IsInvisible: false } runBackground && run.Width > 0)
+            {
+                var ascent = (run.Font?.Ascent1000 ?? 800) / 1000 * run.Style.FontSize;
+                var descent = (run.Font?.Descent1000 ?? -200) / 1000 * run.Style.FontSize;
+                var backgroundHeight = ascent - descent;
+                if (backgroundHeight > 0)
+                    alpha.BeginPaint(contents, runBackground).AppendInvariant(runBackground.R, Number).Append(' ')
+                        .AppendInvariant(runBackground.G, Number).Append(' ').AppendInvariant(runBackground.B, Number).Append(" rg ")
+                        .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline + descent, Number).Append(' ')
+                        .AppendInvariant(run.Width, Number).Append(' ').AppendInvariant(backgroundHeight, Number).Append(" re f Q\n");
+            }
             var color = run.Style.TextFillColor ?? run.Style.Color;
             if (color.IsInvisible)
             {

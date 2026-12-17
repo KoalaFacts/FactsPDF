@@ -71,6 +71,13 @@ internal sealed class PdfClipping
     /// <summary>Opens <c>q</c> and the clip path of one region.</summary>
     internal static void Path(StringBuilder output, ClipRegion region, double pageHeight)
     {
+        if (region.Outline is { } outline)
+        {
+            output.Append("q ");
+            OutlinePath(output, region, outline, pageHeight);
+            output.Append(outline.EvenOdd ? "W* n\n" : "W n\n");
+            return;
+        }
         if (region.ClipX && region.ClipY && region.Radii.Any)
         {
             output.Append("q ");
@@ -84,6 +91,70 @@ internal sealed class PdfClipping
         var height = region.ClipY ? region.Height : 2 * Unbounded;
         output.Append("q ").AppendInvariant(x, Number).Append(' ').AppendInvariant(pageHeight - top - height, Number).Append(' ')
             .AppendInvariant(width, Number).Append(' ').AppendInvariant(height, Number).Append(" re W n\n");
+    }
+
+    // A resolved clip-path basic shape, in top-down points relative to the region's border-box origin.
+    private static void OutlinePath(StringBuilder output, ClipRegion region, ClipOutline outline, double pageHeight)
+    {
+        double ox = region.X, oy = region.Top;
+        void Point(double x, double y) =>
+            output.AppendInvariant(ox + x, Number).Append(' ').AppendInvariant(pageHeight - (oy + y), Number).Append(' ');
+        switch (outline.Kind)
+        {
+            case ClipOutlineKind.Rectangle:
+                if (outline.Width <= 0 || outline.Height <= 0)
+                {
+                    // An empty clip rectangle clips everything inside it.
+                    output.Append("0 0 0 0 re ");
+                    break;
+                }
+                output.AppendInvariant(ox + outline.X, Number).Append(' ')
+                    .AppendInvariant(pageHeight - (oy + outline.Y + outline.Height), Number).Append(' ')
+                    .AppendInvariant(outline.Width, Number).Append(' ').AppendInvariant(outline.Height, Number).Append(" re ");
+                break;
+            case ClipOutlineKind.Ellipse:
+            {
+                var cx = outline.X; var cy = outline.Y; var rx = outline.RadiusX; var ry = outline.RadiusY;
+                if (rx <= 0 || ry <= 0) { output.Append("0 0 0 0 re "); break; }
+                const double k = 0.5522847498;
+                Point(cx + rx, cy); output.Append("m\n");
+                Point(cx + rx, cy + k * ry); Point(cx + k * rx, cy + ry); Point(cx, cy + ry); output.Append("c\n");
+                Point(cx - k * rx, cy + ry); Point(cx - rx, cy + k * ry); Point(cx - rx, cy); output.Append("c\n");
+                Point(cx - rx, cy - k * ry); Point(cx - k * rx, cy - ry); Point(cx, cy - ry); output.Append("c\n");
+                Point(cx + k * rx, cy - ry); Point(cx + rx, cy - k * ry); Point(cx + rx, cy); output.Append("c\nh ");
+                break;
+            }
+            case ClipOutlineKind.Polygon:
+            {
+                var points = outline.Points;
+                if (points is null || points.Length < 6) { output.Append("0 0 0 0 re "); break; }
+                for (var i = 0; i + 1 < points.Length; i += 2)
+                {
+                    Point(points[i], points[i + 1]);
+                    output.Append(i == 0 ? "m\n" : "l\n");
+                }
+                output.Append("h ");
+                break;
+            }
+            case ClipOutlineKind.Path:
+            {
+                foreach (var segment in outline.Path!)
+                {
+                    switch (segment.Kind)
+                    {
+                        case SvgSegmentKind.Move:
+                            Point(segment.X, segment.Y); output.Append("m\n"); break;
+                        case SvgSegmentKind.Line:
+                            Point(segment.X, segment.Y); output.Append("l\n"); break;
+                        case SvgSegmentKind.Cubic:
+                            Point(segment.X1, segment.Y1); Point(segment.X2, segment.Y2); Point(segment.X, segment.Y); output.Append("c\n"); break;
+                        case SvgSegmentKind.Close:
+                            output.Append("h\n"); break;
+                    }
+                }
+                break;
+            }
+        }
     }
 
     // Kappa: the control point distance of a cubic Bezier quarter ellipse.

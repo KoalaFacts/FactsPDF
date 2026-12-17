@@ -208,7 +208,6 @@ public sealed class ReportPrintSpacingTests
     [TestCase("padding:60000q")]
     [TestCase("font-size:-1pc")]
     [TestCase("line-height:-1pc")]
-    [TestCase("letter-spacing:-1pc")]
     [TestCase("border-width:4q 3pt 2q 1pc 5q")]
     [TestCase("margin:1pc env(x)")]
     public void InvalidPrintUnitValuesKeepDestinationUnchanged(string css)

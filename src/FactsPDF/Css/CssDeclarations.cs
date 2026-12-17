@@ -2,13 +2,13 @@ namespace FactsPDF;
 
 internal enum CssProperty
 {
-    FontSize, FontWeight, FontStyle, Color, TextFillColor, LineHeight, TextAlign, MarginTop, MarginBottom, BreakBefore, BreakAfter, TextDecoration,
+    FontSize, FontWeight, FontStyle, Color, TextFillColor, TextShadow, LineHeight, TextAlign, MarginTop, MarginBottom, BreakBefore, BreakAfter, TextDecoration,
     WhiteSpaceCollapse, TextWrapMode, OverflowWrap, TextIndent, LetterSpacing, WordSpacing, TextTransform, Width, PaddingTop, PaddingRight, PaddingBottom, PaddingLeft, BackgroundColor,
     BorderTopWidth, BorderRightWidth, BorderBottomWidth, BorderLeftWidth,
     BorderTopStyle, BorderRightStyle, BorderBottomStyle, BorderLeftStyle,
     BorderTopColor, BorderRightColor, BorderBottomColor, BorderLeftColor,
     MarginRight, MarginLeft, BoxSizing, MinWidth, MaxWidth, Display, ListStyleType, VerticalAlign,
-    TextDecorationColor, TextDecorationStyle, BorderRadius, MinHeight, Height, AspectRatio,
+    TextDecorationColor, TextDecorationStyle, BorderRadius, MinHeight, Height, AspectRatio, ClipPath,
     BorderTopLeftRadius, BorderTopRightRadius, BorderBottomRightRadius, BorderBottomLeftRadius,
     WordBreak, MaxHeight, BreakInside, TextDecorationThickness, TextUnderlineOffset, ListStylePosition, TextJustify, Page,
     OutlineWidth, OutlineStyle, OutlineColor, OutlineOffset, TextAlignLast, BorderCollapse, Orphans, Widows,
@@ -21,7 +21,7 @@ internal enum CssProperty
     TabSize, LineBreak, Visibility, OverflowX, OverflowY, TextOverflow, OverflowClipMargin,
     Opacity, Transform, TransformOrigin, BoxShadow,
     // The font matching inputs besides weight and style (inherited text properties, see FontRoles).
-    FontStretch, FontFamily, FontSynthesisWeight, FontSynthesisStyle,
+    FontStretch, FontVariantCaps, FontFamily, FontSynthesisWeight, FontSynthesisStyle,
     // The shaping switches (inherited text properties, see TextShaping).
     FontKerning, TextRendering,
     // The inherited table properties, packed into TextStyle.TableBits (see TableSpacing).
@@ -280,12 +280,49 @@ internal static class CssDeclarations
                 style.Color = parent.Color;
                 return style;
             }
+            if (property == CssProperty.FontVariantCaps)
+            {
+                style.FontVariantCaps = declaration.Value switch
+                {
+                    "small-caps" => FontVariantCaps.SmallCaps,
+                    "all-small-caps" => FontVariantCaps.AllSmallCaps,
+                    "petite-caps" => FontVariantCaps.PetiteCaps,
+                    "all-petite-caps" => FontVariantCaps.AllPetiteCaps,
+                    "unicase" => FontVariantCaps.Unicase,
+                    "titling-caps" => FontVariantCaps.TitlingCaps,
+                    _ => FontVariantCaps.Normal
+                };
+                return style;
+            }
+            if (property == CssProperty.TabSize)
+            {
+                if (double.TryParse(declaration.Value, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var tabs)
+                    && double.IsFinite(tabs) && tabs >= 0 && tabs <= 1000 && !declaration.Value.StartsWith('+'))
+                {
+                    style.TabSize = (float)tabs;
+                    return style;
+                }
+                if (!CssBoxValues.TryLength(declaration.Value, out var tabLength, out _, rootFontSize,
+                        allowRem: true, elementFontSize: style.FontSize, allowEm: true)
+                    || tabLength.IsPercent || !double.IsFinite(tabLength.Value)
+                    || tabLength.Value < 0 || tabLength.Value > 14_400)
+                    throw new FactsPdfException("FPDF1202", "tab-size supports only a non-negative number or length.", declaration.Offset);
+                style.TabSize = -(float)tabLength.Value; // a length is stored negated
+                return style;
+            }
+            if (property == CssProperty.TextShadow)
+            {
+                style.TextShadows = CssEffects.ParseTextShadows(declaration.Value, declaration.Offset,
+                    rootFontSize, style.FontSize, style.Color);
+                return style;
+            }
             InlineCss.Apply(style, declaration.Name, declaration.Value, paragraph, inline: false, declaration.Offset);
             // A decoration propagates: a descendant's value adds to the ancestors' lines and never removes them.
             if (property == CssProperty.TextDecoration) style.Decoration |= parent.Decoration;
             return style;
         }
-        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.Color or CssProperty.TextFillColor or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.TextJustify or CssProperty.BorderCollapse
+        var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontVariantCaps or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.Color or CssProperty.TextFillColor or CssProperty.TextShadow or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.TextJustify or CssProperty.BorderCollapse
             or CssProperty.Orphans or CssProperty.Widows or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells;
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
@@ -294,6 +331,7 @@ internal static class CssDeclarations
             case CssProperty.FontWeight: style.Weight = source.Weight; break;
             case CssProperty.FontStyle: style.Slant = source.Slant; break;
             case CssProperty.FontStretch: style.Stretch = source.Stretch; break;
+            case CssProperty.FontVariantCaps: style.FontVariantCaps = source.FontVariantCaps; break;
             case CssProperty.FontFamily: style.Families = source.Families; break;
             case CssProperty.FontSynthesisWeight: style.FontSynthesis = (byte)((style.FontSynthesis & ~1) | (source.FontSynthesis & 1)); break;
             case CssProperty.FontSynthesisStyle: style.FontSynthesis = (byte)((style.FontSynthesis & ~2) | (source.FontSynthesis & 2)); break;
@@ -301,6 +339,7 @@ internal static class CssDeclarations
             case CssProperty.TextRendering: style.Shaping = (byte)((style.Shaping & ~TextShaping.OptimizeSpeed) | (source.Shaping & TextShaping.OptimizeSpeed)); break;
             case CssProperty.Color: style.Color = source.Color; break;
             case CssProperty.TextFillColor: style.TextFillColor = source.TextFillColor; break;
+            case CssProperty.TextShadow: style.TextShadows = source.TextShadows; break;
             case CssProperty.LineHeight: style.LineHeight = source.LineHeight; style.AbsoluteLineHeight = source.AbsoluteLineHeight; break;
             case CssProperty.TextAlign: style.Alignment = source.Alignment; break;
             case CssProperty.TextAlignLast: style.LastLineAlignment = source.LastLineAlignment; break;
@@ -341,7 +380,7 @@ internal static class CssDeclarations
         or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius
         or CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow or CssProperty.OverflowClipMargin
         or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
-        or CssProperty.AspectRatio or CssProperty.Page or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
+        or CssProperty.AspectRatio or CssProperty.ClipPath or CssProperty.Page or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
         or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes
         or CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
         || IsPositionProperty(property)
@@ -403,6 +442,24 @@ internal static class CssDeclarations
         var wide = value is "inherit" or "initial" or "unset";
         var from = value == "inherit" ? parent : BoxStyle.Initial;
 
+        if (property == CssProperty.ClipPath)
+        {
+            if (value is "inherit" or "initial" or "unset")
+            {
+                var clipSource = value == "inherit" ? parent : BoxStyle.Initial;
+                current.ClipPath = clipSource.ClipPath;
+                return current;
+            }
+            if (value == "none")
+            {
+                current.ClipPath = null;
+                return current;
+            }
+            if (declaration.Payload is not ClipPathSource clipSpec)
+                throw new FactsPdfException("FPDF1202", "clip-path needs a basic shape or geometry box.", declaration.Offset);
+            current.ClipPath = CssClipPath.Resolve(clipSpec, declaration.Offset, rootFontSize, elementFontSize);
+            return current;
+        }
         if (property == CssProperty.Page)
         {
             if (wide)

@@ -782,9 +782,7 @@
       "outcome": "same"
     },
     "wpt/html/rendering/the-details-element/details-content-pseudo-attr.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::details-content pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/html/rendering/the-details-element/details-display-type-001.html": {
       "outcome": "refused",
@@ -807,24 +805,18 @@
       "outcome": "same"
     },
     "wpt/html/rendering/the-details-element/details-pseudo-elements-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::details-content pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/html/rendering/the-details-element/details-pseudo-elements-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::details-content pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/html/rendering/the-details-element/details-pseudo-elements-003.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::details-content pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1201",
+      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/html/rendering/the-details-element/details-pseudo-elements-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::details-content pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/html/rendering/the-details-element/details-pseudo-elements-005.html": {
       "outcome": "differs"
@@ -1665,8 +1657,8 @@
     },
     "wpt/html/semantics/permission-element/bounded-css-properties-reftest.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "letter-spacing must be from 0pt to 1000pt."
+      "code": "FPDF1102",
+      "message": "Element 'usermedia' is not supported in this development slice."
     },
     "wpt/html/semantics/permission-element/camera/icon-css-property-fill-rule-reftest.html": {
       "outcome": "refused",
@@ -1691,8 +1683,8 @@
     },
     "wpt/html/semantics/permission-element/geolocation-element/bounded-css-properties-reftest.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "letter-spacing must be from 0pt to 1000pt."
+      "code": "FPDF1102",
+      "message": "Element 'geolocation' is not supported in this development slice."
     },
     "wpt/html/semantics/permission-element/geolocation-element/geolocation-element-with-comment.tentative.html": {
       "outcome": "refused",
@@ -1846,8 +1838,8 @@
     },
     "wpt/html/semantics/permission-element/install/bounded-css-properties-reftest.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "letter-spacing must be from 0pt to 1000pt.",
+      "code": "FPDF1102",
+      "message": "Element 'install' is not supported in this development slice.",
       "inert": true
     },
     "wpt/html/semantics/permission-element/install/icon-css-property-fill-rule-reftest.html": {

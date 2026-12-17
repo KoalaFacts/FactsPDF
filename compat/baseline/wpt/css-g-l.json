@@ -9684,8 +9684,8 @@
     },
     "wpt/css/css-grid/grid-model/grid-container-ignores-first-letter-002.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker).",
+      "code": "FPDF1201",
+      "message": "display on img and svg supports block, inline, inline-block and none.",
       "inert": true
     },
     "wpt/css/css-grid/grid-model/grid-display-grid-001.html": {
@@ -9704,34 +9704,22 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/grid-model/grid-first-letter-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-first-letter-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-first-letter-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-first-line-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-first-line-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-first-line-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/css/css-grid/grid-model/grid-float-001.html": {
       "outcome": "refused",
@@ -9749,34 +9737,22 @@
       "message": "In stylesheet '/css/support/grid.css': writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/grid-model/grid-inline-first-letter-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-inline-first-letter-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-inline-first-letter-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-inline-first-line-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-inline-first-line-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-grid/grid-model/grid-inline-first-line-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/css/css-grid/grid-model/grid-inline-float-001.html": {
       "outcome": "refused",
@@ -12111,13 +12087,13 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-drop-over-ruby-tall.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-drop-over-ruby.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-drop-under-ruby-tall.html": {
       "outcome": "refused",
@@ -12141,8 +12117,8 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-fractional-drop.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-fractional-size-vlr.html": {
       "outcome": "refused",
@@ -12156,8 +12132,8 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-fractional-size.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-margins-rtl.html": {
       "outcome": "refused",
@@ -12186,8 +12162,8 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-margins.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-over-sunk-vlr.html": {
       "outcome": "refused",
@@ -12201,18 +12177,18 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-over-sunk.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-raise-over-ruby-tall.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-raise-over-ruby.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-block-position-raise-under-ruby-tall.html": {
       "outcome": "refused",
@@ -12261,8 +12237,8 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-drop-initial.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-float-001-rtl.html": {
       "outcome": "refused",
@@ -12321,13 +12297,13 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-indentation.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-layout-text-decoration-underline.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-raise-initial-slr.html": {
       "outcome": "refused",
@@ -12351,23 +12327,23 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-raised-sunken-caps-raise.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-raised-sunken-caps-sunken.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-short-para-initial-letter-clears.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-short-para-initial-letter-wraps.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-sunk-initial-slr.html": {
       "outcome": "refused",
@@ -12391,8 +12367,8 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-with-first-line.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/initial-letter/initial-letter-with-tab-rtl.html": {
       "outcome": "refused",
@@ -12401,8 +12377,8 @@
     },
     "wpt/css/css-inline/initial-letter/initial-letter-with-tab.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "initial-letter supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-inline/inline-block-baseline-with-block-in-inline.html": {
       "outcome": "same"

@@ -102,7 +102,7 @@ public sealed class LegacyPrefixAliasTests
     [TestCase("<p style='-webkit-box-shadow:0 1px 2px #000'>A</p>", "FPDF1202")]
     [TestCase("<p style='-webkit-transform:perspective(9px) rotateY(9deg)'>A</p>", "FPDF1202")]
     [TestCase("<p style='-webkit-filter:blur(2px)'>A</p>", "FPDF1202")]
-    [TestCase("<p style='-webkit-clip-path:circle(50%)'>A</p>", "FPDF1202")]
+    [TestCase("<p style='-webkit-clip-path:url(x.png)'>A</p>", "FPDF1202")]
     [TestCase("<p style='-webkit-backdrop-filter:blur(4px)'>A</p>", "FPDF1202")]
     [TestCase("<div style='-webkit-border-radius:10%;border:1pt solid #000'><p>A</p></div>", "FPDF1202")]
     [TestCase("<ul><li style='-webkit-border-radius:4pt'>A</li></ul>", null)]

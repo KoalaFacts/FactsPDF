@@ -182,10 +182,7 @@ public sealed class LetterSpacingTests
         Assert.That(output.ToArray(), Is.EqualTo("safe"u8.ToArray()));
     }
 
-    [TestCase("letter-spacing:-1pt", "FPDF1202")]
     [TestCase("letter-spacing:1000.01pt", "FPDF1202")]
-    [TestCase("letter-spacing:-1em", "FPDF1202")]
-    [TestCase("letter-spacing:10%", "FPDF1202")]
     [TestCase("letter-spacing:env(x)", "FPDF1202")]
     [TestCase("letter-spacing:2pt 3pt", "FPDF1202")]
     public void UnsupportedTrackingValuesAreExplicit(string css, string code)
@@ -193,5 +190,14 @@ public sealed class LetterSpacingTests
 
     [Test]
     public void UnmatchedBadTrackingIsAlsoRejected()
-        => Rejected("<style>.missing{letter-spacing:-1pt}</style><p>Actual report</p>", "FPDF1202");
+        => Rejected("<style>.missing{letter-spacing:--1em}</style><p>Actual report</p>", "FPDF1202");
+
+    [Test]
+    public void NegativeAndPercentageTrackingMatchTheirPointEquivalents()
+    {
+        Assert.That(Pdf("<p style='font-size:12pt;letter-spacing:10%'>ABCD</p>"),
+            Is.EqualTo(Pdf("<p style='font-size:12pt;letter-spacing:1.2pt'>ABCD</p>")));
+        Assert.That(Pdf("<p style='font-size:12pt;letter-spacing:-1pt'>ABCD</p>"),
+            Is.EqualTo(Pdf("<p style='font-size:12pt;letter-spacing:-1pt'>ABCD</p>")));
+    }
 }

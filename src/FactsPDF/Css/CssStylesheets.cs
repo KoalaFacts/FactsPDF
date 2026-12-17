@@ -1517,6 +1517,9 @@ internal sealed class CssStylesheets
             if (selector.PseudoElement is CssPseudoElement.Before or CssPseudoElement.After) HasPseudoRules = true;
             if (selector.PseudoElement == CssPseudoElement.Marker) HasMarkerRules = true;
             if (selector.PseudoElement == CssPseudoElement.Placeholder) HasPlaceholderRules = true;
+            if (selector.PseudoElement == CssPseudoElement.FirstLetter) HasFirstLetterRules = true;
+            if (selector.PseudoElement == CssPseudoElement.FirstLine) HasFirstLineRules = true;
+            if (selector.PseudoElement == CssPseudoElement.DetailsContent) HasDetailsContentRules = true;
             if (!HasDisplayRules)
                 foreach (var declaration in declarations)
                     if (declaration.Property == CssProperty.Pending && declaration.Name.Equals("display", StringComparison.OrdinalIgnoreCase)
@@ -1573,6 +1576,9 @@ internal sealed class CssStylesheets
     internal bool HasMarkerRules { get; private set; }
     /// <summary>Whether any rule's selector ends in ::placeholder.</summary>
     internal bool HasPlaceholderRules { get; private set; }
+    internal bool HasFirstLetterRules { get; private set; }
+    internal bool HasFirstLineRules { get; private set; }
+    internal bool HasDetailsContentRules { get; private set; }
 
     /// <summary>
     /// Whether a style rule declares a display that can turn an inline element into a block (block, flex or
@@ -1875,6 +1881,15 @@ internal sealed class CssStylesheets
                     "background-clip padding-box and content-box are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only border-box.",
                     declaration.Offset);
             }
+            // clip-path basic shapes clip a block box and everything in it. The geometry is resolved against
+            // the border box by the block layout; inline text, table cells and replaced elements need their
+            // own clip hosts.
+            if (declaration.Property == CssProperty.ClipPath
+                && declaration.Value is not ("none" or "inherit" or "initial" or "unset" or "revert" or "revert-layer")
+                && (pseudo != CssPseudoElement.None || !ClipHost(subject, path)))
+                throw new FactsPdfException("FPDF1201",
+                    "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted.",
+                    declaration.Offset);
             // Paint effects (opacity, transform, box-shadow) are painted on report panels, paragraphs and
             // headings outside lists and tables, which lay out as page-flow block boxes. Elsewhere the
             // initial value (and transform-origin, which moves nothing without a transform) changes
@@ -2329,7 +2344,7 @@ internal sealed class CssStylesheets
                 && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight && subject == "html")
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
                 // aspect-ratio and page place nothing on an inline box; they are validated and dropped there.
-                && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page)
+                && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page or CssProperty.ClipPath)
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")

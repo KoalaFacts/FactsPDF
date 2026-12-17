@@ -1,327 +1,252 @@
 {
-  "wpt/css/css-cascade/scope-pseudo-element.html": {
+  "css.clip-path/block__basic-shape-geometry-box__border-box": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "clip-path basic shapes now clip the box; the padding-box edge differs from Chromium by its 1/64 CSS px layout-unit quantisation of padding and line-height, and the border-box control keeps that padding-box clip."
   },
-  "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-003.html": {
+  "css.clip-path/block__basic-shape-geometry-box__padding-box": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "clip-path basic shapes now clip the box; the padding-box edge differs from Chromium by its 1/64 CSS px layout-unit quantisation of padding and line-height, and the border-box control keeps that padding-box clip."
   },
-  "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-008.html": {
+  "wpt/css/css-backgrounds/first-letter-space-not-selected.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-flexbox/aspect-ratio-intrinsic-size-010.html": {
+  "wpt/css/css-conditional/at-supports-selector-details-content-before.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-grid/grid-definition/grid-auto-repeat-aspect-ratio-001.html": {
+  "wpt/css/css-conditional/container-queries/inner-first-line-non-matching.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-multicol/page-property-ignored.html": {
+  "wpt/css/css-content/quotes-first-line.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-002-print.html": {
+  "wpt/css/CSS2/normal-flow/block-in-inline-first-line-001.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-display-none-child-print.html": {
+  "wpt/css/css-grid/grid-model/grid-first-line-003.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-flex-001-print.html": {
+  "wpt/css/css-grid/grid-model/grid-inline-first-line-003.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-flex-002-print.html": {
+  "wpt/css/css-masking/clip-path/clip-path-circle-009.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-img-002-print.html": {
+  "wpt/css/css-masking/clip-path/clip-path-paddingBox-1e.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-img-003-print.html": {
+  "wpt/css/css-masking/clip-path/clip-path-path-003.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-multicol-002-print.html": {
+  "wpt/css/css-masking/clip-path/clip-path-shape-svg-rotated-container.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-propagated-001-print.html": {
+  "wpt/css/css-masking/clip-path/clip-path-shape-svg-rotated-shape.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-propagated-002-print.html": {
+  "wpt/css/css-masking/clip-path/clip-path-shape-svg-scaled-shape.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-page/page-name-siblings-002-print.html": {
+  "wpt/css/css-masking/clip-path/clip-path-shape-svg-view-box-rotated-shape.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-properties-values-api/registered-property-computation-color-004.html": {
+  "wpt/css/css-masking/clip-path/clip-path-shape-svg-view-box-scaled-shape.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-002.html": {
+  "wpt/css/css-masking/clip-path/svg-clip-path-circle-offset.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-004.html": {
+  "wpt/css/css-masking/clip-path/svg-clip-path-ellipse-offset.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-006.html": {
+  "wpt/css/css-overflow/text-overflow-ellipsis-first-line.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-007.html": {
+  "wpt/css/css-overflow/text-overflow-ellipsis-multiline-001.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-010.html": {
+  "wpt/css/css-pseudo/first-letter-005.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-011.html": {
+  "wpt/css/css-pseudo/first-letter-digraph.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-015.html": {
+  "wpt/css/css-pseudo/first-letter-skip-empty-span-nested.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-016.html": {
+  "wpt/css/css-pseudo/first-letter-skip-empty-span.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-018.html": {
+  "wpt/css/css-pseudo/first-letter-skip-marker.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-020.html": {
+  "wpt/css/css-pseudo/first-letter-with-before-after.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-021.html": {
+  "wpt/css/css-pseudo/first-line-and-marker.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-023.html": {
+  "wpt/css/css-pseudo/first-line-font-relative-units-001.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-026.html": {
+  "wpt/css/css-pseudo/first-line-line-height-001.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-027.html": {
+  "wpt/css/css-pseudo/first-line-line-height-002.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-032.html": {
+  "wpt/css/css-pseudo/first-line-on-ancestor-block.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-043.html": {
+  "wpt/css/css-pseudo/first-line-on-list-item-with-block-children.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-047.html": {
+  "wpt/css/css-pseudo/first-line-single-character-font-size.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-049.html": {
+  "wpt/css/css-pseudo/first-line-with-before-after.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-055.html": {
+  "wpt/css/css-pseudo/first-line-with-inline-block.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-001.html": {
+  "wpt/css/css-pseudo/first-line-with-quote.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-005.html": {
+  "wpt/css/css-pseudo/marker-and-other-pseudo-elements.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-007.html": {
+  "wpt/css/css-pseudo/marker-list-style-position.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-008.html": {
+  "wpt/css/css-text/word-spacing/word-spacing-001.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-009.html": {
+  "wpt/css/selectors/is-where-pseudo-elements.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-019.html": {
+  "wpt/html/rendering/the-details-element/details-content-pseudo-attr.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-021.html": {
+  "wpt/html/rendering/the-details-element/details-pseudo-elements-002.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/flex-aspect-ratio-049.html": {
+  "wpt/html/rendering/the-details-element/details-pseudo-elements-004.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-028.html": {
+  "wpt/css/css-fonts/font-synthesis-07.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-029.html": {
+  "wpt/css/css-fonts/font-synthesis-small-caps-not-applied.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-030.html": {
+  "wpt/css/css-fonts/font-synthesis-small-caps.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-033.html": {
+  "wpt/css/css-fonts/small-caps-letter-spacing-001.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/grid-aspect-ratio-035.html": {
+  "wpt/css/css-pseudo/marker-font-properties.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
   },
-  "wpt/css/css-sizing/aspect-ratio/intrinsic-size-001.html": {
+  "wpt/css/css-pseudo/marker-inherit-values.html": {
     "from": "refused",
     "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/intrinsic-size-002.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/intrinsic-size-006.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/intrinsic-size-012.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/intrinsic-size-013.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/intrinsic-size-014.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/intrinsic-size-015.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/percentage-resolution-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/percentage-resolution-004.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/percentage-resolution-005.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/replaced-element-007.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/aspect-ratio/replaced-element-016.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-sizing/intrinsic-percent-non-replaced-007.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/css-text/text-justify/text-justify-006.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/css/selectors/text-fill-color-visited-inheritance.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
-  },
-  "wpt/html/obsolete/requirements-for-implementations/the-marquee-element-0/marquee-with-trusted-types.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "CSS value functions, aspect-ratio, named pages and legacy form/attribute behavior now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
   }
 }
