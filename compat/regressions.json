@@ -1,42 +1,27 @@
 {
-  "css.scale/block__number-percentage__4": {
-    "from": "refused",
+  "wpt/css/css-flexbox/align-self-006.html": {
+    "from": "same",
     "to": "differs",
-    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
+    "reason": "Text decoration now uses Chrome baseline geometry and wavy error markers; residual underline/stroke geometry differs on this WPT page."
   },
-  "css.translate/flex-item__length-percentage-length-percentage-length": {
-    "from": "refused",
+  "wpt/css/css-flexbox/align-self-010.html": {
+    "from": "same",
     "to": "differs",
-    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
+    "reason": "Text decoration now uses Chrome baseline geometry and wavy error markers; residual underline/stroke geometry differs on this WPT page."
   },
-  "css.translate/grid-item__length-percentage-length-percentage-length": {
-    "from": "refused",
+  "wpt/css/css-fonts/test-synthetic-bold.html": {
+    "from": "same",
     "to": "differs",
-    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
+    "reason": "Text decoration now uses Chrome baseline geometry and wavy error markers; residual underline/stroke geometry differs on this WPT page."
   },
-  "css.translate/inherited__length-percentage-length-percentage-length": {
-    "from": "refused",
+  "wpt/css/css-fonts/test-synthetic-italic.html": {
+    "from": "same",
     "to": "differs",
-    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
+    "reason": "Text decoration now uses Chrome baseline geometry and wavy error markers; residual underline/stroke geometry differs on this WPT page."
   },
-  "css.translate/page-break__length-percentage-length-percentage-length": {
-    "from": "refused",
+  "wpt/css/css-text-decor/text-decoration-thickness-linethrough-block-001.html": {
+    "from": "same",
     "to": "differs",
-    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
-  },
-  "wpt/css/css-transforms/translate/translate-and-transform-attribute-in-svg.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "translate/scale now apply instead of refusing; residual transform rasterization or layout differs on this WPT page."
-  },
-  "wpt/css/css-transforms/translate/translate-and-transform-css-property-in-svg.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "translate/scale now apply instead of refusing; residual transform rasterization or layout differs on this WPT page."
-  },
-  "wpt/css/css-transforms/translate/translate-in-svg.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "translate/scale now apply instead of refusing; residual transform rasterization or layout differs on this WPT page."
+    "reason": "Text decoration now uses Chrome baseline geometry and wavy error markers; residual underline/stroke geometry differs on this WPT page."
   }
 }

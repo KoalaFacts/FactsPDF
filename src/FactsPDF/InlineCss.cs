@@ -329,16 +329,19 @@ internal static class InlineCss
         if (value == "none") return TextDecoration.None;
         var decoration = TextDecoration.None;
         var terms = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (terms.Length is < 1 or > 3)
-            throw Invalid("Text decoration accepts one to three distinct visible line kinds.", offset);
+        if (terms.Length is < 1 or > 4)
+            throw Invalid("Text decoration accepts one to four distinct line kinds.", offset);
         foreach (var term in terms)
         {
+            if (term == "blink") continue; // deprecated and never animated in print
             var line = term switch
             {
                 "underline" => TextDecoration.Underline,
                 "line-through" => TextDecoration.LineThrough,
                 "overline" => TextDecoration.Overline,
-                _ => throw Invalid("Text decoration lines support underline, overline, line-through, or standalone none.", offset)
+                "grammar-error" => TextDecoration.GrammarError,
+                "spelling-error" => TextDecoration.SpellingError,
+                _ => throw Invalid("Text decoration lines support underline, overline, line-through, blink, spelling-error or grammar-error.", offset)
             };
             if ((decoration & line) != TextDecoration.None)
                 throw Invalid("Duplicate text decoration line.", offset);

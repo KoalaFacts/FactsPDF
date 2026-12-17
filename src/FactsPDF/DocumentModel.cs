@@ -7,7 +7,7 @@ internal enum TextJustifyKind : byte { Auto, None, InterWord, InterCharacter }
 // split row cannot centre, leaves the cell at the top there; an authored middle fails in a split row.
 internal enum CellVerticalAlign { Top, Middle, Bottom, DefaultMiddle }
 [Flags]
-internal enum TextDecoration { None = 0, Underline = 1, LineThrough = 2, Overline = 4 }
+internal enum TextDecoration { None = 0, Underline = 1, LineThrough = 2, Overline = 4, GrammarError = 8, SpellingError = 16 }
 
 // One text-shadow layer with its resolved colour; offsets are page points (positive x right, positive y down).
 internal readonly record struct TextShadow(double X, double Y, Rgb Color);

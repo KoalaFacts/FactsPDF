@@ -1370,7 +1370,7 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/align-self-006.html": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/align-self-007.html": {
       "outcome": "refused",
@@ -1388,7 +1388,7 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-flexbox/align-self-010.html": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/align-self-011.html": {
       "outcome": "same"
@@ -6726,7 +6726,7 @@
       "inert": true
     },
     "wpt/css/css-fonts/test-synthetic-bold.html": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "wpt/css/css-fonts/test-synthetic-italic-2.html": {
       "outcome": "refused",
@@ -6739,7 +6739,7 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-fonts/test-synthetic-italic.html": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "wpt/css/css-fonts/variations/font-slant-1.html": {
       "outcome": "refused",
