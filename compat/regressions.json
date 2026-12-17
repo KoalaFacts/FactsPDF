@@ -1,1 +1,47 @@
-{}
+{
+  "wpt/css/css-multicol/multicol-span-all-005.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  },
+  "wpt/css/css-multicol/multicol-span-all-007.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  },
+  "wpt/css/css-ui/outline-004.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  },
+  "wpt/css/css-ui/outline-016.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  },
+  "wpt/css/css-ui/outline-020.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  },
+  "wpt/css/css-ui/outline-024.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  },
+  "wpt/css/css-ui/outline-026.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  },
+  "wpt/css/css-ui/outline-svg-g-auto-001.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  },
+  "wpt/css/css-values/calc-rounding-002.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Auto focus-ring and currentcolor banded outlines now render on inline, list, table, image and page boxes instead of refusing; residual outline/background geometry remains against Chromium."
+  }
+}
