@@ -28198,49 +28198,28 @@
       "inert": true
     },
     "css.outline-style/block__auto__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'outline-style: auto' after var() substitution: outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__dashed": {
       "outcome": "same"
@@ -28252,205 +28231,113 @@
       "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__groove": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__inset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__none": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__outset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__ridge": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+      "outcome": "same"
     },
     "css.outline-style/block__outline-line-style__solid": {
       "outcome": "same"
     },
     "css.outline-style/flex-item__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/flex-item__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/grid-item__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/grid-item__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/inherited__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/inherited__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/inline__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/inline__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/list-item__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/list-item__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/overridden__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/overridden__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.outline-style/page-break__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/page-break__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/page__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'outline-style' is not supported in @page; only size, margins, paddings and background-color are."
+      "outcome": "same"
     },
     "css.outline-style/page__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'outline-style' is not supported in @page; only size, margins, paddings and background-color are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.outline-style/page__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'outline-style' is not supported in @page; only size, margins, paddings and background-color are.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.outline-style/replaced__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/replaced__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/table-cell__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline-style/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-style/table-cell__outline-line-style": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.outline-width/block__generic__calc-8px-4px": {
       "outcome": "same"
@@ -28628,14 +28515,12 @@
       "inert": true
     },
     "css.outline/block__outline-width-outline-style-outline-color__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__auto-auto": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.",
+      "message": "Duplicate outline style.",
       "inert": true
     },
     "css.outline/block__outline-width-outline-style-outline-color__c02040": {
@@ -28656,18 +28541,14 @@
       "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__groove": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__hsl-210-70-45": {
       "outcome": "same",
       "inert": true
     },
     "css.outline/block__outline-width-outline-style-outline-color__inset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__medium": {
       "outcome": "same",
@@ -28678,18 +28559,14 @@
       "inert": true
     },
     "css.outline/block__outline-width-outline-style-outline-color__outset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__rgb-30-120-210": {
       "outcome": "same",
       "inert": true
     },
     "css.outline/block__outline-width-outline-style-outline-color__ridge": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__solid": {
       "outcome": "same"
@@ -28703,9 +28580,7 @@
       "inert": true
     },
     "css.outline/block__outline-width-outline-style-outline-color__thin-auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "css.outline/block__outline-width-outline-style-outline-color__transparent": {
       "outcome": "same",
@@ -28736,9 +28611,7 @@
       "inert": true
     },
     "css.outline/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
+      "outcome": "same",
       "inert": true
     },
     "css.outline/inline__outline-width-outline-style-outline-color": {
@@ -28746,9 +28619,7 @@
       "inert": true
     },
     "css.outline/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
+      "outcome": "same",
       "inert": true
     },
     "css.outline/list-item__outline-width-outline-style-outline-color": {
@@ -28785,9 +28656,7 @@
       "inert": true
     },
     "css.outline/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
+      "outcome": "same",
       "inert": true
     },
     "css.outline/replaced__outline-width-outline-style-outline-color": {
@@ -28795,9 +28664,7 @@
       "inert": true
     },
     "css.outline/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
+      "outcome": "same",
       "inert": true
     },
     "css.outline/table-cell__outline-width-outline-style-outline-color": {

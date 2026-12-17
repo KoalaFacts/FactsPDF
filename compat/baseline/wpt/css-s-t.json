@@ -4369,7 +4369,7 @@
     "wpt/css/css-tables/visibility-collapse-border-spacing-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "message": "visibility:collapse is not supported on table parts; hide the whole table or its content instead."
     },
     "wpt/css/css-tables/visibility-collapse-border-spacing-002.html": {
       "outcome": "refused",

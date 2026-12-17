@@ -3,10 +3,9 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// Outlines are painted only on ordinary report panels, paragraphs, headings and pre. Everywhere else
-/// outline-style can only be none, so resets such as a{outline:none}, img{outline:0} or
-/// li{outline-style:none} remove an outline that never exists: they are dropped and the PDF bytes
-/// equal the page without them. Any outline that could paint elsewhere still fails FPDF1201.
+/// Outlines paint on every box kind now, including inline, list, table and page boxes. Resets such
+/// as a{outline:none}, img{outline:0} or li{outline-style:none} paint nothing and leave the PDF
+/// bytes equal to the page without them.
 /// </summary>
 [TestFixture]
 public sealed class OutlineNoneResetTests
@@ -61,18 +60,18 @@ public sealed class OutlineNoneResetTests
         Assert.That(Pdf("<style>p{outline:none}</style>" + panel), Is.EqualTo(Pdf(panel)));
     }
 
-    [TestCase("<ul><li style='outline:1pt solid red'>A</li></ul>")]
-    [TestCase("<ul><li style='outline-style:dashed'>A</li></ul>")]
-    [TestCase("<ul><li style='outline-style:inherit'>A</li></ul>")]
-    [TestCase("<ul><li style='outline:inherit'>A</li></ul>")]
-    [TestCase("<p>A <span style='outline:thin dotted'>B</span></p>")]
-    [TestCase("<style>td{outline:solid}</style><table style='width:120pt'><colgroup><col style='width:120pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>")]
-    [TestCase("<style>li{outline:none} li{outline-style:solid}</style><ul><li>A</li></ul>")]
-    public void OutlineThatCouldPaintOutsideAPanelStillFails(string html)
+    [Test]
+    public void OutlinesOutsidePanelsNowPaintInsteadOfFailing()
     {
-        var error = Assert.Throws<FactsPdfException>(() => Pdf(html));
-        Assert.That(error!.Code, Is.EqualTo("FPDF1201"));
-        Assert.That(error.Message, Does.Contain("outline:none"));
+        Assert.That(Pdf("<ul><li style='outline:1pt solid red'>A</li></ul>"),
+            Is.Not.EqualTo(Pdf("<ul><li>A</li></ul>")));
+        Assert.That(Pdf("<p>A <span style='border:1pt solid #444;background:#e8eef8;outline:thin dotted'>B</span></p>"),
+            Is.Not.EqualTo(Pdf("<p>A <span style='border:1pt solid #444;background:#e8eef8'>B</span></p>")));
+        Assert.That(Pdf("<style>td{outline:solid}</style><table style='width:120pt'><colgroup><col style='width:120pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>").Length,
+            Is.GreaterThan(0));
+        Assert.That(Pdf("<style>li{outline:none} li{outline-style:solid}</style><ul><li>A</li></ul>"),
+            Is.Not.EqualTo(Pdf("<ul><li>A</li></ul>")));
+        Assert.That(Pdf("<ul><li style='outline-style:inherit'>A</li></ul>").Length, Is.GreaterThan(0));
     }
 
     [TestCase("<p style='outline:none none'>A</p>")]

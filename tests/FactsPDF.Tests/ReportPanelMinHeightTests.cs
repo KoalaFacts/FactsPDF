@@ -252,7 +252,7 @@ public sealed class ReportPanelMinHeightTests
     [TestCase("<section style='min-height:-1pt'>A</section>", "FPDF1202")]
     [TestCase("<section style='min-height:env(x)'>A</section>", "FPDF1202")]
     [TestCase("<section style='min-height:15000pt'>A</section>", "FPDF1202")]
-    [TestCase("<span style='outline:1pt solid red'>A</span>", "FPDF1201")]
+    [TestCase("<span style='border-radius:2pt'>A</span>", "FPDF1201")]
     [TestCase("<table style='min-height:20pt'><colgroup><col style='width:100pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
     public void UnsupportedInputFailsBeforeReplacingExistingPdf(string html, string code)
         => Reject(html, code);

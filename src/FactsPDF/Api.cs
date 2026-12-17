@@ -13,6 +13,8 @@ internal sealed record PdfOptions
     internal PageMargins? SideMargins { get; init; }
     /// <summary>Background colour from a base @page rule; null leaves the canvas to the root element.</summary>
     internal Rgb? PageBackground { get; init; }
+    /// <summary>Whether @page outline-style:auto paints Chrome's rounded two-tone focus ring around the page area.</summary>
+    internal bool PageOutlineAuto { get; init; }
     /// <summary>
     /// How much larger the layout page is than the printed one: content wider than the page is laid
     /// out at a wider page and printed scaled down by this factor, as Chrome does (see PdfConverter).

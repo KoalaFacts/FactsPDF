@@ -2031,26 +2031,6 @@ internal sealed class CssStylesheets
                 !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
-            // Outlines use report-box paint geometry only (panels, paragraphs, headings and pre),
-            // never table, list, image or inline formatting contexts.
-            if (declaration.Property is (CssProperty.OutlineWidth or CssProperty.OutlineStyle
-                    or CssProperty.OutlineColor or CssProperty.OutlineOffset) &&
-                (subject is not ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd") ||
-                 AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                     or "td" or "th" or "thead" or "tbody" or "tfoot")))
-            {
-                // Resets such as a{outline:none}, img{outline:0} or button{outline:none}
-                // remove an outline that is never painted outside report panels. Elsewhere
-                // outline-style can only be none, so no outline exists to paint and every
-                // already validated outline declaration that cannot make one is dropped.
-                // A style that could paint (any line style or inherit) still fails.
-                if (declaration.Property != CssProperty.OutlineStyle
-                    || declaration.Value is "none" or "initial" or "unset")
-                    return;
-                throw new FactsPdfException("FPDF1201",
-                    "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted.",
-                    declaration.Offset);
-            }
             // Rounded paint is deliberately scoped to ordinary report boxes, not
             // table/list/image geometry or inline text. Unsupported matches fail
             // even if a later cascade winner would remove the radius.
@@ -2344,7 +2324,8 @@ internal sealed class CssStylesheets
                 && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight && subject == "html")
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
                 // aspect-ratio and page place nothing on an inline box; they are validated and dropped there.
-                && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page or CssProperty.ClipPath)
+                && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page or CssProperty.ClipPath
+                    or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset)
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")
@@ -2896,13 +2877,6 @@ internal sealed class CssStylesheets
             CheckBandedSide(box.BorderBottom, CssProperty.BorderBottomStyle, elementOffset);
             CheckBandedSide(box.BorderLeft, CssProperty.BorderLeftStyle, elementOffset);
         }
-        // An outline is painted as the borders of the outline box, except that the two-tone colour Chrome
-        // uses for a currentcolor groove, ridge, inset or outset outline is not measured.
-        if (box.Outline.EffectiveWidth > 0 && box.Outline.Color is null
-            && box.Outline.Pattern is BorderPattern.Groove or BorderPattern.Ridge or BorderPattern.Inset or BorderPattern.Outset)
-            throw new FactsPdfException("FPDF1202",
-                "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured.",
-                winners[(int)CssProperty.OutlineColor]?.Declaration.Offset ?? winners[(int)CssProperty.OutlineStyle]?.Declaration.Offset ?? elementOffset);
         // The HTML hidden attribute is the user-agent rule [hidden]{display:none}, below every author
         // declaration, so an author display:block still shows the element. Applied after the box cache
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
@@ -3028,14 +3002,6 @@ internal sealed class CssStylesheets
             };
             if (value == "inherit" && inherited is not null)
                 throw new FactsPdfException("FPDF1201", $"all:inherit would copy the parent's {declaration.Name} limit to an element that takes none.", declaration.Offset);
-            return true;
-        }
-        // Outlines paint on report panels only; a parent's outline copied by inherit would show nowhere else.
-        if (property is CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
-            && !ReportPanel(subject))
-        {
-            if (value == "inherit" && parentBox.Outline.EffectiveWidth > 0)
-                throw new FactsPdfException("FPDF1201", "all:inherit would copy the parent's outline to an element that cannot paint one.", declaration.Offset);
             return true;
         }
         // vertical-align places table cell content and inline images; it does nothing on a block or text.
@@ -3379,6 +3345,7 @@ internal sealed class CssStylesheets
     private static bool InlineBoxProperty(CssProperty property) =>
         property is >= CssProperty.PaddingTop and <= CssProperty.PaddingLeft or CssProperty.BackgroundColor
             or CssProperty.BackgroundClip or >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor
+            or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
             or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BoxSizing;
 
     // Width, height and the vertical margins do not apply to a non-replaced inline box, so a

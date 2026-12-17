@@ -1737,9 +1737,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-ui/outline-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-005.html": {
       "outcome": "refused",
@@ -1747,9 +1745,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-ui/outline-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-008.html": {
       "outcome": "refused",
@@ -1786,9 +1782,7 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-ui/outline-016.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-019.html": {
       "outcome": "refused",
@@ -1796,19 +1790,15 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-ui/outline-020.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-021.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
     },
     "wpt/css/css-ui/outline-022.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-023.html": {
       "outcome": "refused",
@@ -1816,47 +1806,39 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-ui/outline-024.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-025.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-ui/outline-026.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-027.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-ui/outline-028.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-ui/outline-auto-width-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "message": "Border width must be a bounded nonnegative print length, scoped em/rem, or thin/medium/thick."
     },
     "wpt/css/css-ui/outline-color-001.html": {
       "outcome": "same"
     },
     "wpt/css/css-ui/outline-color-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-color-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-color-004.html": {
       "outcome": "refused",
@@ -1888,14 +1870,12 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-ui/outline-offset-inset-006.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-offset-table-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "code": "FPDF1101",
+      "message": "Structural list/table elements cannot contain direct text."
     },
     "wpt/css/css-ui/outline-offset.html": {
       "outcome": "same"
@@ -1924,9 +1904,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-ui/outline-svg-g-auto-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-svg-nested-svg-001.html": {
       "outcome": "refused",
@@ -1935,8 +1913,8 @@
     },
     "wpt/css/css-ui/outline-with-padding-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "code": "FPDF1201",
+      "message": "CSS box property 'padding-left' is only supported on block elements."
     },
     "wpt/css/css-ui/pointer-events-no-scrollbars-001.html": {
       "outcome": "refused",
@@ -2312,9 +2290,7 @@
       "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-values/calc-rounding-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "outcome": "differs"
     },
     "wpt/css/css-values/calc-rounding-003.html": {
       "outcome": "same"

@@ -252,6 +252,7 @@ internal static class BorderBands
         var outline = style.Outline;
         if (outline.EffectiveWidth <= 0 || width <= 0 || height <= 0) return 0;
         if (outline.Pattern is BorderPattern.Solid or BorderPattern.Dotted) return 1;
+        if (outline.Pattern == BorderPattern.Auto) return 2;
         var (x, y) = OutlineOffsets(style, width, height);
         return OutlineCommands(outline, width + 2 * (x + outline.EffectiveWidth), height + 2 * (y + outline.EffectiveWidth),
             isFirstFragment, isLastFragment);

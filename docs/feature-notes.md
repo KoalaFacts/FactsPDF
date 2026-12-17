@@ -383,6 +383,7 @@ distribution remain separate.
 - `text-shadow` paints one or more offset copies of a text run's glyphs behind it (default colour `currentcolor`, optional colour before or after the lengths, inherited, `calc()`/`min()`/`max()`/`clamp()` lengths); `0 0` shadows and coloured same-position shadows reproduce Chrome's double-painted antialiasing. Nonzero blur radii and `inset` fail `FPDF1202`.
 - `font-variant-caps: small-caps | all-small-caps | petite-caps | all-petite-caps | unicase | titling-caps` synthesises Chrome's no-OpenType caps rendering: `small-caps`/`petite-caps` turn lowercase letters into uppercase glyphs at 11/16 of the font size, `all-small-caps`/`all-petite-caps` scale the whole run (spaces included), `unicase` scales everything except lowercase letters, and `titling-caps` is a no-op on faces without a titling feature. Synthetic small-cap runs disable kerning, matching Chrome's per-glyph advances. `font-variant` accepts these caps keywords with optional `common-ligatures` and resets caps for `normal`/`common-ligatures`.
 - `-webkit-text-stroke`, `-webkit-text-stroke-width` and `-webkit-text-stroke-color` paint the glyph outline over the normal fill in a second stroke-only text pass (round miter limit 4, so large strokes do not throw spikes), inheriting width and colour. Widths accept lengths (including math functions) and Chrome's `thin`/`medium`/`thick` = 0.25pt/0.75pt/1.25pt; the shorthand accepts width and/or colour and resets an omitted width to 0. Colour-only rules are therefore no-ops, as in Chrome.
+- Outlines now paint `outline-style:auto` (Chrome's rounded white-underlay focus ring independent of `outline-width`), banded `groove`/`ridge`/`inset`/`outset` styles in `currentcolor` using Blink's light/dark shades, and outlines on inline boxes, list items, tables, images and the `@page` content area. Outline host and currentcolor restrictions were removed; `CssOutlineAutoAndHostsTests` pins the new paint.
 - `::first-letter` and `::first-line` (double- or legacy single-colon) paint their `color`, font properties and `background-color` across the first typographic character or first line of a paragraph/heading; `::details-content` does the same for a details' content block. Backgrounds are real filled rectangles behind the run glyph box (font ascent/descent and advance width); other box properties on these style-only pseudo-elements fail `FPDF1201`.
 ### Opaque `rgb()` and `rgba(…,1)` colours (source-only)
 
@@ -585,10 +586,14 @@ side starts and ends with a dash, solid when the side is too short) clipped to t
 polygon, so a dashed side can share a box with double, groove, ridge, inset and outset sides and
 no dashed border fails for being thin or short. Solid sides of different colours meet along the
 corner diagonals. Outlines take any width, negative whole-pixel offsets (stopping at the box's
-centre), the `double`, `groove`, `ridge`, `inset` and `outset` styles, and paragraphs, headings and
-`pre`; an outline past the sheet's edge is cut off by the page. `border-radius` takes `em` and
-`rem`. Still failing: `outline-style:auto` and outlines on lists, tables, images and inline boxes
-or with rounded corners; percentage and elliptical radii; dotted sides keep their round dots. See
+centre), the `double`, `groove`, `ridge`, `inset`, `outset` and `auto` styles, paragraphs, headings, `pre`,
+lists, tables, images, inline boxes and the `@page` area; an outline past the sheet's edge is cut
+off by the page. `outline-style:auto` paints Chrome's fixed two-pixel rounded white halo and
+currentcolour focus stroke around the box without depending on `outline-width`; banded outlines in
+`currentcolor` use Blink's dark/light shades. `border-radius` takes `em` and `rem`. Still failing:
+`outline-style:hidden`, em/rem/percentage outline widths and offsets, outlines on boxes with
+rounded corners and non-auto `@page` outline styles; percentage and elliptical radii; dotted sides
+keep their round dots. See
 [width snapping](css-stylesheets.md#border-and-outline-width-snapping) and
 `ChromeBorderGeometryTests.cs`.
 

@@ -95,19 +95,21 @@ use physical pt/px/mm/cm/in/pc/q and are snapped to whole CSS pixels as Chrome c
 [border width snapping](#border-and-outline-width-snapping)); a width has no upper bound. A negative
 offset draws the outline inside the border box and stops at the box's centre on each axis (Chrome
 158: `-15px` on a 150x20px box insets it 15px and 10px); a negative offset that is not a whole number
-of pixels fails `FPDF1202`. `solid`, `dashed`, `dotted`, `double`, `groove`, `ridge`, `inset` and
-`outset` are accepted, with any supported colour including [translucent colours](#translucent-colours):
+of pixels fails `FPDF1202`. `solid`, `dashed`, `dotted`, `double`, `groove`, `ridge`, `inset`, `outset` and
+`auto` are accepted, with any supported colour including [translucent colours](#translucent-colours):
 Chrome paints the dashed and the banded styles as those borders of the outline box (the border box
 grown by the offset and the width), and so does FactsPDF, with the same
-[dashes and bands](#double-groove-ridge-inset-and-outset-borders). An outline that reaches past the
-sheet is cut off by the page, as in Chrome. Still failing: `outline-style:auto` (Chrome's focus
-ring) and `hidden` (`FPDF1202`), a groove, ridge, inset or outset outline in `currentcolor` (its
-Chrome shades are not measured, `FPDF1202`), em/rem/percentage widths and offsets (`FPDF1202`),
-outlines with rounded corners and outlines on lists, list items, tables, images and inline boxes
-(`FPDF1201`). Elsewhere no outline is ever painted, so resets that remove one (`a{outline:none}`,
-`img{outline:0}`, `outline-style:none|initial|unset`, any width, colour or offset) are dropped and
-leave the PDF bytes unchanged; an outline style that could paint there (any line style or
-`inherit`) still fails `FPDF1201` (`OutlineNoneResetTests.cs`).
+[dashes and bands](#double-groove-ridge-inset-and-outset-borders). A banded outline in `currentcolor`
+uses Blink's dark and light shades of the text colour (for example `#222222` becomes `#000000` and
+`#767676`). `outline-style:auto` paints Chrome's focus ring independently of `outline-width`: an
+opaque white two-CSS-pixel rounded stroke on the border box, and a two-CSS-pixel stroke in the
+outline colour one CSS pixel inside it, with a three-CSS-pixel corner radius. Outlines paint on
+ordinary report boxes, inline boxes, list items, tables, images and the `@page` area; one that
+reaches past the sheet is cut off by the page, as in Chrome. Still failing: `hidden` (`FPDF1202`),
+em/rem/percentage widths and offsets (`FPDF1202`) and outlines on boxes with rounded corners
+(`FPDF1201`). Resets that remove an outline (`a{outline:none}`, `img{outline:0}`,
+`outline-style:none|initial|unset`, any width, colour or offset) leave the PDF bytes unchanged
+(`OutlineNoneResetTests.cs`).
 
 [44-record report](../examples/report-outlines.html),
 [independent longhand oracle](../examples/report-outlines-oracle.html),
@@ -622,7 +624,7 @@ prints `0`, as in Chrome (the page context has no element counters).
 
 Named page rules (`@page name`), other page selectors (`:nth()`, a
 selector list, two pseudo-classes) fail `FPDF1204`, as do other at-rules or nested rules inside `@page`
-and an `@page` size or margin together with media features that read the page area. All 16 CSS Paged Media 3 page-margin boxes (`@top-left`, `@top-center`, `@top-right`, `@bottom-left`, `@bottom-center`, `@bottom-right`, `@top-left-corner`, `@top-right-corner`, `@bottom-left-corner`, `@bottom-right-corner`, `@left-top`, `@left-middle`, `@left-bottom`, `@right-top`, `@right-middle`, `@right-bottom`) are supported. A base `@page` rule also accepts `background-color` and `padding`/`padding-top`/`padding-right`/`padding-bottom`/`padding-left` plus the logical padding shorthands and longhands. Page background colour paints the full sheet behind the root background; `inherit` resolves to the html element's background. Nonnegative padding lengths add inside the page margins and shift the content area, but cannot be combined with margin boxes or writer furniture (`FPDF1201`). `inherit` on page margin/padding descriptors is ignored so an earlier rule keeps winning, matching Chrome. An `@page` inside a non-matching `@media` (`@media screen`) is ignored with its block. Other properties in `@page` (`bleed`, `marks`, borders) or in a margin box (`text-align`,
+and an `@page` size or margin together with media features that read the page area. All 16 CSS Paged Media 3 page-margin boxes (`@top-left`, `@top-center`, `@top-right`, `@bottom-left`, `@bottom-center`, `@bottom-right`, `@top-left-corner`, `@top-right-corner`, `@bottom-left-corner`, `@bottom-right-corner`, `@left-top`, `@left-middle`, `@left-bottom`, `@right-top`, `@right-middle`, `@right-bottom`) are supported. A base `@page` rule also accepts `background-color` and `padding`/`padding-top`/`padding-right`/`padding-bottom`/`padding-left` plus the logical padding shorthands and longhands. Page background colour paints the full sheet behind the root background; `inherit` resolves to the html element's background. Nonnegative padding lengths add inside the page margins and shift the content area, but cannot be combined with margin boxes or writer furniture (`FPDF1201`). `inherit` on page margin/padding descriptors is ignored so an earlier rule keeps winning, matching Chrome. A base `@page` rule also accepts `outline-style:auto|none` plus CSS-wide keywords: `auto` paints the same rounded two-tone focus ring around the page content area, `inherit`/`initial`/`unset`/`revert` compute to no outline, and other line styles fail `FPDF1202`; a page selector rule with `outline-style` fails `FPDF1204`. An `@page` inside a non-matching `@media` (`@media screen`) is ignored with its block. Other properties in `@page` (`bleed`, `marks`, borders) or in a margin box (`text-align`,
 `vertical-align`, `width`, borders) fail `FPDF1201`. Other `size` forms,
 percentage or `auto` margins, margins that leave no page area, `counter()` in
 another style than decimal, `counters()`, `attr()`, `string()` and other

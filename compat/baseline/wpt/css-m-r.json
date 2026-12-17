@@ -2752,17 +2752,13 @@
       "message": "A caption holds only text and inline elements; block content in a caption is not supported."
     },
     "wpt/css/css-multicol/multicol-span-all-005.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "outcome": "differs"
     },
     "wpt/css/css-multicol/multicol-span-all-006.html": {
       "outcome": "differs"
     },
     "wpt/css/css-multicol/multicol-span-all-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "outcome": "differs"
     },
     "wpt/css/css-multicol/multicol-span-all-008.html": {
       "outcome": "refused",
