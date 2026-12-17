@@ -1,7 +1,1 @@
-{
-  "css.-webkit-text-stroke/block__line-width-color__thin-c02040": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "text-stroke now paints the stroked glyph outline; the thin coloured-stroke antialiasing still differs slightly from Chromium"
-  }
-}
+{}

@@ -163,20 +163,20 @@
     "css.hanging-punctuation/page__first-force-end-allow-end-last": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hanging-punctuation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hanging-punctuation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hanging-punctuation/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hanging-punctuation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hanging-punctuation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.hanging-punctuation/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hanging-punctuation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hanging-punctuation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hanging-punctuation/replaced__first-force-end-allow-end-last": {
@@ -464,25 +464,25 @@
     "css.height/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.height/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.height/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'height' is not supported in @page; only size, margins, paddings and background-color are.",
       "blocked": "FPDF1201"
     },
     "css.height/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -672,20 +672,20 @@
     "css.hyphenate-character/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-character' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-character' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-character/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-character' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-character' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.hyphenate-character/page__string": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-character' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-character' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-character/replaced__auto": {
@@ -881,13 +881,13 @@
     "css.hyphenate-limit-chars/page__auto-integer-0-1-3": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-chars' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-chars' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-limit-chars/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-chars' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-chars' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -1218,38 +1218,38 @@
     "css.hyphenate-limit-last/page__always": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-limit-last/page__column": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-limit-last/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.hyphenate-limit-last/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-limit-last/page__page": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-limit-last/page__spread": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-last' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-limit-last/replaced__always": {
@@ -1533,21 +1533,21 @@
     "css.hyphenate-limit-lines/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-lines' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-lines' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.hyphenate-limit-lines/page__integer": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-lines' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-lines' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.hyphenate-limit-lines/page__no-limit": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-lines' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-lines' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphenate-limit-lines/replaced__generic": {
@@ -1767,14 +1767,14 @@
     "css.hyphenate-limit-zone/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-zone' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-zone' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.hyphenate-limit-zone/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphenate-limit-zone' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphenate-limit-zone' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -1972,27 +1972,27 @@
     "css.hyphens/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphens' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphens' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.hyphens/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphens' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphens' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.hyphens/page__manual": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphens' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphens' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.hyphens/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'hyphens' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'hyphens' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -2195,32 +2195,32 @@
     "css.image-animation/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-animation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-animation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.image-animation/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-animation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-animation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-animation/page__paused": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-animation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-animation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-animation/page__running": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-animation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-animation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-animation/page__stopped": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-animation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-animation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-animation/replaced__generic": {
@@ -2574,26 +2574,26 @@
     "css.image-orientation/page__angle-flip": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-orientation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-orientation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-orientation/page__from-image": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-orientation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-orientation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-orientation/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-orientation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-orientation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.image-orientation/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-orientation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-orientation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -2928,38 +2928,38 @@
     "css.image-rendering/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-rendering' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-rendering' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-rendering/page__crisp-edges": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-rendering' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-rendering' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-rendering/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-rendering' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-rendering' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.image-rendering/page__high-quality": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-rendering' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-rendering' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-rendering/page__pixelated": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-rendering' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-rendering' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-rendering/page__smooth": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-rendering' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-rendering' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-rendering/replaced__auto": {
@@ -3248,13 +3248,13 @@
     "css.image-resolution/page__from-image-resolution-snap": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-resolution' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-resolution' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.image-resolution/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'image-resolution' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'image-resolution' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -3419,14 +3419,14 @@
     "css.initial-letter-align/page__border-box-alphabetic-ideographic-hanging-leading": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter-align' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter-align' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.initial-letter-align/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter-align' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter-align' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -3922,39 +3922,39 @@
     "css.initial-letter-wrap/page__all": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.initial-letter-wrap/page__first": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.initial-letter-wrap/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.initial-letter-wrap/page__grid": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.initial-letter-wrap/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.initial-letter-wrap/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.initial-letter-wrap/replaced__all": {
@@ -4230,27 +4230,27 @@
     "css.initial-letter/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.initial-letter/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.initial-letter/page__number-1-drop-raise": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.initial-letter/page__number-1-integer-1": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'initial-letter' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'initial-letter' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.initial-letter/replaced__generic": {
@@ -4531,25 +4531,25 @@
     "css.inline-size/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inline-size/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inline-size/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "blocked": "FPDF1201"
     },
     "css.inline-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -4782,20 +4782,20 @@
     "css.inline-sizing/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-sizing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inline-sizing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inline-sizing/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-sizing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inline-sizing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inline-sizing/page__stretch": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inline-sizing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inline-sizing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -4946,20 +4946,20 @@
     "css.input-security/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'input-security' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'input-security' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.input-security/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'input-security' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'input-security' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.input-security/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'input-security' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'input-security' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -5038,14 +5038,14 @@
     "css.inset-back/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-back' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-back' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-back/page__top": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-back' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-back' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset-back/positioned__generic__calc-8px-4px": {
@@ -5195,20 +5195,20 @@
     "css.inset-block-end/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-block-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset-block-end/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-block-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-block-end/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-block-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -5471,20 +5471,20 @@
     "css.inset-block-start/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-block-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset-block-start/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-block-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-block-start/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-block-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -5723,14 +5723,14 @@
     "css.inset-block/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-block/page__top-1-2": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset-block/positioned__generic__calc-8px-4px": {
@@ -5860,14 +5860,14 @@
     "css.inset-bottom/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-bottom' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-bottom' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-bottom/page__top": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-bottom' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-bottom' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -5994,14 +5994,14 @@
     "css.inset-front/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-front' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-front' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-front/page__top": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-front' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-front' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset-front/positioned__generic__calc-8px-4px": {
@@ -6151,20 +6151,20 @@
     "css.inset-inline-end/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-inline-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset-inline-end/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-inline-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-inline-end/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-inline-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -6421,20 +6421,20 @@
     "css.inset-inline-start/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-inline-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset-inline-start/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-inline-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-inline-start/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-inline-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -6629,14 +6629,14 @@
     "css.inset-inline/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-inline/page__top-1-2": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset-inline/positioned__generic__calc-8px-4px": {
@@ -6755,14 +6755,14 @@
     "css.inset-left/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-left/page__top": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -6889,14 +6889,14 @@
     "css.inset-right/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-right' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-right/page__top": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-right' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -7023,14 +7023,14 @@
     "css.inset-top/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-top' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-top' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset-top/page__top": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset-top' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset-top' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -7181,20 +7181,20 @@
     "css.inset/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.inset/page__top": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset/page__top-1-4-inset-back-inset-front": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'inset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'inset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.inset/positioned__generic__calc-8px-4px": {
@@ -7592,20 +7592,20 @@
     "css.interactivity/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interactivity' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interactivity' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.interactivity/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interactivity' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interactivity' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.interactivity/page__inert": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interactivity' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interactivity' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.interactivity/replaced__auto": {
@@ -7891,20 +7891,20 @@
     "css.interest-delay-end/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interest-delay-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interest-delay-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.interest-delay-end/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interest-delay-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interest-delay-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.interest-delay-end/page__time": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interest-delay-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interest-delay-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.interest-delay-end/replaced__generic": {
@@ -8190,20 +8190,20 @@
     "css.interest-delay-start/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interest-delay-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interest-delay-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.interest-delay-start/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interest-delay-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interest-delay-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.interest-delay-start/page__time": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interest-delay-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interest-delay-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.interest-delay-start/replaced__generic": {
@@ -8421,14 +8421,14 @@
     "css.interest-delay/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interest-delay' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interest-delay' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.interest-delay/page__interest-delay-start-1-2": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interest-delay' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interest-delay' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -8595,20 +8595,20 @@
     "css.interpolate-size/page__allow-keywords": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interpolate-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interpolate-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.interpolate-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interpolate-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interpolate-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.interpolate-size/page__numeric-only": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'interpolate-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'interpolate-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.interpolate-size/replaced__allow-keywords": {
@@ -8732,14 +8732,14 @@
     "css.isolation/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'isolation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'isolation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.isolation/page__isolation-mode": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'isolation' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'isolation' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.isolation/replaced__generic": {
@@ -8945,27 +8945,27 @@
     "css.justify-content/page__content-distribution": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-content' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-content' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.justify-content/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-content' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-content' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-content/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-content' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-content' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-content/page__overflow-position-content-position-left-right": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-content' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-content' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.justify-content/replaced__content-distribution": {
@@ -9409,53 +9409,53 @@
     "css.justify-items/page__anchor-origin": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-items' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-items' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.justify-items/page__baseline-position": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-items' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-items' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-items/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-items' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-items' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-items/page__legacy": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-items' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-items' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-items/page__legacy-left-right-center": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-items' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-items' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.justify-items/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-items' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-items' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-items/page__overflow-position-self-position-left-right": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-items' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-items' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.justify-items/page__stretch": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-items' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-items' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -9793,46 +9793,46 @@
     "css.justify-self/page__anchor-center": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-self' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-self' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.justify-self/page__anchor-origin": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-self' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-self' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.justify-self/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-self' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-self' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.justify-self/page__baseline-position": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-self' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-self' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-self/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-self' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-self' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-self/page__overflow-position-normal-self-position-left-right": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-self' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-self' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.justify-self/page__stretch": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'justify-self' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'justify-self' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -10134,32 +10134,32 @@
     "css.left/page__anchor": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.left/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.left/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.left/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.left/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -10520,21 +10520,21 @@
     "css.letter-spacing/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'letter-spacing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'letter-spacing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.letter-spacing/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'letter-spacing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'letter-spacing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.letter-spacing/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'letter-spacing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'letter-spacing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.letter-spacing/replaced__generic": {
@@ -10707,13 +10707,13 @@
     "css.lighting-color/page__color": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'lighting-color' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'lighting-color' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.lighting-color/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'lighting-color' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'lighting-color' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -10934,39 +10934,39 @@
     "css.line-break/page__anywhere": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-break/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-break/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-break/page__loose": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-break/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-break/page__strict": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-break/replaced__anywhere": {
@@ -11185,21 +11185,21 @@
     "css.line-clamp/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-clamp' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-clamp' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-clamp/page__integer-1-auto-block-ellipsis--webkit-legacy": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-clamp' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-clamp' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-clamp/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-clamp' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-clamp' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-clamp/replaced__generic": {
@@ -11440,20 +11440,20 @@
     "css.line-fit-edge/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-fit-edge' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-fit-edge' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-fit-edge/page__leading": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-fit-edge' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-fit-edge' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-fit-edge/page__text-edge": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-fit-edge' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-fit-edge' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-fit-edge/replaced__generic": {
@@ -11685,20 +11685,20 @@
     "css.line-grid/page__create": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-grid' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-grid' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-grid/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-grid' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-grid' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-grid/page__match-parent": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-grid' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-grid' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-grid/replaced__create": {
@@ -11846,14 +11846,14 @@
     "css.line-height-step/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-height-step' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-height-step' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-height-step/page__length-0": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-height-step' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-height-step' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -11970,27 +11970,27 @@
     "css.line-height/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-height/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-height/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-height/page__number": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -12337,14 +12337,14 @@
     "css.line-padding/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-padding' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-padding' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-padding/page__length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-padding' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-padding' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -12597,27 +12597,27 @@
     "css.line-snap/page__baseline": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-snap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-snap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-snap/page__contain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-snap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-snap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-snap/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-snap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-snap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.line-snap/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'line-snap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'line-snap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.line-snap/replaced__baseline": {
@@ -12759,14 +12759,14 @@
     "css.link-parameters/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'link-parameters' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'link-parameters' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.link-parameters/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'link-parameters' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'link-parameters' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.link-parameters/replaced__generic": {
@@ -12940,20 +12940,20 @@
     "css.list-style-image/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-image' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-image' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.list-style-image/page__image": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-image' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-image' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.list-style-image/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-image' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-image' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -13084,20 +13084,20 @@
     "css.list-style-position/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.list-style-position/page__inside": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.list-style-position/page__outside": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -13252,27 +13252,27 @@
     "css.list-style-type/page__counter-style": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.list-style-type/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.list-style-type/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.list-style-type/page__string": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.list-style-type/replaced__counter-style": {
@@ -13430,14 +13430,14 @@
     "css.list-style/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.list-style/page__list-style-position-list-style-image-list-style-type": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'list-style' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'list-style' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.list-style/replaced__generic": {
@@ -14434,26 +14434,26 @@
     "css.margin-break/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'margin-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.margin-break/page__discard": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'margin-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.margin-break/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'margin-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.margin-break/page__keep": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-break' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'margin-break' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.margin-break/replaced__auto": {
@@ -15139,7 +15139,7 @@
       "message": "@page margins need a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem."
     },
     "css.margin-left/page__generic": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-left/page__length-percentage": {
@@ -15843,7 +15843,7 @@
       "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "css.margin-top/page__generic": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-top/page__length-percentage": {
@@ -16165,26 +16165,26 @@
     "css.margin-trim/page__block": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'margin-trim' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.margin-trim/page__block-start-block-end": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'margin-trim' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.margin-trim/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'margin-trim' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.margin-trim/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'margin-trim' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.margin-trim/replaced__block": {
@@ -16338,7 +16338,7 @@
       "outcome": "same"
     },
     "css.margin/page__generic": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "css.margin/page__margin-top-1-4": {
@@ -16554,20 +16554,20 @@
     "css.marker-end/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.marker-end/page__marker-ref": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker-end/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker-end/replaced__generic": {
@@ -16780,20 +16780,20 @@
     "css.marker-mid/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-mid' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-mid' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.marker-mid/page__marker-ref": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-mid' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-mid' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker-mid/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-mid' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-mid' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker-mid/replaced__generic": {
@@ -16987,20 +16987,20 @@
     "css.marker-side/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-side' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-side' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.marker-side/page__match-parent": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-side' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-side' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker-side/page__match-self": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-side' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-side' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker-side/replaced__generic": {
@@ -17213,20 +17213,20 @@
     "css.marker-start/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.marker-start/page__marker-ref": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker-start/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker-start/replaced__generic": {
@@ -17445,20 +17445,20 @@
     "css.marker/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.marker/page__marker-ref": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.marker/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'marker' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'marker' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -17621,21 +17621,21 @@
     "css.mask-border-mode/page__alpha": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-mode' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-border-mode/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-mode' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-border-mode/page__luminance": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-mode' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-border-mode/replaced__alpha": {
@@ -17777,14 +17777,14 @@
     "css.mask-border-outset/page__border-image-outset": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-outset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-outset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-border-outset/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-outset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-outset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -17903,13 +17903,13 @@
     "css.mask-border-repeat/page__border-image-repeat": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-repeat' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-repeat' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-border-repeat/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-repeat' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-repeat' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -18044,13 +18044,13 @@
     "css.mask-border-slice/page__border-image-slice": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-slice' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-slice' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-border-slice/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-slice' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-slice' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -18165,13 +18165,13 @@
     "css.mask-border-source/page__border-image-source": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-source' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-source' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-border-source/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-source' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-source' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -18306,14 +18306,14 @@
     "css.mask-border-width/page__border-image-width": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-border-width/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -18496,14 +18496,14 @@
     "css.mask-border/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-border/page__mask-border-source-mask-border-slice-mask-border-width-mask-border-outset-mask-border-repeat-mask-border-mode": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-border' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-border' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -18684,14 +18684,14 @@
     "css.mask-clip/page__coord-box-no-clip": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-clip' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-clip' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-clip/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-clip' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-clip' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -18826,13 +18826,13 @@
     "css.mask-composite/page__compositing-operator": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-composite' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-composite' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-composite/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-composite' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-composite' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -18955,14 +18955,14 @@
     "css.mask-image/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-image' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-image' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-image/page__mask-reference": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-image' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-image' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-image/replaced__generic": {
@@ -19142,14 +19142,14 @@
     "css.mask-mode/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-mode' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-mode/page__masking-mode": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-mode' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-mode/replaced__generic": {
@@ -19339,14 +19339,14 @@
     "css.mask-origin/page__coord-box": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-origin' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-origin' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-origin/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-origin' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-origin' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -19536,14 +19536,14 @@
     "css.mask-position/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-position/page__position": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-position/replaced__generic": {
@@ -19732,14 +19732,14 @@
     "css.mask-repeat/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-repeat' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-repeat' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-repeat/page__repeat-style": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-repeat' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-repeat' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-repeat/replaced__generic": {
@@ -19959,14 +19959,14 @@
     "css.mask-size/page__bg-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -20119,20 +20119,20 @@
     "css.mask-type/page__alpha": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-type/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask-type/page__luminance": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mask-type/replaced__alpha": {
@@ -20290,14 +20290,14 @@
     "css.mask/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mask/page__mask-layer": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mask' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mask' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -20556,20 +20556,20 @@
     "css.math-depth/page__auto-add": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-depth' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-depth' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.math-depth/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-depth' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-depth' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.math-depth/page__integer": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-depth' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-depth' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -20748,20 +20748,20 @@
     "css.math-shift/page__compact": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-shift' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-shift' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.math-shift/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-shift' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-shift' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.math-shift/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-shift' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-shift' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.math-shift/replaced__compact": {
@@ -20927,20 +20927,20 @@
     "css.math-style/page__compact": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-style' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-style' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.math-style/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-style' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-style' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.math-style/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'math-style' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'math-style' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.math-style/replaced__compact": {
@@ -21240,26 +21240,26 @@
     "css.max-block-size/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-block-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-block-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-block-size/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-block-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-block-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "blocked": "FPDF1201"
     },
     "css.max-block-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-block-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-block-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.max-block-size/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-block-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-block-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-block-size/replaced__anchor-size": {
@@ -21566,26 +21566,26 @@
     "css.max-height/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-height/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "blocked": "FPDF1201"
     },
     "css.max-height/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.max-height/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-height/replaced__anchor-size": {
@@ -21870,26 +21870,26 @@
     "css.max-inline-size/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-inline-size/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "blocked": "FPDF1201"
     },
     "css.max-inline-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.max-inline-size/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-inline-size/replaced__anchor-size": {
@@ -22105,14 +22105,14 @@
     "css.max-lines/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-lines' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-lines' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.max-lines/page__integer-1-auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-lines' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-lines' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -22263,14 +22263,14 @@
     "css.max-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.max-size/page__max-width-max-height": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-size/replaced__generic": {
@@ -22536,26 +22536,26 @@
     "css.max-width/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-width/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "blocked": "FPDF1201"
     },
     "css.max-width/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.max-width/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'max-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'max-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.max-width/replaced__anchor-size": {
@@ -22879,26 +22879,26 @@
     "css.min-block-size/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-block-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-block-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-block-size/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-block-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-block-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-block-size/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-block-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-block-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.min-block-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-block-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-block-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -23216,26 +23216,26 @@
     "css.min-height/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-height/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-height/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.min-height/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-height' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-height' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -23550,26 +23550,26 @@
     "css.min-inline-size/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-inline-size/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-inline-size/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.min-inline-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-inline-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-inline-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -23744,20 +23744,20 @@
     "css.min-intrinsic-sizing/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-intrinsic-sizing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-intrinsic-sizing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.min-intrinsic-sizing/page__legacy": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-intrinsic-sizing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-intrinsic-sizing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-intrinsic-sizing/page__zero-if-scroll-zero-if-extrinsic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-intrinsic-sizing' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-intrinsic-sizing' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-intrinsic-sizing/replaced__generic": {
@@ -23903,14 +23903,14 @@
     "css.min-size/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.min-size/page__min-width-min-height": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-size' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-size' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-size/replaced__generic": {
@@ -24204,26 +24204,26 @@
     "css.min-width/page__anchor-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-width/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.min-width/page__box-size": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.min-width/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'min-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'min-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -24473,20 +24473,20 @@
     "css.mix-blend-mode/page__blend-mode": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mix-blend-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mix-blend-mode' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mix-blend-mode/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mix-blend-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mix-blend-mode' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.mix-blend-mode/page__plus-lighter": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'mix-blend-mode' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'mix-blend-mode' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.mix-blend-mode/replaced__blend-mode": {
@@ -24693,20 +24693,20 @@
     "css.nav-down/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-down' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-down' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.nav-down/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-down' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-down' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.nav-down/page__id-current-root-target-name": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-down' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-down' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.nav-down/replaced__auto": {
@@ -24925,20 +24925,20 @@
     "css.nav-left/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.nav-left/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.nav-left/page__id-current-root-target-name": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.nav-left/replaced__auto": {
@@ -25157,20 +25157,20 @@
     "css.nav-right/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-right' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.nav-right/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-right' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.nav-right/page__id-current-root-target-name": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-right' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.nav-right/replaced__auto": {
@@ -25389,20 +25389,20 @@
     "css.nav-up/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-up' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-up' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.nav-up/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-up' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-up' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.nav-up/page__id-current-root-target-name": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'nav-up' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'nav-up' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.nav-up/replaced__auto": {
@@ -25558,26 +25558,26 @@
     "css.object-fit/page__contain-cover-scale-down": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-fit' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-fit' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.object-fit/page__fill": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-fit' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-fit' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.object-fit/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-fit' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-fit' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.object-fit/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-fit' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-fit' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -25700,14 +25700,14 @@
     "css.object-position/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.object-position/page__position": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.object-position/replaced__generic__inherit": {
@@ -25895,20 +25895,20 @@
     "css.object-view-box/page__basic-shape-rect": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-view-box' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-view-box' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.object-view-box/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-view-box' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-view-box' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.object-view-box/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-view-box' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'object-view-box' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.object-view-box/replaced__basic-shape-rect__inset-4px": {
@@ -26126,20 +26126,20 @@
     "css.offset-anchor/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-anchor' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-anchor' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.offset-anchor/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-anchor' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-anchor' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.offset-anchor/page__position": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-anchor' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-anchor' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.offset-anchor/replaced__auto": {
@@ -26347,14 +26347,14 @@
     "css.offset-distance/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-distance' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-distance' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.offset-distance/page__length-percentage": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-distance' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-distance' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -26555,20 +26555,20 @@
     "css.offset-path/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-path' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-path' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.offset-path/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-path' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-path' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.offset-path/page__offset-path-coord-box": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-path' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-path' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.offset-path/replaced__generic": {
@@ -26831,26 +26831,26 @@
     "css.offset-position/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.offset-position/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.offset-position/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.offset-position/page__position": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-position' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-position' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.offset-position/replaced__auto": {
@@ -27052,13 +27052,13 @@
     "css.offset-rotate/page__auto-reverse-angle": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-rotate' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-rotate' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.offset-rotate/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset-rotate' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset-rotate' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -27238,14 +27238,14 @@
     "css.offset/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.offset/page__offset-position-offset-path-offset-distance-offset-rotate-offset-anchor": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'offset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'offset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -27382,14 +27382,14 @@
     "css.opacity/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'opacity' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'opacity' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.opacity/page__opacity-value": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'opacity' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'opacity' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -27511,14 +27511,14 @@
     "css.order/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'order' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'order' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.order/page__integer": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'order' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'order' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.order/replaced__generic": {
@@ -27665,14 +27665,14 @@
     "css.orphans/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'orphans' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'orphans' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.orphans/page__integer-1": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'orphans' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'orphans' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -27886,20 +27886,20 @@
     "css.outline-color/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-color' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-color' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.outline-color/page__border-top-color": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-color' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-color' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.outline-color/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-color' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-color' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -28156,20 +28156,20 @@
     "css.outline-offset/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-offset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-offset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.outline-offset/page__inset": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-offset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-offset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.outline-offset/page__length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-offset' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-offset' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -28404,18 +28404,18 @@
     "css.outline-style/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-style' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
+      "message": "CSS property 'outline-style' is not supported in @page; only size, margins, paddings and background-color are."
     },
     "css.outline-style/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-style' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-style' is not supported in @page; only size, margins, paddings and background-color are.",
       "blocked": "FPDF1201"
     },
     "css.outline-style/page__outline-line-style": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-style' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-style' is not supported in @page; only size, margins, paddings and background-color are.",
       "blocked": "FPDF1201"
     },
     "css.outline-style/replaced__auto": {
@@ -28553,14 +28553,14 @@
     "css.outline-width/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.outline-width/page__line-width": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline-width' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline-width' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.outline-width/replaced__generic": {
@@ -28774,14 +28774,14 @@
     "css.outline/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.outline/page__outline-width-outline-style-outline-color": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'outline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'outline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.outline/replaced__generic": {
@@ -28923,20 +28923,20 @@
     "css.overflow-anchor/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-anchor' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-anchor' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-anchor/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-anchor' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-anchor' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-anchor/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-anchor' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-anchor' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -29215,39 +29215,39 @@
     "css.overflow-block/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-block/page__clip": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-block/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-block/page__hidden": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-block/page__scroll": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-block/page__visible": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-block/replaced__auto": {
@@ -29505,14 +29505,14 @@
     "css.overflow-clip-margin-block-end/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-block-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-block-end/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-block-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-block-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -29715,14 +29715,14 @@
     "css.overflow-clip-margin-block-start/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-block-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-block-start/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-block-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-block-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -30035,14 +30035,14 @@
     "css.overflow-clip-margin-block/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-block/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -30257,14 +30257,14 @@
     "css.overflow-clip-margin-bottom/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-bottom' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-bottom' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-bottom/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-bottom' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-bottom' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -30467,14 +30467,14 @@
     "css.overflow-clip-margin-inline-end/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-inline-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-inline-end/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-inline-end' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-inline-end' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -30677,14 +30677,14 @@
     "css.overflow-clip-margin-inline-start/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-inline-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-inline-start/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-inline-start' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-inline-start' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -30997,14 +30997,14 @@
     "css.overflow-clip-margin-inline/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-inline/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -31219,14 +31219,14 @@
     "css.overflow-clip-margin-left/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-left/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-left' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-left' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -31429,14 +31429,14 @@
     "css.overflow-clip-margin-right/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-right' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-right/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-right' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-right' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -31639,14 +31639,14 @@
     "css.overflow-clip-margin-top/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-top' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-top' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin-top/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin-top' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin-top' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -31851,14 +31851,14 @@
     "css.overflow-clip-margin/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-clip-margin/page__visual-box-length": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-clip-margin' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-clip-margin' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -32128,39 +32128,39 @@
     "css.overflow-inline/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-inline/page__clip": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-inline/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-inline/page__hidden": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-inline/page__scroll": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-inline/page__visible": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-inline/replaced__auto": {
@@ -32383,26 +32383,26 @@
     "css.overflow-wrap/page__anywhere": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-wrap/page__break-word": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-wrap/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-wrap/page__normal": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-wrap' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -32686,39 +32686,39 @@
     "css.overflow-x/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-x/page__clip": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-x/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-x/page__hidden": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-x/page__scroll": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-x/page__visible": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -33043,39 +33043,39 @@
     "css.overflow-y/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-y/page__clip": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-y/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow-y/page__hidden": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-y/page__scroll": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overflow-y/page__visible": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -33258,14 +33258,14 @@
     "css.overflow/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overflow/page__overflow-block-1-2": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overflow' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overflow' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -33420,20 +33420,20 @@
     "css.overlay/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overlay' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overlay' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overlay/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overlay' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overlay' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overlay/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overlay' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overlay' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overlay/replaced__auto": {
@@ -33627,33 +33627,33 @@
     "css.overscroll-behavior-block/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-behavior-block/page__chain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior-block/page__contain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior-block/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-behavior-block/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-block' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -33860,33 +33860,33 @@
     "css.overscroll-behavior-inline/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-behavior-inline/page__chain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior-inline/page__contain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior-inline/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-behavior-inline/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-inline' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -34093,33 +34093,33 @@
     "css.overscroll-behavior-x/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-behavior-x/page__chain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior-x/page__contain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior-x/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-behavior-x/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-x' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -34326,33 +34326,33 @@
     "css.overscroll-behavior-y/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-behavior-y/page__chain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior-y/page__contain": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior-y/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-behavior-y/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior-y' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -34487,13 +34487,13 @@
     "css.overscroll-behavior/page__contain-none-auto-chain-1-2": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-behavior/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-behavior' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-behavior' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -34696,33 +34696,33 @@
     "css.overscroll-container-type/page__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-container-type/page__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-container-type/page__none": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.overscroll-container-type/page__overlay": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-container-type/page__push": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margin and margin-top/right/bottom/left are.",
+      "message": "CSS property 'overscroll-container-type' is not supported in @page; only size, margins, paddings and background-color are.",
       "inert": true
     },
     "css.overscroll-container-type/replaced__auto": {
