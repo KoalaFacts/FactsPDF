@@ -18872,148 +18872,92 @@
       "inert": true
     },
     "css.text-emphasis-color/flex-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/grid-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inherited__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__color__11223344": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inline__color__c02040": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inline__color__hsl-210-70-45": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inline__color__rgb-30-120-210": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/inline__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/inline__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'text-emphasis-color: #c02040' after var() substitution: text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/list-item__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/overridden__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/page-break__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/page__color": {
       "outcome": "refused",
@@ -19029,30 +18973,20 @@
       "blocked": "FPDF1201"
     },
     "css.text-emphasis-color/replaced__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-color/table-cell__color": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-emphasis-color/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-emphasis-color supports only currentcolor: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-emphasis-position/flex-item__generic": {
       "outcome": "refused",

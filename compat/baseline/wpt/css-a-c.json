@@ -1602,7 +1602,7 @@
     "wpt/css/css-backgrounds/background-clip/clip-text-text-emphasis.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values."
+      "message": "background-clip supports border-box, padding-box and content-box; 'text' is not rendered."
     },
     "wpt/css/css-backgrounds/background-clip/clip-text-transform.html": {
       "outcome": "refused",

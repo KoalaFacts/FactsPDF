@@ -1765,7 +1765,7 @@
     "wpt/html/semantics/permission-element/geolocation-element/inherited-css-tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true
     },
     "wpt/html/semantics/permission-element/geolocation-element/permission-element-with-comment.tentative.html": {
@@ -1822,7 +1822,7 @@
     "wpt/html/semantics/permission-element/inherited-css.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true
     },
     "wpt/html/semantics/permission-element/install/border-radius-different.tentative.html": {
@@ -1851,7 +1851,7 @@
     "wpt/html/semantics/permission-element/install/inherited-css.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-emphasis supports only none: the report renderer does not implement other values.",
+      "message": "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.",
       "inert": true
     },
     "wpt/html/semantics/permission-element/install/install-element-with-comment.tentative.html": {

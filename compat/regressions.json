@@ -1,4 +1,19 @@
 {
+  "wpt/css/css-text-decor/text-emphasis-punctuation-1.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
+  },
+  "wpt/css/css-text/letter-spacing/letter-spacing-211.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
+  },
+  "wpt/css/selectors/text-emphasis-visited-inheritance.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
+  },
   "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__sesame": {
     "from": "refused",
     "to": "differs",
