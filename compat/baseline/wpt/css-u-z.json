@@ -3760,8 +3760,8 @@
     },
     "wpt/css/css-viewport/zoom/text-stroke-width.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported."
+      "code": "FPDF1202",
+      "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/text-underline-offset.html": {
       "outcome": "refused",
