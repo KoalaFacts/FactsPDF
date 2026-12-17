@@ -3,5 +3,10 @@
     "from": "refused",
     "to": "differs",
     "reason": "text-stroke now paints the stroked glyph outline; the thin coloured-stroke antialiasing still differs slightly from Chromium"
+  },
+  "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__sesame": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "text-emphasis now renders the sesame mark using the font's .notdef tofu; sharp rectangle antialiasing differs slightly from Chromium on the two-line block while all other emphasis marks match"
   }
 }

@@ -160,10 +160,6 @@ public sealed class InitialValueNoOpTests
     [TestCase("font-variant-emoji:text")]
     [TestCase("font-palette:dark")]
     [TestCase("font-palette:--brand")]
-    [TestCase("text-emphasis:filled")]
-    [TestCase("text-emphasis:none red")]
-    [TestCase("text-emphasis-style:'x'")]
-    [TestCase("text-emphasis-style:open dot")]
     [TestCase("direction:rtl")]
     [TestCase("unicode-bidi:isolate")]
     [TestCase("unicode-bidi:bidi-override")]
@@ -273,7 +269,6 @@ public sealed class InitialValueNoOpTests
     [TestCase("offset-anchor:center")]
     [TestCase("initial-letter:3")]
     [TestCase("initial-letter:3 2")]
-    [TestCase("text-emphasis-color:red")]
     public void AnyOtherValueFailsWithoutOutput(string declaration)
     {
         foreach (var html in new[] { $"<p style=\"{declaration}\">A</p>", $"<style>.unused{{{declaration}}}</style><p>A</p>" })
