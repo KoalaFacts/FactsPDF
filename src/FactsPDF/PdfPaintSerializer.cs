@@ -288,6 +288,33 @@ internal static class PdfPaintSerializer
         if (edge.EffectiveWidth <= 0 || box.Width <= 0 || box.Height <= 0) return;
         var thickness = edge.EffectiveWidth;
         var (offsetX, offsetY) = BorderBands.OutlineOffsets(box.Style, box.Width, box.Height);
+        if (edge.Pattern == BorderPattern.Auto)
+        {
+            // Chrome's focus ring is fixed at two CSS-pixel strokes around a three-pixel radius,
+            // independent of outline-width: a white halo on the border box and a #currentColor stroke
+            // one CSS pixel inside it. The lower layer is always opaque white for contrast.
+            var autoInk = edge.Color ?? box.TextColor;
+            if (autoInk.IsInvisible) return;
+            var widthPx = 2 * 0.75;
+            var radius = Math.Min(3 * 0.75, Math.Min(box.Width, box.Height) / 2);
+            var white = new Rgb(1, 1, 1);
+            var x = box.X - offsetX;
+            var y = pageHeight - box.Top - box.Height - offsetY;
+            output.Append("q ").AppendInvariant(widthPx, Number).Append(" w 0 J 0 j 4 M ")
+                .AppendInvariant(white.R, Number).Append(' ').AppendInvariant(white.G, Number).Append(' ').AppendInvariant(white.B, Number).Append(" RG ");
+            RoundedPath(output, x, y, box.Width, box.Height, radius, radius, radius, radius);
+            output.Append("S Q\n");
+            alpha.BeginPaint(output, autoInk).AppendInvariant(widthPx, Number).Append(" w 0 J 0 j 4 M ")
+                .AppendInvariant(autoInk.R, Number).Append(' ').AppendInvariant(autoInk.G, Number).Append(' ').AppendInvariant(autoInk.B, Number).Append(" RG ");
+            var inset = 0.75;
+            var darkRadius = Math.Min(radius, Math.Min(box.Width - 2 * inset, box.Height - 2 * inset) / 2);
+            RoundedPath(output, x + inset, y + inset, box.Width - 2 * inset, box.Height - 2 * inset,
+                darkRadius, darkRadius, darkRadius, darkRadius);
+            output.Append("S Q\n");
+            if (output.Length > maxOutputBytes)
+                throw new FactsPdfException("FPDF1401", "PDF outline content exceeds MaxOutputBytes.", box.SourceOffset);
+            return;
+        }
         // Chrome paints a dashed, double, groove, ridge, inset or outset outline as those borders of the
         // outline box: the border box grown by the offset and the outline width.
         if (edge.Pattern is not (BorderPattern.Solid or BorderPattern.Dotted))

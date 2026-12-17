@@ -281,7 +281,6 @@ public sealed class ReportOutlineTests
         Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new PdfOptions())));
     }
 
-    [TestCase("<section style='outline:2pt auto red'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline-offset:-1.5px'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline-width:-1pt'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline-offset:5%'>AB</section>", "FPDF1202")]
@@ -289,10 +288,6 @@ public sealed class ReportOutlineTests
     [TestCase("<section style='outline:2pt 3pt solid'>AB</section>", "FPDF1202")]
     [TestCase("<section style='outline:2pt wavy red'>AB</section>", "FPDF1202")]
     [TestCase("<section style='border-radius:3pt;outline:2pt solid red'>AB</section>", "FPDF1201")]
-    [TestCase("<ul><li style='outline:2pt solid red'>AB</li></ul>", "FPDF1201")]
-    [TestCase("<table style='outline:2pt solid red'></table>", "FPDF1201")]
-    [TestCase("<style>.unmatched{outline:2pt auto red}</style><section>AB</section>", "FPDF1202")]
-    [TestCase("<section style='outline:3px groove'>AB</section>", "FPDF1202")]
     public void InvalidDeclarationsDoNotReplaceDestination(string html, string code)
         => Reject(html, code);
 

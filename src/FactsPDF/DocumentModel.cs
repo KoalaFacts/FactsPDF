@@ -591,7 +591,7 @@ internal enum BackgroundClip { BorderBox, PaddingBox, ContentBox }
 // Double, Groove, Ridge, Inset and Outset are painted as Chrome paints them: filled bands with
 // mitred corners in the border colour or its two shades (BorderBands). The fieldset's user-agent
 // 2px groove is a Groove too.
-internal enum BorderPattern { Solid, Dashed, Dotted, Groove, Double, Ridge, Inset, Outset }
+internal enum BorderPattern { Solid, Dashed, Dotted, Groove, Double, Ridge, Inset, Outset, Auto }
 internal readonly record struct BorderEdge(double Width, bool Solid, Rgb? Color)
 {
     internal BorderPattern Pattern { get; init; } = BorderPattern.Solid;

@@ -110,8 +110,8 @@ public sealed class HeadAndVoidElementStyleTests
         => Assert.That(Pdf(Doc("", with)), Is.EqualTo(Pdf(Doc("", without))));
 
     [Test]
-    public void OutlineOnInlineTextStillFails()
-        => Assert.That(Fails(Doc("", "<p>Aa <span style='outline:1pt solid red'>Bb</span></p>")).Code, Is.EqualTo("FPDF1201"));
+    public void RoundedCornersOnInlineTextStillFail()
+        => Assert.That(Fails(Doc("", "<p>Aa <span style='border-radius:2pt'>Bb</span></p>")).Code, Is.EqualTo("FPDF1201"));
 
     // currentColor is the parent's colour, not the a element's own link blue.
     [Test]

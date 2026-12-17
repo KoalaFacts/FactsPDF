@@ -182,7 +182,6 @@ public sealed class InlineBoxModelTests
     }
 
     [TestCase("<p>A<span style='border-radius:3pt'>B</span></p>")]
-    [TestCase("<p>A<span style='outline:1pt solid red'>B</span></p>")]
     [TestCase("<div style='display:flex'><span style='padding:2pt'>A</span></div>")]
     public void WhatIsNotLaidOutAsAnInlineBoxStillFails(string html)
     {

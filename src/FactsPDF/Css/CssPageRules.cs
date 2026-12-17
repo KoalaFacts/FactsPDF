@@ -41,6 +41,7 @@ internal sealed class CssPageRules
     private readonly CssDeclaration?[] margins = new CssDeclaration?[4];
     private readonly CssDeclaration?[] paddings = new CssDeclaration?[4];
     private CssDeclaration? background;
+    private CssDeclaration? outlineStyle;
     // The six margin boxes of each page selector: @page, :first, :left and :right (Selector). A page's
     // box cascades over the selectors that match it by importance, then specificity (:first above
     // :left/:right above none, CSS Paged Media 3 section 4.2), then source order.
@@ -122,6 +123,19 @@ internal sealed class CssPageRules
                         if (CssVariables.ContainsVar(declaration.Values))
                             throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page declarations.", declaration.Span.Start);
                         if (!SingleInherit(declaration)) paddingNodes.Add(declaration);
+                    }
+                    else if (name == "outline-style")
+                    {
+                        if (selector != Base)
+                            throw new FactsPdfException("FPDF1204",
+                                "'outline-style' in a page selector rule would give pages different outlines, which is not supported; set it in @page without a selector.",
+                                declaration.Span.Start);
+                        var order = budget.Declaration(declaration.Span.Start);
+                        var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
+                        var style = compiled.FirstOrDefault(d => d.Property == CssProperty.OutlineStyle)
+                            ?? throw new FactsPdfException("FPDF1202", "@page outline-style needs a line style.", declaration.Span.Start);
+                        if (outlineStyle is not { } current || Wins(style.Important, order, current.Important, current.Order))
+                            outlineStyle = style;
                     }
                     else if (name == "background-color")
                     {
@@ -439,6 +453,14 @@ internal sealed class CssPageRules
                 _ => InlineCss.Color(backgroundValue, declaredBackground.Offset)
             };
         }
+        var pageOutlineAuto = false;
+        if (outlineStyle is { Value: var pageOutlineValue })
+        {
+            if (pageOutlineValue == "auto") pageOutlineAuto = true;
+            else if (pageOutlineValue is not ("none" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"))
+                throw new FactsPdfException("FPDF1202",
+                    "@page outline-style supports auto (Chrome's focus ring), none and CSS-wide keywords.", outlineStyle.Offset);
+        }
         options = options with
         {
             PageWidth = width,
@@ -446,6 +468,7 @@ internal sealed class CssPageRules
             Margin = uniform ? sides[0] : options.Margin,
             SideMargins = uniform ? null : new PageMargins(sides[0], sides[1], sides[2], sides[3]),
             PageBackground = pageBackground,
+            PageOutlineAuto = pageOutlineAuto,
         };
 
         // Page 1 is a right page (left-to-right progression), so it takes @page, :right and :first;

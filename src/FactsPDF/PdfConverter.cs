@@ -108,18 +108,31 @@ internal static class PdfConverter
         // The root background is the canvas: Chrome prints it over the page content area, clipping
         // it at the page margins. Opaque white paints nothing visible on paper, so it adds no command.
         // On the dark scheme the canvas is #121212 unless the root paints its own (even white).
-        if (options.PageBackground is { IsInvisible: false } pageInk)
-        {
-            var pageSheet = BoxStyle.Initial with { BackgroundColor = pageInk };
-            foreach (var page in pages)
-                page.InsertBackdrop(new PaintedBox(0, 0, options.PageWidth, options.PageHeight, pageSheet, pageInk, int.MinValue));
-        }
         Rgb? paintedCanvas = document.CanvasColor is { IsInvisible: false } own ? own : document.Dark ? new Rgb(18 / 255d, 18 / 255d, 18 / 255d) : null;
         if (paintedCanvas is { } canvas && (document.Dark || canvas != new Rgb(1, 1, 1)))
         {
             var sheet = BoxStyle.Initial with { BackgroundColor = canvas };
             foreach (var page in pages)
                 page.InsertBackdrop(new PaintedBox(options.MarginLeft, options.MarginTop, options.ContentWidth, options.ContentHeight, sheet, canvas, int.MinValue));
+        }
+        if (options.PageBackground is { IsInvisible: false } pageInk)
+        {
+            // Inserted after the root canvas so it sits behind it: same-order backdrops paint in list order.
+            var pageSheet = BoxStyle.Initial with { BackgroundColor = pageInk };
+            foreach (var page in pages)
+                page.InsertBackdrop(new PaintedBox(0, 0, options.PageWidth, options.PageHeight, pageSheet, pageInk, int.MinValue));
+        }
+        if (options.PageOutlineAuto)
+        {
+            var black = new Rgb(0, 0, 0);
+            var outlineStyle = BoxStyle.Initial with
+            {
+                Outline = new BorderEdge(2.25, true, black) { Pattern = BorderPattern.Auto }
+            };
+            foreach (var page in pages)
+                page.InsertBackdrop(new PaintedBox(options.MarginLeft - 0.75, options.MarginTop - 0.75,
+                    options.ContentWidth + 1.5, options.ContentHeight + 2.25,
+                    outlineStyle, black, int.MinValue + 1));
         }
         long displayCommands = 0;
         foreach (var page in pages)

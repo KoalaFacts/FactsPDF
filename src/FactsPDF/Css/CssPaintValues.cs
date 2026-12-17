@@ -89,14 +89,13 @@ internal static class CssPaintValues
         "ridge" => BorderPattern.Ridge,
         "inset" => BorderPattern.Inset,
         "outset" => BorderPattern.Outset,
-        "auto" => throw new FactsPdfException("FPDF1202",
-            "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset.", offset),
+        "auto" => BorderPattern.Auto,
         _ => throw new FactsPdfException("FPDF1202",
-            "outline-style takes none, solid, dashed, dotted, double, groove, ridge, inset or outset.", offset)
+            "outline-style takes auto, none, solid, dashed, dotted, double, groove, ridge, inset or outset.", offset)
     };
 
     // Whether a keyword is an outline line style the outline shorthand takes.
-    internal static bool IsOutlineStyle(string value) => value is "none" or "solid" or "dashed" or "dotted"
+    internal static bool IsOutlineStyle(string value) => value is "auto" or "none" or "solid" or "dashed" or "dotted"
         or "double" or "groove" or "ridge" or "inset" or "outset";
 
     private const double PointsPerPixel = 0.75;

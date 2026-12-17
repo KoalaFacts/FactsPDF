@@ -150,7 +150,7 @@ public sealed class NonStrictCssTests
     [TestCase("p{display:var(--missing)}")]
     [TestCase(":root{--d:flex}p{display:var(--d)}")]
     [TestCase("", "<style media='(prefers-reduced-data:reduce)'>p{color:red}</style><p>x</p>", Description = "style media with an unmodelled feature")]
-    [TestCase("span{outline:1pt solid red}", "<p><span>x</span></p>")]
+    [TestCase("span{border-radius:2pt}", "<p><span>x</span></p>")]
     public void ValidButUnsupportedCssFailsInBothModes(string css, string? body = null)
     {
         var html = body is null ? Document(css) : Document(css, body);

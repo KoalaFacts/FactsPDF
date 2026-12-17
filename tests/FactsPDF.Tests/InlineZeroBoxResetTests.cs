@@ -60,9 +60,8 @@ public sealed class InlineZeroBoxResetTests
         Assert.That(Pdf(Doc("a{background-color:transparent;color:#c00}")), Is.EqualTo(Pdf(Doc("a{color:#c00}"))));
     }
 
-    // The error points at the declaration (border-radius) or at the outline-style value it expands to.
+    // The error points at the unsupported border-radius declaration.
     [TestCase("span{border-radius:3pt}", "border-radius")]
-    [TestCase("a{outline:1pt solid red}", "solid")]
     public void InlineBoxValuesThatWouldRenderStillFailWithoutOutput(string css, string at)
     {
         var html = Doc(css);
