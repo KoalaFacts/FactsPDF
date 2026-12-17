@@ -4555,8 +4555,8 @@
     },
     "wpt/css/css-borders/border-shape/border-shape-outline-auto-forms.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-shape' is not supported."
     },
     "wpt/css/css-borders/border-shape/border-shape-outline-dashed.html": {
       "outcome": "refused",
@@ -9171,7 +9171,7 @@
     "wpt/css/css-break/ink-overflow-001-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
+      "message": "box-shadow is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-break/ink-overflow-002.html": {
       "outcome": "refused",
