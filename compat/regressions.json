@@ -1,22 +1,42 @@
 {
-  "wpt/css/css-text-decor/text-emphasis-punctuation-1.html": {
+  "css.scale/block__number-percentage__4": {
     "from": "refused",
     "to": "differs",
-    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
+    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
   },
-  "wpt/css/css-text/letter-spacing/letter-spacing-211.html": {
+  "css.translate/flex-item__length-percentage-length-percentage-length": {
     "from": "refused",
     "to": "differs",
-    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
+    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
   },
-  "wpt/css/selectors/text-emphasis-visited-inheritance.html": {
+  "css.translate/grid-item__length-percentage-length-percentage-length": {
     "from": "refused",
     "to": "differs",
-    "reason": "text-emphasis now paints marks instead of refusing; residual emphasis positioning and antialiasing differs on these WPT pages."
+    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
   },
-  "css.text-emphasis/block__text-emphasis-style-text-emphasis-color__sesame": {
+  "css.translate/inherited__length-percentage-length-percentage-length": {
     "from": "refused",
     "to": "differs",
-    "reason": "text-emphasis now renders the sesame mark using the font's .notdef tofu; sharp rectangle antialiasing differs slightly from Chromium on the two-line block while all other emphasis marks match"
+    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
+  },
+  "css.translate/page-break__length-percentage-length-percentage-length": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "translate/scale now apply instead of refusing; transform layer rasterization or host restrictions still differ on these cases."
+  },
+  "wpt/css/css-transforms/translate/translate-and-transform-attribute-in-svg.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "translate/scale now apply instead of refusing; residual transform rasterization or layout differs on this WPT page."
+  },
+  "wpt/css/css-transforms/translate/translate-and-transform-css-property-in-svg.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "translate/scale now apply instead of refusing; residual transform rasterization or layout differs on this WPT page."
+  },
+  "wpt/css/css-transforms/translate/translate-in-svg.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "translate/scale now apply instead of refusing; residual transform rasterization or layout differs on this WPT page."
   }
 }

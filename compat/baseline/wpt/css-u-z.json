@@ -3767,7 +3767,7 @@
     "wpt/css/css-viewport/zoom/translate.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/vertical-align.html": {
       "outcome": "refused",
