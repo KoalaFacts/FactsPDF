@@ -49,6 +49,9 @@ internal readonly record struct InlineVerticalAlign(InlineAlignKind Kind, double
     }
 }
 internal enum TextTransform { None, Uppercase, Lowercase, Capitalize }
+
+// CSS font-variant-caps: Chrome synthesises small capitals for these faces at 11/16 of the font size.
+internal enum FontVariantCaps { Normal, SmallCaps, AllSmallCaps, PetiteCaps, AllPetiteCaps, Unicase, TitlingCaps }
 internal enum TextVisibility : byte { Visible, Hidden, Collapse }
 /// <summary>
 /// The font-size keyword a size derives from (Blink's FontDescription::KeywordSize): an absolute-size
@@ -184,6 +187,7 @@ internal sealed record TextStyle
     public double WordSpacing { get; set; }
     // text-justify: auto and inter-word justify at spaces; none leaves ragged; inter-character spreads all glyphs.
     public TextJustifyKind TextJustify { get; set; }
+    public FontVariantCaps FontVariantCaps { get; set; }
     public TextShadow[]? TextShadows { get; set; }
     // Inline text background rectangle painted behind a run (::first-letter / ::first-line / ::details-content).
     public Rgb? TextBackground { get; set; }

@@ -18974,9 +18974,7 @@
       "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/CSS2/normal-flow/block-in-inline-first-line-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/normal-flow/block-in-inline-first-line-002.html": {
       "outcome": "differs"
@@ -26479,8 +26477,8 @@
     },
     "wpt/css/CSS2/selectors/first-letter-abspos.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/CSS2/selectors/first-letter-nested-001.xht": {
       "outcome": "refused",

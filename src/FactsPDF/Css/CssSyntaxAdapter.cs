@@ -137,6 +137,43 @@ internal static class CssSyntaxAdapter
                 // env(name, fallback): desktop print has no safe-area or viewport-segment environment
                 // values, so Chrome uses the fallback. Substitute it before length/colour validation.
                 if (HasEnv(node.Values)) node = SubstituteEnv(node);
+                // font-variant: the supported subset maps onto font-variant-caps; common-ligatures is
+                // the shaping default and normal resets caps. Other font-variant features fail explicitly.
+                if (name == "font-variant")
+                {
+                    var words = new List<string>();
+                    var badVariant = false;
+                    foreach (var component in node.Values)
+                    {
+                        if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+                        if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } variant })
+                            words.Add(variant.Value.ToLowerInvariant());
+                        else { badVariant = true; break; }
+                    }
+                    string? caps = null;
+                    var valid = !badVariant && words.Count > 0;
+                    foreach (var word in words)
+                    {
+                        if (word is "small-caps" or "all-small-caps" or "petite-caps" or "all-petite-caps" or "unicase" or "titling-caps")
+                        {
+                            if (caps is not null) { valid = false; break; }
+                            caps = word;
+                        }
+                        else if (word == "common-ligatures") continue;
+                        else if (word is "normal" or "inherit" or "initial" or "unset" or "revert" or "revert-layer")
+                        {
+                            if (words.Count != 1) { valid = false; break; }
+                            caps = word;
+                        }
+                        else { valid = false; break; }
+                    }
+                    if (!valid) throw new FactsPdfException("FPDF1202",
+                        "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.", node.Span.Start);
+                    if (caps == "revert-layer") budget.UsesRevertLayer = true;
+                    output.Add(CssDeclaration.Create(CssProperty.FontVariantCaps, name, caps ?? "normal", node.Important,
+                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    continue;
+                }
                 // Properties the report renderer does not implement, declared at the one value it
                 // already lays out (position: static, float: none, opacity: 1, ...): the declaration
                 // changes nothing, so it is validated and dropped. Every other value, including any
@@ -198,6 +235,28 @@ internal static class CssSyntaxAdapter
                     budget.UsesVariables = true;
                     output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
                         budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
+                    continue;
+                }
+                if (name == "font-variant-caps")
+                {
+                    string? keyword = null;
+                    foreach (var component in node.Values)
+                        if (component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace })
+                        {
+                            if (keyword is not null || component is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word })
+                                throw new FactsPdfException("FPDF1202",
+                                    "font-variant-caps supports normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps or a CSS-wide keyword.",
+                                    component.Span.Start);
+                            keyword = word.Value.ToLowerInvariant();
+                        }
+                    if (keyword is null || keyword is not ("normal" or "small-caps" or "all-small-caps" or "petite-caps" or "all-petite-caps" or "unicase" or "titling-caps")
+                        && !(keyword is not null && Wide(keyword)))
+                        throw new FactsPdfException("FPDF1202",
+                            "font-variant-caps supports normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps or a CSS-wide keyword.",
+                            node.Span.Start);
+                    if (keyword == "revert-layer") budget.UsesRevertLayer = true;
+                    output.Add(CssDeclaration.Create(property, name, keyword!, node.Important,
+                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
                     continue;
                 }
                 if (name == "text-shadow")
@@ -1394,7 +1453,7 @@ internal static class CssSyntaxAdapter
         // The remaining font-variant longhands and the font-variant shorthand at normal
         // (email and print templates reset them) ask for no small caps, East Asian forms,
         // alternates or sub/superscript glyphs, which the renderer never substitutes.
-        "font-variant" or "font-variant-caps" or "font-variant-east-asian"
+        "font-variant" or "font-variant-east-asian"
             or "font-variant-alternates" or "font-variant-position" => "normal",
         // Font language, emoji and colour-palette selection at normal (the font's own default)
         // and no emphasis marks: the renderer applies no language-specific glyph forms, emoji
@@ -1572,7 +1631,7 @@ internal static class CssSyntaxAdapter
     private static readonly string[] AllProperties =
     [
         "position", "top", "right", "bottom", "left", "z-index",
-        "font-size", "font-weight", "font-style", "font-stretch", "font-family", "font-synthesis-weight", "font-synthesis-style", "font-kerning", "text-rendering", "color", "line-height", "text-align", "text-align-last",
+        "font-size", "font-weight", "font-style", "font-stretch", "font-variant-caps", "font-family", "font-synthesis-weight", "font-synthesis-style", "font-kerning", "text-rendering", "color", "line-height", "text-align", "text-align-last",
         "border-collapse", "border-spacing", "caption-side", "empty-cells", "orphans", "widows", "white-space", "overflow-wrap", "word-break", "text-indent",
         "letter-spacing", "word-spacing", "text-transform", "hyphens", "display", "content", "quotes", "flex-direction",
         "flex-wrap", "justify-content", "align-items", "align-self", "align-content", "flex-grow", "flex-shrink", "flex-basis",
@@ -2462,7 +2521,7 @@ internal static class CssSyntaxAdapter
     {
         "font-size" => CssProperty.FontSize, "color" => CssProperty.Color, "-webkit-text-fill-color" => CssProperty.TextFillColor,
         "font-weight" => CssProperty.FontWeight, "font-style" => CssProperty.FontStyle,
-        "font-stretch" => CssProperty.FontStretch, "font-family" => CssProperty.FontFamily,
+        "font-stretch" => CssProperty.FontStretch, "font-variant-caps" => CssProperty.FontVariantCaps, "font-family" => CssProperty.FontFamily,
         "font-synthesis-weight" or "font-synthesis" => CssProperty.FontSynthesisWeight, "font-synthesis-style" => CssProperty.FontSynthesisStyle,
         "font-kerning" => CssProperty.FontKerning, "text-rendering" => CssProperty.TextRendering,
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,

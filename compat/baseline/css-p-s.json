@@ -24653,9 +24653,7 @@
       "inert": true
     },
     "css.scroll-padding-block-end/block__length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-block-end supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-block-end/block__length-percentage__2mm": {
@@ -24679,9 +24677,7 @@
       "inert": true
     },
     "css.scroll-padding-block-end/block__length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-block-end supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-block-end/block__length-percentage__2vh": {
@@ -24909,9 +24905,7 @@
       "inert": true
     },
     "css.scroll-padding-block-start/block__length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-block-start supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-block-start/block__length-percentage__2mm": {
@@ -24935,9 +24929,7 @@
       "inert": true
     },
     "css.scroll-padding-block-start/block__length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-block-start supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-block-start/block__length-percentage__2vh": {
@@ -25306,9 +25298,7 @@
       "inert": true
     },
     "css.scroll-padding-bottom/block__length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-bottom supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-bottom/block__length-percentage__2mm": {
@@ -25332,9 +25322,7 @@
       "inert": true
     },
     "css.scroll-padding-bottom/block__length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-bottom supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-bottom/block__length-percentage__2vh": {
@@ -25562,9 +25550,7 @@
       "inert": true
     },
     "css.scroll-padding-inline-end/block__length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-inline-end supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-inline-end/block__length-percentage__2mm": {
@@ -25588,9 +25574,7 @@
       "inert": true
     },
     "css.scroll-padding-inline-end/block__length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-inline-end supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-inline-end/block__length-percentage__2vh": {
@@ -25818,9 +25802,7 @@
       "inert": true
     },
     "css.scroll-padding-inline-start/block__length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-inline-start supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-inline-start/block__length-percentage__2mm": {
@@ -25844,9 +25826,7 @@
       "inert": true
     },
     "css.scroll-padding-inline-start/block__length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-inline-start supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-inline-start/block__length-percentage__2vh": {
@@ -26215,9 +26195,7 @@
       "inert": true
     },
     "css.scroll-padding-left/block__length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-left supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-left/block__length-percentage__2mm": {
@@ -26241,9 +26219,7 @@
       "inert": true
     },
     "css.scroll-padding-left/block__length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-left supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-left/block__length-percentage__2vh": {
@@ -26471,9 +26447,7 @@
       "inert": true
     },
     "css.scroll-padding-right/block__length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-right supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-right/block__length-percentage__2mm": {
@@ -26497,9 +26471,7 @@
       "inert": true
     },
     "css.scroll-padding-right/block__length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-right supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-right/block__length-percentage__2vh": {
@@ -26727,9 +26699,7 @@
       "inert": true
     },
     "css.scroll-padding-top/block__length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-top supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-top/block__length-percentage__2mm": {
@@ -26753,9 +26723,7 @@
       "inert": true
     },
     "css.scroll-padding-top/block__length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scroll-padding-top supports only one of auto or a non-negative length or percentage: it does not change the PDF page, so the declaration is validated and dropped.",
+      "outcome": "same",
       "inert": true
     },
     "css.scroll-padding-top/block__length-percentage__2vh": {

@@ -182,7 +182,7 @@
     "wpt/css/css-shapes/shape-functions/polygon-function-rounding-clamp.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "message": "clip-path lengths need a length or percentage."
     },
     "wpt/css/css-shapes/shape-outside/assorted/float-retry-push-circle.html": {
       "outcome": "refused",
@@ -5766,12 +5766,12 @@
     "wpt/css/css-text-decor/text-shadow/basic-opacity-near-zero.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "text-shadow supports lengths and colours only."
     },
     "wpt/css/css-text-decor/text-shadow/basic-opacity-zero.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "text-shadow supports lengths and colours only."
     },
     "wpt/css/css-text-decor/text-shadow/basic-opacity.html": {
       "outcome": "refused",
@@ -5786,7 +5786,7 @@
     "wpt/css/css-text-decor/text-shadow/blur.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "A blurred text-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
     },
     "wpt/css/css-text-decor/text-shadow/color-inherit.html": {
       "outcome": "refused",
@@ -5796,17 +5796,17 @@
     "wpt/css/css-text-decor/text-shadow/color-parserorder.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "A blurred text-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
     },
     "wpt/css/css-text-decor/text-shadow/currentcolor.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "A blurred text-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
     },
     "wpt/css/css-text-decor/text-shadow/decorations-multiple-zorder.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
     },
     "wpt/css/css-text-decor/text-shadow/lineoverflow.html": {
       "outcome": "refused",
@@ -5821,17 +5821,17 @@
     "wpt/css/css-text-decor/text-shadow/overflow-not-scrollable-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "A blurred text-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
     },
     "wpt/css/css-text-decor/text-shadow/overflow-not-scrollable-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "A blurred text-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
     },
     "wpt/css/css-text-decor/text-shadow/padding-decoration.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "A blurred text-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
     },
     "wpt/css/css-text-decor/text-shadow/quirks-decor-noblur.html": {
       "outcome": "refused",
@@ -5850,28 +5850,28 @@
     },
     "wpt/css/css-text-decor/text-shadow/svg-fill-none.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "SVG element 'text' is not supported."
     },
     "wpt/css/css-text-decor/text-shadow/svg-fill-opacity.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "SVG element 'text' is not supported."
     },
     "wpt/css/css-text-decor/text-shadow/svg-stroke-dasharray.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "SVG element 'text' is not supported."
     },
     "wpt/css/css-text-decor/text-shadow/svg-stroke.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "SVG element 'text' is not supported."
     },
     "wpt/css/css-text-decor/text-shadow/text-shadow-emoji-transparent.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "code": "FPDF1305",
+      "message": "U+1F44D needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text-decor/text-shadow/textindent.html": {
       "outcome": "refused",
@@ -6367,7 +6367,7 @@
     "wpt/css/css-text/hyphens/shy-styling-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "A blurred text-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
     },
     "wpt/css/css-text/i18n/css3-text-line-break-opclns-001.html": {
       "outcome": "same"
@@ -7115,8 +7115,8 @@
     },
     "wpt/css/css-text/letter-spacing/letter-spacing-percent-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "This length requires pt, px, mm, cm, in, pc, or q units."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+3044."
     },
     "wpt/css/css-text/letter-spacing/letter-spacing-trim-start-001.html": {
       "outcome": "refused",
@@ -9359,7 +9359,7 @@
     "wpt/css/css-text/text-indent/text-indent-tab-positions-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length."
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-text/text-indent/text-indent-text-align-end.html": {
       "outcome": "same"
@@ -9705,18 +9705,18 @@
     },
     "wpt/css/css-text/text-transform/text-transform-shaping-001.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-text/text-transform/text-transform-shaping-002.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-text/text-transform/text-transform-shaping-003.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-text/text-transform/text-transform-tailoring-001.html": {
       "outcome": "differs"
@@ -11100,9 +11100,7 @@
       "outcome": "same"
     },
     "wpt/css/css-text/white-space/tab-stop-threshold-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "tab-size supports only a non-negative number or length."
+      "outcome": "same"
     },
     "wpt/css/css-text/white-space/text-wrap-balance-002.html": {
       "outcome": "refused",
@@ -12566,9 +12564,7 @@
       "message": "CSS property 'word-space-transform' is not supported."
     },
     "wpt/css/css-text/word-spacing/word-spacing-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "This length requires pt, px, mm, cm, in, pc, or q units."
+      "outcome": "differs"
     },
     "wpt/css/css-text/word-spacing/word-spacing-002.html": {
       "outcome": "refused",
@@ -12593,8 +12589,8 @@
     },
     "wpt/css/css-text/word-spacing/word-spacing-percent-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "This length requires pt, px, mm, cm, in, pc, or q units."
+      "code": "FPDF1504",
+      "message": "No supplied font contains U+3044."
     },
     "wpt/css/css-text/wrap-inside/wrap-inside-auto.html": {
       "outcome": "refused",
@@ -16106,28 +16102,28 @@
     },
     "wpt/css/selectors/first-letter-flag-001.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1305",
+      "message": "U+1F1EC needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/selectors/first-line-bidi-001.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/selectors/first-line-bidi-002.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/selectors/floating-first-letter-05d0.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/selectors/floating-first-letter-feff.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/selectors/has-style-sharing-001.html": {
       "outcome": "same"
@@ -16197,9 +16193,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/selectors/is-where-pseudo-elements.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/css/selectors/is-where-visited.html": {
       "outcome": "differs"

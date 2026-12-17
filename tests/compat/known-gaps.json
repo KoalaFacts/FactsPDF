@@ -379,16 +379,6 @@
     "code": "FPDF1302",
     "reason": "Flex items that overflow their line with justify-content space-around or space-evenly are not supported."
   },
-  "css.letter-spacing/spacing-neg": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "letter-spacing must be from 0pt to 1000pt."
-  },
-  "css.letter-spacing/spacing-pct": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "This length requires pt, px, mm, cm, in, pc, or q units."
-  },
   "css.list-style/list-style-image": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -945,11 +935,6 @@
     "outcome": "refused",
     "code": "FPDF1202",
     "reason": "Report display supports only block, flex, grid and none."
-  },
-  "selector.pseudo-element/first-line": {
-    "outcome": "refused",
-    "code": "FPDF1203",
-    "reason": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
   },
   "text.font-shaping/arabic": {
     "outcome": "refused",

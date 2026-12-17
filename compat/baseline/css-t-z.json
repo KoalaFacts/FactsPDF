@@ -10688,9 +10688,7 @@
       "inert": true
     },
     "css.-webkit-transform-origin/block__left-center-right-top-bottom-length-percentage__2lh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-transform-origin/block__left-center-right-top-bottom-length-percentage__2mm": {
@@ -10714,9 +10712,7 @@
       "inert": true
     },
     "css.-webkit-transform-origin/block__left-center-right-top-bottom-length-percentage__2rlh": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-transform-origin/block__left-center-right-top-bottom-length-percentage__2vh": {

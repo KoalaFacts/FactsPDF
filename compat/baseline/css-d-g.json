@@ -13832,14 +13832,10 @@
       "inert": true
     },
     "css.font-variant-caps/block__all-petite-caps__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/block__all-small-caps__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/block__generic__inherit": {
       "outcome": "same",
@@ -13870,35 +13866,23 @@
       "inert": true
     },
     "css.font-variant-caps/block__petite-caps__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/block__small-caps__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/block__titling-caps__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/block__unicase__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/flex-item__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/flex-item__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/flex-item__generic": {
       "outcome": "same",
@@ -13909,35 +13893,23 @@
       "inert": true
     },
     "css.font-variant-caps/flex-item__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/flex-item__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/flex-item__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/flex-item__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/grid-item__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/grid-item__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/grid-item__generic": {
       "outcome": "same",
@@ -13948,35 +13920,23 @@
       "inert": true
     },
     "css.font-variant-caps/grid-item__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/grid-item__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/grid-item__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/grid-item__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inherited__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inherited__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inherited__generic": {
       "outcome": "same",
@@ -13987,35 +13947,23 @@
       "inert": true
     },
     "css.font-variant-caps/inherited__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inherited__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inherited__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/inherited__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inline__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inline__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inline__generic": {
       "outcome": "same",
@@ -14026,35 +13974,23 @@
       "inert": true
     },
     "css.font-variant-caps/inline__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inline__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/inline__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/inline__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/list-item__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/list-item__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/list-item__generic": {
       "outcome": "same",
@@ -14065,35 +14001,23 @@
       "inert": true
     },
     "css.font-variant-caps/list-item__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/list-item__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/list-item__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/list-item__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/overridden__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/overridden__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/overridden__generic": {
       "outcome": "same",
@@ -14104,35 +14028,23 @@
       "inert": true
     },
     "css.font-variant-caps/overridden__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/overridden__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/overridden__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/overridden__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/page-break__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/page-break__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/page-break__generic": {
       "outcome": "same",
@@ -14143,25 +14055,17 @@
       "inert": true
     },
     "css.font-variant-caps/page-break__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/page-break__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/page-break__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/page-break__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/page__all-petite-caps": {
       "outcome": "refused",
@@ -14213,15 +14117,11 @@
       "inert": true
     },
     "css.font-variant-caps/replaced__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/replaced__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/replaced__generic": {
@@ -14233,38 +14133,26 @@
       "inert": true
     },
     "css.font-variant-caps/replaced__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/replaced__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/replaced__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/replaced__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/table-cell__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/table-cell__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/table-cell__generic": {
       "outcome": "same",
@@ -14275,25 +14163,17 @@
       "inert": true
     },
     "css.font-variant-caps/table-cell__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/table-cell__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-caps/table-cell__titling-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant-caps/table-cell__unicase": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant-caps supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant-east-asian/block__east-asian-variant-values-east-asian-width-values-ruby__full-width": {
       "outcome": "refused",
@@ -15663,142 +15543,130 @@
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__all-petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__all-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__common-ligatures": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__common-ligatures-historical-forms": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__common-ligatures-jis78": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__common-ligatures-lining-nums": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__common-ligatures-small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__contextual": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__diagonal-fractions": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__discretionary-ligatures": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__emoji": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__full-width": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__historical-forms": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__historical-ligatures": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__jis78": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__lining-nums": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__petite-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__proportional-nums": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__ruby": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__small-caps": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__sub": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__super": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__text": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode__unicode": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/block__generic__inherit": {
@@ -15828,7 +15696,7 @@
     "css.font-variant/block__none__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -15837,9 +15705,7 @@
       "inert": true
     },
     "css.font-variant/flex-item__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/flex-item__generic": {
@@ -15849,7 +15715,7 @@
     "css.font-variant/flex-item__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -15858,9 +15724,7 @@
       "inert": true
     },
     "css.font-variant/grid-item__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/grid-item__generic": {
@@ -15870,7 +15734,7 @@
     "css.font-variant/grid-item__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -15879,9 +15743,7 @@
       "inert": true
     },
     "css.font-variant/inherited__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/inherited__generic": {
@@ -15891,7 +15753,7 @@
     "css.font-variant/inherited__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -15900,9 +15762,7 @@
       "inert": true
     },
     "css.font-variant/inline__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/inline__generic": {
@@ -15912,7 +15772,7 @@
     "css.font-variant/inline__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -15921,9 +15781,7 @@
       "inert": true
     },
     "css.font-variant/list-item__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/list-item__generic": {
@@ -15933,7 +15791,7 @@
     "css.font-variant/list-item__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -15942,9 +15800,7 @@
       "inert": true
     },
     "css.font-variant/overridden__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/overridden__generic": {
@@ -15954,7 +15810,7 @@
     "css.font-variant/overridden__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true
     },
     "css.font-variant/overridden__normal": {
@@ -15962,9 +15818,7 @@
       "inert": true
     },
     "css.font-variant/page-break__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/page-break__generic": {
@@ -15974,7 +15828,7 @@
     "css.font-variant/page-break__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -16009,9 +15863,7 @@
       "inert": true
     },
     "css.font-variant/replaced__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/replaced__generic": {
@@ -16021,7 +15873,7 @@
     "css.font-variant/replaced__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },
@@ -16030,9 +15882,7 @@
       "inert": true
     },
     "css.font-variant/table-cell__common-lig-values-discretionary-lig-values-historical-lig-values-contextual-alt-values-small-caps-all-small-caps-petite-caps-all-petite-caps-unicase-titling-caps-stylistic-font-feature-value-name-historical-forms-styleset-font-feature-value-name-character-variant-font-feature-value-name-swash-font-feature-value-name-ornaments-font-feature-value-name-annotation-font-feature-value-name-numeric-figure-values-numeric-spacing-values-numeric-fraction-values-ordinal-slashed-zero-east-asian-variant-values-east-asian-width-values-ruby-sub-super-text-emoji-unicode": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.font-variant/table-cell__generic": {
@@ -16042,7 +15892,7 @@
     "css.font-variant/table-cell__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-variant supports only normal: the report renderer does not implement other values.",
+      "message": "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.",
       "inert": true,
       "blocked": "FPDF1202"
     },

@@ -1729,8 +1729,8 @@
     },
     "wpt/css/css-backgrounds/background-image-007.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-image-centered-with-border-radius.html": {
       "outcome": "refused",
@@ -2239,13 +2239,13 @@
     },
     "wpt/css/css-backgrounds/background-size-032.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-size-033.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-size-034.html": {
       "outcome": "refused",
@@ -3673,9 +3673,7 @@
       "outcome": "same"
     },
     "wpt/css/css-backgrounds/first-letter-space-not-selected.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/css/css-backgrounds/hidpi/simple-bg-color.html": {
       "outcome": "same"
@@ -3687,8 +3685,8 @@
     },
     "wpt/css/css-backgrounds/linear-gradient-currentcolor-first-line.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/none-as-image-layer.htm": {
       "outcome": "refused",
@@ -11492,8 +11490,8 @@
     },
     "wpt/css/css-color/currentcolor-003.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-color/currentcolor-004.html": {
       "outcome": "differs"
@@ -12805,14 +12803,10 @@
       "outcome": "same"
     },
     "wpt/css/css-conditional/at-supports-selector-details-content-before.html": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "@supports selector(...) names a selector FactsPDF cannot decide Chrome's support for."
+      "outcome": "differs"
     },
     "wpt/css/css-conditional/at-supports-selector-details-content.html": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "@supports selector(...) names a selector FactsPDF cannot decide Chrome's support for."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/at-supports-selector-detecting-invalid-in-logical-combinations.html": {
       "outcome": "differs"
@@ -12874,9 +12868,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-conditional/container-queries/inner-first-line-non-matching.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/css/css-conditional/container-queries/multicol-inside-container.html": {
       "outcome": "refused",
@@ -14794,9 +14786,7 @@
       "message": "A quotation mark in language 'fr' would print that language's marks; only English (or no lang) is supported with quotes:auto."
     },
     "wpt/css/css-content/quotes-first-line.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "differs"
     },
     "wpt/css/css-content/quotes-match-parent-001.html": {
       "outcome": "refused",

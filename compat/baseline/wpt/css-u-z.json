@@ -3756,7 +3756,7 @@
     "wpt/css/css-viewport/zoom/text-shadow.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-shadow supports only none: the report renderer does not implement other values."
+      "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/text-stroke-width.html": {
       "outcome": "refused",

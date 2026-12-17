@@ -1490,6 +1490,7 @@ internal static class TextLines
         // MoveNext so font diagnostics keep their order relative to the space.
         private int queuedScalar = -1;
         private TextRun? queuedRun;
+        private TextStyle? queuedStyle;
         // An inline image read right after a pending collapsed space.
         private Glyph? queuedAtom;
 
@@ -1506,9 +1507,9 @@ internal static class TextLines
             }
             if (queuedScalar >= 0)
             {
-                Current = Resolve(queuedScalar, queuedRun!.Style, queuedRun.SourceOffset, options, resolved);
+                Current = Resolve(queuedScalar, queuedStyle ?? queuedRun!.Style, queuedRun!.SourceOffset, options, resolved);
                 afterText = true;
-                queuedScalar = -1; queuedRun = null;
+                queuedScalar = -1; queuedRun = null; queuedStyle = null;
                 return true;
             }
             if (expandedSecond != 0)
@@ -1623,6 +1624,41 @@ internal static class TextLines
                             run.Text, textIndex - consumed, textIndex, run.SourceOffset);
                         scalar = expansion.First;
                     }
+                    // font-variant-caps: Chrome synthesises small capitals at 11/16 of the element's font
+                    // size. Small/petite caps scale lowercase letters only; all-* scale the whole run;
+                    // unicase scales uppercase letters only.
+                    var glyphStyle = run.Style;
+                    switch (run.Style.FontVariantCaps)
+                    {
+                        case FontVariantCaps.AllSmallCaps or FontVariantCaps.AllPetiteCaps:
+                            glyphStyle = run.Style with
+                            {
+                                FontSize = run.Style.FontSize * 0.6875,
+                                Shaping = (byte)(run.Style.Shaping | TextShaping.NoKerning)
+                            };
+                            if (Rune.IsLetter(new Rune(scalar))) scalar = Rune.ToUpperInvariant(new Rune(scalar)).Value;
+                            break;
+                        case FontVariantCaps.SmallCaps or FontVariantCaps.PetiteCaps:
+                            if (Rune.IsLower(new Rune(scalar)))
+                            {
+                                scalar = Rune.ToUpperInvariant(new Rune(scalar)).Value;
+                                glyphStyle = run.Style with
+                                {
+                                    FontSize = run.Style.FontSize * 0.6875,
+                                    Shaping = (byte)(run.Style.Shaping | TextShaping.NoKerning)
+                                };
+                            }
+                            break;
+                        case FontVariantCaps.Unicase:
+                            // Chrome scales everything except lowercase letters (spaces included).
+                            if (!Rune.IsLower(new Rune(scalar)))
+                                glyphStyle = run.Style with
+                                {
+                                    FontSize = run.Style.FontSize * 0.6875,
+                                    Shaping = (byte)(run.Style.Shaping | TextShaping.NoKerning)
+                                };
+                            break;
+                    }
                     if (scalar <= 127 && HtmlTokens.Space((char)scalar))
                     {
                         if (run.Style.PreserveSpaces)
@@ -1630,7 +1666,7 @@ internal static class TextLines
                             // Preserved spaces and tabs each keep a glyph and the authored style, even
                             // before or after a line break. A tab is a space glyph whose advance the
                             // line wrapper stretches to the next tab stop.
-                            Current = Resolve(32, run.Style, run.SourceOffset, options, resolved);
+                            Current = Resolve(32, glyphStyle, run.SourceOffset, options, resolved);
                             if (scalar != 32) Current = Current with { Scalar = scalar };
                             afterText = true;
                             return true;
@@ -1639,7 +1675,7 @@ internal static class TextLines
                         // break/end removes this space. Its font diagnostic
                         // and the first whitespace run's style are preserved.
                         if (afterText && !pendingSpace.HasValue)
-                            pendingSpace = Resolve(32, run.Style, run.SourceOffset, options, resolved);
+                            pendingSpace = Resolve(32, glyphStyle, run.SourceOffset, options, resolved);
                     }
                     else
                     {
@@ -1651,10 +1687,10 @@ internal static class TextLines
                         {
                             Current = pendingSpace.Value;
                             pendingSpace = null;
-                            queuedScalar = scalar; queuedRun = run;
+                            queuedScalar = scalar; queuedRun = run; queuedStyle = glyphStyle;
                             return true;
                         }
-                        Current = Resolve(scalar, run.Style, run.SourceOffset, options, resolved);
+                        Current = Resolve(scalar, glyphStyle, run.SourceOffset, options, resolved);
                         afterText = true;
                         return true;
                     }

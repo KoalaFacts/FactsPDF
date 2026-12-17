@@ -75,8 +75,8 @@
     },
     "wpt/css/css-display/display-contents-first-letter-002.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-display/display-contents-first-line-001.html": {
       "outcome": "refused",
@@ -3687,8 +3687,8 @@
     },
     "wpt/css/css-flexbox/flexbox_first-line.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1201",
+      "message": "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell."
     },
     "wpt/css/css-flexbox/flexbox_flex-0-0-0-unitless.html": {
       "outcome": "same"
@@ -5985,13 +5985,13 @@
     },
     "wpt/css/css-fonts/font-synthesis-small-caps-first-letter.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "font-variant supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-synthesis-small-caps-first-line.html": {
       "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "code": "FPDF1202",
+      "message": "font-variant supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-fonts/font-synthesis-small-caps-not-applied.html": {
       "outcome": "refused",
@@ -6007,14 +6007,10 @@
       "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-style-first-letter.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-style-first-line.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-style-oblique-only.html": {
       "outcome": "differs"
@@ -6026,14 +6022,10 @@
       "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-weight-first-letter.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-letter pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-weight-first-line.html": {
-      "outcome": "refused",
-      "code": "FPDF1203",
-      "message": "The ::first-line pseudo-element is not supported (only ::before, ::after and ::marker)."
+      "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-weight-webfont-bold.html": {
       "outcome": "same"
@@ -6904,7 +6896,7 @@
     "wpt/css/filter-effects/backdrop-filter-backdrop-root-clip-path-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "clip-path supports only none: the report renderer does not implement other values."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/filter-effects/backdrop-filter-backdrop-root-clip-path.html": {
       "outcome": "refused",
