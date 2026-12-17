@@ -218,5 +218,35 @@
     "from": "refused",
     "to": "differs",
     "reason": "Clip-path shapes, text-shadow, spacing units and style-only pseudo-elements now render this WPT page instead of refusing it; residual layout and anti-aliasing differences remain against Chromium."
+  },
+  "wpt/css/css-fonts/font-synthesis-07.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
+  },
+  "wpt/css/css-fonts/font-synthesis-small-caps-not-applied.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
+  },
+  "wpt/css/css-fonts/font-synthesis-small-caps.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
+  },
+  "wpt/css/css-fonts/small-caps-letter-spacing-001.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
+  },
+  "wpt/css/css-pseudo/marker-font-properties.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
+  },
+  "wpt/css/css-pseudo/marker-inherit-values.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Synthetic font-variant-caps now renders these WPT pages instead of refusing them; residual spacing and font-matching differences remain against Chromium."
   }
 }
