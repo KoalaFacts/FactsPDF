@@ -4428,8 +4428,8 @@
     },
     "wpt/css/css-text-decor/text-decoration-color.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "code": "FPDF1202",
+      "message": "-webkit-text-stroke supports one non-negative line width and/or one colour."
     },
     "wpt/css/css-text-decor/text-decoration-decorating-box-001.html": {
       "outcome": "differs"
@@ -9463,9 +9463,7 @@
       "message": "text-spacing-trim supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-text/text-stroke-width-subpixel.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-width' is not supported."
+      "outcome": "same"
     },
     "wpt/css/css-text/text-transform/math/text-transform-math-auto-001.html": {
       "outcome": "refused",
@@ -16469,8 +16467,8 @@
     },
     "wpt/css/selectors/text-stroke-color-visited-inheritance.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property '-webkit-text-stroke-color' is not supported."
+      "code": "FPDF1202",
+      "message": "-webkit-text-stroke supports one non-negative line width and/or one colour."
     },
     "wpt/css/selectors/visited-nested.html": {
       "outcome": "differs"
