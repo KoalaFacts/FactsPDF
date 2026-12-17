@@ -434,20 +434,10 @@
     "code": "FPDF1201",
     "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
   },
-  "css.outline/outline-auto": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "outline-style:auto (Chrome's focus ring) is not supported; use solid, dashed, dotted, double, groove, ridge, inset or outset."
-  },
   "css.outline/outline-em": {
     "outcome": "refused",
     "code": "FPDF1202",
     "reason": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
-  },
-  "css.outline/outline-groove-cc": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "A groove, ridge, inset or outset outline needs an outline-color; Chrome's shades of a currentcolor outline are not measured."
   },
   "css.outline/outline-offset-em": {
     "outcome": "refused",
@@ -458,11 +448,6 @@
     "outcome": "refused",
     "code": "FPDF1201",
     "reason": "Rectangular report outlines cannot be combined with rounded corners."
-  },
-  "css.outline/outline-ul": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
   },
   "css.overflow/div-in-columns": {
     "outcome": "refused",
@@ -816,11 +801,6 @@
     "code": "FPDF1302",
     "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
   },
-  "html.span/span-outline": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
-  },
   "html.span/span-radius": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -865,11 +845,6 @@
     "outcome": "refused",
     "code": "FPDF1201",
     "reason": "Box sizing constraints are supported only on ordinary blocks, tables and direct images."
-  },
-  "html.td/td-outline": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Outlines apply only to ordinary report panels, paragraphs, headings and pre outside lists and tables; elsewhere only outline:none (or outline-style:none) is accepted."
   },
   "html.td/td-radius": {
     "outcome": "refused",
