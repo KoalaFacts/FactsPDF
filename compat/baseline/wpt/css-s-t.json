@@ -4725,14 +4725,10 @@
       "message": "Expected an HTML tag name."
     },
     "wpt/css/css-text-decor/text-decoration-line-grammar-error-color-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-decoration-line-spelling-error-color-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-decoration-line-through-wavy-covers-whole-line-length-001.html": {
       "outcome": "refused",
@@ -4742,7 +4738,7 @@
     "wpt/css/css-text-decor/text-decoration-line.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "message": "text-decoration-line accepts up to four distinct line keywords."
     },
     "wpt/css/css-text-decor/text-decoration-overline-wavy-covers-whole-line-length-001.html": {
       "outcome": "refused",
@@ -4964,7 +4960,7 @@
       "message": "Computed text-decoration-thickness must be 0.2pt to 12pt; percentages are unsupported."
     },
     "wpt/css/css-text-decor/text-decoration-thickness-linethrough-block-001.html": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "wpt/css/css-text-decor/text-decoration-thickness-linethrough-descendant-001.html": {
       "outcome": "refused",
@@ -5891,7 +5887,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-text-decor/text-underline-offset-overline.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text-decor/text-underline-offset-percentage.html": {
       "outcome": "refused",

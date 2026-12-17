@@ -16144,64 +16144,51 @@
       "inert": true
     },
     "css.text-decoration-line/block__grammar-error__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/block__none__none": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/block__spelling-error__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__blink": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none.",
+      "outcome": "same",
       "inert": true
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__line-through": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__overline": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__overline-line-through": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__underline": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__underline-blink": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__underline-line-through": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/block__underline-overline-line-through-blink__underline-overline": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/flex-item__generic": {
       "outcome": "same",
       "inert": true
     },
     "css.text-decoration-line/flex-item__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/flex-item__none": {
       "outcome": "same"
     },
     "css.text-decoration-line/flex-item__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/flex-item__underline-overline-line-through-blink": {
       "outcome": "same"
@@ -16211,17 +16198,13 @@
       "inert": true
     },
     "css.text-decoration-line/grid-item__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/grid-item__none": {
       "outcome": "same"
     },
     "css.text-decoration-line/grid-item__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/grid-item__underline-overline-line-through-blink": {
       "outcome": "same"
@@ -16231,17 +16214,13 @@
       "inert": true
     },
     "css.text-decoration-line/inherited__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/inherited__none": {
       "outcome": "same"
     },
     "css.text-decoration-line/inherited__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/inherited__underline-overline-line-through-blink": {
       "outcome": "same"
@@ -16251,17 +16230,13 @@
       "inert": true
     },
     "css.text-decoration-line/inline__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/inline__none": {
       "outcome": "same"
     },
     "css.text-decoration-line/inline__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/inline__underline-overline-line-through-blink": {
       "outcome": "same"
@@ -16271,17 +16246,13 @@
       "inert": true
     },
     "css.text-decoration-line/list-item__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/list-item__none": {
       "outcome": "same"
     },
     "css.text-decoration-line/list-item__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/list-item__underline-overline-line-through-blink": {
       "outcome": "same"
@@ -16291,18 +16262,14 @@
       "inert": true
     },
     "css.text-decoration-line/overridden__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/overridden__none": {
       "outcome": "same",
       "inert": true
     },
     "css.text-decoration-line/overridden__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/overridden__underline-overline-line-through-blink": {
       "outcome": "same"
@@ -16312,21 +16279,16 @@
       "inert": true
     },
     "css.text-decoration-line/page-break__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/page-break__none": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/page-break__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/page-break__underline-overline-line-through-blink": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration-line/page__generic": {
       "outcome": "refused",
@@ -16369,8 +16331,8 @@
     },
     "css.text-decoration-line/replaced__grammar-error": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none.",
+      "code": "FPDF1201",
+      "message": "Text decoration paint cannot be applied to standalone images.",
       "inert": true
     },
     "css.text-decoration-line/replaced__none": {
@@ -16382,8 +16344,8 @@
     },
     "css.text-decoration-line/replaced__spelling-error": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none.",
+      "code": "FPDF1201",
+      "message": "Text decoration paint cannot be applied to standalone images.",
       "inert": true
     },
     "css.text-decoration-line/replaced__underline-overline-line-through-blink": {
@@ -16397,17 +16359,13 @@
       "inert": true
     },
     "css.text-decoration-line/table-cell__grammar-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/table-cell__none": {
       "outcome": "same"
     },
     "css.text-decoration-line/table-cell__spelling-error": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text decoration lines support underline, overline, line-through, or standalone none."
+      "outcome": "same"
     },
     "css.text-decoration-line/table-cell__underline-overline-line-through-blink": {
       "outcome": "same"
@@ -18736,7 +18694,7 @@
       "inert": true
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__line-through": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__none": {
       "outcome": "same",
@@ -18761,7 +18719,7 @@
       "inert": true
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__overline": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__rgb-30-120-210": {
       "outcome": "refused",
@@ -18777,10 +18735,10 @@
       "blocked": "FPDF1202"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__underline": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__underline-overline": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.text-decoration/block__text-decoration-line-text-decoration-thickness-text-decoration-style-text-decoration-color__wavy": {
       "outcome": "refused",
@@ -23001,73 +22959,61 @@
       "inert": true
     },
     "css.text-underline-position/block__auto__auto": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-underline-position/block__from-font-under-left-right__from-font": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "css.text-underline-position/block__from-font-under-left-right__from-font-left": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "css.text-underline-position/block__from-font-under-left-right__left": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "css.text-underline-position/block__from-font-under-left-right__right": {
       "outcome": "refused",
       "code": "FPDF1202",
       "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "inert": true,
-      "blocked": "differs"
+      "inert": true
     },
     "css.text-underline-position/block__from-font-under-left-right__under": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "text-underline-position supports only auto: the report renderer does not implement other values.",
-      "blocked": "differs"
+      "message": "text-underline-position supports only auto: the report renderer does not implement other values."
     },
     "css.text-underline-position/block__generic__inherit": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-underline-position/block__generic__initial": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-underline-position/block__generic__revert": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-underline-position/block__generic__revert-layer": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-underline-position/block__generic__unset": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-underline-position/block__generic__var---compat-v": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "differs"
+      "outcome": "same",
+      "inert": true
     },
     "css.text-underline-position/flex-item__auto": {
       "outcome": "same",

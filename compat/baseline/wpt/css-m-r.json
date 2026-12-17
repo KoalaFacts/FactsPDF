@@ -7788,7 +7788,7 @@
       "message": "li must be a direct child of ol/ul, whose only element children are li."
     },
     "wpt/css/css-pseudo/marker-content-016.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-pseudo/marker-content-017.html": {
       "outcome": "refused",
