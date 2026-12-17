@@ -130,7 +130,7 @@ internal static class CssMath
         or "orphans" or "widows" or "font-weight" or "order" or "opacity" or "z-index" or "flex-flow"
         or "counter-reset" or "counter-increment" or "counter-set"
         or "grid-column" or "grid-row" or "grid-column-start" or "grid-column-end" or "grid-row-start" or "grid-row-end" or "grid-area"
-        or "tab-size" or "transform" or "-webkit-transform" or "-color-channel";
+        or "tab-size" or "transform" or "-webkit-transform" or "scale" or "-color-channel";
 
     // Properties (and transform/color channel contexts) whose value may be an angle.
     private static bool AcceptsAngle(string property)

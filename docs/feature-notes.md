@@ -386,6 +386,7 @@ distribution remain separate.
 - Outlines now paint `outline-style:auto` (Chrome's rounded white-underlay focus ring independent of `outline-width`), banded `groove`/`ridge`/`inset`/`outset` styles in `currentcolor` using Blink's light/dark shades, and outlines on inline boxes, list items, tables, images and the `@page` content area. Outline host and currentcolor restrictions were removed; `CssOutlineAutoAndHostsTests` pins the new paint.
 - `text-emphasis-style`, `text-emphasis-color` and the `text-emphasis` shorthand draw Chrome's emphasis marks above every non-space typographic character at 0.5em: filled/open dot, circle, double-circle, triangle and sesame map to their Unicode marks, a string uses only its first scalar, and the shorthand accepts an optional colour while resetting an omitted colour to `currentcolor`. Marks follow inherited text colour or `text-emphasis-color`; a mark missing from the embedded face falls back to the font's own `.notdef` tofu instead of failing. Blink's emphasis overhang layout is reproduced: lines after the first in one paragraph gain `0.125em` ascent, and a paragraph without enough top padding gains up to 5 CSS pixels (with a second increment for a visible list marker).
 - `::first-letter` and `::first-line` (double- or legacy single-colon) paint their `color`, font properties and `background-color` across the first typographic character or first line of a paragraph/heading; `::details-content` does the same for a details' content block. Backgrounds are real filled rectangles behind the run glyph box (font ascent/descent and advance width); other box properties on these style-only pseudo-elements fail `FPDF1201`.
+- The individual transform properties `translate` and `scale` compose with `transform` in CSS order (translate, scale, then the transform list) and share its transform-origin, stacking context and paint-effect path. Plain lengths, percentages and numbers are accepted, `calc()` numbers resolve for `scale`, and identity values paint as absent.
 ### Opaque `rgb()` and `rgba(…,1)` colours (source-only)
 
 Controlled report templates can use opaque `rgb(35, 68, 107)`, `rgb(35 68 107)` and `rgba(35,68,107,1)` for text, backgrounds and solid borders, and hex with a fully opaque alpha (`#23446bff`, `#abcf`) wherever hex is accepted (`OpaqueAlphaHexColorTests.cs`). These produce the same painted PDF as matching hex colours; gradients still fail explicitly.
@@ -2106,8 +2107,8 @@ unconstrained); a long column text fills each page and balances the last under
 overflow columns fail `FPDF1201`. Box outlines paint after sibling backgrounds,
 TrueType `overline` tracks font ascent, default-family `font-stretch` matches
 against the mapped `serif` family when it shares the regular chain's lead font,
-and unitless math on `font-size-adjust`/`scale`/`zoom` rejects `FPDF1202` in
-strict and non-strict mode. See the [multi-column contract](css-stylesheets.md#multi-column-layout).
+and unitless math on `font-size-adjust`/`zoom` rejects `FPDF1202` in
+strict and non-strict mode (`scale` now resolves number results). See the [multi-column contract](css-stylesheets.md#multi-column-layout).
 
 ### Flex rows split between pages and overflowing flex lines
 

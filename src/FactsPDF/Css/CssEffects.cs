@@ -9,15 +9,27 @@ namespace FactsPDF;
 /// inherited. A box with opacity below 1 or any transform other than none creates a stacking context
 /// (see <see cref="EffectRegion"/>); the shadows are painted with the box's background.
 /// </summary>
-internal sealed record PaintEffects(double Opacity, CssTransformFunction[]? Transform, TransformOrigin Origin, BoxShadow[]? Shadows)
+internal sealed record PaintEffects(double Opacity, CssTransformFunction[]? Transform, TransformOrigin Origin, BoxShadow[]? Shadows,
+    CssTransformFunction[]? Translate = null, CssTransformFunction[]? Rotate = null, CssTransformFunction[]? Scale = null)
 {
     internal static readonly PaintEffects None = new(1, null, TransformOrigin.Initial, null);
 
     /// <summary>The opacity quantised to a byte, as Chrome's PDF backend stores a layer's alpha.</summary>
     internal byte Alpha => (byte)Math.Round(Math.Clamp(Opacity, 0, 1) * 255, MidpointRounding.AwayFromZero);
 
+    internal bool HasTransform => Translate is not null || Rotate is not null || Scale is not null || Transform is not null;
+
+    /// <summary>Individual translate, rotate and scale apply before the transform list, in that order.</summary>
+    internal IEnumerable<CssTransformFunction> AllTransforms()
+    {
+        if (Translate is not null) foreach (var f in Translate) yield return f;
+        if (Rotate is not null) foreach (var f in Rotate) yield return f;
+        if (Scale is not null) foreach (var f in Scale) yield return f;
+        if (Transform is not null) foreach (var f in Transform) yield return f;
+    }
+
     /// <summary>Whether the box paints as its own stacking context (CSS Color 4 opacity, CSS Transforms 1).</summary>
-    internal bool CreatesStackingContext => Opacity < 1 || Transform is not null;
+    internal bool CreatesStackingContext => Opacity < 1 || HasTransform;
 }
 
 /// <summary>transform-origin: X and Y are lengths in points or percentages of the border box; Z is a length.
@@ -91,6 +103,85 @@ internal static class CssEffects
     internal static double Opacity(string value) => double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
 
     // ---- transform -----------------------------------------------------------------------------
+
+    /// <summary>Normalises an individual translate, rotate or scale property into one synthetic transform
+    /// function so the paint pipeline composes it with the transform longhand in CSS order.</summary>
+    internal static string CompileIndividual(string property, CssDeclarationNode node)
+    {
+        var components = Components(node.Values);
+        if (WideKeyword(components) is { } keyword) return keyword;
+        if (components.Count == 1 && components[0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } none }
+            && none.Value.Equals("none", StringComparison.OrdinalIgnoreCase))
+            return "none";
+        if (components.Count == 0) throw new FactsPdfException(Invalid, "Empty CSS declaration.", node.Span.Start);
+        var terms = new string[components.Count];
+        for (var i = 0; i < components.Count; i++)
+        {
+            if (components[i] is not CssTokenComponent { Token: var token })
+                throw new FactsPdfException(Invalid, $"{property} accepts plain lengths, numbers or angles.", components[i].Span.Start);
+            terms[i] = Term(token);
+        }
+        string synthetic;
+        if (property == "translate")
+        {
+            if (terms.Length is < 1 or > 3) throw new FactsPdfException(Invalid, "translate takes one to three lengths or percentages.", node.Span.Start);
+            synthetic = terms.Length switch
+            {
+                1 => $"translate({terms[0]})",
+                2 => $"translate({terms[0]},{terms[1]})",
+                _ => $"translate3d({terms[0]},{terms[1]},{terms[2]})"
+            };
+        }
+        else if (property == "scale")
+        {
+            if (terms.Length is < 1 or > 3) throw new FactsPdfException(Invalid, "scale takes one to three numbers or percentages.", node.Span.Start);
+            synthetic = terms.Length switch
+            {
+                1 => $"scale({terms[0]})",
+                2 => $"scale({terms[0]},{terms[1]})",
+                _ => $"scale3d({terms[0]},{terms[1]},{terms[2]})"
+            };
+        }
+        else
+        {
+            if (terms.Length == 1) synthetic = $"rotate({terms[0]})";
+            else if (terms.Length == 2 && terms[0] is "x" or "y" or "z") synthetic = $"rotate{terms[0]}({terms[1]})";
+            else if (terms.Length == 4 && terms[0] is not ("deg" or "grad" or "rad" or "turn")
+                     && !terms[0].EndsWith("deg", StringComparison.OrdinalIgnoreCase)
+                     && !terms[0].EndsWith("grad", StringComparison.OrdinalIgnoreCase)
+                     && !terms[0].EndsWith("rad", StringComparison.OrdinalIgnoreCase)
+                     && !terms[0].EndsWith("turn", StringComparison.OrdinalIgnoreCase))
+                synthetic = $"rotate3d({terms[0]},{terms[1]},{terms[2]},{terms[3]})";
+            else throw new FactsPdfException(Invalid,
+                "rotate takes an angle, x/y/z plus an angle, or three numbers and an angle.", node.Span.Start);
+        }
+        _ = Transform(synthetic, node.Span.Start, 16, 16);
+        return synthetic;
+    }
+
+    /// <summary>An individual transform property whose function is an identity (translate 0, rotate 0deg,
+    /// scale 1) paints as none so it neither creates a stacking context nor prevents page fragmentation.</summary>
+    internal static CssTransformFunction[]? IndividualTransform(string value, int offset, double rootFontSize, double elementFontSize)
+    {
+        var functions = Transform(value, offset, rootFontSize, elementFontSize);
+        if (functions is null) return null;
+        foreach (var function in functions)
+        {
+            var args = function.Args;
+            var identity = function.Name switch
+            {
+                "translate" or "translate3d" => args.All(a => (a.Kind is TransformArgKind.Number or TransformArgKind.Length && a.Value == 0)
+                    || a.Kind == TransformArgKind.Percent && a.Value == 0
+                    || a.Kind == TransformArgKind.Mixed && a.Value == 0 && a.Percent == 0),
+                "scale" or "scale3d" => args.All(a => a.Kind == TransformArgKind.Number && a.Value == 1
+                    || a.Kind == TransformArgKind.Percent && a.Value == 100),
+                "rotate" or "rotatex" or "rotatey" or "rotatez" or "rotate3d" => args[^1].Value == 0,
+                _ => false
+            };
+            if (!identity) return functions;
+        }
+        return null;
+    }
 
     /// <summary>The normalised value of a transform declaration: none, a CSS-wide keyword, or the function
     /// list as <c>name(arg,arg) name(arg)</c> with lower-cased terms. The list is validated here.</summary>
@@ -250,7 +341,7 @@ internal static class CssEffects
         var ox = x + origin.X.Resolve(width);
         var oy = top + origin.Y.Resolve(height);
         var m = Translation(ox, oy, origin.Z);
-        foreach (var function in effects.Transform!) m = Multiply(m, Matrix(function, width, height));
+        foreach (var function in effects.AllTransforms()) m = Multiply(m, Matrix(function, width, height));
         m = Multiply(m, Translation(-ox, -oy, -origin.Z));
         // Row 3 maps a point of the page plane (z = 0) to w; anything but w = 1 is a perspective projection.
         if (Math.Abs(m[12]) > 1e-12 || Math.Abs(m[13]) > 1e-12 || Math.Abs(m[15] - 1) > 1e-9)

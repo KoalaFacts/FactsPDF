@@ -21746,13 +21746,13 @@
     },
     "css.scale/block__generic__calc-1-2": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "A transform moves content off the PDF page."
     },
     "css.scale/block__generic__clamp-2-3-4": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "A transform moves content off the PDF page."
     },
     "css.scale/block__generic__inherit": {
       "outcome": "same",
@@ -21764,13 +21764,13 @@
     },
     "css.scale/block__generic__max-2-3": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "A transform moves content off the PDF page."
     },
     "css.scale/block__generic__min-3-5": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "code": "FPDF1302",
+      "message": "A transform moves content off the PDF page."
     },
     "css.scale/block__generic__revert": {
       "outcome": "same",
@@ -21795,50 +21795,32 @@
     "css.scale/block__number-percentage__0": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/block__number-percentage__0-0": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.scale/block__number-percentage__0-2": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.scale/block__number-percentage__0.5": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.scale/block__number-percentage__1": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.scale/block__number-percentage__1-2": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.scale/block__number-percentage__100": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.scale/block__number-percentage__4": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "css.scale/block__number-percentage__50": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.scale/flex-item__generic": {
       "outcome": "same",
@@ -21851,7 +21833,7 @@
     "css.scale/flex-item__number-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/grid-item__generic": {
@@ -21865,7 +21847,7 @@
     "css.scale/grid-item__number-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/inherited__generic": {
@@ -21879,7 +21861,7 @@
     "css.scale/inherited__number-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/list-item__generic": {
@@ -21893,7 +21875,7 @@
     "css.scale/list-item__number-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/overridden__generic": {
@@ -21905,9 +21887,7 @@
       "inert": true
     },
     "css.scale/overridden__number-percentage": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.scale/page-break__generic": {
       "outcome": "same",
@@ -21920,7 +21900,7 @@
     "css.scale/page-break__number-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/page__generic": {
@@ -21954,7 +21934,7 @@
     "css.scale/replaced__number-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scale/table-cell__generic": {
@@ -21968,7 +21948,7 @@
     "css.scale/table-cell__number-percentage": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values.",
+      "message": "Invalid or unsupported transform function scale() or arguments.",
       "blocked": "FPDF1202"
     },
     "css.scroll-axis-lock/block__auto__auto": {

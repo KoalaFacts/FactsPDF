@@ -1895,6 +1895,7 @@ internal sealed class CssStylesheets
             // initial value (and transform-origin, which moves nothing without a transform) changes
             // nothing and is dropped; inherit is dropped only when the parent's value is the initial one.
             if (declaration.Property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
+                or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
                 && (pseudo != CssPseudoElement.None || !ClipHost(subject, path)))
             {
                 if (EffectNoOp(declaration, parentBox)) return;
@@ -2986,7 +2987,8 @@ internal sealed class CssStylesheets
         var property = declaration.Property;
         var value = declaration.Value;
         // Paint effects are checked with their own hosts (EffectNoOp).
-        if (property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow) return false;
+        if (property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
+            or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale) return false;
         // A list marker shows only on a list item, and a list item lies directly in a list.
         if (property is CssProperty.ListStyleType or CssProperty.ListStylePosition
             && subject is not ("ol" or "ul" or "menu" or "li")) return true;
@@ -3080,6 +3082,9 @@ internal sealed class CssStylesheets
         {
             CssProperty.Opacity => effects is not null ? effects.Opacity >= 1 : CssEffects.Opacity(value) >= 1,
             CssProperty.Transform => effects is not null ? effects.Transform is null : value == "none",
+            CssProperty.Translate => effects is not null ? effects.Translate is null : value == "none",
+            CssProperty.Rotate => effects is not null ? effects.Rotate is null : value == "none",
+            CssProperty.Scale => effects is not null ? effects.Scale is null : value == "none",
             _ => effects is not null ? effects.Shadows is null : value == "none",
         };
     }

@@ -185,8 +185,6 @@ public sealed class InitialValueNoOpTests
     [TestCase("box-decoration-break:clone")]
     [TestCase("-webkit-box-decoration-break:clone")]
     [TestCase("rotate:45deg")]
-    [TestCase("scale:1.5")]
-    [TestCase("translate:10px 20px")]
     [TestCase("perspective:500px")]
     [TestCase("transform-style:preserve-3d")]
     [TestCase("mask:url(#m)")]

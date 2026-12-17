@@ -28835,14 +28835,10 @@
       "inert": true
     },
     "css.translate/block__generic__calc-8px-4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.translate/block__generic__clamp-4px-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.translate/block__generic__inherit": {
       "outcome": "same",
@@ -28853,14 +28849,10 @@
       "inert": true
     },
     "css.translate/block__generic__max-8px-16px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.translate/block__generic__min-12px-24px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.translate/block__generic__revert": {
       "outcome": "same",
@@ -28879,31 +28871,20 @@
       "inert": true
     },
     "css.translate/block__length-percentage-length-percentage-length__0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.translate/block__length-percentage-length-percentage-length__0px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.translate/block__length-percentage-length-percentage-length__12px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.translate/block__length-percentage-length-percentage-length__2pt": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.translate/block__length-percentage-length-percentage-length__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.translate/block__none__none": {
       "outcome": "same",
@@ -28914,10 +28895,8 @@
       "inert": true
     },
     "css.translate/flex-item__length-percentage-length-percentage-length": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "differs",
+      "blocked": "FPDF1302"
     },
     "css.translate/flex-item__none": {
       "outcome": "same",
@@ -28928,10 +28907,8 @@
       "inert": true
     },
     "css.translate/grid-item__length-percentage-length-percentage-length": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "differs",
+      "blocked": "FPDF1302"
     },
     "css.translate/grid-item__none": {
       "outcome": "same",
@@ -28942,10 +28919,8 @@
       "inert": true
     },
     "css.translate/inherited__length-percentage-length-percentage-length": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "differs",
+      "blocked": "FPDF1302"
     },
     "css.translate/inherited__none": {
       "outcome": "same",
@@ -28957,9 +28932,9 @@
     },
     "css.translate/list-item__length-percentage-length-percentage-length": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "code": "FPDF1201",
+      "message": "translate is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "blocked": "FPDF1201"
     },
     "css.translate/list-item__none": {
       "outcome": "same",
@@ -28970,9 +28945,7 @@
       "inert": true
     },
     "css.translate/overridden__length-percentage-length-percentage-length": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
+      "outcome": "same",
       "inert": true
     },
     "css.translate/overridden__none": {
@@ -28984,10 +28957,8 @@
       "inert": true
     },
     "css.translate/page-break__length-percentage-length-percentage-length": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "outcome": "differs",
+      "blocked": "FPDF1302"
     },
     "css.translate/page-break__none": {
       "outcome": "same",
@@ -29019,9 +28990,9 @@
     },
     "css.translate/replaced__length-percentage-length-percentage-length": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "code": "FPDF1201",
+      "message": "translate is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "blocked": "FPDF1201"
     },
     "css.translate/replaced__none": {
       "outcome": "same",
@@ -29033,9 +29004,9 @@
     },
     "css.translate/table-cell__length-percentage-length-percentage-length": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values.",
-      "blocked": "FPDF1202"
+      "code": "FPDF1201",
+      "message": "translate is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
+      "blocked": "FPDF1201"
     },
     "css.translate/table-cell__none": {
       "outcome": "same",

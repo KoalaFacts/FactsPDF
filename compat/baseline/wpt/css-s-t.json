@@ -13321,9 +13321,7 @@
       "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
     },
     "wpt/css/css-transforms/individual-transform/individual-transform-3.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/individual-transform/stacking-context-002.html": {
       "outcome": "refused",
@@ -13332,13 +13330,13 @@
     },
     "wpt/css/css-transforms/individual-transform/stacking-context-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A relatively positioned box overlaps other content in a paint order a PDF page with one layer cannot reproduce (Chrome paints positioned boxes above in-flow content and orders them by z-index); move it so nothing overlaps."
     },
     "wpt/css/css-transforms/individual-transform/stacking-context-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A relatively positioned box overlaps other content in a paint order a PDF page with one layer cannot reproduce (Chrome paints positioned boxes above in-flow content and orders them by z-index); move it so nothing overlaps."
     },
     "wpt/css/css-transforms/individual-transform/translate-fill-box.html": {
       "outcome": "refused",
@@ -13348,7 +13346,7 @@
     "wpt/css/css-transforms/individual-transform/translate-view-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "scale supports only none: the report renderer does not implement other values."
+      "message": "rotate supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-transforms/inline-styles/svg-inline-styles-001.html": {
       "outcome": "refused",
@@ -15963,19 +15961,13 @@
       "inert": true
     },
     "wpt/css/css-transforms/translate/translate-and-transform-attribute-in-svg.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-transforms/translate/translate-and-transform-css-property-in-svg.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-transforms/translate/translate-in-svg.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "translate supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-transforms/ttwf-css-3d-polygon-cycle-mismatch.html": {
       "outcome": "refused",
