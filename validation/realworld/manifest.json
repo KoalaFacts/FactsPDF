@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "kind": "seed-regression",
+  "name": "FactsPDF real-document seed corpus",
+  "description": "Complete document-level seed corpus for exercising the real CLI and comparing it with Chromium print output. This is a regression/calibration seed, not a representative sample of production documents. Use --corpus with an external desensitized corpus for real-world acceptance reporting.",
+  "cases": [
+    {
+      "id": "invoice-dejavu",
+      "title": "Service invoice in DejaVu Sans",
+      "category": "invoice",
+      "split": "dev",
+      "source": "validation/realworld/cases/invoice-dejavu/source.html",
+      "description": "One-page service invoice with a two-column header, line-item table, totals, links, underline, line-through, bold and italic text.",
+      "fonts": [
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf",
+          "weight": 400,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf",
+          "weight": 700,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Oblique.ttf",
+          "weight": 400,
+          "style": "italic"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-BoldOblique.ttf",
+          "weight": 700,
+          "style": "italic"
+        }
+      ],
+      "orderedPatterns": [
+        "INV-2026-1048",
+        "1,735.44",
+        "2%"
+      ]
+    },
+    {
+      "id": "statement-dejavu",
+      "title": "Multi-page monthly bank statement",
+      "category": "financial-statement",
+      "split": "dev",
+      "source": "validation/realworld/cases/statement-dejavu/source.html",
+      "description": "24-entry monthly statement with summary cards, repeated table header across printed pages, right-aligned currency columns and regulatory notes.",
+      "fonts": [
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf",
+          "weight": 400,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf",
+          "weight": 700,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Oblique.ttf",
+          "weight": 400,
+          "style": "italic"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-BoldOblique.ttf",
+          "weight": 700,
+          "style": "italic"
+        }
+      ],
+      "orderedPatterns": [
+        "ST-2026-10-8042",
+        "INV-8841",
+        "INV-8863",
+        "16,309.15"
+      ]
+    },
+    {
+      "id": "agreement-serif",
+      "title": "Multi-page master services agreement",
+      "category": "legal-agreement",
+      "split": "dev",
+      "source": "validation/realworld/cases/agreement-serif/source.html",
+      "description": "Two-page serif legal agreement with justified paragraphs, ordered list, callout, fee table, defined-term underlines, line-through and overline text, and an explicit page break.",
+      "fonts": [
+        {
+          "family": "DejaVu Serif",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSerif.ttf",
+          "weight": 400,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Serif",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSerif-Bold.ttf",
+          "weight": 700,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Serif",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSerif-Italic.ttf",
+          "weight": 400,
+          "style": "italic"
+        },
+        {
+          "family": "DejaVu Serif",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSerif-BoldItalic.ttf",
+          "weight": 700,
+          "style": "italic"
+        }
+      ],
+      "orderedPatterns": [
+        "MSA-2026-017",
+        "S1",
+        "640.00",
+        "S5",
+        "120.00"
+      ]
+    },
+    {
+      "id": "project-status-dejavu",
+      "title": "Two-page project status report",
+      "category": "status-report",
+      "split": "dev",
+      "source": "validation/realworld/cases/project-status-dejavu/source.html",
+      "description": "Two-page business status report with KPI cards, milestone table, bullet and numbered lists, callout, quote block, second table and signature line.",
+      "fonts": [
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf",
+          "weight": 400,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf",
+          "weight": 700,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Oblique.ttf",
+          "weight": 400,
+          "style": "italic"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-BoldOblique.ttf",
+          "weight": 700,
+          "style": "italic"
+        }
+      ],
+      "orderedPatterns": [
+        "M1",
+        "M6",
+        "Archive account",
+        "Readiness review"
+      ]
+    },
+    {
+      "id": "feature-audit-dejavu",
+      "title": "Payment reminder exercising recent CSS features",
+      "category": "recent-feature-audit",
+      "split": "dev",
+      "source": "validation/realworld/cases/feature-audit-dejavu/source.html",
+      "description": "Complete payment reminder using @page background, -webkit-text-stroke, outline-style:auto, text-emphasis, individual translate/scale, and underline, line-through and overline decorations.",
+      "fonts": [
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf",
+          "weight": 400,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf",
+          "weight": 700,
+          "style": "normal"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Oblique.ttf",
+          "weight": 400,
+          "style": "italic"
+        },
+        {
+          "family": "DejaVu Sans",
+          "path": "tools/compat-render/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-BoldOblique.ttf",
+          "weight": 700,
+          "style": "italic"
+        }
+      ],
+      "orderedPatterns": [
+        "INV-2026-1048",
+        "1,735.44",
+        "18 November 2026"
+      ]
+    }
+  ]
+}
