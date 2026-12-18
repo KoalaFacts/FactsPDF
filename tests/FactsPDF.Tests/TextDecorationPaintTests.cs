@@ -145,6 +145,27 @@ public sealed class TextDecorationPaintTests
         Assert.That(Regex.Count(paged, @" re W n "), Is.EqualTo(expectedCount));
     }
 
+    [TestCase("underline", -1.2, 0.8)]
+    [TestCase("line-through", 2.6, 0.6)]
+    public void ExplicitFontDecorationMetricsComeFromPostAndOs2Tables(string kind, double expectedCentre, double expectedThickness)
+    {
+        var font = PdfFont.FromBytes(FontFixture.Create(
+            underlinePosition: -120, underlineThickness: 80, strikeoutPosition: 260, strikeoutSize: 60));
+        Assert.That(font.UnderlinePosition1000, Is.EqualTo(-120));
+        Assert.That(font.UnderlineThickness1000, Is.EqualTo(80));
+        Assert.That(font.StrikeoutPosition1000, Is.EqualTo(260));
+        Assert.That(font.StrikeoutSize1000, Is.EqualTo(60));
+        var options = Page with { PageWidth = 170, PageHeight = 128, Margin = 10, Fonts = [font] };
+        const string html = "<p style='font-size:10pt;color:blue;text-decoration-line:KIND;text-decoration-color:red'>AB</p>";
+        var run = Layout(html.Replace("KIND", kind), options).Single().Runs.Single();
+        var pdf = Encoding.Latin1.GetString(Pdf(html.Replace("KIND", kind), options));
+        var y = run.Baseline + expectedCentre - expectedThickness / 2;
+        var rect = run.X.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " "
+            + y.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " 12 "
+            + expectedThickness.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " re f Q";
+        Assert.That(pdf, Does.Contain("1 0 0 rg " + rect));
+    }
+
     [Test]
     public void DeprecatedBlinkIsIgnoredAndErrorMarkersPaintWavyStrokes()
     {

@@ -79,7 +79,7 @@ internal static class PdfPaintSerializer
     {
         if (!HasTextDecoration(run)) return;
         var size = run.Style.FontSize;
-        var thickness = run.Style.DecorationThickness ?? Math.Max(0.3, size * 0.06);
+        var font = run.Font;
         foreach (var line in DecorationOrder)
         {
             if ((run.Style.Decoration & line) == TextDecoration.None) continue;
@@ -88,11 +88,25 @@ internal static class PdfPaintSerializer
                 AppendErrorWave(output, run, line == TextDecoration.SpellingError, maxOutputBytes, ref alpha);
                 continue;
             }
+            // Chrome takes underline and strikeout placement/thickness from the face's own post and OS/2
+            // tables. Built-in PDF core fonts carry no such tables; their fallbacks are calibrated to Chrome's
+            // default Linux serif print metrics at 12pt.
+            var fontThickness = line switch
+            {
+                TextDecoration.Underline when font is { UnderlineThickness1000: > 0 } => font.UnderlineThickness1000 / 1000 * size,
+                TextDecoration.LineThrough when font is { StrikeoutSize1000: > 0 } => font.StrikeoutSize1000 / 1000 * size,
+                _ => 0
+            };
+            var thickness = run.Style.DecorationThickness ?? (fontThickness > 0 ? fontThickness : Math.Max(0.3, size * 0.06));
             var centre = line switch
             {
-                TextDecoration.Underline => run.Baseline - (run.Style.UnderlineOffset ?? 0.05 * size),
-                TextDecoration.LineThrough => run.Baseline + 0.395 * size,
-                TextDecoration.Overline => run.Baseline + (run.Font is { } overFont ? overFont.Ascent1000 / 1000 * size : 0.78 * size) + 0.125 * size,
+                TextDecoration.Underline => run.Style.UnderlineOffset is { } offset ? run.Baseline - offset
+                    : font is { UnderlineThickness1000: > 0 } underlined ? run.Baseline + underlined.UnderlinePosition1000 / 1000 * size
+                    : run.Baseline - 0.05 * size,
+                TextDecoration.LineThrough => font is { StrikeoutSize1000: > 0 } struck
+                    ? run.Baseline + struck.StrikeoutPosition1000 / 1000 * size
+                    : run.Baseline + 0.395 * size,
+                TextDecoration.Overline => run.Baseline + (font is { } overFont ? overFont.Ascent1000 / 1000 * size : 0.905 * size),
                 _ => throw new InvalidOperationException("Unsupported text decoration.")
             };
             var y = centre - thickness / 2;

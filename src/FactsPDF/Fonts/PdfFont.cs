@@ -56,6 +56,14 @@ public sealed class PdfFont
     internal double XMax1000 { get; }
     internal double YMax1000 { get; }
     internal double ItalicAngle { get; }
+    /// <summary>post.underlinePosition scaled to 1000 units/em (negative below the baseline).</summary>
+    internal double UnderlinePosition1000 { get; }
+    /// <summary>post.underlineThickness scaled to 1000 units/em.</summary>
+    internal double UnderlineThickness1000 { get; }
+    /// <summary>OS/2.yStrikeoutPosition scaled to 1000 units/em (positive above the baseline).</summary>
+    internal double StrikeoutPosition1000 { get; }
+    /// <summary>OS/2.yStrikeoutSize scaled to 1000 units/em.</summary>
+    internal double StrikeoutSize1000 { get; }
 
     // A synthetic view (Chrome's fake bold and fake italic) shares the program, metrics and advances
     // of the font it was made from; only how its glyphs are painted differs (see Synthetic).
@@ -105,6 +113,8 @@ public sealed class PdfFont
         CapHeight1000 = original.CapHeight1000; XHeight1000 = original.XHeight1000;
         XMin1000 = original.XMin1000; YMin1000 = original.YMin1000; XMax1000 = original.XMax1000; YMax1000 = original.YMax1000;
         ItalicAngle = original.ItalicAngle;
+        UnderlinePosition1000 = original.UnderlinePosition1000; UnderlineThickness1000 = original.UnderlineThickness1000;
+        StrikeoutPosition1000 = original.StrikeoutPosition1000; StrikeoutSize1000 = original.StrikeoutSize1000;
     }
 
     internal ReadOnlySpan<byte> CompressedData(CancellationToken cancellation)
@@ -158,7 +168,13 @@ public sealed class PdfFont
         Ascent1000 = ascent * scale; Descent1000 = descent * scale; LineGap1000 = Math.Max(0, lineGap) * scale;
         AverageCharWidth1000 = S16(os2, 2) * scale;
         CapHeight1000 = version >= 2 && os2.Length >= 90 && S16(os2, 88) > 0 ? S16(os2, 88) * scale : Ascent1000;
-        if (sfnt.Contains("post")) ItalicAngle = unchecked((int)U32(sfnt.Table("post", 16), 4)) / 65536d;
+        StrikeoutSize1000 = S16(os2, 26) * scale; StrikeoutPosition1000 = S16(os2, 28) * scale;
+        if (sfnt.Contains("post"))
+        {
+            var post = sfnt.Table("post", 16);
+            ItalicAngle = unchecked((int)U32(post, 4)) / 65536d;
+            UnderlinePosition1000 = S16(post, 8) * scale; UnderlineThickness1000 = S16(post, 10) * scale;
+        }
         if (sfnt.IsCff) Cff = new CffOutlines(sfnt.Table("CFF ", 4), glyphs, U16(head, 18));
         else
         {
