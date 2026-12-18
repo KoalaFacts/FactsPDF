@@ -248,6 +248,19 @@ public sealed class RelativePositioningTests
     }
 
     [Test]
+    public void AnAbsoluteBottomChildOfAnEmptyFixedHeightRelativePanelSitsAtItsBottom()
+    {
+        const string fixedHeight = "<div style='height:61.2pt;position:relative;width:100%'>";
+        var normal = Layout(fixedHeight + "<div style='width:100%'><div style='text-align:center'>2</div></div></div>");
+        var absolute = Layout(fixedHeight + "<div style='bottom:0;position:absolute;width:100%'><div style='text-align:center'>2</div></div></div>");
+        var normalRun = Find(normal, "2");
+        var absoluteRun = Find(absolute, "2");
+        // The 20pt line sits on the 61.2pt panel's bottom edge instead of its top: 41.2pt lower.
+        Assert.That(normalRun.Baseline - absoluteRun.Baseline, Is.EqualTo(41.2).Within(0.01));
+        Assert.That(absoluteRun.X, Is.EqualTo(normalRun.X).Within(0.01));
+    }
+
+    [Test]
     public void RelativeTopShiftsAnInlineBoxWithoutRelayout()
     {
         const string still = "<p>AAA <span style='color:#c00'>BBB</span></p>";

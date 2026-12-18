@@ -1835,8 +1835,42 @@ internal static class HtmlDocumentReader
                     t = absoluteEnd;
                     continue;
                 }
-                throw new FactsPdfException("FPDF1202",
-                    "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer that is ignored.", token.Offset);
+                // A painted absolute child anchored to the bottom of an empty, fixed-height relative
+                // report panel (Workiva page-number footers): lay the panel out as a column flex
+                // container justified to the end, which places the child at the same bottom edge.
+                var parentFrame = stack[^1];
+                var parentStyle = parentFrame.BoxStyle;
+                if (parentFrame.Box is not null && parentFrame.ChildStart == children.Count && current is null
+                    && parentStyle.RelativePosition && parentStyle.Height is { IsPercent: false, Value: > 0 }
+                    && !InlineBox.HasBoxFeatures(parentStyle) && parentStyle.BackgroundColor is null or { IsInvisible: true }
+                    && boxStyle.InsetBottom is { IsPercent: false, Value: 0 } && boxStyle.InsetTop is null
+                    && boxStyle.InsetLeft is null && boxStyle.InsetRight is null && boxStyle.Width is not null
+                    && !InlineBox.HasBoxFeatures(boxStyle))
+                {
+                    var footerPanelStyle = parentStyle with
+                    {
+                        Flex = parentStyle.Flex with
+                        {
+                            Display = BoxDisplay.Flex, Direction = FlexFlowDirection.Column,
+                            JustifyContent = FlexJustify.FlexEnd
+                        }
+                    };
+                    var originalPanel = parentFrame.Box;
+                    var footerPanel = new BlockNode(originalPanel.Name, originalPanel.Style, footerPanelStyle,
+                        originalPanel.SourceOffset)
+                    {
+                        ListStart = originalPanel.ListStart, ListValue = originalPanel.ListValue,
+                        ListReversed = originalPanel.ListReversed
+                    };
+                    children[parentFrame.ChildStart - 1] = footerPanel;
+                    stack[^1] = parentFrame with { Box = footerPanel, BoxStyle = footerPanelStyle };
+                    boxStyle = boxStyle with
+                    {
+                        AbsolutePosition = false, InsetTop = null, InsetBottom = null, InsetLeft = null, InsetRight = null
+                    };
+                }
+                else throw new FactsPdfException("FPDF1202",
+                    "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel.", token.Offset);
             }
             object? before = null, after = null;
             if (sheets.HasPseudoRules && name is not ("head" or "title"))

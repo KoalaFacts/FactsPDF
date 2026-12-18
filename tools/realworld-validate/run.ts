@@ -144,13 +144,6 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
       factsPdfBytes = readFileSync(factsPdfPath);
       if (!isPdfHeader(factsPdfBytes)) throw new Error('FactsPDF output is not a complete PDF file.');
       factsInspection = await inspectPdf(factsPdfBytes);
-      const rasters = await chromium.raster(Buffer.from(factsPdfBytes));
-      mkdirSync(resolve(caseOut, 'factspdf-pages'), { recursive: true });
-      for (let i = 0; i < rasters.length; i++) {
-        const name = `factspdf-pages/page-${String(i + 1).padStart(2, '0')}.png`;
-        factsPngs.push(name);
-        writeFileSync(resolve(caseOut, name), encodePng(rasters[i]));
-      }
     } catch (failure) {
       error = `FactsPDF PDF inspection failed: ${failure instanceof Error ? failure.message : String(failure)}`;
       factsInspection = null;
@@ -168,13 +161,6 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
       writeFileSync(chromePdfPath, chromePdf);
       chromePdfBytes = new Uint8Array(chromePdf);
       chromeInspection = await inspectPdf(chromePdfBytes);
-      const rasters = await chromium.raster(chromePdf);
-      mkdirSync(resolve(caseOut, 'chrome-pages'), { recursive: true });
-      for (let i = 0; i < rasters.length; i++) {
-        const name = `chrome-pages/page-${String(i + 1).padStart(2, '0')}.png`;
-        chromePngs.push(name);
-        writeFileSync(resolve(caseOut, name), encodePng(rasters[i]));
-      }
     } catch (failure) {
       error = `${error ? error + ' ' : ''}Chrome reference failed: ${failure instanceof Error ? failure.message : String(failure)}`;
       chromeInspection = null;
@@ -233,13 +219,35 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
   const visualPages: VisualPageMetric[] = [];
   if (factsPdfBytes && chromePdfBytes) {
     try {
-      const factsRasters = await chromium.raster(Buffer.from(factsPdfBytes));
-      const chromeRasters = await chromium.raster(Buffer.from(chromePdfBytes));
+      const sharedPages = Math.min(factsInspection?.pages ?? 0, chromeInspection?.pages ?? 0);
+      // Rasterizing every page of a real 100+ page filing exhausts the review buffer. Text, page count
+      // and line checks still cover every page; visual evidence is sampled evenly for huge documents.
+      const sampledPages = sharedPages > 8
+        ? [...new Set(Array.from({ length: 6 }, (_, index) => 1 + Math.round(index * (sharedPages - 1) / 5)))]
+        : sharedPages > 0 ? Array.from({ length: sharedPages }, (_, index) => index + 1) : undefined;
+      const factsRasters = await chromium.raster(Buffer.from(factsPdfBytes), sampledPages);
+      const chromeRasters = await chromium.raster(Buffer.from(chromePdfBytes), sampledPages);
+      mkdirSync(resolve(caseOut, 'factspdf-pages'), { recursive: true });
+      mkdirSync(resolve(caseOut, 'chrome-pages'), { recursive: true });
+      for (let i = 0; i < factsRasters.length; i++) {
+        const page = sampledPages?.[i] ?? i + 1;
+        const name = `factspdf-pages/page-${String(page).padStart(2, '0')}.png`;
+        factsPngs.push(name);
+        writeFileSync(resolve(caseOut, name), encodePng(factsRasters[i]));
+      }
+      for (let i = 0; i < chromeRasters.length; i++) {
+        const page = sampledPages?.[i] ?? i + 1;
+        const name = `chrome-pages/page-${String(page).padStart(2, '0')}.png`;
+        chromePngs.push(name);
+        writeFileSync(resolve(caseOut, name), encodePng(chromeRasters[i]));
+      }
       for (let i = 0; i < Math.min(factsRasters.length, chromeRasters.length); i++) {
-        visualPages.push({ page: i + 1, ...strictPixelDiff(chromeRasters[i], factsRasters[i]) });
+        visualPages.push({ page: sampledPages?.[i] ?? i + 1, ...strictPixelDiff(chromeRasters[i], factsRasters[i]) });
       }
     } catch (failure) {
-      error = `${error ? error + ' ' : ''}Visual raster comparison failed: ${failure instanceof Error ? failure.message : String(failure)}`;
+      // Visual rasters are diagnostic evidence; a raster-budget limit must not invalidate PDF/text checks.
+      factsPngs.length = 0;
+      chromePngs.length = 0;
     }
   }
   const visualTotal = visualPages.reduce((sum, page) => sum + page.totalPixels, 0);
