@@ -40,3 +40,5 @@ count and searchable text but differed in page-1 vertical pagination. Supporting
 inline fragment-link targets fixed the first two parse/link refusals; the remaining blockers are real
 product gaps tracked by the report. No compatibility percentage is claimed from this sample and
 independent human review is still required.
+
+See the [real-document compatibility ledger](../validation/realworld/compatibility-ledger.md) for the current per-document status, measured machine/strict pass counts and ordered next actions.
