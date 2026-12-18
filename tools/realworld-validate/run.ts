@@ -10,7 +10,7 @@ import { strictPixelDiff } from './visual.ts';
 import {
   assertManifest,
   isPdfHeader,
-  isSubsequence,
+  preservesSourceTokens,
   normalizeLine,
   normalizeText,
   sha256,
@@ -163,9 +163,9 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
 
   const factsNorm = factsInspection ? normalizeText(factsInspection.fullText) : '';
   const chromeNorm = chromeInspection ? normalizeText(chromeInspection.fullText) : '';
-  const textMatchesSource = Boolean(factsInspection) && (factsNorm === expectedNorm || isSubsequence(expectedNorm, factsNorm));
+  const textMatchesSource = Boolean(factsInspection) && preservesSourceTokens(expectedSource, factsInspection.fullText);
   const textMatchesChrome = Boolean(factsInspection && chromeInspection) && factsNorm === chromeNorm;
-  const chromeReferenceTextMatchesSource = Boolean(chromeInspection) && (chromeNorm === expectedNorm || isSubsequence(expectedNorm, chromeNorm));
+  const chromeReferenceTextMatchesSource = Boolean(chromeInspection) && preservesSourceTokens(expectedSource, chromeInspection.fullText);
   const pageCountEqual = Boolean(factsInspection && chromeInspection && factsInspection.pages === chromeInspection.pages);
   let lineBreaksEqual = pageCountEqual;
   let lineDifference: DocumentResult['lineDifference'] = null;
@@ -255,7 +255,7 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     if (!checks.factsPdfValid) failureReasons.push('FactsPDF output is unreadable or incomplete');
     if (!checks.chromeReference) failureReasons.push('Chrome reference print/inspection failed');
     if (checks.chromeReference && !checks.pageCountEqual) failureReasons.push(`page count differs (FactsPDF ${factsInspection?.pages ?? '?'} vs Chrome ${chromeInspection?.pages ?? '?'})`);
-    if (factsInspection && !checks.textMatchesSource) failureReasons.push('searchable text does not preserve the source content in order');
+    if (factsInspection && !checks.textMatchesSource) failureReasons.push('searchable text is missing words or numbers from the source');
     if (factsInspection && chromeInspection && !checks.textMatchesChrome) failureReasons.push('searchable text differs from Chrome reference');
     if (!checks.lineBreaksEqual) failureReasons.push('line breaking differs from Chrome reference');
     if (!checks.orderedPatternsMatched) failureReasons.push('required ordered content patterns are missing');

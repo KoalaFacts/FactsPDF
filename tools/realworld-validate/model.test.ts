@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertManifest, isSubsequence, normalizeText, sha256, sourceVisibleText } from './model.ts';
+import { assertManifest, isSubsequence, normalizeText, preservesSourceTokens, sha256, sourceVisibleText } from './model.ts';
 import { fillRect, makeRaster, strictPixelDiff } from './visual.ts';
 
 test('visible source text excludes head/style/script/comments and decodes entities', () => {
@@ -17,6 +17,15 @@ test('content comparison ignores layout whitespace only and protects against dro
   assert.equal(isSubsequence('INV2026', 'INV2062'), false);
   assert.equal(isSubsequence('ACC', 'AXXCC'), true);
   assert.equal(isSubsequence('ABC', 'ACB'), false);
+});
+
+test('source token preservation detects dropped words but tolerates generated marks and geometry order', () => {
+  const source = '<p>Invoice INV-2026-1048 total EUR 1,735.44</p>';
+  const text = sourceVisibleText(source);
+  assert.equal(preservesSourceTokens(text, 'INV-2026-1048 Invoice EUR 1,735.44 total'), true);
+  assert.equal(preservesSourceTokens(text, '••• Invoice INV-2026-1048 EUR 1,735.44 total'), true);
+  assert.equal(preservesSourceTokens(text, 'Invoice INV-2026-1048 total EUR 1,735.44'), true);
+  assert.equal(preservesSourceTokens(text, 'Invoice INV-2026-1048 total EUR'), false);
 });
 
 test('strict pixel diff accepts rounding noise but detects shifts, missing rules and colour changes', () => {

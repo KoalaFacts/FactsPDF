@@ -132,6 +132,21 @@ export function isSubsequence(needle: string, haystack: string): boolean {
   return index === needle.length;
 }
 
+/** Verifies that every word/number token from the source occurs at least as many times in the
+ * rendered text. Geometry-based PDF reading order can differ from DOM order inside table rows, so
+ * exact rendered order is checked against the Chrome reference; this guard catches dropped content. */
+export function preservesSourceTokens(sourceText: string, renderedText: string): boolean {
+  const tokenize = (value: string): string[] => value.normalize('NFC').match(/[\p{L}\p{N}]+/gu) ?? [];
+  const available = new Map<string, number>();
+  for (const token of tokenize(renderedText)) available.set(token, (available.get(token) ?? 0) + 1);
+  for (const token of tokenize(sourceText)) {
+    const count = available.get(token) ?? 0;
+    if (count === 0) return false;
+    available.set(token, count - 1);
+  }
+  return true;
+}
+
 export function isPdfHeader(bytes: Uint8Array): boolean {
   if (bytes.length < 16) return false;
   const head = Buffer.from(bytes.subarray(0, 8)).toString('latin1');

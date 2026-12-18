@@ -20,8 +20,8 @@ The committed corpus is a **seed regression corpus**, not a representative produ
 2. Verify the emitted file is a complete PDF and parse it independently with PDF.js.
 3. Print the same input with pinned Chromium using the same font files, page size, margins and print background.
 4. Check page count equality.
-5. Check visible source content is preserved in order, and searchable PDF text equals the Chrome reference text (layout whitespace ignored).
-6. Check PDF line breaks page by page against the Chrome reference.
+5. Check every source word/number token is present in the searchable PDF, and searchable PDF text equals the Chrome reference text (layout whitespace ignored). Token presence avoids treating browser-generated list markers or PDF table-cell reading order as source content.
+6. Reconstruct visual PDF lines from glyph coordinates and compare line breaks page by page against the Chrome reference (paint order, text-stroke passes and emphasis marks are not allowed to scramble line comparison).
 7. Check declared ordered content patterns (for example invoice numbers and amounts).
 8. Compare rasters with the calibrated strict comparator: colour tolerance 8 and no spatial-shift tolerance; visual difference is diagnostic and every page needs human review.
 9. Save PDFs, per-page PNGs and hashes for review.
