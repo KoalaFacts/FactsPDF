@@ -572,7 +572,7 @@ internal static class TextLines
             Open(available);
             firstLine = true;
             firstIndent = paragraph.Style.FirstLineIndent.Resolve(available) + firstLineMarkerInset;
-            if (!double.IsFinite(firstIndent) || firstIndent < 0) firstIndent = 0;
+            if (!double.IsFinite(firstIndent)) firstIndent = 0;
         }
 
         private void Open(double containingWidth)
@@ -1281,7 +1281,8 @@ internal static class TextLines
             for (var i = 0; i < span.Length; i++)
             {
                 ref var fragment = ref span[i];
-                if (!fragment.Deferred) fragment.Shift = fragment.Root < 0 ? fragment.Relative : span[fragment.Root].Shift + fragment.Relative;
+                // Relative positioning moves paint only; it must not change the line's ascent or descent.
+                if (!fragment.Deferred) fragment.Shift = (fragment.Root < 0 ? fragment.Relative : span[fragment.Root].Shift + fragment.Relative) + RelativeShift(fragment.Box);
             }
             return (ascent, descent);
 
@@ -1323,6 +1324,10 @@ internal static class TextLines
                 Contribute(boxAscent, boxDescent);
             }
         }
+
+        // position:relative on an inline box shifts its painted glyphs and box without changing flow.
+        private static double RelativeShift(InlineBox box) => box.Box.RelativePosition && box.Box.InsetTop is { } top
+            ? -top.Value : 0;
 
         // The distance vertical-align raises an inline box's baseline above its parent's (negative lowers).
         private double OwnShift(InlineBox box)

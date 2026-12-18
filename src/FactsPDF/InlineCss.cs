@@ -270,7 +270,7 @@ internal static class InlineCss
             case "text-indent" when paragraph && !inline:
                 // Resolve percentages against this paragraph's actual text
                 // content width at layout time, after margins/padding.
-                style.FirstLineIndent = CssBoxValues.Length(value, offset);
+                style.FirstLineIndent = CssBoxValues.Length(value, offset, allowNegative: true);
                 break;
             case "text-align-last" when !inline:
                 style.LastLineAlignment = value switch

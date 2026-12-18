@@ -1752,7 +1752,7 @@ internal sealed class CssStylesheets
         var subject = pseudoName ?? element.Name;
         var uaSubject = uaName ?? subject;
         // An inline element that lays out as an inline box; a child of a flex or grid container is a blockified item instead.
-        var inlineBox = HtmlDocumentReader.InlineTag(subject) && !parentBox.HasItems;
+        var inlineBox = (HtmlDocumentReader.InlineTag(subject) || subject == "font") && !parentBox.HasItems;
         customDeclarations.Clear(); pendingDeclarations.Clear();
         var cellParagraph = subject == "p" && AnyElement(path, e => e.Name is "td" or "th") && !InCellList(path);
         // Cell boxes inherit real first-line indent into anonymous text and flat paragraphs.
@@ -1761,9 +1761,7 @@ internal sealed class CssStylesheets
         // ordinary report containers. Their computed state reaches the same
         // measured paragraph/heading renderer, not a separate box approximation.
         // Direct inline, list and table declarations remain unsupported.
-        var reportTextFlowHost = subject is ("html" or "body" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
-            && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                or "td" or "th" or "thead" or "tbody" or "tfoot");
+        var reportTextFlowHost = subject is ("html" or "body" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd");
         void Offer(CssDeclaration declaration, bool isInline, CssSpecificity specificity, int layer)
         {
             budget.Work(declaration.Offset);
@@ -1822,7 +1820,7 @@ internal sealed class CssStylesheets
             if (CssDeclarations.IsPositionProperty(declaration.Property) && subject != "br"
                 && !PositionHost(subject, path, pseudo))
             {
-                CheckUnpositioned(declaration, subject, parentBox);
+                CheckUnpositioned(declaration, subject, subject == "div" && !parentBox.HasItems);
                 return;
             }
             // all:initial|inherit|unset gives display its initial value (inline) or the parent's. The report
@@ -2145,6 +2143,7 @@ internal sealed class CssStylesheets
             // Never pretend that text-only declarations rendered on a void rule.
             if (subject == "hr" &&
                 declaration.Property is not (CssProperty.FontSize or CssProperty.Color or CssProperty.Display
+                    or CssProperty.BreakBefore or CssProperty.BreakAfter
                     or CssProperty.MarginTop or CssProperty.MarginBottom
                     or CssProperty.MarginLeft or CssProperty.MarginRight) &&
                 !CssDeclarations.IsBoxProperty(declaration.Property))
@@ -2277,7 +2276,7 @@ internal sealed class CssStylesheets
             var panelPageBreak = declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
                 && (BreakBox(subject) && !AnyElement(path, e => e.Name is "table" or "tr"
                         or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
-                    || subject is "tr" or "td" or "th");
+                    || subject is "tr" or "td" or "th" or "hr");
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)
@@ -2726,7 +2725,8 @@ internal sealed class CssStylesheets
                 if (!styleOwned) { style = style with { }; styleOwned = true; }
                 CssDeclarations.Apply(style, inheritedParent, initial, declaration,
                     paragraph || winner.UserAgent || reportTextFlowHost && declaration.Property is CssProperty.TextIndent
-                        || cellTextIndentHost && declaration.Property is CssProperty.TextIndent, computedRoot);
+                        || cellTextIndentHost && declaration.Property is CssProperty.TextIndent
+                        || subject is "hr" && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter), computedRoot);
             }
         }
         if (box.BackgroundClip == BackgroundClip.ContentBox && (box.PaddingTop.IsPercent || box.PaddingRight.IsPercent
@@ -3093,23 +3093,28 @@ internal sealed class CssStylesheets
     // and tables (the boxes the block flow paints and clips) and body. A pseudo-element's generated box
     // is not one of them.
     private static bool PositionHost(string subject, IReadOnlyList<CssElement> path, CssPseudoElement pseudo) =>
-        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path));
+        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path)
+            // Inline boxes support relative top/bottom shifts (Workiva uses them for footnote markers).
+            || (HtmlDocumentReader.InlineTag(subject) || subject == "font")
+                && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li"));
 
     // position, an offset or z-index on a box that is never relatively positioned. Such a box is static
     // (relative fails below), and on a static box the offsets move nothing and z-index orders nothing
     // (a flex or grid item's negative z-index is refused by the caller), as in Chrome. The root element is
     // the root stacking context: relative with zero or auto offsets and any z-index change nothing there.
-    private static void CheckUnpositioned(CssDeclaration declaration, string subject, BoxStyle parentBox)
+    private static void CheckUnpositioned(CssDeclaration declaration, string subject, bool relativeNoOpHost)
     {
         var value = declaration.Value;
         switch (declaration.Property)
         {
             case CssProperty.Position:
-                if (value == "relative" && subject != "html" || value == "inherit" && parentBox.RelativePosition)
-                    throw new FactsPdfException("FPDF1201",
-                        "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
-                        declaration.Offset);
-                return;
+                // Absolute is handled by the reader (only empty non-painting spacers are accepted).
+                // A report panel inside a table (where PositionHost is false) may carry relative with
+                // no offsets; it lays out like static and its offsets are dropped as before.
+                if (value != "relative" || relativeNoOpHost || subject == "html") return;
+                throw new FactsPdfException("FPDF1201",
+                    "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+                    declaration.Offset);
             case CssProperty.ZIndex:
                 return;
             default:
@@ -3351,7 +3356,9 @@ internal sealed class CssStylesheets
         property is >= CssProperty.PaddingTop and <= CssProperty.PaddingLeft or CssProperty.BackgroundColor
             or CssProperty.BackgroundClip or >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor
             or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
-            or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BoxSizing;
+            or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BoxSizing
+            // Relative top/bottom shifts an inline box; offsets without position:relative are ignored statics.
+            or >= CssProperty.Position and <= CssProperty.ZIndex;
 
     // Width, height and the vertical margins do not apply to a non-replaced inline box, so a
     // declaration of them changes nothing and is validated and dropped, as a browser ignores it.
@@ -3428,6 +3435,10 @@ internal sealed class CssStylesheets
         var host = element.ToLowerInvariant();
         if ((host, value) is ("thead", "table-header-group") or ("tbody" or "tfoot", "table-row-group") or ("tfoot", "table-footer-group")
             or ("tr", "table-row") or ("td" or "th", "table-cell") or ("caption", "table-caption")
+            // Real SEC/Workiva exhibits wrap every report table in display:inline-table. A block table
+            // with the same table layout and width is the supported approximation; alignment differences
+            // of shrink-to-fit inline tables remain visible in validation.
+            or ("table", "inline-table")
             // An img or svg is an inline replaced box already, and inline-block lays it out the same.
             or ("img" or "svg" or "canvas" or "video" or "iframe", "inline" or "inline-block"))
             return null;

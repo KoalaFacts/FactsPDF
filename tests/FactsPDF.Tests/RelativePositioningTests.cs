@@ -226,17 +226,38 @@ public sealed class RelativePositioningTests
     public void APercentageTopOrBottomFails(string body)
         => Assert.That(Fails(body, "FPDF1201").Message, Does.Contain("percentage top or bottom"));
 
-    [TestCase("absolute", "position:absolute takes the box out of the flow")]
     [TestCase("fixed", "position:fixed repeats the box on every printed page")]
     [TestCase("sticky", "position:sticky is not supported")]
-    public void AbsoluteFixedAndStickyFail(string value, string message)
+    public void FixedAndStickyFail(string value, string message)
     {
         Assert.That(Fails($"<div style='position:{value}'>AAA</div>", "FPDF1202").Message, Does.Contain(message));
         // An unmatched rule is checked as strictly.
         Fails($"<style>.unused{{position:{value}}}</style><p>AAA</p>", "FPDF1202");
     }
 
-    [TestCase("<p>AAA <span style='position:relative;top:2pt'>BBB</span></p>")]
+    [Test]
+    public void AnEmptyNonPaintingAbsoluteSpacerIsIgnoredButAbsoluteInkFails()
+    {
+        // SEC/Workiva exhibits place an empty absolute spacer at the bottom of a fixed-height relative panel.
+        Assert.That(Pdf("<div style='height:20pt;position:relative'><div style='bottom:0;position:absolute'><div><br></div></div></div><p>After</p>"),
+            Is.EqualTo(Pdf("<div style='height:20pt;position:relative'></div><p>After</p>")));
+        Assert.That(Fails("<div style='position:absolute'>AAA</div>", "FPDF1202").Message,
+            Does.Contain("position:absolute takes the box out of the flow"));
+        // An unmatched declaration is valid CSS and its element never gets a box.
+        Assert.DoesNotThrow(() => Pdf("<style>.unused{position:absolute}</style><p>AAA</p>"));
+    }
+
+    [Test]
+    public void RelativeTopShiftsAnInlineBoxWithoutRelayout()
+    {
+        const string still = "<p>AAA <span style='color:#c00'>BBB</span></p>";
+        Moved(still, "<p>AAA <span style='color:#c00;position:relative;top:2pt'>BBB</span></p>", 0, 2, "BBB");
+        Moved(still, "<p>AAA <span style='color:#c00;position:relative;top:-3pt'>BBB</span></p>", 0, -3, "BBB");
+        // Offsets without position:relative stay static and change nothing.
+        Assert.That(Pdf("<p>AAA <span style='top:5pt'>BBB</span></p>"),
+            Is.EqualTo(Pdf("<p>AAA <span>BBB</span></p>")));
+    }
+
     [TestCase("<ul><li style='position:relative'>AAA</li></ul>")]
     [TestCase("<table><tr><td style='position:relative'>AAA</td></tr></table>")]
     [TestCase("<div style='display:flex'><div style='position:relative'>AAA</div></div>")]

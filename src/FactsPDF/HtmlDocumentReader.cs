@@ -377,6 +377,35 @@ internal static class HtmlDocumentReader
     internal static (int Count, int Capacity)? PooledTokens =>
         pooledTokens is { } list ? (list.Count, list.Capacity) : null;
 
+    // An absolutely positioned box is out of flow. When it paints nothing and its subtree has no ink
+    // (the empty spacer divs that SEC/Workiva exhibits put at the bottom of fixed-height panels), it
+    // changes no rendered pixel and can be dropped exactly. Every other absolute box still fails.
+    private static bool AbsentAbsoluteBox(BoxStyle style, List<HtmlToken> tokens, int start, int end)
+    {
+        if (InlineBox.HasBoxFeatures(style) || style.BackgroundColor is { IsInvisible: false }) return false;
+        for (var i = start + 1; i < end; i++)
+        {
+            var token = tokens[i];
+            if (token.Kind == HtmlTokenKind.Text)
+            {
+                foreach (var c in token.Value)
+                    if (!char.IsWhiteSpace(c)) return false;
+                continue;
+            }
+            if (token.Kind == HtmlTokenKind.End) continue;
+            if (token.Kind != HtmlTokenKind.Start || token.Value is not ("div" or "span" or "font" or "br")) return false;
+            if (token.Attributes is { } attributes)
+            {
+                if (attributes.TryGetValue("class", out _) || attributes.TryGetValue("id", out _)) return false;
+                if (attributes.TryGetValue("style", out var inline)
+                    && (inline.Contains("background", StringComparison.OrdinalIgnoreCase)
+                        || inline.Contains("border", StringComparison.OrdinalIgnoreCase)
+                        || inline.Contains("padding", StringComparison.OrdinalIgnoreCase))) return false;
+            }
+        }
+        return true;
+    }
+
     private static DocumentRoot ReadTree(string html, PdfOptions options, List<HtmlToken> tokens,
         List<BlockChild> children, CancellationToken cancellation)
     {
@@ -1265,6 +1294,9 @@ internal static class HtmlDocumentReader
             // makes a block is read as a div (below), and its frame remembers the name it was written with.
             var source = name;
             if (token.Kind == HtmlTokenKind.End && stack.Count > 1 && stack[^1].Source == name) name = stack[^1].Name;
+            // Legacy <font> is an inline text element like span (its color/face/size attributes are
+            // presentational hints; inline style, the common SEC/Workiva form, is read like any span).
+            else if (name == "font") name = "span";
             var implied = token is ImpliedHtmlToken;
             if (implied && token.Kind == HtmlTokenKind.Start) { impliedOpen++; impliedHead |= name == "head"; }
             else if (token.Kind == HtmlTokenKind.End && name == "head" && impliedHead) { impliedOpen--; impliedHead = false; }
@@ -1795,6 +1827,17 @@ internal static class HtmlDocumentReader
             }
             if (name == "br") { path.RemoveAt(path.Count - 1); if (!boxStyle.DisplayNone) Add("", parent, true); continue; }
             if (stack.Count - impliedOpen > options.MaxDepth) throw new FactsPdfException("FPDF1003", "Nesting limit exceeded.", token.Offset);
+            if (token.Kind == HtmlTokenKind.Start && !implied && boxStyle.AbsolutePosition && !boxStyle.DisplayNone && suppressed == 0)
+            {
+                var absoluteEnd = EndOfElement(tokens, t, name, null);
+                if (AbsentAbsoluteBox(boxStyle, tokens, t, absoluteEnd))
+                {
+                    t = absoluteEnd;
+                    continue;
+                }
+                throw new FactsPdfException("FPDF1202",
+                    "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer that is ignored.", token.Offset);
+            }
             object? before = null, after = null;
             if (sheets.HasPseudoRules && name is not ("head" or "title"))
             {
@@ -2041,6 +2084,11 @@ internal static class HtmlDocumentReader
             if (flexItem && InlineBox.HasBoxFeatures(boxStyle))
                 throw new FactsPdfException("FPDF1201",
                     "Padding, borders, margins, a background or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
+            if (InlineTag(name) && boxStyle.RelativePosition
+                && (boxStyle.InsetTop is { IsPercent: true } || boxStyle.InsetTop is null
+                    && (boxStyle.InsetBottom is not null || boxStyle.InsetLeft is not null || boxStyle.InsetRight is not null)))
+                throw new FactsPdfException("FPDF1201",
+                    "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported.", token.Offset);
             var inlineTarget = inlineTargetNames is not null && token.Attributes is { } targetAttributes
                 && targetAttributes.TryGetValue("id", out var targetId) && inlineTargetNames.Contains(targetId);
             var elementBox = !frameSuppressed && InlineTag(name) && !flexItem

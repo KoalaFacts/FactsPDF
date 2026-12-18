@@ -1231,15 +1231,14 @@ internal static class CssSyntaxAdapter
                 if (name == "position")
                 {
                     var keyword = terms.Count == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident ? terms[0] : null;
-                    if (keyword is "absolute" or "fixed" or "sticky")
+                    if (keyword is "fixed" or "sticky")
                         throw new FactsPdfException("FPDF1202", keyword switch
                         {
-                            "absolute" => "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative.",
                             "fixed" => "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative.",
                             _ => "position:sticky is not supported; position supports static and relative."
                         }, valueTokens[0].Token.Span.Start);
-                    if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative"))
-                        throw new FactsPdfException("FPDF1202", "position supports static and relative.", node.Span.Start);
+                    if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative" or "absolute"))
+                        throw new FactsPdfException("FPDF1202", "position supports static and relative.", valueTokens[0].Token.Span.Start);
                     Emit(CssProperty.Position, keyword, valueTokens[0].Token.Span.Start);
                     continue;
                 }
@@ -3791,7 +3790,7 @@ internal static class CssSyntaxAdapter
             // final font and bounded glyph advance only for the CSS winner.
             // word-spacing may be negative; the magnitude is checked.
             _ = CssBoxValues.Length(name == "word-spacing" && token.StartsWith('-') ? token[1..] : token,
-                offset, allowRem: true, allowEm: true);
+                offset, allowRem: true, allowEm: true, allowNegative: name == "text-indent");
         }
         else if (name == "text-decoration-thickness")
         {

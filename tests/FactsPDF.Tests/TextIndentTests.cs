@@ -117,8 +117,8 @@ public sealed class TextIndentTests
             Is.EqualTo(new[] { 5d, 0d, 0d, 0d }));
     }
 
-    [TestCase("text-indent:-1pt", "FPDF1202")]
-    [TestCase("text-indent:-2em", "FPDF1202")]
+    [TestCase("text-indent:-20000pt", "FPDF1202")]
+    [TestCase("text-indent:-20000em", "FPDF1202")]
     [TestCase("text-indent:env(x)", "FPDF1202")]
     [TestCase("text-indent:2pt 3pt", "FPDF1202")]
     public void UnsafeInputsAreNotIgnoredAndLeaveExistingPdfUntouched(string declaration, string code)
@@ -130,6 +130,17 @@ public sealed class TextIndentTests
     [TestCase("<table><colgroup><col style='width:80pt'></colgroup><tbody><tr style='text-indent:5pt'><td>A</td></tr></tbody></table>")]
     public void UnsupportedElementScopesFailRatherThanSilentlyDiscard(string html)
         => Rejected(html, "FPDF1201");
+
+    [Test]
+    public void NegativeTextIndentHangsTheFirstLineLeftOfTheContentBox()
+    {
+        var runs = Layout("<p style='text-indent:-12pt'>FIRST</p>", Page).Single().Runs;
+        Assert.That(runs.Single().X, Is.EqualTo(Page.Margin - 12).Within(0.001));
+        var lines = Layout("<p style='text-indent:-12pt'>FIRST SECOND THIRD</p>", Page with { PageWidth = 110 }).SelectMany(p => p.Runs).ToArray();
+        Assert.That(lines.Length, Is.GreaterThan(1));
+        Assert.That(lines[0].X, Is.EqualTo(Page.Margin - 12).Within(0.001));
+        Assert.That(lines[1].X, Is.EqualTo(Page.Margin).Within(0.001));
+    }
 
     [Test]
     public void NowrapRespectsIndentedFirstLineButNotLaterExplicitBreaks()
@@ -165,5 +176,5 @@ public sealed class TextIndentTests
 
     [Test]
     public void UnmatchedRuleStillValidatesInvalidValue()
-        => Rejected("<style>.missing{text-indent:-2pt}</style><p>Ready</p>", "FPDF1202");
+        => Rejected("<style>.missing{text-indent:-20000pt}</style><p>Ready</p>", "FPDF1202");
 }

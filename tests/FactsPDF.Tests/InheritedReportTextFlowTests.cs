@@ -228,7 +228,7 @@ public sealed class InheritedReportTextFlowTests
 
     [TestCase("<table style='text-indent:10pt'><colgroup><col style='width:80pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
     [TestCase("<div style='overflow-wrap:auto'><p>A</p></div>", "FPDF1202")]
-    [TestCase("<article style='text-indent:-2pt'><p>A</p></article>", "FPDF1202")]
+    [TestCase("<article style='text-indent:-20000pt'><p>A</p></article>", "FPDF1202")]
     public void UnsupportedTargetsValuesAndUnfitGeometryKeepExistingPdfAndStreamPosition(string html, string code)
         => RejectWithoutChangingDestination(html, code);
 }

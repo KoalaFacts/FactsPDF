@@ -66,7 +66,8 @@ internal sealed class InlineBox(BoxStyle box, TextStyle style, TextStyle parentS
         || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
         || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0
         || style.FontSize != parentStyle.FontSize || style.LineHeight != parentStyle.LineHeight
-        || style.AbsoluteLineHeight != parentStyle.AbsoluteLineHeight;
+        || style.AbsoluteLineHeight != parentStyle.AbsoluteLineHeight
+        || box.RelativePosition && box.InsetTop is not null;
 
     /// <summary>The widths of a box's edges against a containing block of the given width.</summary>
     internal readonly record struct Edges(double MarginLeft, double BorderLeft, double PaddingLeft,
