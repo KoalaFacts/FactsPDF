@@ -21,6 +21,14 @@ public sealed class HtmlSyntaxLeniencyTests
         return output.ToArray();
     }
 
+    [Test]
+    public void XmlDeclarationsAndProcessingInstructionsAreIgnoredLikeBogusComments()
+    {
+        Assert.That(Pdf("<?xml version='1.0' encoding='ASCII'?><?xml-stylesheet href='x.xsl'?><p>A</p>"),
+            Is.EqualTo(Pdf("<p>A</p>")));
+        Assert.That(Pdf("<p>A</p><?page-break?>"), Is.EqualTo(Pdf("<p>A</p>")));
+    }
+
     [TestCase("<div/>A</div><div>B</div>", "<div>A</div><div>B</div>")]
     [TestCase("<div style='border:1pt solid #000'>A<div/>B</div>C</div>", "<div style='border:1pt solid #000'>A<div>B</div>C</div>")]
     [TestCase("<p/>A<p>B</p>", "<p>A<p>B</p>")]

@@ -421,6 +421,15 @@ internal static class HtmlDocumentReader
         Uri? baseUri = null;
         // The names in-document links (href="#name") point to, resolved to their elements at the end.
         HashSet<string>? fragmentNames = null;
+        // Forward links are known before the tree is built so that a plain inline element that is a
+        // fragment target still gets boundary runs; layout records the corner of its first border box.
+        HashSet<string>? inlineTargetNames = null;
+        foreach (var scan in tokens)
+        {
+            if (scan.Kind == HtmlTokenKind.Start && scan.Attributes is { } scanAttributes
+                && scanAttributes.TryGetValue("href", out var scanHref) && scanHref.Length > 1 && scanHref[0] == '#')
+                (inlineTargetNames ??= new(StringComparer.Ordinal)).Add(scanHref[1..]);
+        }
         // An unknown start tag met outside a table cell is foster-parented before the table, as Chrome's
         // HTML parser does. Its text is collected into the inserted block until its matching end tag.
         string? fosterTag = null;
@@ -2032,7 +2041,10 @@ internal static class HtmlDocumentReader
             if (flexItem && InlineBox.HasBoxFeatures(boxStyle))
                 throw new FactsPdfException("FPDF1201",
                     "Padding, borders, margins, a background or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
-            var elementBox = !frameSuppressed && InlineTag(name) && !flexItem && InlineBox.Needed(boxStyle, style, parent)
+            var inlineTarget = inlineTargetNames is not null && token.Attributes is { } targetAttributes
+                && targetAttributes.TryGetValue("id", out var targetId) && inlineTargetNames.Contains(targetId);
+            var elementBox = !frameSuppressed && InlineTag(name) && !flexItem
+                && (InlineBox.Needed(boxStyle, style, parent) || inlineTarget)
                 ? new InlineBox(boxStyle, style, parent, token.Offset) : null;
             stack.Add(new(name, style, boxStyle, box, token.Offset, children.Count, alignStart, flexItem, after,
                 name != source ? source : null, elementBox, Suppressed: frameSuppressed, Outer: outer,

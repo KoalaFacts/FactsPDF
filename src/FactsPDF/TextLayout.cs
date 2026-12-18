@@ -297,7 +297,7 @@ internal static class TextLayout
         Action<int, int> ensureDisplayCommands = EnsureDisplayCommands;
         void PlaceLine(Line line, double x, double baseline, int sourceOffset = -1, RunKind kind = RunKind.Content)
             => AppendLine(line, x, baseline, pages[^1].Runs, chargeDisplayCommands, cancellation, sourceOffset,
-                pages[^1].Images, o.PageHeight, kind, pages[^1].Discs, pages[^1], allocatePaintOrder);
+                pages[^1].Images, o.PageHeight, kind, pages[^1].Discs, pages[^1], allocatePaintOrder, targets, pages.Count - 1);
         var bottom = o.PageHeight - o.MarginBottom;
         // The page limit names the element whose content needed the extra page.
         void NewPage(int sourceOffset, bool forced = false)

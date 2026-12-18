@@ -99,7 +99,8 @@ internal static class TextLines
     internal static void AppendLine(Line line, double x, double baseline, List<PlacedText> target,
         Action<int, int> charge, CancellationToken cancellation, int sourceOffset = -1,
         List<PlacedImage>? images = null, double topOrigin = 0, RunKind kind = RunKind.Content,
-        List<PlacedDisc>? discs = null, LayoutPage? effectPage = null, Func<int>? nextPaintOrder = null)
+        List<PlacedDisc>? discs = null, LayoutPage? effectPage = null, Func<int>? nextPaintOrder = null,
+        LinkTargets? targets = null, int pageIndex = 0)
     {
         // Tagged PDF: a run ends where the structural owner of its glyphs changes, so every run belongs to
         // one structure element. Without a structure runs coalesce by style and font alone.
@@ -147,8 +148,19 @@ internal static class TextLines
             {
                 if (line.Fragments is not null && nextFragment < line.Fragments.Count)
                 {
+                    // An inline element can be the target of an in-document link: jump to the top-left
+                    // corner of its first border box, as for a block target.
+                    var fragment = line.Fragments[nextFragment];
+                    if (targets is not null && targets.IsTarget(fragment.Box.SourceOffset))
+                    {
+                        var left = fragment.Continued || fragment.Continuation ? x : x + fragment.MarginLeft;
+                        var top = baseline + fragment.Shift + fragment.Ascent + fragment.PaddingTop
+                            + fragment.Box.Box.BorderTop.EffectiveWidth;
+                        targets.Place(fragment.Box.SourceOffset, pageIndex, left, topOrigin - top);
+                    }
                     open!.Add((nextFragment, x, images?.Count ?? 0));
-                    shift = line.Fragments[nextFragment++].Shift;
+                    shift = fragment.Shift;
+                    nextFragment++;
                 }
                 x += first.Width; start++;
                 continue;
