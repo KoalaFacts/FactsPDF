@@ -1,3 +1,4 @@
+using System.Text;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -25,6 +26,36 @@ public sealed class CssLineBoxMetricsTests
             "<style>p{font-size:12pt;line-height:1.3;margin-top:0pt;margin-bottom:0pt}</style>" + markup,
             options, CancellationToken.None);
         return TextLayout.Layout(paragraphs, options, CancellationToken.None)[0];
+    }
+
+    private static byte[] Pdf(string html, PdfOptions options)
+    {
+        using var output = new MemoryStream();
+        PdfConverter.Convert(html, output, options);
+        return output.ToArray();
+    }
+
+    [Test]
+    public void QuirksModeOmitsTheBlockStrutForALineOfInlineBoxes()
+    {
+        const string html = "<html><body style='margin:0'><div><span style='font-size:10pt;line-height:1'>A<br>B</span></div></body></html>";
+        var font = PdfFont.FromBytes(FontFixture.Create());
+        var quirksOptions = new PdfOptions { Fonts = [font], Strict = false, QuirksMode = true };
+        var standardsOptions = quirksOptions with { QuirksMode = false };
+        double Gap(PdfOptions options)
+        {
+            var page = TextLayout.Layout(HtmlDocumentReader.Read(html, options, CancellationToken.None), options, CancellationToken.None)[0];
+            var runs = page.Runs.Where(r => r.Text is "A" or "B").ToArray();
+            Assert.That(runs, Has.Length.EqualTo(2));
+            return runs[0].Baseline - runs[1].Baseline;
+        }
+        Assert.That(Gap(quirksOptions), Is.EqualTo(10).Within(0.0001));
+        Assert.That(Gap(standardsOptions), Is.GreaterThan(10));
+        // The public conversion path enables quirks only in browser-recovery mode for a full document
+        // without an HTML5 doctype; strict mode stays standards.
+        var browser = quirksOptions with { QuirksMode = false };
+        Assert.That(Encoding.Latin1.GetString(Pdf(html, browser)), Is.Not.EqualTo(Encoding.Latin1.GetString(Pdf("<!doctype html>" + html, browser))));
+        Assert.That(Pdf(html, browser with { Strict = true }), Is.EqualTo(Pdf("<!doctype html>" + html, browser with { Strict = true })));
     }
 
     [Test]

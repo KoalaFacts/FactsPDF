@@ -1166,7 +1166,16 @@ internal static class TextLines
                     }
                 }
             }
-            var (ascent, descent) = Metrics(paragraph.Style, paragraph.SourceOffset);
+            var hasAtoms = false;
+            var hasBoxes = openBoxes.Count > 0;
+            foreach (var glyph in current)
+            {
+                hasAtoms |= glyph.IsAtom;
+                hasBoxes |= glyph.IsBoxEdge;
+            }
+            // Chrome quirks mode lays a line with inline boxes at the height those boxes ask for;
+            // the block's own normal line-height strut does not inflate it.
+            var (ascent, descent) = options.QuirksMode && hasBoxes ? (0d, 0d) : Metrics(paragraph.Style, paragraph.SourceOffset);
             // Every marker on the first line (an outer item's marker can share its nested list's first
             // line) is an inline box of its own font and size on the line's baseline.
             for (var marker = firstLine ? firstMarker : null; marker is not null; marker = marker.Outer)
@@ -1179,13 +1188,6 @@ internal static class TextLines
                 }
                 ascent = Math.Max(ascent, markerAscent);
                 descent = Math.Max(descent, markerDescent);
-            }
-            var hasAtoms = false;
-            var hasBoxes = openBoxes.Count > 0;
-            foreach (var glyph in current)
-            {
-                hasAtoms |= glyph.IsAtom;
-                hasBoxes |= glyph.IsBoxEdge;
             }
             atoms?.Clear();
             fragments.Clear();
