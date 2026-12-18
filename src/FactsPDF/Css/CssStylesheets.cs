@@ -2646,7 +2646,7 @@ internal sealed class CssStylesheets
                     "bottom" => CellVerticalAlign.Bottom,
                     _ => throw new InvalidOperationException("Unvalidated table-cell vertical alignment.")
                 };
-            else if ((BreakBox(subject) || subject == "tr")
+            else if ((BreakBox(subject) || subject is "tr" or "hr")
                 && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
             {
                 // avoid is recorded after the cascade (AvoidBreakBefore/After); it forces nothing.
