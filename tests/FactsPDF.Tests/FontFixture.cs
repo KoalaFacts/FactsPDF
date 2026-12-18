@@ -10,8 +10,7 @@ internal static class FontFixture
     public static byte[] Create(bool format12 = true, bool latinOnly = false, ushort fsType = 0, bool ranged4 = false,
         bool listDigits = false, bool unicodeCaseSymbols = false, bool listCaseMarkers = false, int cjkScalars = 0, int emptyGlyphs = 0, bool quotationMarks = false, bool symbol = false,
         string? family = null, IEnumerable<int>? extraScalars = null, bool cff = false, ushort[]? cids = null,
-        IEnumerable<(string Tag, double Minimum, double Default, double Maximum)>? axes = null,
-        short underlinePosition = 0, ushort underlineThickness = 0, short strikeoutPosition = 0, ushort strikeoutSize = 0)
+        IEnumerable<(string Tag, double Minimum, double Default, double Maximum)>? axes = null)
     {
         var map = new SortedDictionary<int, ushort>
         {
@@ -97,7 +96,7 @@ internal static class FontFixture
         var maxp = new byte[32]; U32(maxp, 0, 0x00010000); U16(maxp, 4, 12 + emptyGlyphs); U16(maxp, 6, 4); U16(maxp, 8, 1); U16(maxp, 14, 1);
         var hmtx = new byte[46 + emptyGlyphs * 2]; int[] widths = [600, 300, 600, 600, 200, 900, 1000, 1000, 1000, 1000, 1000];
         for (var i = 0; i < widths.Length; i++) U16(hmtx, i * 4, widths[i]);
-        var os2 = new byte[96]; U16(os2, 0, 4); U16(os2, 4, 400); U16(os2, 6, 5); U16(os2, 8, fsType); U16(os2, 26, strikeoutSize); U16(os2, 28, unchecked((ushort)strikeoutPosition)); U16(os2, 62, 128); U16(os2, 68, 800); U16(os2, 70, unchecked((ushort)-200)); U16(os2, 74, 800); U16(os2, 76, 200); U16(os2, 86, 500); U16(os2, 88, 700);
+        var os2 = new byte[96]; U16(os2, 0, 4); U16(os2, 4, 400); U16(os2, 6, 5); U16(os2, 8, fsType); U16(os2, 62, 128); U16(os2, 68, 800); U16(os2, 70, unchecked((ushort)-200)); U16(os2, 74, 800); U16(os2, 76, 200); U16(os2, 86, 500); U16(os2, 88, 700);
         var rectangle = new byte[34]; U16(rectangle, 0, 1); U16(rectangle, 6, 500); U16(rectangle, 8, 700); U16(rectangle, 10, 3);
         for (var i = 0; i < 4; i++) rectangle[14 + i] = 1;
         U16(rectangle, 20, 500); U16(rectangle, 24, unchecked((ushort)-500)); U16(rectangle, 30, 700);
@@ -120,7 +119,7 @@ internal static class FontFixture
             U16(name, 18, 3); U16(name, 20, 1); U16(name, 22, 0x409); U16(name, 24, 6); U16(name, 26, label.Length); U16(name, 28, familyBytes.Length);
             familyBytes.CopyTo(name, 30); label.CopyTo(name, 30 + familyBytes.Length);
         }
-        var post = new byte[32]; U32(post, 0, 0x00030000); U16(post, 8, unchecked((ushort)underlinePosition)); U16(post, 10, underlineThickness);
+        var post = new byte[32]; U32(post, 0, 0x00030000);
         var tables = new SortedDictionary<string, byte[]>(StringComparer.Ordinal)
         { ["OS/2"] = os2, ["cmap"] = cmap, ["glyf"] = glyfStream.ToArray(), ["head"] = head, ["hhea"] = hhea, ["hmtx"] = hmtx, ["loca"] = loca, ["maxp"] = maxp, ["name"] = name, ["post"] = post };
         if (cff)
