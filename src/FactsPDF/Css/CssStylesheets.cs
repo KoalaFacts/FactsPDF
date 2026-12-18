@@ -2899,7 +2899,7 @@ internal sealed class CssStylesheets
     // but html and body; table parts and svg content are none of these names.
     private static bool DisplayNoneHost(string subject) =>
         (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || HtmlDocumentReader.InlineTag(subject)
-            || subject is "img" or "svg" or "hr" or "table")
+            || subject is "img" or "svg" or "hr" or "table" or "tr" or "td" or "th")
         && subject is not ("html" or "body");
 
     // html{display:flex} only centres a body narrower than the page in a browser window; the

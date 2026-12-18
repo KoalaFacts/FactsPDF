@@ -1888,6 +1888,20 @@ internal static class HtmlDocumentReader
             }
             if (TableMarkup.IsTag(name))
             {
+                if (boxStyle.DisplayNone && name is "td" or "th")
+                {
+                    table!.HiddenCell();
+                    t = EndOfElement(tokens, t, name, null);
+                    path.RemoveAt(path.Count - 1);
+                    continue;
+                }
+                if (boxStyle.DisplayNone && name == "tr")
+                {
+                    table!.HiddenRow();
+                    t = EndOfElement(tokens, t, name, null);
+                    path.RemoveAt(path.Count - 1);
+                    continue;
+                }
                 table!.Start(name, style, boxStyle, token.Offset, columnSpan);
                 if (name == "col") { path.RemoveAt(path.Count - 1); continue; }
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: after));

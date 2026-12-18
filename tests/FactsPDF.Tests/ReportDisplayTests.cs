@@ -131,7 +131,6 @@ public sealed class ReportDisplayTests
     public void UnmatchedDisplayRuleStillRejectsUnsupportedValues()
         => Reject("<style>p.missing{display:inline-flex}</style><p>VALID</p>", "FPDF1202");
 
-    [TestCase("<table><tbody><tr><td style='display:none'>A</td></tr></tbody></table>")]
     [TestCase("<body style='display:none'><p>A</p></body>")]
     [TestCase("<table><tbody style='display:none'><tr><td>A</td></tr></tbody></table>")]
     [TestCase("<html style='display:none'><body><p>A</p></body></html>")]
