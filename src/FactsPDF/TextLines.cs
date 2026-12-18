@@ -99,7 +99,7 @@ internal static class TextLines
     internal static void AppendLine(Line line, double x, double baseline, List<PlacedText> target,
         Action<int, int> charge, CancellationToken cancellation, int sourceOffset = -1,
         List<PlacedImage>? images = null, double topOrigin = 0, RunKind kind = RunKind.Content,
-        List<PlacedDisc>? discs = null)
+        List<PlacedDisc>? discs = null, LayoutPage? effectPage = null, Func<int>? nextPaintOrder = null)
     {
         // Tagged PDF: a run ends where the structural owner of its glyphs changes, so every run belongs to
         // one structure element. Without a structure runs coalesce by style and font alone.
@@ -172,7 +172,7 @@ internal static class TextLines
             if (first.IsAtom && line.Atoms![atom].Block is { } block)
             {
                 var placedBlock = line.Atoms[atom++];
-                InlineBlocks.Place(block, x, baseline + placedBlock.Top, topOrigin, target, images, discs, charge, cancellation);
+                InlineBlocks.Place(block, x, baseline + placedBlock.Top, topOrigin, target, images, discs, charge, cancellation, effectPage, nextPaintOrder);
                 x += first.Width;
                 start++;
                 continue;

@@ -273,6 +273,8 @@ internal static class TextLayout
         List<BoxStyle>? keptHeadingBoxes = null; List<BlockLayoutStep>? look = null;
         var captureSerial = 0; var lastParagraphLines = 0;
         var contentEpoch = 0; var paintOrder = 0;
+        // One delegate per layout; inline-block effects request their paint order only when they exist.
+        Func<int> allocatePaintOrder = () => paintOrder++;
         // The relatively positioned boxes laid out so far and their page fragments, checked once the
         // pages are complete (CheckPositioned). Created by the first such box.
         List<PositionedRegion>? regions = null; List<RegionFragment>? fragments = null;
@@ -295,7 +297,7 @@ internal static class TextLayout
         Action<int, int> ensureDisplayCommands = EnsureDisplayCommands;
         void PlaceLine(Line line, double x, double baseline, int sourceOffset = -1, RunKind kind = RunKind.Content)
             => AppendLine(line, x, baseline, pages[^1].Runs, chargeDisplayCommands, cancellation, sourceOffset,
-                pages[^1].Images, o.PageHeight, kind, pages[^1].Discs);
+                pages[^1].Images, o.PageHeight, kind, pages[^1].Discs, pages[^1], allocatePaintOrder);
         var bottom = o.PageHeight - o.MarginBottom;
         // The page limit names the element whose content needed the extra page.
         void NewPage(int sourceOffset, bool forced = false)

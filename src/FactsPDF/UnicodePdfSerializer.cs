@@ -165,7 +165,7 @@ internal static class UnicodePdfSerializer
         foreach (var glyph in shaped)
         {
             var advance = glyph.Width;
-            if (glyph.Scalar != 32 && !glyph.LigatureTail)
+            if (!EmphasisSuppressed(glyph.Scalar) && !glyph.LigatureTail)
             {
                 var markX = pen + advance / 2 - markWidth / 2;
                 alpha.BeginPaint(content, markInk)
@@ -176,6 +176,25 @@ internal static class UnicodePdfSerializer
             }
             pen += advance;
         }
+    }
+
+    // Chrome does not place emphasis marks on spaces or punctuation (comma, full stop, brackets, dashes,
+    // quotes and connectors). The PDF text still contains the punctuation itself, just no mark above it.
+    private static bool EmphasisSuppressed(int scalar)
+    {
+        if (scalar <= 32) return true;
+        if (scalar is 0x00a0 or 0x1680 or 0x202f or 0x205f or 0x3000) return true;
+        var category = System.Text.Rune.GetUnicodeCategory(new System.Text.Rune(scalar));
+        return category is System.Globalization.UnicodeCategory.SpaceSeparator
+            or System.Globalization.UnicodeCategory.LineSeparator
+            or System.Globalization.UnicodeCategory.ParagraphSeparator
+            or System.Globalization.UnicodeCategory.ConnectorPunctuation
+            or System.Globalization.UnicodeCategory.DashPunctuation
+            or System.Globalization.UnicodeCategory.OpenPunctuation
+            or System.Globalization.UnicodeCategory.ClosePunctuation
+            or System.Globalization.UnicodeCategory.InitialQuotePunctuation
+            or System.Globalization.UnicodeCategory.FinalQuotePunctuation
+            or System.Globalization.UnicodeCategory.OtherPunctuation;
     }
 
     internal static PdfBuffer Build(List<LayoutPage> pages, PdfOptions o, CancellationToken cancellation)
