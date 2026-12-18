@@ -726,7 +726,12 @@ internal static class TextLines
         private bool BuildLine()
         {
             var start = next;
-            var capacity = (firstLine ? available - firstIndent : available) + 0.000001;
+            var measure = firstLine ? available - firstIndent : available;
+            // Chrome serializes PDF glyph advances in its own rounded width units. The tiny drift is
+            // proportional to the line measure, not a fixed slack: wide body paragraphs accumulate
+            // about half a point over 100 glyphs while a narrow table cell stays under a tenth.
+            // Browser-recovery documents allow that rounding drift; report mode stays exact.
+            var capacity = measure + (options.QuirksMode ? Math.Min(0.6, Math.Abs(measure) * 0.001) : 0) + 0.000001;
             var fit = 0d;      // width up to the last glyph that cannot hang
             var total = 0d;    // width including hanging spaces
             var lastBreak = -1;
