@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, extname, relative, resolve } from 'node:path';
-import { Chromium } from '../compat-render/chromium.ts';
+import { Chromium, PRINT_OPTIONS } from '../compat-render/chromium.ts';
 import { Store } from '../compat-render/store.ts';
 import { loadEnvironment } from '../compat-render/environment.ts';
 import { encodePng } from '../compat-render/png.ts';
@@ -50,7 +50,9 @@ const compatPackage = JSON.parse(readFileSync(resolve(root, 'tools/compat-render
 
 function clean(text: string | null | undefined, limit = 3000): string {
   const value = (text ?? '').trim();
-  return value.length > limit ? value.slice(-limit) : value;
+  if (value.length <= limit) return value;
+  const half = Math.floor(limit / 2);
+  return `${value.slice(0, half)}\n...\n${value.slice(-half)}`;
 }
 function escapeHtml(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -92,6 +94,13 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     if (italic) cliFontArgs.push('--font-italic', casePath(italic.path));
     if (boldItalic) cliFontArgs.push('--font-bold-italic', casePath(boldItalic.path));
   }
+  for (const binding of spec.bindings ?? []) {
+    if (binding.cli === false) continue;
+    const local = casePath(binding.path);
+    if (binding.kind === 'stylesheet') cliFontArgs.push('--stylesheet', `${binding.name}=${local}`);
+    else if (binding.kind === 'image') cliFontArgs.push('--image', `${binding.name}=${local}`);
+    else cliFontArgs.push('--font-resource', `${binding.name}=${local}`);
+  }
   const extraCliArgs = (spec.cliArgs ?? []).map((arg) => arg
     .replaceAll('{root}', root)
     .replaceAll('{out}', caseOut)
@@ -115,7 +124,14 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
   const referenceStyle = `<style id="realworld-reference-only">\n${wrapperFonts}\n${spec.referenceCss ?? ''}\n* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n</style>`;
   const chromeHtml = source.includes('</head>') ? source.replace('</head>', `${referenceStyle}</head>`) : `${referenceStyle}${source}`;
   writeFileSync(resolve(caseOut, 'chrome-input.html'), chromeHtml);
-  const resources = faces.map((face, index) => ({ kind: 'font' as const, name: `rw-font-${index}.ttf`, path: casePath(face.path) }));
+  const resources = [
+    ...faces.map((face, index) => ({ kind: 'font' as const, name: `rw-font-${index}.ttf`, path: casePath(face.path) })),
+    ...(spec.bindings ?? []).map((binding) => ({
+      kind: binding.kind === 'fontResource' ? 'font' as const : binding.kind,
+      name: binding.name,
+      path: casePath(binding.path),
+    })),
+  ];
 
   let factsInspection: Awaited<ReturnType<typeof inspectPdf>> | null = null;
   let chromeInspection: Awaited<ReturnType<typeof inspectPdf>> | null = null;
@@ -143,7 +159,11 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
 
   if (cliOk) {
     try {
-      const chromePdf = await chromium.print(chromeHtml, resources, undefined);
+      // Chrome's own default paper is US Letter, while the CLI defaults to A4 with 36pt margins.
+      // Documents that declare @page keep their CSS page geometry; all others print on the CLI default.
+      const chromePdf = await chromium.print(chromeHtml, resources, /@page\b/i.test(chromeHtml)
+        ? undefined
+        : { printOptions: { ...PRINT_OPTIONS, width: '8.267in', height: '11.692917in', margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' } } });
       if (!chromePdf) throw new Error('Chromium print returned no PDF.');
       writeFileSync(chromePdfPath, chromePdf);
       chromePdfBytes = new Uint8Array(chromePdf);
@@ -336,9 +356,12 @@ const report = {
     name: manifest.name,
     description: manifest.description,
     representative: manifest.kind === 'representative-sample',
+    publicRealSample: manifest.kind === 'public-real-sample',
     note: manifest.kind === 'seed-regression'
       ? 'Seed regression corpus only. This is not a representative real-world sample and must not be reported as the real-world compatibility rate.'
-      : 'Representative corpus declared by the manifest; audit its sampling before quoting the rate.',
+      : manifest.kind === 'public-real-sample'
+        ? 'External real public documents fetched from their published URLs. This measures a real public-document sample; audit its composition before treating it as the production-template compatibility rate.'
+        : 'Representative corpus declared by the manifest; audit its sampling before quoting the rate.',
   },
   environment: {
     chromium: chromium.version,
@@ -355,7 +378,7 @@ const report = {
     machinePassRate: evaluated > 0 ? machinePassed / evaluated : null,
     passedWithHumanReview: counts.passed,
     passedRate: passRate,
-    rateMeaningful: manifest.kind === 'representative-sample' && fullyReviewed && counts.passed > 0,
+    rateMeaningful: manifest.kind !== 'seed-regression' && fullyReviewed && counts.passed > 0,
   },
   results,
 };
@@ -387,7 +410,7 @@ h1{margin-bottom:4px}.notice{background:#fff4d6;border:1px solid #d9a400;padding
 .pages{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}figure{margin:0}img{max-width:100%;border:1px solid #94a3b8}pre{white-space:pre-wrap;background:#f8fafc;padding:10px;overflow:auto}
 </style></head><body><h1>FactsPDF real-world document validation</h1>
 <p>${escapeHtml(manifest.name)} · ${escapeHtml(manifest.kind)} · generated ${escapeHtml(report.generatedAt)}</p>
-<div class="notice">${escapeHtml(report.corpus.note)}${report.corpus.representative && !report.summary.rateMeaningful ? ' A pass rate is not published until every machine-passing document has a matching independent human review.' : ''}</div>
+<div class="notice">${escapeHtml(report.corpus.note)}${(report.corpus.representative || report.corpus.publicRealSample) && !report.summary.rateMeaningful ? ' A pass rate is not published until every machine-passing document has a matching independent human review.' : ''}</div>
 <div class="summary"><div class="card"><strong>${counts.passed}</strong><br>passed (human review)</div><div class="card"><strong>${counts.needsHumanReview}</strong><br>machine pass · review pending</div><div class="card"><strong>${counts.failed}</strong><br>failed</div><div class="card"><strong>${counts.refused}</strong><br>refused</div><div class="card"><strong>${evaluated}</strong><br>documents</div></div>
 ${rows}<p>Generated by <code>tools/realworld-validate/run.ts</code>. Grammar feature score is deliberately not used in this report.</p></body></html>`;
 writeFileSync(resolve(outDir, 'index.html'), html);

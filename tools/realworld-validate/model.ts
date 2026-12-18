@@ -8,6 +8,16 @@ export interface FontFaceSpec {
   style?: 'normal' | 'italic';
 }
 
+export interface ResourceBinding {
+  kind: 'stylesheet' | 'image' | 'fontResource';
+  /** Exact href, src or @font-face URL text used by the HTML/CSS input. */
+  name: string;
+  /** Local file path relative to the repository root. */
+  path: string;
+  /** Whether the real CLI can bind this resource (simple image names only); browser-only assets omit it. */
+  cli?: boolean;
+}
+
 export interface CaseSpec {
   id: string;
   title: string;
@@ -20,6 +30,7 @@ export interface CaseSpec {
   defaultFontRoles?: boolean;
   cliArgs?: string[];
   referenceCss?: string;
+  bindings?: ResourceBinding[];
   orderedPatterns?: string[];
   expectedTextFile?: string;
   notes?: string;
@@ -27,7 +38,7 @@ export interface CaseSpec {
 
 export interface Manifest {
   schemaVersion: 1;
-  kind: 'seed-regression' | 'representative-sample';
+  kind: 'seed-regression' | 'public-real-sample' | 'representative-sample';
   name: string;
   description: string;
   cases: CaseSpec[];
@@ -61,8 +72,8 @@ export function sha256File(path: string): string {
 export function assertManifest(value: unknown): asserts value is Manifest {
   const manifest = value as Partial<Manifest> | undefined;
   if (!manifest || manifest.schemaVersion !== 1) throw new Error('Real-world manifest needs schemaVersion 1.');
-  if (manifest.kind !== 'seed-regression' && manifest.kind !== 'representative-sample') {
-    throw new Error('Real-world manifest kind must be seed-regression or representative-sample.');
+  if (manifest.kind !== 'seed-regression' && manifest.kind !== 'public-real-sample' && manifest.kind !== 'representative-sample') {
+    throw new Error('Real-world manifest kind must be seed-regression, public-real-sample or representative-sample.');
   }
   if (!Array.isArray(manifest.cases) || manifest.cases.length === 0) throw new Error('Real-world manifest has no cases.');
   const ids = new Set<string>();

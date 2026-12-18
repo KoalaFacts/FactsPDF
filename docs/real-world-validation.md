@@ -23,3 +23,20 @@ For a frozen corpus whose manifest declares `kind: "representative-sample"`:
 5. Existing complete-document regression cases remain green.
 
 Changes to the runner, comparator, calibration or a corpus are separate from feature work and cannot be used inside a feature PR to turn a failure into a pass.
+
+## Public real-document sample
+
+`validation/realworld/public-sources.json` pins the URLs and source hashes of a 10-document
+external sample: GNU GPLv3, Creative Commons BY 4.0 legal code, Python documentation, three IETF
+RFCs, and four SEC company filings (10-K, 10-Q, 8-K filings). The documents are fetched verbatim with
+their published CSS and images; only resource URLs are relocated offline for the CLI. Third-party
+content is kept in local artifacts, not committed.
+
+This sample is real external evidence but not a representative sample of production report templates.
+Its first measured baseline before the corresponding fixes was **0 / 10 machine-passing documents**:
+9 documents were refused before layout (unsupported JPEG/PNG/SVG image encodings, input-size limit,
+an XML declaration and `display:inline-table`) and RFC 2119 converted to 3 pages matching Chrome's page
+count and searchable text but differed in page-1 vertical pagination. Supporting XML declarations and
+inline fragment-link targets fixed the first two parse/link refusals; the remaining blockers are real
+product gaps tracked by the report. No compatibility percentage is claimed from this sample and
+independent human review is still required.

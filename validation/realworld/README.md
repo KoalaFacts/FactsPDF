@@ -57,7 +57,7 @@ A corpus is a manifest JSON file plus optional `reviews.json` and case files. Us
 }
 ```
 
-- `kind` is `seed-regression` or `representative-sample`.
+- `kind` is `seed-regression`, `public-real-sample` (verbatim external public documents) or `representative-sample` (audited production distribution).
 - `split` is `dev` or `holdout`. Tune against `dev`; run `holdout` only for acceptance and do not change the holdout to make a feature pass.
 - Paths are relative to the repository root. `source` may point to any complete document, including user-provided templates outside the repository.
 - `fonts` are registered on the CLI as `--font-face` and injected into the Chrome reference as matching `@font-face` resources. Set `defaultFontRoles: true` only when the document has no `font-family` CSS and should use those faces as CLI defaults.
