@@ -9,6 +9,15 @@ This is the working ledger for the real HTML/CSS compatibility goal: **strict do
 - Fix work is chosen in ledger order: conversion blockers first, then text/line/pagination fidelity on converted documents, then corpus expansion and holdout verification.
 - Every entry is re-measured on the same frozen input and fonts after each change. No comparator threshold is loosened to turn a failure into a pass.
 
+## Precision budget for long documents
+
+Errors accumulate with page count, so a document-level pass is not enough: long filings must stay within a per-document precision budget.
+
+- Page count error: at most 0.1% (for a 189-page filing, 0 pages; even a 1,000-page filing admits at most 1 page).
+- Layout scale error: at most 0.1% (font size, line advance, table width). Walmart's second exhibit is currently about 0.03% off in font scale, which still accumulates into a one-page difference.
+- Line breaks and page breaks: exact. No global wrap tolerance is allowed to absorb per-line drift; rounding must be applied at the same CSS-px/LayoutUnit boundary Chrome uses for each glyph, column and baseline.
+- Visual strict-difference diagnostic: after exact layout, AA/raster differences should stay in the low per-mille range; page-shift artifacts are never accepted as visual noise.
+
 ## Current measured state (report26)
 
 Business-document subset: 5 real SEC Form 8-K exhibits from the most recent filings of Apple, Tesla and Walmart; EDGAR complete-submission wrapper removed, exhibit HTML unchanged; offline font substitutions aligned with the pinned Chromium reference. Evidence: `artifacts/business-corpus/report26/report.json` (large filings use sampled page rasters; text, page count and line checks cover every page; no-@page documents now use matching 594.96x841.92pt paper geometry in CLI and Chrome).
