@@ -1310,6 +1310,8 @@ internal static class TextLayout
                 var freshSpace = new TableFreshSpace(bottom - o.MarginTop, MoveUnconsumedBlocksToNewPage(apply: false));
                 var measured = TableLayout.Measure(table, o, resolved,
                     chargeDisplayCommands, ensureDisplayCommands, cancellation, freshSpace);
+                // Chrome's print shrink-to-fit sees every laid-out table border box, painted or not.
+                RecordLayoutRight(table.X + measured.Width);
                 // The room of a hidden table is kept, but its cells' backgrounds and borders would still be painted.
                 if (table.Node.Style.Visibility != TextVisibility.Visible && measured.PaintBoxes.Count > 0)
                     throw new FactsPdfException("FPDF1201",

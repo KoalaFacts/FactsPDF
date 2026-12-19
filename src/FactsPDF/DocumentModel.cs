@@ -817,6 +817,11 @@ internal sealed record FlexStyle
     internal static readonly FlexStyle Initial = new();
 
     public BoxDisplay Display { get; set; }
+    // display:inline-table on a table: the block table layout is used, but the parent's first-line
+    // text-indent moves the inline-level table box (Chrome can overflow the page and print-shrink).
+    public bool InlineTable { get; set; }
+    public CssLength? InlineTableIndent { get; set; }
+    public TextAlignment InlineTableAlign { get; set; }
     public FlexFlowDirection Direction { get; set; }
     public FlexWrapMode Wrap { get; set; }
     public FlexLineAlign AlignContent { get; set; }

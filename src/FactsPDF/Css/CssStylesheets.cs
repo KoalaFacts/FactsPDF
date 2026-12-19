@@ -1910,7 +1910,9 @@ internal sealed class CssStylesheets
             if (TablePartNoOp(subject, declaration.Property)) return;
             // A tfoot's row-group display decides whether its rows repeat per page fragment, so it
             // takes part in the cascade (TableNode.FooterRowGroup); every other table-part value is dropped.
-            if (TablePartDisplay(declaration) && subject is not ("img" or "svg") && !FooterDisplay(subject, declaration)) return;
+            if (TablePartDisplay(declaration) && subject is not ("img" or "svg")
+                && !(subject == "table" && declaration.Value == "inline-table")
+                && !FooterDisplay(subject, declaration)) return;
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
             // its baseline and blocks ignore vertical-align, so resets such as
             // *{vertical-align:baseline} are validated and dropped, even on void elements.
@@ -2027,7 +2029,8 @@ internal sealed class CssStylesheets
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
             else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) &&
-                !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
+                !(subject == "table" && declaration.Value == "inline-table")
+                && !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
             // Rounded paint is deliberately scoped to ordinary report boxes, not
@@ -2545,7 +2548,10 @@ internal sealed class CssStylesheets
         for (var index = 0; index < winners.Length && !metricUnits; index++)
             metricUnits = winners[index] is { } metric && metric.Declaration.Property < CssProperty.Custom
                 && CssBoxValues.HasFontMetricTerm(metric.Declaration.Value);
-        var boxChecked = metricUnits; var boxShared = false; var boxKey = 0;
+        // An inline-table carries its parent's first-line indent and alignment, which the box cache
+        // key does not hold; compute it per element so sibling inline tables cannot share those fields.
+        var inlineTableBox = winners[(int)CssProperty.Display] is { Declaration.Value: "inline-table" };
+        var boxChecked = metricUnits || inlineTableBox; var boxShared = false; var boxKey = 0;
         // An element whose text declarations all come from the user-agent sheet, on a shared parent
         // style, computes the same text style as an earlier sibling of its name: it shares that style
         // (the user-agent sheet gives every paragraph the same margins, every b the same weight).
@@ -2610,7 +2616,16 @@ internal sealed class CssStylesheets
                     "grid" or "inline-grid" => BoxDisplay.Grid,
                     _ => BoxDisplay.Block
                 };
-                if (box.Flex.Display != display) box.Flex = box.Flex with { Display = display };
+                var inlineTable = subject == "table" && declaration.Value == "inline-table";
+                CssLength? inlineIndent = inlineTable ? parent.FirstLineIndent : null;
+                var inlineAlign = inlineTable ? parent.Alignment : TextAlignment.Left;
+                if (box.Flex.Display != display || box.Flex.InlineTable != inlineTable
+                    || box.Flex.InlineTableIndent != inlineIndent || box.Flex.InlineTableAlign != inlineAlign)
+                    box.Flex = box.Flex with
+                    {
+                        Display = display, InlineTable = inlineTable,
+                        InlineTableIndent = inlineIndent, InlineTableAlign = inlineAlign
+                    };
             }
             else if (declaration.Property == CssProperty.ListStyleType)
             {
@@ -2795,7 +2810,7 @@ internal sealed class CssStylesheets
                      ?? elementOffset);
         }
         CssBoxValues.Metrics = null;
-        if (boxChecked && !boxShared && !metricUnits && owned && computedBoxes.Count < MaxComputedBoxes)
+        if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
                 listTypeHint, BoxWrites(subject), winners[(int)CssProperty.VerticalAlign] is { UserAgent: true }, box);
         // break-before/break-after:avoid, kept apart from the box cache (which keys box declarations
