@@ -156,7 +156,7 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
       // Documents that declare @page keep their CSS page geometry; all others print on the CLI default.
       const chromePdf = await chromium.print(chromeHtml, resources, /@page\b/i.test(chromeHtml)
         ? undefined
-        : { printOptions: { ...PRINT_OPTIONS, width: '8.267in', height: '11.692917in', margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' } } });
+        : { printOptions: { ...PRINT_OPTIONS, width: '8.2581in', height: '11.6929in', margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' } } });
       if (!chromePdf) throw new Error('Chromium print returned no PDF.');
       writeFileSync(chromePdfPath, chromePdf);
       chromePdfBytes = new Uint8Array(chromePdf);

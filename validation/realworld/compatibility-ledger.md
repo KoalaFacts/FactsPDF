@@ -9,17 +9,17 @@ This is the working ledger for the real HTML/CSS compatibility goal: **strict do
 - Fix work is chosen in ledger order: conversion blockers first, then text/line/pagination fidelity on converted documents, then corpus expansion and holdout verification.
 - Every entry is re-measured on the same frozen input and fonts after each change. No comparator threshold is loosened to turn a failure into a pass.
 
-## Current measured state (report23)
+## Current measured state (report25)
 
-Business-document subset: 5 real SEC Form 8-K exhibits from the most recent filings of Apple, Tesla and Walmart; EDGAR complete-submission wrapper removed, exhibit HTML unchanged; offline font substitutions aligned with the pinned Chromium reference. Evidence: `artifacts/business-corpus/report23/report.json` (large filings use sampled page rasters; text, page count and line checks cover every page).
+Business-document subset: 5 real SEC Form 8-K exhibits from the most recent filings of Apple, Tesla and Walmart; EDGAR complete-submission wrapper removed, exhibit HTML unchanged; offline font substitutions aligned with the pinned Chromium reference. Evidence: `artifacts/business-corpus/report25/report.json` (large filings use sampled page rasters; text, page count and line checks cover every page; no-@page documents now use matching 594.96x841.92pt paper geometry in CLI and Chrome).
 
 | Order | Document | Conversion | Page count | Text vs Chrome | Line breaks | Visual diff | Status / next action |
 | ---: | --- | --- | --- | --- | --- | ---: | --- |
-| 1 | Tesla 2026-10-02 earnings exhibit | PDF, 2 pages | 2 / 2 | exact | equal | 5.57% | **machine-pass, human review pending**. First real business document to pass every automated check after quirks-mode line-box fix. Next: independent human page review to enter the strict pass numerator. |
-| 2 | Apple 2026-11-02 earnings exhibit | PDF, 7 pages | 7 / 7 | exact | equal | 4.52% | **machine-pass, human review pending**. Proportionally scaled PDF glyph-rounding drift fixed both boundary wraps without loosening narrow table cells. |
-| 3 | Apple 2026-07-30 earnings exhibit | PDF, 8 pages | 8 / 8 | exact | equal | 3.79% | **machine-pass, human review pending**. Same fix as order 2. |
-| 4 | Walmart settlement notice 2024-10-18 | PDF, 42 pages | 42 / 42 | differs | differs | 6.96% | Converted after placing bottom-anchored absolute footer in an empty fixed-height relative panel via column flex end. Next: searchable text/line-order and pagination fidelity. |
-| 5 | Walmart settlement notice 2024-10-18 (second exhibit) | PDF, 204 pages | 204 / 189 | differs | differs | 6.99% | Converted with footer placement but 15 extra pages and text/line differences. Next: page-break/table pagination diagnosis on this long settlement. |
+| 1 | Tesla 2026-10-02 earnings exhibit | PDF, 2 pages | 2 / 2 | exact | equal | 5.46% | **machine-pass, human review pending**. First real business document to pass every automated check after quirks-mode line-box fix. Next: independent human page review to enter the strict pass numerator. |
+| 2 | Apple 2026-11-02 earnings exhibit | PDF, 7 pages | 7 / 7 | exact | equal | 4.28% | **machine-pass, human review pending**. Proportionally scaled PDF glyph-rounding drift fixed both boundary wraps without loosening narrow table cells. |
+| 3 | Apple 2026-07-30 earnings exhibit | PDF, 8 pages | 8 / 8 | exact | equal | 3.58% | **machine-pass, human review pending**. Same fix as order 2. |
+| 4 | Walmart settlement notice 2024-10-18 | PDF, 42 pages | 42 / 42 | differs | differs | 6.13% | Converted after placing bottom-anchored absolute footer in an empty fixed-height relative panel via column flex end. Next: searchable text/line-order and pagination fidelity. |
+| 5 | Walmart settlement notice 2024-10-18 (second exhibit) | PDF, 204 pages | 204 / 189 | differs | differs | 6.90% | Converted with footer placement but 15 extra pages and text/line differences. Next: page-break/table pagination diagnosis on this long settlement. |
 
 Subset totals: conversion **5 / 5 = 100%**; machine pass **3 / 5 = 60%**; strict (human-reviewed) pass **0 / 5 = 0%**.
 
