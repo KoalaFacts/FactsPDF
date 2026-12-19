@@ -426,7 +426,7 @@ internal static class UnicodePdfSerializer
                         if (!wrapped) previousTracking = run.Style.LetterSpacing;
                         if (translucent) alpha.BeginPaint(content, color);
                         else if (fakeBold) content.Append("q\n");
-                        content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
+                        content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(o.QuirksMode ? ChromeQuirksFontSize(run.Style.FontSize) : run.Style.FontSize, Number).Append(" Tf ");
                         if (tracked) content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
                         content
                             .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
@@ -444,7 +444,7 @@ internal static class UnicodePdfSerializer
                         if (wrapped) content.Append("Q\n");
                         if (hasStroke)
                         {
-                            content.Append("q BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
+                            content.Append("q BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(o.QuirksMode ? ChromeQuirksFontSize(run.Style.FontSize) : run.Style.FontSize, Number).Append(" Tf ");
                             content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
                             content
                                 .AppendInvariant(strokeInk.R, Number).Append(' ').AppendInvariant(strokeInk.G, Number).Append(' ').AppendInvariant(strokeInk.B, Number)
@@ -577,7 +577,7 @@ internal static class UnicodePdfSerializer
             if (!wrapped) previousTracking = run.Style.LetterSpacing;
             if (translucent) alpha.BeginPaint(content, color);
             else if (fakeBold) content.Append("q\n");
-            content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
+            content.Append("BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(o.QuirksMode ? ChromeQuirksFontSize(run.Style.FontSize) : run.Style.FontSize, Number).Append(" Tf ");
             if (tracked) content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
             content
                 .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ').AppendInvariant(color.B, Number)
@@ -595,7 +595,7 @@ internal static class UnicodePdfSerializer
             if (wrapped) content.Append("Q\n");
             if (hasStroke)
             {
-                content.Append("q BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(run.Style.FontSize, Number).Append(" Tf ");
+                content.Append("q BT /").Append(use?.Resource ?? "F0").Append(' ').AppendInvariant(o.QuirksMode ? ChromeQuirksFontSize(run.Style.FontSize) : run.Style.FontSize, Number).Append(" Tf ");
                 content.AppendInvariant(run.Style.LetterSpacing, Number).Append(" Tc ");
                 content
                     .AppendInvariant(strokeInk.R, Number).Append(' ').AppendInvariant(strokeInk.G, Number).Append(' ').AppendInvariant(strokeInk.B, Number)
@@ -644,4 +644,9 @@ internal static class UnicodePdfSerializer
         text.Append("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n");
     }
     private const string Number = "0.######";
+
+    // Chrome's PDF serializer writes font sizes in CSS pixels rounded to two decimal places
+    // (14pt prints as 18.66px, not 18.666666...px); browser-recovery layout follows its own units.
+    private static double ChromeQuirksFontSize(double points)
+        => Math.Floor(points * 4d / 3d * 100d) / 100d * 3d / 4d;
 }
