@@ -1,0 +1,54 @@
+# Real-document compatibility ledger
+
+This is the working ledger for the real HTML/CSS compatibility goal: **strict document-level pass rate >= 90%** on a frozen representative corpus. Feature grammar scores are diagnostics only and never qualify as real compatibility.
+
+## Rules
+
+- A document counts as a strict pass only when every automated check passes **and** `reviews.json` contains a matching independent human page review for the exact source, FactsPDF PDF and Chrome PDF hashes.
+- Machine-passing documents are marked `machine-pass, human review pending`; they are not counted in the strict pass numerator.
+- Fix work is chosen in ledger order: conversion blockers first, then text/line/pagination fidelity on converted documents, then corpus expansion and holdout verification.
+- Every entry is re-measured on the same frozen input and fonts after each change. No comparator threshold is loosened to turn a failure into a pass.
+
+## Precision budget for long documents
+
+Errors accumulate with page count, so a document-level pass is not enough: long filings must stay within a per-document precision budget.
+
+- Page count error: at most 0.1% (for a 189-page filing, 0 pages; even a 1,000-page filing admits at most 1 page).
+- Layout scale error: at most 0.1% (font size, line advance, table width). Walmart's second exhibit is currently about 0.03% off in font scale, which still accumulates into a one-page difference.
+- Line breaks and page breaks: exact. No global wrap tolerance is allowed to absorb per-line drift; rounding must be applied at the same CSS-px/LayoutUnit boundary Chrome uses for each glyph, column and baseline.
+- Visual strict-difference diagnostic: after exact layout, AA/raster differences should stay in the low per-mille range; page-shift artifacts are never accepted as visual noise.
+
+## Current measured state (report26)
+
+Business-document subset: 5 real SEC Form 8-K exhibits from the most recent filings of Apple, Tesla and Walmart; EDGAR complete-submission wrapper removed, exhibit HTML unchanged; offline font substitutions aligned with the pinned Chromium reference. Evidence: `artifacts/business-corpus/report26/report.json` (large filings use sampled page rasters; text, page count and line checks cover every page; no-@page documents now use matching 594.96x841.92pt paper geometry in CLI and Chrome).
+
+| Order | Document | Conversion | Page count | Text vs Chrome | Line breaks | Visual diff | Status / next action |
+| ---: | --- | --- | --- | --- | --- | ---: | --- |
+| 1 | Tesla 2026-10-02 earnings exhibit | PDF, 2 pages | 2 / 2 | exact | equal | 5.46% | **machine-pass, human review pending**. First real business document to pass every automated check after quirks-mode line-box fix. Next: independent human page review to enter the strict pass numerator. |
+| 2 | Apple 2026-11-02 earnings exhibit | PDF, 7 pages | 7 / 7 | exact | equal | 4.28% | **machine-pass, human review pending**. Proportionally scaled PDF glyph-rounding drift fixed both boundary wraps without loosening narrow table cells. |
+| 3 | Apple 2026-07-30 earnings exhibit | PDF, 8 pages | 8 / 8 | exact | equal | 3.58% | **machine-pass, human review pending**. Same fix as order 2. |
+| 4 | Walmart settlement notice 2024-10-18 | PDF, 42 pages | 42 / 42 | exact | differs | 6.13% | Searchable text now matches Chrome after fixing footer-page-number line grouping in the validator. Remaining: one justified-list wrap boundary on page 25; an isolated probe of the same paragraph fits the word while the full paginated document wraps, so the next step is instrumenting the cross-page LineWrapper state rather than changing global width tolerance. |
+| 5 | Walmart settlement notice 2024-10-18 (second exhibit) | PDF, 188 pages | 188 / 189 | differs | differs | 6.19% | **Major progress:** inline-table now receives the parent's text-indent and alignment, table layout right edge is recorded for print overflow, so Chrome-style PrintShrink activates (factor ~0.945). Pages dropped from 204 to 188 vs Chrome 189; one page and text/line differences remain. Next: locate the final page/wrap difference. |
+
+Subset totals: conversion **5 / 5 = 100%**; machine pass **3 / 5 = 60%**; strict (human-reviewed) pass **0 / 5 = 0%**.
+
+Public external sample (10 real documents: GNU GPLv3, Creative Commons BY 4.0 legal code, Python documentation, 3 RFCs, 4 SEC filings): conversion 1 / 10; machine pass 0 / 10; strict pass 0 / 10. Evidence: `artifacts/real-corpus/report-final/report.json`.
+
+Combined measured external documents: 15; conversion 6 / 15 = 40%; machine pass 3 / 15 = 20%; strict pass 0 / 15 = 0%.
+
+## Precision investigation notes
+
+- Walmart second exhibit: Chrome print layout at the real content viewport (697 CSS px) gives body width 681px, inline-table width 681px, table right edge 737px. Engine table width is 681.28px (510.96pt), so the 0.17pt shrink difference is not a whole-pixel table rounding error. Next: reproduce Chrome's print scale calculation directly with a minimal text-indent inline-table probe and compare the PrintShrink ratio at page areas of different widths.
+- Whole-CSS-pixel quantization of the expanded shrink layout was rejected: it breaks the existing Chrome-measured 260/350 shrink contract (0.7428571) even though it narrowed Walmart's font scale gap.
+- Minimal print-shrink probes with a clean CLI build: both a bare `text-indent:36pt + display:inline-table;width:100%` table and the exact 7.2KB Walmart table reproduce the full document exactly (Chrome font height 13.23646pt, engine 13.24045pt; overflow right 588.9600pt in both probe and Walmart page 94). So the 0.17pt shrink difference is intrinsic to the inline-table box, not document context. An earlier 13.23709pt probe reading came from a stale CLI binary and is discarded. Next: change one inline-table property at a time (text-indent, cell padding, percentage columns, borders) in the minimal probe to find the exact Chrome shrink trigger.
+- **Resolved font-size mystery:** Chrome's PDF serializer writes font sizes in CSS pixels truncated to two decimals (`14pt -> 18.66px`, while `12pt -> 16px`). The earlier 0.17pt "PrintShrink" difference was mostly this serialization rounding, not table width. Quirks-mode PDF output now applies the same truncation: Walmart page-1 heading height is 13.23572pt vs Chrome 13.23646pt (0.00074pt error, down from 0.004pt) and width 461.74pt vs 461.68pt (0.06pt, down from 0.23pt). Visual difference improved 6.19% -> 6.15%. Layout wrapping still happens before PDF serialization, so the 188/189 page difference remains for the next step.
+- Walmart first exhibit: justified page-25 wrap cannot be fixed with a global tolerance; 0.83pt keeps page 7 correct but still wraps page 25, while 1.05pt fixes page 25 and wrongly fits `demand` on page 7. Needs per-glyph LayoutUnit advance rounding.
+
+## Ordered backlog (one item at a time)
+
+1. **Independent human review of Tesla and both Apple documents** - inspect every page against Chrome and record matching reviews in `reviews.json` only if independently accepted; three machine-pass documents are now ready for review and none are counted as strict passes yet.
+2. **Walmart long-document pagination and text order** - first document now matches 42/42 pages but text order/line breaks differ; second produces 204 pages vs Chrome 189 and text/line differences. Diagnose footer flex item pagination, table row splitting and line reconstruction on real settlement HTML.
+3. **Expand the frozen corpus** - evaluate all 12 downloaded SEC exhibits and add invoices, statements, agreements and reports.
+4. **Corpus expansion** - evaluate all 12 downloaded SEC exhibits, then add real invoices, statements, agreements and reports to reach a frozen 30-document corpus with dev/holdout split.
+5. **Image/long-document conversion blockers** from the public sample - EXIF/Adobe JFIF JPEG, sRGB ICC PNG, external SVG images and raised/configurable input limits.
+6. **Holdout and 90% gate** - require >= 90% strict passes on the frozen representative corpus and its holdout before claiming the goal.

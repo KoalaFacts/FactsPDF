@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "kind": "public-real-sample",
+  "name": "Public real-world HTML sample (10 documents)",
+  "description": "Public real documents fetched verbatim from their published URLs. This is an external real-document sample with deliberately varied public content, not a probability sample of user production templates. Linked CSS and images are downloaded from the same published page; resource URLs are relocated offline for the CLI. Run tools/realworld-validate/run.ts --corpus on a fetched packaged manifest (artifacts are not committed because of third-party content).",
+  "sources": [
+    {
+      "id": "tesla-10k-2023",
+      "title": "Tesla 10K 2023",
+      "category": "public-real-document",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm",
+      "sourceSha256": "a35b4b8d24063386584d393eef7d7707c6dbd80678a6edc9c20aaf9f2c35fc34",
+      "note": "Real public web document fetched from https://www.sec.gov/Archives/edgar/data/1318605/000162828024002390/tsla-20231231.htm"
+    },
+    {
+      "id": "rfc9110",
+      "title": "Rfc9110",
+      "category": "public-real-document",
+      "sourceUrl": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "sourceSha256": "b20ca03182704f0f716cf8bf253e2b10a9f3268d7590754044a1bf6f4095bf4f",
+      "note": "Real public web document fetched from https://www.rfc-editor.org/rfc/rfc9110.html"
+    },
+    {
+      "id": "gnu-gpl-3",
+      "title": "Gnu Gpl 3",
+      "category": "public-real-document",
+      "sourceUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "sourceSha256": "85492db46d8e4a0cb967aa72b52b3512dbe9e68e6e570fc86df1b93692a577d7",
+      "note": "Real public web document fetched from https://www.gnu.org/licenses/gpl-3.0.html"
+    },
+    {
+      "id": "cc-by-4-legalcode",
+      "title": "Cc By 4 Legalcode",
+      "category": "public-real-document",
+      "sourceUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+      "sourceSha256": "742838443cf116530d6991e2260f8146c59c6b9f1abb28eee12be24163f181c1",
+      "note": "Real public web document fetched from https://creativecommons.org/licenses/by/4.0/legalcode.en"
+    },
+    {
+      "id": "python-email-docs",
+      "title": "Python Email Docs",
+      "category": "public-real-document",
+      "sourceUrl": "https://docs.python.org/3/library/email.html",
+      "sourceSha256": "cbf8ed470cbfd03fa02f83be8172d8f2f9e4bb33b570aaf3a112269fe5c7ff33",
+      "note": "Real public web document fetched from https://docs.python.org/3/library/email.html"
+    },
+    {
+      "id": "apple-8k-2026",
+      "title": "Apple 8K 2026",
+      "category": "public-financial-filing",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm",
+      "sourceSha256": "ab2fcd32e5c0fc3ee9ab2eb4c09143d062c1bcdfc332458f63595cf7e4f85b1e",
+      "note": "Real SEC financial filing fetched verbatim from https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm; only image URLs were relocated offline."
+    },
+    {
+      "id": "apple-10q-2026",
+      "title": "Apple 10Q 2026",
+      "category": "public-financial-filing",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm",
+      "sourceSha256": "0f29d28ccaecf789915885f36f2cbacdd5fa6eeafc527dbab44daf3f6547ff05",
+      "note": "Real SEC financial filing fetched verbatim from https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm; only image URLs were relocated offline."
+    },
+    {
+      "id": "rfc2119",
+      "title": "RFC 2119 - public technical standard",
+      "category": "public-technical-standard",
+      "sourceUrl": "https://www.rfc-editor.org/rfc/rfc2119.html",
+      "sourceSha256": "ae1747bd6f20e1cb00d57aca5ea470dc7b02e740436732cf9c904fd1c51624d1",
+      "note": "Real IETF RFC HTML document fetched verbatim from https://www.rfc-editor.org/rfc/rfc2119.html."
+    },
+    {
+      "id": "rfc8174",
+      "title": "RFC 8174 - public technical standard",
+      "category": "public-technical-standard",
+      "sourceUrl": "https://www.rfc-editor.org/rfc/rfc8174.html",
+      "sourceSha256": "7df6b3cf30f2d5fff9dc7c1eefc16547cced2e4b97a52c68180213cb3f71e921",
+      "note": "Real IETF RFC HTML document fetched verbatim from https://www.rfc-editor.org/rfc/rfc8174.html."
+    },
+    {
+      "id": "rfc4648",
+      "title": "RFC 4648 - public technical standard",
+      "category": "public-technical-standard",
+      "sourceUrl": "https://www.rfc-editor.org/rfc/rfc4648.html",
+      "sourceSha256": "2f391bd3b0f33ac9faaf588ce83ce067caf89f80651f32cfe69f65ef99066177",
+      "note": "Real IETF RFC HTML document fetched verbatim from https://www.rfc-editor.org/rfc/rfc4648.html."
+    }
+  ]
+}

@@ -9,7 +9,8 @@ namespace FactsPDF.Tests;
 /// destination (/Dest /name) that the catalog's /Dests places at the top-left corner of the target's
 /// border box ([page /XYZ left top 0]). The target is the first element whose id is the name; a name no
 /// element has writes no annotation, without an error. Targets
-/// FactsPDF cannot place (inline, table-part, flex or grid items, box-less elements) fail FPDF1103.
+/// Inline boxes are placed at their first border box too; targets FactsPDF cannot place (table-part,
+/// flex or grid items, box-less elements) fail FPDF1103.
 /// </summary>
 [TestFixture]
 public sealed class FragmentLinkTests
@@ -107,7 +108,6 @@ public sealed class FragmentLinkTests
         Assert.That(text, Does.Contain("/Dests << /a#2Fb#281#29 ["));
     }
 
-    [TestCase("<p><span id='n'>Here</span></p><p><a href='#n'>go</a></p>")]
     [TestCase("<div id='n' style='display:none'>Hidden</div><p><a href='#n'>go</a></p>")]
     [TestCase("<table><tr><td id='n'>Cell</td></tr></table><p><a href='#n'>go</a></p>")]
     [TestCase("<div style='display:flex'><div id='n'>Item</div></div><p><a href='#n'>go</a></p>")]
@@ -115,10 +115,21 @@ public sealed class FragmentLinkTests
         => Assert.That(Fails(html).Code, Is.EqualTo("FPDF1103"));
 
     [Test]
+    public void ALinkToAnInlineBoxJumpsToItsFirstBorderBox()
+    {
+        var text = Text("<p><span id='n'>Here</span></p><p><a href='#n'>go</a></p>");
+        Assert.Multiple(() =>
+        {
+            Assert.That(text, Does.Contain("/Dest /n"));
+            Assert.That(text, Does.Match(@"/Dests << /n \[\d+ 0 R /XYZ 20 266.8 0\] >>"));
+        });
+    }
+
+    [Test]
     public void NonStrictModeWarnsAndWritesNoAnnotationForAnUnplaceableTarget()
     {
         PdfWarnings? warnings = null;
-        var text = Text("<p><span id='n'>Here</span></p><p><a href='#n'>go</a></p>",
+        var text = Text("<table><tr><td id='n'>Cell</td></tr></table><p><a href='#n'>go</a></p>",
             Page with { Strict = false, WarningHandler = w => warnings = w });
         Assert.Multiple(() =>
         {

@@ -79,7 +79,7 @@ internal static class PdfPaintSerializer
     {
         if (!HasTextDecoration(run)) return;
         var size = run.Style.FontSize;
-        var thickness = run.Style.DecorationThickness ?? Math.Max(0.3, size * 0.06);
+        var font = run.Font;
         foreach (var line in DecorationOrder)
         {
             if ((run.Style.Decoration & line) == TextDecoration.None) continue;
@@ -88,11 +88,25 @@ internal static class PdfPaintSerializer
                 AppendErrorWave(output, run, line == TextDecoration.SpellingError, maxOutputBytes, ref alpha);
                 continue;
             }
+            // Chrome's UA text-decoration defaults for embedded faces, measured from Chrome PDF output at
+            // several sizes/fonts: underline 0.1em below the baseline, strikeout one third of the font's
+            // hhea ascent above it, overline 0.05em above that ascent, and a thickness of max(1 CSS px,
+            // floor(font-size CSS px / 10)) expressed in points. Built-in PDF core fonts have no face
+            // metrics and keep calibrated fallbacks.
+            var embedded = font is not null;
+            var thickness = run.Style.DecorationThickness ?? (embedded
+                ? Math.Max(0.75, Math.Floor(size * (4d / 3d) / 10d) * 0.75)
+                : Math.Max(0.3, size * 0.06));
             var centre = line switch
             {
-                TextDecoration.Underline => run.Baseline - (run.Style.UnderlineOffset ?? 0.05 * size),
-                TextDecoration.LineThrough => run.Baseline + 0.395 * size,
-                TextDecoration.Overline => run.Baseline + (run.Font is { } overFont ? overFont.Ascent1000 / 1000 * size : 0.78 * size) + 0.125 * size,
+                TextDecoration.Underline => run.Style.UnderlineOffset is { } offset ? run.Baseline - offset
+                    : run.Baseline - (embedded ? 0.1 : 0.05) * size,
+                TextDecoration.LineThrough => run.Baseline + (embedded
+                    ? font!.Ascent1000 / 1000 * size / 3
+                    : 0.395 * size),
+                TextDecoration.Overline => run.Baseline + (font is { } overFont
+                    ? overFont.Ascent1000 / 1000 * size + (embedded ? 0.05 * size : 0)
+                    : 0.905 * size),
                 _ => throw new InvalidOperationException("Unsupported text decoration.")
             };
             var y = centre - thickness / 2;

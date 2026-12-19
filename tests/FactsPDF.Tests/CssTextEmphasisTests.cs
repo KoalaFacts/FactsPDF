@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -59,6 +60,14 @@ public sealed class CssTextEmphasisTests
     public void EmphasisIsInheritedAndMarksEveryNonSpaceCharacter()
         => Assert.That(Pdf("<div style='text-emphasis-style:dot'>A <span>B</span> A</div>"),
             Is.Not.EqualTo(Pdf("<div>A <span>B</span> A</div>")));
+
+    [Test]
+    public void PunctuationAndSpacesReceiveNoEmphasisMarks()
+    {
+        var pdf = System.Text.Encoding.Latin1.GetString(Pdf(Target("text-emphasis-style:dot", "A，B。")));
+        // Each mark is its own q ... BT ... Tj ET Q object; only the two letters A and B get marks.
+        Assert.That(Regex.Count(pdf, " Tj ET Q\n"), Is.EqualTo(2));
+    }
 
     [Test]
     public void MissingMarkGlyphFallsBackToTheFontNotdefInsteadOfFailing()

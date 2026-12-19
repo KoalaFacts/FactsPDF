@@ -107,7 +107,7 @@ internal sealed class PdfLinkAnnotations
         if (!targets.TryPosition(target, out var position))
         {
             var error = new FactsPdfException("FPDF1103",
-                $"The target of the in-document link '#{name}' must be a block box in normal flow; inline, table-part, flex or grid item and box-less targets are not supported.", offset);
+                $"The target of the in-document link '#{name}' must be a rendered block or inline box in normal flow; table-part, flex or grid items and box-less targets are not supported.", offset);
             if (options.CssWarnings is not { } warnings) throw error;
             warnings.Add(error);
             return null;

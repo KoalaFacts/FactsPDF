@@ -137,15 +137,15 @@ internal static class CssBoxValues
 
     internal static CssLength Length(string value, int offset,
         double? rootFontSize = null, bool allowRem = false,
-        double? elementFontSize = null, bool allowEm = false)
-        => TryLength(value, out var length, out var error, rootFontSize, allowRem, elementFontSize, allowEm)
+        double? elementFontSize = null, bool allowEm = false, bool allowNegative = false)
+        => TryLength(value, out var length, out var error, rootFontSize, allowRem, elementFontSize, allowEm, allowNegative)
             ? length : throw new FactsPdfException("FPDF1202", error!, offset);
 
     // Non-throwing core of Length, so callers probing shorthand terms (such as a border
     // width among style and colour terms) do not use exceptions for control flow.
     internal static bool TryLength(string value, out CssLength result, out string? error,
         double? rootFontSize = null, bool allowRem = false,
-        double? elementFontSize = null, bool allowEm = false)
+        double? elementFontSize = null, bool allowEm = false, bool allowNegative = false)
     {
         result = default; error = null;
         if (value == "0") { result = new CssLength(0); return true; }
@@ -209,8 +209,8 @@ internal static class CssBoxValues
         if (parsed == 0 && !IsExactlyUnitlessZero(number))
         { error = "Nonzero box length underflow is unsupported."; return false; }
         var length = parsed * scale;
-        if (!double.IsFinite(length) || length < 0 || length > (percent ? 10_000 : 14_400))
-        { error = "Box length is outside the bounded nonnegative range."; return false; }
+        if (!double.IsFinite(length) || length < 0 && !allowNegative || Math.Abs(length) > (percent ? 10_000 : 14_400))
+        { error = allowNegative ? "Box length is outside the bounded range." : "Box length is outside the bounded nonnegative range."; return false; }
         result = new CssLength(length, percent);
         return true;
     }

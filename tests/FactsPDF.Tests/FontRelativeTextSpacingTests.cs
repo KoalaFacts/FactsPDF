@@ -136,7 +136,7 @@ public sealed class FontRelativeTextSpacingTests
     [TestCase("letter-spacing:-0.1em", "FPDF1202")]
     [TestCase("letter-spacing:100em", "FPDF1202")]
     [TestCase("word-spacing:--0.1rem", "FPDF1202")]
-    [TestCase("text-indent:-0.2em", "FPDF1202")]
+    [TestCase("text-indent:-20000em", "FPDF1202")]
     [TestCase("text-indent:env(x)", "FPDF1202")]
     public void InvalidOrUnsafeInputDoesNotChangeExistingTarget(string css, string code)
         => Rejected("<html style='font-size:14pt'><body><p style='" + css +

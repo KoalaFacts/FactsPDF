@@ -33,6 +33,7 @@ internal static class PdfConverter
         options = ImageResources.Snapshot(options, cancellationToken);
         options = StylesheetResources.Snapshot(options, cancellationToken);
         if (!options.Strict) options = options with { CssWarnings = new CssWarnings(options.MaxCssWarnings) };
+        options = options with { QuirksMode = !options.Strict && MissingDocType(html) };
         if ((options.HeaderText?.Length ?? 0) > 1024 || (options.FooterText?.Length ?? 0) > 1024)
             throw new FactsPdfException("FPDF1001", "Each header/footer field is limited to 1024 UTF-16 units.");
         var furnitureCharacters = PageFurnitureLayout.ValidateInput(options);
@@ -42,6 +43,15 @@ internal static class PdfConverter
         var document = HtmlDocumentReader.ReadTree(html, options, cancellationToken);
         try { return Render(document, options, cancellationToken, out pageCount); }
         finally { document.Structure?.Release(); }
+    }
+
+    // Chrome parses a full <html> document without an HTML5 doctype in quirks mode; snippets and
+    // explicit standards documents keep the standards line-box rules.
+    private static bool MissingDocType(string html)
+    {
+        if (!html.Contains("<html", StringComparison.OrdinalIgnoreCase)) return false;
+        var start = html.AsSpan().TrimStart();
+        return !start.StartsWith("<!doctype html", StringComparison.OrdinalIgnoreCase);
     }
 
     private static PdfBuffer Render(DocumentRoot document, PdfOptions options, CancellationToken cancellationToken, out int pageCount)

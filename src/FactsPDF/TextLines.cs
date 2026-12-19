@@ -99,7 +99,8 @@ internal static class TextLines
     internal static void AppendLine(Line line, double x, double baseline, List<PlacedText> target,
         Action<int, int> charge, CancellationToken cancellation, int sourceOffset = -1,
         List<PlacedImage>? images = null, double topOrigin = 0, RunKind kind = RunKind.Content,
-        List<PlacedDisc>? discs = null)
+        List<PlacedDisc>? discs = null, LayoutPage? effectPage = null, Func<int>? nextPaintOrder = null,
+        LinkTargets? targets = null, int pageIndex = 0)
     {
         // Tagged PDF: a run ends where the structural owner of its glyphs changes, so every run belongs to
         // one structure element. Without a structure runs coalesce by style and font alone.
@@ -147,8 +148,19 @@ internal static class TextLines
             {
                 if (line.Fragments is not null && nextFragment < line.Fragments.Count)
                 {
+                    // An inline element can be the target of an in-document link: jump to the top-left
+                    // corner of its first border box, as for a block target.
+                    var fragment = line.Fragments[nextFragment];
+                    if (targets is not null && targets.IsTarget(fragment.Box.SourceOffset))
+                    {
+                        var left = fragment.Continued || fragment.Continuation ? x : x + fragment.MarginLeft;
+                        var top = baseline + fragment.Shift + fragment.Ascent + fragment.PaddingTop
+                            + fragment.Box.Box.BorderTop.EffectiveWidth;
+                        targets.Place(fragment.Box.SourceOffset, pageIndex, left, topOrigin - top);
+                    }
                     open!.Add((nextFragment, x, images?.Count ?? 0));
-                    shift = line.Fragments[nextFragment++].Shift;
+                    shift = fragment.Shift;
+                    nextFragment++;
                 }
                 x += first.Width; start++;
                 continue;
@@ -172,7 +184,7 @@ internal static class TextLines
             if (first.IsAtom && line.Atoms![atom].Block is { } block)
             {
                 var placedBlock = line.Atoms[atom++];
-                InlineBlocks.Place(block, x, baseline + placedBlock.Top, topOrigin, target, images, discs, charge, cancellation);
+                InlineBlocks.Place(block, x, baseline + placedBlock.Top, topOrigin, target, images, discs, charge, cancellation, effectPage, nextPaintOrder);
                 x += first.Width;
                 start++;
                 continue;
@@ -560,7 +572,7 @@ internal static class TextLines
             Open(available);
             firstLine = true;
             firstIndent = paragraph.Style.FirstLineIndent.Resolve(available) + firstLineMarkerInset;
-            if (!double.IsFinite(firstIndent) || firstIndent < 0) firstIndent = 0;
+            if (!double.IsFinite(firstIndent)) firstIndent = 0;
         }
 
         private void Open(double containingWidth)
@@ -714,7 +726,12 @@ internal static class TextLines
         private bool BuildLine()
         {
             var start = next;
-            var capacity = (firstLine ? available - firstIndent : available) + 0.000001;
+            var measure = firstLine ? available - firstIndent : available;
+            // Chrome serializes PDF glyph advances in its own rounded width units. The tiny drift is
+            // proportional to the line measure, not a fixed slack: wide body paragraphs accumulate
+            // about half a point over 100 glyphs while a narrow table cell stays under a tenth.
+            // Browser-recovery documents allow that rounding drift; report mode stays exact.
+            var capacity = measure + (options.QuirksMode ? Math.Min(0.6, Math.Abs(measure) * 0.001) : 0) + 0.000001;
             var fit = 0d;      // width up to the last glyph that cannot hang
             var total = 0d;    // width including hanging spaces
             var lastBreak = -1;
@@ -1154,7 +1171,16 @@ internal static class TextLines
                     }
                 }
             }
-            var (ascent, descent) = Metrics(paragraph.Style, paragraph.SourceOffset);
+            var hasAtoms = false;
+            var hasBoxes = openBoxes.Count > 0;
+            foreach (var glyph in current)
+            {
+                hasAtoms |= glyph.IsAtom;
+                hasBoxes |= glyph.IsBoxEdge;
+            }
+            // Chrome quirks mode lays a line with inline boxes at the height those boxes ask for;
+            // the block's own normal line-height strut does not inflate it.
+            var (ascent, descent) = options.QuirksMode && hasBoxes ? (0d, 0d) : Metrics(paragraph.Style, paragraph.SourceOffset);
             // Every marker on the first line (an outer item's marker can share its nested list's first
             // line) is an inline box of its own font and size on the line's baseline.
             for (var marker = firstLine ? firstMarker : null; marker is not null; marker = marker.Outer)
@@ -1167,13 +1193,6 @@ internal static class TextLines
                 }
                 ascent = Math.Max(ascent, markerAscent);
                 descent = Math.Max(descent, markerDescent);
-            }
-            var hasAtoms = false;
-            var hasBoxes = openBoxes.Count > 0;
-            foreach (var glyph in current)
-            {
-                hasAtoms |= glyph.IsAtom;
-                hasBoxes |= glyph.IsBoxEdge;
             }
             atoms?.Clear();
             fragments.Clear();
@@ -1269,7 +1288,8 @@ internal static class TextLines
             for (var i = 0; i < span.Length; i++)
             {
                 ref var fragment = ref span[i];
-                if (!fragment.Deferred) fragment.Shift = fragment.Root < 0 ? fragment.Relative : span[fragment.Root].Shift + fragment.Relative;
+                // Relative positioning moves paint only; it must not change the line's ascent or descent.
+                if (!fragment.Deferred) fragment.Shift = (fragment.Root < 0 ? fragment.Relative : span[fragment.Root].Shift + fragment.Relative) + RelativeShift(fragment.Box);
             }
             return (ascent, descent);
 
@@ -1311,6 +1331,10 @@ internal static class TextLines
                 Contribute(boxAscent, boxDescent);
             }
         }
+
+        // position:relative on an inline box shifts its painted glyphs and box without changing flow.
+        private static double RelativeShift(InlineBox box) => box.Box.RelativePosition && box.Box.InsetTop is { } top
+            ? -top.Value : 0;
 
         // The distance vertical-align raises an inline box's baseline above its parent's (negative lowers).
         private double OwnShift(InlineBox box)

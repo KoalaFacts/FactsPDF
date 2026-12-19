@@ -145,6 +145,23 @@ public sealed class TextDecorationPaintTests
         Assert.That(Regex.Count(paged, @" re W n "), Is.EqualTo(expectedCount));
     }
 
+    [TestCase("underline", -1.0, 0.75)]
+    [TestCase("line-through", 0.8 / 3 * 10, 0.75)]
+    [TestCase("overline", 8.0 + 0.5, 0.75)]
+    public void EmbeddedFaceDecorationDefaultsFollowChromeGeometry(string kind, double expectedCentre, double expectedThickness)
+    {
+        var font = PdfFont.FromBytes(FontFixture.Create());
+        var options = Page with { PageWidth = 170, PageHeight = 128, Margin = 10, Fonts = [font] };
+        const string html = "<p style='font-size:10pt;color:blue;text-decoration-line:KIND;text-decoration-color:red'>AB</p>";
+        var run = Layout(html.Replace("KIND", kind), options).Single().Runs.Single();
+        var pdf = Encoding.Latin1.GetString(Pdf(html.Replace("KIND", kind), options));
+        var y = run.Baseline + expectedCentre - expectedThickness / 2;
+        var rect = run.X.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " "
+            + y.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " 12 "
+            + expectedThickness.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " re f Q";
+        Assert.That(pdf, Does.Contain("1 0 0 rg " + rect));
+    }
+
     [Test]
     public void DeprecatedBlinkIsIgnoredAndErrorMarkersPaintWavyStrokes()
     {

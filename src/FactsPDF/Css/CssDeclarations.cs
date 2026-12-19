@@ -559,12 +559,19 @@ internal static class CssDeclarations
         }
         if (property == CssProperty.Position)
         {
-            // absolute, fixed and sticky fail when parsed; the cascade sees static, relative or a CSS-wide keyword.
-            current.RelativePosition = value switch
+            // fixed and sticky fail when parsed. Absolute is carried to the reader, which drops an empty
+            // non-painting out-of-flow box and rejects any absolute box that would paint or take space.
+            current.AbsolutePosition = value switch
+            {
+                "absolute" => true, "relative" or "static" => false,
+                _ when wide => from.AbsolutePosition,
+                _ => throw new FactsPdfException("FPDF1202", "position supports static, relative and absolute.", declaration.Offset)
+            };
+            if (value != "absolute") current.RelativePosition = value switch
             {
                 "relative" => true, "static" => false,
                 _ when wide => from.RelativePosition,
-                _ => throw new FactsPdfException("FPDF1202", "position supports static and relative.", declaration.Offset)
+                _ => false
             };
             return current;
         }

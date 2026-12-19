@@ -137,7 +137,7 @@ public sealed class NonStrictCssTests
 
     // Class B: valid CSS the renderer does not implement fails in both modes with the same error,
     // because dropping it would render something different from a browser.
-    [TestCase("p{position:absolute}")]
+    [TestCase("p{position:fixed}")]
     [TestCase("p{display:flex}")]
     [TestCase("p{font-style:oblique -10deg}")]
     [TestCase("p{transform:perspective(9px) rotateY(9deg)}")]

@@ -197,9 +197,11 @@ internal static class TableBorderCollapse
 
     private static int Rank(BorderPattern pattern) => pattern switch
     {
+        BorderPattern.Double => 4,
         BorderPattern.Solid => 3,
         BorderPattern.Dashed => 2,
-        _ => 1
+        BorderPattern.Dotted => 1,
+        _ => 0
     };
 
     private static void Offer(Candidate[] slots, int index, BorderEdge edge, Rgb owner, int tableOffset)
@@ -208,11 +210,11 @@ internal static class TableBorderCollapse
         if (edge.Hidden) next = new() { Present = true, Hidden = true };
         // none (and a zero width) has the lowest priority: it never replaces another border.
         else if (!edge.Solid || edge.Width <= 0) return;
-        // Chrome ranks double above solid and groove, ridge, inset and outset below dotted, and paints
-        // them centred on the grid lines; neither is implemented for collapsed borders.
-        else if (edge.Banded)
+        // Chrome ranks double above solid and groove, ridge, inset and outset below dotted. Double is
+        // painted by the ordinary band painter centred on the grid line; the 3-D patterns still fail.
+        else if (edge.Banded && edge.Pattern != BorderPattern.Double)
             throw new FactsPdfException("FPDF1201",
-                "double, groove, ridge, inset and outset borders are not supported in a border-collapse:collapse table.", tableOffset);
+                "groove, ridge, inset and outset borders are not supported in a border-collapse:collapse table.", tableOffset);
         else next = new()
         {
             Present = true, Width = edge.Width, Pattern = edge.Pattern,

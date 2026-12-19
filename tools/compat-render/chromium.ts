@@ -212,7 +212,7 @@ export class Chromium {
     return pdf;
   }
 
-  async raster(pdf: Buffer): Promise<Raster[]> {
+  async raster(pdf: Buffer, pageNumbers?: readonly number[]): Promise<Raster[]> {
     if (this.closed) throw new Error('Chromium is closed.');
     if (pdf.length > MAX_PDF_BYTES) {
       throw new Error(`PDF exceeds ${MAX_PDF_BYTES} bytes (${pdf.length}).`);
@@ -237,13 +237,19 @@ export class Chromium {
           { base64: pdf.toString('base64') },
         );
 
-        if (numPages > MAX_RASTER_PAGES) {
+        if (!pageNumbers && numPages > MAX_RASTER_PAGES) {
           throw new Error(`PDF exceeds ${MAX_RASTER_PAGES} pages (${numPages}).`);
+        }
+        const selected = pageNumbers ?? Array.from({ length: numPages }, (_, index) => index + 1);
+        for (const number of selected) {
+          if (!Number.isInteger(number) || number < 1 || number > numPages) {
+            throw new Error(`Raster page ${number} is outside PDF page count ${numPages}.`);
+          }
         }
 
         const rasters: Raster[] = [];
         let totalBytes = 0;
-        for (let number = 1; number <= numPages; number++) {
+        for (const number of selected) {
           const page = await reader.evaluate(
             async ({ pageNumber, dpi, maxPagePixels }) => {
               const state = globalThis as Record<string, any>;

@@ -388,10 +388,13 @@ an inline image:
   do not reach its content (one declared inside it does), and its backgrounds and borders paint in
   line order, above the backgrounds of the inline boxes that hold it.
 - As the child of a flex or grid container the element is a blockified item instead.
+- `opacity` below 1 and transforms (including the individual `translate`/`scale` properties) on the
+  atomic box itself are applied by the outer line's paint-effect layer around the box and everything
+  it paints, with the box's border box as transform origin.
 
 Still failing: `overflow` other than `visible` on the box (Chrome clips its content and moves the
-baseline to the bottom margin edge) and opacity, transforms or relative positioning on or inside it
-(`FPDF1201`); percentage heights and vertical margins (`FPDF1201`); percentage widths, padding or
+baseline to the bottom margin edge), relative positioning on or inside it, and opacity/transforms on
+descendants inside it (`FPDF1201`); percentage heights and vertical margins (`FPDF1201`); percentage widths, padding or
 margins where the line is measured for its content size, as in automatic table layout (`FPDF1302`);
 a box taller than the page (`FPDF1302`); a list inside a box in a table cell, and a box in a table
 caption or a page margin box (`FPDF1201`); `inline-flex` and `inline-grid` inside tables

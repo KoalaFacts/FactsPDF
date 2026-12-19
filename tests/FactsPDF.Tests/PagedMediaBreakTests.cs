@@ -42,6 +42,10 @@ public sealed class PagedMediaBreakTests
     // Chrome 158 prints no blank page for a page side: left, right, recto and verso break like page
     // (break-right, break-left, break-recto, break-verso, legacy-pbb-left), and a side break on the
     // first box breaks nothing (break-left-first, break-right-first).
+    [Test]
+    public void AnHrForcedBreakStartsTheNextBlockOnANewPage()
+        => Assert.That(Split(P("A", 1) + "<hr style='break-after:page'>" + P("B", 1)), Is.EqualTo("A1 | B1"));
+
     [TestCase("break-before:left")]
     [TestCase("break-before:right")]
     [TestCase("break-before:recto")]
