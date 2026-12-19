@@ -36,6 +36,12 @@ Public external sample (10 real documents: GNU GPLv3, Creative Commons BY 4.0 le
 
 Combined measured external documents: 15; conversion 6 / 15 = 40%; machine pass 3 / 15 = 20%; strict pass 0 / 15 = 0%.
 
+## Precision investigation notes
+
+- Walmart second exhibit: Chrome print layout at the real content viewport (697 CSS px) gives body width 681px, inline-table width 681px, table right edge 737px. Engine table width is 681.28px (510.96pt), so the 0.17pt shrink difference is not a whole-pixel table rounding error. Next: reproduce Chrome's print scale calculation directly with a minimal text-indent inline-table probe and compare the PrintShrink ratio at page areas of different widths.
+- Whole-CSS-pixel quantization of the expanded shrink layout was rejected: it breaks the existing Chrome-measured 260/350 shrink contract (0.7428571) even though it narrowed Walmart's font scale gap.
+- Walmart first exhibit: justified page-25 wrap cannot be fixed with a global tolerance; 0.83pt keeps page 7 correct but still wraps page 25, while 1.05pt fixes page 25 and wrongly fits `demand` on page 7. Needs per-glyph LayoutUnit advance rounding.
+
 ## Ordered backlog (one item at a time)
 
 1. **Independent human review of Tesla and both Apple documents** - inspect every page against Chrome and record matching reviews in `reviews.json` only if independently accepted; three machine-pass documents are now ready for review and none are counted as strict passes yet.
