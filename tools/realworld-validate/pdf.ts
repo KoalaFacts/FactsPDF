@@ -29,8 +29,12 @@ function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
   const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
   const lines: { y: number; items: PositionedItem[] }[] = [];
   for (const item of sorted) {
-    const tolerance = Math.max(1.5, Math.min(5, item.fontSize * 0.45));
-    const existing = lines.find((line) => Math.abs(line.y - item.y) <= tolerance);
+    // Two items share a visual line only when both of their font boxes are close: a small footer
+    // page number near a larger body baseline must not be merged just because the body font is large.
+    const existing = lines.find((line) => {
+      const smallest = Math.min(item.fontSize, ...line.items.map((member) => member.fontSize));
+      return Math.abs(line.y - item.y) <= Math.max(1.5, Math.min(5, smallest * 0.45));
+    });
     if (existing) {
       existing.items.push(item);
       existing.y = (existing.y * (existing.items.length - 1) + item.y) / existing.items.length;
