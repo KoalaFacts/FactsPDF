@@ -92,10 +92,16 @@ public sealed class HtmlSyntaxLeniencyTests
         Assert.That(Pdf(html), Is.EqualTo(Pdf("<p>A</p>")));
     }
 
-    [TestCase("<p align='center'>A</p>", Description = "a presentational attribute HTML defines")]
     [TestCase("<p border='1'>A</p>")]
     public void DefinedAttributesThatChangeRenderingStillFail(string html)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1103"));
+
+    [Test]
+    public void LegacyAlignAttributeMapsToTextAlign()
+    {
+        Assert.That(Pdf("<p align='center'>A</p>"), Is.EqualTo(Pdf("<p style='text-align:center'>A</p>")));
+        Assert.That(Pdf("<div align=right>A</div>"), Is.EqualTo(Pdf("<div style='text-align:right'>A</div>")));
+    }
 
     [Test]
     public void PopoverHidesTheElementUntilItIsOpened()

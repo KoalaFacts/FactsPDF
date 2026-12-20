@@ -1628,6 +1628,11 @@ internal static class HtmlDocumentReader
                     if (HtmlPresentationalHints.Colour(property, value, token.Offset) is { } colourHint)
                         (extraHints ??= []).Add(colourHint);
                 }
+                else if (attribute == "align" && name is "p" or "div" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "td" or "th")
+                {
+                    if (HtmlPresentationalHints.Align(value, token.Offset) is { } alignHint)
+                        (extraHints ??= []).Add(alignHint);
+                }
                 else if (name == "hr" && attribute == "noshade") noshade = true;
                 else if (attribute == "popover")
                 {

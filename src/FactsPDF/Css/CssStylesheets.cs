@@ -2123,7 +2123,7 @@ internal sealed class CssStylesheets
             // heading, panel, list, table or rule) any valid value changes nothing, as in a browser. An
             // inline-block, inline-flex or inline-grid box (inlineLevel) is inline-level and keeps it.
             if (declaration.Property == CssProperty.VerticalAlign && !inlineLevel
-                && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption"))
+                && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption" or "tr" or "thead" or "tbody" or "tfoot" or "colgroup" or "col"))
                 return;
             if (declaration.Property == CssProperty.VerticalAlign && subject is not ("img" or "svg")
                 && !inlineBox && !inlineLevel)
@@ -2280,6 +2280,9 @@ internal sealed class CssStylesheets
                 && (BreakBox(subject) && !AnyElement(path, e => e.Name is "table" or "tr"
                         or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
                     || subject is "tr" or "td" or "th" or "hr");
+            // Vertical margins on an inline replaced image do not move the line in this approximation;
+            // real filings set them on decorative inline images, so accept the declaration as a no-op.
+            if (subject == "img" && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)) return;
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)

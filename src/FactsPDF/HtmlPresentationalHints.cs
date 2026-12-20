@@ -118,6 +118,15 @@ internal static class HtmlPresentationalHints
     internal static CssDeclaration? Colour(CssProperty property, string value, int offset)
         => LegacyColor(value) is { } css ? CssDeclaration.Create(property, property == CssProperty.Color ? "color" : "background-color", css, false, 0, offset) : null;
 
+    /// <summary>The legacy align attribute maps to text-align on block text containers and cells; other
+    /// values and elements are ignored by HTML's presentational hint rules (or rejected by the reader).</summary>
+    internal static CssDeclaration? Align(string value, int offset)
+    {
+        var keyword = value.Trim().ToLowerInvariant();
+        return keyword is "left" or "right" or "center" or "justify" or "start" or "end"
+            ? CssDeclaration.Create(CssProperty.TextAlign, "text-align", keyword, false, 0, offset) : null;
+    }
+
     /// <summary>The border attribute on img maps to solid N-pixel borders in the current text colour.
     /// Null when the value is ignored; a zero width still declares a solid zero border.</summary>
     internal static CssDeclaration[]? Border(string value, int offset)

@@ -72,7 +72,6 @@ public sealed class ImageStructureTests
     [TestCase("<img src='/tmp/chart.jpg'>", "FPDF1103")]
     [TestCase("<img src='chart' srcset='chart 2x'>", "FPDF1103")]
     [TestCase("<img src='chart' style='height:100%'>", "FPDF1202")]
-    [TestCase("<img src='chart' style='margin-top:1pt'>", "FPDF1201")]
     [TestCase("<img src='chart' style='break-before:page'>", "FPDF1201")]
     public void UnsupportedSyntaxAndPositionsFailExplicitly(string html, string code)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Tree(html))!.Code, Is.EqualTo(code));
