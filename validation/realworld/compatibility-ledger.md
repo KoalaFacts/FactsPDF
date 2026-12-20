@@ -9,6 +9,12 @@ This is the working ledger for the real HTML/CSS compatibility goal: **strict do
 - Fix work is chosen in ledger order: conversion blockers first, then text/line/pagination fidelity on converted documents, then corpus expansion and holdout verification.
 - Every entry is re-measured on the same frozen input and fonts after each change. No comparator threshold is loosened to turn a failure into a pass.
 
+## Breadth-first all-downloaded baseline
+
+All 12 downloaded real SEC exhibits measured together (`artifacts/business-corpus/report-all12/report.json`): conversion **5/12 (42%)**, machine pass **3/12 (25%)**, strict pass **0/12**. Refusal frequencies: unsupported valid CSS/layout constructs FPDF1201 x2, input-limit FPDF1001 x2, then FPDF1202 x2 (box length units / legacy attribute), FPDF1103 x1, FPDF1604 x1 missing image. Conversion blockers are now the first priority by frequency, not further single-document precision.
+
+The CLI now exposes positive `--max-input-characters`, `--max-elements`, `--max-depth`, `--max-pages`, `--max-output-bytes` limits and applies the input limit while reading the file. With raised limits the two large exhibitions move past FPDF1001 to their next real blockers: FPDF1205 CSS character budget (JPMorgan 3.4MB) and FPDF1202 box length units (Microsoft 6.3MB).
+
 ## Precision budget for long documents
 
 Errors accumulate with page count, so a document-level pass is not enough: long filings must stay within a per-document precision budget.

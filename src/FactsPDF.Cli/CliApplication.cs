@@ -8,7 +8,7 @@ namespace FactsPDF.CommandLine;
 /// <summary>CLI boundary: explicit file access, bounded input decoded as Chrome decodes it (BOM, meta charset, UTF-8) and atomic file replacement.</summary>
 public static class CliApplication
 {
-    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--untagged]\n" +
+    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--max-input-characters n] [--max-elements n] [--max-depth n] [--max-pages n] [--max-output-bytes n] [--untagged]\n" +
         "Usage: FactsPDF.Cli --help\n" +
         "Usage: FactsPDF.Cli --version\n" +
         "Browser-free business-report HTML/CSS subset (inline CSS and embedded <style> rules). Supply static TrueType fonts for simple Unicode/Chinese text.\n" +
@@ -58,6 +58,7 @@ public static class CliApplication
             string? headerText = null; string? footerText = null; string? furniturePath = null;
             string? title = null; string? author = null; string? subject = null; string? keywords = null;
             bool? strict = null;
+            int? maxInputCharacters = null, maxElements = null, maxDepth = null, maxPages = null, maxOutputBytes = null;
             var imagePaths = new Dictionary<string, string>(StringComparer.Ordinal);
             var stylesheetPaths = new Dictionary<string, string>(StringComparer.Ordinal);
             var familyFonts = new List<(string Option, string? Key, string Path)>();
@@ -181,6 +182,19 @@ public static class CliApplication
                     if (stylesheetPaths.Count >= 16 || !stylesheetPaths.TryAdd(href, Path.GetFullPath(path)))
                         throw new ArgumentException("At most 16 stylesheets with distinct hrefs are allowed.");
                 }
+                else if (arg is "--max-input-characters" or "--max-elements" or "--max-depth" or "--max-pages" or "--max-output-bytes")
+                {
+                    if (++i >= args.Length || !int.TryParse(args[i], NumberStyles.None, CultureInfo.InvariantCulture, out var limit) || limit <= 0)
+                        throw new ArgumentException($"{arg} requires a positive integer.");
+                    switch (arg)
+                    {
+                        case "--max-input-characters": if (maxInputCharacters.HasValue) throw new ArgumentException("Unknown or repeated option."); maxInputCharacters = limit; break;
+                        case "--max-elements": if (maxElements.HasValue) throw new ArgumentException("Unknown or repeated option."); maxElements = limit; break;
+                        case "--max-depth": if (maxDepth.HasValue) throw new ArgumentException("Unknown or repeated option."); maxDepth = limit; break;
+                        case "--max-pages": if (maxPages.HasValue) throw new ArgumentException("Unknown or repeated option."); maxPages = limit; break;
+                        default: if (maxOutputBytes.HasValue) throw new ArgumentException("Unknown or repeated option."); maxOutputBytes = limit; break;
+                    }
+                }
                 else if (arg.StartsWith("--", StringComparison.Ordinal)) throw new ArgumentException("Unknown or repeated option.");
                 else paths.Add(arg);
             }
@@ -234,6 +248,15 @@ public static class CliApplication
                     if (author is not null) m.Author(author);
                     if (subject is not null) m.Subject(subject);
                     if (keywords is not null) m.Keywords(keywords);
+                });
+            if (maxInputCharacters.HasValue || maxElements.HasValue || maxDepth.HasValue || maxPages.HasValue || maxOutputBytes.HasValue)
+                writer = writer.WithLimits(l =>
+                {
+                    if (maxInputCharacters.HasValue) l.MaxInputCharacters(maxInputCharacters.Value);
+                    if (maxElements.HasValue) l.MaxElements(maxElements.Value);
+                    if (maxDepth.HasValue) l.MaxDepth(maxDepth.Value);
+                    if (maxPages.HasValue) l.MaxPages(maxPages.Value);
+                    if (maxOutputBytes.HasValue) l.MaxOutputBytes(maxOutputBytes.Value);
                 });
             if (headerText is not null) writer = writer.WithHeaderText(headerText);
             if (footerText is not null) writer = writer.WithFooterText(footerText);
@@ -302,8 +325,8 @@ public static class CliApplication
                 var css = ReadInput(cssStream, remaining, cancellationToken);
                 writer = writer.WithStylesheet(href, css); stylesheetCharacters += css.Length;
             }
-            if (source is null) html = ReadInput(input, defaults.MaxInputCharacters, cancellationToken);
-            else { using var file = File.OpenRead(source); html = ReadInput(file, defaults.MaxInputCharacters, cancellationToken); }
+            if (source is null) html = ReadInput(input, maxInputCharacters ?? defaults.MaxInputCharacters, cancellationToken);
+            else { using var file = File.OpenRead(source); html = ReadInput(file, maxInputCharacters ?? defaults.MaxInputCharacters, cancellationToken); }
             PdfWriteResult result;
             if (destination is null) result = writer.ToStream(html, output, cancellationToken);
             else
