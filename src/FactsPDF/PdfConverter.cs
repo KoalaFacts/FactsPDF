@@ -98,6 +98,23 @@ internal static class PdfConverter
         var overflow = TextLayout.OverflowRight(pages);
         if (overflow > options.PageWidth - options.MarginRight + 0.01)
         {
+            // Before shrinking an overflowing browser-recovery page, Chrome has already snapped its
+            // print area to whole CSS pixels. That slight widening (698px instead of 697.28px on
+            // this A4 geometry) changes both the overflow and the shrink ratio, so measure again.
+            if (options.QuirksMode && document.PageRules is null)
+            {
+                const double pointsPerPixel = 0.75;
+                const double tolerance = 1e-6;
+                var left = Math.Round(options.MarginLeft / pointsPerPixel, MidpointRounding.AwayFromZero) * pointsPerPixel;
+                var top = Math.Round(options.MarginTop / pointsPerPixel, MidpointRounding.AwayFromZero) * pointsPerPixel;
+                var widthPixels = Math.Max(1, Math.Ceiling((options.PageWidth - options.MarginLeft - options.MarginRight) / pointsPerPixel - tolerance));
+                var heightPixels = Math.Max(1, Math.Ceiling((options.PageHeight - options.MarginTop - options.MarginBottom) / pointsPerPixel - tolerance));
+                var right = Math.Max(0, options.PageWidth - left - widthPixels * pointsPerPixel);
+                var bottom = Math.Max(0, options.PageHeight - top - heightPixels * pointsPerPixel);
+                options = options with { SideMargins = new PageMargins(top, right, bottom, left) };
+                pages = TextLayout.Layout(document, options, cancellationToken);
+                overflow = TextLayout.OverflowRight(pages);
+            }
             var shrink = Math.Min((overflow - options.MarginLeft) / options.ContentWidth, MaxPrintShrink);
             // Whether Chrome's media queries see the wider layout page is not modelled.
             if (document.UsesPageAreaMedia)
