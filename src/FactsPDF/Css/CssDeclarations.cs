@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace FactsPDF;
 
 internal enum CssProperty
@@ -464,8 +465,10 @@ internal static class CssDeclarations
         CssDeclaration declaration, double rootFontSize, double elementFontSize)
     {
         var wide = declaration.Value is "inherit" or "initial" or "unset";
+        // Vertical auto margins compute to zero in normal block flow.
+        var auto = declaration.Value == "auto";
         var inherited = declaration.Value == "inherit" ? parent : BoxStyle.Initial;
-        var length = wide ? default : CssBoxValues.Length(declaration.Value, declaration.Offset,
+        var length = wide || auto ? default : CssBoxValues.Length(declaration.Value, declaration.Offset,
             rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
         // Preserve percentage units until the box layout knows the actual
         // containing content width; rem/em have already resolved to points.
@@ -480,11 +483,15 @@ internal static class CssDeclarations
 
     // Assigns into current, which must be the caller's private copy (see BoxStyle), and returns it.
     internal static BoxStyle ApplyBox(BoxStyle current, BoxStyle parent, CssDeclaration declaration,
-        double rootFontSize, double elementFontSize, Rgb elementColor)
+        double rootFontSize, double elementFontSize, Rgb elementColor, bool quirksMode = false)
     {
         var property = declaration.Property;
         if (!IsBoxProperty(property)) throw new InvalidOperationException("Expected a box property.");
         var value = declaration.Value;
+        // CSS quirks mode accepts a bare nonzero number for a box length as CSS pixels
+        // (real Workiva exhibits use e.g. width:1365 on a legacy panel).
+        if (quirksMode && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var bare)
+            && double.IsFinite(bare) && bare != 0) value += "px";
         var wide = value is "inherit" or "initial" or "unset";
         var from = value == "inherit" ? parent : BoxStyle.Initial;
 

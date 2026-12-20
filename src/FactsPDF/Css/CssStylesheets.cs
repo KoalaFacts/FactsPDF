@@ -2706,7 +2706,7 @@ internal sealed class CssStylesheets
             }
             else if (CssDeclarations.IsBoxProperty(declaration.Property))
                 CssDeclarations.ApplyBox(Own(), parentBox, declaration, rootFontSize, style.FontSize,
-                    style.Color);
+                    style.Color, options.QuirksMode);
             else if (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "table" or "body")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))

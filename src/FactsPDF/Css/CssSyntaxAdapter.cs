@@ -1,3 +1,4 @@
+using System.Globalization;
 using FactsPDF.CssSyntax;
 
 namespace FactsPDF;
@@ -3887,38 +3888,43 @@ internal static class CssSyntaxAdapter
         // fit-content, stretch); heights take percentages, which refer to the containing block's height.
         else if (name == "width")
         {
-            if (CssBoxValues.SizeKeyword(token) == SizeKeyword.None) _ = CssBoxValues.Width(token, offset);
+            if (CssBoxValues.SizeKeyword(token) == SizeKeyword.None && !DeferUnitlessLength(token)) _ = CssBoxValues.Width(token, offset);
         }
         else if (name == "min-width")
         {
-            if (token != "auto" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None)
+            if (token != "auto" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None && !DeferUnitlessLength(token))
                 _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "max-width")
         {
-            if (token != "none" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None)
+            if (token != "none" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None && !DeferUnitlessLength(token))
                 _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "min-height")
         {
-            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "max-height")
         {
-            if (token != "none") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "none" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "height")
         {
-            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name is "margin-left" or "margin-right")
         {
-            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name is "margin-top" or "margin-bottom")
-            _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+        {
+            // auto computes to zero in block flow; quirks-mode bare numbers defer to layout.
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+        }
         else if (name is "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left")
-            _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+        {
+            if (!DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+        }
         else if (name is "background" or "background-color") _ = CssPaintValues.Background(token, offset);
         else if (name == "page")
         {
@@ -3973,4 +3979,10 @@ internal static class CssSyntaxAdapter
         IReadOnlyList<CssSyntaxComponent> prelude, CssBudget budget, int offset, bool nested = false,
         CssNamespaces? namespaces = null)
         => CssSelectorParser.Compile(prelude, budget, offset, nested, namespaces);
+
+    // A bare nonzero CSS number is invalid in standards mode (layout rejects it with FPDF1202)
+    // but CSS quirks mode accepts it as pixels; keep it for the runtime check instead of rejecting here.
+    private static bool DeferUnitlessLength(string token)
+        => double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            && double.IsFinite(number) && number != 0;
 }
