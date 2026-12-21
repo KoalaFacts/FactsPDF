@@ -2257,7 +2257,8 @@ internal sealed class CssStylesheets
                 throw new FactsPdfException("FPDF1201",
                     "Percentage vertical margins are not supported on lists, list items and tables or inside them.", declaration.Offset);
             if (panelMargin && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
-                && declaration.Value is not ("inherit" or "initial" or "unset"))
+                && declaration.Value is not ("inherit" or "initial" or "unset")
+                && !(declaration.Value == "auto" && !options.Strict))
             {
                 _ = CssBoxValues.Length(declaration.Value, declaration.Offset,
                     allowRem: true, allowEm: true);

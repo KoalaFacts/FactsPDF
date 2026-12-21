@@ -455,7 +455,7 @@ internal static class CssDeclarations
     /// <summary>z-index as computed: auto (null) or a CSS integer.</summary>
     internal static int? ZIndex(string value, int offset) =>
         value == "auto" ? null
-        : int.TryParse(value, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var z)
+        : int.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var z)
             ? z : throw new FactsPdfException("FPDF1202", "z-index takes auto or an integer.", offset);
 
     // Vertical panel margins have a distinct box-level meaning: they sit
@@ -490,7 +490,7 @@ internal static class CssDeclarations
         var value = declaration.Value;
         // CSS quirks mode accepts a bare nonzero number for a box length as CSS pixels
         // (real Workiva exhibits use e.g. width:1365 on a legacy panel).
-        if (quirksMode && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var bare)
+        if (quirksMode && property != CssProperty.ZIndex && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var bare)
             && double.IsFinite(bare) && bare != 0) value += "px";
         var wide = value is "inherit" or "initial" or "unset";
         var from = value == "inherit" ? parent : BoxStyle.Initial;
