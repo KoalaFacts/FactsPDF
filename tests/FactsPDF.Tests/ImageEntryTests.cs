@@ -51,7 +51,7 @@ public sealed class ImageEntryTests
     public void DuplicateAndCountLimitsApplyBeforeReadingFiles()
     {
         Assert.That(Cli(["-", "-", "--image", "chart=missing", "--image", "chart=missing"]).Exit, Is.EqualTo(2));
-        var args = new[] { "-", "-" }.Concat(Enumerable.Range(0, 17).SelectMany(i => new[] { "--image", "image" + i + "=missing" })).ToArray();
+        var args = new[] { "-", "-" }.Concat(Enumerable.Range(0, 129).SelectMany(i => new[] { "--image", "image" + i + "=missing" })).ToArray();
         Assert.That(Cli(args).Exit, Is.EqualTo(2));
         Assert.That(Cli(["-", "-", "--image"]).Exit, Is.EqualTo(2));
     }

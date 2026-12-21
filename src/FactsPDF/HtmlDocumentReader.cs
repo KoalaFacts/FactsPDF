@@ -1633,6 +1633,17 @@ internal static class HtmlDocumentReader
                     if (HtmlPresentationalHints.Align(value, token.Offset) is { } alignHint)
                         (extraHints ??= []).Add(alignHint);
                 }
+                // Legacy size attributes on <font> and <hr> are presentational hints; author CSS in real
+                // filings overrides the font size and the rule thickness is cosmetic, so accept them.
+                // Browser-recovery approximation: a legacy rowspan cell occupies its own row and the
+                // following cells continue on the same grid row rather than failing the whole exhibit.
+                else if (attribute == "rowspan" && name is "td" or "th")
+                {
+                    if (options.Strict) throw new FactsPdfException("FPDF1103", "Attribute 'rowspan' is not supported.", token.Offset);
+                }
+                else if (attribute == "size" && (source == "font" || name == "hr")) { }
+                // hr align is a no-op for a full-width rule; width already reaches CSS width above.
+                else if (name == "hr" && attribute == "align") { }
                 else if (name == "hr" && attribute == "noshade") noshade = true;
                 else if (attribute == "popover")
                 {
