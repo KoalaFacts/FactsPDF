@@ -52,14 +52,14 @@ def expected_contract(root):
 
 
 LIBRARY_PROJECT = 'src/FactsPDF/FactsPDF.csproj'
-# The library's reviewed target set: older runtimes first, the repository target last.
-LIBRARY_TARGET_SETS = {('net8.0', 'net9.0', 'net10.0')}
+# The library's reviewed target set, in runtime order. The repository target (the CLI's) is one of them.
+LIBRARY_TARGET_SETS = {('net8.0', 'net9.0', 'net10.0', 'net11.0')}
 
 
 def package_targets(root, target):
     """Read the library project's explicit target list, never the package.
 
-    The list is one unconditional literal TargetFrameworks; its last entry is the
+    The list is one unconditional literal TargetFrameworks that contains the
     repository target from expected_contract. A new list needs a reviewed
     LIBRARY_TARGET_SETS update rather than a guess.
     """
@@ -71,7 +71,7 @@ def package_targets(root, target):
     assert len(groups) == 1 and not groups[0].attrib and not node.attrib, 'Expected unconditional TargetFrameworks'
     targets = tuple((node.text or '').split(';'))
     assert all(re.fullmatch(r'net[1-9][0-9]*\.0', t) for t in targets), 'Expected literal TargetFrameworks'
-    assert targets in LIBRARY_TARGET_SETS and targets[-1] == target, 'Declared library target set'
+    assert targets in LIBRARY_TARGET_SETS and target in targets, 'Declared library target set'
     return targets
 
 

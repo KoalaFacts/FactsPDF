@@ -2473,10 +2473,10 @@ See the [API guide](development.md#library-api). Source implemented at
 `PdfConverter.Convert`/`PdfOptions` entry point and is not part of the older
 retained private preview.
 
-### .NET 8 and .NET 9 apps (source-only)
+### .NET 8, 9, 10 and 11 apps (source-only)
 
-The library targets `net8.0`, `net9.0` and `net10.0`, so .NET 8 and .NET 9 apps
-reference it directly; the CLI stays on `net10.0`. The same source compiles on
+The library targets `net8.0`, `net9.0`, `net10.0` and `net11.0`, so apps on each
+version get a matching build; the test suite runs on all four and the CLI stays on `net10.0`. The same source compiles on
 every target: on `net8.0` two span helpers stand in for members that arrived in
 .NET 9, with identical results (`SpanCompatibilityTests`). Output is
 byte-identical for the same input, options and .NET runtime version; different

@@ -23,8 +23,8 @@ def main():
     with ZipFile(package) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
     # The forged candidate keeps only the real net10 assets, so the forged net11 label is the one defect.
-    older = [t for t in targets if t != target]
-    files = {name: data for name, data in files.items() if not any(name.startswith(f'lib/{t}/') for t in older)}
+    others = [t for t in targets if t != target]
+    files = {name: data for name, data in files.items() if not any(name.startswith(f'lib/{t}/') for t in others)}
     original = files['lib/net10.0/FactsPDF.dll']
     assert original.count(b'.NETCoreApp,Version=v10.0') == 1, 'Unique original TFM attribute'
     # Deliberately invalid test asset: only an equal-length attribute string is
@@ -41,7 +41,7 @@ def main():
     dependencies = document.find('.//' + namespace + 'dependencies')
     assert dependencies is not None
     for group in list(dependencies):
-        if group.attrib.get('targetFramework') in older: dependencies.remove(group)
+        if group.attrib.get('targetFramework') in others: dependencies.remove(group)
     ET.SubElement(dependencies, namespace + 'group', targetFramework='net11.0')
     files[nuspec] = ET.tostring(document)
     with tempfile.TemporaryDirectory(prefix='factspdf-invalid-package-') as temporary:
@@ -55,7 +55,7 @@ def main():
         else:
             raise AssertionError('Accepted a net10 binary with a forged net11 label')
     assert current_source(root) == source, 'Source changed during verification'
-    print(f'Real {", ".join(targets)} package accepted; retagged old binary rejected. No real net11 or AOT claim.')
+    print(f'Real {", ".join(targets)} package accepted; net10 binary relabelled as net11 rejected. No AOT claim.')
 
 
 if __name__ == '__main__': main()
