@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertManifest, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, type PdfPageInspection } from './model.ts';
+import { assertManifest, assertReviewLedger, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, type PdfPageInspection } from './model.ts';
 import { fillRect, isVisibleDefect, makeRaster, pageDefects } from './visual.ts';
 
 test('visible source text excludes head/style/script/comments and decodes entities', () => {
@@ -76,4 +76,13 @@ test('committed seed manifest is valid and uses unique case ids', () => {
 
 test('sha256 is deterministic', () => {
   assert.equal(sha256('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+});
+
+test('a review with a misspelt verdict or missing hash is rejected', () => {
+  const review = { sourceSha256: 'a', factsPdfSha256: 'b', chromePdfSha256: 'c', reviewer: 'r', date: '2026-12-22', verdict: 'pass', notes: '' };
+  const ledger = (entry: object) => ({ schemaVersion: 1, reviews: { doc: [entry] } });
+  assert.doesNotThrow(() => assertReviewLedger(ledger(review)));
+  assert.throws(() => assertReviewLedger(ledger({ ...review, verdict: 'FAIL' })), /pass or fail/);
+  assert.throws(() => assertReviewLedger(ledger({ ...review, verdict: undefined })), /pass or fail/);
+  assert.throws(() => assertReviewLedger(ledger({ ...review, chromePdfSha256: '' })), /incomplete/);
 });

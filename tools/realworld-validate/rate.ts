@@ -61,7 +61,8 @@ export function rateReport(
   const audit = {
     sample,
     reviewed: sampled.filter((d) => d.review !== null).length,
-    falseAccepts: scored.filter((d) => d.machinePass && d.review === 'fail').length,
+    // Also on dev documents: a wrong page the machine accepts is a comparator fault wherever it shows up.
+    falseAccepts: documents.filter((d) => d.machinePass && d.review === 'fail').length,
     complete: sample.length > 0 && sampled.every((d) => d.review !== null),
   };
 

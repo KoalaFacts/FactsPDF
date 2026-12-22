@@ -7,11 +7,12 @@ import { loadEnvironment } from '../compat-render/environment.ts';
 import { encodePng } from '../compat-render/png.ts';
 import { inspectPdf } from './pdf.ts';
 import { TARGET_RATE, rateReport } from './rate.ts';
-import { isVisibleDefect, pageDefects } from './visual.ts';
+import { comparatorSha256, isVisibleDefect, pageDefects } from './visual.ts';
 import {
   POSITION_TOLERANCE_PT,
   REVIEW_POLICY,
   assertManifest,
+  assertReviewLedger,
   isPdfHeader,
   largestLineOffset,
   pdfContentSha256,
@@ -50,6 +51,7 @@ const reviewsPath = resolve(corpusDir, 'reviews.json');
 const reviewLedger: ReviewLedger = existsSync(reviewsPath)
   ? JSON.parse(readFileSync(reviewsPath, 'utf8'))
   : { schemaVersion: 1, reviews: {} };
+assertReviewLedger(reviewLedger);
 const calibrationPath = resolve(root, 'artifacts/real-validation/calibration.json');
 const calibration = existsSync(calibrationPath) ? JSON.parse(readFileSync(calibrationPath, 'utf8')) : null;
 const compatPackage = JSON.parse(readFileSync(resolve(root, 'tools/compat-render/package.json'), 'utf8'));
@@ -349,7 +351,7 @@ const counts = {
   failed: results.filter((r) => r.status === 'failed').length,
   refused: results.filter((r) => r.status === 'refused').length,
 };
-const calibrated = calibration?.allPassed === true && calibration.policy === REVIEW_POLICY;
+const calibrated = calibration?.allPassed === true && calibration.policy === REVIEW_POLICY && calibration.comparatorSha256 === comparatorSha256();
 const rate = rateReport(
   results.map((r) => ({ id: r.case.id, split: r.case.split, machinePass: r.machinePass, status: r.status, review: r.humanReview?.verdict ?? null })),
   { kind: manifest.kind, calibrated, fullCorpus: selected.length === manifest.cases.length },

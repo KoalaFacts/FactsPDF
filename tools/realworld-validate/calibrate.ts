@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { VISIBLE_DEFECT_PIXELS, fillRect, isVisibleDefect, makeRaster, pageDefects } from './visual.ts';
+import { VISIBLE_DEFECT_PIXELS, comparatorSha256, fillRect, isVisibleDefect, makeRaster, pageDefects } from './visual.ts';
 import { REVIEW_POLICY } from './model.ts';
 
 const args = process.argv.slice(2);
@@ -9,7 +9,7 @@ function option(name: string, fallback: string): string {
   return index >= 0 && index + 1 < args.length ? args[index + 1] : fallback;
 }
 const root = resolve(import.meta.dirname, '../..');
-const out = resolve(root, option('--out', 'artifacts/realworld-validation/calibration.json'));
+const out = resolve(root, option('--out', 'artifacts/real-validation/calibration.json'));
 
 type Page = ReturnType<typeof makeRaster>;
 type Colour = [number, number, number];
@@ -38,6 +38,14 @@ function header(divider?: Colour): (raster: Page) => void {
     if (divider) fillRect(raster, 300, 640, 1, 50, divider);
   };
 }
+/** A 1pt rule or panel border whose dots or dashes are `on` pixels long with gaps of `off` pixels. */
+function broken(on: number, off: number, colour: Colour): (raster: Page) => void {
+  return (raster) => { for (let x = 60; x < 540; x += on + off) fillRect(raster, x, 640, on, 2, colour); };
+}
+function panel(border: (raster: Page) => void): (raster: Page) => void {
+  return (raster) => { fillRect(raster, 60, 640, 480, 80, [241, 245, 249]); border(raster); };
+}
+const PALE: Colour = [203, 213, 225];
 const noisy = page();
 for (let i = 0; i < noisy.data.length; i++) if (i % 4 !== 3) noisy.data[i] = Math.max(0, Math.min(255, noisy.data[i] + (i % 2 ? 3 : -3)));
 
@@ -56,6 +64,11 @@ const detect: [string, Page, Page][] = [
   ['rule drawn 18pt lower', page(rule(640, 2, [128, 128, 128])), page(rule(676, 2, [128, 128, 128]))],
   ['wrong colour block', page((r) => fillRect(r, 380, 640, 120, 60, [210, 40, 40])), page((r) => fillRect(r, 380, 640, 120, 60, [40, 110, 210]))],
   ['missing white line between two dark table cells', page(header([255, 255, 255])), page(header())],
+  ['dotted rule drawn solid', page(broken(2, 2, INK)), page(rule(640, 2, INK))],
+  ['pale dashed rule drawn solid', page(broken(5, 3, PALE)), page(rule(640, 2, PALE))],
+  ['dashed panel border drawn solid', page(panel(broken(5, 3, PALE))), page(panel(rule(640, 2, PALE)))],
+  ['rule at half its thickness', page(rule(640, 2, INK)), page(rule(640, 1, INK))],
+  ['paler rule', page(rule(640, 2, [18, 59, 93])), page(rule(640, 2, [138, 154, 168]))],
   ['missing 3x3 bullet', page((r) => fillRect(r, 60, 740, 3, 3, INK)), page()],
 ];
 const controls = [
@@ -65,6 +78,7 @@ const controls = [
 const report = {
   schemaVersion: 2,
   policy: REVIEW_POLICY,
+  comparatorSha256: comparatorSha256(),
   visibleDefectPixels: VISIBLE_DEFECT_PIXELS,
   allPassed: controls.every((control) => control.passed),
   controls,

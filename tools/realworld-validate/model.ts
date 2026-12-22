@@ -95,6 +95,23 @@ export function assertManifest(value: unknown): asserts value is Manifest {
   }
 }
 
+/** A misspelt verdict must not count as a finished review. */
+export function assertReviewLedger(value: unknown): asserts value is ReviewLedger {
+  const ledger = value as Partial<ReviewLedger> | undefined;
+  if (!ledger || ledger.schemaVersion !== 1 || typeof ledger.reviews !== 'object' || ledger.reviews === null) {
+    throw new Error('Review ledger needs schemaVersion 1 and reviews.');
+  }
+  for (const [id, entries] of Object.entries(ledger.reviews)) {
+    if (!Array.isArray(entries)) throw new Error(`Reviews of ${id} must be a list.`);
+    for (const entry of entries as Partial<HumanReview>[]) {
+      if (entry.verdict !== 'pass' && entry.verdict !== 'fail') throw new Error(`A review of ${id} needs the verdict pass or fail.`);
+      if (!entry.sourceSha256 || !entry.factsPdfSha256 || !entry.chromePdfSha256 || !entry.reviewer || !entry.date) {
+        throw new Error(`A review of ${id} is incomplete.`);
+      }
+    }
+  }
+}
+
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   nbsp: '\u00a0', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
   copy: '\u00a9', reg: '\u00ae', trade: '\u2122', sect: '\u00a7', para: '\u00b6', deg: '\u00b0', middot: '\u00b7',
@@ -195,6 +212,8 @@ export interface PageDefects {
   sizeMismatch: boolean;
   solidBlocks: number;
   missingInk: number;
+  /** Places where one page has more ink than the other: a dotted, thinner or paler rule, for example. */
+  unevenInk: number;
 }
 
 export interface LineOffset {

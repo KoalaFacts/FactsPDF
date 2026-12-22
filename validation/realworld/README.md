@@ -29,17 +29,18 @@ The committed corpus is a seed regression corpus. The target population is busin
 6. Every line holds the same text as in Chrome, page by page.
 7. Every line starts, ends and sits within 1pt of its place in Chrome.
 8. Declared ordered content (invoice numbers, amounts) is present in order.
-9. Every page looks the same. Pages are drawn at 144 dpi and compared for solid areas that differ and for ink that only one page has. This catches lines, borders, backgrounds and images, which the text checks cannot see.
+9. Every page looks the same. Pages are drawn at 144 dpi and compared for solid areas that differ, for ink that only one page has, and for places with more ink than in Chrome or less. This catches missing, dotted, thinner or paler lines, borders, backgrounds and images, which the text checks cannot see.
 
 A document that already failed another check gets only a sample of six pages compared, as evidence.
 
 ### What the page comparison ignores
 
 - Moves of up to 1pt and glyph antialiasing.
-- The faint line a PDF reader draws where two filled areas meet inside a pixel. Its place depends on sub-pixel position, and Chrome's own PDFs show it too.
+- The faint line a PDF reader draws where two filled areas meet inside a pixel. Its place depends on sub-pixel position, and Chrome's own PDFs show it too. A real divider of 0.5pt or less that is just as faint (at most a quarter of the way from the fill to white) looks the same and is ignored too.
+- A rule whose ink differs only slightly: about a quarter in thickness or strength, less than that for long solid areas.
 - Up to 8 differing pixels on a page, so a missing dot smaller than about 3 by 3 pixels goes unnoticed.
 
-`tools/realworld-validate/calibrate.ts` holds the controls for these limits: differences that must be accepted and defects that must be found. A report without a passing calibration cannot prove the target.
+`tools/realworld-validate/calibrate.ts` holds the controls for these limits: differences that must be accepted and defects that must be found. A report cannot prove the target without a passing calibration of the same comparison code.
 
 ## Corpus format
 

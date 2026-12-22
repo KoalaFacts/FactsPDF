@@ -55,3 +55,8 @@ test('the audit sample is fixed by document id, not by order', () => {
   assert.equal(auditSample(ids).length, AUDIT_SAMPLE_SIZE);
   assert.deepEqual(auditSample(ids), auditSample([...ids].reverse()));
 });
+
+test('a rejected development document also blocks the claim', () => {
+  const documents: ScoredDocument[] = [...corpus(100, 98), { id: 'tuned', split: 'dev', machinePass: true, status: 'failed', review: 'fail' }];
+  assert.equal(rateReport(documents, all).targetProven, false);
+});
