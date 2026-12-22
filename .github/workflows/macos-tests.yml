@@ -6,7 +6,7 @@ name: FactsPDF macOS tests
 # - weekly and by hand: everything on every target. nuget_publish.py requires such a run to publish.
 on:
   push:
-    branches: [main, ci/skip-macos-docs-only]
+    branches: [main]
     paths:
       - 'src/**'
       - 'shared/**'
