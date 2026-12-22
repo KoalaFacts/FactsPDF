@@ -8574,7 +8574,7 @@
     "css.position/block__absolute__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "css.position/block__fixed__fixed": {
       "outcome": "refused",
@@ -8630,7 +8630,7 @@
     "css.position/flex-item__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "css.position/flex-item__fixed": {
       "outcome": "refused",
@@ -8669,7 +8669,7 @@
     "css.position/grid-item__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "css.position/grid-item__fixed": {
       "outcome": "refused",
@@ -8708,7 +8708,7 @@
     "css.position/inherited__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "css.position/inherited__fixed": {
       "outcome": "refused",
@@ -8744,7 +8744,7 @@
     "css.position/inline__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "css.position/inline__fixed": {
       "outcome": "refused",
@@ -8756,9 +8756,7 @@
       "inert": true
     },
     "css.position/inline__relative": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+      "outcome": "same",
       "inert": true
     },
     "css.position/inline__running": {
@@ -8770,11 +8768,8 @@
       "inert": true
     },
     "css.position/inline__static": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.position/inline__sticky": {
       "outcome": "refused",
@@ -8785,7 +8780,7 @@
     "css.position/list-item__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "css.position/list-item__fixed": {
       "outcome": "refused",
@@ -8826,7 +8821,7 @@
     "css.position/overridden__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "css.position/overridden__fixed": {
       "outcome": "refused",
@@ -8862,7 +8857,7 @@
     "css.position/page-break__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative.",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel.",
       "inert": true
     },
     "css.position/page-break__fixed": {
@@ -8949,7 +8944,7 @@
     "css.position/replaced__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative.",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box.",
       "inert": true
     },
     "css.position/replaced__fixed": {
@@ -8992,7 +8987,7 @@
     "css.position/table-cell__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "css.position/table-cell__fixed": {
       "outcome": "refused",
@@ -9033,7 +9028,7 @@
     "css.position/table__absolute": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative.",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box.",
       "inert": true
     },
     "css.position/table__fixed": {

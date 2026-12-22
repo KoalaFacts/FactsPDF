@@ -241,6 +241,8 @@ internal sealed record TextStyle
     /// <summary>Whether a token too wide for a fresh line may break between glyphs (overflow-wrap:break-word/anywhere or word-break:break-word).</summary>
     public bool EmergencyBreak => BreakWords || BreakWordsByWordBreak;
     public string? LinkUri { get; set; }
+    /// <summary>text-decoration-thickness in points, null for auto, or, stored negated, the font size of the
+    /// ancestor whose lines of automatic thickness this text carries.</summary>
     public double? DecorationThickness { get; set; }
     public double? UnderlineOffset { get; set; }
     public TextAlignment? LastLineAlignment { get; set; }

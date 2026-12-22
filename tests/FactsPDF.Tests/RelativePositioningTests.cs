@@ -147,6 +147,11 @@ public sealed class RelativePositioningTests
         => Assert.That(Pdf($"<ul><li><div style='{declarations}'>AAA</div></li></ul>"), Is.EqualTo(Pdf("<ul><li><div>AAA</div></li></ul>")));
 
     [Test]
+    public void OverflowOnTheBodyAppliesToThePageAndClipsNothing()
+        => Assert.That(Pdf("<body style='overflow:hidden'><div style='position:relative;top:40pt'>AAA</div></body>"),
+            Is.EqualTo(Pdf("<body><div style='position:relative;top:40pt'>AAA</div></body>")));
+
+    [Test]
     public void AZeroOffsetBoxSpanningPagesPrintsLikeAStaticOne()
     {
         var lines = string.Concat(Enumerable.Range(0, 30).Select(i => $"<p>Line {i}</p>"));
@@ -250,6 +255,9 @@ public sealed class RelativePositioningTests
             Is.EqualTo(Pdf("<div style='height:20pt;position:relative'></div><p>After</p>")));
         Assert.That(Fails("<div style='position:absolute'>AAA</div>", "FPDF1202").Message,
             Does.Contain("position:absolute takes the box out of the flow"));
+        // A stylesheet may paint what the empty box holds.
+        Fails("<style>span{background:green}</style><div style='position:absolute'><span></span></div>", "FPDF1202");
+        Fails("<style>div::before{content:'A'}</style><div style='position:absolute'></div>", "FPDF1202");
         // An unmatched declaration is valid CSS and its element never gets a box.
         Assert.DoesNotThrow(() => Pdf("<style>.unused{position:absolute}</style><p>AAA</p>"));
     }
@@ -282,7 +290,10 @@ public sealed class RelativePositioningTests
     [TestCase("<table><tr><td style='position:relative'>AAA</td></tr></table>")]
     [TestCase("<div style='display:flex'><div style='position:relative'>AAA</div></div>")]
     [TestCase("<div style='display:flex'><div style='z-index:-1'>AAA</div></div>")]
+    [TestCase("<p>A <span style='position:relative;top:2pt;left:20px'>AAA</span></p>")]
+    [TestCase("<p>A <span style='position:relative;right:5pt'>AAA</span></p>")]
     [TestCase("<ul><li><div style='position:relative;left:20px'>AAA</div></li></ul>")]
+    [TestCase("<ul><li><div style='position:relative;z-index:-1'>AAA</div></li></ul>")]
     [TestCase("<table><tr><td><div style='top:3pt;position:relative'>AAA</div></td></tr></table>")]
     public void PositioningTheRendererCannotDrawFails(string body) => Fails(body, "FPDF1201");
 

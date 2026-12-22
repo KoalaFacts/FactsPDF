@@ -18,7 +18,7 @@ internal static class DecorationPropagation
         _ => InlineCss.ParseDecorationLines(value, offset),
     };
 
-    private static double Thickness(TextStyle style) => style.DecorationThickness ?? Math.Max(0.3, style.FontSize * 0.06);
+    private static double Thickness(TextStyle style) => style.DecorationThickness ?? -style.FontSize;
 
     /// <summary>
     /// Finishes the decoration of an element whose parent is decorated: the element's computed style

@@ -71,6 +71,24 @@ public sealed class TextDecorationPaintTests
         Assert.That(pdf, Does.Contain("<4142> Tj ET"));
     }
 
+    [Test]
+    public void AnOutsideListMarkerTakesNoLineFromItsList()
+    {
+        const string list = "<ol style='padding-left:40px;text-decoration:underline'><li style='list-style-position:{0}'>AB</li></ol>";
+        Assert.That(Regex.Count(Encoding.Latin1.GetString(Pdf(list.Replace("{0}", "outside"))), " re f Q"), Is.EqualTo(1));
+        Assert.That(Regex.Count(Encoding.Latin1.GetString(Pdf(list.Replace("{0}", "inside"))), " re f Q"), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void AnInheritedLineKeepsTheThicknessOfTheTextThatDeclaredIt()
+    {
+        var options = Page with { Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
+        var pdf = Encoding.Latin1.GetString(Pdf("<p style='font-size:30pt;text-decoration:underline'>A<span>A</span><span style='font-size:15pt'>A</span></p>", options));
+        var lines = Regex.Matches(pdf, @" ([\d.]+) [\d.]+ ([\d.]+) re f Q").Select(m => (m.Groups[1].Value, m.Groups[2].Value)).ToArray();
+        Assert.That(lines, Has.Length.EqualTo(3));
+        Assert.That(lines, Is.All.EqualTo((lines[0].Item1, "3")));
+    }
+
     [TestCase("dashed", "] 0 d ")]
     [TestCase("dotted", "1 J [0.001 ")]
     public void PatternedTextRuleUsesClippedPdfStrokeAndNotAFakeTextRun(string stroke, string marker)
@@ -164,7 +182,7 @@ public sealed class TextDecorationPaintTests
             "overline" => TextDecoration.Overline,
             _ => TextDecoration.LineThrough
         };
-        var actual = PdfPaintSerializer.ChromeDecoration(line, fontPixels * 0.75, 0.928, thicknessPixels * 0.75);
+        var actual = PdfPaintSerializer.ChromeDecoration(line, fontPixels * 0.75, 0.928, thicknessPixels * 0.75, fontPixels * 0.75);
         Assert.That(actual.Centre, Is.EqualTo(centre * 0.75).Within(1e-9));
         Assert.That(actual.Thickness, Is.EqualTo(thickness * 0.75).Within(1e-9));
     }
