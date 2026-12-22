@@ -1,8 +1,4 @@
 {
-  "attr.15/rowspan": {
-    "outcome": "differs",
-    "reason": "Browser-recovery mode ignores rowspan, so the cell does not span rows as in Chrome; strict mode refuses it with FPDF1103."
-  },
   "css.align-items/wrap-rev-last": {
     "outcome": "refused",
     "code": "FPDF1201",

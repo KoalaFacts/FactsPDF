@@ -34,6 +34,13 @@ internal sealed record MeasuredTable(double Width, double Height,
     /// <summary>The height of a caption-side:bottom caption below the table box (0 without one). Its runs
     /// are the first <see cref="CaptionRunCount"/> runs and its box the first paint box, below the table.</summary>
     internal double CaptionBelowHeight { get; init; }
+    /// <summary>The cells that span rows, in source order (null without any).</summary>
+    internal List<MeasuredRowSpan>? RowSpans { get; init; }
+    /// <summary>With <see cref="RowSpans"/>, where in each row's paint boxes those of its cells' content start,
+    /// after the cell boxes and collapsed lines.</summary>
+    internal int[]? ContentBoxStarts { get; init; }
+    /// <summary>The first paint box is the whole table's, which the box ranges of the rows do not count.</summary>
+    internal bool HasTableBox { get; init; }
     /// <summary>The first row after the header rows.</summary>
     internal int BodyStart => HeaderRows;
     /// <summary>The end of the rows paginated as body rows (the repeating footer rows follow).</summary>
@@ -99,18 +106,18 @@ internal static class TableLayout
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
         Action<int, int> charge, Action<int, int> ensure, CancellationToken cancellation, TableFreshSpace? freshSpace = null)
     {
+        var sizes = item.Node.HasRowSpans ? RowSpanSizes(item, options, resolved, freshSpace, cancellation) : null;
         if (item.Node.StretchHeight is not { } stretch)
         {
-            var (footerRows, footerReserve) = RepeatedFooter(item, options, resolved, freshSpace, cancellation);
-            return MeasureRows(item, options, resolved, charge, ensure, freshSpace, null, cancellation, footerRows, footerReserve);
+            var (footerRows, footerReserve) = RepeatedFooter(item, options, resolved, freshSpace, sizes, cancellation);
+            return MeasureRows(item, options, resolved, charge, ensure, freshSpace, sizes, cancellation, footerRows, footerReserve);
         }
         // A table stretched by a flex or grid container grows its body rows (not the header, footer
         // or caption) by the extra height in proportion to their own heights, so the table is
         // measured once to find them and again with each row's share added before its cells are
         // aligned in it.
-        var natural = MeasureRows(item, options, resolved, static (_, _) => { }, static (_, _) => { }, freshSpace, null, cancellation);
+        var natural = MeasureRows(item, options, resolved, static (_, _) => { }, static (_, _) => { }, freshSpace, sizes, cancellation);
         var extra = stretch - natural.Height;
-        double[]? shares = null;
         if (extra > 0.000001)
         {
             var growing = 0d;
@@ -118,12 +125,33 @@ internal static class TableLayout
                 if (!natural.Rows[i].IsHeader && !item.Node.Rows[i].IsFooter) growing += natural.Rows[i].Height;
             if (growing > 0)
             {
-                shares = new double[natural.Rows.Count];
+                var shares = new double[natural.Rows.Count];
+                var heights = new double[shares.Length];
                 for (var i = 0; i < shares.Length; i++)
-                    if (!natural.Rows[i].IsHeader && !item.Node.Rows[i].IsFooter) shares[i] = extra * natural.Rows[i].Height / growing;
+                {
+                    var share = natural.Rows[i].IsHeader || item.Node.Rows[i].IsFooter ? 0 : extra * natural.Rows[i].Height / growing;
+                    shares[i] = (sizes?.Extra[i] ?? 0) + share;
+                    heights[i] = natural.Rows[i].Height - natural.Rows[i].Lead + share;
+                }
+                sizes = new(shares, heights);
             }
         }
-        return MeasureRows(item, options, resolved, charge, ensure, freshSpace, shares, cancellation);
+        return MeasureRows(item, options, resolved, charge, ensure, freshSpace, sizes, cancellation);
+    }
+
+    // The row heights of a table with rowspan cells: every row by its other cells first, then the
+    // height the spanning cells still need shared out over their rows (TableRowSpans).
+    private static TableRowSizes RowSpanSizes(LayoutTable item, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        TableFreshSpace? freshSpace, CancellationToken cancellation)
+    {
+        var table = item.Node;
+        var width = table.FixedOuterWidth ?? item.AvailableWidth;
+        if (table.RowSpanSizes is { } known && known.Width == width) return known.Sizes;
+        var natural = MeasureRows(item, options, resolved, static (_, _) => { }, static (_, _) => { }, freshSpace, null, cancellation);
+        var sizes = TableRowSpans.Distribute(table, natural, cancellation);
+        table.RowSpanSizes = (width, sizes);
+        return sizes;
     }
 
     // Chrome repeats the footer group (a tfoot whose display is table-footer-group) at the foot of every
@@ -134,7 +162,7 @@ internal static class TableLayout
     // its spacing); a table that fits a page repeats nothing.
     private static (int Rows, double Height) RepeatedFooter(LayoutTable item, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
-        TableFreshSpace? freshSpace, CancellationToken cancellation)
+        TableFreshSpace? freshSpace, TableRowSizes? sizes, CancellationToken cancellation)
     {
         var table = item.Node;
         if (table.FooterRowGroup) return default;
@@ -144,7 +172,7 @@ internal static class TableLayout
         while (headerRows < table.Rows.Count && table.Rows[headerRows].IsHeader) headerRows++;
         // A table of header and footer rows alone has no body to repeat them over.
         if (footerRows == 0 || headerRows + footerRows == table.Rows.Count) return default;
-        var natural = MeasureRows(item, options, resolved, static (_, _) => { }, static (_, _) => { }, freshSpace, null, cancellation);
+        var natural = MeasureRows(item, options, resolved, static (_, _) => { }, static (_, _) => { }, freshSpace, sizes, cancellation);
         var usable = (freshSpace ?? new(options.ContentHeight, 0)).UsableHeight;
         var bodyEnd = table.Rows.Count - footerRows;
         var hasInnerBodyBreak = false;
@@ -167,7 +195,7 @@ internal static class TableLayout
 
     private static MeasuredTable MeasureRows(LayoutTable item, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
-        Action<int, int> charge, Action<int, int> ensure, TableFreshSpace? freshSpace, double[]? rowExtra,
+        Action<int, int> charge, Action<int, int> ensure, TableFreshSpace? freshSpace, TableRowSizes? sizes,
         CancellationToken cancellation, int footerRows = 0, double footerReserve = 0)
     {
         var table = item.Node;
@@ -344,6 +372,7 @@ internal static class TableLayout
         List<(int Row, TableRowClips Ranges)>? rowClips = null;
         // The regions of the row's own cells, whose height is the row's.
         var cellClips = new List<(int Index, double Borders)>();
+        List<MeasuredRowSpan>? rowSpans = null;
         var firstBodyGroup = true;
         var headerHeight = 0d;
         var headerRows = 0;
@@ -364,19 +393,39 @@ internal static class TableLayout
             foreach (var cell in measuredRow.Cells)
             {
                 cancellation.ThrowIfCancellationRequested();
+                var span = TableRowSpans.Of(rowSpans, index, cell);
+                var cellHeight = span?.Height ?? measuredRow.Height - measuredRow.Lead;
                 // Count first: most cells paint nothing, so no box is created for them.
-                var commands = PaintedBox.CountCommands(cell.Width, measuredRow.Height - measuredRow.Lead, cell.BoxStyle);
+                var commands = PaintedBox.CountCommands(cell.Width, cellHeight, cell.BoxStyle);
                 charge(commands, cell.SourceOffset);
-                if (commands > 0)
-                    (rowBoxes[index] ??= new(measuredRow.Cells.Length)).Add(new PaintedBox(cell.X,
-                        measuredRow.Top + measuredRow.Lead, cell.Width, measuredRow.Height - measuredRow.Lead,
-                        cell.BoxStyle, cell.TextColor, 0, SourceOffset: cell.SourceOffset));
+                if (commands == 0) continue;
+                var painted = rowBoxes[index] ??= new(measuredRow.Cells.Length);
+                if (span is not null) span.BoxIndex = painted.Count;
+                painted.Add(new PaintedBox(cell.X,
+                    measuredRow.Top + measuredRow.Lead, cell.Width, cellHeight,
+                    cell.BoxStyle, cell.TextColor, 0, SourceOffset: cell.SourceOffset));
             }
+        }
+        // Moves a cell's content down inside its cell box.
+        void ShiftContent(in CellPlacement placement, double shift)
+        {
+            for (var i = placement.RunStart; i < placement.RunEnd; i++)
+                runs[i] = runs[i] with { Baseline = runs[i].Baseline - shift };
+            for (var i = placement.ImageStart; i < placement.ImageEnd; i++)
+                images[i] = images[i] with { Top = images[i].Top + shift };
+            for (var i = placement.ImageBoxStart; i < placement.ImageBoxEnd; i++)
+                imageBoxes[i] = imageBoxes[i] with { Top = imageBoxes[i].Top + shift };
+            for (var i = placement.DiscStart; i < placement.DiscEnd; i++)
+                discs![i] = discs[i] with { Y = discs[i].Y - shift };
+            for (var i = placement.ClipStart; i < placement.ClipEnd; i++)
+                clips![i] = clips[i] with { Top = clips[i].Top + shift };
         }
         // First and last decoration may belong to different pages.
         CheckHeight(firstTop, table.SourceOffset);
         CheckHeight(bottomEdge, table.SourceOffset);
         var rowNumber = -1;
+        var nextRowSpan = 0;
+        var contentBoxStarts = table.HasRowSpans ? new int[table.Rows.Count] : null;
         foreach (var row in table.Rows)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -401,6 +450,9 @@ internal static class TableLayout
             foreach (var cell in row.Cells)
             {
                 cancellation.ThrowIfCancellationRequested();
+                // Columns that a cell of an earlier row spans into.
+                while (track < cell.Column) x += tracks[track++] + spacingX;
+                var spanEnd = rowNumber + cell.RowSpan;
                 var cellRunStart = runs.Count;
                 var cellImageStart = images.Count;
                 var cellImageBoxStart = imageBoxes.Count;
@@ -430,7 +482,7 @@ internal static class TableLayout
                 // A cell with block content is laid out whole as one block-flow fragment (TableCellBlocks).
                 if (TableCellBlocks.Has(cell))
                 {
-                    rowHasBlock = true;
+                    rowHasBlock |= cell.RowSpan == 1;
                     var block = TableCellBlocks.Measure(cell, contentWidth, options, resolved, cancellation);
                     var output = block.Page;
                     var originX = x + cellEdges.Left;
@@ -575,7 +627,7 @@ internal static class TableLayout
                 pending += committed;
                 CheckHeight(height + pending + cellEdges.Bottom, cell.SourceOffset);
                 var naturalHeight = height + pending + cellEdges.Bottom;
-                rowHeight = Math.Max(rowHeight, naturalHeight);
+                var minHeight = naturalHeight;
                 // A cell's height is a minimum height for its row (CSS 2.1 section 17.5.3): its content box plus
                 // padding and borders, or its border box with box-sizing:border-box (Chrome reference pack c11:
                 // h-td). Its content keeps its vertical alignment within the taller row.
@@ -585,11 +637,21 @@ internal static class TableLayout
                     var cellSpecified = cell.BoxStyle.BorderBoxSizing
                         ? Math.Max(cellHeight.Value, cellEdgeHeight) : cellHeight.Value + cellEdgeHeight;
                     CheckHeight(cellSpecified, cell.SourceOffset);
-                    rowHeight = Math.Max(rowHeight, cellSpecified);
+                    minHeight = Math.Max(minHeight, cellSpecified);
                 }
-                placements.Add(new(cell.BoxStyle.VerticalAlign, cell.SourceOffset, naturalHeight,
+                // A spanning cell's height is shared out over its rows before this pass (sizes).
+                var spannedHeight = minHeight;
+                if (cell.RowSpan == 1) rowHeight = Math.Max(rowHeight, minHeight);
+                else if (sizes is not null)
+                {
+                    spannedHeight = spacingY * (cell.RowSpan - 1);
+                    for (var j = rowNumber; j < spanEnd; j++) spannedHeight += sizes.Heights[j];
+                }
+                var placement = new CellPlacement(cell.BoxStyle.VerticalAlign, cell.SourceOffset, naturalHeight,
                     cellRunStart, runs.Count, cellImageStart, images.Count,
-                    cellImageBoxStart, imageBoxes.Count, cellDiscStart, discs?.Count ?? 0, cellClipStart, clips?.Count ?? 0));
+                    cellImageBoxStart, imageBoxes.Count, cellDiscStart, discs?.Count ?? 0, cellClipStart, clips?.Count ?? 0);
+                if (cell.RowSpan == 1) placements.Add(placement);
+                var ownClip = -1;
                 // An empty cell needs no region: every region then holds a charged command of its own.
                 if (CellClips(cell.BoxStyle, cell.SourceOffset) && (runs.Count > cellRunStart || images.Count > cellImageStart
                     || imageBoxes.Count > cellImageBoxStart || (discs?.Count ?? 0) > cellDiscStart))
@@ -601,14 +663,30 @@ internal static class TableLayout
                         if (clips[i].Parent == 0) clips[i].Parent = clips.Count + 1;
                     for (var i = cellImageBoxStart; i < imageBoxes.Count; i++)
                         if (imageBoxes[i].Clip == 0) imageBoxes[i] = imageBoxes[i] with { Clip = clips.Count + 1 };
-                    cellClips.Add((clips.Count, borderTop + borderBottom));
-                    clips.Add(new(x + borderLeft, top + borderTop, Math.Max(0, cellWidth - borderLeft - borderRight), 0,
+                    if (cell.RowSpan == 1) cellClips.Add((clips.Count, borderTop + borderBottom));
+                    ownClip = clips.Count;
+                    clips.Add(new(x + borderLeft, top + borderTop, Math.Max(0, cellWidth - borderLeft - borderRight),
+                        cell.RowSpan == 1 ? 0 : Math.Max(0, spannedHeight - borderTop - borderBottom),
                         cell.BoxStyle.ClipsX, cell.BoxStyle.ClipsY, cellRunStart, runs.Count, cellDiscStart, discs?.Count ?? 0,
                         cellImageStart, images.Count));
                 }
                 cells[cellIndex++] = new(x, cellWidth, x + cellEdges.Left, contentWidth, cellEdges.Top,
                     cellEdges.Bottom, units.Count == 0 ? pending : units[0].LeadingGap, pending,
                     cell.BoxStyle, cell.Style.Color, cell.SourceOffset, units.ToArray());
+                if (cell.RowSpan > 1)
+                {
+                    var shift = AlignmentShift(cell.BoxStyle.VerticalAlign, spannedHeight - naturalHeight);
+                    if (shift > 0) ShiftContent(placement, shift);
+                    (rowSpans ??= []).Add(new(rowNumber, spanEnd, cells[cellIndex - 1], TableCellBlocks.Has(cell))
+                    {
+                        MinHeight = minHeight, NaturalHeight = naturalHeight, Height = spannedHeight, Shift = shift,
+                        Runs = (placement.RunStart, placement.RunEnd), Images = (placement.ImageStart, placement.ImageEnd),
+                        Discs = (placement.DiscStart, placement.DiscEnd), Clips = (placement.ClipStart, placement.ClipEnd),
+                        OwnClip = ownClip,
+                        ImageBoxes = (placement.ImageBoxStart, placement.ImageBoxEnd),
+                        AvoidBreakInside = row.AvoidBreakInside || cell.BoxStyle.AvoidBreakInside
+                    });
+                }
                 x += cellWidth + spacingX;
                 if (!double.IsFinite(x)) throw Geometry("Cell coordinate must remain finite.", cell.SourceOffset);
             }
@@ -618,11 +696,12 @@ internal static class TableLayout
                 CheckHeight(rowSpecified.Value, row.SourceOffset);
                 rowHeight = Math.Max(rowHeight, rowSpecified.Value);
             }
-            if (rowExtra is not null) rowHeight += rowExtra[rowNumber];
+            if (sizes is not null) rowHeight += sizes.Extra[rowNumber];
             foreach (var (index, borders) in cellClips)
                 clips![index] = clips[index] with { Height = Math.Max(0, rowHeight - borders) };
-            if (clips is not null && clips.Count > rowClipStart)
-                (rowClips ??= []).Add((rows.Count, new(rowClipStart, clips.Count - rowClipStart,
+            // In a table with rowspan cells every row lists its own markers: a spanning cell's lie beside later rows.
+            if (clips is not null && clips.Count > rowClipStart || table.HasRowSpans)
+                (rowClips ??= []).Add((rows.Count, new(rowClipStart, (clips?.Count ?? 0) - rowClipStart,
                     rowDiscStart, (discs?.Count ?? 0) - rowDiscStart)));
             // Resolve a predecessor only after the next occupied row has been
             // measured. Until then its terminal bottom may make it splittable.
@@ -644,6 +723,7 @@ internal static class TableLayout
             var canSplit = !row.IsHeader && !repeatedFooter && rowHeight > capacity + .000001;
             if (canSplit && grid is not null) throw UnsplitCollapsedRow(row.SourceOffset);
             if (canSplit && rowHasBlock) throw UnsplitListRow(row.SourceOffset);
+            if (canSplit && TableRowSpans.Covers(rowSpans, rowNumber)) throw UnsplitSpannedRow(row.SourceOffset);
             var uncertain = !row.IsHeader && !repeatedFooter && !canSplit && rowHeight + bottomEdge > capacity + .000001;
             if (uncertain && RowAvoidsBreak(row) && ambiguousAvoidOffset < 0) ambiguousAvoidOffset = row.SourceOffset;
             // When the complete row remains atomic, place its shorter cell
@@ -663,19 +743,9 @@ internal static class TableLayout
                 var free = rowHeight - placement.NaturalHeight;
                 if (!double.IsFinite(free) || free < -0.000001)
                     throw Geometry("Table cell vertical alignment has invalid row geometry.", placement.SourceOffset);
-                var shift = Math.Max(0, free) * (placement.Alignment == CellVerticalAlign.Bottom ? 1 : .5);
+                var shift = AlignmentShift(placement.Alignment, free);
                 // A cell that fills its row (the user-agent middle of nearly every cell) moves nothing, so its runs stay as they are.
-                if (shift == 0) continue;
-                for (var i = placement.RunStart; i < placement.RunEnd; i++)
-                    runs[i] = runs[i] with { Baseline = runs[i].Baseline - shift };
-                for (var i = placement.ImageStart; i < placement.ImageEnd; i++)
-                    images[i] = images[i] with { Top = images[i].Top + shift };
-                for (var i = placement.ImageBoxStart; i < placement.ImageBoxEnd; i++)
-                    imageBoxes[i] = imageBoxes[i] with { Top = imageBoxes[i].Top + shift };
-                for (var i = placement.DiscStart; i < placement.DiscEnd; i++)
-                    discs![i] = discs[i] with { Y = discs[i].Y - shift };
-                for (var i = placement.ClipStart; i < placement.ClipEnd; i++)
-                    clips![i] = clips[i] with { Top = clips[i].Top + shift };
+                if (shift != 0) ShiftContent(placement, shift);
             }
             rows.Add(new(top - lead, rowHeight + lead, row.IsHeader, row.SourceOffset,
                 runStart, runs.Count - runStart, imageStart, images.Count - imageStart, cells, canSplit, isFirstBodyGroup,
@@ -709,6 +779,7 @@ internal static class TableLayout
         foreach (var index in ambiguous)
         {
             if (TableCellBlocks.Has(table.Rows[index])) throw UnsplitListRow(rows[index].SourceOffset);
+            if (TableRowSpans.Covers(rowSpans, index)) throw UnsplitSpannedRow(rows[index].SourceOffset);
             rows[index] = rows[index] with { CanSplit = true };
         }
         var collapsedLines = grid is null ? null : CollapsedLines(grid, rows, tracks, edges.Left, table.SourceOffset);
@@ -739,6 +810,7 @@ internal static class TableLayout
                 if (i == rows.Count - 1) AddCollapsed(collapsedLines[rows.Count]);
             }
             var imageStart = boxes.Count;
+            if (contentBoxStarts is not null) contentBoxStarts[i] = imageStart;
             boxes.AddRange(rowImageBoxes[i]);
             foreach (var cell in rows[i].Cells)
                 for (var j = 0; j < cell.Units.Length; j++)
@@ -749,6 +821,13 @@ internal static class TableLayout
                         cell.Units[j] = unit with { ImageBoxStart = imageStart + unit.ImageBoxStart };
                 }
             rows[i].SetBoxRange(start, boxes.Count - start);
+            // The spanning cells are listed in row order.
+            for (; rowSpans is not null && nextRowSpan < rowSpans.Count && rowSpans[nextRowSpan].Row == i; nextRowSpan++)
+            {
+                var span = rowSpans[nextRowSpan];
+                if (span.BoxIndex >= 0) span.BoxIndex += start;
+                span.ImageBoxes = (span.ImageBoxes.Start + imageStart, span.ImageBoxes.End + imageStart);
+            }
         }
         var outerHeight = top + bottomEdge;
         CheckHeight(outerHeight, table.SourceOffset);
@@ -762,10 +841,11 @@ internal static class TableLayout
             SourceOffset: table.SourceOffset);
         // Preserve the E1 command order and bytes for every short table.
         // Long tables charge their actual sliced decorations during placement.
-        if (outerHeight + captionBelow.Height <= usableHeight + 0.000001)
+        var hasTableBox = outerHeight + captionBelow.Height <= usableHeight + 0.000001 && tableBox.CommandCount > 0;
+        if (hasTableBox)
         {
             charge(tableBox.CommandCount, table.SourceOffset);
-            if (tableBox.CommandCount > 0) boxes.Insert(0, tableBox);
+            boxes.Insert(0, tableBox);
         }
         Dictionary<MeasuredTableRow, TableRowClips>? clipsByRow = null;
         if (rowClips is not null)
@@ -778,9 +858,14 @@ internal static class TableLayout
         {
             CaptionHeight = caption.Height, CaptionRunCount = caption.RunCount, CaptionBoxCount = caption.BoxCount,
             CaptionBelowHeight = below,
-            CollapsedLines = collapsedLines, Discs = discs, Clips = clips, RowClips = clipsByRow, Spacing = spacingY, HeaderRows = headerRows, FooterRows = footerRows
+            CollapsedLines = collapsedLines, Discs = discs, Clips = clips, RowClips = clipsByRow, Spacing = spacingY, HeaderRows = headerRows, FooterRows = footerRows,
+            RowSpans = rowSpans, ContentBoxStarts = contentBoxStarts, HasTableBox = hasTableBox
         };
     }
+
+    // How far a cell's vertical-align moves its content down in a box with this much free height.
+    private static double AlignmentShift(CellVerticalAlign alignment, double free) => alignment == CellVerticalAlign.Top ? 0
+        : Math.Max(0, free) * (alignment == CellVerticalAlign.Bottom ? 1 : .5);
 
     /// <summary>Whether a cell clips its content to its padding box. A cell never scrolls, so Chrome prints auto
     /// and scroll like hidden (tests/compat css.overflow).</summary>
@@ -943,6 +1028,9 @@ internal static class TableLayout
     // A list's lines would break between page fragments cell by cell; only whole rows move.
     private static FactsPdfException UnsplitListRow(int offset) => Geometry(
         "A table row whose cell holds block content (a list, panel, heading, rule or nested table) and must split across pages is not supported; only rows that fit a page move to the next page whole.", offset);
+
+    private static FactsPdfException UnsplitSpannedRow(int offset) => Geometry(
+        "A table row beside a cell with rowspan that must itself split across pages is not supported; page breaks fall between such rows.", offset);
 
     private static FactsPdfException UnsplitCollapsedRow(int offset) => Geometry(
         "border-collapse:collapse is not implemented for a table row that must split across pages.", offset);

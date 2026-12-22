@@ -435,6 +435,7 @@ internal static class HtmlDocumentReader
         // The box of the open cell paragraph when it has padding; cell paragraphs have no other box.
         BoxStyle? currentPadding = null;
         TableMarkup? table = null;
+        List<int>? hiddenRows = options.Tagged ? [] : null;
         // The tables a nested table (a table in a cell of another) interrupts, innermost last, with the
         // block boxes that were open in the interrupted cell.
         Stack<(TableMarkup Table, int CellBlocks)>? outerTables = null;
@@ -1530,6 +1531,7 @@ internal static class HtmlDocumentReader
                 }
             }
             var columnSpan = 1;
+            var rowSpan = 1;
             string? href = null;
             var hidden = false;
             var linkRel = false;
@@ -1640,12 +1642,7 @@ internal static class HtmlDocumentReader
                 }
                 // Legacy size attributes on <font> and <hr> are presentational hints; author CSS in real
                 // filings overrides the font size and the rule thickness is cosmetic, so accept them.
-                // Browser-recovery approximation: a legacy rowspan cell occupies its own row and the
-                // following cells continue on the same grid row rather than failing the whole exhibit.
-                else if (attribute == "rowspan" && name is "td" or "th")
-                {
-                    if (options.Strict) throw new FactsPdfException("FPDF1103", "Attribute 'rowspan' is not supported.", token.Offset);
-                }
+                else if (attribute == "rowspan" && name is "td" or "th") rowSpan = ParseRowSpan(value);
                 else if (attribute == "size" && (source == "font" || name == "hr")) { }
                 // hr align is a no-op for a full-width rule; width already reaches CSS width above.
                 else if (name == "hr" && attribute == "align") { }
@@ -1940,6 +1937,7 @@ internal static class HtmlDocumentReader
                 table = new(node)
                 {
                     CellPaddingHint = cellPaddingHint,
+                    HiddenRows = hiddenRows,
                     FosterHost = outerTables is null && !detached ? children : null,
                     FosterIndex = outerTables is null && !detached ? children.Count - 1 : 0,
                     FosterStyle = stack[^1].Style
@@ -1958,12 +1956,12 @@ internal static class HtmlDocumentReader
                 }
                 if (boxStyle.DisplayNone && name == "tr")
                 {
-                    table!.HiddenRow();
+                    table!.HiddenRow(token.Offset);
                     t = EndOfElement(tokens, t, name, null);
                     path.RemoveAt(path.Count - 1);
                     continue;
                 }
-                table!.Start(name, style, boxStyle, token.Offset, columnSpan);
+                table!.Start(name, style, boxStyle, token.Offset, columnSpan, rowSpan);
                 if (name == "col") { path.RemoveAt(path.Count - 1); continue; }
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: after));
                 if (Realize(before) is GeneratedText cellText) Add(cellText.Text, cellText.Style);
@@ -2222,7 +2220,11 @@ internal static class HtmlDocumentReader
         Flush();
         svg?.Resolve(tokens);
         result.Children.TakeChildren(children, 0);
-        if (options.Tagged) result.Structure = DocumentStructure.Build(tokens, cancellation);
+        if (options.Tagged)
+        {
+            result.Structure = DocumentStructure.Build(tokens, cancellation);
+            foreach (var row in hiddenRows!) result.Structure.RemoveRow(row);
+        }
         if (fragmentNames is not null) result.LinkTargets = LinkTargets.Resolve(fragmentNames, tokens, sheets.Dropped, cancellation);
         result.MediaPageArea = sheets.MediaAreaUsed;
         return result;
@@ -2475,6 +2477,21 @@ internal static class HtmlDocumentReader
             throw new FactsPdfException("FPDF1103",
                 "List ordinals require ASCII decimal integers within -999999..999999.", offset);
         return negative ? -ordinal : ordinal;
+    }
+
+    // HTML's rules for a rowspan: an integer with any text after it, at most 65534; 0 spans to the end of
+    // the row group, and a value that is no non-negative integer counts as 1.
+    internal static int ParseRowSpan(string value)
+    {
+        const int max = 65534;
+        var i = 0;
+        while (i < value.Length && HtmlTokens.Space(value[i])) i++;
+        var negative = i < value.Length && value[i] == '-';
+        if (negative || i < value.Length && value[i] == '+') i++;
+        var start = i;
+        var span = 0;
+        for (; i < value.Length && char.IsAsciiDigit(value[i]); i++) span = Math.Min(max, span * 10 + value[i] - '0');
+        return i == start || negative && span > 0 ? 1 : span;
     }
 
     private static int ParseColumnSpan(string value, int columns, int offset, CancellationToken cancellation)

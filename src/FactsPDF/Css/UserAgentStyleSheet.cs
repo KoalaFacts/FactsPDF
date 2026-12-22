@@ -57,8 +57,9 @@ internal static class UserAgentStyleSheet
         input,button,select,textarea{color:#000;font-family:sans-serif;font-size:13.3333px;font-weight:normal;font-style:normal;line-height:normal;letter-spacing:normal;word-spacing:normal;text-transform:none;text-indent:0}
         textarea{font-family:monospace}
         meter,progress{vertical-align:-.2em}
-        td,th{padding:1px;vertical-align:inherit}
-        thead,tbody,tfoot,tr{vertical-align:middle}
+        td,th{padding:1px}
+        tr,td,th{vertical-align:inherit}
+        thead,tbody,tfoot{vertical-align:middle}
         center{text-align:center}
         legend{padding-left:2px;padding-right:2px}
         """;

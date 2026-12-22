@@ -170,6 +170,20 @@ public sealed class TableVerticalAlignmentTests
     public void InitialBaselineOutsideCellsRendersLikeTheUndeclaredPage(string html, string oracle)
         => Assert.That(Pdf(html), Is.EqualTo(Pdf(oracle)));
 
+    // Cells inherit from their row and the row from its row group (Chrome's user-agent sheet), so an
+    // alignment on either places the cells; a closer declaration, or one on the cell, wins.
+    [TestCase("tr{vertical-align:top}", "td{vertical-align:top}")]
+    [TestCase("tr{vertical-align:bottom}", "td{vertical-align:bottom}")]
+    [TestCase("tbody{vertical-align:bottom}", "td{vertical-align:bottom}")]
+    [TestCase("tbody{vertical-align:bottom}tr{vertical-align:top}", "td{vertical-align:top}")]
+    [TestCase("tr{vertical-align:bottom}td{vertical-align:top}", "td{vertical-align:top}")]
+    [TestCase("table{vertical-align:bottom}", "td{vertical-align:middle}")]
+    [TestCase("thead{vertical-align:bottom}", "td{vertical-align:middle}")]
+    public void RowAndRowGroupAlignmentReachesTheCells(string css, string oracle)
+        => Assert.That(Pdf($"<style>{css}</style>" + TwoCells()), Is.EqualTo(Pdf($"<style>{oracle}</style>" + TwoCells())));
+
+    [TestCase("<style>tr{vertical-align:baseline}</style>")]
+    [TestCase("<style>tbody{vertical-align:2px}</style>")]
     [TestCase("<style>*{vertical-align:baseline}</style>")]
     [TestCase("<style>td{vertical-align:baseline}</style>")]
     public void BaselineReachingATableCellStillFails(string style)

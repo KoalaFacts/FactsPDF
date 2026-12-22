@@ -79,19 +79,22 @@ internal static class TableBorderCollapse
         // Cells first, in source order: a tie keeps the earlier (further up or left) border.
         for (var r = 0; r < rowCount; r++)
         {
-            var column = 0;
             foreach (var cell in rows[r].Cells)
             {
+                int column = cell.Column;
+                var end = r + cell.RowSpan;
                 var box = cell.BoxStyle;
                 var color = cell.Style.Color;
                 for (var c = column; c < column + cell.ColumnSpan; c++)
                 {
                     Offer(horizontal, H(r, c), box.BorderTop, color, table.SourceOffset);
-                    Offer(horizontal, H(r + 1, c), box.BorderBottom, color, table.SourceOffset);
+                    Offer(horizontal, H(end, c), box.BorderBottom, color, table.SourceOffset);
                 }
-                Offer(vertical, V(r, column), box.BorderLeft, color, table.SourceOffset);
-                Offer(vertical, V(r, column + cell.ColumnSpan), box.BorderRight, color, table.SourceOffset);
-                column += cell.ColumnSpan;
+                for (var line = r; line < end; line++)
+                {
+                    Offer(vertical, V(line, column), box.BorderLeft, color, table.SourceOffset);
+                    Offer(vertical, V(line, column + cell.ColumnSpan), box.BorderRight, color, table.SourceOffset);
+                }
             }
         }
         for (var r = 0; r < rowCount; r++)
@@ -131,6 +134,13 @@ internal static class TableBorderCollapse
             Offer(vertical, V(r, columns), tableBox.BorderRight, tableColor, table.SourceOffset);
         }
 
+        // No row or row group border shows inside a cell that spans rows.
+        if (table.HasRowSpans)
+            for (var r = 0; r < rowCount; r++)
+                foreach (var cell in rows[r].Cells)
+                    for (var line = r + 1; line < r + cell.RowSpan; line++)
+                        Array.Clear(horizontal, H(line, cell.Column), cell.ColumnSpan);
+
         // The table's layout border is half the widest outer segment on each side.
         double top = 0, right = 0, bottom = 0, left = 0;
         for (var c = 0; c < columns; c++)
@@ -160,15 +170,20 @@ internal static class TableBorderCollapse
         for (var r = 0; r < rowCount; r++)
         {
             var cells = rows[r].Cells;
-            var column = 0;
             for (var i = 0; i < cells.Count; i++)
             {
                 var cell = cells[i];
-                double cellTop = 0, cellBottom = 0;
+                int column = cell.Column;
+                double cellTop = 0, cellBottom = 0, cellLeft = 0, cellRight = 0;
                 for (var c = column; c < column + cell.ColumnSpan; c++)
                 {
                     cellTop = Math.Max(cellTop, grid.Horizontal(r, c).Width);
-                    cellBottom = Math.Max(cellBottom, grid.Horizontal(r + 1, c).Width);
+                    cellBottom = Math.Max(cellBottom, grid.Horizontal(r + cell.RowSpan, c).Width);
+                }
+                for (var line = r; line < r + cell.RowSpan; line++)
+                {
+                    cellLeft = Math.Max(cellLeft, grid.Vertical(line, column).Width);
+                    cellRight = Math.Max(cellRight, grid.Vertical(line, column + cell.ColumnSpan).Width);
                 }
                 cells[i] = cell with
                 {
@@ -176,11 +191,10 @@ internal static class TableBorderCollapse
                     {
                         BorderTop = Layout(cellTop / 2),
                         BorderBottom = Layout(cellBottom / 2),
-                        BorderLeft = Layout(grid.Vertical(r, column).Width / 2),
-                        BorderRight = Layout(grid.Vertical(r, column + cell.ColumnSpan).Width / 2)
+                        BorderLeft = Layout(cellLeft / 2),
+                        BorderRight = Layout(cellRight / 2)
                     }
                 };
-                column += cell.ColumnSpan;
             }
         }
         table.Collapsed = grid;

@@ -22,6 +22,11 @@ internal sealed record TableNode(TextStyle Style, BoxStyle BoxStyle, int SourceO
     /// <summary>The footer group (the first tfoot) has display:table-row-group: its rows are laid out
     /// once after the body rows instead of repeating at the foot of every page fragment.</summary>
     internal bool FooterRowGroup { get; set; }
+    /// <summary>Whether a cell spans rows (rowspan, limited to its row group).</summary>
+    internal bool HasRowSpans { get; set; }
+    /// <summary>The row heights last computed for the spanning cells and the width they were computed for,
+    /// so that measuring a table again, as an enclosing table does, does not repeat the extra pass.</summary>
+    internal (double Width, TableRowSizes Sizes)? RowSpanSizes { get; set; }
 }
 
 internal sealed record TableColumn(CssLength? Width, int SourceOffset);
@@ -53,13 +58,29 @@ internal sealed record TableCellImage(ImageNode Image) : TableCellContent;
 /// <summary>A list, panel, heading, pre, description list, rule or nested table in a cell: block content
 /// laid out as one fragment (a formatting-context root).</summary>
 internal sealed record TableCellBlock(BlockNode Node) : TableCellContent;
-internal sealed record TableCell(TextStyle Style, BoxStyle BoxStyle, int SourceOffset, int ColumnSpan)
+// The column numbers are shorts (TableMarkup.MaxColumns is 1000) so that Column adds nothing to a cell's size.
+internal record TableCell(TextStyle Style, BoxStyle BoxStyle, int SourceOffset, short ColumnSpan)
 {
+    /// <summary>The cell's first column in the table grid.</summary>
+    internal short Column { get; init; }
+    /// <summary>How many rows of its row group the cell covers.</summary>
+    internal virtual int RowSpan => 1;
+
     private TableCellContents contents;
 
     // Stored in the cell itself instead of a separate List object and array per cell; Contents
     // returns the list by reference so Add grows this cell's copy.
     internal ref TableCellContents Contents => ref contents;
+}
+
+/// <summary>A cell with a rowspan attribute. A subclass, so the usual cell costs no extra field.</summary>
+internal sealed record RowSpanningTableCell(TextStyle Style, BoxStyle BoxStyle, int SourceOffset, short ColumnSpan)
+    : TableCell(Style, BoxStyle, SourceOffset, ColumnSpan)
+{
+    private int rowSpan;
+    internal override int RowSpan => rowSpan;
+    /// <summary>Sets the covered rows, limited to the row group's when the group ends.</summary>
+    internal void SetRowSpan(int rows) => rowSpan = rows;
 }
 
 /// <summary>A table cell's growable content list, stored inline in its <see cref="TableCell"/>.</summary>

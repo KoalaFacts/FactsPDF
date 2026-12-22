@@ -3,7 +3,8 @@ namespace FactsPDF;
 /// <summary>Strict table shape validation; no HTML table repair.</summary>
 /// <remarks>
 /// An optional <c>caption</c> comes first. Columns come from one <c>colgroup</c> of <c>col</c> elements or, without a <c>colgroup</c>, from
-/// the cells of the first row; every later row must cover the same number of columns. Any number of <c>thead</c>, <c>tbody</c> and
+/// the cells of the first row; every later row must cover the same number of columns, counting those a cell of an
+/// earlier row spans into (rowspan, which ends with its row group). Any number of <c>thead</c>, <c>tbody</c> and
 /// <c>tfoot</c> row groups follow in any order, with at least one row in all. As in Chrome (CSS 2.1 section 17.2), the first <c>thead</c> is
 /// the table's header group, laid out before every other row and repeated on each page fragment; the first <c>tfoot</c> is the footer
 /// group, laid out after every other row (repeated on each fragment unless its display is <c>table-row-group</c>, see TableLayout);
@@ -21,7 +22,13 @@ internal sealed class TableMarkup(TableNode node)
     // The open cell had an element child (a span, br or image): Chrome's empty-cells test counts
     // only cells with no content but collapsible white space as empty.
     private bool cellHasElement;
+    // The next free column of the open row.
     private int coveredColumns;
+    // Per column, the end of the rows a cell with rowspan covers (null before the first such cell of the group).
+    private int[]? spannedRows;
+    private int groupStart;
+    // A cell of an earlier row spans into the open row.
+    private bool rowCovered;
     private TableRow? row;
     // The backgrounds of the open row group and row, painted under cells without their own.
     private Rgb? groupBackground, rowBackground;
@@ -92,7 +99,15 @@ internal sealed class TableMarkup(TableNode node)
         if (!valid) throw Invalid("Unsupported table structure, placement or cell content.", offset);
     }
 
-    internal void Start(string name, TextStyle style, BoxStyle box, int offset, int columnSpan = 1)
+    private bool Spanned(int column) => spannedRows is not null && column < spannedRows.Length && spannedRows[column] >= Node.Rows.Count;
+
+    private void SkipSpannedColumns()
+    {
+        while (coveredColumns < Node.Columns.Count && Spanned(coveredColumns)) { coveredColumns++; rowCovered = true; }
+    }
+
+    // rowSpan 0 spans to the end of the row group, as in HTML.
+    internal void Start(string name, TextStyle style, BoxStyle box, int offset, int columnSpan = 1, int rowSpan = 1)
     {
         switch (name)
         {
@@ -124,6 +139,7 @@ internal sealed class TableMarkup(TableNode node)
                 phase = sawFooter ? Phase.Body : Phase.Footer; break;
             case "tr":
                 coveredColumns = 0;
+                rowCovered = false;
                 hiddenCells = 0;
                 rowStyle = style;
                 rowBox = box;
@@ -137,26 +153,46 @@ internal sealed class TableMarkup(TableNode node)
                 else if (phase == Phase.Footer) footerRows++;
                 else bodyRows++;
                 Node.Rows.Add(row);
+                SkipSpannedColumns();
                 break;
             case "td": case "th":
                 if (columnSpan > RemainingColumns)
                     throw Invalid("Cell span exceeds the remaining table columns.", offset);
-                coveredColumns += columnSpan;
+                for (var i = coveredColumns; i < coveredColumns + columnSpan; i++)
+                    if (Spanned(i)) throw Invalid("A cell with colspan overlaps a cell that spans into its row.", offset);
                 // Chrome paints a row or group background behind each cell box only, never in the
                 // border-spacing between cells (chrome-ref c12 spacing-row-bg), so it shows only
                 // through cells without their own: the same paint as giving those cells the background.
                 if (box.BackgroundColor is null && (rowBackground ?? groupBackground) is { } inherited)
                     box = box with { BackgroundColor = inherited };
                 cellHasElement = false;
-                Cell = new(style, box, offset, columnSpan);
+                if (rowSpan == 1) Cell = new(style, box, offset, (short)columnSpan) { Column = (short)coveredColumns };
+                else
+                {
+                    var spanning = new RowSpanningTableCell(style, box, offset, (short)columnSpan) { Column = (short)coveredColumns };
+                    spanning.SetRowSpan(rowSpan == 0 ? int.MaxValue : rowSpan);
+                    Cell = spanning;
+                    if (spannedRows is null || spannedRows.Length < coveredColumns + columnSpan)
+                        Array.Resize(ref spannedRows, Math.Max(Node.Columns.Count, coveredColumns + columnSpan));
+                    var lastRow = rowSpan == 0 ? int.MaxValue : Node.Rows.Count - 1 + rowSpan;
+                    for (var i = coveredColumns; i < coveredColumns + columnSpan; i++) spannedRows[i] = lastRow;
+                }
                 row!.Cells.Add(Cell);
+                coveredColumns += columnSpan;
+                SkipSpannedColumns();
                 break;
         }
     }
 
     /// <summary>Records a td/th removed by display:none; the reader skips its subtree.</summary>
     internal void HiddenCell() => hiddenCells++;
-    internal void HiddenRow() => removedHiddenRows = true;
+    /// <summary>Where the start tags of the rows left out as display:none are collected, for the structure tree.</summary>
+    internal List<int>? HiddenRows { get; init; }
+    internal void HiddenRow(int offset)
+    {
+        removedHiddenRows = true;
+        HiddenRows?.Add(offset);
+    }
 
     internal void End(string name, int offset)
     {
@@ -168,25 +204,28 @@ internal sealed class TableMarkup(TableNode node)
                 if (Node.Columns.Count == 0) throw Invalid("colgroup requires at least one explicit column.", offset);
                 phase = Phase.AfterColumns; break;
             case "thead":
+                EndGroup();
                 if (phase == Phase.Header) sawHeader = true;
                 phase = Phase.BetweenGroups; break;
             case "tbody":
+                EndGroup();
                 phase = Phase.BetweenGroups; break;
             case "tfoot":
+                EndGroup();
                 if (phase == Phase.Footer) sawFooter = true;
                 phase = Phase.BetweenGroups; break;
             case "tr":
-                if (hiddenCells > 0 && coveredColumns == 0)
+                if (hiddenCells > 0 && row!.Cells.Count == 0 && !rowCovered)
                 {
                     // Every cell in the row is display:none, so the row has no boxes and leaves the grid.
-                    if (row!.IsHeader) headerRows--; else if (row.IsFooter) footerRows--; else bodyRows--;
+                    if (row.IsHeader) headerRows--; else if (row.IsFooter) footerRows--; else bodyRows--;
                     Node.Rows.RemoveAt(Node.Rows.Count - 1);
                     removedHiddenRows = true;
                     row = null; rowFostered = false; hiddenCells = 0;
                     if (countingColumns && phase != Phase.BetweenGroups) { /* following visible rows set columns */ }
                     break;
                 }
-                if (hiddenCells > 0)
+                if (hiddenCells > 0 && row!.Cells.Count > 0)
                     throw new FactsPdfException("FPDF1201",
                         "A table row mixing display:none and visible cells is not supported: hiding a cell would shift the columns after it.", offset);
                 if (countingColumns)
@@ -208,15 +247,16 @@ internal sealed class TableMarkup(TableNode node)
                 }
                 if (coveredColumns > Node.Columns.Count)
                     throw Invalid("Every table row must cover the table's column count.", offset);
-                var hadCells = coveredColumns > 0;
+                var hadCells = row!.Cells.Count > 0 || rowCovered;
                 // A short row is padded with anonymous empty cells, as Chrome's table model fills the
                 // missing cells through the table's column count (colspan already counted).
                 while (coveredColumns < Node.Columns.Count)
                 {
-                    var implicitCell = new TableCell(rowStyle ?? Node.Style, rowBox ?? BoxStyle.Initial, row!.SourceOffset, 1);
+                    var implicitCell = new TableCell(rowStyle ?? Node.Style, rowBox ?? BoxStyle.Initial, row.SourceOffset, 1) { Column = (short)coveredColumns };
                     implicitCell.Contents.Add(new TableCellText(new Paragraph(implicitCell.Style, implicitCell.SourceOffset)));
                     row.Cells.Add(implicitCell);
                     coveredColumns++;
+                    SkipSpannedColumns();
                 }
                 if (!hadCells && !rowFostered)
                     throw Invalid("Every table row must cover the table's column count.", offset);
@@ -295,16 +335,30 @@ internal sealed class TableMarkup(TableNode node)
             BorderTop = Unpainted(box.BorderTop), BorderRight = Unpainted(box.BorderRight),
             BorderBottom = Unpainted(box.BorderBottom), BorderLeft = Unpainted(box.BorderLeft)
         };
-        var replacement = new TableCell(cell.Style, hidden, cell.SourceOffset, cell.ColumnSpan);
-        foreach (var content in cell.Contents) replacement.Contents.Add(content);
+        var replacement = cell with { BoxStyle = hidden };
         row!.Cells[^1] = replacement;
         Cell = replacement;
 
         static BorderEdge Unpainted(BorderEdge edge) => edge.EffectiveWidth > 0 ? edge with { Transparent = true } : edge;
     }
 
+    // A cell spans no further than its row group; one left with a single row is an ordinary cell.
+    private void EndGroup()
+    {
+        if (spannedRows is null) return;
+        spannedRows = null;
+        for (var i = groupStart; i < Node.Rows.Count; i++)
+            foreach (var cell in Node.Rows[i].Cells)
+                if (cell is RowSpanningTableCell spanning)
+                {
+                    spanning.SetRowSpan(Math.Min(spanning.RowSpan, Node.Rows.Count - i));
+                    Node.HasRowSpans |= spanning.RowSpan > 1;
+                }
+    }
+
     private void OpenGroup(TextStyle style, BoxStyle box)
     {
+        groupStart = Node.Rows.Count;
         groupBackground = box.BackgroundColor;
         groupBox = box;
         groupColor = style.Color;

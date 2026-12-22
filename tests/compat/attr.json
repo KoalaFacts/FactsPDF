@@ -1,6 +1,9 @@
 {
   "attr.15": {
-    "rowspan": "<table><tr><td rowspan=\"2\">a</td><td>b</td></tr><tr><td>c</td></tr></table>"
+    "rowspan": "<table><tr><td rowspan=\"2\">a</td><td>b</td></tr><tr><td>c</td></tr></table>",
+    "rowspan-grows-rows": "<style>td{padding:0;width:40px;background:#cdf;vertical-align:top}</style><table><tr><td rowspan=\"2\">a<br>b<br>c<br>d</td><td>e</td></tr><tr><td>f<br>g</td></tr></table>",
+    "rowspan-zero": "<style>td{width:40px;background:#cdf}</style><table><tbody><tr><td rowspan=\"0\">a</td><td>b</td></tr><tr><td>c</td></tr><tr><td>d</td></tr></tbody></table>",
+    "rowspan-colspan-collapse": "<style>table{border-collapse:collapse}td{border:2px solid #246;padding:4px 16px;height:20px}</style><table><tr><td rowspan=\"2\" colspan=\"2\">a</td><td>b</td></tr><tr><td>c</td></tr><tr><td>d</td><td>e</td><td>f</td></tr></table>"
   },
   "attr.cellspacing": {
     "separated-paint": "<style>html,body{margin:0}table{background:#fcc}td{padding:0;width:24px;height:16px;background:#cdf}</style><table cellspacing=\"6\"><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table>",

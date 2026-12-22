@@ -26,7 +26,7 @@ This fontless example explicitly resets header weight to normal. A `th` otherwis
 - A table is a block in the document/body, an ordinary block container, a list item, a flex or grid container ([tables as flex and grid items](#tables-as-flex-and-grid-items)) or after inline text. A table start tag closes an open `p`, as the HTML parser does, so text before it is its own line box and the `p`'s own end tag after the table fails `FPDF1101` (a browser would make an empty paragraph of it). Inside an inline element of a block, list item or body (`<div><span>text<table>…</table>more</span></div>`) the table splits the inline element: the text before it and after it form their own lines and keep the element's style. A table cannot appear inside a heading, `pre`, an inline element of a paragraph, or a table row, caption or list item in a cell (`FPDF1101`); a table directly in a `td` or `th` is [nested](#tables-in-cells). A list item that starts with a table and has a marker fails `FPDF1201`, because a browser aligns that marker with the table's first row in a way FactsPDF does not model; put text before the table or use `list-style:none`.
 - A table contains optionally one `colgroup` with up to 1000 void `col` elements, then any number of `thead`, `tbody` and `tfoot` row groups in any order, holding at least one row in all. As in Chrome, the first `thead` is the header group (all its rows, laid out first and [repeated on every page fragment](#long-descriptions-across-pages)), the first `tfoot` is the footer group (laid out after every other row and repeated at the foot of every fragment of a long table), and every other group, a second `thead` or `tfoot` included, is a body group in source order. A table of only a `tfoot` (invoice totals) or only a `thead` is laid out as those rows. Without a `colgroup`, the cells of the first row (with their `colspan`) set the column count, at most 1000 (HTML's own `colspan` limit); a 1001st column fails `FPDF1101`.
 - Every row covers the same columns, using consecutive cells and optional `colspan`. Any row may mix `th` and `td` cells, so a body row can pair a label `th` with a value `td`; `th` text is bold by default (it needs a bold font chain) and, as in Chrome's user-agent stylesheet (`text-align:-internal-center`), centred unless its parent's computed `text-align` is set: a `tr`, row group, `table` or ancestor `text-align` other than `start` is inherited instead, and `text-align` on the `th` itself wins. Footer rows are laid out, painted and paginated exactly like body rows placed after the `tbody` rows, once; they are not repeated on each fragment. Rows written directly in the `table` (or after its `colgroup`, `caption` or `thead`) go into a `tbody` the HTML parser implies, closed by the next row group or the table's end, so they render exactly like an explicit `tbody`. Other table-related closing tags must be explicit. Structural whitespace and comments are allowed.
-- Cells accept an ordered flow of text/inline runs, direct `p` paragraphs and direct images, `ul`, `ol` and `menu` lists ([lists in cells](#lists-in-cells)) and any other flow block ([block content in cells](#block-content-in-cells)). Text uses `span`, `b/strong`, `i/em`, `br`. A cell may also hold a table ([tables in cells](#tables-in-cells)). `rowspan` is unsupported; a `caption` holds text and inline elements only (block content there fails `FPDF1101`). An optional `caption` may come first; see [captions](#captions). An unknown element directly inside a table, row group or row (outside a cell) is foster-parented before the table as Chrome's HTML parser does: its text prints in a preceding block and a table left with no cells is dropped.
+- Cells accept an ordered flow of text/inline runs, direct `p` paragraphs and direct images, `ul`, `ol` and `menu` lists ([lists in cells](#lists-in-cells)) and any other flow block ([block content in cells](#block-content-in-cells)). Text uses `span`, `b/strong`, `i/em`, `br`. A cell may also hold a table ([tables in cells](#tables-in-cells)). A cell may span columns and rows ([rowspan](#cells-that-span-rows)); a `caption` holds text and inline elements only (block content there fails `FPDF1101`). An optional `caption` may come first; see [captions](#captions). An unknown element directly inside a table, row group or row (outside a cell) is foster-parented before the table as Chrome's HTML parser does: its text prints in a preceding block and a table left with no cells is dropped.
 
 ## Lists in cells
 
@@ -216,23 +216,25 @@ and borders retain the full unchanged row height.
     <td>Description line one<br>Description line two<br>Final status</td></tr>
 ```
 
-The default `top` retains the original PDF bytes (Chrome's user-agent sheet makes the cells of `thead`, `tbody` and `tfoot` `middle` by default, so a row of mixed heights, in a nested table too, differs from Chrome's print unless the template sets `vertical-align` itself); `middle` centres
+The default is `middle`, as in Chrome: its user-agent sheet sets it on `thead`, `tbody` and
+`tfoot`, and rows and cells inherit it. A `vertical-align` on a row or row group therefore
+places every cell that does not set its own. `middle` centres
 the whole ordered content flow and `bottom` uses its entire available
 vertical free space. Standard selector/inline cascade, `!important`
-and `inherit/initial/unset` apply. Cell alignment is non-inherited;
-`initial` and `unset` resolve to `top` and `inherit` reads the
-parent's computed alignment (normally `top`).
+and `inherit/initial/unset` apply. `initial` and `unset` resolve to `top`
+and `inherit` reads the parent's computed alignment.
 
-This is not unrestricted CSS `vertical-align`. On a cell, `baseline`, `sub`,
+This is not unrestricted CSS `vertical-align`. On a cell, row or row group, `baseline`, `sub`,
 `super`, lengths and percentages are rejected (`FPDF1202`). Use
-outside `td/th` fails `FPDF1201`, except the initial `baseline`, which is
+on other inline text fails `FPDF1201`, except the initial `baseline`, which is
 validated and dropped there because it changes nothing. The whole-row behavior applies in
 multi-page tables and intact repeated header rows, but body rows that
 require **independent cell continuation**, including terminal-decoration
 fragmentation, must not request `middle` or `bottom`: those fail
 `FPDF1302` and retain the previous output. `top` continues to use
-the existing split-row renderer. This does not implement `rowspan`,
-CSS table automatic layout or inline baseline alignment.
+the existing split-row renderer. This does not implement inline baseline alignment.
+A cell with `rowspan` aligns its content over all its rows, unless a page break cuts it
+([cells that span rows](#cells-that-span-rows)).
 
 [40-row example](../examples/report-table-vertical-align.html)
 and [separately specified physical-padding control](../examples/report-table-vertical-align-oracle.html)
@@ -357,6 +359,32 @@ and a full-width note. Generate its `logo` with `scripts/png_fixtures.py` and bi
 `brand-mark.png` through the existing `--image` option. Independent acceptance
 uses `scripts/verify_table_rich_cells.py` for actual text/image geometry, spanning
 border pixels, paragraph margins, repeated headers, failures and mutations.
+
+## Cells that span rows
+
+`rowspan` on `td` and `th` works as in HTML: `rowspan="0"` spans to the end of the row group, a larger value
+stops there too, and a value that is no non-negative integer counts as 1. Later cells take the free columns of
+their row. A cell that would need a column beyond the table's, or whose `colspan` runs into a column taken by a
+cell from above, fails `FPDF1101`.
+
+Rows are sized by their other cells first. When a spanning cell needs more height than its rows have, they share
+the rest as in Chrome: the later rows in which another spanning cell starts, else the non-empty rows without a
+specified height in proportion to their height, else the last row if every row is empty.
+
+A page break may fall between any two of the rows. The cell's box then reaches the end of the page and goes on
+at the top of the next one, without a border at the cut; its content starts at the top of the cell whatever its
+`vertical-align`, fills the page
+and continues on the next. A repeated `tfoot` that would cover this content goes to the end of the page.
+A break forced by `break-before` or `break-after` leaves the cell its own height and alignment. `break-inside:avoid` on the cell or on the row it starts
+in moves the break above that row when that gives the cell more room. A line that no longer fits on a page leaves room
+there, so the rest of a cut cell can need more height than its remaining rows have: the last of them then grows, where
+Chrome prints the text over the rows below. These cases fail `FPDF1302` rather than print something else:
+
+- a row under a spanning cell that is itself taller than a page;
+- content other than text and images (a list, panel or nested table), or a cell with `overflow` other
+  than `visible`, that does not fit on a page of its own. Content that does moves there with its rows.
+
+In a tagged PDF the cell carries `/RowSpan`. Tests: `TableRowSpanTests.cs`.
 
 ## Long descriptions across pages
 
@@ -549,7 +577,7 @@ the caller's destination.
 | --- | --- |
 | `FPDF1003` | More than three tables nested (a table, one in its cell, one in that cell's table) |
 | `FPDF1101` | Invalid structure/placement (a table nested anywhere but directly in a `td`/`th`; a table without any row), incorrect column coverage (every row must cover the `colgroup` columns or the first row's count) or more than 1000 columns |
-| `FPDF1103` | Invalid/misplaced `colspan`, unsupported attributes including `rowspan` |
+| `FPDF1103` | Invalid/misplaced `colspan`, unsupported attributes |
 | `FPDF1201` | Unsupported CSS or tag-specific applicability |
 | `FPDF1302` | Invalid resolved widths, automatic-layout input it does not support, automatic columns wider than the available width, cell content too narrow, table too wide, or an unplaceable short table/header/atomic unit/required-decoration combination |
 | `FPDF1303` | Table movement or continuation would exceed MaxPages |

@@ -20,15 +20,17 @@ internal static class TablePagination
     private static double Terminal(MeasuredTable table) => table.Bottom + table.CaptionBelowHeight;
 
     internal static Fragment Fit(MeasuredTable table, int startRow, double available,
-        bool first, CancellationToken cancellation)
+        bool first, CancellationToken cancellation, int limit = int.MaxValue)
     {
         var height = (first ? table.Top : 0) + table.HeaderHeight(first);
         // The first fragment starts below the table's top edge; a continuation below its header.
         var placed = first || table.HeaderRows > 0;
         var footer = table.FooterHeight;
         var bodyEnd = table.BodyEnd;
+        // The rows this fragment may hold (see FitRows).
+        var rowsEnd = Math.Min(bodyEnd, limit);
         var end = startRow;
-        while (end < bodyEnd)
+        while (end < rowsEnd)
         {
             cancellation.ThrowIfCancellationRequested();
             // A forced break before a row ends the fragment once a row is placed in it.
@@ -42,8 +44,8 @@ internal static class TablePagination
             {
                 cancellation.ThrowIfCancellationRequested();
                 next += Lead(table, placed || groupEnd > end) + table.Rows[groupEnd++].Height;
-            } while (groupEnd < bodyEnd && table.Rows[groupEnd - 1].Height == 0);
-            while (groupEnd < bodyEnd && table.Rows[groupEnd].Height == 0)
+            } while (groupEnd < rowsEnd && table.Rows[groupEnd - 1].Height == 0);
+            while (groupEnd < rowsEnd && table.Rows[groupEnd].Height == 0)
             {
                 cancellation.ThrowIfCancellationRequested();
                 next += table.Spacing;
@@ -83,10 +85,94 @@ internal static class TablePagination
         return false;
     }
 
+    /// <summary>What a page fragment starting at the cursor holds: its rows (<c>Plan</c> when the table has rows that
+    /// split), and the parts of the rowspan cells it cuts. A cell that must not be cut there ends the fragment
+    /// before its first row; <c>Progress</c> is false when that, or the room, leaves no row. <c>SpanLead</c> is
+    /// the border-spacing a cell that continues from the page before keeps above the first row, and <c>FooterGap</c>
+    /// the space between the last row and the repeated footer.</summary>
+    internal readonly record struct RowsFit(Fragment Fragment, TableFragmentPlan? Plan, List<RowSpanPiece>? Pieces, bool Progress,
+        double SpanLead, double FooterGap = 0);
+
+    internal static RowsFit FitRows(MeasuredTable table, TableCursor cursor, Dictionary<MeasuredRowSpan, RowSpanProgress>? spans,
+        bool splitRows, double available, TableFreshSpace freshSpace, bool first, bool freshStart, CancellationToken cancellation)
+    {
+        var limit = int.MaxValue;
+        // Chrome drops the spacing above the first row of a continuation, but not inside a spanning cell that
+        // breaks where the page is full.
+        var spanLead = spans is not null && !ForcedBreakAbove(table, cursor.RowIndex) && TableRowSpans.Continues(table.RowSpans, cursor.RowIndex) ? table.Spacing : 0;
+        while (true)
+        {
+            var plan = splitRows
+                ? FitWithContinuations(table, cursor, available - spanLead, freshSpace, first, cancellation, freshStart, limit) : null;
+            var fragment = plan is null ? Fit(table, cursor.RowIndex, available - spanLead, first, cancellation, limit)
+                : new Fragment(plan.Next.RowIndex, plan.Height);
+            fragment = fragment with { Height = fragment.Height + spanLead };
+            var progress = plan is null ? fragment.EndRow > cursor.RowIndex : plan.Parts.Count > 0;
+            if (!progress || spans is null) return new(fragment, plan, null, progress, spanLead);
+            var tops = RowTops(table, cursor.RowIndex, fragment.EndRow, plan, first, spanLead);
+            var (pieces, retreat, growRow, growBy) = TableRowSpans.Plan(table, spans, cursor.RowIndex, tops, spanLead, available - table.FooterHeight, freshStart, cancellation);
+            if (growRow >= 0)
+            {
+                TableRowSpans.GrowRow(table, growRow, growBy);
+                continue;
+            }
+            if (retreat < 0)
+            {
+                var gap = FooterGap(table, fragment.EndRow, plan, pieces, tops[^1], available - table.FooterHeight, freshSpace, cancellation);
+                return new(fragment with { Height = fragment.Height + gap }, plan, pieces, true, spanLead, gap);
+            }
+            if (retreat <= cursor.RowIndex) return new(fragment, plan, null, false, spanLead);
+            limit = retreat;
+        }
+    }
+
+    internal static bool ForcedBreakAbove(MeasuredTable table, int row)
+        => table.Rows[row].BreakBefore || row > 0 && table.Rows[row - 1].BreakAfter;
+
+    // The repeated footer follows the last row. Beside a cut spanning cell it goes to the end of the page when
+    // it would cover the cell's text, or when Chrome fills the space above it with the start of the next row,
+    // which FactsPDF keeps whole.
+    private static double FooterGap(MeasuredTable table, int next, TableFragmentPlan? plan, List<RowSpanPiece>? pieces,
+        double rowsBottom, double limit, TableFreshSpace freshSpace, CancellationToken cancellation)
+    {
+        if (table.FooterHeight <= 0 || next >= table.BodyEnd || pieces is null) return 0;
+        var cut = false;
+        foreach (var piece in pieces)
+        {
+            if (piece.IsLast) continue;
+            if (piece.ContentBottom > rowsBottom + 0.000001) return limit - rowsBottom;
+            cut = true;
+        }
+        var row = table.Rows[next];
+        if (!cut || plan?.Next.Continuation is not null || row.AvoidBreakInside || ForcedBreakAbove(table, next)) return 0;
+        var split = TableRowFragmentation.Fit(row, new(new int[row.Cells.Length], true), limit - rowsBottom - table.Spacing, 0, false,
+            cancellation, freshSpace.UsableHeight);
+        return split is { Status: RowFitStatus.Progress, BreaksOrphans: false } ? limit - rowsBottom : 0;
+    }
+
+    // The tops of the rows a fragment holds, relative to the fragment, then the bottom of its last row.
+    private static double[] RowTops(MeasuredTable table, int start, int end, TableFragmentPlan? plan, bool first, double spanLead)
+    {
+        // A row continuing on the next page counts as held: no spanning cell covers it.
+        var count = plan?.Parts.Count ?? end - start;
+        var tops = new double[count + 1];
+        var y = (first ? table.Top : 0) + table.HeaderHeight(first) + spanLead;
+        var placed = first || table.HeaderRows > 0;
+        for (var i = 0; i < count; i++)
+        {
+            y += Lead(table, placed);
+            placed = true;
+            tops[i] = y;
+            y += plan?.Parts[i].Slice?.Height ?? table.Rows[start + i].Height;
+        }
+        tops[count] = y;
+        return tops;
+    }
+
     // freshStart: this fragment begins where a fresh page would place it, so breaking before a kept
     // row cannot give it more room.
     internal static TableFragmentPlan FitWithContinuations(MeasuredTable table, TableCursor cursor,
-        double available, TableFreshSpace freshSpace, bool first, CancellationToken cancellation, bool freshStart = true)
+        double available, TableFreshSpace freshSpace, bool first, CancellationToken cancellation, bool freshStart = true, int limit = int.MaxValue)
     {
         var height = table.HeaderHeight(first) + (first ? table.Top : 0);
         var placed = first || table.HeaderRows > 0;
@@ -98,17 +184,18 @@ internal static class TablePagination
         var parts = new List<TableFragmentPart>();
         var nextCursor = cursor;
         var index = cursor.RowIndex;
-        while (index < bodyEnd)
+        var rowsEnd = Math.Min(bodyEnd, limit);
+        while (index < rowsEnd)
         {
             cancellation.ThrowIfCancellationRequested();
             var occupied = index;
-            while (occupied + 1 < bodyEnd && table.Rows[occupied].Height == 0)
+            while (occupied + 1 < rowsEnd && table.Rows[occupied].Height == 0)
             {
                 cancellation.ThrowIfCancellationRequested();
                 occupied++;
             }
             var groupEnd = occupied + 1;
-            while (groupEnd < bodyEnd && table.Rows[groupEnd].Height == 0)
+            while (groupEnd < rowsEnd && table.Rows[groupEnd].Height == 0)
             {
                 cancellation.ThrowIfCancellationRequested();
                 groupEnd++;
