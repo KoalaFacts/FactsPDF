@@ -116,10 +116,23 @@ function decodeEntities(text: string): string {
   });
 }
 
+/** Removes HTML comments in one forward scan; an unterminated comment runs to the end, as in a browser. */
+function withoutComments(html: string): string {
+  const kept: string[] = [];
+  let from = 0;
+  for (let start = html.indexOf('<!--'); start >= 0; start = html.indexOf('<!--', from)) {
+    kept.push(html.slice(from, start));
+    const end = html.indexOf('-->', start + 4);
+    if (end < 0) return kept.join('');
+    from = end + 3;
+  }
+  kept.push(html.slice(from));
+  return kept.join('');
+}
+
 /** Visible source text for the default exact-content check. Generated CSS content and shadow DOM are not included. */
 export function sourceVisibleText(html: string): string {
-  const withoutHidden = html
-    .replace(/<!--[\s\S]*?-->/g, '')
+  const withoutHidden = withoutComments(html)
     .replace(/<(head|style|script|template|noscript|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ');
   return decodeEntities(withoutHidden.replace(/<[^>]*>/g, ' '));
 }

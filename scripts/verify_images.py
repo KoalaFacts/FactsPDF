@@ -167,7 +167,8 @@ def main():
     oversized = output / 'oversized.bin'
     with oversized.open('wb') as stream: stream.write((fixtures / 'rgb-420.jpg').read_bytes()); stream.truncate(8_388_609)
     for entry, command in commands:
-        for name, options, exit_code, code in [('D1-default-image-count', [v for i in range(17) for v in ['--image', f'i{i}={fixtures / "rgb-420.jpg"}']], 2, None),
+        for name, options, exit_code, code in [('D1-default-image-count', [v for i in range(17) for v in ['--image', f'i{i}={fixtures / "rgb-420.jpg"}']], 3, 'FPDF1603'),
+                                             ('D1-cli-image-count', [v for i in range(129) for v in ['--image', f'i{i}={fixtures / "rgb-420.jpg"}']], 2, None),
                                              ('D1-default-byte-cap', ['--image', 'chart=' + str(oversized)], 3, 'FPDF1603')]:
             target = output / 'sentinel.pdf'; target.write_bytes(b'sentinel')
             result = subprocess.run([str(v) for v in command + [ascii_source, target, '--overwrite'] + options], capture_output=True, timeout=120)

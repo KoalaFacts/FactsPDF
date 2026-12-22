@@ -145,9 +145,33 @@ public sealed class TextDecorationPaintTests
         Assert.That(Regex.Count(paged, @" re W n "), Is.EqualTo(expectedCount));
     }
 
-    [TestCase("underline", -1.0, 0.75)]
-    [TestCase("line-through", 0.8 / 3 * 10, 0.75)]
-    [TestCase("overline", 8.0 + 0.5, 0.75)]
+    // Chrome's printed line centres in CSS pixels, read from its PDF output for DejaVu Sans (ascent 0.928em).
+    [TestCase("underline", 16, null, -1.5, 1)]
+    [TestCase("underline", 24, null, -3, 2)]
+    [TestCase("underline", 16, 5, -5.5, 5)]
+    [TestCase("line-through", 12, null, 3.5, 1)]
+    [TestCase("line-through", 16, null, 5.5, 1)]
+    [TestCase("line-through", 24, null, 8, 2)]
+    [TestCase("line-through", 16, 5, 4.5, 5)]
+    [TestCase("overline", 16, null, 15.5, 1)]
+    [TestCase("overline", 40, null, 39, 4)]
+    [TestCase("overline", 24, 5, 24.5, 5)]
+    public void EmbeddedFaceDecorationMatchesLinesReadFromChrome(string kind, double fontPixels, double? thicknessPixels, double centre, double thickness)
+    {
+        var line = kind switch
+        {
+            "underline" => TextDecoration.Underline,
+            "overline" => TextDecoration.Overline,
+            _ => TextDecoration.LineThrough
+        };
+        var actual = PdfPaintSerializer.ChromeDecoration(line, fontPixels * 0.75, 0.928, thicknessPixels * 0.75);
+        Assert.That(actual.Centre, Is.EqualTo(centre * 0.75).Within(1e-9));
+        Assert.That(actual.Thickness, Is.EqualTo(thickness * 0.75).Within(1e-9));
+    }
+
+    [TestCase("underline", -1.125, 0.75)]
+    [TestCase("line-through", 2.625, 0.75)]
+    [TestCase("overline", 8.625, 0.75)]
     public void EmbeddedFaceDecorationDefaultsFollowChromeGeometry(string kind, double expectedCentre, double expectedThickness)
     {
         var font = PdfFont.FromBytes(FontFixture.Create());

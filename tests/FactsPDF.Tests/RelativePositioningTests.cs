@@ -139,6 +139,13 @@ public sealed class RelativePositioningTests
         => Assert.That(Pdf("<p>AAA <span style='top:5pt;left:5pt;z-index:2'>BBB</span></p><ul><li style='bottom:3pt;inset:1pt'>CCC</li></ul>"),
             Is.EqualTo(Pdf("<p>AAA <span>BBB</span></p><ul><li>CCC</li></ul>")));
 
+    [TestCase("position:relative")]
+    [TestCase("position:relative;top:0;left:auto")]
+    [TestCase("position:relative;left:20px;left:0")]
+    [TestCase("left:20px;top:5px")]
+    public void APanelInAListItemThatDoesNotMovePrintsLikeAStaticOne(string declarations)
+        => Assert.That(Pdf($"<ul><li><div style='{declarations}'>AAA</div></li></ul>"), Is.EqualTo(Pdf("<ul><li><div>AAA</div></li></ul>")));
+
     [Test]
     public void AZeroOffsetBoxSpanningPagesPrintsLikeAStaticOne()
     {
@@ -275,6 +282,8 @@ public sealed class RelativePositioningTests
     [TestCase("<table><tr><td style='position:relative'>AAA</td></tr></table>")]
     [TestCase("<div style='display:flex'><div style='position:relative'>AAA</div></div>")]
     [TestCase("<div style='display:flex'><div style='z-index:-1'>AAA</div></div>")]
+    [TestCase("<ul><li><div style='position:relative;left:20px'>AAA</div></li></ul>")]
+    [TestCase("<table><tr><td><div style='top:3pt;position:relative'>AAA</div></td></tr></table>")]
     public void PositioningTheRendererCannotDrawFails(string body) => Fails(body, "FPDF1201");
 
     [TestCase("z-index:1.5")]

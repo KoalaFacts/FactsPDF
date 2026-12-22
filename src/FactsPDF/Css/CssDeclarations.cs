@@ -433,6 +433,12 @@ internal static class CssDeclarations
         || IsPositionProperty(property)
         || CssFlexValues.IsFlexOrGridProperty(property);
 
+    /// <summary>The box lengths whose bare numbers the syntax pass keeps for quirks mode to read as pixels.</summary>
+    private static bool AcceptsQuirkyLength(CssProperty property) => property is CssProperty.Width or CssProperty.MinWidth or CssProperty.MaxWidth
+        or CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight
+        or CssProperty.MarginLeft or CssProperty.MarginRight
+        or CssProperty.PaddingTop or CssProperty.PaddingRight or CssProperty.PaddingBottom or CssProperty.PaddingLeft;
+
     /// <summary>position, top, right, bottom, left (the offsets every inset form expands into) and z-index.</summary>
     internal static bool IsPositionProperty(CssProperty property) => property is >= CssProperty.Position and <= CssProperty.ZIndex;
 
@@ -489,8 +495,9 @@ internal static class CssDeclarations
         if (!IsBoxProperty(property)) throw new InvalidOperationException("Expected a box property.");
         var value = declaration.Value;
         // CSS quirks mode accepts a bare nonzero number for a box length as CSS pixels
-        // (real Workiva exhibits use e.g. width:1365 on a legacy panel).
-        if (quirksMode && property != CssProperty.ZIndex && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var bare)
+        // (real Workiva exhibits use e.g. width:1365 on a legacy panel). Numbers such as opacity,
+        // z-index or flex-grow stay numbers.
+        if (quirksMode && AcceptsQuirkyLength(property) && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var bare)
             && double.IsFinite(bare) && bare != 0) value += "px";
         var wide = value is "inherit" or "initial" or "unset";
         var from = value == "inherit" ? parent : BoxStyle.Initial;

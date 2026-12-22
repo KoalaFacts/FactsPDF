@@ -99,6 +99,8 @@ internal sealed class CssStylesheets
         internal Layer? LayerRoot;
         // The animation longhands' cascade winners, apart from the main table, which they would only enlarge.
         internal readonly Winner?[] Animation = new Winner?[(int)CssProperty.AnimationTimingFunction - (int)CssProperty.AnimationName + 1];
+        // The position and offset winners of a panel that is laid out as static whatever they say.
+        internal readonly Winner?[] Unplaced = new Winner?[(int)CssProperty.ZIndex - (int)CssProperty.Position + 1];
     }
     private Extras? extras;
     private Extras X => extras ??= new();
@@ -1740,7 +1742,7 @@ internal sealed class CssStylesheets
         string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true,
         bool inlineLevel = false, CssDeclaration? spacingHint = null, IReadOnlyList<CssDeclaration>? extraHints = null)
     {
-        Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) Array.Clear(extras.Animation); var element = path[^1];
+        Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) { Array.Clear(extras.Animation); Array.Clear(extras.Unplaced); } var element = path[^1];
         // A variable on a table can become border-spacing:revert-layer during substitution.
         var trackSpacing = element.Name == "table" && budget.UsesVariables;
         if (budget.UsesRevertLayer || trackSpacing) offered.Clear();
@@ -1820,7 +1822,14 @@ internal sealed class CssStylesheets
             if (CssDeclarations.IsPositionProperty(declaration.Property) && subject != "br"
                 && !PositionHost(subject, path, pseudo))
             {
-                CheckUnpositioned(declaration, subject, subject == "div" && !parentBox.HasItems);
+                var relativeNoOpHost = subject == "div" && !parentBox.HasItems;
+                CheckUnpositioned(declaration, subject, relativeNoOpHost);
+                if (relativeNoOpHost && declaration.Property != CssProperty.ZIndex)
+                {
+                    var slot = declaration.Property - CssProperty.Position;
+                    var placed = new Winner(declaration, isInline, specificity, layer);
+                    if (X.Unplaced[slot] is not { } known || placed.Beats(known)) X.Unplaced[slot] = placed;
+                }
                 return;
             }
             // all:initial|inherit|unset gives display its initial value (inline) or the parent's. The report
@@ -2263,6 +2272,11 @@ internal sealed class CssStylesheets
                 _ = CssBoxValues.Length(declaration.Value, declaration.Offset,
                     allowRem: true, allowEm: true);
             }
+            // Auto vertical margins compute to zero in block flow only: on a flex or grid item they absorb free space.
+            if (declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
+                && declaration.Value == "auto" && parentBox.HasItems)
+                throw new FactsPdfException("FPDF1202",
+                    "Auto vertical margins on a flex or grid item are not supported.", declaration.Offset);
             // Vertical percentages on ordinary paragraphs use containing-block content width.
             // List and table flows have distinct geometry; reject even losing candidates.
             if (paragraph && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
@@ -2476,6 +2490,7 @@ internal sealed class CssStylesheets
         // hints (the list type attribute, the hidden attribute's display:none) for such a property.
         // revert-layer rolls back to the declarations of the layers below the declaration's own, where
         // Chrome keeps those hints, so it only replaces the winner.
+        if (extras is not null) CheckUnplacedOffsets(extras.Unplaced);
         var displayReverted = false;
         for (var index = 0; index < winners.Length; index++)
         {
@@ -3127,9 +3142,13 @@ internal sealed class CssStylesheets
         switch (declaration.Property)
         {
             case CssProperty.Position:
-                // Absolute is handled by the reader (only empty non-painting spacers are accepted).
+                // The reader never sees this box's position, so an absolute box would silently stay in flow.
+                if (value == "absolute")
+                    throw new FactsPdfException("FPDF1202",
+                        "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box.",
+                        declaration.Offset);
                 // A report panel inside a table (where PositionHost is false) may carry relative with
-                // no offsets; it lays out like static and its offsets are dropped as before.
+                // no offsets, where it lays out like static; CheckUnplacedOffsets refuses one that would move.
                 if (value != "relative" || relativeNoOpHost || subject == "html") return;
                 throw new FactsPdfException("FPDF1201",
                     "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
@@ -3143,6 +3162,18 @@ internal sealed class CssStylesheets
                         "A nonzero box offset on html would move the whole page, which is not supported.", declaration.Offset);
                 return;
         }
+    }
+
+    // A panel inside a list or table is laid out as static, which is exact for position:relative only
+    // while no winning offset moves the box.
+    private static void CheckUnplacedOffsets(Winner?[] unplaced)
+    {
+        if (unplaced[0] is not { Declaration.Value: "relative" }) return;
+        for (var slot = 1; slot < unplaced.Length; slot++)
+            if (unplaced[slot] is { Declaration: var offset } && offset.Value is not ("auto" or "initial" or "unset" or "inherit")
+                && CssDeclarations.Offset(offset.Value, offset.Offset, 16, 16) is { } length && (length.Value != 0 || length.Fixed != 0))
+                throw new FactsPdfException("FPDF1201",
+                    "A nonzero box offset with position:relative is not supported inside a list or table; this box stays static.", offset.Offset);
     }
 
     private static bool RootFlexNoOp(CssDeclaration declaration) =>

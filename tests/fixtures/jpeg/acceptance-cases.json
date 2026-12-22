@@ -474,13 +474,16 @@
           "code": "FPDF1603"
         },
         "managed-cli": {
-          "exit_code": 2
+          "exit_code": 3,
+          "code": "FPDF1603"
         },
         "native-cli-linux": {
-          "exit_code": 2
+          "exit_code": 3,
+          "code": "FPDF1603"
         },
         "node-cli": {
-          "exit_code": 2
+          "exit_code": 3,
+          "code": "FPDF1603"
         },
         "wasm-private": {
           "code": "B2_INPUT_IMAGES"
