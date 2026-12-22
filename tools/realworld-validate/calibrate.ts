@@ -39,13 +39,33 @@ function header(divider?: Colour): (raster: Page) => void {
   };
 }
 /** A 1pt rule or panel border whose dots or dashes are `on` pixels long with gaps of `off` pixels. */
-function broken(on: number, off: number, colour: Colour): (raster: Page) => void {
-  return (raster) => { for (let x = 60; x < 540; x += on + off) fillRect(raster, x, 640, on, 2, colour); };
+function broken(on: number, off: number, colour: Colour, y = 640): (raster: Page) => void {
+  return (raster) => { for (let x = 60; x < 540; x += on + off) fillRect(raster, x, y, on, 2, colour); };
 }
 function panel(border: (raster: Page) => void): (raster: Page) => void {
   return (raster) => { fillRect(raster, 60, 640, 480, 80, [241, 245, 249]); border(raster); };
 }
+function onDark(line: (raster: Page) => void): (raster: Page) => void {
+  return (raster) => { fillRect(raster, 60, 610, 480, 60, [18, 59, 93]); line(raster); };
+}
+/** Heavy text just above the rule, so the tile holds far more text than rule. */
+function underlined(line: (raster: Page) => void): (raster: Page) => void {
+  return (raster) => { for (let x = 60; x < 540; x += 7) fillRect(raster, x, 78, 4, 16, INK); line(raster); };
+}
 const PALE: Colour = [203, 213, 225];
+/** Dashes, a pale border and a rule, each antialiased over the two pixel rows it falls between. */
+function details(down = 0): (raster: Page) => void {
+  const mix = (colour: Colour, share: number): Colour => colour.map((value) => Math.round(255 - (255 - value) * share)) as Colour;
+  return (raster) => {
+    for (const [y, colour] of [[620, INK], [660, PALE], [700, [138, 154, 168]]] as [number, Colour][]) {
+      for (let x = 60; x < 540; x += y === 620 ? 60 : 480) {
+        const width = y === 620 ? 14 : 480;
+        fillRect(raster, x, y, width, 1, mix(colour, 1 - down));
+        fillRect(raster, x, y + 1, width, 1, mix(colour, down));
+      }
+    }
+  };
+}
 const noisy = page();
 for (let i = 0; i < noisy.data.length; i++) if (i % 4 !== 3) noisy.data[i] = Math.max(0, Math.min(255, noisy.data[i] + (i % 2 ? 3 : -3)));
 
@@ -55,6 +75,7 @@ const accept: [string, Page, Page][] = [
   ['whole page moved by 1pt (2px)', page(), page(undefined, 0, 2)],
   ['hairline antialiased over two pixel rows', page(rule(640, 1, [0, 0, 0])), page(rule(640, 2, [128, 128, 128]))],
   ['faint seam between two dark table cells', page(header()), page(header([102, 102, 102]))],
+  ['page of dashes and rules moved by a third of a pixel', page(details()), page(details(1 / 3))],
 ];
 const detect: [string, Page, Page][] = [
   ['whole page moved by 1.5pt (3px)', page(), page(undefined, 0, 3)],
@@ -67,6 +88,8 @@ const detect: [string, Page, Page][] = [
   ['dotted rule drawn solid', page(broken(2, 2, INK)), page(rule(640, 2, INK))],
   ['pale dashed rule drawn solid', page(broken(5, 3, PALE)), page(rule(640, 2, PALE))],
   ['dashed panel border drawn solid', page(panel(broken(5, 3, PALE))), page(panel(rule(640, 2, PALE)))],
+  ['dotted underline drawn solid under text', page(underlined(broken(2, 2, INK, 98))), page(underlined(rule(98, 2, INK)))],
+  ['mid-tone dotted rule on a dark fill drawn solid', page(onDark(broken(2, 2, [91, 127, 157]))), page(onDark(rule(640, 2, [91, 127, 157])))],
   ['rule at half its thickness', page(rule(640, 2, INK)), page(rule(640, 1, INK))],
   ['paler rule', page(rule(640, 2, [18, 59, 93])), page(rule(640, 2, [138, 154, 168]))],
   ['missing 3x3 bullet', page((r) => fillRect(r, 60, 740, 3, 3, INK)), page()],

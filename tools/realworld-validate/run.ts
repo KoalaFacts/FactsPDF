@@ -21,6 +21,7 @@ import {
   normalizeText,
   sha256,
   sha256File,
+  slantDifference,
   sourceVisibleText,
   type CaseSpec,
   type DocumentResult,
@@ -219,6 +220,9 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
   const lineOffset = lineBreaksEqual ? largestLineOffset(factsInspection!.pageData, chromeInspection!.pageData) : null;
   const linePositionsEqual = lineBreaksEqual && (lineOffset === null || lineOffset.offset <= POSITION_TOLERANCE_PT);
 
+  const slant = lineBreaksEqual ? slantDifference(factsInspection!.pageData, chromeInspection!.pageData) : null;
+  const italicsEqual = lineBreaksEqual && slant === null;
+
   const orderedPatternMatches: DocumentResult['orderedPatternMatches'] = [];
   let orderedPatternsMatched = true;
   if (factsInspection) {
@@ -239,7 +243,7 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
   }
 
   const contentChecksPass = cliOk && !error && pageCountEqual && textMatchesSource && textMatchesChrome
-    && lineBreaksEqual && linePositionsEqual && orderedPatternsMatched;
+    && lineBreaksEqual && linePositionsEqual && italicsEqual && orderedPatternsMatched;
   const visualPages: VisualPageMetric[] = [];
   let pagesLookEqual = false;
   if (factsPdfBytes && chromePdfBytes && factsInspection && chromeInspection) {
@@ -281,6 +285,7 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     chromeReferenceTextMatchesSource,
     lineBreaksEqual,
     linePositionsEqual,
+    italicsEqual,
     orderedPatternsMatched,
     pagesLookEqual,
   };
@@ -295,6 +300,7 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     if (factsInspection && chromeInspection && !checks.textMatchesChrome) failureReasons.push('searchable text differs from Chrome reference');
     if (!checks.lineBreaksEqual) failureReasons.push('line breaking differs from Chrome reference');
     else if (!checks.linePositionsEqual) failureReasons.push(`page ${lineOffset!.page}: a line is ${lineOffset!.offset.toFixed(2)}pt from its place in Chrome`);
+    if (slant) failureReasons.push(`page ${slant.page}: italic text differs in "${clean(slant.text, 60)}"`);
     const defective = visualPages.filter(isVisibleDefect).map((page) => page.page);
     if (defective.length > 0) failureReasons.push(`visible differences on ${defective.length} of ${visualPages.length} compared pages (first: page ${defective[0]})`);
     if (!checks.orderedPatternsMatched) failureReasons.push('required ordered content patterns are missing');

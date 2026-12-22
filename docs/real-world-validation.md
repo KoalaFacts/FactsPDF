@@ -10,7 +10,7 @@ Real-world validation is document-level and lives in `validation/realworld/` wit
 real-world compatibility rate = documents drawn like Chrome / all documents
 ```
 
-- "Drawn like Chrome" means the same page count, text and line breaks, every line within 1pt of its place, and no visible difference on any page.
+- "Drawn like Chrome" means the same page count, text, italics and line breaks, every line within 1pt of its place, and no visible difference on any page.
 - A refused document counts as a failure.
 - Only `holdout` documents of a `representative-sample` corpus are scored. A document that was used to tune the engine is development data.
 - The target population is invoices, statements, contracts and business reports. SEC filings are a stress test.

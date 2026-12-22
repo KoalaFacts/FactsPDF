@@ -28,17 +28,20 @@ The committed corpus is a seed regression corpus. The target population is busin
 5. Every word and number of the source is in the searchable PDF text, unless Chrome does not print it either, and the text equals Chrome's (layout whitespace ignored).
 6. Every line holds the same text as in Chrome, page by page.
 7. Every line starts, ends and sits within 1pt of its place in Chrome.
-8. Declared ordered content (invoice numbers, amounts) is present in order.
-9. Every page looks the same. Pages are drawn at 144 dpi and compared for solid areas that differ, for ink that only one page has, and for places with more ink than in Chrome or less. This catches missing, dotted, thinner or paler lines, borders, backgrounds and images, which the text checks cannot see.
+8. The same text is italic, judged by font name and slant. Slanting barely moves ink, so the page comparison cannot see it.
+9. Declared ordered content (invoice numbers, amounts) is present in order.
+10. Every page looks the same. Pages are drawn at 144 dpi and compared for solid areas that differ, for ink that only one page has, for places with more or less ink than in Chrome, and for unbroken rules that are dotted or dashed on the other page. This catches wrong lines, borders, backgrounds and images, which the text checks cannot see.
 
 A document that already failed another check gets only a sample of six pages compared, as evidence.
 
-### What the page comparison ignores
+### What the page comparison misses
 
-- Moves of up to 1pt and glyph antialiasing.
-- The faint line a PDF reader draws where two filled areas meet inside a pixel. Its place depends on sub-pixel position, and Chrome's own PDFs show it too. A real divider of 0.5pt or less that is just as faint (at most a quarter of the way from the fill to white) looks the same and is ignored too.
-- A rule whose ink differs only slightly: about a quarter in thickness or strength, less than that for long solid areas.
-- Up to 8 differing pixels on a page, so a missing dot smaller than about 3 by 3 pixels goes unnoticed.
+- Moves of up to 1pt and glyph antialiasing, on purpose.
+- The faint line a PDF reader draws where two filled areas meet inside a pixel. Its place depends on sub-pixel position, and Chrome's own PDFs show it too. A real divider of 0.5pt or less that is just as faint (at most a quarter of the way from the fill to white) looks the same and is missed too.
+- Small marks: a dot smaller than about 3 by 3 pixels, corner radii of up to 4pt on small boxes, the shape of a list bullet, and the dots of a rule shorter than 16pt or struck through text.
+- Small differences in strength: a rule about a quarter thicker or paler, more when it runs through dense text, and a fill that differs by up to 4 of 255 colour levels.
+
+The comparison can also reject a page that looks right. When 19 PDFs were moved by up to 1pt in ten directions, 18 of 530 page pairs were reported. Eight of these come from a page background that moved off the paper edge, the others mostly from faint lines between dark cells. This lowers the rate, never raises it.
 
 `tools/realworld-validate/calibrate.ts` holds the controls for these limits: differences that must be accepted and defects that must be found. A report cannot prove the target without a passing calibration of the same comparison code.
 

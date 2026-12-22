@@ -197,7 +197,7 @@ export interface PdfPageInspection {
   height: number;
   text: string;
   lines: string[];
-  lineGeometry: { text: string; x: number; right: number; baseline: number; itemCount: number }[];
+  lineGeometry: { text: string; slanted: string; x: number; right: number; baseline: number; itemCount: number }[];
 }
 
 export interface PdfInspection {
@@ -214,6 +214,8 @@ export interface PageDefects {
   missingInk: number;
   /** Places where one page has more ink than the other: a dotted, thinner or paler rule, for example. */
   unevenInk: number;
+  /** Places where a rule is unbroken on one page and dotted or dashed on the other. */
+  brokenRules: number;
 }
 
 export interface LineOffset {
@@ -226,12 +228,16 @@ export interface LineOffset {
 /** Text may sit this far from Chrome's before the line counts as misplaced. */
 export const POSITION_TOLERANCE_PT = 1;
 
+function printedLines(page: PdfPageInspection): PdfPageInspection['lineGeometry'] {
+  return page.lineGeometry.filter((line) => normalizeLine(line.text).length > 0);
+}
+
 /** The line furthest from its place in Chrome, for pages whose lines already hold the same text. */
 export function largestLineOffset(facts: readonly PdfPageInspection[], chrome: readonly PdfPageInspection[]): LineOffset | null {
   let worst: LineOffset | null = null;
   for (let page = 0; page < Math.min(facts.length, chrome.length); page++) {
-    const own = facts[page].lineGeometry.filter((line) => normalizeLine(line.text).length > 0);
-    const reference = chrome[page].lineGeometry.filter((line) => normalizeLine(line.text).length > 0);
+    const own = printedLines(facts[page]);
+    const reference = printedLines(chrome[page]);
     for (let line = 0; line < Math.min(own.length, reference.length); line++) {
       const offset = Math.max(
         Math.abs(own[line].x - reference[line].x),
@@ -244,6 +250,17 @@ export function largestLineOffset(facts: readonly PdfPageInspection[], chrome: r
   return worst;
 }
 
+/** The first line whose italic text differs. Slanting keeps a glyph's ink in place, so page pixels cannot show it. */
+export function slantDifference(facts: readonly PdfPageInspection[], chrome: readonly PdfPageInspection[]): { page: number; text: string } | null {
+  for (let page = 0; page < Math.min(facts.length, chrome.length); page++) {
+    const own = printedLines(facts[page]);
+    const reference = printedLines(chrome[page]);
+    const line = reference.findIndex((entry, index) => index < own.length && normalizeLine(entry.slanted) !== normalizeLine(own[index].slanted));
+    if (line >= 0) return { page: page + 1, text: reference[line].text };
+  }
+  return null;
+}
+
 export interface DocumentChecks {
   cli: boolean;
   factsPdfValid: boolean;
@@ -254,6 +271,7 @@ export interface DocumentChecks {
   chromeReferenceTextMatchesSource: boolean;
   lineBreaksEqual: boolean;
   linePositionsEqual: boolean;
+  italicsEqual: boolean;
   orderedPatternsMatched: boolean;
   pagesLookEqual: boolean;
 }

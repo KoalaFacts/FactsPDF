@@ -11,6 +11,7 @@ interface RawTextItem {
   transform?: number[];
   width?: number;
   height?: number;
+  fontName?: string;
 }
 
 interface PositionedItem {
@@ -19,6 +20,15 @@ interface PositionedItem {
   y: number;
   width: number;
   fontSize: number;
+  slanted: boolean;
+}
+
+/** Italic by font name, or upright glyphs slanted by the text matrix. */
+function isSlanted(page: any, raw: RawTextItem, transform: number[]): boolean {
+  const font = raw.fontName && page.commonObjs.has(raw.fontName) ? page.commonObjs.get(raw.fontName) : null;
+  if (/italic|oblique/i.test(font?.name ?? '')) return true;
+  const [a, b, c, d] = transform;
+  return Math.abs(a * c + b * d) > 0.1 * Math.hypot(a, b) * Math.hypot(c, d);
 }
 
 function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
@@ -47,15 +57,17 @@ function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
   for (const line of lines) {
     const ordered = line.items.sort((a, b) => a.x - b.x);
     let text = '';
+    let slanted = '';
     let right = Number.NEGATIVE_INFINITY;
     for (const item of ordered) {
       if (text.length > 0 && item.x > right + Math.max(0.8, item.fontSize * 0.12)
           && !/\s$/.test(text) && !/^\s/.test(item.str)) text += ' ';
       text += item.str;
+      if (item.slanted) slanted += item.str;
       right = Math.max(right, item.x + item.width);
     }
     if (text.trim().length > 0) {
-      result.push({ text, x: ordered[0].x, right, baseline: line.y, itemCount: ordered.length });
+      result.push({ text, slanted, x: ordered[0].x, right, baseline: line.y, itemCount: ordered.length });
     }
   }
   return result;
@@ -63,7 +75,7 @@ function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
 
 export async function inspectPdf(bytes: Uint8Array): Promise<PdfInspection> {
   const pdfjs = await loadPdfjs();
-  const loading = pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: 0 });
+  const loading = pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: 0, fontExtraProperties: true });
   const document = await loading.promise;
   const meta = await document.getMetadata().catch(() => ({ info: {} }));
   const pageData: PdfPageInspection[] = [];
@@ -73,6 +85,8 @@ export async function inspectPdf(bytes: Uint8Array): Promise<PdfInspection> {
     const view: number[] = page.view;
     const width = view[2] - view[0];
     const height = view[3] - view[1];
+    // Loads the page's fonts, whose names (kept by fontExtraProperties) tell italic from upright text.
+    await page.getOperatorList();
     const content = await page.getTextContent();
     const positioned: PositionedItem[] = [];
     for (const raw of content.items as RawTextItem[]) {
@@ -83,7 +97,7 @@ export async function inspectPdf(bytes: Uint8Array): Promise<PdfInspection> {
       const y = transform[5] ?? 0;
       if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
       const heightValue = raw.height && raw.height > 0 ? raw.height : Math.abs(transform[3] ?? 0);
-      positioned.push({ str, x, y, width: raw.width ?? 0, fontSize: Math.max(1, heightValue) });
+      positioned.push({ str, x, y, width: raw.width ?? 0, fontSize: Math.max(1, heightValue), slanted: isSlanted(page, raw, transform) });
     }
     const geometry = makeLines(positioned);
     const lines = geometry.map((line) => line.text);
