@@ -87,36 +87,40 @@ internal static class TablePagination
 
     /// <summary>What a page fragment starting at the cursor holds: its rows (<c>Plan</c> when the table has rows that
     /// split), and the parts of the rowspan cells it cuts. A cell that must not be cut there ends the fragment
-    /// before its first row; <c>Progress</c> is false when that, or the room, leaves no row.</summary>
-    internal readonly record struct RowsFit(Fragment Fragment, TableFragmentPlan? Plan, List<RowSpanPiece>? Pieces, bool Progress);
+    /// before its first row; <c>Progress</c> is false when that, or the room, leaves no row. <c>SpanLead</c> is
+    /// the border-spacing a cell that continues from the page before keeps above the first row.</summary>
+    internal readonly record struct RowsFit(Fragment Fragment, TableFragmentPlan? Plan, List<RowSpanPiece>? Pieces, bool Progress, double SpanLead);
 
     internal static RowsFit FitRows(MeasuredTable table, TableCursor cursor, Dictionary<MeasuredRowSpan, RowSpanProgress>? spans,
         bool splitRows, double available, TableFreshSpace freshSpace, bool first, bool freshStart, CancellationToken cancellation)
     {
         var limit = int.MaxValue;
+        // Chrome drops the spacing above the first row of a continuation, but not inside a spanning cell.
+        var spanLead = spans is not null && TableRowSpans.Continues(table.RowSpans, cursor.RowIndex) ? table.Spacing : 0;
         while (true)
         {
             var plan = splitRows
-                ? FitWithContinuations(table, cursor, available, freshSpace, first, cancellation, freshStart, limit) : null;
-            var fragment = plan is null ? Fit(table, cursor.RowIndex, available, first, cancellation, limit)
+                ? FitWithContinuations(table, cursor, available - spanLead, freshSpace, first, cancellation, freshStart, limit) : null;
+            var fragment = plan is null ? Fit(table, cursor.RowIndex, available - spanLead, first, cancellation, limit)
                 : new Fragment(plan.Next.RowIndex, plan.Height);
+            fragment = fragment with { Height = fragment.Height + spanLead };
             var progress = plan is null ? fragment.EndRow > cursor.RowIndex : plan.Parts.Count > 0;
-            if (!progress || spans is null) return new(fragment, plan, null, progress);
+            if (!progress || spans is null) return new(fragment, plan, null, progress, spanLead);
             var (pieces, retreat) = TableRowSpans.Plan(table, spans, cursor.RowIndex,
-                RowTops(table, cursor.RowIndex, fragment.EndRow, plan, first), available - table.FooterHeight, freshStart, cancellation);
-            if (retreat < 0) return new(fragment, plan, pieces, true);
-            if (retreat <= cursor.RowIndex) return new(fragment, plan, null, false);
+                RowTops(table, cursor.RowIndex, fragment.EndRow, plan, first, spanLead), spanLead, available - table.FooterHeight, freshStart, cancellation);
+            if (retreat < 0) return new(fragment, plan, pieces, true, spanLead);
+            if (retreat <= cursor.RowIndex) return new(fragment, plan, null, false, spanLead);
             limit = retreat;
         }
     }
 
     // The tops of the rows a fragment holds, relative to the fragment, then the bottom of its last row.
-    private static double[] RowTops(MeasuredTable table, int start, int end, TableFragmentPlan? plan, bool first)
+    private static double[] RowTops(MeasuredTable table, int start, int end, TableFragmentPlan? plan, bool first, double spanLead)
     {
         // A row continuing on the next page counts as held: no spanning cell covers it.
         var count = plan?.Parts.Count ?? end - start;
         var tops = new double[count + 1];
-        var y = (first ? table.Top : 0) + table.HeaderHeight(first);
+        var y = (first ? table.Top : 0) + table.HeaderHeight(first) + spanLead;
         var placed = first || table.HeaderRows > 0;
         for (var i = 0; i < count; i++)
         {

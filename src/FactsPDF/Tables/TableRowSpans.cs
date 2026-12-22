@@ -179,6 +179,15 @@ internal static class TableRowSpans
         return count;
     }
 
+    /// <summary>Whether a cell of an earlier row still spans into this one.</summary>
+    internal static bool Continues(List<MeasuredRowSpan>? spans, int row)
+    {
+        if (spans is null) return false;
+        foreach (var span in spans)
+            if (span.Row < row && row < span.EndRow) return true;
+        return false;
+    }
+
     internal static bool Covers(List<MeasuredRowSpan>? spans, int row)
     {
         if (spans is null) return false;
@@ -190,12 +199,13 @@ internal static class TableRowSpans
     /// <summary>
     /// The parts of the spanning cells that a page fragment holding the rows from <paramref name="start"/> cuts, or in
     /// <c>Retreat</c> the row the fragment must end before instead (-1 when it may stay). <paramref name="tops"/> holds
-    /// the top of each row of the fragment, then the bottom of the last; <paramref name="limit"/> is the end of the
+    /// the top of each row of the fragment, then the bottom of the last; <paramref name="spanLead"/> is the
+    /// spacing a continuing cell has above the first of them; <paramref name="limit"/> is the end of the
     /// room for rows, above a repeated footer; <paramref name="freshStart"/> says that a fresh page would not
     /// give the fragment more room.
     /// </summary>
     internal static (List<RowSpanPiece>? Pieces, int Retreat) Plan(MeasuredTable table,
-        Dictionary<MeasuredRowSpan, RowSpanProgress> progress, int start, double[] tops, double limit, bool freshStart,
+        Dictionary<MeasuredRowSpan, RowSpanProgress> progress, int start, double[] tops, double spanLead, double limit, bool freshStart,
         CancellationToken cancellation)
     {
         List<RowSpanPiece>? pieces = null;
@@ -209,7 +219,7 @@ internal static class TableRowSpans
             if (span.EndRow <= start || span.Row >= end || isFirst && isLast) continue;
             var mayRetreat = isFirst && (span.Row > start || !freshStart);
             if (mayRetreat && span.AvoidBreakInside) { Retreat(span.Row); continue; }
-            var top = isFirst ? tops[span.Row - start] : tops[0];
+            var top = isFirst ? tops[span.Row - start] : tops[0] - spanLead;
             var before = isFirst ? default : progress[span];
             var cell = span.Cell;
             var room = limit - top;

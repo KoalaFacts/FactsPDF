@@ -1360,7 +1360,7 @@ internal static class TextLayout
                             fit = TablePagination.FitRows(measured, cursor, rowSpans, affected, bottom - y - tableGap,
                                 freshSpace, first, true, cancellation);
                         }
-                        var (fragment, plan, pieces, progress) = fit;
+                        var (fragment, plan, pieces, progress, spanLead) = fit;
                         if (!progress)
                             throw new FactsPdfException("FPDF1302",
                                 "Table row, repeated header and required decoration cannot fit on a page.",
@@ -1580,6 +1580,7 @@ internal static class TextLayout
                             rowTop += slice.Height;
                         }
                         for (var h = 0; h < headerRows; h++) PlaceRow(measured.Rows[h], !first);
+                        rowTop += spanLead;
                         if (pieces is not null)
                             foreach (var piece in pieces)
                             {
