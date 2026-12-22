@@ -373,7 +373,9 @@ specified height in proportion to their height, else the last row if every row i
 
 A page break may fall between any two of the rows. The cell's box then reaches the end of the page and goes on
 at the top of the next one, without a border at the cut; its content starts at the top of the cell whatever its
-`vertical-align`, fills the page and continues on the next. `break-inside:avoid` on the cell or on the row it starts
+`vertical-align`, fills the page
+and continues on the next. A repeated `tfoot` that would cover this content goes to the end of the page.
+A break forced by `break-before` or `break-after` leaves the cell its own height and alignment. `break-inside:avoid` on the cell or on the row it starts
 in moves the break above that row when that gives the cell more room. A line that no longer fits on a page leaves room
 there, so the rest of a cut cell can need more height than its remaining rows have: the last of them then grows, where
 Chrome prints the text over the rows below. These cases fail `FPDF1302` rather than print something else:

@@ -49,10 +49,14 @@ internal sealed class MeasuredRowSpan(int row, int endRow, MeasuredTableCell cel
 internal readonly record struct RowSpanProgress(int NextUnit, double Consumed, bool ContentPlaced);
 
 /// <summary>One page fragment's part of a rowspan cell whose rows continue on another page. Tops are
-/// relative to the table fragment. Whole: all of the cell's content is in its first part.</summary>
+/// relative to the table fragment. ContentBottom: the bottom of its last line here. Whole: all of the cell's content
+/// is in its first part. Aligned: the cell keeps its full height and vertical alignment.</summary>
 internal sealed record RowSpanPiece(MeasuredRowSpan Span, double Top, double Height, int StartUnit, int EndUnit,
-    double ContentTop, bool IsFirst, bool IsLast, bool Whole)
+    double ContentTop, double ContentBottom, bool IsFirst, bool IsLast, bool Whole, bool Aligned)
 {
+    /// <summary>How far to move the measured content up: vertical-align has no effect in a cut cell.</summary>
+    internal double Shift => Aligned ? 0 : Span.Shift;
+
     internal RowSpanProgress Next(RowSpanProgress before)
         => new(EndUnit, before.Consumed + Height, before.ContentPlaced || Whole || EndUnit == Span.Cell.Units.Length);
 }
@@ -69,7 +73,8 @@ internal readonly record struct RowSpanPlan(List<RowSpanPiece>? Pieces, int Retr
 /// the heights of the non-empty rows without a specified height, else to the last row when every row is empty,
 /// else in proportion to all heights. Page breaks fall between any two rows, also inside a spanning cell. A
 /// cell that is cut loses its vertical alignment: its content starts at its top edge and continues
-/// line by line at the top of the next fragment, and its box reaches down to the end of the page.
+/// line by line at the top of the next fragment, and its box reaches down to the end of the page. A forced
+/// break leaves the cell its height and, when that fits on the page, its alignment.
 /// </remarks>
 internal static class TableRowSpans
 {
@@ -217,6 +222,7 @@ internal static class TableRowSpans
         var growRow = -1;
         var growBy = 0d;
         var end = start + tops.Length - 1;
+        var forced = end < table.BodyEnd && TablePagination.ForcedBreakAbove(table, end);
         foreach (var span in table.RowSpans!)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -274,7 +280,7 @@ internal static class TableRowSpans
                         "A cell with rowspan and overflow other than visible whose content must split across pages is not supported.", cell.SourceOffset);
                 }
             }
-            var height = room;
+            var height = forced ? Math.Min(room, span.Height - before.Consumed) : room;
             if (isLast)
             {
                 var needed = before.ContentPlaced ? 0 : occupied + cell.TerminalGap + cell.BottomEdge;
@@ -294,7 +300,8 @@ internal static class TableRowSpans
                 }
                 height = Math.Max(needed, span.Height - before.Consumed);
             }
-            (pieces ??= []).Add(new(span, top, Math.Max(0, height), from, to, contentTop, isFirst, isLast, whole));
+            (pieces ??= []).Add(new(span, top, Math.Max(0, height), from, to, contentTop, top + occupied, isFirst, isLast, whole,
+                forced && whole && height >= span.Height - Epsilon));
         }
         return retreat >= 0 ? new(null, retreat) : new(pieces, -1, growRow, growBy);
 

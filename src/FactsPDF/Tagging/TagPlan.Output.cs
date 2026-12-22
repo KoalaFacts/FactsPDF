@@ -309,7 +309,8 @@ internal sealed partial class TagPlan
         text.Append(" >>");
     }
 
-    // The rows a cell covers: no more than its row group has left (0 asks for all of them).
+    // The rows of the structure tree a cell covers: no more than its row group has left (0 asks for all of them),
+    // without the rows that have no content and so no element.
     private int RowSpan(int element)
     {
         if (structure.Attribute(element, "rowspan") is not { } value) return 1;
@@ -317,10 +318,14 @@ internal sealed partial class TagPlan
         var row = structure.Parent(element);
         if (span == 1 || row < 0) return 1;
         var group = structure.Parent(row);
-        var rows = 1;
+        var (covered, rows) = (1, 1);
         var end = group < 0 ? row : structure.End(group);
-        for (var sibling = structure.End(row); sibling < end && rows != span; sibling++)
-            if (structure.Parent(sibling) == group && structure.Role(sibling) == StructureRole.TR) rows++;
+        for (var sibling = structure.End(row); sibling < end && covered != span; sibling++)
+        {
+            if (structure.Parent(sibling) != group || structure.Role(sibling) != StructureRole.TR) continue;
+            covered++;
+            if (firstSeq[sibling * Facets] != Unused) rows++;
+        }
         return rows;
     }
 

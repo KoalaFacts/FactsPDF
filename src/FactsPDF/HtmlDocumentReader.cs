@@ -435,6 +435,7 @@ internal static class HtmlDocumentReader
         // The box of the open cell paragraph when it has padding; cell paragraphs have no other box.
         BoxStyle? currentPadding = null;
         TableMarkup? table = null;
+        List<int>? hiddenRows = options.Tagged ? [] : null;
         // The tables a nested table (a table in a cell of another) interrupts, innermost last, with the
         // block boxes that were open in the interrupted cell.
         Stack<(TableMarkup Table, int CellBlocks)>? outerTables = null;
@@ -1936,6 +1937,7 @@ internal static class HtmlDocumentReader
                 table = new(node)
                 {
                     CellPaddingHint = cellPaddingHint,
+                    HiddenRows = hiddenRows,
                     FosterHost = outerTables is null && !detached ? children : null,
                     FosterIndex = outerTables is null && !detached ? children.Count - 1 : 0,
                     FosterStyle = stack[^1].Style
@@ -1954,7 +1956,7 @@ internal static class HtmlDocumentReader
                 }
                 if (boxStyle.DisplayNone && name == "tr")
                 {
-                    table!.HiddenRow();
+                    table!.HiddenRow(token.Offset);
                     t = EndOfElement(tokens, t, name, null);
                     path.RemoveAt(path.Count - 1);
                     continue;
@@ -2218,7 +2220,11 @@ internal static class HtmlDocumentReader
         Flush();
         svg?.Resolve(tokens);
         result.Children.TakeChildren(children, 0);
-        if (options.Tagged) result.Structure = DocumentStructure.Build(tokens, cancellation);
+        if (options.Tagged)
+        {
+            result.Structure = DocumentStructure.Build(tokens, cancellation);
+            foreach (var row in hiddenRows!) result.Structure.RemoveRow(row);
+        }
         if (fragmentNames is not null) result.LinkTargets = LinkTargets.Resolve(fragmentNames, tokens, sheets.Dropped, cancellation);
         result.MediaPageArea = sheets.MediaAreaUsed;
         return result;

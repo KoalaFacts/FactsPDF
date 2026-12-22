@@ -186,7 +186,13 @@ internal sealed class TableMarkup(TableNode node)
 
     /// <summary>Records a td/th removed by display:none; the reader skips its subtree.</summary>
     internal void HiddenCell() => hiddenCells++;
-    internal void HiddenRow() => removedHiddenRows = true;
+    /// <summary>Where the start tags of the rows left out as display:none are collected, for the structure tree.</summary>
+    internal List<int>? HiddenRows { get; init; }
+    internal void HiddenRow(int offset)
+    {
+        removedHiddenRows = true;
+        HiddenRows?.Add(offset);
+    }
 
     internal void End(string name, int offset)
     {

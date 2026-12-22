@@ -1338,6 +1338,8 @@ internal static class TextLayout
                 var tableGap = Gap();
                 if (measured.Height > bottom - o.MarginTop + 0.000001 || rowBreaks)
                 {
+                    // Every fragment paints its own part of the table's box.
+                    if (measured.HasTableBox) measured.PaintBoxes.RemoveAt(0);
                     var headerRows = measured.HeaderRows;
                     var bodyEnd = measured.BodyEnd;
                     var rowIndex = headerRows;
@@ -1360,7 +1362,7 @@ internal static class TextLayout
                             fit = TablePagination.FitRows(measured, cursor, rowSpans, affected, bottom - y - tableGap,
                                 freshSpace, first, true, cancellation);
                         }
-                        var (fragment, plan, pieces, progress, spanLead) = fit;
+                        var (fragment, plan, pieces, progress, spanLead, footerGap) = fit;
                         if (!progress)
                             throw new FactsPdfException("FPDF1302",
                                 "Table row, repeated header and required decoration cannot fit on a page.",
@@ -1419,7 +1421,7 @@ internal static class TextLayout
                                     if (cuts?.Find(cut => cut.Span.OwnClip == j) is { } clipped)
                                         clip = clip with { Height = Math.Max(0, clipped.Height - clipped.Span.Cell.BoxStyle.BorderTop.EffectiveWidth) };
                                     clips.Add(FlexLayout.ShiftClip(clip, table.X,
-                                        rowTop - row.Top - (TableRowSpans.CutAt(cuts, RowSpanContent.Clips, j)?.Span.Shift ?? 0), clampTop: false,
+                                        rowTop - row.Top - (TableRowSpans.CutAt(cuts, RowSpanContent.Clips, j)?.Shift ?? 0), clampTop: false,
                                         pages[^1].Runs.Count - row.RunStart - TableRowSpans.LeftOut(cuts, RowSpanContent.Runs, clip.RunStart),
                                         pages[^1].Discs.Count - rowClips.DiscStart,
                                         pages[^1].Images.Count - row.ImageStart - TableRowSpans.LeftOut(cuts, RowSpanContent.Images, clip.ImageStart),
@@ -1434,7 +1436,7 @@ internal static class TextLayout
                                 if (cut is { Whole: false }) continue;
                                 var run = measured.Runs[j];
                                 pages[^1].Runs.Add(run with { X = table.X + run.X,
-                                    Baseline = o.PageHeight - rowTop + row.Top + run.Baseline + (cut?.Span.Shift ?? 0) });
+                                    Baseline = o.PageHeight - rowTop + row.Top + run.Baseline + (cut?.Shift ?? 0) });
                             }
                             for (var j = row.BoxStart; j < row.BoxStart + row.BoxCount; j++)
                             {
@@ -1445,9 +1447,9 @@ internal static class TextLayout
                                 {
                                     var cut = TableRowSpans.CutAt(cuts, RowSpanContent.ImageBoxes, j);
                                     if (cut is { Whole: false }) continue;
-                                    if (cut is not null) box = box with { Top = box.Top - cut.Span.Shift };
+                                    if (cut is not null) box = box with { Top = box.Top - cut.Shift };
                                     else if (cuts.Find(cut => cut.Span.BoxIndex == j) is { } own)
-                                        box = box with { Height = own.Height, IsLastFragment = false };
+                                        box = box with { Height = own.Height, IsLastFragment = own.Aligned };
                                 }
                                 if (clipTop && box.Top < row.Top)
                                 {
@@ -1467,7 +1469,7 @@ internal static class TextLayout
                                 if (cut is { Whole: false }) continue;
                                 var cellImage = measured.Images[j];
                                 pages[^1].Images.Add(cellImage with { X = table.X + cellImage.X,
-                                    Top = rowTop + cellImage.Top - row.Top - (cut?.Span.Shift ?? 0) });
+                                    Top = rowTop + cellImage.Top - row.Top - (cut?.Shift ?? 0) });
                             }
                             // List markers of cells with lists: the discs whose centre lies in this row.
                             if (measured.Discs is { } tableDiscs)
@@ -1483,11 +1485,11 @@ internal static class TextLayout
                                     if (repeat) ChargeDisplayCommands(1, row.SourceOffset);
                                     pages[^1].Discs.Add(disc with { X = table.X + disc.X,
                                         Y = o.PageHeight - rowTop + row.Top + disc.Y
-                                            + (TableRowSpans.CutAt(cuts, RowSpanContent.Discs, discIndex)?.Span.Shift ?? 0) });
+                                            + (TableRowSpans.CutAt(cuts, RowSpanContent.Discs, discIndex)?.Shift ?? 0) });
                                 }
                             if (cuts is not null)
                                 foreach (var cut in cuts)
-                                    if (!cut.Whole) PlaceUnits(cut.Span.Cell, cut.StartUnit, cut.EndUnit, rowTop + cut.ContentTop, 0, cut.Span.Shift);
+                                    if (!cut.Whole) PlaceUnits(cut.Span.Cell, cut.StartUnit, cut.EndUnit, rowTop + cut.ContentTop, 0, cut.Shift);
                             rowTop += row.Height;
                         }
                         // The rest of a rowspan cell that an earlier page cut.
@@ -1608,6 +1610,7 @@ internal static class TextLayout
                         }
                         // The repeated footer closes every fragment; its measured commands pay for the
                         // last placement, the earlier ones are charged here.
+                        rowTop += footerGap;
                         for (var f = bodyEnd; f < measured.Rows.Count; f++) PlaceRow(measured.Rows[f], !last);
                         if (last && captionBelow > 0)
                         {

@@ -150,6 +150,18 @@ public sealed class TableRowSpanTests
         Assert.That(Boxes(pages[1]).Take(2).Select(b => b.Item2), Is.EqualTo(new[] { 0d, 6d }));
     }
 
+    [Test]
+    public void AForcedBreakInsideTheCellLeavesItsBoxAndDropsTheSpacing()
+    {
+        var pages = Layout("<tr><td rowspan='3'>P</td><td>R0</td></tr><tr style='break-before:page'><td>R1</td></tr><tr><td>R2</td></tr>",
+            "table{border-spacing:0 6pt}");
+        Assert.That(pages, Has.Count.EqualTo(2));
+        Assert.That(Boxes(pages[0]).Select(b => (b.Item2, b.Item4)), Is.EqualTo(new[] { (6d, 42d), (6d, 10d) }));
+        Assert.That(pages[0].Runs.Single(r => r.Text == "R0").Baseline - pages[0].Runs.Single(r => r.Text == "P").Baseline,
+            Is.EqualTo(16).Within(.001), "The cell stays centred.");
+        Assert.That(Boxes(pages[1]).Select(b => (b.Item2, b.Item4)), Is.EqualTo(new[] { (0d, 10d), (16d, 10d) }));
+    }
+
     [TestCase("")][TestCase("border-collapse:collapse")]
     public void TheRestOfACutCellMakesItsLastRowTallerInsteadOfOverprinting(string css)
     {
@@ -161,6 +173,27 @@ public sealed class TableRowSpanTests
         Assert.That(Boxes(pages[1])[0], Is.EqualTo((0d, 0d, 100d, 60d)));
         Assert.That(Boxes(pages[1]).Where(b => b.Item2 < 60).Max(b => b.Item2 + b.Item4), Is.EqualTo(60));
         Assert.That(Boxes(pages[1]), Does.Contain((0d, 60d, 100d, 10d)));
+    }
+
+    // Text of the cell beside the free space, the start of a row Chrome would split there, and neither.
+    [TestCase(8, "R1<br>R2<br>R3", 90)]
+    [TestCase(1, "R1<br>R2<br>R3<br>R4", 90)]
+    [TestCase(1, "R1<br>R2", 80, 7)]
+    public void ARepeatedFooterStaysClearOfACutCell(int lines, string next, double footerTop, int rowsAbove = 6)
+    {
+        var above = string.Concat(Enumerable.Range(0, rowsAbove).Select(i => $"<tr><td>S{i}</td><td>T{i}</td></tr>"));
+        var pages = Layout("<tbody>" + above + $"<tr><td rowspan='3' style='vertical-align:top'>{Lines("P", lines)}</td><td>R0</td></tr><tr><td>{next}</td></tr>{Rows(1, 9)}</tbody>"
+            + "<tfoot><tr><td>F</td><td>G</td></tr></tfoot>");
+        Assert.That(pages, Has.Count.EqualTo(2));
+        Assert.That(Boxes(pages[0]), Does.Contain((0d, footerTop, 100d, 10d)));
+        Assert.That(Texts(pages[1]), Does.Contain("F"));
+    }
+
+    [Test]
+    public void AForcedBreakInAShortTableWithABorderKeepsEveryCellBox()
+    {
+        var pages = Layout("<tr><td>A</td><td>B</td></tr><tr style='break-before:page'><td>C</td><td>D</td></tr>", "table{border:2pt solid #f00}");
+        Assert.That(pages.Select(p => p.PaintBoxes.Count), Is.EqualTo(new[] { 3, 3 }), "The table's box and two cells.");
     }
 
     [Test]

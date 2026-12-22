@@ -39,6 +39,8 @@ internal sealed record MeasuredTable(double Width, double Height,
     /// <summary>With <see cref="RowSpans"/>, where in each row's paint boxes those of its cells' content start,
     /// after the cell boxes and collapsed lines.</summary>
     internal int[]? ContentBoxStarts { get; init; }
+    /// <summary>The first paint box is the whole table's, which the box ranges of the rows do not count.</summary>
+    internal bool HasTableBox { get; init; }
     /// <summary>The first row after the header rows.</summary>
     internal int BodyStart => HeaderRows;
     /// <summary>The end of the rows paginated as body rows (the repeating footer rows follow).</summary>
@@ -839,10 +841,11 @@ internal static class TableLayout
             SourceOffset: table.SourceOffset);
         // Preserve the E1 command order and bytes for every short table.
         // Long tables charge their actual sliced decorations during placement.
-        if (outerHeight + captionBelow.Height <= usableHeight + 0.000001)
+        var hasTableBox = outerHeight + captionBelow.Height <= usableHeight + 0.000001 && tableBox.CommandCount > 0;
+        if (hasTableBox)
         {
             charge(tableBox.CommandCount, table.SourceOffset);
-            if (tableBox.CommandCount > 0) boxes.Insert(0, tableBox);
+            boxes.Insert(0, tableBox);
         }
         Dictionary<MeasuredTableRow, TableRowClips>? clipsByRow = null;
         if (rowClips is not null)
@@ -856,7 +859,7 @@ internal static class TableLayout
             CaptionHeight = caption.Height, CaptionRunCount = caption.RunCount, CaptionBoxCount = caption.BoxCount,
             CaptionBelowHeight = below,
             CollapsedLines = collapsedLines, Discs = discs, Clips = clips, RowClips = clipsByRow, Spacing = spacingY, HeaderRows = headerRows, FooterRows = footerRows,
-            RowSpans = rowSpans, ContentBoxStarts = contentBoxStarts
+            RowSpans = rowSpans, ContentBoxStarts = contentBoxStarts, HasTableBox = hasTableBox
         };
     }
 

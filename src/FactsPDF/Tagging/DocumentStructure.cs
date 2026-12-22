@@ -74,6 +74,13 @@ internal sealed class DocumentStructure
         return -1;
     }
 
+    /// <summary>Leaves a display:none row out: no cell spans it.</summary>
+    internal void RemoveRow(int sourceOffset)
+    {
+        var element = Find(sourceOffset);
+        if (element >= 0) roles[element] = StructureRole.None;
+    }
+
     /// <summary>The structural holder of the element at a glyph's source offset: -1 for none.</summary>
     internal int HolderAt(int sourceOffset)
     {

@@ -96,11 +96,13 @@ public sealed partial class TaggedPdfTests
     [Test]
     public void CellsCarryTheRowsTheyReallyCover()
     {
-        var pdf = Tagged(Html("<table><tbody><tr><td rowspan=\"0\">A</td><td>B</td></tr><tr><td rowspan=\"9\">A</td></tr><tr></tr></tbody>" +
-            "<tbody><tr><td rowspan=\"5\">A</td><td>B</td></tr></tbody></table>"));
-        Assert.That(pdf.Text, Does.Contain("/A << /O /Table /RowSpan 3 >>"));
-        Assert.That(pdf.Text, Does.Contain("/A << /O /Table /RowSpan 2 >>"));
-        Assert.That(System.Text.RegularExpressions.Regex.Matches(pdf.Text, "/RowSpan"), Has.Count.EqualTo(2));
+        const string hidden = "<tr style=\"display:none\"><td>A</td></tr>";
+        string Group(string span, string rows) => $"<tbody><tr><td rowspan=\"{span}\">A</td><td>B</td></tr>{rows}</tbody>";
+        // To the end of the group without the empty last row; two rows around a hidden one; no more than its group.
+        var pdf = Tagged(Html("<table>" + Group("0", "<tr><td>B</td></tr><tr><td>B</td></tr><tr></tr>")
+            + Group("2", hidden + "<tr><td>B</td></tr><tr><td>A</td><td>B</td></tr>") + Group("5", "") + "</table>"));
+        Assert.That(System.Text.RegularExpressions.Regex.Matches(pdf.Text, "/A << /O /Table /RowSpan (\\d) >>").Select(m => m.Groups[1].Value),
+            Is.EquivalentTo(new[] { "3", "2" }));
     }
 
     [Test]
