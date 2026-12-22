@@ -6,18 +6,27 @@ import { Store } from '../compat-render/store.ts';
 import { loadEnvironment } from '../compat-render/environment.ts';
 import { encodePng } from '../compat-render/png.ts';
 import { inspectPdf } from './pdf.ts';
-import { strictPixelDiff } from './visual.ts';
+import { TARGET_RATE, rateReport } from './rate.ts';
+import { comparatorSha256, isVisibleDefect, pageDefects } from './visual.ts';
 import {
+  POSITION_TOLERANCE_PT,
+  REVIEW_POLICY,
   assertManifest,
+  assertReviewLedger,
   isPdfHeader,
+  largestLineOffset,
+  pdfContentSha256,
   preservesSourceTokens,
   normalizeLine,
   normalizeText,
   sha256,
   sha256File,
+  slantDifference,
   sourceVisibleText,
+  withReferenceStyle,
   type CaseSpec,
   type DocumentResult,
+  type DocumentStatus,
   type HumanReview,
   type Manifest,
   type ReviewLedger,
@@ -44,9 +53,19 @@ const reviewsPath = resolve(corpusDir, 'reviews.json');
 const reviewLedger: ReviewLedger = existsSync(reviewsPath)
   ? JSON.parse(readFileSync(reviewsPath, 'utf8'))
   : { schemaVersion: 1, reviews: {} };
+assertReviewLedger(reviewLedger);
 const calibrationPath = resolve(root, 'artifacts/real-validation/calibration.json');
 const calibration = existsSync(calibrationPath) ? JSON.parse(readFileSync(calibrationPath, 'utf8')) : null;
 const compatPackage = JSON.parse(readFileSync(resolve(root, 'tools/compat-render/package.json'), 'utf8'));
+
+const RASTER_BATCH = 8;
+const FAILED_DOCUMENT_SAMPLE = 6;
+
+/** Every page when the picture decides the verdict, otherwise an even sample as evidence. */
+function pagesToCompare(shared: number, all: boolean): number[] {
+  if (all || shared <= FAILED_DOCUMENT_SAMPLE) return Array.from({ length: shared }, (_, index) => index + 1);
+  return Array.from({ length: FAILED_DOCUMENT_SAMPLE }, (_, index) => 1 + Math.round(index * (shared - 1) / (FAILED_DOCUMENT_SAMPLE - 1)));
+}
 
 function clean(text: string | null | undefined, limit = 3000): string {
   const value = (text ?? '').trim();
@@ -122,7 +141,7 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     return `@font-face { font-family: "${family}"; src: url("rw-font-${index}.ttf") format("truetype"); font-weight: ${face.weight ?? 400}; font-style: ${face.style ?? 'normal'}; }`;
   }).join('\n');
   const referenceStyle = `<style id="realworld-reference-only">\n${wrapperFonts}\n${spec.referenceCss ?? ''}\n* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n</style>`;
-  const chromeHtml = source.includes('</head>') ? source.replace('</head>', `${referenceStyle}</head>`) : `${referenceStyle}${source}`;
+  const chromeHtml = withReferenceStyle(source, referenceStyle);
   writeFileSync(resolve(caseOut, 'chrome-input.html'), chromeHtml);
   const resources = [
     ...faces.map((face, index) => ({ kind: 'font' as const, name: `rw-font-${index}.ttf`, path: casePath(face.path) })),
@@ -152,11 +171,10 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
 
   if (cliOk) {
     try {
-      // Chrome's own default paper is US Letter, while the CLI defaults to A4 with 36pt margins.
-      // Documents that declare @page keep their CSS page geometry; all others print on the CLI default.
-      const chromePdf = await chromium.print(chromeHtml, resources, /@page\b/i.test(chromeHtml)
-        ? undefined
-        : { printOptions: { ...PRINT_OPTIONS, width: '8.2581in', height: '11.6929in', margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' } } });
+      // Chrome's own default is US Letter without margins, while the CLI defaults to A4 with 36pt margins.
+      // CSS page geometry still wins, so an @page rule with only a size or only a margin gets the rest from here.
+      const chromePdf = await chromium.print(chromeHtml, resources,
+        { printOptions: { ...PRINT_OPTIONS, width: '8.2581in', height: '11.6929in', margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' } } });
       if (!chromePdf) throw new Error('Chromium print returned no PDF.');
       writeFileSync(chromePdfPath, chromePdf);
       chromePdfBytes = new Uint8Array(chromePdf);
@@ -169,9 +187,11 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
 
   const factsNorm = factsInspection ? normalizeText(factsInspection.fullText) : '';
   const chromeNorm = chromeInspection ? normalizeText(chromeInspection.fullText) : '';
-  const textMatchesSource = Boolean(factsInspection) && preservesSourceTokens(expectedSource, factsInspection.fullText);
   const textMatchesChrome = Boolean(factsInspection && chromeInspection) && factsNorm === chromeNorm;
-  const chromeReferenceTextMatchesSource = Boolean(chromeInspection) && preservesSourceTokens(expectedSource, chromeInspection.fullText);
+  const chromeReferenceTextMatchesSource = Boolean(chromeInspection) && preservesSourceTokens(expectedSource, chromeInspection!.fullText);
+  // Words that Chrome does not print either (clipped slide text, for example) are not a FactsPDF failure.
+  const textMatchesSource = Boolean(factsInspection)
+    && (preservesSourceTokens(expectedSource, factsInspection!.fullText) || (Boolean(chromeInspection) && !chromeReferenceTextMatchesSource));
   const pageCountEqual = Boolean(factsInspection && chromeInspection && factsInspection.pages === chromeInspection.pages);
   let lineBreaksEqual = pageCountEqual;
   let lineDifference: DocumentResult['lineDifference'] = null;
@@ -197,6 +217,12 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     }
   }
 
+  const lineOffset = lineBreaksEqual ? largestLineOffset(factsInspection!.pageData, chromeInspection!.pageData) : null;
+  const linePositionsEqual = lineBreaksEqual && (lineOffset === null || lineOffset.offset <= POSITION_TOLERANCE_PT);
+
+  const slant = lineBreaksEqual ? slantDifference(factsInspection!.pageData, chromeInspection!.pageData) : null;
+  const italicsEqual = lineBreaksEqual && slant === null;
+
   const orderedPatternMatches: DocumentResult['orderedPatternMatches'] = [];
   let orderedPatternsMatched = true;
   if (factsInspection) {
@@ -216,53 +242,39 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     orderedPatternsMatched = false;
   }
 
+  const contentChecksPass = cliOk && !error && pageCountEqual && textMatchesSource && textMatchesChrome
+    && lineBreaksEqual && linePositionsEqual && italicsEqual && orderedPatternsMatched;
   const visualPages: VisualPageMetric[] = [];
-  if (factsPdfBytes && chromePdfBytes) {
+  let pagesLookEqual = false;
+  if (factsPdfBytes && chromePdfBytes && factsInspection && chromeInspection) {
+    const pages = pagesToCompare(Math.min(factsInspection.pages, chromeInspection.pages), contentChecksPass);
     try {
-      const sharedPages = Math.min(factsInspection?.pages ?? 0, chromeInspection?.pages ?? 0);
-      // Rasterizing every page of a real 100+ page filing exhausts the review buffer. Text, page count
-      // and line checks still cover every page; visual evidence is sampled evenly for huge documents.
-      const sampledPages = sharedPages > 8
-        ? [...new Set(Array.from({ length: 6 }, (_, index) => 1 + Math.round(index * (sharedPages - 1) / 5)))]
-        : sharedPages > 0 ? Array.from({ length: sharedPages }, (_, index) => index + 1) : undefined;
-      const factsRasters = await chromium.raster(Buffer.from(factsPdfBytes), sampledPages);
-      const chromeRasters = await chromium.raster(Buffer.from(chromePdfBytes), sampledPages);
       mkdirSync(resolve(caseOut, 'factspdf-pages'), { recursive: true });
       mkdirSync(resolve(caseOut, 'chrome-pages'), { recursive: true });
-      for (let i = 0; i < factsRasters.length; i++) {
-        const page = sampledPages?.[i] ?? i + 1;
-        const name = `factspdf-pages/page-${String(page).padStart(2, '0')}.png`;
-        factsPngs.push(name);
-        writeFileSync(resolve(caseOut, name), encodePng(factsRasters[i]));
+      for (let start = 0; start < pages.length; start += RASTER_BATCH) {
+        const batch = pages.slice(start, start + RASTER_BATCH);
+        const factsRasters = await chromium.raster(Buffer.from(factsPdfBytes), batch);
+        const chromeRasters = await chromium.raster(Buffer.from(chromePdfBytes), batch);
+        batch.forEach((page, index) => {
+          const file = `page-${String(page).padStart(3, '0')}.png`;
+          factsPngs.push(`factspdf-pages/${file}`);
+          chromePngs.push(`chrome-pages/${file}`);
+          writeFileSync(resolve(caseOut, `factspdf-pages/${file}`), encodePng(factsRasters[index]));
+          writeFileSync(resolve(caseOut, `chrome-pages/${file}`), encodePng(chromeRasters[index]));
+          visualPages.push({ page, ...pageDefects(chromeRasters[index], factsRasters[index]) });
+        });
       }
-      for (let i = 0; i < chromeRasters.length; i++) {
-        const page = sampledPages?.[i] ?? i + 1;
-        const name = `chrome-pages/page-${String(page).padStart(2, '0')}.png`;
-        chromePngs.push(name);
-        writeFileSync(resolve(caseOut, name), encodePng(chromeRasters[i]));
-      }
-      for (let i = 0; i < Math.min(factsRasters.length, chromeRasters.length); i++) {
-        visualPages.push({ page: sampledPages?.[i] ?? i + 1, ...strictPixelDiff(chromeRasters[i], factsRasters[i]) });
-      }
+      pagesLookEqual = pageCountEqual && !visualPages.some(isVisibleDefect);
     } catch (failure) {
-      // Visual rasters are diagnostic evidence; a raster-budget limit must not invalidate PDF/text checks.
-      factsPngs.length = 0;
-      chromePngs.length = 0;
+      error = `${error ? error + ' ' : ''}Page comparison failed: ${failure instanceof Error ? failure.message : String(failure)}`;
     }
   }
-  const visualTotal = visualPages.reduce((sum, page) => sum + page.totalPixels, 0);
-  const visualDifferent = visualPages.reduce((sum, page) => sum + page.differentPixels, 0);
-  const visualAggregatePct = visualTotal > 0 ? visualDifferent / visualTotal : null;
-  const visualMaxPct = visualPages.length > 0 ? Math.max(...visualPages.map((page) => page.differentPct)) : null;
-  const visualMeanAbs = visualPages.length > 0 ? visualPages.reduce((sum, page) => sum + page.meanAbsChannelDelta, 0) / visualPages.length : null;
 
-  const factsPdfSha256 = factsPdfBytes ? sha256(factsPdfBytes) : null;
-  const chromePdfSha256 = chromePdfBytes ? sha256(chromePdfBytes) : null;
-  const review = (reviewLedger.reviews[spec.id] ?? []).find((entry) =>
-    entry.sourceSha256 === sourceSha256 && entry.factsPdfSha256 === factsPdfSha256 && entry.chromePdfSha256 === chromePdfSha256) ?? null;
-  const humanReview: HumanReview | null = review && review.verdict === 'pass' ? review : null;
-  if (review && review.verdict === 'fail') error = `${error ? error + ' ' : ''}Human review failed: ${review.notes}`;
-
+  const factsPdfSha256 = factsPdfBytes ? pdfContentSha256(factsPdfBytes) : null;
+  const chromePdfSha256 = chromePdfBytes ? pdfContentSha256(chromePdfBytes) : null;
+  const matchingReviews = (reviewLedger.reviews[spec.id] ?? []).filter((entry) =>
+    entry.sourceSha256 === sourceSha256 && entry.factsPdfSha256 === factsPdfSha256 && entry.chromePdfSha256 === chromePdfSha256);
+  const humanReview: HumanReview | null = matchingReviews.find((entry) => entry.verdict === 'fail') ?? matchingReviews[0] ?? null;
   const checks: DocumentResult['checks'] = {
     cli: cliOk,
     factsPdfValid: Boolean(factsInspection),
@@ -272,11 +284,12 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     textMatchesChrome,
     chromeReferenceTextMatchesSource,
     lineBreaksEqual,
+    linePositionsEqual,
+    italicsEqual,
     orderedPatternsMatched,
-    humanReview: Boolean(humanReview),
+    pagesLookEqual,
   };
-  const machineChecks = [checks.cli, checks.factsPdfValid, checks.chromeReference, checks.pageCountEqual, checks.textMatchesSource, checks.textMatchesChrome, checks.lineBreaksEqual, checks.orderedPatternsMatched];
-  const machinePass = machineChecks.every(Boolean) && !error;
+  const machinePass = contentChecksPass && pagesLookEqual && !error;
   const failureReasons: string[] = [];
   if (!checks.cli) failureReasons.push(cliCode ? `CLI refused with ${cliCode}` : `CLI exited ${cliExitCode}`);
   else {
@@ -286,16 +299,16 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     if (factsInspection && !checks.textMatchesSource) failureReasons.push('searchable text is missing words or numbers from the source');
     if (factsInspection && chromeInspection && !checks.textMatchesChrome) failureReasons.push('searchable text differs from Chrome reference');
     if (!checks.lineBreaksEqual) failureReasons.push('line breaking differs from Chrome reference');
+    else if (!checks.linePositionsEqual) failureReasons.push(`page ${lineOffset!.page}: a line is ${lineOffset!.offset.toFixed(2)}pt from its place in Chrome`);
+    if (slant) failureReasons.push(`page ${slant.page}: italic text differs in "${clean(slant.text, 60)}"`);
+    const defective = visualPages.filter(isVisibleDefect).map((page) => page.page);
+    if (defective.length > 0) failureReasons.push(`visible differences on ${defective.length} of ${visualPages.length} compared pages (first: page ${defective[0]})`);
     if (!checks.orderedPatternsMatched) failureReasons.push('required ordered content patterns are missing');
   }
   if (humanReview?.verdict === 'fail') failureReasons.push(`human review failed: ${humanReview.notes}`);
   if (error) failureReasons.push(error);
 
-  let status: DocumentResult['status'];
-  if (!cliOk) status = cliCode ? 'refused' : 'failed';
-  else if (!machinePass) status = 'failed';
-  else if (humanReview) status = 'passed';
-  else status = 'needs-human-review';
+  const status: DocumentStatus = !cliOk && cliCode ? 'refused' : machinePass && humanReview?.verdict !== 'fail' ? 'passed' : 'failed';
 
   return {
     case: spec,
@@ -319,12 +332,8 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     sourceTextLength: expectedNorm.length,
     orderedPatternMatches,
     lineDifference,
-    visual: {
-      aggregateDifferentPct: visualAggregatePct,
-      maxPageDifferentPct: visualMaxPct,
-      meanAbsChannelDelta: visualMeanAbs,
-      pages: visualPages,
-    },
+    largestLineOffset: lineOffset,
+    visual: { pages: visualPages },
     humanReview,
     evidence: {
       factsPdf: factsPdfBytes ? 'factspdf.pdf' : null,
@@ -345,17 +354,17 @@ await chromium.close();
 
 const counts = {
   passed: results.filter((r) => r.status === 'passed').length,
-  needsHumanReview: results.filter((r) => r.status === 'needs-human-review').length,
   failed: results.filter((r) => r.status === 'failed').length,
   refused: results.filter((r) => r.status === 'refused').length,
 };
-const evaluated = results.length;
-const machinePassed = results.filter((r) => r.machinePass).length;
-const fullyReviewed = results.every((r) => r.humanReview !== null || !r.machinePass);
-const passRate = evaluated > 0 ? counts.passed / evaluated : null;
+const calibrated = calibration?.allPassed === true && calibration.policy === REVIEW_POLICY && calibration.comparatorSha256 === comparatorSha256();
+const rate = rateReport(
+  results.map((r) => ({ id: r.case.id, split: r.case.split, machinePass: r.machinePass, status: r.status, review: r.humanReview?.verdict ?? null })),
+  { kind: manifest.kind, calibrated, fullCorpus: selected.length === manifest.cases.length },
+);
 const report = {
-  schemaVersion: 1,
-  policy: 'real-world-visual-v1',
+  schemaVersion: 2,
+  policy: REVIEW_POLICY,
   generatedAt: new Date().toISOString(),
   corpus: {
     path: relative(root, corpusPath).replaceAll('\\', '/'),
@@ -377,35 +386,28 @@ const report = {
     node: process.version,
     cli: relative(root, cliPath!).replaceAll('\\', '/'),
     cliSha256: sha256File(cliPath!),
-    calibrationAllPassed: calibration?.allPassed ?? false,
+    calibrated,
   },
-  summary: {
-    documents: evaluated,
-    counts,
-    machinePassed,
-    machinePassRate: evaluated > 0 ? machinePassed / evaluated : null,
-    passedWithHumanReview: counts.passed,
-    passedRate: passRate,
-    rateMeaningful: manifest.kind !== 'seed-regression' && fullyReviewed && counts.passed > 0,
-  },
+  summary: { documents: results.length, converted: results.filter((r) => r.checks.cli).length, counts, rate },
   results,
 };
 writeFileSync(resolve(outDir, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 
+const percent = (value: number | null | undefined): string => value === null || value === undefined ? '—' : `${(value * 100).toFixed(1)}%`;
 const rows = results.map((r) => {
-  const badge = r.status === 'passed' ? 'PASS' : r.status === 'needs-human-review' ? 'REVIEW' : r.status === 'refused' ? 'REFUSED' : 'FAIL';
+  const badge = r.status === 'passed' ? 'PASS' : r.status === 'refused' ? 'REFUSED' : 'FAIL';
   const reasons = r.failureReasons.length ? r.failureReasons.map(escapeHtml).join('<br>') : '—';
   const pagePairs = r.evidence.chromePages.map((chrome, index) => {
     const facts = r.evidence.factsPages[index];
-    return `<div class="pages"><figure><figcaption>Chrome page ${index + 1}</figcaption><img src="cases/${escapeHtml(r.case.id)}/${escapeHtml(chrome)}"></figure><figure><figcaption>FactsPDF page ${index + 1}</figcaption><img src="cases/${escapeHtml(r.case.id)}/${facts ? escapeHtml(facts) : ''}"></figure></div>`;
+    return `<div class="pages"><figure><figcaption>Chrome ${escapeHtml(chrome.slice(13, -4))}</figcaption><img loading="lazy" src="cases/${escapeHtml(r.case.id)}/${escapeHtml(chrome)}"></figure><figure><figcaption>FactsPDF ${escapeHtml(chrome.slice(13, -4))}</figcaption><img loading="lazy" src="cases/${escapeHtml(r.case.id)}/${facts ? escapeHtml(facts) : ''}"></figure></div>`;
   }).join('\n');
   return `<section class="case ${r.status}"><h2>${badge} · ${escapeHtml(r.case.id)} — ${escapeHtml(r.case.title)}</h2>
 <p><strong>Category:</strong> ${escapeHtml(r.case.category)} · <strong>Split:</strong> ${escapeHtml(r.case.split)}</p>
 <p>${escapeHtml(r.case.description)}</p>
 <p><strong>Pages:</strong> FactsPDF ${r.factsPages ?? '—'} / Chrome ${r.chromePages ?? '—'} · <strong>PDF size:</strong> FactsPDF ${r.factsPdfBytes ?? '—'} B / Chrome ${r.chromePdfBytes ?? '—'} B · <strong>Visible text:</strong> source ${r.sourceTextLength} / FactsPDF ${r.factsTextLength ?? '—'} / Chrome ${r.chromeTextLength ?? '—'} non-whitespace characters</p>
-<p><strong>Visual diagnostic:</strong> ${r.visual.aggregateDifferentPct === null ? '—' : (r.visual.aggregateDifferentPct * 100).toFixed(2) + '% aggregate; max page ' + ((r.visual.maxPageDifferentPct ?? 0) * 100).toFixed(2) + '%'} (strict colour tolerance 8, no spatial tolerance; not a standalone pass gate)</p>
+<p><strong>Pages compared:</strong> ${r.visual.pages.length} · <strong>with visible differences:</strong> ${r.visual.pages.filter(isVisibleDefect).map((page) => page.page).join(', ') || 'none'} · <strong>largest line move:</strong> ${r.largestLineOffset ? r.largestLineOffset.offset.toFixed(2) + 'pt' : '—'}</p>
 <p><strong>Failure reasons:</strong> ${reasons}</p>
-<p><strong>Human review:</strong> ${r.humanReview ? `PASS by ${escapeHtml(r.humanReview.reviewer)} on ${escapeHtml(r.humanReview.date)}` : 'pending / not recorded'}</p>
+<p><strong>Human review:</strong> ${r.humanReview ? `${r.humanReview.verdict.toUpperCase()} by ${escapeHtml(r.humanReview.reviewer)} on ${escapeHtml(r.humanReview.date)}` : 'none recorded'}</p>
 <details><summary>Checks</summary><pre>${escapeHtml(JSON.stringify(r.checks, null, 2))}</pre></details>
 ${r.lineDifference ? `<details open><summary>First line-break difference (page ${r.lineDifference.page}, line ${r.lineDifference.lineIndex + 1})</summary><p><strong>FactsPDF:</strong> ${escapeHtml(r.lineDifference.factsLine ?? '(missing)')}</p><p><strong>Chrome:</strong> ${escapeHtml(r.lineDifference.chromeLine ?? '(missing)')}</p></details>` : ''}
 <details><summary>Page evidence</summary>${pagePairs}</details></section>`;
@@ -414,12 +416,12 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><title>FactsPDF r
 body{font:14px/1.5 system-ui,sans-serif;max-width:1200px;margin:24px auto;padding:0 20px;color:#172033}
 h1{margin-bottom:4px}.notice{background:#fff4d6;border:1px solid #d9a400;padding:12px;border-radius:6px}
 .summary{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.card{border:1px solid #cbd5e1;border-radius:8px;padding:12px 18px;min-width:130px}
-.case{border:1px solid #cbd5e1;border-radius:8px;padding:16px;margin:18px 0}.case.passed{border-left:6px solid #15803d}.case.failed,.case.refused{border-left:6px solid #b91c1c}.case.needs-human-review{border-left:6px solid #b45309}
+.case{border:1px solid #cbd5e1;border-radius:8px;padding:16px;margin:18px 0}.case.passed{border-left:6px solid #15803d}.case.failed,.case.refused{border-left:6px solid #b91c1c}
 .pages{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}figure{margin:0}img{max-width:100%;border:1px solid #94a3b8}pre{white-space:pre-wrap;background:#f8fafc;padding:10px;overflow:auto}
 </style></head><body><h1>FactsPDF real-world document validation</h1>
 <p>${escapeHtml(manifest.name)} · ${escapeHtml(manifest.kind)} · generated ${escapeHtml(report.generatedAt)}</p>
-<div class="notice">${escapeHtml(report.corpus.note)}${(report.corpus.representative || report.corpus.publicRealSample) && !report.summary.rateMeaningful ? ' A pass rate is not published until every machine-passing document has a matching independent human review.' : ''}</div>
-<div class="summary"><div class="card"><strong>${counts.passed}</strong><br>passed (human review)</div><div class="card"><strong>${counts.needsHumanReview}</strong><br>machine pass · review pending</div><div class="card"><strong>${counts.failed}</strong><br>failed</div><div class="card"><strong>${counts.refused}</strong><br>refused</div><div class="card"><strong>${evaluated}</strong><br>documents</div></div>
+<div class="notice">${escapeHtml(report.corpus.note)}${rate.targetProven ? '' : ` The ${TARGET_RATE * 100}% target is not proven: ${escapeHtml(rate.notProvenBecause.join('; '))}.`}</div>
+<div class="summary"><div class="card"><strong>${rate.passed} / ${rate.documents}</strong><br>rendered like Chrome (${rate.scope})</div><div class="card"><strong>${percent(rate.rate)}</strong><br>rate; 95% range ${percent(rate.interval95?.low)}–${percent(rate.interval95?.high)}</div><div class="card"><strong>${counts.failed}</strong><br>failed</div><div class="card"><strong>${counts.refused}</strong><br>refused</div><div class="card"><strong>${rate.audit.reviewed} / ${rate.audit.sample.length}</strong><br>audit sample reviewed</div></div>
 ${rows}<p>Generated by <code>tools/realworld-validate/run.ts</code>. Grammar feature score is deliberately not used in this report.</p></body></html>`;
 writeFileSync(resolve(outDir, 'index.html'), html);
-console.log(JSON.stringify({ out: outDir, summary: report.summary, results: results.map((r) => ({ id: r.case.id, status: r.status, failures: r.failureReasons, visualPct: r.visual.aggregateDifferentPct })) }, null, 2));
+console.log(JSON.stringify({ out: outDir, summary: report.summary, results: results.map((r) => ({ id: r.case.id, status: r.status, failures: r.failureReasons })) }, null, 2));
