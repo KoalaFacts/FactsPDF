@@ -1,7 +1,7 @@
 name: FactsPDF macOS tests
 # Hosted macOS runners are few and queue for up to 25 minutes, and Linux and Windows run the
 # whole suite on every target for every change (ci.yml), so macOS runs less, less often:
-# - pull requests that change the engine: the [PlatformSensitive] tests, in the osx-arm64 job of the Native AOT matrix;
+# - pull requests that change the engine: the [PlatformSensitive] tests, in the osx-x64 job of the Native AOT matrix;
 # - pushes to main that can change the result: everything on net11.0, [PlatformSensitive] on the rest;
 # - weekly and by hand: everything on every target. nuget_publish.py requires such a run to publish.
 on:
