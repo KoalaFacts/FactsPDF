@@ -2,7 +2,7 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
-// The library compiles the same source on net8.0, net9.0 and net10.0. On net8.0 SplitAny and
+// The library compiles the same source on net8.0, net9.0, net10.0 and net11.0. On net8.0 SplitAny and
 // StartsWith(char) come from ExtensionsToReadOnlySpan and names are looked up through SpanStringSet's
 // linear scan; on net9.0 and later the runtime's own members run. Every target must give these results.
 [TestFixture]

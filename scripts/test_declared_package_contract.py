@@ -73,16 +73,17 @@ class DeclaredPackageContractTests(unittest.TestCase):
         project.parent.mkdir(parents=True, exist_ok=True)
         project.write_text(f'<Project><PropertyGroup><TargetFramework></TargetFramework>{declaration}</PropertyGroup></Project>')
 
-    def test_library_targets_are_one_reviewed_literal_list_ending_in_the_repository_target(self):
-        self.library('<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>')
-        self.assertEqual(package_check.package_targets(self.root, 'net10.0'), ('net8.0', 'net9.0', 'net10.0'))
-        with self.assertRaises(AssertionError): package_check.package_targets(self.root, 'net11.0')
-        for declaration in ['<TargetFrameworks>net8.0;net10.0</TargetFrameworks>',
-                            '<TargetFrameworks>net9.0;net8.0;net10.0</TargetFrameworks>',
-                            '<TargetFrameworks>net8.0;net9.0;net10.0;</TargetFrameworks>',
+    def test_library_targets_are_one_reviewed_literal_list_containing_the_repository_target(self):
+        self.library('<TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>')
+        self.assertEqual(package_check.package_targets(self.root, 'net10.0'), ('net8.0', 'net9.0', 'net10.0', 'net11.0'))
+        with self.assertRaises(AssertionError): package_check.package_targets(self.root, 'net12.0')
+        for declaration in ['<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>',
+                            '<TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>',
+                            '<TargetFrameworks>net9.0;net8.0;net10.0;net11.0</TargetFrameworks>',
+                            '<TargetFrameworks>net8.0;net9.0;net10.0;net11.0;</TargetFrameworks>',
                             '<TargetFrameworks>$(LibraryTargets)</TargetFrameworks>',
-                            '<TargetFrameworks Condition="x">net8.0;net9.0;net10.0</TargetFrameworks>',
-                            '<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks><TargetFrameworks>net10.0</TargetFrameworks>',
+                            '<TargetFrameworks Condition="x">net8.0;net9.0;net10.0;net11.0</TargetFrameworks>',
+                            '<TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks><TargetFrameworks>net10.0</TargetFrameworks>',
                             '']:
             self.library(declaration)
             with self.subTest(declaration=declaration), self.assertRaises(AssertionError):
@@ -90,10 +91,10 @@ class DeclaredPackageContractTests(unittest.TestCase):
 
     def test_checked_in_library_declares_the_reviewed_target_set(self):
         _, target = package_check.expected_contract(ROOT)
-        self.assertEqual(package_check.package_targets(ROOT, target), ('net8.0', 'net9.0', 'net10.0'))
+        self.assertEqual(package_check.package_targets(ROOT, target), ('net8.0', 'net9.0', 'net10.0', 'net11.0'))
 
     def test_library_target_set_package_needs_every_declared_asset(self):
-        targets = ('net8.0', 'net9.0', 'net10.0')
+        targets = ('net8.0', 'net9.0', 'net10.0', 'net11.0')
         def package(included):
             path = self.root / 'FactsPDF.0.2.0.nupkg'
             with ZipFile(path, 'w') as archive:
@@ -111,7 +112,7 @@ class DeclaredPackageContractTests(unittest.TestCase):
         result = package_check.validate_package(package(targets), self.root, '0.2.0', SOURCE, targets)
         self.assertEqual(result['assemblies']['net8.0'], b'fixture net8.0 DLL')
         self.assertEqual(result['targetFrameworks'], targets)
-        for included in [targets[1:], targets[:-1], targets + ('net11.0',)]:
+        for included in [targets[1:], targets[:-1], targets + ('net12.0',)]:
             with self.subTest(included=included), self.assertRaises(AssertionError):
                 package_check.validate_package(package(included), self.root, '0.2.0', SOURCE, targets)
 

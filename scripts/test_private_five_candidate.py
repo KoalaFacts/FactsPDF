@@ -33,14 +33,14 @@ class FinalCandidateReadbackTests(unittest.TestCase):
             "packageId": "FactsPDF",
             "packageVersion": "0.1.0-preview.1",
             "targetFramework": "net10.0",
-            "sdkVersion": "10.0.403",
-            "selectedRuntimeVersion": "10.0.14",
+            "sdkVersion": "11.0.100",
+            "selectedRuntimeVersion": "10.0.15",
         }
         toolchain = {
-            "sdkVersion": "10.0.403",
-            "managedRuntimeVersion": "10.0.14",
-            "nativeRuntimePackVersion": "10.0.14",
-            "nativeCompilerPackVersion": "10.0.14",
+            "sdkVersion": "11.0.100",
+            "managedRuntimeVersion": "10.0.15",
+            "nativeRuntimePackVersion": "10.0.15",
+            "nativeCompilerPackVersion": "10.0.15",
             "officialSignatureVerified": False,
             "nativeCompilerPackVerified": False,
         }

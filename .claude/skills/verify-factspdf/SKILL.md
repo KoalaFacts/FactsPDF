@@ -11,11 +11,11 @@ exit codes, the CLI's `Wrote N page(s), B bytes.` line or its `FPDF####` error,
 byte parity against `main`, and rendered pages rasterised and looked at.
 
 ## Setup
-- .NET 10 SDK: `curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0 --install-dir ~/.dotnet`,
+- .NET 11 SDK: `curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 11.0 --install-dir ~/.dotnet`,
   then `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`. Without
   `DOTNET_ROOT` the built apphost `FactsPDF.Cli` exits 131 ("You must install .NET"). The tests
-  also run on `net8.0` and `net9.0`; add those runtimes with `--channel 8.0 --runtime dotnet` and
-  `--channel 9.0 --runtime dotnet`.
+  also run on `net8.0`, `net9.0` and `net10.0` (the CLI's target); add each runtime with
+  `--channel 8.0 --runtime dotnet`, then `9.0` and `10.0`.
 - Build: `dotnet build src/FactsPDF.Cli -c Release`; run
   `src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli <in.html> <out.pdf> [options]` (`--help` lists them).
 - Fonts: Latin `/usr/share/fonts/truetype/dejavu/DejaVuSans*.ttf`. Chinese examples need a

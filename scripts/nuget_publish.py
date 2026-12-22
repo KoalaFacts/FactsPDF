@@ -15,7 +15,7 @@ from zipfile import ZipFile
 
 REPOSITORY = 'KoalaFacts/FactsPDF'
 VERSION_PATTERN = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)-[0-9a-z-]+(?:\.[0-9a-z-]+)*'
-LIBRARY_ASSETS = {f'lib/{target}/FactsPDF.{kind}' for target in ('net8.0', 'net9.0', 'net10.0') for kind in ('dll', 'xml')}
+LIBRARY_ASSETS = {f'lib/{target}/FactsPDF.{kind}' for target in ('net8.0', 'net9.0', 'net10.0', 'net11.0') for kind in ('dll', 'xml')}
 BASE_MEMBERS = {'FactsPDF.nuspec', 'LICENSE.md', 'README.md', '_rels/.rels', '[Content_Types].xml'} | LIBRARY_ASSETS
 REQUIRED_MEMBERS = {'FactsPDF.nuspec', 'LICENSE.md', 'README.md'} | LIBRARY_ASSETS
 

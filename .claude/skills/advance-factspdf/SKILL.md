@@ -31,10 +31,10 @@ scheduled task's prompt.
 - Schedule: raised tier (every 4 hours, per the agent-harness README), 50 minutes per run;
   size each item to merge within the run. Housekeeping is therefore due once per Sydney
   calendar day.
-- .NET 10 SDK: `curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0 --install-dir ~/.dotnet`,
+- .NET 11 SDK: `curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 11.0 --install-dir ~/.dotnet`,
   then `export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH`. The tests also run on
-  `net8.0` and `net9.0`: add their runtimes with `--channel 8.0 --runtime dotnet` and
-  `--channel 9.0 --runtime dotnet` (same install dir).
+  `net8.0`, `net9.0` and `net10.0` (the CLI's target): add each runtime with
+  `--channel 8.0 --runtime dotnet`, then `9.0` and `10.0` (same install dir).
 - Node 24 for `site/` and the TypeScript scripts; the existing Python `scripts/`
   tooling (for example `png_fixtures.py`) stays usable.
 - Fonts, images and environment traps: see `.claude/skills/verify-factspdf/SKILL.md`.

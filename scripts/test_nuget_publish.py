@@ -32,7 +32,7 @@ class PublisherTests(unittest.TestCase):
         package = self.root / f'FactsPDF.{VERSION}.nupkg'
         members = {'FactsPDF.nuspec': b'<package/>', 'LICENSE.md': b'unchanged licence',
                    'README.md': b'preview docs'}
-        for target in ('net8.0', 'net9.0', 'net10.0'):
+        for target in ('net8.0', 'net9.0', 'net10.0', 'net11.0'):
             members.update({f'lib/{target}/FactsPDF.dll': b'synthetic assembly', f'lib/{target}/FactsPDF.xml': b'<doc />'})
         members.update(extra or {})
         with zipfile.ZipFile(package, 'w') as archive:
