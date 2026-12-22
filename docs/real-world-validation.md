@@ -4,23 +4,24 @@ FactsPDF's grammar feature score (`site` `npm run validate`) is a development di
 
 Real-world validation is document-level and lives in `validation/realworld/` with the runner in `tools/realworld-validate/`. See the [corpus and review guide](../validation/realworld/README.md) for the schema, reproduce commands and evidence layout.
 
-## Acceptance rule
+## The rate
 
-For a frozen corpus whose manifest declares `kind: "representative-sample"`:
+```text
+real-world compatibility rate = documents drawn like Chrome / all documents
+```
 
-- a document passes only after all automated checks pass and a matching independent page review exists for the exact source, PDF and Chrome-reference hashes;
-- the reported real-world compatibility rate is `passed documents / all documents`;
-- text, ordered content, page count and line breaks are hard checks, not averaged into a visual score;
-- pixel differences use the calibrated strict comparator as a diagnostic; every page is visually reviewed;
-- seed regression corpora, development runs and grammar scores are labelled as such and are never quoted as real-world compatibility.
+- "Drawn like Chrome" means the same page count, text and line breaks, every line within 1pt of its place, and no visible difference on any page.
+- A refused document counts as a failure.
+- Only `holdout` documents of a `representative-sample` corpus are scored. A document that was used to tune the engine is development data.
+- The target population is invoices, statements, contracts and business reports. SEC filings are a stress test.
+- People audit a sample of passing documents to measure how often the machine is wrong. They do not decide which documents pass.
 
 ## What must be true before claiming 90%
 
-1. The corpus is representative of the intended production documents, with its sampling and source documented.
-2. A held-out split was not used to tune feature implementations.
-3. At least 90% of corpus documents have a matching human pass.
-4. Every machine-passing document has been reviewed; failures are listed with their reasons and page images.
-5. Existing complete-document regression cases remain green.
+1. The corpus represents the target documents, and its sampling and sources are documented.
+2. The lower end of the 95% range of the holdout rate is at least 90%, which takes about 96 of 100 documents.
+3. The page comparator passes its calibration, and the audit sample is reviewed without a rejected document.
+4. The seed regression documents have not got worse.
 
 Changes to the runner, comparator, calibration or a corpus are separate from feature work and cannot be used inside a feature PR to turn a failure into a pass.
 
@@ -32,13 +33,6 @@ RFCs, and four SEC company filings (10-K, 10-Q, 8-K filings). The documents are 
 their published CSS and images; only resource URLs are relocated offline for the CLI. Third-party
 content is kept in local artifacts, not committed.
 
-This sample is real external evidence but not a representative sample of production report templates.
-Its first measured baseline before the corresponding fixes was **0 / 10 machine-passing documents**:
-9 documents were refused before layout (unsupported JPEG/PNG/SVG image encodings, input-size limit,
-an XML declaration and `display:inline-table`) and RFC 2119 converted to 3 pages matching Chrome's page
-count and searchable text but differed in page-1 vertical pagination. Supporting XML declarations and
-inline fragment-link targets fixed the first two parse/link refusals; the remaining blockers are real
-product gaps tracked by the report. No compatibility percentage is claimed from this sample and
-independent human review is still required.
+These documents were used to find and fix engine gaps, so they are development data and cannot be scored as holdout. The current result is in the ledger.
 
-See the [real-document compatibility ledger](../validation/realworld/compatibility-ledger.md) for the current per-document status, measured machine/strict pass counts and ordered next actions.
+See the [real-document compatibility ledger](../validation/realworld/compatibility-ledger.md) for the current per-document status, measured results and ordered next actions.

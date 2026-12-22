@@ -59,10 +59,16 @@ export interface ReviewLedger {
   reviews: Record<string, HumanReview[]>;
 }
 
-export const REVIEW_POLICY = 'real-world-visual-v1';
+export const REVIEW_POLICY = 'real-world-visual-v2';
 
 export function sha256(data: Uint8Array | string): string {
   return createHash('sha256').update(data).digest('hex');
+}
+
+/** Hash of a PDF without its creation and modification times, so printing the same page again keeps its reviews. */
+export function pdfContentSha256(pdf: Uint8Array): string {
+  const text = Buffer.from(pdf).toString('latin1').replace(/\/(CreationDate|ModDate)\s*\([^)]*\)/g, '/$1()');
+  return sha256(Buffer.from(text, 'latin1'));
 }
 
 export function sha256File(path: string): string {
@@ -89,30 +95,21 @@ export function assertManifest(value: unknown): asserts value is Manifest {
   }
 }
 
+const NAMED_ENTITIES: Readonly<Record<string, string>> = {
+  nbsp: '\u00a0', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
+  copy: '\u00a9', reg: '\u00ae', trade: '\u2122', sect: '\u00a7', para: '\u00b6', deg: '\u00b0', middot: '\u00b7',
+  lsquo: '\u2018', rsquo: '\u2019', sbquo: '\u201a', ldquo: '\u201c', rdquo: '\u201d', bdquo: '\u201e', laquo: '\u00ab', raquo: '\u00bb',
+  mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', bull: '\u2022', dagger: '\u2020', shy: '\u00ad',
+  ensp: '\u2002', emsp: '\u2003', thinsp: '\u2009', zwnj: '\u200c', zwj: '\u200d',
+  euro: '\u20ac', pound: '\u00a3', yen: '\u00a5', cent: '\u00a2', times: '\u00d7', divide: '\u00f7', plusmn: '\u00b1', minus: '\u2212',
+  frac12: '\u00bd', frac14: '\u00bc', frac34: '\u00be',
+};
+
 function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|nbsp|amp|lt|gt|quot|apos|copy|reg|trade|mdash|ndash|hellip|euro|pound|yen|cent);/gi, (whole, body: string) => {
-    const lower = body.toLowerCase();
-    if (lower.startsWith('#x')) return String.fromCodePoint(Number.parseInt(lower.slice(2), 16));
-    if (lower.startsWith('#')) return String.fromCodePoint(Number.parseInt(lower.slice(1), 10));
-    switch (lower) {
-      case 'nbsp': return '\u00a0';
-      case 'amp': return '&';
-      case 'lt': return '<';
-      case 'gt': return '>';
-      case 'quot': return '"';
-      case 'apos': return "'";
-      case 'copy': return '\u00a9';
-      case 'reg': return '\u00ae';
-      case 'trade': return '\u2122';
-      case 'mdash': return '\u2014';
-      case 'ndash': return '\u2013';
-      case 'hellip': return '\u2026';
-      case 'euro': return '\u20ac';
-      case 'pound': return '\u00a3';
-      case 'yen': return '\u00a5';
-      case 'cent': return '\u00a2';
-      default: return whole;
-    }
+  return text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z][a-z0-9]*));/gi, (whole, hex?: string, decimal?: string, name?: string) => {
+    if (hex) return String.fromCodePoint(Number.parseInt(hex, 16));
+    if (decimal) return String.fromCodePoint(Number.parseInt(decimal, 10));
+    return NAMED_ENTITIES[name!] ?? whole;
   });
 }
 
@@ -183,7 +180,7 @@ export interface PdfPageInspection {
   height: number;
   text: string;
   lines: string[];
-  lineGeometry: { text: string; x: number; baseline: number; itemCount: number }[];
+  lineGeometry: { text: string; x: number; right: number; baseline: number; itemCount: number }[];
 }
 
 export interface PdfInspection {
@@ -193,14 +190,39 @@ export interface PdfInspection {
   title: string | null;
 }
 
-export interface StrictDiff {
-  widthMismatch: boolean;
-  heightMismatch: boolean;
-  differentPixels: number;
-  overlapPixels: number;
-  totalPixels: number;
-  differentPct: number;
-  meanAbsChannelDelta: number;
+/** Pixels of one page pair that a reader could see differ; see visual.ts. */
+export interface PageDefects {
+  sizeMismatch: boolean;
+  solidBlocks: number;
+  missingInk: number;
+}
+
+export interface LineOffset {
+  page: number;
+  text: string;
+  /** Largest move of the line's start, end or baseline, in points. */
+  offset: number;
+}
+
+/** Text may sit this far from Chrome's before the line counts as misplaced. */
+export const POSITION_TOLERANCE_PT = 1;
+
+/** The line furthest from its place in Chrome, for pages whose lines already hold the same text. */
+export function largestLineOffset(facts: readonly PdfPageInspection[], chrome: readonly PdfPageInspection[]): LineOffset | null {
+  let worst: LineOffset | null = null;
+  for (let page = 0; page < Math.min(facts.length, chrome.length); page++) {
+    const own = facts[page].lineGeometry.filter((line) => normalizeLine(line.text).length > 0);
+    const reference = chrome[page].lineGeometry.filter((line) => normalizeLine(line.text).length > 0);
+    for (let line = 0; line < Math.min(own.length, reference.length); line++) {
+      const offset = Math.max(
+        Math.abs(own[line].x - reference[line].x),
+        Math.abs(own[line].right - reference[line].right),
+        Math.abs(own[line].baseline - reference[line].baseline),
+      );
+      if (worst === null || offset > worst.offset) worst = { page: page + 1, text: reference[line].text, offset };
+    }
+  }
+  return worst;
 }
 
 export interface DocumentChecks {
@@ -212,17 +234,20 @@ export interface DocumentChecks {
   textMatchesChrome: boolean;
   chromeReferenceTextMatchesSource: boolean;
   lineBreaksEqual: boolean;
+  linePositionsEqual: boolean;
   orderedPatternsMatched: boolean;
-  humanReview: boolean;
+  pagesLookEqual: boolean;
 }
 
-export interface VisualPageMetric extends StrictDiff {
+export interface VisualPageMetric extends PageDefects {
   page: number;
 }
 
+export type DocumentStatus = 'passed' | 'failed' | 'refused';
+
 export interface DocumentResult {
   case: CaseSpec;
-  status: 'passed' | 'needs-human-review' | 'failed' | 'refused';
+  status: DocumentStatus;
   machinePass: boolean;
   checks: DocumentChecks;
   failureReasons: string[];
@@ -242,12 +267,9 @@ export interface DocumentResult {
   sourceTextLength: number;
   orderedPatternMatches: { pattern: string; index: number }[];
   lineDifference: { page: number; lineIndex: number; factsLine: string | null; chromeLine: string | null; facts: string[]; chrome: string[] } | null;
-  visual: {
-    aggregateDifferentPct: number | null;
-    maxPageDifferentPct: number | null;
-    meanAbsChannelDelta: number | null;
-    pages: VisualPageMetric[];
-  };
+  largestLineOffset: LineOffset | null;
+  /** Every page of a document that passes all other checks; a sample of a document that already failed. */
+  visual: { pages: VisualPageMetric[] };
   humanReview: HumanReview | null;
   evidence: {
     factsPdf: string | null;

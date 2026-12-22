@@ -55,7 +55,7 @@ function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
       right = Math.max(right, item.x + item.width);
     }
     if (text.trim().length > 0) {
-      result.push({ text, x: ordered[0].x, baseline: line.y, itemCount: ordered.length });
+      result.push({ text, x: ordered[0].x, right, baseline: line.y, itemCount: ordered.length });
     }
   }
   return result;
