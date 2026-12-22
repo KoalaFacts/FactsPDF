@@ -8,6 +8,11 @@ const RADIUS = 2;
 const COLOUR_TOLERANCE = 4;
 /** A hairline split across two pixel rows keeps half its contrast; ink that is gone keeps none. */
 const FADE_ALLOWANCE = 0.65;
+/** Two PDF writers draw a thin stroke, such as a dash, up to this share of its contrast darker or paler. */
+const STROKE_ALLOWANCE = 0.1;
+/** A two by two block of differing pixels counts when at least one of them is beyond the stroke allowance. */
+const SLIGHT = 1;
+const STRONG = 2;
 
 /** Tiles are long enough to average the dots and gaps of a dotted rule; they overlap by half. */
 const TILE = 24;
@@ -40,14 +45,17 @@ function range(raster: Raster, x: number, y: number, channel: number): [number, 
   return [least, most];
 }
 
-/** Whether a's ink at this pixel has no counterpart in b nearby, not even a fainter antialiased one. */
-function absent(a: Raster, x: number, y: number, b: Raster): boolean {
+/**
+ * Whether b has nothing nearby that comes within the given share of the contrast a's pixel has with its own
+ * surroundings. Inside a wide fill there is no contrast, so there is no allowance either.
+ */
+function exceeds(a: Raster, x: number, y: number, b: Raster, allowance: number): boolean {
   for (let channel = 0; channel < 3; channel++) {
     const value = a.data[(y * a.width + x) * 4 + channel];
     const [ownLeast, ownMost] = range(a, x, y, channel);
     const [least, most] = range(b, x, y, channel);
-    if (least > value + COLOUR_TOLERANCE + FADE_ALLOWANCE * (ownMost - value)) return true;
-    if (most < value - COLOUR_TOLERANCE - FADE_ALLOWANCE * (value - ownLeast)) return true;
+    if (least > value + COLOUR_TOLERANCE + allowance * (ownMost - value)) return true;
+    if (most < value - COLOUR_TOLERANCE - allowance * (value - ownLeast)) return true;
   }
   return false;
 }
@@ -219,9 +227,11 @@ export function pageDefects(chrome: Raster, factspdf: Raster): PageDefects {
       const factsOnly = !near(factspdf, x, y, chrome) && !isFillSeam(factspdf, x, y, chrome);
       if (!chromeOnly && !factsOnly) continue;
       const at = y * width + x;
-      different[at] = 1;
-      if ((chromeOnly && absent(chrome, x, y, factspdf)) || (factsOnly && absent(factspdf, x, y, chrome))) missingInk++;
-      if (x > 0 && y > 0 && different[at - 1] && different[at - width] && different[at - width - 1]) solidBlocks++;
+      const strong = (chromeOnly && exceeds(chrome, x, y, factspdf, STROKE_ALLOWANCE)) || (factsOnly && exceeds(factspdf, x, y, chrome, STROKE_ALLOWANCE));
+      different[at] = strong ? STRONG : SLIGHT;
+      if ((chromeOnly && exceeds(chrome, x, y, factspdf, FADE_ALLOWANCE)) || (factsOnly && exceeds(factspdf, x, y, chrome, FADE_ALLOWANCE))) missingInk++;
+      if (x > 0 && y > 0 && different[at - 1] && different[at - width] && different[at - width - 1]
+        && Math.max(different[at], different[at - 1], different[at - width], different[at - width - 1]) === STRONG) solidBlocks++;
     }
   }
   return {

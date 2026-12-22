@@ -23,7 +23,7 @@ The committed corpus is a seed regression corpus. The target population is busin
 
 1. Run the real `FactsPDF.Cli` on the document with its declared fonts and options.
 2. Check that the output is a complete PDF that PDF.js can read.
-3. Print the same input with pinned Chromium, using the same fonts, page size and margins.
+3. Print the same input with pinned Chromium, using the same fonts, page size and margins. Whatever an `@page` rule leaves out comes from the CLI defaults, A4 with 36pt margins.
 4. The page counts are equal.
 5. Every word and number of the source is in the searchable PDF text, unless Chrome does not print it either, and the text equals Chrome's (layout whitespace ignored).
 6. Every line holds the same text as in Chrome, page by page.
@@ -39,7 +39,8 @@ A document that already failed another check gets only a sample of six pages com
 - Moves of up to 1pt and glyph antialiasing, on purpose.
 - The faint line a PDF reader draws where two filled areas meet inside a pixel. Its place depends on sub-pixel position, and Chrome's own PDFs show it too. A real divider of 0.5pt or less that is just as faint (at most a quarter of the way from the fill to white) looks the same and is missed too.
 - Small marks: a dot smaller than about 3 by 3 pixels, corner radii of up to 4pt on small boxes, the shape of a list bullet, and the dots of a rule shorter than 16pt or struck through text.
-- Small differences in strength: a rule about a quarter thicker or paler, more when it runs through dense text, and a fill that differs by up to 4 of 255 colour levels.
+- Small differences in strength: a rule about a quarter thicker or paler, more when it runs through dense text, a fill that differs by up to 4 of 255 colour levels, and thin strokes such as hyphens up to a tenth of their contrast paler, which is how two PDF writers draw the same dash.
+- One short word or amount that loses its bold weight while keeping its width, loses its strike-through, or is set at the wrong superscript size.
 
 The comparison can also reject a page that looks right. When 19 PDFs were moved by up to 1pt in ten directions, 18 of 530 page pairs were reported. Eight of these come from a page background that moved off the paper edge, the others mostly from faint lines between dark cells. This lowers the rate, never raises it.
 
@@ -78,6 +79,7 @@ A corpus is a manifest JSON file plus optional `reviews.json` and case files. Us
 - `split` is `dev` or `holdout`. Tune against `dev`; run `holdout` only for acceptance and do not change the holdout to make a feature pass.
 - Paths are relative to the repository root. `source` may point to any complete document, including user-provided templates outside the repository.
 - `fonts` are registered on the CLI as `--font-face` and injected into the Chrome reference as matching `@font-face` resources. Set `defaultFontRoles: true` only when the document has no `font-family` CSS and should use those faces as CLI defaults.
+- `cliArgs` cannot hold `--page-size`, `--landscape` or `--margin`, because the Chrome reference would not get them. Declare the page with an `@page` rule.
 - `referenceCss` is browser-only normalization for a documented limitation (for example a historical example without `font-family`). It is never sent to FactsPDF.
 - `orderedPatterns` are regular expressions that must occur in the searchable PDF in order.
 - `expectedTextFile` overrides visible source text extraction when browser-generated content (for example `::before`) is expected. It does not bypass the Chrome text comparison.

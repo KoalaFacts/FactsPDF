@@ -23,6 +23,7 @@ import {
   sha256File,
   slantDifference,
   sourceVisibleText,
+  withReferenceStyle,
   type CaseSpec,
   type DocumentResult,
   type DocumentStatus,
@@ -140,7 +141,7 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
     return `@font-face { font-family: "${family}"; src: url("rw-font-${index}.ttf") format("truetype"); font-weight: ${face.weight ?? 400}; font-style: ${face.style ?? 'normal'}; }`;
   }).join('\n');
   const referenceStyle = `<style id="realworld-reference-only">\n${wrapperFonts}\n${spec.referenceCss ?? ''}\n* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n</style>`;
-  const chromeHtml = source.includes('</head>') ? source.replace('</head>', `${referenceStyle}</head>`) : `${referenceStyle}${source}`;
+  const chromeHtml = withReferenceStyle(source, referenceStyle);
   writeFileSync(resolve(caseOut, 'chrome-input.html'), chromeHtml);
   const resources = [
     ...faces.map((face, index) => ({ kind: 'font' as const, name: `rw-font-${index}.ttf`, path: casePath(face.path) })),
@@ -170,11 +171,10 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
 
   if (cliOk) {
     try {
-      // Chrome's own default paper is US Letter, while the CLI defaults to A4 with 36pt margins.
-      // Documents that declare @page keep their CSS page geometry; all others print on the CLI default.
-      const chromePdf = await chromium.print(chromeHtml, resources, /@page\b/i.test(chromeHtml)
-        ? undefined
-        : { printOptions: { ...PRINT_OPTIONS, width: '8.2581in', height: '11.6929in', margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' } } });
+      // Chrome's own default is US Letter without margins, while the CLI defaults to A4 with 36pt margins.
+      // CSS page geometry still wins, so an @page rule with only a size or only a margin gets the rest from here.
+      const chromePdf = await chromium.print(chromeHtml, resources,
+        { printOptions: { ...PRINT_OPTIONS, width: '8.2581in', height: '11.6929in', margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' } } });
       if (!chromePdf) throw new Error('Chromium print returned no PDF.');
       writeFileSync(chromePdfPath, chromePdf);
       chromePdfBytes = new Uint8Array(chromePdf);

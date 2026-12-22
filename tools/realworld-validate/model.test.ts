@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertManifest, assertReviewLedger, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, type PdfPageInspection } from './model.ts';
+import { assertManifest, assertReviewLedger, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, withReferenceStyle, type PdfPageInspection } from './model.ts';
 import { fillRect, isVisibleDefect, makeRaster, pageDefects } from './visual.ts';
 
 test('visible source text excludes head/style/script/comments and decodes entities', () => {
@@ -85,4 +85,19 @@ test('a review with a misspelt verdict or missing hash is rejected', () => {
   assert.throws(() => assertReviewLedger(ledger({ ...review, verdict: 'FAIL' })), /pass or fail/);
   assert.throws(() => assertReviewLedger(ledger({ ...review, verdict: undefined })), /pass or fail/);
   assert.throws(() => assertReviewLedger(ledger({ ...review, chromePdfSha256: '' })), /incomplete/);
+});
+
+test('the reference style never moves the doctype, which would switch Chrome to quirks mode', () => {
+  assert.equal(withReferenceStyle('<!doctype html><HEAD></HEAD><p>A', '<style/>'), '<!doctype html><HEAD><style/></HEAD><p>A');
+  assert.equal(withReferenceStyle('<!-- made by X -->\n<!DOCTYPE html>\n<p>A', '<style/>'), '<!-- made by X -->\n<!DOCTYPE html><style/>\n<p>A');
+  assert.equal(withReferenceStyle('<p>A', '<style/>'), '<style/><p>A');
+});
+
+test('paper options that the Chrome reference would not get are rejected', () => {
+  const manifest = (cliArgs: string[]) => ({
+    schemaVersion: 1, kind: 'seed-regression', name: 'n', description: 'd',
+    cases: [{ id: 'a', title: 't', category: 'c', split: 'dev', source: 's', description: 'd', cliArgs }],
+  });
+  assert.doesNotThrow(() => assertManifest(manifest(['--subset-fonts'])));
+  assert.throws(() => assertManifest(manifest(['--page-size', 'letter'])), /@page/);
 });

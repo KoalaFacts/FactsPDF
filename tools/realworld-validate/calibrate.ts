@@ -66,6 +66,15 @@ function details(down = 0): (raster: Page) => void {
     }
   };
 }
+/** Dashes 1.4 pixels thick over two pixel rows, as Chrome (89, 89) and FactsPDF (105, 95) draw the same hyphen. */
+function hyphens(upper: number, lower: number): (raster: Page) => void {
+  return (raster) => {
+    for (let y = 620; y < 740; y += 20) {
+      fillRect(raster, 300, y, 7, 1, [upper, upper, upper]);
+      fillRect(raster, 300, y + 1, 7, 1, [lower, lower, lower]);
+    }
+  };
+}
 const noisy = page();
 for (let i = 0; i < noisy.data.length; i++) if (i % 4 !== 3) noisy.data[i] = Math.max(0, Math.min(255, noisy.data[i] + (i % 2 ? 3 : -3)));
 
@@ -76,6 +85,7 @@ const accept: [string, Page, Page][] = [
   ['hairline antialiased over two pixel rows', page(rule(640, 1, [0, 0, 0])), page(rule(640, 2, [128, 128, 128]))],
   ['faint seam between two dark table cells', page(header()), page(header([102, 102, 102]))],
   ['page of dashes and rules moved by a third of a pixel', page(details()), page(details(1 / 3))],
+  ['hyphens drawn slightly paler by another PDF writer', page(hyphens(89, 89)), page(hyphens(105, 95))],
 ];
 const detect: [string, Page, Page][] = [
   ['whole page moved by 1.5pt (3px)', page(), page(undefined, 0, 3)],
@@ -91,6 +101,9 @@ const detect: [string, Page, Page][] = [
   ['dotted underline drawn solid under text', page(underlined(broken(2, 2, INK, 98))), page(underlined(rule(98, 2, INK)))],
   ['mid-tone dotted rule on a dark fill drawn solid', page(onDark(broken(2, 2, [91, 127, 157]))), page(onDark(rule(640, 2, [91, 127, 157])))],
   ['rule at half its thickness', page(rule(640, 2, INK)), page(rule(640, 1, INK))],
+  ['fill of a slightly different colour', page((r) => fillRect(r, 60, 640, 480, 60, [241, 245, 249])), page((r) => fillRect(r, 60, 640, 480, 60, [235, 239, 243]))],
+  ['grey rule drawn black, antialiased over two pixel rows', page((r) => { fillRect(r, 60, 640, 60, 1, [136, 136, 136]); fillRect(r, 60, 641, 60, 1, [196, 196, 196]); }),
+    page((r) => { fillRect(r, 60, 640, 60, 1, [0, 0, 0]); fillRect(r, 60, 641, 60, 1, [128, 128, 128]); })],
   ['paler rule', page(rule(640, 2, [18, 59, 93])), page(rule(640, 2, [138, 154, 168]))],
   ['missing 3x3 bullet', page((r) => fillRect(r, 60, 740, 3, 3, INK)), page()],
 ];

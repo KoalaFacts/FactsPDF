@@ -92,6 +92,10 @@ export function assertManifest(value: unknown): asserts value is Manifest {
     for (const face of c.fonts ?? []) {
       if (!face.family || !face.path) throw new Error(`Case ${c.id} has an incomplete font face.`);
     }
+    // The Chrome reference prints on A4 with the CLI's default margins, so these options would compare two different
+    // papers. A page width and height stay allowed: filings use them for Chrome's own rounding of A4.
+    const paper = (c.cliArgs ?? []).find((arg) => /^--(page-size|landscape|margin)$/.test(arg));
+    if (paper) throw new Error(`Case ${c.id} sets ${paper}, which the Chrome reference does not get; use an @page rule instead.`);
   }
 }
 
@@ -128,6 +132,12 @@ function decodeEntities(text: string): string {
     if (decimal) return String.fromCodePoint(Number.parseInt(decimal, 10));
     return NAMED_ENTITIES[name!] ?? whole;
   });
+}
+
+/** Adds the reference-only style without moving the doctype, which would switch Chrome to quirks mode. */
+export function withReferenceStyle(html: string, style: string): string {
+  const at = /<\/head\s*>/i.exec(html)?.index ?? /^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i.exec(html)?.[0].length ?? 0;
+  return html.slice(0, at) + style + html.slice(at);
 }
 
 /** Removes HTML comments in one forward scan; an unterminated comment runs to the end, as in a browser. */
