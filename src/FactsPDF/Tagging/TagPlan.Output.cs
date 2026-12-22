@@ -300,10 +300,13 @@ internal sealed partial class TagPlan
     private void AppendCellAttributes(StringBuilder text, int element, StructureRole role)
     {
         var columns = Span(structure.Attribute(element, "colspan"), 1000);
-        if (role != StructureRole.TH && columns <= 1) return;
+        // The document's rowspan: the table may end the cell earlier, with its row group.
+        var rows = Span(structure.Attribute(element, "rowspan"), 65534);
+        if (role != StructureRole.TH && columns <= 1 && rows <= 1) return;
         text.Append(" /A << /O /Table");
         if (role == StructureRole.TH) text.Append(" /Scope /").Append(Scope(element));
         if (columns > 1) text.Append(" /ColSpan ").Append(columns);
+        if (rows > 1) text.Append(" /RowSpan ").Append(rows);
         text.Append(" >>");
     }
 

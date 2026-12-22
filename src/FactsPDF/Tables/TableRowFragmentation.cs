@@ -171,29 +171,6 @@ internal static class TableRowFragmentation
         }
         return new(RowFitStatus.Progress, new(slices, height, cursor.IsFirstFragment, false, advanced), breaksOrphans);
 
-        // A cell paragraph broken at end keeps its orphans and widows as an ordinary paragraph does
-        // (LineBreakControl): it breaks before the paragraph when earlier units of this cell are
-        // in the fragment, otherwise breaksOrphans asks for a break before the row.
-        static int ControlledEnd(MeasuredCellUnit[] units, int start, int end, ref bool breaksOrphans)
-        {
-            if (end >= units.Length || units[end].Kind != TableCellUnitKind.TextLine || units[end].StartsParagraph)
-                return end;
-            var first = end;
-            while (first > 0 && !units[first].StartsParagraph) first--;
-            var last = end + 1;
-            while (last < units.Length && units[last].Kind == TableCellUnitKind.TextLine && !units[last].StartsParagraph)
-                last++;
-            var (orphans, widows) = units[end].LineControl;
-            var from = Math.Max(first, start);
-            if (end - from < orphans)
-            {
-                if (first > start) return first;
-                breaksOrphans = true;
-                return end;
-            }
-            return Math.Min(end, Math.Max(from + orphans, last - widows));
-        }
-
         RowFitResult NoProgress()
         {
             if (freshPage)
@@ -204,5 +181,28 @@ internal static class TableRowFragmentation
             }
             return new(RowFitStatus.NoProgress, null);
         }
+    }
+
+    // A cell paragraph broken at end keeps its orphans and widows as an ordinary paragraph does
+    // (LineBreakControl): it breaks before the paragraph when earlier units of this cell are
+    // in the fragment, otherwise breaksOrphans asks for a break before the row.
+    internal static int ControlledEnd(MeasuredCellUnit[] units, int start, int end, ref bool breaksOrphans)
+    {
+        if (end >= units.Length || units[end].Kind != TableCellUnitKind.TextLine || units[end].StartsParagraph)
+            return end;
+        var first = end;
+        while (first > 0 && !units[first].StartsParagraph) first--;
+        var last = end + 1;
+        while (last < units.Length && units[last].Kind == TableCellUnitKind.TextLine && !units[last].StartsParagraph)
+            last++;
+        var (orphans, widows) = units[end].LineControl;
+        var from = Math.Max(first, start);
+        if (end - from < orphans)
+        {
+            if (first > start) return first;
+            breaksOrphans = true;
+            return end;
+        }
+        return Math.Min(end, Math.Max(from + orphans, last - widows));
     }
 }

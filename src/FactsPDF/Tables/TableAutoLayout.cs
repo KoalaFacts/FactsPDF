@@ -84,10 +84,10 @@ internal static class TableAutoLayout
         foreach (var row in table.Rows)
         {
             cancellation.ThrowIfCancellationRequested();
-            var column = 0;
             foreach (var cell in row.Cells)
             {
                 cancellation.ThrowIfCancellationRequested();
+                int column = cell.Column;
                 var (min, max) = CellWidths(cell, options, resolved, cancellation);
                 var width = cell.BoxStyle.Width;
                 if (cell.ColumnSpan != 1)
@@ -96,7 +96,6 @@ internal static class TableAutoLayout
                         throw Geometry("A spanning cell cannot have its own width in automatic table layout.", cell.SourceOffset);
                     var inner = spacing * (cell.ColumnSpan - 1);
                     (spanning ??= []).Add((column, cell.ColumnSpan, Math.Max(0, min - inner), Math.Max(0, max - inner)));
-                    column += cell.ColumnSpan;
                     continue;
                 }
                 var cellConstrained = width is { IsPercent: false };
@@ -119,7 +118,6 @@ internal static class TableAutoLayout
                 maximums[column] = Math.Max(maximums[column], tracks[column]);
                 if (width is { IsPercent: true, Value: > 0 } percent && percent.Value > percents[column])
                     percents[column] = percent.Value;
-                column++;
             }
         }
         var columns = new Columns(tracks, maximums, percents, constrained);

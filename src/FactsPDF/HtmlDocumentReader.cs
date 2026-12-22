@@ -1530,6 +1530,7 @@ internal static class HtmlDocumentReader
                 }
             }
             var columnSpan = 1;
+            var rowSpan = 1;
             string? href = null;
             var hidden = false;
             var linkRel = false;
@@ -1640,12 +1641,7 @@ internal static class HtmlDocumentReader
                 }
                 // Legacy size attributes on <font> and <hr> are presentational hints; author CSS in real
                 // filings overrides the font size and the rule thickness is cosmetic, so accept them.
-                // Browser-recovery approximation: a legacy rowspan cell occupies its own row and the
-                // following cells continue on the same grid row rather than failing the whole exhibit.
-                else if (attribute == "rowspan" && name is "td" or "th")
-                {
-                    if (options.Strict) throw new FactsPdfException("FPDF1103", "Attribute 'rowspan' is not supported.", token.Offset);
-                }
+                else if (attribute == "rowspan" && name is "td" or "th") rowSpan = ParseRowSpan(value);
                 else if (attribute == "size" && (source == "font" || name == "hr")) { }
                 // hr align is a no-op for a full-width rule; width already reaches CSS width above.
                 else if (name == "hr" && attribute == "align") { }
@@ -1963,7 +1959,7 @@ internal static class HtmlDocumentReader
                     path.RemoveAt(path.Count - 1);
                     continue;
                 }
-                table!.Start(name, style, boxStyle, token.Offset, columnSpan);
+                table!.Start(name, style, boxStyle, token.Offset, columnSpan, rowSpan);
                 if (name == "col") { path.RemoveAt(path.Count - 1); continue; }
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: after));
                 if (Realize(before) is GeneratedText cellText) Add(cellText.Text, cellText.Style);
@@ -2475,6 +2471,21 @@ internal static class HtmlDocumentReader
             throw new FactsPdfException("FPDF1103",
                 "List ordinals require ASCII decimal integers within -999999..999999.", offset);
         return negative ? -ordinal : ordinal;
+    }
+
+    // HTML's rules for a rowspan: an integer with any text after it, at most 65534; 0 spans to the end of
+    // the row group, and a value that is no non-negative integer counts as 1.
+    private static int ParseRowSpan(string value)
+    {
+        const int max = 65534;
+        var i = 0;
+        while (i < value.Length && HtmlTokens.Space(value[i])) i++;
+        var negative = i < value.Length && value[i] == '-';
+        if (negative || i < value.Length && value[i] == '+') i++;
+        var start = i;
+        var span = 0;
+        for (; i < value.Length && char.IsAsciiDigit(value[i]); i++) span = Math.Min(max, span * 10 + value[i] - '0');
+        return i == start || negative && span > 0 ? 1 : span;
     }
 
     private static int ParseColumnSpan(string value, int columns, int offset, CancellationToken cancellation)
