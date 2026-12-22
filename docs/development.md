@@ -27,9 +27,10 @@ allocation budgets marked `[AllocationBudget]` (category `AllocationBudget`, tun
 runtime and only ever lowered) are skipped on `net8.0` and `net9.0`. They also run, and pass unchanged, on
 `net11.0`, whose zlib currently writes the same bytes as .NET 10's; every other test runs on all four. The bounded-cost checks of the resource limits run everywhere.
 
-The `tests` CI job runs the suite on all four targets on Linux and Windows for every pull request, and on macOS
-as well for every push to `main`. To run the macOS tests on a branch before merging, start the workflow by hand:
-`gh workflow run ci.yml --ref <branch>`. The `dotnet-11` job
+The `tests` CI job runs the suite on all four targets on Linux and Windows for every pull request. The
+[`macos-tests` workflow](../.github/workflows/macos-tests.yml) runs it on macOS for every push to `main` that changes the
+engine, its tests or their inputs, so documentation-only and tool-only pushes use no macOS runner. To run it on a
+branch before merging, start it by hand: `gh workflow run macos-tests.yml --ref <branch>`. The `dotnet-11` job
 covers what ships around it on the .NET 11 GA SDK (11.0.100): an isolated `net11.0` consumer must get and
 run the package's own `net11.0` asset (`verify_first_use.py --consumer-tfm net11.0 --probe-sdk 11.0.100 --probe-runtime 11.0.0`),
 and the CLI published for `net11.0` (`-p:TargetFrameworks=net11.0 -f net11.0`, managed and Native AOT) must
