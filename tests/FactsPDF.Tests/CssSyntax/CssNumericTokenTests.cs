@@ -5,6 +5,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests.CssSyntax;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class CssNumericTokenTests
 {
     private static CssSyntaxToken[] Tokens(string css, int sourceOffset = 0)

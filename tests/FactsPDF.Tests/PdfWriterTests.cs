@@ -4,6 +4,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class PdfWriterTests
 {
     private const string Html = "<h1>AB</h1><p>AB Wi 中文</p><p><b>AB</b> <i>Wi</i></p><img src=\"logo\">";

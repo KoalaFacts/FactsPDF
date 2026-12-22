@@ -6,6 +6,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class ConversionTests
 {
     private static (PdfWriteResult Result, string Pdf) Render(string html, PdfOptions? options = null)

@@ -10,6 +10,7 @@ namespace FactsPDF.Tests;
 /// fail like invalid CSS; valid ones that cannot be computed before layout fail explicitly.
 /// </summary>
 [TestFixture]
+[PlatformSensitive]
 public sealed class CssMathTests
 {
     private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };

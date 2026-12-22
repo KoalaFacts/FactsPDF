@@ -38,16 +38,23 @@ def validate_request(*, declared: str, requested: str, event: str, ref: str,
 
 
 def verify_main_ci(pages: list[dict], source: str) -> int:
+    # A push runs only part of the macOS suite; the scheduled and manual runs are complete.
+    latest_successful_run(pages, source, 'macos-tests.yml', ('schedule', 'workflow_dispatch'),
+                          'complete macOS test run (start macos-tests.yml on main)')
+    return latest_successful_run(pages, source, 'ci.yml', ('push',), 'CI run')
+
+
+def latest_successful_run(pages: list[dict], source: str, workflow: str, events: tuple[str, ...], label: str) -> int:
     runs = [run for page in pages for run in page.get('workflow_runs', [])
-            if run.get('path') == '.github/workflows/ci.yml'
-            and run.get('head_sha') == source and run.get('event') == 'push'
+            if run.get('path') == '.github/workflows/' + workflow
+            and run.get('head_sha') == source and run.get('event') in events
             and run.get('head_branch') == 'main'
             and run.get('head_repository', {}).get('full_name') == REPOSITORY]
     if not runs:
-        raise ValueError('No exact-source main CI run exists; PR/old-source results are insufficient')
+        raise ValueError(f'No exact-source main {label} exists; PR/old-source results are insufficient')
     latest = max(runs, key=lambda run: run['id'])
     if latest.get('status') != 'completed' or latest.get('conclusion') != 'success':
-        raise ValueError('The latest exact-source main CI run is not successfully completed')
+        raise ValueError(f'The latest exact-source main {label} is not successfully completed')
     return latest['id']
 
 

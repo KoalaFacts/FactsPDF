@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace FactsPDF.Tests;
 
+[PlatformSensitive]
 public sealed class PngIntegrationTests
 {
     private static byte[] Bytes() => PngFixture.Image([0, 10, 20, 30, 0, 40, 50, 60, 128]);

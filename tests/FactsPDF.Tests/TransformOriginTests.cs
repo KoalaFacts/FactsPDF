@@ -8,6 +8,7 @@ namespace FactsPDF.Tests;
 /// without it (TransformTests covers the origin of a transformed box).
 /// </summary>
 [TestFixture]
+[PlatformSensitive]
 public sealed class TransformOriginTests
 {
     private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };

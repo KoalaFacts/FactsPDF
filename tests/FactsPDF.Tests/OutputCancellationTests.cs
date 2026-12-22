@@ -8,6 +8,7 @@ namespace FactsPDF.Tests;
 // R1: every public output path stops on cancellation, writes nothing to the caller's output when
 // rendering is cancelled, and keeps an existing destination file intact.
 [TestFixture]
+[PlatformSensitive]
 public sealed class OutputCancellationTests
 {
     private static readonly byte[] Sentinel = [1, 2, 3];

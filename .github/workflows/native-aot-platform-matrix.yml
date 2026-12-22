@@ -157,6 +157,13 @@ jobs:
           if [ -n "${FACTSPDF_MSYS2_BIN:-}" ]; then export PATH="$(cygpath -u "$FACTSPDF_MSYS2_BIN"):$PATH"; fi
           python -m unittest discover -s scripts -p test_native_feature_paths.py -v
           python scripts/verify_native_feature_paths.py --executable artifacts/native/$EXE --output artifacts/native-feature-evidence
+      - name: Run the platform-sensitive tests on macOS
+        # Reuses this job's runner instead of queueing for another. net10.0 is what the CLI targets,
+        # so the library is already built. macos-tests.yml covers the other targets on main.
+        if: matrix.rid == 'osx-arm64' && github.event_name == 'pull_request'
+        run: >-
+          dotnet test tests/FactsPDF.Tests -c Release -f net10.0 -p:RunAnalyzers=false
+          --filter "TestCategory=PlatformSensitive|TestCategory=CompressedBytesPin" --logger "console;verbosity=normal"
       - name: Retain Native AOT acceptance evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

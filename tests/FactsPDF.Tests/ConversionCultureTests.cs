@@ -8,6 +8,7 @@ namespace FactsPDF.Tests;
 // also use non-Latin digits and separators.
 [TestFixture]
 [NonParallelizable]
+[PlatformSensitive]
 public sealed class ConversionCultureTests
 {
     private static readonly byte[] Font = FontFixture.Create(listDigits: true);

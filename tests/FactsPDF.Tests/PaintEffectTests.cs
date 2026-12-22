@@ -14,6 +14,7 @@ namespace FactsPDF.Tests;
 /// Everything else fails explicitly.
 /// </summary>
 [TestFixture]
+[PlatformSensitive]
 public sealed class PaintEffectTests
 {
     private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };

@@ -6,6 +6,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class CliCustomPaperTests
 {
     private static string Report => "<h1 style='font-weight:normal'>Business statement</h1>" +
