@@ -14,6 +14,14 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/KoalaFacts/FactsPDF</RepositoryUrl>
   </PropertyGroup>
+  <!-- The trim and AOT data-flow analyzer takes about 90% of all analyzer time, and the source is almost the same on every
+       target, so it runs on net11.0 only. The other analyzers run on all targets, and publishing with Native AOT analyzes
+       the net10.0 build again. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'net11.0'">
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+  </PropertyGroup>
   <ItemGroup>
     <None Include="../../LICENSE.md" Pack="true" PackagePath="/" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
