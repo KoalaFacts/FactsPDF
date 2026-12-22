@@ -9,7 +9,7 @@ The working ledger for the goal in the [corpus guide](README.md): at least 90% o
 - Every entry is measured again on the same frozen input and fonts after each change. No comparator limit is loosened to turn a failure into a pass.
 - All documents below were used to tune the engine or the checker, so they are development data. None of them can count as holdout.
 
-## Current measured state (page comparison v2, engine at 63d0d34a)
+## Current measured state (page comparison v2, engine at 7991abf2)
 
 | Set | Documents | Converted | Drawn like Chrome |
 | --- | ---: | ---: | ---: |
