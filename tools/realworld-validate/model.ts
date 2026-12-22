@@ -136,7 +136,9 @@ function decodeEntities(text: string): string {
 
 /** Adds the reference-only style without moving the doctype, which would switch Chrome to quirks mode. */
 export function withReferenceStyle(html: string, style: string): string {
-  const at = /<\/head\s*>/i.exec(html)?.index ?? /^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i.exec(html)?.[0].length ?? 0;
+  const headEnd = html.search(/<\/head\s*>/i);
+  const doctype = html.search(/<!doctype\b/i);
+  const at = headEnd >= 0 ? headEnd : doctype >= 0 ? html.indexOf('>', doctype) + 1 : 0;
   return html.slice(0, at) + style + html.slice(at);
 }
 
