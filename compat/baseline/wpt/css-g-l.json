@@ -9863,7 +9863,7 @@
       "outcome": "same"
     },
     "wpt/css/css-grid/layout-algorithm/auto-margins-ignored-during-track-sizing-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-grid/layout-algorithm/flex-and-intrinsic-sizes-002.html": {
       "outcome": "differs"

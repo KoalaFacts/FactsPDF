@@ -3963,15 +3963,19 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-2.html": {
-      "outcome": "same"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-3.html": {
-      "outcome": "same"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-4.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
+      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
     },
     "wpt/css/css-will-change/will-change-transform-image.html": {
       "outcome": "refused",

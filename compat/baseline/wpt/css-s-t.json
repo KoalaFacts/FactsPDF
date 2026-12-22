@@ -15415,9 +15415,7 @@
       "message": "transform-style supports only flat: the report renderer does not implement other values."
     },
     "wpt/css/css-transforms/transform-transformable-inline-block.html": {
-      "outcome": "refused",
-      "code": "FPDF1302",
-      "message": "A transform moves content past the right edge of the page area, where Chrome prints the page scaled down; not supported."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform-transformable-inline-table.html": {
       "outcome": "refused",

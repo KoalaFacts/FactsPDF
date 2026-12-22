@@ -508,12 +508,12 @@
     "wpt/css/css-align/gaps/gap-normal-used-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-align/gaps/gap-normal-used-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-align/self-alignment/block-justify-self.html": {
       "outcome": "refused",
@@ -10148,7 +10148,7 @@
     "wpt/css/css-break/relpos-inline.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
+      "message": "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported."
     },
     "wpt/css/css-break/root-margin-001-print.html": {
       "outcome": "refused",

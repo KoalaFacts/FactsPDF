@@ -7177,7 +7177,7 @@
     "wpt/css/css-position/position-relative-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative on an inline element that contains a block is not supported: the offset would move the block too."
+      "message": "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported."
     },
     "wpt/css/css-position/position-relative-003.html": {
       "outcome": "refused",
