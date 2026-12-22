@@ -13566,18 +13566,12 @@
       "inert": true
     },
     "css.margin-block-end/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-bottom' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-block-end/replaced__margin-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-bottom' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-block-end/table-cell__generic": {
       "outcome": "refused",
@@ -13693,17 +13687,12 @@
       "outcome": "same"
     },
     "css.margin-block-start/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-block-start/replaced__margin-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
-      "blocked": "FPDF1201"
+      "outcome": "differs",
+      "blocked": "differs"
     },
     "css.margin-block-start/table-cell__generic": {
       "outcome": "refused",
@@ -13819,17 +13808,12 @@
       "outcome": "same"
     },
     "css.margin-block/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-block/replaced__margin-top-1-2": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
-      "blocked": "FPDF1201"
+      "outcome": "differs",
+      "blocked": "differs"
     },
     "css.margin-block/table-cell__generic": {
       "outcome": "refused",
@@ -13851,9 +13835,7 @@
       "inert": true
     },
     "css.margin-bottom/block__auto__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "outcome": "same"
     },
     "css.margin-bottom/block__generic__calc-8px-4px": {
       "outcome": "same"
@@ -13974,7 +13956,7 @@
     "css.margin-bottom/flex-item__auto": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "message": "Auto vertical margins on a flex or grid item are not supported.",
       "inert": true
     },
     "css.margin-bottom/flex-item__generic": {
@@ -13994,7 +13976,7 @@
     "css.margin-bottom/grid-item__auto": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "message": "Auto vertical margins on a flex or grid item are not supported."
     },
     "css.margin-bottom/grid-item__generic": {
       "outcome": "same",
@@ -14010,9 +13992,7 @@
       "inert": true
     },
     "css.margin-bottom/inherited__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-bottom/inherited__generic": {
@@ -14030,9 +14010,7 @@
       "inert": true
     },
     "css.margin-bottom/inline__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-bottom/inline__generic": {
@@ -14050,9 +14028,7 @@
       "inert": true
     },
     "css.margin-bottom/list-item__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "outcome": "same"
     },
     "css.margin-bottom/list-item__generic": {
       "outcome": "same",
@@ -14068,9 +14044,7 @@
       "inert": true
     },
     "css.margin-bottom/overridden__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-bottom/overridden__generic": {
@@ -14088,9 +14062,7 @@
       "inert": true
     },
     "css.margin-bottom/page-break__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-bottom/page-break__generic": {
@@ -14110,7 +14082,7 @@
     "css.margin-bottom/page__auto": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "message": "@page margins need a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem.",
       "inert": true
     },
     "css.margin-bottom/page__generic": {
@@ -14128,25 +14100,16 @@
       "inert": true
     },
     "css.margin-bottom/replaced__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-bottom/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-bottom' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-bottom/replaced__length-percentage": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-bottom' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-bottom/table-cell__anchor-size": {
       "outcome": "refused",
@@ -14156,8 +14119,8 @@
     },
     "css.margin-bottom/table-cell__auto": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-bottom' is only supported on paragraphs/headings or scoped report panels.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -14181,9 +14144,7 @@
       "inert": true
     },
     "css.margin-bottom/table__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-bottom/table__generic": {
@@ -15588,9 +15549,7 @@
       "inert": true
     },
     "css.margin-top/block__auto__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "outcome": "same"
     },
     "css.margin-top/block__generic__calc-8px-4px": {
       "outcome": "same"
@@ -15711,7 +15670,7 @@
     "css.margin-top/flex-item__auto": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "message": "Auto vertical margins on a flex or grid item are not supported."
     },
     "css.margin-top/flex-item__generic": {
       "outcome": "same",
@@ -15729,7 +15688,7 @@
     "css.margin-top/grid-item__auto": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "message": "Auto vertical margins on a flex or grid item are not supported."
     },
     "css.margin-top/grid-item__generic": {
       "outcome": "same",
@@ -15745,9 +15704,7 @@
       "inert": true
     },
     "css.margin-top/inherited__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "outcome": "same"
     },
     "css.margin-top/inherited__generic": {
       "outcome": "same",
@@ -15763,9 +15720,7 @@
       "inert": true
     },
     "css.margin-top/inline__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-top/inline__generic": {
@@ -15783,9 +15738,7 @@
       "inert": true
     },
     "css.margin-top/list-item__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "outcome": "same"
     },
     "css.margin-top/list-item__generic": {
       "outcome": "same",
@@ -15801,9 +15754,7 @@
       "inert": true
     },
     "css.margin-top/overridden__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-top/overridden__generic": {
@@ -15821,9 +15772,7 @@
       "inert": true
     },
     "css.margin-top/page-break__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "outcome": "same"
     },
     "css.margin-top/page-break__generic": {
       "outcome": "same",
@@ -15840,7 +15789,7 @@
     "css.margin-top/page__auto": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "message": "@page margins need a nonnegative length in pt, px, mm, cm, in, pc, q, em or rem."
     },
     "css.margin-top/page__generic": {
       "outcome": "same",
@@ -15856,23 +15805,16 @@
       "inert": true
     },
     "css.margin-top/replaced__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
-      "blocked": "FPDF1201"
+      "outcome": "differs",
+      "blocked": "differs"
     },
     "css.margin-top/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-top/replaced__length-percentage": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
-      "blocked": "FPDF1201"
+      "outcome": "differs",
+      "blocked": "differs"
     },
     "css.margin-top/table-cell__anchor-size": {
       "outcome": "refused",
@@ -15882,8 +15824,8 @@
     },
     "css.margin-top/table-cell__auto": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero.",
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -15907,9 +15849,7 @@
       "inert": true
     },
     "css.margin-top/table__auto": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
+      "outcome": "same"
     },
     "css.margin-top/table__generic": {
       "outcome": "same",
@@ -16347,14 +16287,14 @@
     "css.margin/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
+      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.margin/replaced__margin-top-1-4": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels.",
+      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
       "blocked": "FPDF1201"
     },
     "css.margin/table-cell__generic": {

@@ -38,8 +38,8 @@ class FivePayloadStagingTests(unittest.TestCase):
         self.output = parent / 'final'
         self.selected = {'profile': 'local-linux', 'packageId': 'FactsPDF',
                          'version': VERSION, 'binaryRetained': True}
-        native_origin = {'nativePack': '10.0.14'}
-        compiler_origin = {'compiler': '10.0.14'}
+        native_origin = {'nativePack': '10.0.15'}
+        compiler_origin = {'compiler': '10.0.15'}
 
         def blob(label, directory, filename):
             value = ('FAKE UNIT FIXTURE: ' + label).encode()
@@ -227,13 +227,13 @@ class FivePayloadStagingTests(unittest.TestCase):
             'identity': {
                 'sourceHead': SOURCE, 'profile': 'local-linux',
                 'packageId': 'FactsPDF', 'packageVersion': VERSION,
-                'targetFramework': 'net10.0', 'sdkVersion': '10.0.403',
-                'selectedRuntimeVersion': '10.0.14',
+                'targetFramework': 'net10.0', 'sdkVersion': '11.0.100',
+                'selectedRuntimeVersion': '10.0.15',
             },
             'actualToolchain': {
-                'sdkVersion': '10.0.403', 'managedRuntimeVersion': '10.0.14',
-                'nativeRuntimePackVersion': '10.0.14',
-                'nativeCompilerPackVersion': '10.0.14',
+                'sdkVersion': '11.0.100', 'managedRuntimeVersion': '10.0.15',
+                'nativeRuntimePackVersion': '10.0.15',
+                'nativeCompilerPackVersion': '10.0.15',
                 'officialSignatureVerified': False,
                 'nativeCompilerPackVerified': False,
             },

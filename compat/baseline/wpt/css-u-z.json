@@ -1598,17 +1598,17 @@
     "wpt/css/css-ui/box-sizing-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-ui/box-sizing-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-ui/box-sizing-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-ui/box-sizing-007.html": {
       "outcome": "refused",
@@ -1708,7 +1708,7 @@
     "wpt/css/css-ui/box-sizing-026.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-ui/compute-kind-widget-fallback-props-revert-001.html": {
       "outcome": "refused",
@@ -1867,7 +1867,7 @@
     "wpt/css/css-ui/outline-offset-inset-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-ui/outline-offset-inset-006.html": {
       "outcome": "same"
@@ -1932,9 +1932,7 @@
       "outcome": "same"
     },
     "wpt/css/css-ui/translucent-outline.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "outcome": "same"
     },
     "wpt/css/css-ui/webkit-appearance-auto-001.html": {
       "outcome": "refused",
@@ -2079,7 +2077,7 @@
     "wpt/css/css-values/attr-namespace-case-sensitivity.xhtml": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-values/attr-namespace-non-existing.html": {
       "outcome": "refused",
@@ -2183,7 +2181,7 @@
     "wpt/css/css-values/calc-in-max.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-values/calc-in-media-queries-001.html": {
       "outcome": "refused",
@@ -2240,12 +2238,12 @@
     "wpt/css/css-values/calc-offsets-absolute-left-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-values/calc-offsets-absolute-right-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-values/calc-offsets-absolute-top-1.html": {
       "outcome": "refused",
@@ -2279,7 +2277,7 @@
     "wpt/css/css-values/calc-positive-fraction-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-values/calc-rem-lang.html": {
       "outcome": "same"
@@ -2440,27 +2438,27 @@
     "wpt/css/css-values/cap-unit-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "The unit 'cap' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
     },
     "wpt/css/css-values/ch-unit-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-values/ch-unit-008.html": {
       "outcome": "refused",
@@ -2536,22 +2534,22 @@
     "wpt/css/css-values/ic-unit-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-values/ic-unit-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-values/ic-unit-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-values/ic-unit-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-values/ic-unit-008.html": {
       "outcome": "refused",
@@ -2619,7 +2617,7 @@
     "wpt/css/css-values/max-20-arguments.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-values/max-length-percent-001.html": {
       "outcome": "refused",
@@ -2629,7 +2627,7 @@
     "wpt/css/css-values/max-unitless-zero-invalid.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-values/min-length-percent-001.html": {
       "outcome": "refused",
@@ -2662,7 +2660,7 @@
     "wpt/css/css-values/rlh-unit-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "The unit 'rlh' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
     },
     "wpt/css/css-values/tree-counting/sibling-count-rule-cache.html": {
       "outcome": "refused",
@@ -3292,7 +3290,7 @@
     "wpt/css/css-view-transitions/view-transition-name-is-grouping.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "transform-style supports only flat: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/abspos-static-position.html": {
       "outcome": "refused",
@@ -3792,17 +3790,17 @@
     "wpt/css/css-will-change/will-change-abspos-cb-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-abspos-cb-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-abspos-cb-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-001.html": {
       "outcome": "refused",
@@ -3877,107 +3875,107 @@
     "wpt/css/css-will-change/will-change-stacking-context-backdrop-filter-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-clip-path-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-filter-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-height-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-isolation-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-mask-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-mask-image-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-mix-blend-mode-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-offset-path-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-opacity-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-opacity-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-perspective-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-position-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-transform-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-transform-style-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-translate-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-view-transition-name-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-2.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
+      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-3.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
+      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
     },
     "wpt/css/css-will-change/will-change-stacking-context-z-index-4.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
+      "message": "A negative z-index with position:relative is not supported inside a list or table or on generated content."
     },
     "wpt/css/css-will-change/will-change-transform-image.html": {
       "outcome": "refused",
@@ -3996,7 +3994,7 @@
     "wpt/css/css-will-change/will-change-will-change-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "will-change supports only auto or a comma-separated list of property names: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/css/css-writing-modes/abs-pos-border-offset-001.html": {
       "outcome": "refused",
@@ -6028,7 +6026,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-vrl-026.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/block-override-001.html": {
       "outcome": "refused",
@@ -7002,13 +7000,13 @@
     },
     "wpt/css/css-writing-modes/forms/range-input-vertical-ltr-painting.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "code": "FPDF1204",
+      "message": "@supports (writing-mode: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-writing-modes/forms/range-input-vertical-rtl-painting.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "code": "FPDF1204",
+      "message": "@supports (writing-mode: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-writing-modes/forms/select-appearance-native-horizontal.optional.html": {
       "outcome": "same",
@@ -7745,7 +7743,7 @@
     "wpt/css/css-writing-modes/orthogonal-static-position-margin.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/outline-inline-block-vrl-006.html": {
       "outcome": "refused",
@@ -8691,7 +8689,7 @@
     "wpt/css/css-writing-modes/table-cell-align-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-cell-valign-001.html": {
       "outcome": "refused",
@@ -9241,7 +9239,7 @@
     "wpt/css/css-writing-modes/text-orientation-010.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-orientation-011.xht": {
       "outcome": "refused",
@@ -9286,7 +9284,7 @@
     "wpt/css/css-writing-modes/text-orientation-mixed-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-orientation-mixed-vrl-100.html": {
       "outcome": "refused",
@@ -9296,7 +9294,7 @@
     "wpt/css/css-writing-modes/text-orientation-sideways-001.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-orientation-sideways-slr-019.xht": {
       "outcome": "refused",
@@ -9336,7 +9334,7 @@
     "wpt/css/css-writing-modes/text-orientation-upright-vrl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-orientation-upright-vrl-100.html": {
       "outcome": "refused",
@@ -9356,37 +9354,37 @@
     "wpt/css/css-writing-modes/text-underline-position-alphabetic-001.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-underline-position-auto-001.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-underline-position-left-001.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-underline-position-left-002.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-underline-position-right-001.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-underline-position-right-002.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/text-underline-position-under-001.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/three-levels-of-orthogonal-flows.html": {
       "outcome": "refused",
@@ -9802,17 +9800,17 @@
     "wpt/css/css-writing-modes/writing-mode-vertical-lr-002.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/writing-mode-vertical-rl-001.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/writing-mode-vertical-rl-002.xht": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/css/css-writing-modes/writing-mode-vertical-rl-003.htm": {
       "outcome": "refused",

@@ -35,9 +35,9 @@ Check it before you write a template.
 
 ## Quick start
 
-You need Git and any **.NET 10 SDK** (10.0.100 or later). The package targets `net8.0`, `net9.0` and
-`net10.0` (the CLI is `net10.0` only) and also runs in .NET 11 apps: CI checks a `net11.0` consumer on
-the .NET 11 GA SDK and runtime, and renders every example twice on .NET 11 to check that the bytes repeat.
+You need Git and any **.NET 11 SDK** (11.0.100 or later), with the .NET 10 runtime to run the CLI. The package
+targets `net8.0`, `net9.0`, `net10.0` and `net11.0`, and CI runs the test suite on all four; the CLI is
+`net10.0` only.
 
 ```sh
 git clone https://github.com/KoalaFacts/FactsPDF.git
@@ -163,7 +163,7 @@ A summary only. **For any specific property or value, look it up on
 | Boxes | Width, min/max width, height, min-height, padding, margins, `margin:0 auto` centring, `box-sizing`, backgrounds, solid/dashed/dotted borders, rounded corners, LTR logical properties, single-line `display:flex` rows, `display:grid` columns | [Panels](docs/feature-notes.md#report-panels-and-box-sizing), [borders](docs/feature-notes.md#borders-and-rounded-corners) |
 | Tables | Fixed column widths, `colspan`, paragraph/image cells, repeated headers, long rows continuing across pages, cell `vertical-align` | [Tables](docs/tables.md) |
 | Pages | Tagged PDF (structure tree, language, title; PDF/UA-1 when the document can meet it), automatic pagination, `break-before`/`break-after`/`break-inside`, heading keeps, headers/footers, page numbers, paper size, margins, PDF metadata | [Tagged PDF](docs/tagged-pdf.md), [pages](docs/feature-notes.md#pages-pagination-and-document-properties) |
-| Runtime | .NET library for `net8.0`, `net9.0` and `net10.0`, CLI for `net10.0`; Linux and Windows x64 Native AOT are tested. Output is byte-identical for the same input, options and .NET runtime version; different .NET versions may produce different bytes (for example in compressed streams: fonts, images, content streams) with the same rendered content, so byte parity is checked on .NET 10 | [Build and verification](docs/development.md#native-aot-and-verification) |
+| Runtime | .NET library for `net8.0`, `net9.0`, `net10.0` and `net11.0`, CLI for `net10.0`; Linux and Windows x64 Native AOT are tested. Output is byte-identical for the same input, options and .NET runtime version; different .NET versions may produce different bytes (for example in compressed streams: fonts, images, content streams) with the same rendered content, so byte parity is checked on .NET 10 | [Build and verification](docs/development.md#native-aot-and-verification) |
 
 ## What is not supported
 

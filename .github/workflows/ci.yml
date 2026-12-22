@@ -25,11 +25,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          # The library and its tests also target net8.0 and net9.0; global.json keeps the 10.0 SDK.
+          # The library and its tests target net8.0 to net11.0: global.json selects the 11.0 SDK, and
+          # the other versions supply the runtimes the older targets are tested on.
           dotnet-version: |
             8.0.x
             9.0.x
-            10.0.403
+            10.0.404
+            11.0.100
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -66,7 +68,9 @@ jobs:
           fetch-depth: 2
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          dotnet-version: '10.0.403'
+          dotnet-version: |
+            10.0.404
+            11.0.100
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -86,12 +90,12 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
   dotnet-11:
-    # .NET 11 (GA 2026-11-10) compatibility. The package's newest asset stays
-    # net10.0; this job proves a net11.0 consumer can use it on the GA SDK/runtime, that the
-    # whole solution builds and passes its tests retargeted to net11.0, and
-    # that every example renders to the same bytes twice on net11.0. Output is
-    # deterministic per runtime only: net10.0 and net11.0 bytes are compared as a
-    # report (a warning lists differing files) and never fail the job.
+    # The tests job runs the suite on net11.0 like every other target. This job covers what
+    # ships around it: an isolated net11.0 consumer must get and run the package's own net11.0
+    # asset, and the CLI built for net11.0, managed and Native AOT, must render every example
+    # to the same bytes each time. Output is deterministic per runtime only: net10.0 and
+    # net11.0 bytes are compared as a report (a warning lists differing files) and never
+    # fail the job.
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -101,55 +105,43 @@ jobs:
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
-            10.0.403
+            10.0.404
             11.0.100
-      - name: Install the PDF inspectors and test fonts the first-use probe uses
-        run: python3 scripts/ubuntu_packages.py packages poppler-utils qpdf fonts-droid-fallback fonts-dejavu-core python3-munkres python3-fonttools
-      - name: net11.0 consumer of the net10.0 package (SDK 11.0.100, runtime 11.0.0)
+      - name: Install the PDF inspectors, native compiler and test fonts
+        run: python3 scripts/ubuntu_packages.py packages clang zlib1g-dev poppler-utils qpdf fonts-droid-fallback fonts-dejavu-core python3-munkres python3-fonttools
+      - name: net11.0 consumer of the package's net11.0 asset (SDK 11.0.100, runtime 11.0.0)
         run: |
           dotnet pack src/FactsPDF/FactsPDF.csproj -c Release -o artifacts/packages
           dotnet publish src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release --no-self-contained -o artifacts/first-use-cli
           python3 scripts/verify_first_use.py --cli-dll artifacts/first-use-cli/FactsPDF.Cli.dll --dotnet "$(command -v dotnet)" \
             --output "$RUNNER_TEMP/first-use-net11" --consumer-tfm net11.0 --probe-sdk 11.0.100 --probe-runtime 11.0.0
-      - name: Render examples on net10.0
+      - name: Publish the CLI for net11.0, managed and Native AOT
         run: |
-          mkdir -p "$RUNNER_TEMP/pdf10"
-          for f in examples/*.html; do dotnet artifacts/first-use-cli/FactsPDF.Cli.dll "$f" "$RUNNER_TEMP/pdf10/$(basename "$f" .html).pdf" > /dev/null 2>&1 || true; done
-      - name: Retarget the solution to net11.0 on the 11.0.100 SDK
+          # The CLI declares net10.0; overriding the target list builds it and the library for net11.0 only.
+          dotnet publish src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release -p:TargetFrameworks=net11.0 -f net11.0 \
+            --artifacts-path "$RUNNER_TEMP/build11" -o "$RUNNER_TEMP/cli11"
+          dotnet publish src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release -p:TargetFrameworks=net11.0 -f net11.0 \
+            -r linux-x64 -p:PublishAot=true --artifacts-path "$RUNNER_TEMP/build11-native" -o "$RUNNER_TEMP/native11"
+      - name: Same example bytes on repeated managed and Native AOT net11.0 runs
         run: |
-          sed -i 's#<TargetFramework>net10.0</TargetFramework>#<TargetFramework>net11.0</TargetFramework>#' Directory.Build.props examples/first-use/FirstUse.csproj tools/FactsPDF.Acceptance/FactsPDF.Acceptance.csproj
-          # The library and its tests list net10.0 beside net8.0 and net9.0; only the net10.0 entry moves.
-          sed -i 's#net10\.0#net11.0#g' src/FactsPDF/FactsPDF.csproj tests/FactsPDF.Tests/FactsPDF.Tests.csproj
-          dotnet new globaljson --sdk-version 11.0.100 --force
-          dotnet --version
-      - name: Build and test on net11.0
-        run: dotnet test FactsPDF.slnx -c Release -f net11.0
-      - name: Same example bytes on two net11.0 runs
-        run: |
-          mkdir -p "$RUNNER_TEMP/pdf11" "$RUNNER_TEMP/pdf11-repeat"
-          cli=src/FactsPDF.Cli/bin/Release/net11.0/FactsPDF.Cli.dll
+          mkdir -p "$RUNNER_TEMP/pdf10" "$RUNNER_TEMP/pdf11" "$RUNNER_TEMP/pdf11-repeat" "$RUNNER_TEMP/pdf11-native"
           compared=0
+          differing=""
           for f in examples/*.html; do
-            name=$(basename "$f" .html)
-            dotnet "$cli" "$f" "$RUNNER_TEMP/pdf11/$name.pdf" > /dev/null 2>&1 || true
-            dotnet "$cli" "$f" "$RUNNER_TEMP/pdf11-repeat/$name.pdf" > /dev/null 2>&1 || true
-            if [ -f "$RUNNER_TEMP/pdf11/$name.pdf" ] || [ -f "$RUNNER_TEMP/pdf11-repeat/$name.pdf" ]; then
-              cmp "$RUNNER_TEMP/pdf11/$name.pdf" "$RUNNER_TEMP/pdf11-repeat/$name.pdf"
+            name=$(basename "$f" .html).pdf
+            dotnet artifacts/first-use-cli/FactsPDF.Cli.dll "$f" "$RUNNER_TEMP/pdf10/$name" > /dev/null 2>&1 || true
+            dotnet "$RUNNER_TEMP/cli11/FactsPDF.Cli.dll" "$f" "$RUNNER_TEMP/pdf11/$name" > /dev/null 2>&1 || true
+            dotnet "$RUNNER_TEMP/cli11/FactsPDF.Cli.dll" "$f" "$RUNNER_TEMP/pdf11-repeat/$name" > /dev/null 2>&1 || true
+            "$RUNNER_TEMP/native11/FactsPDF.Cli" "$f" "$RUNNER_TEMP/pdf11-native/$name" > /dev/null 2>&1 || true
+            if [ -f "$RUNNER_TEMP/pdf10/$name" ] || [ -f "$RUNNER_TEMP/pdf11/$name" ] || [ -f "$RUNNER_TEMP/pdf11-repeat/$name" ] || [ -f "$RUNNER_TEMP/pdf11-native/$name" ]; then
+              cmp "$RUNNER_TEMP/pdf11/$name" "$RUNNER_TEMP/pdf11-repeat/$name"
+              cmp "$RUNNER_TEMP/pdf11/$name" "$RUNNER_TEMP/pdf11-native/$name"
+              cmp -s "$RUNNER_TEMP/pdf10/$name" "$RUNNER_TEMP/pdf11/$name" || differing="$differing $name"
               compared=$((compared + 1))
             fi
           done
           test "$compared" -gt 0
-          echo "$compared example PDFs are byte-identical on two net11.0 runs"
-      - name: Compare net10.0 and net11.0 example bytes (report only)
-        run: |
-          differing=""
-          for f in examples/*.html; do
-            name=$(basename "$f" .html)
-            a="$RUNNER_TEMP/pdf10/$name.pdf"; b="$RUNNER_TEMP/pdf11/$name.pdf"
-            if [ -f "$a" ] || [ -f "$b" ]; then
-              cmp -s "$a" "$b" || differing="$differing $name.pdf"
-            fi
-          done
+          echo "$compared example PDFs are byte-identical on repeated managed and Native AOT net11.0 runs"
           if [ -n "$differing" ]; then
             echo "::warning::net10.0 and net11.0 example PDFs differ (determinism is per runtime only):$differing"
           else
@@ -162,14 +154,16 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      # The private candidate requires exactly SDK 10.0.403. Install it into its own
+      # The private candidate requires exactly SDK 11.0.100. Install it into its own
       # directory: global.json rolls forward to the newest feature band, so a newer
       # SDK preinstalled in the runner image's /usr/share/dotnet would be chosen instead.
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         env:
-          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet-10.0.403
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet-11.0.100
         with:
-          dotnet-version: '10.0.403'
+          dotnet-version: |
+            10.0.404
+            11.0.100
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -278,7 +272,7 @@ jobs:
           python3 scripts/verify_release_candidate.py \
             --cli-dll "$RUNNER_TEMP/factspdf-private-managed-extracted/FactsPDF.Cli/FactsPDF.Cli.dll" \
             --package "$RUNNER_TEMP/factspdf-private-build/packages/FactsPDF.0.1.0-preview.1.nupkg" \
-            --expected-sdk 10.0.403 --expected-runtime 10.0.14 \
+            --expected-sdk 11.0.100 --expected-runtime 10.0.15 \
             --dotnet "$(command -v dotnet)" --output "$RUNNER_TEMP/factspdf-private-managed-first-use"
           cp "$RUNNER_TEMP/factspdf-private-managed/managed-archive.json" artifacts/first-use/private-managed-archive.json
           cp "$RUNNER_TEMP/factspdf-private-managed-first-use/report.json" artifacts/first-use/private-managed-first-use.json
@@ -351,7 +345,7 @@ jobs:
             --cli-dll "$RUNNER_TEMP/factspdf-private-managed-extracted/FactsPDF.Cli/FactsPDF.Cli.dll" \
             --package "$RUNNER_TEMP/factspdf-private-build/packages/FactsPDF.0.1.0-preview.1.nupkg" \
             --consumer-source "$RUNNER_TEMP/factspdf-private-examples-extracted/FactsPDF.Examples/first-use" \
-            --expected-sdk 10.0.403 --expected-runtime 10.0.14 \
+            --expected-sdk 11.0.100 --expected-runtime 10.0.15 \
             --dotnet "$(command -v dotnet)" \
             --output "$RUNNER_TEMP/factspdf-private-examples-first-use"
           cp "$RUNNER_TEMP/factspdf-private-examples/examples-archive.json" artifacts/first-use/private-examples-archive.json
@@ -390,7 +384,7 @@ jobs:
           assert [p['packageId'] for p in compiler['packages']] == [
               'Microsoft.DotNet.ILCompiler',
               'runtime.linux-x64.Microsoft.DotNet.ILCompiler']
-          assert all(p['version'] == '10.0.14' for p in compiler['packages'])
+          assert all(p['version'] == '10.0.15' for p in compiler['packages'])
           pinned = {'LICENSE.TXT': 'cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310',
                     'THIRD-PARTY-NOTICES.TXT': '66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54'}
           assert {n['filename']: n['sha256'] for n in build['nativeNoticeOrigin']['notices']} == pinned
@@ -511,18 +505,18 @@ jobs:
           test ! -e "$source_root/.git"
           source_head="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceHead"])' "$source_root/SOURCE-MANIFEST.json")"
           test "$source_head" = "$(git rev-parse HEAD)"
-          test "$(dotnet --version)" = "10.0.403"
+          test "$(dotnet --version)" = "11.0.100"
           offline_config="$RUNNER_TEMP/factspdf-private-source-nuget.config"
           source_feed="$RUNNER_TEMP/factspdf-private-source-feed"
           mkdir -p "$RUNNER_TEMP/factspdf-private-source-packages" "$source_feed"
-          # SDK 10.0.403 requires the pinned ILLink.Tasks 10.0.14 package.
+          # SDK 11.0.100 requires the pinned ILLink.Tasks 10.0.15 package.
           # Copy only its hashed NuGet archive from the earlier clean build into
           # a local feed; never restore from checkout outputs or the network.
           python3 - <<'PY'
           import base64, hashlib, os, pathlib, shutil
-          cache = pathlib.Path.home() / '.nuget/packages/microsoft.net.illink.tasks/10.0.14'
-          archive = cache / 'microsoft.net.illink.tasks.10.0.14.nupkg'
-          digest_file = cache / 'microsoft.net.illink.tasks.10.0.14.nupkg.sha512'
+          cache = pathlib.Path.home() / '.nuget/packages/microsoft.net.illink.tasks/10.0.15'
+          archive = cache / 'microsoft.net.illink.tasks.10.0.15.nupkg'
+          digest_file = cache / 'microsoft.net.illink.tasks.10.0.15.nupkg.sha512'
           for path in (archive, digest_file):
               if not path.is_file() or path.is_symlink() or not path.stat().st_size:
                   raise AssertionError('Missing/invalid pinned ILLink package cache member: ' + str(path))
@@ -534,18 +528,18 @@ jobs:
           if actual != digest_file.read_text(encoding='ascii').strip():
               raise AssertionError('ILLink package archive differs from recorded NuGet cache SHA512')
           shutil.copyfile(archive, pathlib.Path(os.environ['RUNNER_TEMP']) / 'factspdf-private-source-feed' / archive.name)
-          print('Pinned ILLink.Tasks 10.0.14 archive checksum verified for offline extracted-source restore')
+          print('Pinned ILLink.Tasks 10.0.15 archive checksum verified for offline extracted-source restore')
           PY
           printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<configuration><packageSources><clear /><add key="verified-local" value="'"$source_feed"'" /></packageSources></configuration>' > "$offline_config"
-          # The library also targets net8.0 and net9.0, whose reference packs are not in
-          # this verified feed; the CLI is net10.0, so restore and build only net10.0.
+          # The library also targets net8.0, net9.0 and net11.0; reference packs for the older
+          # two are not in this verified feed. The CLI is net10.0, so restore and build only net10.0.
           (
             cd "$source_root"
             export NUGET_PACKAGES="$RUNNER_TEMP/factspdf-private-source-packages"
-            dotnet restore src/FactsPDF.Cli/FactsPDF.Cli.csproj --configfile "$offline_config" -p:RuntimeFrameworkVersion=10.0.14 -p:TargetFrameworks=net10.0
-            dotnet build src/FactsPDF.Cli/FactsPDF.Cli.csproj --no-restore -c Release -p:SourceRevisionId="$source_head" -p:ContinuousIntegrationBuild=true -p:RuntimeFrameworkVersion=10.0.14 -p:TargetFrameworks=net10.0
-            dotnet restore tools/FactsPDF.PackageInspector/FactsPDF.PackageInspector.csproj --configfile "$offline_config" -p:RuntimeFrameworkVersion=10.0.14
-            dotnet build tools/FactsPDF.PackageInspector/FactsPDF.PackageInspector.csproj --no-restore -c Release -p:SourceRevisionId="$source_head" -p:ContinuousIntegrationBuild=true -p:RuntimeFrameworkVersion=10.0.14
+            dotnet restore src/FactsPDF.Cli/FactsPDF.Cli.csproj --configfile "$offline_config" -p:RuntimeFrameworkVersion=10.0.15 -p:TargetFrameworks=net10.0
+            dotnet build src/FactsPDF.Cli/FactsPDF.Cli.csproj --no-restore -c Release -p:SourceRevisionId="$source_head" -p:ContinuousIntegrationBuild=true -p:RuntimeFrameworkVersion=10.0.15 -p:TargetFrameworks=net10.0
+            dotnet restore tools/FactsPDF.PackageInspector/FactsPDF.PackageInspector.csproj --configfile "$offline_config" -p:RuntimeFrameworkVersion=10.0.15
+            dotnet build tools/FactsPDF.PackageInspector/FactsPDF.PackageInspector.csproj --no-restore -c Release -p:SourceRevisionId="$source_head" -p:ContinuousIntegrationBuild=true -p:RuntimeFrameworkVersion=10.0.15
             dotnet src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll examples/quick-start.html "$RUNNER_TEMP/factspdf-private-source-rebuilt.pdf"
           )
           qpdf --check "$RUNNER_TEMP/factspdf-private-source-rebuilt.pdf"
@@ -754,7 +748,7 @@ jobs:
             --cli-dll "$RUNNER_TEMP/factspdf-staged-managed-extracted/FactsPDF.Cli/FactsPDF.Cli.dll" \
             --package "$RUNNER_TEMP/factspdf-private-five-staged/FactsPDF.0.1.0-preview.1.nupkg" \
             --consumer-source "$RUNNER_TEMP/factspdf-staged-examples-extracted/FactsPDF.Examples/first-use" \
-            --expected-sdk 10.0.403 --expected-runtime 10.0.14 \
+            --expected-sdk 11.0.100 --expected-runtime 10.0.15 \
             --dotnet "$(command -v dotnet)" \
             --output "$RUNNER_TEMP/factspdf-staged-five-installed-consumer"
           python3 scripts/verify_native_feature_paths.py \
@@ -817,8 +811,8 @@ jobs:
           assert manifest['sourceHead'] == source
           assert identity['profile'] == 'local-linux'
           assert identity['version'] == '0.1.0-preview.1'
-          assert identity['sdkVersion'] == '10.0.403'
-          assert identity['managedRuntimeVersion'] == '10.0.14'
+          assert identity['sdkVersion'] == '11.0.100'
+          assert identity['managedRuntimeVersion'] == '10.0.15'
           assert manifest['independentlyValidated'] is True
           assert manifest['candidateAssembled'] is True
           assert all(manifest[k] is False for k in (
@@ -942,12 +936,14 @@ jobs:
           persist-credentials: false
       # Like native-aot: install the exact candidate SDK into its own directory, since
       # global.json rolls forward and the windows-latest image now ships a newer SDK
-      # (10.0.404) in C:\Program Files\dotnet that would otherwise be selected.
+      # in C:\Program Files\dotnet that would otherwise be selected.
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         env:
-          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet-10.0.403
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet-11.0.100
         with:
-          dotnet-version: '10.0.403'
+          dotnet-version: |
+            10.0.404
+            11.0.100
       - name: Gate Windows private candidate source and inspector inputs before build
         shell: pwsh
         run: |
@@ -1047,9 +1043,9 @@ jobs:
           assert [p['packageId'] for p in compiler['packages']] == [
               'Microsoft.DotNet.ILCompiler',
               'runtime.win-x64.Microsoft.DotNet.ILCompiler']
-          assert all(p['version'] == '10.0.14' for p in compiler['packages'])
+          assert all(p['version'] == '10.0.15' for p in compiler['packages'])
           assert report['nativeNoticeOrigin']['packageId'] == 'Microsoft.NETCore.App.Runtime.NativeAOT.win-x64'
-          assert report['nativeNoticeOrigin']['version'] == '10.0.14'
+          assert report['nativeNoticeOrigin']['version'] == '10.0.15'
           extracted = temp / 'factspdf-private-windows-extracted'
           extracted.mkdir()
           with zipfile.ZipFile(archive) as z:

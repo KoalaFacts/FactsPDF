@@ -1522,6 +1522,12 @@ internal sealed class CssStylesheets
             if (selector.PseudoElement == CssPseudoElement.FirstLetter) HasFirstLetterRules = true;
             if (selector.PseudoElement == CssPseudoElement.FirstLine) HasFirstLineRules = true;
             if (selector.PseudoElement == CssPseudoElement.DetailsContent) HasDetailsContentRules = true;
+            if (!HasBoxPaintRules)
+                foreach (var declaration in declarations)
+                    if (declaration.Property is CssProperty.BackgroundColor or CssProperty.BorderTopStyle or CssProperty.BorderRightStyle
+                        or CssProperty.BorderBottomStyle or CssProperty.BorderLeftStyle or CssProperty.OutlineStyle
+                        or CssProperty.BoxShadow or CssProperty.Pending)
+                        HasBoxPaintRules = true;
             if (!HasDisplayRules)
                 foreach (var declaration in declarations)
                     if (declaration.Property == CssProperty.Pending && declaration.Name.Equals("display", StringComparison.OrdinalIgnoreCase)
@@ -1572,6 +1578,8 @@ internal sealed class CssStylesheets
         return false;
     }
 
+    /// <summary>Whether any rule declares a background, border, outline or shadow, which paint even an empty box.</summary>
+    internal bool HasBoxPaintRules { get; private set; }
     /// <summary>Whether any rule selects a ::before or ::after pseudo-element.</summary>
     internal bool HasPseudoRules { get; private set; }
     /// <summary>Whether any rule's selector ends in ::marker.</summary>
@@ -1824,7 +1832,7 @@ internal sealed class CssStylesheets
             {
                 var relativeNoOpHost = subject == "div" && !parentBox.HasItems;
                 CheckUnpositioned(declaration, subject, relativeNoOpHost);
-                if (relativeNoOpHost && declaration.Property != CssProperty.ZIndex)
+                if (relativeNoOpHost)
                 {
                     var slot = declaration.Property - CssProperty.Position;
                     var placed = new Winner(declaration, isInline, specificity, layer);
@@ -2296,8 +2304,9 @@ internal sealed class CssStylesheets
                         or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
                     || subject is "tr" or "td" or "th" or "hr");
             // Vertical margins on an inline replaced image do not move the line in this approximation;
-            // real filings set them on decorative inline images, so accept the declaration as a no-op.
-            if (subject == "img" && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)) return;
+            // real filings set them on decorative inline images, so browser-recovery mode accepts the
+            // declaration as a no-op and strict mode refuses it below.
+            if (!options.Strict && subject == "img" && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)) return;
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)
@@ -3165,11 +3174,16 @@ internal sealed class CssStylesheets
     }
 
     // A panel inside a list or table is laid out as static, which is exact for position:relative only
-    // while no winning offset moves the box.
+    // while no winning offset moves the box and no negative z-index paints it below its container.
     private static void CheckUnplacedOffsets(Winner?[] unplaced)
     {
         if (unplaced[0] is not { Declaration.Value: "relative" }) return;
-        for (var slot = 1; slot < unplaced.Length; slot++)
+        const int zIndex = CssProperty.ZIndex - CssProperty.Position;
+        if (unplaced[zIndex] is { Declaration: var order } && order.Value is not ("auto" or "initial" or "unset" or "inherit")
+            && CssDeclarations.ZIndex(order.Value, order.Offset) < 0)
+            throw new FactsPdfException("FPDF1201",
+                "A negative z-index with position:relative is not supported inside a list or table or on generated content.", order.Offset);
+        for (var slot = 1; slot < zIndex; slot++)
             if (unplaced[slot] is { Declaration: var offset } && offset.Value is not ("auto" or "initial" or "unset" or "inherit")
                 && CssDeclarations.Offset(offset.Value, offset.Offset, 16, 16) is { } length && (length.Value != 0 || length.Fixed != 0))
                 throw new FactsPdfException("FPDF1201",

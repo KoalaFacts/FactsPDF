@@ -172,9 +172,7 @@
       "outcome": "same"
     },
     "html.font/basic": {
-      "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "Element 'font' is not supported in this development slice.",
+      "outcome": "same",
       "inert": true
     },
     "html.footer/basic": {

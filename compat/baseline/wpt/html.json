@@ -28,8 +28,8 @@
     },
     "wpt/html/rendering/bindings/the-select-element-0/listbox-abspos-descendant.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "code": "FPDF1201",
+      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
     },
     "wpt/html/rendering/bindings/the-select-element-0/listbox-option-display-contents.html": {
       "outcome": "refused",
@@ -99,7 +99,7 @@
     "wpt/html/rendering/non-replaced-elements/lists/li-type-supported-xhtml.xhtml": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name.",
+      "message": "li must be a direct child of ol/ul, whose only element children are li.",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/lists/li-type-supported.html": {
@@ -138,9 +138,7 @@
       "message": "li must be a direct child of ol/ul, whose only element children are li."
     },
     "wpt/html/rendering/non-replaced-elements/lists/ol-type-supported-xhtml.xhtml": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Expected an HTML tag name.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/lists/ol-type-supported.html": {
@@ -208,9 +206,7 @@
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/lists/ul-type-supported-xhtml.xhtml": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Expected an HTML tag name.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/lists/ul-type-supported.html": {
@@ -261,8 +257,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/phrasing-content-0/font-element-text-decoration-color/001-x.xhtml": {
       "outcome": "refused",
-      "code": "FPDF1102",
-      "message": "Element 'font' is not supported in this development slice."
+      "code": "FPDF1103",
+      "message": "Attribute 'color' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/colgroup_valign_bottom.xhtml": {
       "outcome": "refused",
@@ -279,7 +275,7 @@
     "wpt/html/rendering/non-replaced-elements/tables/table-align-float.xhtml": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Expected an HTML tag name."
+      "message": "Only the HTML5 doctype is supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-background-print.html": {
       "outcome": "refused",
@@ -311,8 +307,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-border-presentational-hints-ascii-case-insensitive.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'rules' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-bordercolor-001.html": {
       "outcome": "refused",
@@ -373,13 +369,13 @@
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-rules-none-rendering.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'rules' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-rules-rendering.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'rules' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-rules-rows-vertical.html": {
       "outcome": "refused",
@@ -388,8 +384,8 @@
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-rules-separate.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'rules' is not supported."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-width-150percent.html": {
       "outcome": "refused",
@@ -425,7 +421,7 @@
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/absolute-fixed-in-legend.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-baseline.html": {
       "outcome": "refused",
@@ -444,13 +440,13 @@
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-border-radius-with-alpha.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "code": "FPDF1102",
+      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-containing-block.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/fieldset-content-box-column-rule.html": {
       "outcome": "differs"
@@ -539,7 +535,7 @@
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-block-margins.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-display-none-rendering.html": {
       "outcome": "refused",
@@ -579,12 +575,12 @@
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-position-relative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-tall.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/html/rendering/non-replaced-elements/the-hr-element-0/color.html": {
       "outcome": "refused",
@@ -595,19 +591,15 @@
     "wpt/html/rendering/non-replaced-elements/the-hr-element-0/size-with-color-or-noshade.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "Attribute 'size' is not supported.",
+      "message": "Attribute 'color' is not supported.",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/the-hr-element-0/size.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'size' is not supported.",
+      "outcome": "differs",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/the-hr-element-0/width.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'width' is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/the-page/body_text_00ffff.xhtml": {
@@ -675,7 +667,7 @@
     "wpt/html/rendering/replaced-elements/the-option-element/select-multiple-covered-by-abspos.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-height-in-flex.html": {
       "outcome": "refused",
@@ -958,7 +950,7 @@
     "wpt/html/rendering/widgets/input-checkbox-subpixel-paint-size.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/html/rendering/widgets/input-checkbox-switch-appearance-base.tentative.html": {
       "outcome": "refused",
@@ -1591,7 +1583,7 @@
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-abspos-appearance.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-anchor-pos.tentative.html": {
       "outcome": "same"
@@ -1668,8 +1660,8 @@
     },
     "wpt/html/semantics/permission-element/camera/icon-svg-marker-on-parent-reftest.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+      "code": "FPDF1201",
+      "message": "CSS property 'marker-start' is not supported."
     },
     "wpt/html/semantics/permission-element/geolocation-element/border-radius-different.tentative.html": {
       "outcome": "refused",

@@ -5,7 +5,7 @@ using NUnit.Framework.Internal;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// Marks a check that is authoritative on .NET 10 only and skips it on the library's older targets. It
+/// Marks a check that is calibrated on .NET 10 and skips it on the library's older targets. It
 /// also tags the test with its category, so a run can select or exclude the whole group.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
@@ -29,11 +29,11 @@ public abstract class Net10CalibratedAttribute(string category, string reason) :
 /// ever lowered; older runtimes allocate differently, so the budget is not checked there.
 /// </summary>
 public sealed class AllocationBudgetAttribute() : Net10CalibratedAttribute(
-    "AllocationBudget", "Allocation budgets are measured and enforced on .NET 10 only.");
+    "AllocationBudget", "Allocation budgets are measured and enforced on .NET 10 and later only.");
 
 /// <summary>
 /// A hash pin over PDF bytes that include compressed streams. Each .NET version ships its own zlib build,
-/// so compressed bytes, and the hash, are only pinned on .NET 10.
+/// so compressed bytes, and the hash, are only pinned on .NET 10 and later, which write the same bytes.
 /// </summary>
 public sealed class CompressedBytesPinAttribute() : Net10CalibratedAttribute(
-    "CompressedBytesPin", "Compressed PDF bytes are pinned on .NET 10 only; other runtimes ship a different zlib.");
+    "CompressedBytesPin", "Compressed PDF bytes are pinned on .NET 10 and later only; older runtimes ship a different zlib.");

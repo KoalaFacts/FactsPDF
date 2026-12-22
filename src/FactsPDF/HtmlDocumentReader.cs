@@ -377,11 +377,15 @@ internal static class HtmlDocumentReader
     internal static (int Count, int Capacity)? PooledTokens =>
         pooledTokens is { } list ? (list.Count, list.Capacity) : null;
 
+    private static bool Moves(CssLength? inset) => inset is { } length && (length.Value != 0 || length.Fixed != 0);
+
     // An absolutely positioned box is out of flow. When it paints nothing and its subtree has no ink
     // (the empty spacer divs that SEC/Workiva exhibits put at the bottom of fixed-height panels), it
-    // changes no rendered pixel and can be dropped exactly. Every other absolute box still fails.
-    private static bool AbsentAbsoluteBox(BoxStyle style, List<HtmlToken> tokens, int start, int end)
+    // changes no rendered pixel and can be dropped exactly. Every other absolute box still fails, and so
+    // does one whose descendants or pseudo-elements a stylesheet rule could paint: only their attributes are read here.
+    private static bool AbsentAbsoluteBox(BoxStyle style, CssStylesheets sheets, List<HtmlToken> tokens, int start, int end)
     {
+        if (sheets.HasPseudoRules) return false;
         if (InlineBox.HasBoxFeatures(style) || style.BackgroundColor is { IsInvisible: false }) return false;
         for (var i = start + 1; i < end; i++)
         {
@@ -394,6 +398,7 @@ internal static class HtmlDocumentReader
             }
             if (token.Kind == HtmlTokenKind.End) continue;
             if (token.Kind != HtmlTokenKind.Start || token.Value is not ("div" or "span" or "font" or "br")) return false;
+            if (sheets.HasBoxPaintRules) return false;
             if (token.Attributes is { } attributes)
             {
                 if (attributes.TryGetValue("class", out _) || attributes.TryGetValue("id", out _)) return false;
@@ -1824,6 +1829,11 @@ internal static class HtmlDocumentReader
                 result.CanvasColor = boxStyle.BackgroundColor;
                 if (boxStyle.IsFlexContainer) result.FlexRootOffset = Math.Max(token.Offset, 0);
             }
+            // CSS Overflow 3, section 3.3: while the root element's overflow is visible the body's applies to
+            // the viewport, which clips nothing on a printed page, and the body box itself keeps visible.
+            if (name == "body" && result.RootBox is null or { OverflowX: OverflowKind.Visible, OverflowY: OverflowKind.Visible }
+                && (boxStyle.OverflowX != OverflowKind.Visible || boxStyle.OverflowY != OverflowKind.Visible))
+                boxStyle = boxStyle with { OverflowX = OverflowKind.Visible, OverflowY = OverflowKind.Visible };
             // ::details-content wraps the content after the summary: apply its colour and background to a
             // direct content child before the painted box is created.
             if (suppressed == 0 && stack.Count > 0 && name != "summary"
@@ -1846,9 +1856,10 @@ internal static class HtmlDocumentReader
             if (token.Kind == HtmlTokenKind.Start && !implied && boxStyle.AbsolutePosition && !boxStyle.DisplayNone && suppressed == 0)
             {
                 var absoluteEnd = EndOfElement(tokens, t, name, null);
-                if (AbsentAbsoluteBox(boxStyle, tokens, t, absoluteEnd))
+                if (AbsentAbsoluteBox(boxStyle, sheets, tokens, t, absoluteEnd))
                 {
                     t = absoluteEnd;
+                    path.RemoveAt(path.Count - 1);
                     continue;
                 }
                 // A painted absolute child anchored to the bottom of an empty, fixed-height relative
@@ -2149,8 +2160,8 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1201",
                     "Padding, borders, margins, a background or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
             if (InlineTag(name) && boxStyle.RelativePosition
-                && (boxStyle.InsetTop is { IsPercent: true } || boxStyle.InsetTop is null
-                    && (boxStyle.InsetBottom is not null || boxStyle.InsetLeft is not null || boxStyle.InsetRight is not null)))
+                && (boxStyle.InsetTop is { IsPercent: true } || boxStyle.InsetTop is null && Moves(boxStyle.InsetBottom)
+                    || Moves(boxStyle.InsetLeft) || boxStyle.InsetLeft is null && Moves(boxStyle.InsetRight)))
                 throw new FactsPdfException("FPDF1201",
                     "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported.", token.Offset);
             var inlineTarget = inlineTargetNames is not null && token.Attributes is { } targetAttributes

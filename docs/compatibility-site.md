@@ -863,7 +863,7 @@ The `<li>`, `<ol>` and `<ul>` rows stay partial; their shared limitation string 
 place to say that the HTML `type` attribute is a presentational hint for `list-style-type`,
 so no count moves.
 The C# / .NET library row stays full; its limitation string is replaced in place to say that
-the library targets `net8.0`, `net9.0` and `net10.0` (the CLI and tools only `net10.0`) and
+the library targets `net8.0`, `net9.0`, `net10.0` and `net11.0` (the CLI and tools only `net10.0`) and
 that output is byte-identical for the same input, options and .NET runtime version while
 different .NET versions may produce different bytes (for example compressed streams) with the
 same rendered content, with byte parity and hash pins authoritative on `net10.0` only, so no

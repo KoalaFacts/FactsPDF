@@ -267,10 +267,13 @@ def main(*,strict_toolchain=False):
     version,framework=expected_contract(root)
     consumer_target=args.consumer_tfm or framework
     package=(args.package or local_package(root,version)).resolve()
-    metadata=validate_package(package,root,version,source_head,package_targets(root,framework));assembly=metadata['assemblies'][framework]
+    metadata=validate_package(package,root,version,source_head,package_targets(root,framework));cli_assembly=metadata['assemblies'][framework]
+    # NuGet selects the consumer's own asset; the CLI is built on the repository target.
+    library_target=consumer_target if consumer_target in metadata['assemblies'] else framework
+    assembly=metadata['assemblies'][library_target]
     out.mkdir(parents=True,exist_ok=False)
     assert cli.is_file() and cli.with_suffix('.runtimeconfig.json').is_file() and cli.with_suffix('.deps.json').is_file(),'published CLI files'
-    assert (cli.parent/'FactsPDF.dll').read_bytes()==assembly,'published CLI uses the newly packed assembly'
+    assert (cli.parent/'FactsPDF.dll').read_bytes()==cli_assembly,'published CLI uses the newly packed assembly'
     commands=[]
     with tempfile.TemporaryDirectory(prefix='factspdf-first-use-') as temporary:
         work=Path(temporary).resolve();validate_workspace(work,root)
@@ -318,7 +321,7 @@ def main(*,strict_toolchain=False):
         imports=validate_imports(preprocessed.read_text(),root,project)
         (out/'imports.json').write_text(json.dumps(imports,indent=2)+'\n')
         execute(args.dotnet,'build',project,'-c','Release','--no-restore')
-        verify_package_bytes(work,package,version,assembly,framework,consumer_target)
+        verify_package_bytes(work,package,version,assembly,library_target,consumer_target)
         for name,data in [('assets.json',assets),('evaluation.json',evaluation)]:
             (out/name).write_text(json.dumps(data,indent=2)+'\n')
         expected=json.loads((work/'consumer/expected-pages.json').read_text())
@@ -371,19 +374,19 @@ def main(*,strict_toolchain=False):
         else:raise AssertionError('accepted reordered real PDF')
         reversed_pdf.unlink()
         # Cache provenance checks must reject a different real file, then recover.
-        cached=work/'packages/factspdf'/version/'lib'/framework/'FactsPDF.dll';cached.write_bytes(b'not the packed assembly')
-        try:verify_package_bytes(work,package,version,assembly,framework,consumer_target)
+        cached=work/'packages/factspdf'/version/'lib'/library_target/'FactsPDF.dll';cached.write_bytes(b'not the packed assembly')
+        try:verify_package_bytes(work,package,version,assembly,library_target,consumer_target)
         except AssertionError as error:assert str(error)=='cached assembly bytes',str(error)
         else:raise AssertionError('accepted wrong cached assembly')
         finally:cached.write_bytes(assembly)
-        verify_package_bytes(work,package,version,assembly,framework,consumer_target)
+        verify_package_bytes(work,package,version,assembly,library_target,consumer_target)
         assert current_source(root)==source_head,'Source changed during verification'
         report=dict(sourceHead=source_head,dirty=False,sdk=sdk,
             execution=dict(kind='managed-framework-dependent',nativeAot=False,jitTraceCaptured=False),
             consumerTargetFramework=consumer_target,
             consumerSdkConfig=dict(file='consumer.global.json',sha256=digest(sdkconfig),data=json.loads(sdkconfig)),
             consumerRuntimeConfig=dict(file='consumer.runtimeconfig.json',sha256=digest(runtimeconfig),data=runtimeconfig_data),
-            package=dict(name=package.name,id=metadata['id'],version=version,targetFramework=framework,targetFrameworks=list(metadata['targetFrameworks']),
+            package=dict(name=package.name,id=metadata['id'],version=version,targetFramework=framework,consumedTargetFramework=library_target,targetFrameworks=list(metadata['targetFrameworks']),
                 repository=metadata['repository'],sha256=digest(package.read_bytes()),assemblySha256=digest(assembly)),
             cliSha256=digest(cli.read_bytes()),cliAssembly=cli_identity,
             inputs={p.name:digest(p.read_bytes()) for p in (work/'consumer').iterdir() if p.is_file()},

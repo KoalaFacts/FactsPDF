@@ -20441,9 +20441,7 @@
       "outcome": "same"
     },
     "css.text-indent/block__length-percentage-hanging-each-line__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "css.text-indent/flex-item__generic": {
       "outcome": "same",

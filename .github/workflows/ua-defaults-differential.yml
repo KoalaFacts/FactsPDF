@@ -22,7 +22,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          dotnet-version: '10.0.403'
+          dotnet-version: |
+            10.0.404
+            11.0.100
       - name: Install fonts, PDF reader and check for a real Chrome
         run: |
           python3 scripts/ubuntu_packages.py packages fonts-dejavu-core fonts-dejavu-extra python3-pypdf

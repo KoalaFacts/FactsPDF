@@ -6,34 +6,38 @@ The initial ASCII-only M0 support matrix has been superseded by [Unicode/fonts](
 
 ## Run from source
 
-Any .NET 10 SDK (10.0.100 or later) works for development; `global.json` accepts
-the whole .NET 10 range. Release and delivery-candidate builds are stricter: they
+Any .NET 11 SDK (11.0.100 or later) works for development; `global.json` accepts
+the whole .NET 11 range. Release and delivery-candidate builds are stricter: they
 require the exact SDK and runtime in `eng/delivery-candidate.json` (currently
-10.0.403 / 10.0.14) and verify the SDK actually used. The library (`src/FactsPDF`) targets
-`net8.0`, `net9.0` and `net10.0`; the CLI, tools, probes and benchmarks stay on the single
+11.0.100 / 10.0.15) and verify the SDK actually used. The library (`src/FactsPDF`) targets
+`net8.0`, `net9.0`, `net10.0` and `net11.0`; the CLI, tools, probes and benchmarks stay on the single
 `net10.0` target in `Directory.Build.props`, and `LangVersion` is pinned so every target compiles
-the same C#. The test project targets all three library frameworks: on `net8.0` and `net9.0` it
+the same C#. The test project targets all four library frameworks: except on `net10.0` it
 compiles the CLI's `CliApplication.cs` into the test assembly instead of referencing the
-`net10.0` CLI project. `dotnet test FactsPDF.slnx` therefore needs the .NET 8 and .NET 9
-runtimes as well as the .NET 10 SDK; `-f net10.0` runs one target.
+`net10.0` CLI project. `dotnet test FactsPDF.slnx` therefore needs the .NET 8, .NET 9
+and .NET 10 runtimes as well as the .NET 11 SDK; `-f net10.0` runs one target.
 
 Output is byte-identical for the same input, options and .NET runtime version; different .NET
 versions may produce different bytes with the same rendered content. Compressed streams (fonts, images
 and page content, written with `ZLibStream`) are where they differ, because each .NET
 version ships its own zlib build (zlib on .NET 8, zlib-ng from .NET 9, and .NET 9 and .NET 10
 were measured to differ). Byte parity and hash-pinned tests are therefore authoritative on
-`net10.0` only: tests marked `[CompressedBytesPin]` (category `CompressedBytesPin`) and the
+`net10.0`: tests marked `[CompressedBytesPin]` (category `CompressedBytesPin`) and the
 allocation budgets marked `[AllocationBudget]` (category `AllocationBudget`, tuned on the .NET 10
-runtime and only ever lowered) are skipped on `net8.0` and `net9.0`; every other test runs on
-all three. The bounded-cost checks of the resource limits run everywhere.
+runtime and only ever lowered) are skipped on `net8.0` and `net9.0`. They also run, and pass unchanged, on
+`net11.0`, whose zlib currently writes the same bytes as .NET 10's; every other test runs on all four. The bounded-cost checks of the resource limits run everywhere.
 
-The `dotnet-11` CI job installs the .NET 11 GA SDK (11.0.100) and checks a `net11.0` consumer
-of the package's `net10.0` asset (`verify_first_use.py --consumer-tfm net11.0 --probe-sdk 11.0.100 --probe-runtime 11.0.0`),
-runs the whole test suite retargeted to `net11.0`, and renders every example twice on
-`net11.0`, failing unless the two runs are byte-identical. It also compares the `net10.0` and
-`net11.0` example PDFs as a report only: differing files are listed in a warning and never fail
-the job, since determinism is guaranteed per runtime, not across .NET versions. Adding a native `net11.0` build to the package is a separate,
-reviewed change to the package contract in `scripts/verify_package.py`. From the repository root:
+The `tests` CI job runs the suite on all four targets on Linux, Windows and macOS. The `dotnet-11` job
+covers what ships around it on the .NET 11 GA SDK (11.0.100): an isolated `net11.0` consumer must get and
+run the package's own `net11.0` asset (`verify_first_use.py --consumer-tfm net11.0 --probe-sdk 11.0.100 --probe-runtime 11.0.0`),
+and the CLI published for `net11.0` (`-p:TargetFrameworks=net11.0 -f net11.0`, managed and Native AOT) must
+render every example to the same bytes on each run. It also compares the `net10.0` and `net11.0` example PDFs
+as a report only: differing files are listed in a warning and never fail the job, since determinism is
+guaranteed per runtime, not across .NET versions. One known cause of a last-digit difference is
+`Math.Round(value, digits)`, which .NET 11 rounds from the exact value
+([breaking change](https://learn.microsoft.com/dotnet/core/compatibility/core-libraries/11/math-round-digits)).
+
+From the repository root:
 
 ```sh
 dotnet test FactsPDF.slnx -c Release
@@ -59,7 +63,7 @@ Exit codes: 0 success; 2 usage/argument error; 3 input/rendering limitation; 4 I
 
 ## First use from local artifacts
 
-The following Bash recipe uses the installed .NET 10 SDK and the source-declared, not-yet-released `0.1.0-preview.1` package. It builds local artifacts, then uses them from a fresh directory outside the checkout. No NuGet registry publication or credentials are needed. Package restore has one explicit local source and a new package cache; the installed SDK supplies the .NET targeting pack. This is the Linux first-use acceptance path, not a claim about Windows AOT or a published SDK.
+The following Bash recipe uses the installed .NET 11 SDK and the source-declared, not-yet-released `0.1.0-preview.1` package. It builds local artifacts, then uses them from a fresh directory outside the checkout. No NuGet registry publication or credentials are needed. Package restore has one explicit local source and a new package cache; the installed SDK supplies the .NET targeting pack. This is the Linux first-use acceptance path, not a claim about Windows AOT or a published SDK.
 
 From the repository root:
 
@@ -125,7 +129,7 @@ Package acceptance requires a clean checkout, including untracked source even
 when Git's user configuration normally hides it. Both package checks bind the
 `FactsPDF` ID, version from `Directory.Build.props`, repository URL and exact Git
 commit to the current source, require exactly a `lib/<tfm>/FactsPDF.dll` assembly and its
-`lib/<tfm>/FactsPDF.xml` API documentation for each declared target (`net8.0`, `net9.0`, `net10.0`) as consumer assets, and one empty group per target directly under `dependencies`, reject additional
+`lib/<tfm>/FactsPDF.xml` API documentation for each declared target (`net8.0`, `net9.0`, `net10.0`, `net11.0`) as consumer assets, and one empty group per target directly under `dependencies`, reject additional
 framework dependencies, and compare the packed license/README
 with source. Additional NuGet build, analyzer, content and tool assets, including
 the root `runtime.json` runtime graph, are rejected.
@@ -157,7 +161,7 @@ arbitrary supplied binaries were built cleanly or attests all build inputs.
 The automated verifier reads the expected version and repository target framework
 from the clean checkout's explicit `Directory.Build.props` declaration, and the
 library's target list from the single unconditional, literal `TargetFrameworks` in
-`src/FactsPDF/FactsPDF.csproj` (a reviewed set ending in that repository target),
+`src/FactsPDF/FactsPDF.csproj` (a reviewed set that contains that repository target),
 never from the package under test. It specializes only the temporary consumer copy
 with the repository framework and an exact package version. Without `--package`, it
 requires the sole `artifacts/packages/FactsPDF.<declared-version>.nupkg`; stale
@@ -170,17 +174,16 @@ CI additionally builds `tools/FactsPDF.PackageInspector` and supplies its DLL to
 `verify_package.py --assembly-inspector`. The tool reads PE metadata without
 loading or executing the inspected assembly. Binary identity, target-framework
 attribute, exact source informational version, and the unique `System.Runtime`
-reference must agree with each declared package asset (`System.Runtime` 8.0, 9.0 and
-10.0 for the three targets). A real negative fixture keeps only the net10 assets and
+reference must agree with each declared package asset (`System.Runtime` 8.0, 9.0,
+10.0 and 11.0 for the four targets). A real negative fixture keeps only the net10 assets and
 changes the net10 DLL's target-framework label to net11; the unchanged runtime
 reference must still cause rejection. `verify_package_inspector.py` exercises
 that case against the freshly packed local artifact.
 
 The validator's explicit `(net10.0, net11.0)` fixture interface requires separate
 metadata checks for both assets and exact target-specific compile/runtime asset
-selection. This does not change the product's declared `net8.0`/`net9.0`/`net10.0` set or claim
-that a real net11 package, cross-target API equivalence, or NativeAOT consumer has
-been validated. Existing first-use CLI/library byte comparisons remain intact.
+selection. This is separate from the product's declared `net8.0`/`net9.0`/`net10.0`/`net11.0` set and does not
+claim cross-target API equivalence or a validated NativeAOT consumer. Existing first-use CLI/library byte comparisons remain intact.
 
 The source declares the unreleased `0.1.0-preview.1` identity. This first-use
 verification is not a release candidate or a publication: candidates are built
@@ -199,14 +202,14 @@ RC runtime cannot pass by reporting the same numeric `Environment.Version`.
 Missing or invalid expectations fail before consumption; a mismatch produces no
 successful report. The original `verify_first_use.py` dev behavior is unchanged.
 
-For example, **only to exercise this entrypoint with the existing .NET 10
+For example, **only to exercise this entrypoint with the pinned
 toolchain and local dev package**, after the clean pack/publish recipe above:
 
 ```bash
 python3 scripts/verify_release_candidate.py \
   --cli-dll artifacts/first-use-cli/FactsPDF.Cli.dll \
   --dotnet "$(command -v dotnet)" --output artifacts/exact-toolchain \
-  --expected-sdk 10.0.403 --expected-runtime 10.0.14
+  --expected-sdk 11.0.100 --expected-runtime 10.0.15
 ```
 
 For an actual release candidate, obtain the expected versions from the confirmed
@@ -222,8 +225,9 @@ official GA availability, cover Native AOT/WASM, or create a publication receipt
 ### Explicit consumer target for compatibility preparation
 
 Both first-use entrypoints accept `--consumer-tfm net11.0` to target only the
-temporary external consumer at .NET 11 while verifying the existing `net10.0`
-package. Omitting the option keeps the consumer on the library's declared TFM.
+temporary external consumer at .NET 11. The consumer must then get the package's `net11.0`
+asset; a target the package does not declare is checked against the `net10.0` asset.
+Omitting the option keeps the consumer on the repository's declared TFM.
 The package version, assets, source SHA and cached/loaded DLL bytes still have
 to match the trusted repository contract; the option does not retarget the
 library or alter the checked-in example.
@@ -257,14 +261,14 @@ and does not require a matching apphost pack. The actual selected SDK, generated
 runtimeconfig, numeric runtime and full `FrameworkDescription` must all match;
 an RC suffix cannot be replaced by a stable label or another RC build.
 
-The following exercises this path with **the existing stable .NET 10 toolchain**
+The following exercises this path with **the pinned SDK and the .NET 10 runtime**
 and the already packed dev artifact; it is not a .NET 11 RC result:
 
 ```bash
 python3 scripts/verify_first_use.py \
   --cli-dll artifacts/first-use-cli/FactsPDF.Cli.dll \
   --dotnet "$(command -v dotnet)" --output artifacts/exact-probe \
-  --consumer-tfm net10.0 --probe-sdk 10.0.403 --probe-runtime 10.0.14
+  --consumer-tfm net10.0 --probe-sdk 11.0.100 --probe-runtime 10.0.15
 ```
 
 This records `toolchainConstraint.mode=exact-probe`, both generated configuration
