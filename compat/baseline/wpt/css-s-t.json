@@ -3795,7 +3795,9 @@
       "message": "link rel 'bookmark' is not supported; only metadata links (icon, canonical, alternate, preconnect, ...) are accepted."
     },
     "wpt/css/css-tables/baseline-empty-cell-001.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "Table-cell vertical-align supports only top, middle and bottom."
     },
     "wpt/css/css-tables/baseline-vertical.html": {
       "outcome": "refused",
@@ -4065,7 +4067,7 @@
       "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-tables/rowspan-cell-border-after-color.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-tables/rules-groups.html": {
       "outcome": "refused",
@@ -4389,11 +4391,15 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-tables/zero-rowspan-001.html": {
-      "outcome": "differs",
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Unsupported table structure, placement or cell content.",
       "inert": true
     },
     "wpt/css/css-tables/zero-rowspan-002.html": {
-      "outcome": "differs",
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Unsupported table structure, placement or cell content.",
       "inert": true
     },
     "wpt/css/css-text-decor/decorating-box/text-decoration-decorating-box-thickness-001.html": {

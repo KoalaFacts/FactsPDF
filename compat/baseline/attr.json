@@ -737,8 +737,9 @@
       "blocked": "FPDF1102"
     },
     "attr.rowspan/td": {
-      "outcome": "differs",
-      "ignored": true
+      "outcome": "refused",
+      "code": "FPDF1101",
+      "message": "Unsupported table structure, placement or cell content."
     },
     "attr.rules/table": {
       "outcome": "refused",
