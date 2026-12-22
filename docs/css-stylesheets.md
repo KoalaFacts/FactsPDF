@@ -261,8 +261,9 @@ Nothing about an element's default look lives anywhere else.
 | `ul`, `ol`, `menu` | margin 1em above and below (none when nested in a list), padding-left 40px (30pt); markers `disc` for `ul`/`menu`, `decimal` for `ol`, `circle` for a `ul`/`menu` nested in a list and `square` one level deeper. The marker box hangs outside the item and ends at its border-box left edge ([Chrome's marker geometry](lists.md#markers-counter-styles-and-marker-as-chrome-prints-them-c13)); there is no extra gutter, so `ul{padding:0}` puts the text at the list's edge and the marker left of it |
 | `hr` | margin .5em above and below and `auto` left and right (a rule with a width is centred); a 1px border on all four sides painted as Chrome's inset shades (top and left `#9a9a9a`, bottom and right `#eee`), 1.5pt tall in all; `color:gray` |
 | `table` | `box-sizing:border-box`, `border-collapse:separate`, `border-spacing:2px`, `text-indent:initial` |
-| `td`, `th` | padding 1px; `vertical-align:middle`; `th` is also bold and centred |
-| `tr`, `thead`, `tbody`, `tfoot` | `vertical-align:middle` |
+| `td`, `th` | padding 1px; `vertical-align:inherit`; `th` is also bold and centred |
+| `tr` | `vertical-align:inherit` |
+| `thead`, `tbody`, `tfoot` | `vertical-align:middle` |
 | `address`, `i`, `em`, `cite`, `var`, `dfn` | italic |
 | `b`, `strong` | bold |
 | `small`, `big` | `font-size:smaller` and `larger` (1/1.2 and 1.2 times the parent) |
@@ -1185,8 +1186,8 @@ multi-page reports, with the existing selector cascade and `!important`.
 `inherit` reads the computed parent; `initial`/`unset` return to
 non-inherited `top`. No alignment is silently ignored: split-body-row
 middle/bottom fails `FPDF1302`, baseline/sub/super/length/percentage
-values on a cell fail `FPDF1202`, and non-cell targets fail `FPDF1201` —
-except the initial value `baseline`, which changes nothing outside cells and
+values on a cell, row or row group (whose value the cells inherit) fail `FPDF1202`, and other targets fail `FPDF1201` —
+except the initial value `baseline`, which changes nothing outside tables and
 is validated and dropped there, even on void elements such as `br` (resets such as `*{vertical-align:baseline}`
 render while no table cell matches). On a block box (paragraphs, headings, panels, lists, list items, `table`, `caption`, `hr`) every valid keyword, length or percentage is dropped too, because vertical-align applies only to inline-level and table-cell boxes (Chrome 158 prints the page unchanged); on inline text a non-baseline value still fails `FPDF1201`.
 This does not implement general CSS inline vertical alignment or

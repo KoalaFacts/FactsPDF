@@ -216,16 +216,17 @@ and borders retain the full unchanged row height.
     <td>Description line one<br>Description line two<br>Final status</td></tr>
 ```
 
-The default `top` retains the original PDF bytes (Chrome's user-agent sheet makes the cells of `thead`, `tbody` and `tfoot` `middle` by default, so a row of mixed heights, in a nested table too, differs from Chrome's print unless the template sets `vertical-align` itself); `middle` centres
+The default is `middle`, as in Chrome: its user-agent sheet sets it on `thead`, `tbody` and
+`tfoot`, and rows and cells inherit it. A `vertical-align` on a row or row group therefore
+places every cell that does not set its own. `middle` centres
 the whole ordered content flow and `bottom` uses its entire available
 vertical free space. Standard selector/inline cascade, `!important`
-and `inherit/initial/unset` apply. Cell alignment is non-inherited;
-`initial` and `unset` resolve to `top` and `inherit` reads the
-parent's computed alignment (normally `top`).
+and `inherit/initial/unset` apply. `initial` and `unset` resolve to `top`
+and `inherit` reads the parent's computed alignment.
 
-This is not unrestricted CSS `vertical-align`. On a cell, `baseline`, `sub`,
+This is not unrestricted CSS `vertical-align`. On a cell, row or row group, `baseline`, `sub`,
 `super`, lengths and percentages are rejected (`FPDF1202`). Use
-outside `td/th` fails `FPDF1201`, except the initial `baseline`, which is
+on other inline text fails `FPDF1201`, except the initial `baseline`, which is
 validated and dropped there because it changes nothing. The whole-row behavior applies in
 multi-page tables and intact repeated header rows, but body rows that
 require **independent cell continuation**, including terminal-decoration

@@ -1933,10 +1933,11 @@ internal sealed class CssStylesheets
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
             // its baseline and blocks ignore vertical-align, so resets such as
             // *{vertical-align:baseline} are validated and dropped, even on void elements.
-            // A cell's baseline row alignment is not implemented (rejected below). An img or svg
-            // keeps it, since it can win over another alignment of the image.
+            // A cell's baseline row alignment is not implemented (rejected below), on the cell or on the
+            // row or row group it inherits from. An img or svg keeps it, since it can win over another
+            // alignment of the image.
             if (declaration.Property == CssProperty.VerticalAlign && declaration.Value == "baseline"
-                && subject is not ("td" or "th" or "img" or "svg") && !inlineBox)
+                && !CellAlignmentSource(subject) && subject is not ("img" or "svg") && !inlineBox)
                 return;
             // A br has no width, height or children, so box-sizing (validated when parsed) changes
             // nothing there and *{box-sizing:border-box} does not fail on a line break.
@@ -2138,16 +2139,17 @@ internal sealed class CssStylesheets
             }
             // vertical-align applies only to inline-level and table-cell boxes; on a block box (a paragraph,
             // heading, panel, list, table or rule) any valid value changes nothing, as in a browser. An
-            // inline-block, inline-flex or inline-grid box (inlineLevel) is inline-level and keeps it.
+            // inline-block, inline-flex or inline-grid box (inlineLevel) is inline-level and keeps it. A row
+            // or row group keeps it too: the user-agent sheet makes its cells inherit it.
             if (declaration.Property == CssProperty.VerticalAlign && !inlineLevel
-                && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption" or "tr" or "thead" or "tbody" or "tfoot" or "colgroup" or "col"))
+                && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption" or "colgroup" or "col"))
                 return;
             if (declaration.Property == CssProperty.VerticalAlign && subject is not ("img" or "svg")
                 && !inlineBox && !inlineLevel)
             {
-                if (subject is not ("td" or "th"))
+                if (!CellAlignmentSource(subject))
                     throw new FactsPdfException("FPDF1201",
-                        "vertical-align applies only to table td/th cells and inline img/svg (elsewhere only its initial value baseline is accepted).", declaration.Offset);
+                        "vertical-align applies only to table cells, rows and row groups and inline img/svg (elsewhere only its initial value baseline is accepted).", declaration.Offset);
                 if (declaration.Value is not ("top" or "middle" or "bottom" or "inherit" or "initial" or "unset"))
                     throw new FactsPdfException("FPDF1202",
                         "Table-cell vertical-align supports only top, middle and bottom.", declaration.Offset);
@@ -3050,7 +3052,7 @@ internal sealed class CssStylesheets
             return true;
         }
         // vertical-align places table cell content and inline images; it does nothing on a block or text.
-        if (property == CssProperty.VerticalAlign && subject is not ("td" or "th" or "img" or "svg")
+        if (property == CssProperty.VerticalAlign && !CellAlignmentSource(subject) && subject is not ("img" or "svg")
             && !HtmlDocumentReader.InlineTag(subject)) return true;
         if (!HtmlDocumentReader.InlineTag(subject)) return false;
         switch (property)
@@ -3571,6 +3573,10 @@ internal sealed class CssStylesheets
     private static bool BreakBox(string element) =>
         element is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
             or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "ol" or "ul" or "menu" or "li";
+
+    // The table parts whose vertical-align places cell content: a cell's own, or the one it inherits from
+    // its row, and the row from its row group (tr, td and th are vertical-align:inherit in Chrome's sheet).
+    private static bool CellAlignmentSource(string element) => element is "td" or "th" or "tr" or "thead" or "tbody" or "tfoot";
 
     private static bool WritesBox(string element, CssProperty property) =>
         property is CssProperty.Display or CssProperty.ListStyleType or CssProperty.ListStylePosition
