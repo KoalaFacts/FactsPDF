@@ -2475,7 +2475,7 @@ internal static class HtmlDocumentReader
 
     // HTML's rules for a rowspan: an integer with any text after it, at most 65534; 0 spans to the end of
     // the row group, and a value that is no non-negative integer counts as 1.
-    private static int ParseRowSpan(string value)
+    internal static int ParseRowSpan(string value)
     {
         const int max = 65534;
         var i = 0;

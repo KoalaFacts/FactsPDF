@@ -5,6 +5,8 @@
     "height-pct": "<div style=\"height:200px\"><div style=\"height:50%\">a</div></div>"
   },
   "css.vertical-align": {
+    "tr-valign-bottom": "<table><tr style=\"vertical-align:bottom\"><td>a<br>b<br>c</td><td>d</td></tr></table>",
+    "tbody-valign-top": "<table><tbody style=\"vertical-align:top\"><tr><td>a<br>b<br>c</td><td>d</td></tr></tbody></table>",
     "td-valign-baseline": "<table style=\"\"><tbody><tr><td style=\"vertical-align:baseline\">a</td><td>b</td></tr></tbody></table>",
     "td-valign-2px": "<table style=\"\"><tbody><tr><td style=\"vertical-align:2px\">a</td><td>b</td></tr></tbody></table>",
     "inline-block-super": "<p>a<span style=\"display:inline-block;vertical-align:super\">x</span></p>",

@@ -92,6 +92,17 @@ public sealed partial class TaggedPdfTests
         Assert.That(pdf.Text, Does.Contain("/A << /O /Table /ColSpan 2 >>"));
     }
 
+    // rowspan ends with the row group: 9 covers the two rows left, 0 all three, and a last row's cell only its own.
+    [Test]
+    public void CellsCarryTheRowsTheyReallyCover()
+    {
+        var pdf = Tagged(Html("<table><tbody><tr><td rowspan=\"0\">A</td><td>B</td></tr><tr><td rowspan=\"9\">A</td></tr><tr></tr></tbody>" +
+            "<tbody><tr><td rowspan=\"5\">A</td><td>B</td></tr></tbody></table>"));
+        Assert.That(pdf.Text, Does.Contain("/A << /O /Table /RowSpan 3 >>"));
+        Assert.That(pdf.Text, Does.Contain("/A << /O /Table /RowSpan 2 >>"));
+        Assert.That(System.Text.RegularExpressions.Regex.Matches(pdf.Text, "/RowSpan"), Has.Count.EqualTo(2));
+    }
+
     [Test]
     public void AnEmptyCellOfARowWithContentStaysSoTheTableIsRegular()
         => Assert.That(Tagged(Html("<table><tr><td>A</td><td></td><td>B</td></tr></table>")).Tree(),

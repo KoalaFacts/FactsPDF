@@ -300,14 +300,28 @@ internal sealed partial class TagPlan
     private void AppendCellAttributes(StringBuilder text, int element, StructureRole role)
     {
         var columns = Span(structure.Attribute(element, "colspan"), 1000);
-        // The document's rowspan: the table may end the cell earlier, with its row group.
-        var rows = Span(structure.Attribute(element, "rowspan"), 65534);
+        var rows = RowSpan(element);
         if (role != StructureRole.TH && columns <= 1 && rows <= 1) return;
         text.Append(" /A << /O /Table");
         if (role == StructureRole.TH) text.Append(" /Scope /").Append(Scope(element));
         if (columns > 1) text.Append(" /ColSpan ").Append(columns);
         if (rows > 1) text.Append(" /RowSpan ").Append(rows);
         text.Append(" >>");
+    }
+
+    // The rows a cell covers: no more than its row group has left (0 asks for all of them).
+    private int RowSpan(int element)
+    {
+        if (structure.Attribute(element, "rowspan") is not { } value) return 1;
+        var span = HtmlDocumentReader.ParseRowSpan(value);
+        var row = structure.Parent(element);
+        if (span == 1 || row < 0) return 1;
+        var group = structure.Parent(row);
+        var rows = 1;
+        var end = group < 0 ? row : structure.End(group);
+        for (var sibling = structure.End(row); sibling < end && rows != span; sibling++)
+            if (structure.Parent(sibling) == group && structure.Role(sibling) == StructureRole.TR) rows++;
+        return rows;
     }
 
     private static int Span(string? value, int max) =>

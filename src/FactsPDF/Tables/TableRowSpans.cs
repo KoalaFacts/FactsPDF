@@ -20,7 +20,7 @@ internal sealed class MeasuredRowSpan(int row, int endRow, MeasuredTableCell cel
     /// <summary>The height of the content with padding and borders.</summary>
     internal double NaturalHeight { get; init; }
     /// <summary>The height of the spanned rows with the border-spacing between them.</summary>
-    internal double Height { get; init; }
+    internal double Height { get; set; }
     /// <summary>How far vertical-align has moved the content down inside <see cref="Height"/>.</summary>
     internal double Shift { get; init; }
     internal (int Start, int End) Runs { get; init; }
@@ -56,6 +56,11 @@ internal sealed record RowSpanPiece(MeasuredRowSpan Span, double Top, double Hei
     internal RowSpanProgress Next(RowSpanProgress before)
         => new(EndUnit, before.Consumed + Height, before.ContentPlaced || Whole || EndUnit == Span.Cell.Units.Length);
 }
+
+/// <summary>The parts of the rowspan cells that a page fragment cuts. When the fragment cannot stay as it is, the row it
+/// must end before instead (<c>Retreat</c>, else -1), or the row that must grow for the rest of a cut
+/// cell (<c>GrowRow</c>, else -1).</summary>
+internal readonly record struct RowSpanPlan(List<RowSpanPiece>? Pieces, int Retreat = -1, int GrowRow = -1, double GrowBy = 0);
 
 /// <summary>Row heights and page fragments of cells with rowspan, as Chrome lays them out.</summary>
 /// <remarks>
@@ -197,19 +202,20 @@ internal static class TableRowSpans
     }
 
     /// <summary>
-    /// The parts of the spanning cells that a page fragment holding the rows from <paramref name="start"/> cuts, or in
-    /// <c>Retreat</c> the row the fragment must end before instead (-1 when it may stay). <paramref name="tops"/> holds
+    /// What becomes of the spanning cells on a page fragment that holds the rows from <paramref name="start"/>. <paramref name="tops"/> holds
     /// the top of each row of the fragment, then the bottom of the last; <paramref name="spanLead"/> is the
     /// spacing a continuing cell has above the first of them; <paramref name="limit"/> is the end of the
     /// room for rows, above a repeated footer; <paramref name="freshStart"/> says that a fresh page would not
     /// give the fragment more room.
     /// </summary>
-    internal static (List<RowSpanPiece>? Pieces, int Retreat) Plan(MeasuredTable table,
+    internal static RowSpanPlan Plan(MeasuredTable table,
         Dictionary<MeasuredRowSpan, RowSpanProgress> progress, int start, double[] tops, double spanLead, double limit, bool freshStart,
         CancellationToken cancellation)
     {
         List<RowSpanPiece>? pieces = null;
         var retreat = -1;
+        var growRow = -1;
+        var growBy = 0d;
         var end = start + tops.Length - 1;
         foreach (var span in table.RowSpans!)
         {
@@ -233,6 +239,7 @@ internal static class TableRowSpans
                 if (span.HasBlock)
                 {
                     occupied = span.NaturalHeight - cell.BottomEdge;
+                    if (occupied > room + Epsilon && mayRetreat) { Retreat(span.Row); continue; }
                     if (occupied > room + Epsilon) throw Geometry(
                         "A cell with rowspan holding block content (a list, panel, heading, rule or nested table) that must split across pages is not supported.", cell.SourceOffset);
                     whole = true;
@@ -261,7 +268,9 @@ internal static class TableRowSpans
                         "The content of a cell with rowspan cannot fit beside its rows on a page.", cell.Units[to].SourceOffset);
                     whole = isFirst && to == cell.Units.Length;
                     // A cut cell's clip region would have to follow its lines across the pages.
-                    if (!whole && TableLayout.CellClips(cell.BoxStyle, cell.SourceOffset)) throw Geometry(
+                    var clips = TableLayout.CellClips(cell.BoxStyle, cell.SourceOffset);
+                    if (!whole && clips && mayRetreat) { Retreat(span.Row); continue; }
+                    if (!whole && clips) throw Geometry(
                         "A cell with rowspan and overflow other than visible whose content must split across pages is not supported.", cell.SourceOffset);
                 }
             }
@@ -269,16 +278,69 @@ internal static class TableRowSpans
             if (isLast)
             {
                 var needed = before.ContentPlaced ? 0 : occupied + cell.TerminalGap + cell.BottomEdge;
-                // Chrome makes the last row taller for lines the earlier page had no room for.
-                if (to < cell.Units.Length || needed > tops[span.EndRow - start] - top + Epsilon) throw Geometry(
-                    "The content of a cell with rowspan that continues on the next page needs more height than its remaining rows have.", cell.SourceOffset);
+                // An earlier page had no room for the next line, so the rest needs more height than the
+                // remaining rows have. Chrome prints it over the rows below; here the last row grows, on the
+                // next page if this one has no room for it.
+                var lacking = needed - (tops[span.EndRow - start] - top);
+                if (to < cell.Units.Length || lacking > Epsilon)
+                {
+                    if (to == cell.Units.Length && tops[span.EndRow - start] + lacking <= limit + Epsilon)
+                    {
+                        if (growRow < 0) (growRow, growBy) = (span.EndRow - 1, lacking);
+                    }
+                    else if (span.EndRow - 1 > start) Retreat(span.EndRow - 1);
+                    else throw Geometry("The rest of a cell with rowspan cannot fit beside its last row on a page.", cell.SourceOffset);
+                    continue;
+                }
                 height = Math.Max(needed, span.Height - before.Consumed);
             }
             (pieces ??= []).Add(new(span, top, Math.Max(0, height), from, to, contentTop, isFirst, isLast, whole));
         }
-        return retreat >= 0 ? (null, retreat) : (pieces, -1);
+        return retreat >= 0 ? new(null, retreat) : new(pieces, -1, growRow, growBy);
 
         void Retreat(int row) => retreat = retreat < 0 ? row : Math.Min(retreat, row);
+    }
+
+    /// <summary>Makes a measured row taller at its bottom, with the boxes, clip regions and spanning cells that reach it.</summary>
+    internal static void GrowRow(MeasuredTable table, int index, double by)
+    {
+        var row = table.Rows[index];
+        var (middle, bottom) = (row.Top + row.Height / 2, row.Top + row.Height);
+        var grown = row with { Height = row.Height + by };
+        table.Rows[index] = grown;
+        for (var i = row.BoxStart; i < table.ContentBoxStarts![index]; i++)
+        {
+            var box = table.PaintBoxes[i];
+            // The table's bottom grid line moves; cells and vertical lines grow. A cell that spans further is among
+            // the spans below.
+            if (table.CollapsedLines is not null && box.Top > middle) table.PaintBoxes[i] = box with { Top = box.Top + by };
+            else if (box.Top + box.Height > middle && box.Top + box.Height < bottom + row.Height / 2 && !IsSpanBox(i))
+                table.PaintBoxes[i] = box with { Height = box.Height + by };
+        }
+        foreach (var span in table.RowSpans!)
+        {
+            if (span.Row > index || span.EndRow <= index) continue;
+            span.Height += by;
+            if (span.BoxIndex >= 0) table.PaintBoxes[span.BoxIndex] = Taller(table.PaintBoxes[span.BoxIndex]);
+            if (span.OwnClip >= 0) table.Clips![span.OwnClip] = table.Clips[span.OwnClip] with { Height = table.Clips[span.OwnClip].Height + by };
+        }
+        if (table.RowClips is not { } rowClips || !rowClips.Remove(row, out var ranges)) return;
+        rowClips.Add(grown, ranges);
+        foreach (var cell in row.Cells)
+            for (var i = ranges.ClipStart; i < ranges.ClipStart + ranges.ClipCount; i++)
+            {
+                var clip = table.Clips![i];
+                if (clip.Parent == 0 && TableLayout.CellClips(cell.BoxStyle, cell.SourceOffset) && Of(table.RowSpans, index, cell) is null
+                    && Math.Abs(clip.X - cell.X - cell.BoxStyle.BorderLeft.EffectiveWidth) < Epsilon)
+                    table.Clips[i] = clip with { Height = clip.Height + by };
+            }
+
+        PaintedBox Taller(PaintedBox box) => box with { Height = box.Height + by };
+        bool IsSpanBox(int box)
+        {
+            foreach (var span in table.RowSpans!) if (span.BoxIndex == box) return true;
+            return false;
+        }
     }
 
     private static FactsPdfException Geometry(string message, int offset) => new("FPDF1302", message, offset);

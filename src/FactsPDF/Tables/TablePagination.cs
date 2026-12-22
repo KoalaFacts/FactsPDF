@@ -106,8 +106,13 @@ internal static class TablePagination
             fragment = fragment with { Height = fragment.Height + spanLead };
             var progress = plan is null ? fragment.EndRow > cursor.RowIndex : plan.Parts.Count > 0;
             if (!progress || spans is null) return new(fragment, plan, null, progress, spanLead);
-            var (pieces, retreat) = TableRowSpans.Plan(table, spans, cursor.RowIndex,
+            var (pieces, retreat, growRow, growBy) = TableRowSpans.Plan(table, spans, cursor.RowIndex,
                 RowTops(table, cursor.RowIndex, fragment.EndRow, plan, first, spanLead), spanLead, available - table.FooterHeight, freshStart, cancellation);
+            if (growRow >= 0)
+            {
+                TableRowSpans.GrowRow(table, growRow, growBy);
+                continue;
+            }
             if (retreat < 0) return new(fragment, plan, pieces, true, spanLead);
             if (retreat <= cursor.RowIndex) return new(fragment, plan, null, false, spanLead);
             limit = retreat;
