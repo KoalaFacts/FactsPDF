@@ -121,11 +121,11 @@ public sealed class UnderlineOffsetReportTests
 
         var font = PdfFont.FromBytes(FontFixture.Create());
         var options = SmallPage with { Fonts = [font] };
-        var small = "<p style='font-size:10pt;text-decoration:underline;text-underline-offset:1pt'>AB</p>";
+        var small = "<p style='font-size:10pt;text-decoration:underline;text-underline-offset:2pt'>AB</p>";
         var run = Layout(small, options).Single().Runs.Single();
         Assert.That(ReferenceEquals(run.Font, font), Is.True);
-        Assert.That(run.Style.UnderlineOffset, Is.EqualTo(1));
-        Assert.That(Pdf(small, options), Is.Not.EqualTo(Pdf(small.Replace("1pt", "auto", StringComparison.Ordinal), options)));
+        Assert.That(run.Style.UnderlineOffset, Is.EqualTo(2));
+        Assert.That(Pdf(small, options), Is.Not.EqualTo(Pdf(small.Replace("2pt", "auto", StringComparison.Ordinal), options)));
     }
 
     [TestCase("text-underline-offset:-1pt", "FPDF1202")]

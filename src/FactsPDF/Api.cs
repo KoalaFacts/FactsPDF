@@ -113,6 +113,9 @@ internal sealed record PdfOptions
     public int MaxDisplayCommands { get; init; } = 200_000;
     /// <summary>Strict (default): every CSS the renderer rejects fails. Non-strict: CSS that is invalid per the specifications is dropped as a browser drops it and reported as a warning.</summary>
     public bool Strict { get; init; } = true;
+    // Browser-recovery mode (Strict=false): a full document without an HTML5 doctype prints in
+    // Chrome's quirks mode, where a line of inline boxes does not add the block's parent strut.
+    internal bool QuirksMode { get; init; }
     /// <summary>Maximum number of warnings a non-strict conversion records; later ones are only counted.</summary>
     public int MaxCssWarnings { get; init; } = 1_000;
     /// <summary>Receives the warnings of each successful conversion.</summary>

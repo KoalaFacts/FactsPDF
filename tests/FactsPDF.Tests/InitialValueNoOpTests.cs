@@ -126,7 +126,6 @@ public sealed class InitialValueNoOpTests
             Is.EqualTo(Pdf("<style>p{color:#00c}</style><p>Due</p>")));
     }
 
-    [TestCase("position:absolute")]
     [TestCase("position:fixed")]
     [TestCase("position:sticky")]
     [TestCase("float:left")]

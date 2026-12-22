@@ -94,7 +94,7 @@ public sealed class CustomPropertyTests
     public void DroppedPropertiesAreValidatedAfterSubstitution()
     {
         Assert.That(Pdf(Document("p{cursor:var(--c, pointer);position:var(--p, static)}")), Is.EqualTo(Pdf(Document(""))));
-        Assert.That(Fails(Document("p{position:var(--p, absolute)}"), "FPDF1202").Message, Does.Contain("after var() substitution"));
+        Assert.That(Fails(Document("p{position:var(--p, fixed)}"), "FPDF1202").Message, Does.Contain("after var() substitution"));
     }
 
     [Test]

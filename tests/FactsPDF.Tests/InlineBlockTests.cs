@@ -299,6 +299,27 @@ public sealed class InlineBlockTests
         Assert.That(runs.First(r => r.Text == "B").Baseline, Is.EqualTo(runs.First(r => r.Text.Trim() == "A").Baseline).Within(1e-9));
     }
 
+    [TestCase("opacity:0.5")]
+    [TestCase("translate:8pt 4pt")]
+    [TestCase("scale:1.08")]
+    [TestCase("opacity:0.5;translate:8pt 4pt;scale:1.08")]
+    public void OpacityAndTransformsOnTheAtomicBoxPaintOnTheOuterPage(string declaration)
+    {
+        var html = $"<p>A <span style='{Ib};width:40pt;height:16pt;padding:2pt;background:#eef;{declaration}'>B</span> B</p>";
+        var page = Layout(html)[0];
+        var effect = page.Effects.Single();
+        Assert.That(effect.SourceOffset, Is.GreaterThan(0));
+        Assert.That(effect.RunStart, Is.LessThan(effect.RunEnd));
+        Assert.That(effect.ImageStart, Is.LessThan(effect.ImageEnd));
+        if (declaration.Contains("opacity")) Assert.That(effect.Alpha, Is.EqualTo(128));
+        else Assert.That(effect.Alpha, Is.EqualTo(255));
+        if (declaration.Contains("translate") || declaration.Contains("scale")) Assert.That(effect.Transform, Is.Not.Null);
+        else Assert.That(effect.Transform, Is.Null);
+        using var output = new MemoryStream();
+        PdfConverter.Convert(Reset + html, output, Page);
+        Assert.That(output.Length, Is.GreaterThan(0));
+    }
+
     [Test]
     public void AnInlineBlockChildOfAFlexContainerIsABlockifiedItem()
         => Assert.DoesNotThrow(() => Layout($"<div style='display:flex'><span style='{Ib};padding:2pt'>B</span><div style='{Ib}'>A</div></div>"));

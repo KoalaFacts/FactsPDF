@@ -139,6 +139,18 @@ public sealed class RelativePositioningTests
         => Assert.That(Pdf("<p>AAA <span style='top:5pt;left:5pt;z-index:2'>BBB</span></p><ul><li style='bottom:3pt;inset:1pt'>CCC</li></ul>"),
             Is.EqualTo(Pdf("<p>AAA <span>BBB</span></p><ul><li>CCC</li></ul>")));
 
+    [TestCase("position:relative")]
+    [TestCase("position:relative;top:0;left:auto")]
+    [TestCase("position:relative;left:20px;left:0")]
+    [TestCase("left:20px;top:5px")]
+    public void APanelInAListItemThatDoesNotMovePrintsLikeAStaticOne(string declarations)
+        => Assert.That(Pdf($"<ul><li><div style='{declarations}'>AAA</div></li></ul>"), Is.EqualTo(Pdf("<ul><li><div>AAA</div></li></ul>")));
+
+    [Test]
+    public void OverflowOnTheBodyAppliesToThePageAndClipsNothing()
+        => Assert.That(Pdf("<body style='overflow:hidden'><div style='position:relative;top:40pt'>AAA</div></body>"),
+            Is.EqualTo(Pdf("<body><div style='position:relative;top:40pt'>AAA</div></body>")));
+
     [Test]
     public void AZeroOffsetBoxSpanningPagesPrintsLikeAStaticOne()
     {
@@ -226,21 +238,71 @@ public sealed class RelativePositioningTests
     public void APercentageTopOrBottomFails(string body)
         => Assert.That(Fails(body, "FPDF1201").Message, Does.Contain("percentage top or bottom"));
 
-    [TestCase("absolute", "position:absolute takes the box out of the flow")]
     [TestCase("fixed", "position:fixed repeats the box on every printed page")]
     [TestCase("sticky", "position:sticky is not supported")]
-    public void AbsoluteFixedAndStickyFail(string value, string message)
+    public void FixedAndStickyFail(string value, string message)
     {
         Assert.That(Fails($"<div style='position:{value}'>AAA</div>", "FPDF1202").Message, Does.Contain(message));
         // An unmatched rule is checked as strictly.
         Fails($"<style>.unused{{position:{value}}}</style><p>AAA</p>", "FPDF1202");
     }
 
-    [TestCase("<p>AAA <span style='position:relative;top:2pt'>BBB</span></p>")]
+    [Test]
+    public void AnEmptyNonPaintingAbsoluteSpacerIsIgnoredButAbsoluteInkFails()
+    {
+        // SEC/Workiva exhibits place an empty absolute spacer at the bottom of a fixed-height relative panel.
+        Assert.That(Pdf("<div style='height:20pt;position:relative'><div style='bottom:0;position:absolute'><div><br></div></div></div><p>After</p>"),
+            Is.EqualTo(Pdf("<div style='height:20pt;position:relative'></div><p>After</p>")));
+        Assert.That(Fails("<div style='position:absolute'>AAA</div>", "FPDF1202").Message,
+            Does.Contain("position:absolute takes the box out of the flow"));
+        // A stylesheet may paint what the empty box holds.
+        Fails("<style>span{background:green}</style><div style='position:absolute'><span></span></div>", "FPDF1202");
+        Fails("<style>div::before{content:'A'}</style><div style='position:absolute'></div>", "FPDF1202");
+        // An unmatched declaration is valid CSS and its element never gets a box.
+        Assert.DoesNotThrow(() => Pdf("<style>.unused{position:absolute}</style><p>AAA</p>"));
+    }
+
+    [Test]
+    public void AnIgnoredAbsoluteSpacerIsNotAnAncestorOfWhatFollows()
+    {
+        const string rules = "<style>body>p{color:#c00000}div p{font-size:20pt}</style>";
+        Assert.That(Pdf(rules + "<p>A</p><div style='position:absolute'><span></span></div><p>B</p>"),
+            Is.EqualTo(Pdf(rules + "<p>A</p><p>B</p>")));
+    }
+
+    [Test]
+    public void AnAbsoluteBottomChildOfAnEmptyFixedHeightRelativePanelSitsAtItsBottom()
+    {
+        const string fixedHeight = "<div style='height:61.2pt;position:relative;width:100%'>";
+        var normal = Layout(fixedHeight + "<div style='width:100%'><div style='text-align:center'>2</div></div></div>");
+        var absolute = Layout(fixedHeight + "<div style='bottom:0;position:absolute;width:100%'><div style='text-align:center'>2</div></div></div>");
+        var normalRun = Find(normal, "2");
+        var absoluteRun = Find(absolute, "2");
+        // The 20pt line sits on the 61.2pt panel's bottom edge instead of its top: 41.2pt lower.
+        Assert.That(normalRun.Baseline - absoluteRun.Baseline, Is.EqualTo(41.2).Within(0.01));
+        Assert.That(absoluteRun.X, Is.EqualTo(normalRun.X).Within(0.01));
+    }
+
+    [Test]
+    public void RelativeTopShiftsAnInlineBoxWithoutRelayout()
+    {
+        const string still = "<p>AAA <span style='color:#c00'>BBB</span></p>";
+        Moved(still, "<p>AAA <span style='color:#c00;position:relative;top:2pt'>BBB</span></p>", 0, 2, "BBB");
+        Moved(still, "<p>AAA <span style='color:#c00;position:relative;top:-3pt'>BBB</span></p>", 0, -3, "BBB");
+        // Offsets without position:relative stay static and change nothing.
+        Assert.That(Pdf("<p>AAA <span style='top:5pt'>BBB</span></p>"),
+            Is.EqualTo(Pdf("<p>AAA <span>BBB</span></p>")));
+    }
+
     [TestCase("<ul><li style='position:relative'>AAA</li></ul>")]
     [TestCase("<table><tr><td style='position:relative'>AAA</td></tr></table>")]
     [TestCase("<div style='display:flex'><div style='position:relative'>AAA</div></div>")]
     [TestCase("<div style='display:flex'><div style='z-index:-1'>AAA</div></div>")]
+    [TestCase("<p>A <span style='position:relative;top:2pt;left:20px'>AAA</span></p>")]
+    [TestCase("<p>A <span style='position:relative;right:5pt'>AAA</span></p>")]
+    [TestCase("<ul><li><div style='position:relative;left:20px'>AAA</div></li></ul>")]
+    [TestCase("<ul><li><div style='position:relative;z-index:-1'>AAA</div></li></ul>")]
+    [TestCase("<table><tr><td><div style='top:3pt;position:relative'>AAA</div></td></tr></table>")]
     public void PositioningTheRendererCannotDrawFails(string body) => Fails(body, "FPDF1201");
 
     [TestCase("z-index:1.5")]

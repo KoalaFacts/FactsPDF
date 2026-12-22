@@ -1,8 +1,7 @@
 {
   "attr.15/rowspan": {
-    "outcome": "refused",
-    "code": "FPDF1103",
-    "reason": "Attribute 'rowspan' is not supported."
+    "outcome": "differs",
+    "reason": "Browser-recovery mode ignores rowspan, so the cell does not span rows as in Chrome; strict mode refuses it with FPDF1103."
   },
   "css.align-items/wrap-rev-last": {
     "outcome": "refused",
@@ -23,11 +22,6 @@
     "outcome": "refused",
     "code": "FPDF1201",
     "reason": "CSS property 'border' is not supported on this table element."
-  },
-  "css.border-collapse/collapse-double": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "double, groove, ridge, inset and outset borders are not supported in a border-collapse:collapse table."
   },
   "css.border-radius/radius-big": {
     "outcome": "refused",
@@ -472,7 +466,7 @@
   "css.overflow/relative-in-li": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
+    "reason": "A nonzero box offset with position:relative is not supported inside a list or table; this box stays static."
   },
   "css.overflow/scroll": {
     "outcome": "refused",

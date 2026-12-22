@@ -12,7 +12,7 @@ namespace FactsPDF;
 internal static class HtmlPresentationalHints
 {
     /// <summary>Whether the element maps a width attribute to CSS width.</summary>
-    internal static bool Width(string element) => element is "img" or "video" or "iframe" or "table" or "td" or "th" or "col" or "colgroup";
+    internal static bool Width(string element) => element is "img" or "video" or "iframe" or "table" or "td" or "th" or "col" or "colgroup" or "hr";
 
     /// <summary>Whether the element maps a height attribute to CSS height. Table, row and cell heights have
     /// no CSS equivalent here (height applies to panels and images), so their attribute stays unsupported.</summary>
@@ -117,6 +117,15 @@ internal static class HtmlPresentationalHints
     /// <summary>A presentational colour hint below every author declaration, or null when HTML ignores the value.</summary>
     internal static CssDeclaration? Colour(CssProperty property, string value, int offset)
         => LegacyColor(value) is { } css ? CssDeclaration.Create(property, property == CssProperty.Color ? "color" : "background-color", css, false, 0, offset) : null;
+
+    /// <summary>The legacy align attribute maps to text-align on block text containers and cells; other
+    /// values and elements are ignored by HTML's presentational hint rules (or rejected by the reader).</summary>
+    internal static CssDeclaration? Align(string value, int offset)
+    {
+        var keyword = value.Trim().ToLowerInvariant();
+        return keyword is "left" or "right" or "center" or "justify" or "start" or "end"
+            ? CssDeclaration.Create(CssProperty.TextAlign, "text-align", keyword, false, 0, offset) : null;
+    }
 
     /// <summary>The border attribute on img maps to solid N-pixel borders in the current text colour.
     /// Null when the value is ignored; a zero width still declares a solid zero border.</summary>

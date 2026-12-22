@@ -8,7 +8,7 @@ namespace FactsPDF.CommandLine;
 /// <summary>CLI boundary: explicit file access, bounded input decoded as Chrome decodes it (BOM, meta charset, UTF-8) and atomic file replacement.</summary>
 public static class CliApplication
 {
-    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--untagged]\n" +
+    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--max-input-characters n] [--max-elements n] [--max-depth n] [--max-pages n] [--max-output-bytes n] [--max-css-characters n] [--max-css-selectors n] [--max-css-declarations n] [--max-css-match-operations n] [--max-image-resources n] [--max-total-image-bytes n] [--untagged]\n" +
         "Usage: FactsPDF.Cli --help\n" +
         "Usage: FactsPDF.Cli --version\n" +
         "Browser-free business-report HTML/CSS subset (inline CSS and embedded <style> rules). Supply static TrueType fonts for simple Unicode/Chinese text.\n" +
@@ -58,6 +58,9 @@ public static class CliApplication
             string? headerText = null; string? footerText = null; string? furniturePath = null;
             string? title = null; string? author = null; string? subject = null; string? keywords = null;
             bool? strict = null;
+            int? maxInputCharacters = null, maxElements = null, maxDepth = null, maxPages = null, maxOutputBytes = null;
+            int? maxCssCharacters = null, maxCssSelectors = null, maxCssDeclarations = null, maxCssMatchOperations = null;
+            int? maxImageResources = null, maxTotalImageBytes = null;
             var imagePaths = new Dictionary<string, string>(StringComparer.Ordinal);
             var stylesheetPaths = new Dictionary<string, string>(StringComparer.Ordinal);
             var familyFonts = new List<(string Option, string? Key, string Path)>();
@@ -167,8 +170,8 @@ public static class CliApplication
                     var name = args[i][..equal]; var path = args[i][(equal + 1)..];
                     if (!ImageName(name) || string.IsNullOrWhiteSpace(path) || path == "-" || path.StartsWith("--", StringComparison.Ordinal))
                         throw new ArgumentException("--image requires a valid explicit name and file path.");
-                    if (imagePaths.Count >= 16 || !imagePaths.TryAdd(name, Path.GetFullPath(path)))
-                        throw new ArgumentException("At most 16 uniquely named images are allowed.");
+                    if (imagePaths.Count >= 128 || !imagePaths.TryAdd(name, Path.GetFullPath(path)))
+                        throw new ArgumentException("At most 128 uniquely named images are allowed.");
                 }
                 else if (arg == "--stylesheet")
                 {
@@ -180,6 +183,27 @@ public static class CliApplication
                         throw new ArgumentException("--stylesheet requires an href and a file path.");
                     if (stylesheetPaths.Count >= 16 || !stylesheetPaths.TryAdd(href, Path.GetFullPath(path)))
                         throw new ArgumentException("At most 16 stylesheets with distinct hrefs are allowed.");
+                }
+                else if (arg is "--max-input-characters" or "--max-elements" or "--max-depth" or "--max-pages" or "--max-output-bytes"
+                    or "--max-css-characters" or "--max-css-selectors" or "--max-css-declarations" or "--max-css-match-operations"
+                    or "--max-image-resources" or "--max-total-image-bytes")
+                {
+                    if (++i >= args.Length || !int.TryParse(args[i], NumberStyles.None, CultureInfo.InvariantCulture, out var limit) || limit <= 0)
+                        throw new ArgumentException($"{arg} requires a positive integer.");
+                    switch (arg)
+                    {
+                        case "--max-input-characters": if (maxInputCharacters.HasValue) throw new ArgumentException("Unknown or repeated option."); maxInputCharacters = limit; break;
+                        case "--max-elements": if (maxElements.HasValue) throw new ArgumentException("Unknown or repeated option."); maxElements = limit; break;
+                        case "--max-depth": if (maxDepth.HasValue) throw new ArgumentException("Unknown or repeated option."); maxDepth = limit; break;
+                        case "--max-pages": if (maxPages.HasValue) throw new ArgumentException("Unknown or repeated option."); maxPages = limit; break;
+                        case "--max-css-characters": if (maxCssCharacters.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssCharacters = limit; break;
+                        case "--max-css-selectors": if (maxCssSelectors.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssSelectors = limit; break;
+                        case "--max-css-declarations": if (maxCssDeclarations.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssDeclarations = limit; break;
+                        case "--max-css-match-operations": if (maxCssMatchOperations.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssMatchOperations = limit; break;
+                        case "--max-image-resources": if (maxImageResources.HasValue) throw new ArgumentException("Unknown or repeated option."); maxImageResources = limit; break;
+                        case "--max-total-image-bytes": if (maxTotalImageBytes.HasValue) throw new ArgumentException("Unknown or repeated option."); maxTotalImageBytes = limit; break;
+                        default: if (maxOutputBytes.HasValue) throw new ArgumentException("Unknown or repeated option."); maxOutputBytes = limit; break;
+                    }
                 }
                 else if (arg.StartsWith("--", StringComparison.Ordinal)) throw new ArgumentException("Unknown or repeated option.");
                 else paths.Add(arg);
@@ -234,6 +258,23 @@ public static class CliApplication
                     if (author is not null) m.Author(author);
                     if (subject is not null) m.Subject(subject);
                     if (keywords is not null) m.Keywords(keywords);
+                });
+            if (maxInputCharacters.HasValue || maxElements.HasValue || maxDepth.HasValue || maxPages.HasValue || maxOutputBytes.HasValue
+                || maxCssCharacters.HasValue || maxCssSelectors.HasValue || maxCssDeclarations.HasValue || maxCssMatchOperations.HasValue
+                || maxImageResources.HasValue || maxTotalImageBytes.HasValue)
+                writer = writer.WithLimits(l =>
+                {
+                    if (maxInputCharacters.HasValue) l.MaxInputCharacters(maxInputCharacters.Value);
+                    if (maxElements.HasValue) l.MaxElements(maxElements.Value);
+                    if (maxDepth.HasValue) l.MaxDepth(maxDepth.Value);
+                    if (maxPages.HasValue) l.MaxPages(maxPages.Value);
+                    if (maxOutputBytes.HasValue) l.MaxOutputBytes(maxOutputBytes.Value);
+                    if (maxCssCharacters.HasValue) l.MaxCssCharacters(maxCssCharacters.Value);
+                    if (maxCssSelectors.HasValue) l.MaxCssSelectors(maxCssSelectors.Value);
+                    if (maxCssDeclarations.HasValue) l.MaxCssDeclarations(maxCssDeclarations.Value);
+                    if (maxCssMatchOperations.HasValue) l.MaxCssMatchOperations(maxCssMatchOperations.Value);
+                    if (maxImageResources.HasValue) l.MaxImageResources(maxImageResources.Value);
+                    if (maxTotalImageBytes.HasValue) l.MaxTotalImageBytes(maxTotalImageBytes.Value);
                 });
             if (headerText is not null) writer = writer.WithHeaderText(headerText);
             if (footerText is not null) writer = writer.WithFooterText(footerText);
@@ -302,8 +343,8 @@ public static class CliApplication
                 var css = ReadInput(cssStream, remaining, cancellationToken);
                 writer = writer.WithStylesheet(href, css); stylesheetCharacters += css.Length;
             }
-            if (source is null) html = ReadInput(input, defaults.MaxInputCharacters, cancellationToken);
-            else { using var file = File.OpenRead(source); html = ReadInput(file, defaults.MaxInputCharacters, cancellationToken); }
+            if (source is null) html = ReadInput(input, maxInputCharacters ?? defaults.MaxInputCharacters, cancellationToken);
+            else { using var file = File.OpenRead(source); html = ReadInput(file, maxInputCharacters ?? defaults.MaxInputCharacters, cancellationToken); }
             PdfWriteResult result;
             if (destination is null) result = writer.ToStream(html, output, cancellationToken);
             else

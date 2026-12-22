@@ -44,6 +44,10 @@ internal sealed class TableMarkup(TableNode node)
     internal TextStyle? FosterStyle { get; set; }
     internal bool EmptyTable { get; private set; }
     private bool rowFostered;
+    // Cells removed with display:none. A row whose cells are all hidden is removed whole; mixing
+    // hidden and visible cells would shift later columns and is rejected rather than approximated.
+    private int hiddenCells;
+    private bool removedHiddenRows;
     internal void MarkFoster() => rowFostered = true;
     private TextStyle? rowStyle;
     private BoxStyle? rowBox;
@@ -120,6 +124,7 @@ internal sealed class TableMarkup(TableNode node)
                 phase = sawFooter ? Phase.Body : Phase.Footer; break;
             case "tr":
                 coveredColumns = 0;
+                hiddenCells = 0;
                 rowStyle = style;
                 rowBox = box;
                 rowBackground = box.BackgroundColor;
@@ -149,6 +154,10 @@ internal sealed class TableMarkup(TableNode node)
         }
     }
 
+    /// <summary>Records a td/th removed by display:none; the reader skips its subtree.</summary>
+    internal void HiddenCell() => hiddenCells++;
+    internal void HiddenRow() => removedHiddenRows = true;
+
     internal void End(string name, int offset)
     {
         switch (name)
@@ -167,6 +176,19 @@ internal sealed class TableMarkup(TableNode node)
                 if (phase == Phase.Footer) sawFooter = true;
                 phase = Phase.BetweenGroups; break;
             case "tr":
+                if (hiddenCells > 0 && coveredColumns == 0)
+                {
+                    // Every cell in the row is display:none, so the row has no boxes and leaves the grid.
+                    if (row!.IsHeader) headerRows--; else if (row.IsFooter) footerRows--; else bodyRows--;
+                    Node.Rows.RemoveAt(Node.Rows.Count - 1);
+                    removedHiddenRows = true;
+                    row = null; rowFostered = false; hiddenCells = 0;
+                    if (countingColumns && phase != Phase.BetweenGroups) { /* following visible rows set columns */ }
+                    break;
+                }
+                if (hiddenCells > 0)
+                    throw new FactsPdfException("FPDF1201",
+                        "A table row mixing display:none and visible cells is not supported: hiding a cell would shift the columns after it.", offset);
                 if (countingColumns)
                 {
                     // The first row of a table without colgroup sets its columns, all automatic.
@@ -208,9 +230,9 @@ internal sealed class TableMarkup(TableNode node)
                     Cell.Contents.Add(new TableCellText(new Paragraph(Cell.Style, Cell.SourceOffset)));
                 Cell = null; break;
             case "table":
-                if (phase != Phase.BetweenGroups || headerRows + bodyRows + footerRows == 0)
+                if (phase != Phase.BetweenGroups || headerRows + bodyRows + footerRows == 0 && !removedHiddenRows)
                     throw Invalid("table requires an optional caption, an optional colgroup, then thead, tbody and tfoot row groups holding at least one row.", offset);
-                if (Node.Columns.Count == 0)
+                if (headerRows + bodyRows + footerRows == 0 || Node.Columns.Count == 0)
                 {
                     EmptyTable = true;
                     break;

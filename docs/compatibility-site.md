@@ -39,6 +39,9 @@ update) are implemented.
 
 ### Grammar suite and baseline gate
 
+Feature scores are not a real-world compatibility rate; complete documents are measured separately in
+[real-world validation](real-world-validation.md).
+
 `tools/compat-render/grammar/generate.ts` generates a deterministic 37,882-case suite from pinned
 specification packages (`@webref/css@8.8.1`, `@webref/elements@2.9.2`, `css-tree@3.2.1`,
 `html-element-attributes@3.5.0`) and 16 pinned OFL-1.1 Noto script fonts covering CSS properties,

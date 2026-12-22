@@ -109,7 +109,7 @@ public sealed class CombinedTextDecorationReportTests
         Assert.That(boxes.Count, Is.EqualTo(3));
         var thickness = run.Style.DecorationThickness!.Value;
         var overlineY = double.Parse(boxes[2].Groups["y"].Value, CultureInfo.InvariantCulture);
-        var expectedOverline = run.Baseline + font.Ascent1000 / 1000 * run.Style.FontSize + 0.125 * run.Style.FontSize - thickness / 2;
+        var expectedOverline = run.Baseline + font.Ascent1000 / 1000 * run.Style.FontSize + 0.05 * run.Style.FontSize - thickness / 2;
         Assert.That(overlineY, Is.EqualTo(expectedOverline).Within(0.002));
     }
 

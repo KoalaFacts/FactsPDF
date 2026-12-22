@@ -68,9 +68,28 @@ internal ref struct JpegReader
                     if (segmentCount != 1) throw JpegErrors.Unsupported("Additional APP0/JFIF extension segments are unsupported.");
                     Jfif(payload); break;
                 case 0xe1:
-                    if (hasExif || !payload.StartsWith("Exif\0\0"u8))
-                        throw JpegErrors.Unsupported("Only one Exif APP1 segment is supported.");
-                    hasExif = true; JpegExif.Validate(payload[6..], cancellation); break;
+                    // APP1 carries either EXIF or metadata such as XMP; XMP does not affect decoding
+                    // and is bounded by metadataBytes above.
+                    if (payload.StartsWith("Exif\0\0"u8))
+                    {
+                        if (hasExif) throw JpegErrors.Unsupported("Only one Exif APP1 segment is supported.");
+                        hasExif = true; JpegExif.Validate(payload[6..], cancellation);
+                    }
+                    break;
+                case 0xe2:
+                    // ICC APP2 profiles are allowed when their data colour space is RGB; the embedded
+                    // JPEG is written with DeviceRGB, so sRGB/AdobeRGB profile metadata does not alter
+                    // the scan. CMYK/Lab ICC profiles remain unsupported.
+                    if (!payload.StartsWith("ICC_PROFILE\0"u8) || payload.Length < 34 || !payload[30..].StartsWith("RGB "u8))
+                        throw JpegErrors.Unsupported("Only RGB ICC_PROFILE APP2 metadata is supported.");
+                    break;
+                case 0xed: break; // Photoshop APP13 image-resource metadata does not affect decoding.
+                case 0xee:
+                    // Adobe APP14 marks the component transform; baseline 3-component JFIF files
+                    // with transform 1 (YCbCr) embed directly. Other transforms remain unsupported.
+                    if (payload.Length < 12 || !payload.StartsWith("Adobe"u8) || payload[11] != 1)
+                        throw JpegErrors.Unsupported("Only the standard Adobe APP14 color-transform marker is supported.");
+                    break;
                 case 0xfe: break;
                 case 0xdb: Quantizers(payload); break;
                 case 0xc4: Huffman(payload); break;

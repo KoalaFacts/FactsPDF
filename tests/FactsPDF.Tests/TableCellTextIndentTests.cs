@@ -80,7 +80,7 @@ public sealed class TableCellTextIndentTests
             Assert.That(searchable, Does.Contain($"R{i:00}"));
     }
 
-    [TestCase("text-indent:-2pt", "FPDF1202")]
+    [TestCase("text-indent:-20000pt", "FPDF1202")]
     [TestCase("text-indent:env(x)", "FPDF1202")]
     public void UnsupportedOrImpossibleCellIndentsProtectDestination(string declaration, string code)
         => Reject(Cell(declaration), code);

@@ -225,12 +225,23 @@ public sealed class FlowContentAnywhereTests
         // display:inline is not a supported value, so a page trying to show a hidden span fails rather than guessing.
         => Reject("<p>A <span hidden style='display:inline'>B</span></p>", "FPDF1202");
 
-    [TestCase("<table><tr><td style='display:none'>A</td></tr></table>")]
-    [TestCase("<table><tr style='display:none'><td>A</td></tr></table>")]
     [TestCase("<table><caption style='display:none'>A</caption><tr><td>A</td></tr></table>")]
     [TestCase("<body style='display:none'><p>A</p></body>")]
     public void DisplayNoneOnTablePartsAndBodyStillFails(string html)
         => Reject(html, "FPDF1201");
+
+    [TestCase("<table><tr><td style='display:none'>A</td></tr></table>")]
+    [TestCase("<table><tr style='display:none'><td>A</td></tr></table>")]
+    public void DisplayNoneOnAWholeRowOrEveryCellRemovesTheRow(string html)
+        => Assert.That(Render(html), Is.EqualTo(Render("")));
+
+    [Test]
+    public void HiddenSpacerRowBetweenVisibleRowsLeavesThoseRowsUnchanged()
+    {
+        const string withHidden = "<table><tr><td>A</td><td>B</td></tr><tr><td colspan='2' style='display:none'></td></tr><tr><td>C</td><td>D</td></tr></table>";
+        const string without = "<table><tr><td>A</td><td>B</td></tr><tr><td>C</td><td>D</td></tr></table>";
+        Assert.That(Render(withHidden), Is.EqualTo(Render(without)));
+    }
 
     [TestCase("<table><tr><td hidden>A</td></tr></table>")]
     [TestCase("<table><tr hidden><td>A</td></tr></table>")]

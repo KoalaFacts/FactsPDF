@@ -1,1 +1,147 @@
-{}
+{
+  "attr.rowspan/td": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Browser-recovery mode now prints the table and ignores rowspan, so the cell does not span rows; strict mode still refuses it."
+  },
+  "css.margin-block-start/replaced__margin-top": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Browser-recovery mode now ignores vertical margins on an inline image, which move the line in Chrome; strict mode still refuses them."
+  },
+  "css.margin-block/replaced__margin-top-1-2": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Browser-recovery mode now ignores vertical margins on an inline image, which move the line in Chrome; strict mode still refuses them."
+  },
+  "css.margin-top/replaced__auto": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Browser-recovery mode now ignores vertical margins on an inline image, which move the line in Chrome; strict mode still refuses them."
+  },
+  "css.margin-top/replaced__length-percentage": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Browser-recovery mode now ignores vertical margins on an inline image, which move the line in Chrome; strict mode still refuses them."
+  },
+  "selector.enabled/match": {
+    "from": "same",
+    "to": "differs",
+    "reason": "The link's underline now sits exactly where Chrome puts it relative to its text; that text prints 0.16px above Chrome's whole-pixel baseline, which leaves a faint antialiased row in this page's comparison."
+  },
+  "selector.optional/match": {
+    "from": "same",
+    "to": "differs",
+    "reason": "The link's underline now sits exactly where Chrome puts it relative to its text; that text prints 0.16px above Chrome's whole-pixel baseline, which leaves a faint antialiased row in this page's comparison."
+  },
+  "selector.read-write/match": {
+    "from": "same",
+    "to": "differs",
+    "reason": "The link's underline now sits exactly where Chrome puts it relative to its text; that text prints 0.16px above Chrome's whole-pixel baseline, which leaves a faint antialiased row in this page's comparison."
+  },
+  "wpt/css/css-flexbox/flexbox-align-self-baseline-horiz-007.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-align-self-horiz-001-block.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-align-self-horiz-003.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-align-self-horiz-004.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-basic-block-horiz-001.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-basic-fieldset-horiz-001.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-justify-content-horiz-001a.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-justify-content-horiz-005.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-justify-content-horiz-006.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-margin-auto-horiz-001.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-mbp-horiz-001-reverse.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-mbp-horiz-001.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-mbp-horiz-002a.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-mbp-horiz-002b.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-mbp-horiz-003-reverse.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-mbp-horiz-003.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-flexbox/flexbox-sizing-horiz-001.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The XML declaration no longer stops the conversion; the flex layout this page tests prints differently from Chrome."
+  },
+  "wpt/css/css-tables/rowspan-cell-border-after-color.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Browser-recovery mode now prints the table and ignores rowspan, so the cell does not span rows; strict mode still refuses it."
+  },
+  "wpt/css/css-tables/zero-rowspan-001.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Browser-recovery mode now prints the table and ignores rowspan, so the cell does not span rows; strict mode still refuses it."
+  },
+  "wpt/css/css-tables/zero-rowspan-002.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Browser-recovery mode now prints the table and ignores rowspan, so the cell does not span rows; strict mode still refuses it."
+  },
+  "wpt/html/rendering/non-replaced-elements/the-hr-element-0/size.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The hr size attribute is now accepted; the rule prints differently from Chrome."
+  }
+}

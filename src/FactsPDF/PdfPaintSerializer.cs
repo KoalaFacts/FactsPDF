@@ -71,6 +71,32 @@ internal static class PdfPaintSerializer
     internal static bool HasTextDecoration(PlacedText run) => run.Style.Decoration != TextDecoration.None && run.Width > 0 &&
         !(run.Style.DecorationColor ?? run.Style.Color).IsInvisible;
 
+    /// <summary>
+    /// The centre above the baseline and the thickness, in points, of the decoration line Chrome prints for an
+    /// embedded face. Measured from Chrome PDF output (8 to 40px, three faces, automatic and explicit thickness):
+    /// lines are whole CSS pixels; the automatic thickness is a tenth of the font size, at least 1px; an underline
+    /// starts half its thickness (at least 1px) below the baseline, a line-through is centred on a third of the
+    /// rounded ascent, and an overline sits on top of the rounded ascent. The automatic thickness follows
+    /// <paramref name="autoSize"/>, the font size of the element that declared the line.
+    /// </summary>
+    internal static (double Centre, double Thickness) ChromeDecoration(TextDecoration line, double size, double ascent, double? explicitThickness, double autoSize)
+    {
+        const double pixel = 0.75;
+        const double tolerance = 1e-6;
+        var pixels = size / pixel;
+        var ascentPixels = Math.Round(ascent * pixels, MidpointRounding.AwayFromZero);
+        var linePixels = explicitThickness is { } given ? Math.Max(1, Math.Round(given / pixel, MidpointRounding.AwayFromZero)) : Math.Max(1, autoSize / pixel / 10);
+        var painted = explicitThickness / pixel ?? Math.Floor(linePixels + tolerance);
+        var top = line switch
+        {
+            TextDecoration.Underline => -Math.Max(1, Math.Ceiling(linePixels / 2 - tolerance)),
+            TextDecoration.LineThrough => Math.Ceiling(ascentPixels / 3 + linePixels / 2 - 0.5 - tolerance),
+            TextDecoration.Overline => ascentPixels + Math.Floor(linePixels + tolerance),
+            _ => throw new InvalidOperationException("Unsupported text decoration.")
+        };
+        return ((top - painted / 2) * pixel, painted * pixel);
+    }
+
     // Decorations follow the already wrapped, font-resolved glyph advances.
     // One painted path per selected line is emitted for each measured run,
     // keeping Courier and embedded TrueType geometry consistent.
@@ -79,7 +105,7 @@ internal static class PdfPaintSerializer
     {
         if (!HasTextDecoration(run)) return;
         var size = run.Style.FontSize;
-        var thickness = run.Style.DecorationThickness ?? Math.Max(0.3, size * 0.06);
+        var font = run.Font;
         foreach (var line in DecorationOrder)
         {
             if ((run.Style.Decoration & line) == TextDecoration.None) continue;
@@ -88,13 +114,20 @@ internal static class PdfPaintSerializer
                 AppendErrorWave(output, run, line == TextDecoration.SpellingError, maxOutputBytes, ref alpha);
                 continue;
             }
-            var centre = line switch
-            {
-                TextDecoration.Underline => run.Baseline - (run.Style.UnderlineOffset ?? 0.05 * size),
-                TextDecoration.LineThrough => run.Baseline + 0.395 * size,
-                TextDecoration.Overline => run.Baseline + (run.Font is { } overFont ? overFont.Ascent1000 / 1000 * size : 0.78 * size) + 0.125 * size,
-                _ => throw new InvalidOperationException("Unsupported text decoration.")
-            };
+            var autoSize = run.Style.DecorationThickness is < 0 and var declared ? -declared : size;
+            var explicitThickness = run.Style.DecorationThickness is < 0 ? null : run.Style.DecorationThickness;
+            // Built-in PDF core fonts have no face metrics and keep calibrated fallbacks.
+            var (centre, thickness) = font is null
+                ? (line switch
+                {
+                    TextDecoration.Underline => -0.05 * size,
+                    TextDecoration.LineThrough => 0.395 * size,
+                    TextDecoration.Overline => 0.905 * size,
+                    _ => throw new InvalidOperationException("Unsupported text decoration.")
+                }, explicitThickness ?? Math.Max(0.3, autoSize * 0.06))
+                : ChromeDecoration(line, size, font.Ascent1000 / 1000, explicitThickness, autoSize);
+            if (line == TextDecoration.Underline && run.Style.UnderlineOffset is { } offset) centre = -offset;
+            centre += run.Baseline;
             var y = centre - thickness / 2;
             if (!double.IsFinite(run.X + y + run.Width + thickness) || run.Width < 0)
                 throw new InvalidOperationException("Invalid text decoration geometry.");

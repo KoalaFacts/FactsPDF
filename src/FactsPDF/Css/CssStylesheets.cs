@@ -99,6 +99,8 @@ internal sealed class CssStylesheets
         internal Layer? LayerRoot;
         // The animation longhands' cascade winners, apart from the main table, which they would only enlarge.
         internal readonly Winner?[] Animation = new Winner?[(int)CssProperty.AnimationTimingFunction - (int)CssProperty.AnimationName + 1];
+        // The position and offset winners of a panel that is laid out as static whatever they say.
+        internal readonly Winner?[] Unplaced = new Winner?[(int)CssProperty.ZIndex - (int)CssProperty.Position + 1];
     }
     private Extras? extras;
     private Extras X => extras ??= new();
@@ -1520,6 +1522,12 @@ internal sealed class CssStylesheets
             if (selector.PseudoElement == CssPseudoElement.FirstLetter) HasFirstLetterRules = true;
             if (selector.PseudoElement == CssPseudoElement.FirstLine) HasFirstLineRules = true;
             if (selector.PseudoElement == CssPseudoElement.DetailsContent) HasDetailsContentRules = true;
+            if (!HasBoxPaintRules)
+                foreach (var declaration in declarations)
+                    if (declaration.Property is CssProperty.BackgroundColor or CssProperty.BorderTopStyle or CssProperty.BorderRightStyle
+                        or CssProperty.BorderBottomStyle or CssProperty.BorderLeftStyle or CssProperty.OutlineStyle
+                        or CssProperty.BoxShadow or CssProperty.Pending)
+                        HasBoxPaintRules = true;
             if (!HasDisplayRules)
                 foreach (var declaration in declarations)
                     if (declaration.Property == CssProperty.Pending && declaration.Name.Equals("display", StringComparison.OrdinalIgnoreCase)
@@ -1570,6 +1578,8 @@ internal sealed class CssStylesheets
         return false;
     }
 
+    /// <summary>Whether any rule declares a background, border, outline or shadow, which paint even an empty box.</summary>
+    internal bool HasBoxPaintRules { get; private set; }
     /// <summary>Whether any rule selects a ::before or ::after pseudo-element.</summary>
     internal bool HasPseudoRules { get; private set; }
     /// <summary>Whether any rule's selector ends in ::marker.</summary>
@@ -1740,7 +1750,7 @@ internal sealed class CssStylesheets
         string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true,
         bool inlineLevel = false, CssDeclaration? spacingHint = null, IReadOnlyList<CssDeclaration>? extraHints = null)
     {
-        Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) Array.Clear(extras.Animation); var element = path[^1];
+        Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) { Array.Clear(extras.Animation); Array.Clear(extras.Unplaced); } var element = path[^1];
         // A variable on a table can become border-spacing:revert-layer during substitution.
         var trackSpacing = element.Name == "table" && budget.UsesVariables;
         if (budget.UsesRevertLayer || trackSpacing) offered.Clear();
@@ -1752,7 +1762,7 @@ internal sealed class CssStylesheets
         var subject = pseudoName ?? element.Name;
         var uaSubject = uaName ?? subject;
         // An inline element that lays out as an inline box; a child of a flex or grid container is a blockified item instead.
-        var inlineBox = HtmlDocumentReader.InlineTag(subject) && !parentBox.HasItems;
+        var inlineBox = (HtmlDocumentReader.InlineTag(subject) || subject == "font") && !parentBox.HasItems;
         customDeclarations.Clear(); pendingDeclarations.Clear();
         var cellParagraph = subject == "p" && AnyElement(path, e => e.Name is "td" or "th") && !InCellList(path);
         // Cell boxes inherit real first-line indent into anonymous text and flat paragraphs.
@@ -1761,9 +1771,7 @@ internal sealed class CssStylesheets
         // ordinary report containers. Their computed state reaches the same
         // measured paragraph/heading renderer, not a separate box approximation.
         // Direct inline, list and table declarations remain unsupported.
-        var reportTextFlowHost = subject is ("html" or "body" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd")
-            && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                or "td" or "th" or "thead" or "tbody" or "tfoot");
+        var reportTextFlowHost = subject is ("html" or "body" or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd");
         void Offer(CssDeclaration declaration, bool isInline, CssSpecificity specificity, int layer)
         {
             budget.Work(declaration.Offset);
@@ -1822,7 +1830,14 @@ internal sealed class CssStylesheets
             if (CssDeclarations.IsPositionProperty(declaration.Property) && subject != "br"
                 && !PositionHost(subject, path, pseudo))
             {
-                CheckUnpositioned(declaration, subject, parentBox);
+                var relativeNoOpHost = subject == "div" && !parentBox.HasItems;
+                CheckUnpositioned(declaration, subject, relativeNoOpHost);
+                if (relativeNoOpHost)
+                {
+                    var slot = declaration.Property - CssProperty.Position;
+                    var placed = new Winner(declaration, isInline, specificity, layer);
+                    if (X.Unplaced[slot] is not { } known || placed.Beats(known)) X.Unplaced[slot] = placed;
+                }
                 return;
             }
             // all:initial|inherit|unset gives display its initial value (inline) or the parent's. The report
@@ -1912,7 +1927,9 @@ internal sealed class CssStylesheets
             if (TablePartNoOp(subject, declaration.Property)) return;
             // A tfoot's row-group display decides whether its rows repeat per page fragment, so it
             // takes part in the cascade (TableNode.FooterRowGroup); every other table-part value is dropped.
-            if (TablePartDisplay(declaration) && subject is not ("img" or "svg") && !FooterDisplay(subject, declaration)) return;
+            if (TablePartDisplay(declaration) && subject is not ("img" or "svg")
+                && !(subject == "table" && declaration.Value == "inline-table")
+                && !FooterDisplay(subject, declaration)) return;
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
             // its baseline and blocks ignore vertical-align, so resets such as
             // *{vertical-align:baseline} are validated and dropped, even on void elements.
@@ -2029,7 +2046,8 @@ internal sealed class CssStylesheets
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
             else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) &&
-                !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
+                !(subject == "table" && declaration.Value == "inline-table")
+                && !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
             // Rounded paint is deliberately scoped to ordinary report boxes, not
@@ -2122,7 +2140,7 @@ internal sealed class CssStylesheets
             // heading, panel, list, table or rule) any valid value changes nothing, as in a browser. An
             // inline-block, inline-flex or inline-grid box (inlineLevel) is inline-level and keeps it.
             if (declaration.Property == CssProperty.VerticalAlign && !inlineLevel
-                && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption"))
+                && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption" or "tr" or "thead" or "tbody" or "tfoot" or "colgroup" or "col"))
                 return;
             if (declaration.Property == CssProperty.VerticalAlign && subject is not ("img" or "svg")
                 && !inlineBox && !inlineLevel)
@@ -2145,6 +2163,7 @@ internal sealed class CssStylesheets
             // Never pretend that text-only declarations rendered on a void rule.
             if (subject == "hr" &&
                 declaration.Property is not (CssProperty.FontSize or CssProperty.Color or CssProperty.Display
+                    or CssProperty.BreakBefore or CssProperty.BreakAfter
                     or CssProperty.MarginTop or CssProperty.MarginBottom
                     or CssProperty.MarginLeft or CssProperty.MarginRight) &&
                 !CssDeclarations.IsBoxProperty(declaration.Property))
@@ -2255,11 +2274,17 @@ internal sealed class CssStylesheets
                 throw new FactsPdfException("FPDF1201",
                     "Percentage vertical margins are not supported on lists, list items and tables or inside them.", declaration.Offset);
             if (panelMargin && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
-                && declaration.Value is not ("inherit" or "initial" or "unset"))
+                && declaration.Value is not ("inherit" or "initial" or "unset")
+                && !(declaration.Value == "auto" && !options.Strict))
             {
                 _ = CssBoxValues.Length(declaration.Value, declaration.Offset,
                     allowRem: true, allowEm: true);
             }
+            // Auto vertical margins compute to zero in block flow only: on a flex or grid item they absorb free space.
+            if (declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
+                && declaration.Value == "auto" && parentBox.HasItems)
+                throw new FactsPdfException("FPDF1202",
+                    "Auto vertical margins on a flex or grid item are not supported.", declaration.Offset);
             // Vertical percentages on ordinary paragraphs use containing-block content width.
             // List and table flows have distinct geometry; reject even losing candidates.
             if (paragraph && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
@@ -2277,7 +2302,11 @@ internal sealed class CssStylesheets
             var panelPageBreak = declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
                 && (BreakBox(subject) && !AnyElement(path, e => e.Name is "table" or "tr"
                         or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
-                    || subject is "tr" or "td" or "th");
+                    || subject is "tr" or "td" or "th" or "hr");
+            // Vertical margins on an inline replaced image do not move the line in this approximation;
+            // real filings set them on decorative inline images, so browser-recovery mode accepts the
+            // declaration as a no-op and strict mode refuses it below.
+            if (!options.Strict && subject == "img" && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)) return;
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)
@@ -2470,6 +2499,7 @@ internal sealed class CssStylesheets
         // hints (the list type attribute, the hidden attribute's display:none) for such a property.
         // revert-layer rolls back to the declarations of the layers below the declaration's own, where
         // Chrome keeps those hints, so it only replaces the winner.
+        if (extras is not null) CheckUnplacedOffsets(extras.Unplaced);
         var displayReverted = false;
         for (var index = 0; index < winners.Length; index++)
         {
@@ -2546,7 +2576,10 @@ internal sealed class CssStylesheets
         for (var index = 0; index < winners.Length && !metricUnits; index++)
             metricUnits = winners[index] is { } metric && metric.Declaration.Property < CssProperty.Custom
                 && CssBoxValues.HasFontMetricTerm(metric.Declaration.Value);
-        var boxChecked = metricUnits; var boxShared = false; var boxKey = 0;
+        // An inline-table carries its parent's first-line indent and alignment, which the box cache
+        // key does not hold; compute it per element so sibling inline tables cannot share those fields.
+        var inlineTableBox = winners[(int)CssProperty.Display] is { Declaration.Value: "inline-table" };
+        var boxChecked = metricUnits || inlineTableBox; var boxShared = false; var boxKey = 0;
         // An element whose text declarations all come from the user-agent sheet, on a shared parent
         // style, computes the same text style as an earlier sibling of its name: it shares that style
         // (the user-agent sheet gives every paragraph the same margins, every b the same weight).
@@ -2611,7 +2644,16 @@ internal sealed class CssStylesheets
                     "grid" or "inline-grid" => BoxDisplay.Grid,
                     _ => BoxDisplay.Block
                 };
-                if (box.Flex.Display != display) box.Flex = box.Flex with { Display = display };
+                var inlineTable = subject == "table" && declaration.Value == "inline-table";
+                CssLength? inlineIndent = inlineTable ? parent.FirstLineIndent : null;
+                var inlineAlign = inlineTable ? parent.Alignment : TextAlignment.Left;
+                if (box.Flex.Display != display || box.Flex.InlineTable != inlineTable
+                    || box.Flex.InlineTableIndent != inlineIndent || box.Flex.InlineTableAlign != inlineAlign)
+                    box.Flex = box.Flex with
+                    {
+                        Display = display, InlineTable = inlineTable,
+                        InlineTableIndent = inlineIndent, InlineTableAlign = inlineAlign
+                    };
             }
             else if (declaration.Property == CssProperty.ListStyleType)
             {
@@ -2647,7 +2689,7 @@ internal sealed class CssStylesheets
                     "bottom" => CellVerticalAlign.Bottom,
                     _ => throw new InvalidOperationException("Unvalidated table-cell vertical alignment.")
                 };
-            else if ((BreakBox(subject) || subject == "tr")
+            else if ((BreakBox(subject) || subject is "tr" or "hr")
                 && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
             {
                 // avoid is recorded after the cascade (AvoidBreakBefore/After); it forces nothing.
@@ -2689,7 +2731,7 @@ internal sealed class CssStylesheets
             }
             else if (CssDeclarations.IsBoxProperty(declaration.Property))
                 CssDeclarations.ApplyBox(Own(), parentBox, declaration, rootFontSize, style.FontSize,
-                    style.Color);
+                    style.Color, options.QuirksMode);
             else if (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "table" or "body")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
@@ -2726,7 +2768,8 @@ internal sealed class CssStylesheets
                 if (!styleOwned) { style = style with { }; styleOwned = true; }
                 CssDeclarations.Apply(style, inheritedParent, initial, declaration,
                     paragraph || winner.UserAgent || reportTextFlowHost && declaration.Property is CssProperty.TextIndent
-                        || cellTextIndentHost && declaration.Property is CssProperty.TextIndent, computedRoot);
+                        || cellTextIndentHost && declaration.Property is CssProperty.TextIndent
+                        || subject is "hr" && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter), computedRoot);
             }
         }
         if (box.BackgroundClip == BackgroundClip.ContentBox && (box.PaddingTop.IsPercent || box.PaddingRight.IsPercent
@@ -2795,7 +2838,7 @@ internal sealed class CssStylesheets
                      ?? elementOffset);
         }
         CssBoxValues.Metrics = null;
-        if (boxChecked && !boxShared && !metricUnits && owned && computedBoxes.Count < MaxComputedBoxes)
+        if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
                 listTypeHint, BoxWrites(subject), winners[(int)CssProperty.VerticalAlign] is { UserAgent: true }, box);
         // break-before/break-after:avoid, kept apart from the box cache (which keys box declarations
@@ -2899,7 +2942,7 @@ internal sealed class CssStylesheets
     // but html and body; table parts and svg content are none of these names.
     private static bool DisplayNoneHost(string subject) =>
         (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || HtmlDocumentReader.InlineTag(subject)
-            || subject is "img" or "svg" or "hr" or "table")
+            || subject is "img" or "svg" or "hr" or "table" or "tr" or "td" or "th")
         && subject is not ("html" or "body");
 
     // html{display:flex} only centres a body narrower than the page in a browser window; the
@@ -3093,23 +3136,32 @@ internal sealed class CssStylesheets
     // and tables (the boxes the block flow paints and clips) and body. A pseudo-element's generated box
     // is not one of them.
     private static bool PositionHost(string subject, IReadOnlyList<CssElement> path, CssPseudoElement pseudo) =>
-        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path));
+        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path)
+            // Inline boxes support relative top/bottom shifts (Workiva uses them for footnote markers).
+            || (HtmlDocumentReader.InlineTag(subject) || subject == "font")
+                && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li"));
 
     // position, an offset or z-index on a box that is never relatively positioned. Such a box is static
     // (relative fails below), and on a static box the offsets move nothing and z-index orders nothing
     // (a flex or grid item's negative z-index is refused by the caller), as in Chrome. The root element is
     // the root stacking context: relative with zero or auto offsets and any z-index change nothing there.
-    private static void CheckUnpositioned(CssDeclaration declaration, string subject, BoxStyle parentBox)
+    private static void CheckUnpositioned(CssDeclaration declaration, string subject, bool relativeNoOpHost)
     {
         var value = declaration.Value;
         switch (declaration.Property)
         {
             case CssProperty.Position:
-                if (value == "relative" && subject != "html" || value == "inherit" && parentBox.RelativePosition)
-                    throw new FactsPdfException("FPDF1201",
-                        "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+                // The reader never sees this box's position, so an absolute box would silently stay in flow.
+                if (value == "absolute")
+                    throw new FactsPdfException("FPDF1202",
+                        "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box.",
                         declaration.Offset);
-                return;
+                // A report panel inside a table (where PositionHost is false) may carry relative with
+                // no offsets, where it lays out like static; CheckUnplacedOffsets refuses one that would move.
+                if (value != "relative" || relativeNoOpHost || subject == "html") return;
+                throw new FactsPdfException("FPDF1201",
+                    "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+                    declaration.Offset);
             case CssProperty.ZIndex:
                 return;
             default:
@@ -3119,6 +3171,23 @@ internal sealed class CssStylesheets
                         "A nonzero box offset on html would move the whole page, which is not supported.", declaration.Offset);
                 return;
         }
+    }
+
+    // A panel inside a list or table is laid out as static, which is exact for position:relative only
+    // while no winning offset moves the box and no negative z-index paints it below its container.
+    private static void CheckUnplacedOffsets(Winner?[] unplaced)
+    {
+        if (unplaced[0] is not { Declaration.Value: "relative" }) return;
+        const int zIndex = CssProperty.ZIndex - CssProperty.Position;
+        if (unplaced[zIndex] is { Declaration: var order } && order.Value is not ("auto" or "initial" or "unset" or "inherit")
+            && CssDeclarations.ZIndex(order.Value, order.Offset) < 0)
+            throw new FactsPdfException("FPDF1201",
+                "A negative z-index with position:relative is not supported inside a list or table or on generated content.", order.Offset);
+        for (var slot = 1; slot < zIndex; slot++)
+            if (unplaced[slot] is { Declaration: var offset } && offset.Value is not ("auto" or "initial" or "unset" or "inherit")
+                && CssDeclarations.Offset(offset.Value, offset.Offset, 16, 16) is { } length && (length.Value != 0 || length.Fixed != 0))
+                throw new FactsPdfException("FPDF1201",
+                    "A nonzero box offset with position:relative is not supported inside a list or table; this box stays static.", offset.Offset);
     }
 
     private static bool RootFlexNoOp(CssDeclaration declaration) =>
@@ -3351,7 +3420,9 @@ internal sealed class CssStylesheets
         property is >= CssProperty.PaddingTop and <= CssProperty.PaddingLeft or CssProperty.BackgroundColor
             or CssProperty.BackgroundClip or >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor
             or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
-            or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BoxSizing;
+            or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BoxSizing
+            // Relative top/bottom shifts an inline box; offsets without position:relative are ignored statics.
+            or >= CssProperty.Position and <= CssProperty.ZIndex;
 
     // Width, height and the vertical margins do not apply to a non-replaced inline box, so a
     // declaration of them changes nothing and is validated and dropped, as a browser ignores it.
@@ -3428,6 +3499,10 @@ internal sealed class CssStylesheets
         var host = element.ToLowerInvariant();
         if ((host, value) is ("thead", "table-header-group") or ("tbody" or "tfoot", "table-row-group") or ("tfoot", "table-footer-group")
             or ("tr", "table-row") or ("td" or "th", "table-cell") or ("caption", "table-caption")
+            // Real SEC/Workiva exhibits wrap every report table in display:inline-table. A block table
+            // with the same table layout and width is the supported approximation; alignment differences
+            // of shrink-to-fit inline tables remain visible in validation.
+            or ("table", "inline-table")
             // An img or svg is an inline replaced box already, and inline-block lays it out the same.
             or ("img" or "svg" or "canvas" or "video" or "iframe", "inline" or "inline-block"))
             return null;

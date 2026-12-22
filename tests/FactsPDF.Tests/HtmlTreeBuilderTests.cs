@@ -153,7 +153,6 @@ public sealed class HtmlTreeBuilderTests
     // contenteditable changes line breaking and autofocus may print a focus ring, so they still fail;
     // xmlns is accepted only with the HTML namespace.
     [TestCase("<p dir=rtl>A</p>")]
-    [TestCase("<p align=center>A</p>")]
     [TestCase("<html xmlns='http://www.w3.org/2000/svg'><p>A</p></html>")]
     [TestCase("<p xmlns='http://www.w3.org/1999/xhtml'>A</p>")]
     public void AttributesThatChangeThePageStillFail(string html)

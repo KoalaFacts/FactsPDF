@@ -241,6 +241,8 @@ internal sealed record TextStyle
     /// <summary>Whether a token too wide for a fresh line may break between glyphs (overflow-wrap:break-word/anywhere or word-break:break-word).</summary>
     public bool EmergencyBreak => BreakWords || BreakWordsByWordBreak;
     public string? LinkUri { get; set; }
+    /// <summary>text-decoration-thickness in points, null for auto, or, stored negated, the font size of the
+    /// ancestor whose lines of automatic thickness this text carries.</summary>
     public double? DecorationThickness { get; set; }
     public double? UnderlineOffset { get; set; }
     public TextAlignment? LastLineAlignment { get; set; }
@@ -740,6 +742,9 @@ internal sealed record BoxStyle
     // fail when parsed.
     private BoxOffsets Offsets { get => (rare ?? Rare.Default).Offsets; set => rare = (rare ?? Rare.Default) with { Offsets = value }; }
     public bool RelativePosition { get => Offsets.Relative; set => Offsets = Offsets with { Relative = value }; }
+    // position:absolute is computed so the reader can drop an empty, non-painting out-of-flow box;
+    // any painted or non-empty absolute box fails FPDF1202.
+    public bool AbsolutePosition { get => Offsets.Absolute; set => Offsets = Offsets with { Absolute = value }; }
     public CssLength? InsetTop { get => Offsets.Top; set => Offsets = Offsets with { Top = value }; }
     public CssLength? InsetRight { get => Offsets.Right; set => Offsets = Offsets with { Right = value }; }
     public CssLength? InsetBottom { get => Offsets.Bottom; set => Offsets = Offsets with { Bottom = value }; }
@@ -783,7 +788,7 @@ internal sealed record BoxStyle
 }
 
 // The computed position (static or relative), box offsets and z-index of one box (see BoxStyle).
-internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Right, CssLength? Bottom, CssLength? Left, int? ZIndex)
+internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Right, CssLength? Bottom, CssLength? Left, int? ZIndex, bool Absolute = false)
 {
     internal static readonly BoxOffsets Initial = new(false, null, null, null, null, null);
 }
@@ -814,6 +819,11 @@ internal sealed record FlexStyle
     internal static readonly FlexStyle Initial = new();
 
     public BoxDisplay Display { get; set; }
+    // display:inline-table on a table: the block table layout is used, but the parent's first-line
+    // text-indent moves the inline-level table box (Chrome can overflow the page and print-shrink).
+    public bool InlineTable { get; set; }
+    public CssLength? InlineTableIndent { get; set; }
+    public TextAlignment InlineTableAlign { get; set; }
     public FlexFlowDirection Direction { get; set; }
     public FlexWrapMode Wrap { get; set; }
     public FlexLineAlign AlignContent { get; set; }

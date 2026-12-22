@@ -737,9 +737,8 @@
       "blocked": "FPDF1102"
     },
     "attr.rowspan/td": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "Attribute 'rowspan' is not supported."
+      "outcome": "differs",
+      "ignored": true
     },
     "attr.rules/table": {
       "outcome": "refused",

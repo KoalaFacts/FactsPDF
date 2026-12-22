@@ -76,6 +76,14 @@ internal static class HtmlTokens
                 i = end + 1;
                 continue;
             }
+            if (html.AsSpan(i).StartsWith("<?", StringComparison.Ordinal))
+            {
+                // HTML5 treats a question mark after "<" as a bogus comment up to the next ">" (or EOF).
+                // Saved XML/XHTML filings commonly carry an <?xml ...?> declaration; browsers ignore it.
+                var end = html.IndexOf('>', i + 2);
+                i = end < 0 ? html.Length : end + 1;
+                continue;
+            }
             i++;
             var closing = i < html.Length && html[i] == '/';
             if (closing) i++;

@@ -1,0 +1,74 @@
+name: FactsPDF real-world document validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: factspdf-realworld-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: |
+            10.0.404
+            11.0.100
+      - name: Publish the real FactsPDF Linux CLI
+        run: dotnet publish src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release -r linux-x64 --self-contained -o artifacts/realworld-cli --nologo
+      - name: Upload CLI artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: realworld-cli
+          path: artifacts/realworld-cli/
+          retention-days: 1
+
+  validate:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Download real CLI
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: realworld-cli
+          path: artifacts/real-validation/cli
+      - name: Mark CLI executable and install browser harness packages
+        run: |
+          chmod +x artifacts/real-validation/cli/FactsPDF.Cli
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
+      - name: Calibrate the strict visual comparator
+        run: node tools/realworld-validate/calibrate.ts --out artifacts/real-validation/calibration.json
+      - name: Run real-world harness unit tests
+        run: node --test tools/realworld-validate/model.test.ts
+      - name: Validate complete documents through the real CLI and Chromium
+        run: node tools/realworld-validate/run.ts --cli artifacts/real-validation/cli/FactsPDF.Cli --out artifacts/real-validation/report
+      - name: Upload document evidence and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: real-world-validation-report
+          path: artifacts/real-validation/report/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload comparator calibration
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: real-world-validation-calibration
+          path: artifacts/real-validation/calibration.json
+          if-no-files-found: warn
+          retention-days: 14

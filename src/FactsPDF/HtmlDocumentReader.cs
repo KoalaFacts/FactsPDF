@@ -377,6 +377,40 @@ internal static class HtmlDocumentReader
     internal static (int Count, int Capacity)? PooledTokens =>
         pooledTokens is { } list ? (list.Count, list.Capacity) : null;
 
+    private static bool Moves(CssLength? inset) => inset is { } length && (length.Value != 0 || length.Fixed != 0);
+
+    // An absolutely positioned box is out of flow. When it paints nothing and its subtree has no ink
+    // (the empty spacer divs that SEC/Workiva exhibits put at the bottom of fixed-height panels), it
+    // changes no rendered pixel and can be dropped exactly. Every other absolute box still fails, and so
+    // does one whose descendants or pseudo-elements a stylesheet rule could paint: only their attributes are read here.
+    private static bool AbsentAbsoluteBox(BoxStyle style, CssStylesheets sheets, List<HtmlToken> tokens, int start, int end)
+    {
+        if (sheets.HasPseudoRules) return false;
+        if (InlineBox.HasBoxFeatures(style) || style.BackgroundColor is { IsInvisible: false }) return false;
+        for (var i = start + 1; i < end; i++)
+        {
+            var token = tokens[i];
+            if (token.Kind == HtmlTokenKind.Text)
+            {
+                foreach (var c in token.Value)
+                    if (!char.IsWhiteSpace(c)) return false;
+                continue;
+            }
+            if (token.Kind == HtmlTokenKind.End) continue;
+            if (token.Kind != HtmlTokenKind.Start || token.Value is not ("div" or "span" or "font" or "br")) return false;
+            if (sheets.HasBoxPaintRules) return false;
+            if (token.Attributes is { } attributes)
+            {
+                if (attributes.TryGetValue("class", out _) || attributes.TryGetValue("id", out _)) return false;
+                if (attributes.TryGetValue("style", out var inline)
+                    && (inline.Contains("background", StringComparison.OrdinalIgnoreCase)
+                        || inline.Contains("border", StringComparison.OrdinalIgnoreCase)
+                        || inline.Contains("padding", StringComparison.OrdinalIgnoreCase))) return false;
+            }
+        }
+        return true;
+    }
+
     private static DocumentRoot ReadTree(string html, PdfOptions options, List<HtmlToken> tokens,
         List<BlockChild> children, CancellationToken cancellation)
     {
@@ -421,6 +455,15 @@ internal static class HtmlDocumentReader
         Uri? baseUri = null;
         // The names in-document links (href="#name") point to, resolved to their elements at the end.
         HashSet<string>? fragmentNames = null;
+        // Forward links are known before the tree is built so that a plain inline element that is a
+        // fragment target still gets boundary runs; layout records the corner of its first border box.
+        HashSet<string>? inlineTargetNames = null;
+        foreach (var scan in tokens)
+        {
+            if (scan.Kind == HtmlTokenKind.Start && scan.Attributes is { } scanAttributes
+                && scanAttributes.TryGetValue("href", out var scanHref) && scanHref.Length > 1 && scanHref[0] == '#')
+                (inlineTargetNames ??= new(StringComparer.Ordinal)).Add(scanHref[1..]);
+        }
         // An unknown start tag met outside a table cell is foster-parented before the table, as Chrome's
         // HTML parser does. Its text is collected into the inserted block until its matching end tag.
         string? fosterTag = null;
@@ -1256,6 +1299,9 @@ internal static class HtmlDocumentReader
             // makes a block is read as a div (below), and its frame remembers the name it was written with.
             var source = name;
             if (token.Kind == HtmlTokenKind.End && stack.Count > 1 && stack[^1].Source == name) name = stack[^1].Name;
+            // Legacy <font> is an inline text element like span (its color/face/size attributes are
+            // presentational hints; inline style, the common SEC/Workiva form, is read like any span).
+            else if (name == "font") name = "span";
             var implied = token is ImpliedHtmlToken;
             if (implied && token.Kind == HtmlTokenKind.Start) { impliedOpen++; impliedHead |= name == "head"; }
             else if (token.Kind == HtmlTokenKind.End && name == "head" && impliedHead) { impliedOpen--; impliedHead = false; }
@@ -1587,6 +1633,22 @@ internal static class HtmlDocumentReader
                     if (HtmlPresentationalHints.Colour(property, value, token.Offset) is { } colourHint)
                         (extraHints ??= []).Add(colourHint);
                 }
+                else if (attribute == "align" && name is "p" or "div" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "td" or "th")
+                {
+                    if (HtmlPresentationalHints.Align(value, token.Offset) is { } alignHint)
+                        (extraHints ??= []).Add(alignHint);
+                }
+                // Legacy size attributes on <font> and <hr> are presentational hints; author CSS in real
+                // filings overrides the font size and the rule thickness is cosmetic, so accept them.
+                // Browser-recovery approximation: a legacy rowspan cell occupies its own row and the
+                // following cells continue on the same grid row rather than failing the whole exhibit.
+                else if (attribute == "rowspan" && name is "td" or "th")
+                {
+                    if (options.Strict) throw new FactsPdfException("FPDF1103", "Attribute 'rowspan' is not supported.", token.Offset);
+                }
+                else if (attribute == "size" && (source == "font" || name == "hr")) { }
+                // hr align is a no-op for a full-width rule; width already reaches CSS width above.
+                else if (name == "hr" && attribute == "align") { }
                 else if (name == "hr" && attribute == "noshade") noshade = true;
                 else if (attribute == "popover")
                 {
@@ -1767,6 +1829,11 @@ internal static class HtmlDocumentReader
                 result.CanvasColor = boxStyle.BackgroundColor;
                 if (boxStyle.IsFlexContainer) result.FlexRootOffset = Math.Max(token.Offset, 0);
             }
+            // CSS Overflow 3, section 3.3: while the root element's overflow is visible the body's applies to
+            // the viewport, which clips nothing on a printed page, and the body box itself keeps visible.
+            if (name == "body" && result.RootBox is null or { OverflowX: OverflowKind.Visible, OverflowY: OverflowKind.Visible }
+                && (boxStyle.OverflowX != OverflowKind.Visible || boxStyle.OverflowY != OverflowKind.Visible))
+                boxStyle = boxStyle with { OverflowX = OverflowKind.Visible, OverflowY = OverflowKind.Visible };
             // ::details-content wraps the content after the summary: apply its colour and background to a
             // direct content child before the painted box is created.
             if (suppressed == 0 && stack.Count > 0 && name != "summary"
@@ -1786,6 +1853,52 @@ internal static class HtmlDocumentReader
             }
             if (name == "br") { path.RemoveAt(path.Count - 1); if (!boxStyle.DisplayNone) Add("", parent, true); continue; }
             if (stack.Count - impliedOpen > options.MaxDepth) throw new FactsPdfException("FPDF1003", "Nesting limit exceeded.", token.Offset);
+            if (token.Kind == HtmlTokenKind.Start && !implied && boxStyle.AbsolutePosition && !boxStyle.DisplayNone && suppressed == 0)
+            {
+                var absoluteEnd = EndOfElement(tokens, t, name, null);
+                if (AbsentAbsoluteBox(boxStyle, sheets, tokens, t, absoluteEnd))
+                {
+                    t = absoluteEnd;
+                    path.RemoveAt(path.Count - 1);
+                    continue;
+                }
+                // A painted absolute child anchored to the bottom of an empty, fixed-height relative
+                // report panel (Workiva page-number footers): lay the panel out as a column flex
+                // container justified to the end, which places the child at the same bottom edge.
+                var parentFrame = stack[^1];
+                var parentStyle = parentFrame.BoxStyle;
+                if (parentFrame.Box is not null && parentFrame.ChildStart == children.Count && current is null
+                    && parentStyle.RelativePosition && parentStyle.Height is { IsPercent: false, Value: > 0 }
+                    && !InlineBox.HasBoxFeatures(parentStyle) && parentStyle.BackgroundColor is null or { IsInvisible: true }
+                    && boxStyle.InsetBottom is { IsPercent: false, Value: 0 } && boxStyle.InsetTop is null
+                    && boxStyle.InsetLeft is null && boxStyle.InsetRight is null && boxStyle.Width is not null
+                    && !InlineBox.HasBoxFeatures(boxStyle))
+                {
+                    var footerPanelStyle = parentStyle with
+                    {
+                        Flex = parentStyle.Flex with
+                        {
+                            Display = BoxDisplay.Flex, Direction = FlexFlowDirection.Column,
+                            JustifyContent = FlexJustify.FlexEnd
+                        }
+                    };
+                    var originalPanel = parentFrame.Box;
+                    var footerPanel = new BlockNode(originalPanel.Name, originalPanel.Style, footerPanelStyle,
+                        originalPanel.SourceOffset)
+                    {
+                        ListStart = originalPanel.ListStart, ListValue = originalPanel.ListValue,
+                        ListReversed = originalPanel.ListReversed
+                    };
+                    children[parentFrame.ChildStart - 1] = footerPanel;
+                    stack[^1] = parentFrame with { Box = footerPanel, BoxStyle = footerPanelStyle };
+                    boxStyle = boxStyle with
+                    {
+                        AbsolutePosition = false, InsetTop = null, InsetBottom = null, InsetLeft = null, InsetRight = null
+                    };
+                }
+                else throw new FactsPdfException("FPDF1202",
+                    "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel.", token.Offset);
+            }
             object? before = null, after = null;
             if (sheets.HasPseudoRules && name is not ("head" or "title"))
             {
@@ -1836,6 +1949,20 @@ internal static class HtmlDocumentReader
             }
             if (TableMarkup.IsTag(name))
             {
+                if (boxStyle.DisplayNone && name is "td" or "th")
+                {
+                    table!.HiddenCell();
+                    t = EndOfElement(tokens, t, name, null);
+                    path.RemoveAt(path.Count - 1);
+                    continue;
+                }
+                if (boxStyle.DisplayNone && name == "tr")
+                {
+                    table!.HiddenRow();
+                    t = EndOfElement(tokens, t, name, null);
+                    path.RemoveAt(path.Count - 1);
+                    continue;
+                }
                 table!.Start(name, style, boxStyle, token.Offset, columnSpan);
                 if (name == "col") { path.RemoveAt(path.Count - 1); continue; }
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: after));
@@ -2032,7 +2159,15 @@ internal static class HtmlDocumentReader
             if (flexItem && InlineBox.HasBoxFeatures(boxStyle))
                 throw new FactsPdfException("FPDF1201",
                     "Padding, borders, margins, a background or vertical-align on an inline child of a flex or grid container are not supported; the child is a blockified item.", token.Offset);
-            var elementBox = !frameSuppressed && InlineTag(name) && !flexItem && InlineBox.Needed(boxStyle, style, parent)
+            if (InlineTag(name) && boxStyle.RelativePosition
+                && (boxStyle.InsetTop is { IsPercent: true } || boxStyle.InsetTop is null && Moves(boxStyle.InsetBottom)
+                    || Moves(boxStyle.InsetLeft) || boxStyle.InsetLeft is null && Moves(boxStyle.InsetRight)))
+                throw new FactsPdfException("FPDF1201",
+                    "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported.", token.Offset);
+            var inlineTarget = inlineTargetNames is not null && token.Attributes is { } targetAttributes
+                && targetAttributes.TryGetValue("id", out var targetId) && inlineTargetNames.Contains(targetId);
+            var elementBox = !frameSuppressed && InlineTag(name) && !flexItem
+                && (InlineBox.Needed(boxStyle, style, parent) || inlineTarget)
                 ? new InlineBox(boxStyle, style, parent, token.Offset) : null;
             stack.Add(new(name, style, boxStyle, box, token.Offset, children.Count, alignStart, flexItem, after,
                 name != source ? source : null, elementBox, Suppressed: frameSuppressed, Outer: outer,

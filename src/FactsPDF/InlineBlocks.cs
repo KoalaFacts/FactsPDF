@@ -18,9 +18,10 @@ namespace FactsPDF;
 /// style without them).</item>
 /// </list>
 /// What the line cannot place fails: overflow other than visible (Chrome clips the content and drops
-/// the baseline to the margin edge; clipping inside a line is not implemented), opacity, transforms and
-/// relative positioning on or inside the box, percentage heights and vertical margins, a box taller than
-/// the page, and lists inside a box that sits in a table cell.
+/// the baseline to the margin edge; clipping inside a line is not implemented), relative positioning on
+/// or inside the box, effects inside the box, percentage heights and vertical margins, a box taller than
+/// the page, and lists inside a box that sits in a table cell. Opacity and transforms on the atomic box
+/// itself are applied by the outer line's effect layer around everything the box paints.
 /// </remarks>
 internal static class InlineBlocks
 {
@@ -39,6 +40,11 @@ internal static class InlineBlocks
         internal required double PageHeight;
         internal required int SourceOffset;
         internal required InlineVerticalAlign Align;
+        internal required PaintEffects Effects;
+        internal required double MarginLeft;
+        internal required double MarginRight;
+        internal required double BorderWidth;
+        internal required double BorderHeight;
     }
 
     /// <summary>The box's outer (margin box) width in a line whose containing block is <paramref name="containingWidth"/> wide; NaN (automatic table layout and other intrinsic measures) gives the max-content contribution.</summary>
@@ -150,6 +156,20 @@ internal static class InlineBlocks
             // vertical-align places the box in its line; inside the fragment it is a plain block.
             InlineAlign = default,
         };
+        // The atomic box's own opacity/transform belongs to the outer line page; applying it inside
+        // this one-box fragment would check it against the box's own width instead of the sheet.
+        if (box.Effects.CreatesStackingContext)
+            sized = sized with
+            {
+                Effects = box.Effects with
+                {
+                    Opacity = 1,
+                    Transform = null,
+                    Translate = null,
+                    Rotate = null,
+                    Scale = null
+                }
+            };
         var node = new BlockNode(original.Name, original.Style, sized, offset);
         foreach (var child in original.Children) node.Add(child);
         var fragment = new DocumentRoot { HasLists = true };
@@ -200,6 +220,11 @@ internal static class InlineBlocks
             PageHeight = usableHeight,
             SourceOffset = offset,
             Align = box.InlineAlign,
+            Effects = box.Effects,
+            MarginLeft = marginLeft,
+            MarginRight = marginRight,
+            BorderWidth = Math.Max(0, content + paddingLeft + paddingRight + box.BorderLeft.EffectiveWidth + box.BorderRight.EffectiveWidth),
+            BorderHeight = Math.Max(0, end.RootBlockEnd),
         };
         run.Laid = laid;
         return laid;
@@ -214,7 +239,8 @@ internal static class InlineBlocks
     /// inline box fragments around them, as inline content does.
     /// </summary>
     internal static void Place(Laid laid, double x, double top, double topOrigin, List<PlacedText> runs,
-        List<PlacedImage>? images, List<PlacedDisc>? discs, Action<int, int> charge, CancellationToken cancellation)
+        List<PlacedImage>? images, List<PlacedDisc>? discs, Action<int, int> charge, CancellationToken cancellation,
+        LayoutPage? effectPage = null, Func<int>? nextPaintOrder = null)
     {
         var page = laid.Page;
         if (images is null)
@@ -227,6 +253,9 @@ internal static class InlineBlocks
         charge(TableCellBlocks.Commands(page), laid.SourceOffset);
         var outerTop = topOrigin - top;
         var shift = top - laid.PageHeight;
+        var runStart = runs.Count;
+        var discStart = discs?.Count ?? 0;
+        var imageStart = images.Count;
         var boxes = page.PaintBoxes;
         var ordered = boxes.Count > 1 ? boxes.OrderBy(static box => box.Order).ToList() : boxes;
         foreach (var box in ordered)
@@ -242,6 +271,23 @@ internal static class InlineBlocks
         if (discs is not null)
             foreach (var disc in page.Discs)
                 discs.Add(disc with { X = disc.X + x, Y = disc.Y + shift });
+        if (laid.Effects.CreatesStackingContext)
+        {
+            if (effectPage is null || images is null)
+                throw new FactsPdfException("FPDF1201",
+                    "opacity and transforms on an inline-block, inline-flex or inline-grid box are not supported in this layout context.", laid.SourceOffset);
+            PdfMatrix? matrix = null;
+            if (laid.Effects.HasTransform)
+            {
+                var borderLeft = x + laid.MarginLeft;
+                var (_, pdf) = CssEffects.Resolve(laid.Effects, borderLeft, outerTop, laid.BorderWidth, laid.BorderHeight,
+                    topOrigin, laid.SourceOffset);
+                matrix = pdf;
+            }
+            var order = nextPaintOrder is null ? effectPage.Effects.Count + 1 : nextPaintOrder();
+            effectPage.WritableEffects.Add(new EffectRegion(laid.Effects.Alpha, matrix, order, laid.SourceOffset,
+                runStart, runs.Count, discStart, discs?.Count ?? 0, imageStart, images.Count, 0, 0, effectPage.Clips.Count));
+        }
     }
 
     private static double Checked(double value, int offset) =>

@@ -21,6 +21,14 @@ public sealed class HtmlSyntaxLeniencyTests
         return output.ToArray();
     }
 
+    [Test]
+    public void XmlDeclarationsAndProcessingInstructionsAreIgnoredLikeBogusComments()
+    {
+        Assert.That(Pdf("<?xml version='1.0' encoding='ASCII'?><?xml-stylesheet href='x.xsl'?><p>A</p>"),
+            Is.EqualTo(Pdf("<p>A</p>")));
+        Assert.That(Pdf("<p>A</p><?page-break?>"), Is.EqualTo(Pdf("<p>A</p>")));
+    }
+
     [TestCase("<div/>A</div><div>B</div>", "<div>A</div><div>B</div>")]
     [TestCase("<div style='border:1pt solid #000'>A<div/>B</div>C</div>", "<div style='border:1pt solid #000'>A<div>B</div>C</div>")]
     [TestCase("<p/>A<p>B</p>", "<p>A<p>B</p>")]
@@ -84,10 +92,16 @@ public sealed class HtmlSyntaxLeniencyTests
         Assert.That(Pdf(html), Is.EqualTo(Pdf("<p>A</p>")));
     }
 
-    [TestCase("<p align='center'>A</p>", Description = "a presentational attribute HTML defines")]
     [TestCase("<p border='1'>A</p>")]
     public void DefinedAttributesThatChangeRenderingStillFail(string html)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1103"));
+
+    [Test]
+    public void LegacyAlignAttributeMapsToTextAlign()
+    {
+        Assert.That(Pdf("<p align='center'>A</p>"), Is.EqualTo(Pdf("<p style='text-align:center'>A</p>")));
+        Assert.That(Pdf("<div align=right>A</div>"), Is.EqualTo(Pdf("<div style='text-align:right'>A</div>")));
+    }
 
     [Test]
     public void PopoverHidesTheElementUntilItIsOpened()

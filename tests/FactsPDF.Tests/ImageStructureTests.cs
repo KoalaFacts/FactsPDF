@@ -65,6 +65,7 @@ public sealed class ImageStructureTests
     [TestCase("<ul><li><div><img src='chart' style='display:block'></div></li></ul>", "FPDF1101")]
     [TestCase("<img src='chart' style='display:flex'>", "FPDF1201")]
     [TestCase("<img src='chart' style='margin-left:2pt;display:inline'>", "FPDF1201")]
+    [TestCase("<p>A <img src='chart' style='margin-top:9pt'></p>", "FPDF1201")]
     [TestCase("<img>", "FPDF1103")]
     [TestCase("<img src=''>", "FPDF1103")]
     [TestCase("<img src='https://example.invalid/chart.jpg'>", "FPDF1103")]
@@ -72,7 +73,6 @@ public sealed class ImageStructureTests
     [TestCase("<img src='/tmp/chart.jpg'>", "FPDF1103")]
     [TestCase("<img src='chart' srcset='chart 2x'>", "FPDF1103")]
     [TestCase("<img src='chart' style='height:100%'>", "FPDF1202")]
-    [TestCase("<img src='chart' style='margin-top:1pt'>", "FPDF1201")]
     [TestCase("<img src='chart' style='break-before:page'>", "FPDF1201")]
     public void UnsupportedSyntaxAndPositionsFailExplicitly(string html, string code)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Tree(html))!.Code, Is.EqualTo(code));

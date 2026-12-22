@@ -90,10 +90,18 @@ internal static class BlockLayout
             switch (frame.Children[frame.Index])
             {
                 case TableNode table:
-                    yield return new LayoutTable(table, frame.X, frame.ContentWidth,
+                {
+                    // An inline-table is the first inline-level box of its block: the block's
+                    // text-indent moves its left edge, and a percentage width still resolves against
+                    // the containing block, so the table can extend past the page as in Chrome.
+                    var inlineX = frame.X;
+                    if (table.BoxStyle.Flex is { InlineTable: true, InlineTableIndent: { } indent } && frame.Index == 0)
+                        inlineX += Checked(indent.Resolve(frame.ContentWidth), table.SourceOffset);
+                    yield return new LayoutTable(table, inlineX, frame.ContentWidth,
                         Checked(table.BoxStyle.MarginTop.Resolve(frame.ContentWidth), table.SourceOffset),
                         Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset));
                     break;
+                }
                 case ImageNode image:
                 {
                     var geometry = ImageLayout.Resolve(image, frame.ContentWidth);

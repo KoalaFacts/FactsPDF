@@ -348,6 +348,16 @@ test('text-kerning explains changed glyph positions and shaping refusals', () =>
   assert.ok(!kinds(before, { ...refused, stderr: 'FPDF1305: U+0301 needs text processing.\n' }).includes('text-kerning'), 'another FPDF1305 is not this kind');
 });
 
+test('decoration-geometry explains moved decoration lines under unchanged text', () => {
+  const page = (rule: string, text = '0041') => ok(`%PDF-1.7 BT <${text}> Tj ET ${rule} re f`);
+  const kinds = (b: RunResult, a: RunResult, newExample = false, hasDecoration = true) =>
+    classifyDifferences(b, a, newExample, false, false, false, false, false, false, hasDecoration);
+  assert.ok(kinds(page('0 9 5 1'), page('0 8 5 1')).includes('decoration-geometry'));
+  assert.ok(!kinds(page('0 9 5 1'), page('0 8 5 1'), false, false).includes('decoration-geometry'), 'an example without decorated text is never this kind');
+  assert.ok(!kinds(page('0 9 5 1'), page('0 8 5 1', '0042')).includes('decoration-geometry'), 'changed text is not this kind');
+  assert.deepEqual(kinds(page('0 9 5 1'), page('0 8 5 1'), true), [], 'a new example is not an existing one');
+});
+
 test('overline-ascent explains TrueType overline position changes on examples declaring overline', () => {
   const before = ok('%PDF-1.7 old overline');
   const after = ok('%PDF-1.7 ascent overline');

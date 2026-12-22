@@ -222,8 +222,11 @@ internal sealed class ListLayout
                 }
                 // An empty marker string generates no marker box (Chrome leaves the line as without one).
                 if (text is { Length: 0 }) continue;
-                var style = MarkerStyle(custom?.Style ?? item.Style, styles);
                 var inside = item.BoxStyle.MarkerInside;
+                var source = custom?.Style ?? item.Style;
+                // Text decorations do not propagate to an outside marker, which is out of the item's lines.
+                if (!inside && source.Decoration != TextDecoration.None) source = source with { Decoration = TextDecoration.None };
+                var style = MarkerStyle(source, styles);
                 ListMarker marker;
                 if (text is not null)
                 {

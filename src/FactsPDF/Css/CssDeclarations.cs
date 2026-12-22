@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace FactsPDF;
 
 internal enum CssProperty
@@ -432,6 +433,12 @@ internal static class CssDeclarations
         || IsPositionProperty(property)
         || CssFlexValues.IsFlexOrGridProperty(property);
 
+    /// <summary>The box lengths whose bare numbers the syntax pass keeps for quirks mode to read as pixels.</summary>
+    private static bool AcceptsQuirkyLength(CssProperty property) => property is CssProperty.Width or CssProperty.MinWidth or CssProperty.MaxWidth
+        or CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight
+        or CssProperty.MarginLeft or CssProperty.MarginRight
+        or CssProperty.PaddingTop or CssProperty.PaddingRight or CssProperty.PaddingBottom or CssProperty.PaddingLeft;
+
     /// <summary>position, top, right, bottom, left (the offsets every inset form expands into) and z-index.</summary>
     internal static bool IsPositionProperty(CssProperty property) => property is >= CssProperty.Position and <= CssProperty.ZIndex;
 
@@ -454,7 +461,7 @@ internal static class CssDeclarations
     /// <summary>z-index as computed: auto (null) or a CSS integer.</summary>
     internal static int? ZIndex(string value, int offset) =>
         value == "auto" ? null
-        : int.TryParse(value, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var z)
+        : int.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var z)
             ? z : throw new FactsPdfException("FPDF1202", "z-index takes auto or an integer.", offset);
 
     // Vertical panel margins have a distinct box-level meaning: they sit
@@ -464,8 +471,10 @@ internal static class CssDeclarations
         CssDeclaration declaration, double rootFontSize, double elementFontSize)
     {
         var wide = declaration.Value is "inherit" or "initial" or "unset";
+        // Vertical auto margins compute to zero in normal block flow.
+        var auto = declaration.Value == "auto";
         var inherited = declaration.Value == "inherit" ? parent : BoxStyle.Initial;
-        var length = wide ? default : CssBoxValues.Length(declaration.Value, declaration.Offset,
+        var length = wide || auto ? default : CssBoxValues.Length(declaration.Value, declaration.Offset,
             rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
         // Preserve percentage units until the box layout knows the actual
         // containing content width; rem/em have already resolved to points.
@@ -480,11 +489,16 @@ internal static class CssDeclarations
 
     // Assigns into current, which must be the caller's private copy (see BoxStyle), and returns it.
     internal static BoxStyle ApplyBox(BoxStyle current, BoxStyle parent, CssDeclaration declaration,
-        double rootFontSize, double elementFontSize, Rgb elementColor)
+        double rootFontSize, double elementFontSize, Rgb elementColor, bool quirksMode = false)
     {
         var property = declaration.Property;
         if (!IsBoxProperty(property)) throw new InvalidOperationException("Expected a box property.");
         var value = declaration.Value;
+        // CSS quirks mode accepts a bare nonzero number for a box length as CSS pixels
+        // (real Workiva exhibits use e.g. width:1365 on a legacy panel). Numbers such as opacity,
+        // z-index or flex-grow stay numbers.
+        if (quirksMode && AcceptsQuirkyLength(property) && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var bare)
+            && double.IsFinite(bare) && bare != 0) value += "px";
         var wide = value is "inherit" or "initial" or "unset";
         var from = value == "inherit" ? parent : BoxStyle.Initial;
 
@@ -559,12 +573,19 @@ internal static class CssDeclarations
         }
         if (property == CssProperty.Position)
         {
-            // absolute, fixed and sticky fail when parsed; the cascade sees static, relative or a CSS-wide keyword.
-            current.RelativePosition = value switch
+            // fixed and sticky fail when parsed. Absolute is carried to the reader, which drops an empty
+            // non-painting out-of-flow box and rejects any absolute box that would paint or take space.
+            current.AbsolutePosition = value switch
+            {
+                "absolute" => true, "relative" or "static" => false,
+                _ when wide => from.AbsolutePosition,
+                _ => throw new FactsPdfException("FPDF1202", "position supports static, relative and absolute.", declaration.Offset)
+            };
+            if (value != "absolute") current.RelativePosition = value switch
             {
                 "relative" => true, "static" => false,
                 _ when wide => from.RelativePosition,
-                _ => throw new FactsPdfException("FPDF1202", "position supports static and relative.", declaration.Offset)
+                _ => false
             };
             return current;
         }

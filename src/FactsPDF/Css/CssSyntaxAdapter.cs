@@ -1,3 +1,4 @@
+using System.Globalization;
 using FactsPDF.CssSyntax;
 
 namespace FactsPDF;
@@ -1231,15 +1232,14 @@ internal static class CssSyntaxAdapter
                 if (name == "position")
                 {
                     var keyword = terms.Count == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident ? terms[0] : null;
-                    if (keyword is "absolute" or "fixed" or "sticky")
+                    if (keyword is "fixed" or "sticky")
                         throw new FactsPdfException("FPDF1202", keyword switch
                         {
-                            "absolute" => "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative.",
                             "fixed" => "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative.",
                             _ => "position:sticky is not supported; position supports static and relative."
                         }, valueTokens[0].Token.Span.Start);
-                    if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative"))
-                        throw new FactsPdfException("FPDF1202", "position supports static and relative.", node.Span.Start);
+                    if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative" or "absolute"))
+                        throw new FactsPdfException("FPDF1202", "position supports static and relative.", valueTokens[0].Token.Span.Start);
                     Emit(CssProperty.Position, keyword, valueTokens[0].Token.Span.Start);
                     continue;
                 }
@@ -3791,7 +3791,7 @@ internal static class CssSyntaxAdapter
             // final font and bounded glyph advance only for the CSS winner.
             // word-spacing may be negative; the magnitude is checked.
             _ = CssBoxValues.Length(name == "word-spacing" && token.StartsWith('-') ? token[1..] : token,
-                offset, allowRem: true, allowEm: true);
+                offset, allowRem: true, allowEm: true, allowNegative: name == "text-indent");
         }
         else if (name == "text-decoration-thickness")
         {
@@ -3888,38 +3888,43 @@ internal static class CssSyntaxAdapter
         // fit-content, stretch); heights take percentages, which refer to the containing block's height.
         else if (name == "width")
         {
-            if (CssBoxValues.SizeKeyword(token) == SizeKeyword.None) _ = CssBoxValues.Width(token, offset);
+            if (CssBoxValues.SizeKeyword(token) == SizeKeyword.None && !DeferUnitlessLength(token)) _ = CssBoxValues.Width(token, offset);
         }
         else if (name == "min-width")
         {
-            if (token != "auto" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None)
+            if (token != "auto" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None && !DeferUnitlessLength(token))
                 _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "max-width")
         {
-            if (token != "none" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None)
+            if (token != "none" && CssBoxValues.SizeKeyword(token) == SizeKeyword.None && !DeferUnitlessLength(token))
                 _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "min-height")
         {
-            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "max-height")
         {
-            if (token != "none") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "none" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name == "height")
         {
-            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name is "margin-left" or "margin-right")
         {
-            if (token != "auto") _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
         }
         else if (name is "margin-top" or "margin-bottom")
-            _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+        {
+            // auto computes to zero in block flow; quirks-mode bare numbers defer to layout.
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+        }
         else if (name is "padding" or "padding-top" or "padding-right" or "padding-bottom" or "padding-left")
-            _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+        {
+            if (!DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+        }
         else if (name is "background" or "background-color") _ = CssPaintValues.Background(token, offset);
         else if (name == "page")
         {
@@ -3974,4 +3979,10 @@ internal static class CssSyntaxAdapter
         IReadOnlyList<CssSyntaxComponent> prelude, CssBudget budget, int offset, bool nested = false,
         CssNamespaces? namespaces = null)
         => CssSelectorParser.Compile(prelude, budget, offset, nested, namespaces);
+
+    // A bare nonzero CSS number is invalid in standards mode (layout rejects it with FPDF1202)
+    // but CSS quirks mode accepts it as pixels; keep it for the runtime check instead of rejecting here.
+    private static bool DeferUnitlessLength(string token)
+        => double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            && double.IsFinite(number) && number != 0;
 }

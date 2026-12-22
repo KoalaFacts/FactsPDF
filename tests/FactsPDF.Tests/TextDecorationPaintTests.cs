@@ -71,6 +71,24 @@ public sealed class TextDecorationPaintTests
         Assert.That(pdf, Does.Contain("<4142> Tj ET"));
     }
 
+    [Test]
+    public void AnOutsideListMarkerTakesNoLineFromItsList()
+    {
+        const string list = "<ol style='padding-left:40px;text-decoration:underline'><li style='list-style-position:{0}'>AB</li></ol>";
+        Assert.That(Regex.Count(Encoding.Latin1.GetString(Pdf(list.Replace("{0}", "outside"))), " re f Q"), Is.EqualTo(1));
+        Assert.That(Regex.Count(Encoding.Latin1.GetString(Pdf(list.Replace("{0}", "inside"))), " re f Q"), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void AnInheritedLineKeepsTheThicknessOfTheTextThatDeclaredIt()
+    {
+        var options = Page with { Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
+        var pdf = Encoding.Latin1.GetString(Pdf("<p style='font-size:30pt;text-decoration:underline'>A<span>A</span><span style='font-size:15pt'>A</span></p>", options));
+        var lines = Regex.Matches(pdf, @" ([\d.]+) [\d.]+ ([\d.]+) re f Q").Select(m => (m.Groups[1].Value, m.Groups[2].Value)).ToArray();
+        Assert.That(lines, Has.Length.EqualTo(3));
+        Assert.That(lines, Is.All.EqualTo((lines[0].Item1, "3")));
+    }
+
     [TestCase("dashed", "] 0 d ")]
     [TestCase("dotted", "1 J [0.001 ")]
     public void PatternedTextRuleUsesClippedPdfStrokeAndNotAFakeTextRun(string stroke, string marker)
@@ -143,6 +161,47 @@ public sealed class TextDecorationPaintTests
         var expectedCount = pages.Sum(p => p.Runs.Count(r => r.Style.Decoration != TextDecoration.None));
         var paged = Encoding.Latin1.GetString(Pdf(html, options));
         Assert.That(Regex.Count(paged, @" re W n "), Is.EqualTo(expectedCount));
+    }
+
+    // Chrome's printed line centres in CSS pixels, read from its PDF output for DejaVu Sans (ascent 0.928em).
+    [TestCase("underline", 16, null, -1.5, 1)]
+    [TestCase("underline", 24, null, -3, 2)]
+    [TestCase("underline", 16, 5, -5.5, 5)]
+    [TestCase("line-through", 12, null, 3.5, 1)]
+    [TestCase("line-through", 16, null, 5.5, 1)]
+    [TestCase("line-through", 24, null, 8, 2)]
+    [TestCase("line-through", 16, 5, 4.5, 5)]
+    [TestCase("overline", 16, null, 15.5, 1)]
+    [TestCase("overline", 40, null, 39, 4)]
+    [TestCase("overline", 24, 5, 24.5, 5)]
+    public void EmbeddedFaceDecorationMatchesLinesReadFromChrome(string kind, double fontPixels, double? thicknessPixels, double centre, double thickness)
+    {
+        var line = kind switch
+        {
+            "underline" => TextDecoration.Underline,
+            "overline" => TextDecoration.Overline,
+            _ => TextDecoration.LineThrough
+        };
+        var actual = PdfPaintSerializer.ChromeDecoration(line, fontPixels * 0.75, 0.928, thicknessPixels * 0.75, fontPixels * 0.75);
+        Assert.That(actual.Centre, Is.EqualTo(centre * 0.75).Within(1e-9));
+        Assert.That(actual.Thickness, Is.EqualTo(thickness * 0.75).Within(1e-9));
+    }
+
+    [TestCase("underline", -1.125, 0.75)]
+    [TestCase("line-through", 2.625, 0.75)]
+    [TestCase("overline", 8.625, 0.75)]
+    public void EmbeddedFaceDecorationDefaultsFollowChromeGeometry(string kind, double expectedCentre, double expectedThickness)
+    {
+        var font = PdfFont.FromBytes(FontFixture.Create());
+        var options = Page with { PageWidth = 170, PageHeight = 128, Margin = 10, Fonts = [font] };
+        const string html = "<p style='font-size:10pt;color:blue;text-decoration-line:KIND;text-decoration-color:red'>AB</p>";
+        var run = Layout(html.Replace("KIND", kind), options).Single().Runs.Single();
+        var pdf = Encoding.Latin1.GetString(Pdf(html.Replace("KIND", kind), options));
+        var y = run.Baseline + expectedCentre - expectedThickness / 2;
+        var rect = run.X.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " "
+            + y.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " 12 "
+            + expectedThickness.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " re f Q";
+        Assert.That(pdf, Does.Contain("1 0 0 rg " + rect));
     }
 
     [Test]
