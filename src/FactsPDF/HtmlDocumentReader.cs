@@ -1859,6 +1859,7 @@ internal static class HtmlDocumentReader
                 if (AbsentAbsoluteBox(boxStyle, sheets, tokens, t, absoluteEnd))
                 {
                     t = absoluteEnd;
+                    path.RemoveAt(path.Count - 1);
                     continue;
                 }
                 // A painted absolute child anchored to the bottom of an empty, fixed-height relative

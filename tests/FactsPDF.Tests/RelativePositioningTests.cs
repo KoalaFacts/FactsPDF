@@ -263,6 +263,14 @@ public sealed class RelativePositioningTests
     }
 
     [Test]
+    public void AnIgnoredAbsoluteSpacerIsNotAnAncestorOfWhatFollows()
+    {
+        const string rules = "<style>body>p{color:#c00000}div p{font-size:20pt}</style>";
+        Assert.That(Pdf(rules + "<p>A</p><div style='position:absolute'><span></span></div><p>B</p>"),
+            Is.EqualTo(Pdf(rules + "<p>A</p><p>B</p>")));
+    }
+
+    [Test]
     public void AnAbsoluteBottomChildOfAnEmptyFixedHeightRelativePanelSitsAtItsBottom()
     {
         const string fixedHeight = "<div style='height:61.2pt;position:relative;width:100%'>";
