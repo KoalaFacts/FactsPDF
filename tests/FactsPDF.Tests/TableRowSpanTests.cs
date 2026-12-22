@@ -190,6 +190,16 @@ public sealed class TableRowSpanTests
     }
 
     [Test]
+    public void ARepeatedFooterStaysClearOfACentredCellAtAForcedBreak()
+    {
+        // The cell's line is centred in 50pt, where the footer would follow the two rows of 20pt.
+        var pages = Layout($"<tbody><tr><td rowspan='5'>P</td><td>R0</td></tr><tr><td>R1</td></tr><tr style='break-before:page'><td>R2</td></tr>{Rows(2, 3)}</tbody>"
+            + "<tfoot><tr><td>F</td><td>G</td></tr></tfoot>");
+        Assert.That(pages, Has.Count.EqualTo(2));
+        Assert.That(Boxes(pages[0]), Does.Contain((0d, 90d, 100d, 10d)));
+    }
+
+    [Test]
     public void AForcedBreakInAShortTableWithABorderKeepsEveryCellBox()
     {
         var pages = Layout("<tr><td>A</td><td>B</td></tr><tr style='break-before:page'><td>C</td><td>D</td></tr>", "table{border:2pt solid #f00}");

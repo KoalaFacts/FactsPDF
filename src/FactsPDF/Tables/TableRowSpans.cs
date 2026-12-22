@@ -300,8 +300,9 @@ internal static class TableRowSpans
                 }
                 height = Math.Max(needed, span.Height - before.Consumed);
             }
-            (pieces ??= []).Add(new(span, top, Math.Max(0, height), from, to, contentTop, top + occupied, isFirst, isLast, whole,
-                forced && whole && height >= span.Height - Epsilon));
+            var aligned = forced && whole && height >= span.Height - Epsilon;
+            (pieces ??= []).Add(new(span, top, Math.Max(0, height), from, to, contentTop,
+                top + occupied + (aligned ? span.Shift : 0), isFirst, isLast, whole, aligned));
         }
         return retreat >= 0 ? new(null, retreat) : new(pieces, -1, growRow, growBy);
 
