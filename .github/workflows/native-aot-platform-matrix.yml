@@ -40,28 +40,26 @@ permissions:
   contents: read
 concurrency:
   group: factspdf-native-aot-matrix-${{ github.ref }}
-  cancel-in-progress: true
+  # A push to main never cancels the run before it: osx-x64 only runs there.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   native-aot:
     name: native-aot ${{ matrix.rid }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - rid: osx-arm64
-            os: macos-15
-            exe: FactsPDF.Cli
-          - rid: osx-x64
-            # macos-13 (the last Intel image under that name) is retired; macos-15-intel is the Intel runner GitHub offers.
-            os: macos-15-intel
-            exe: FactsPDF.Cli
-          - rid: linux-arm64
-            os: ubuntu-24.04-arm
-            exe: FactsPDF.Cli
-          - rid: win-arm64
-            os: windows-11-arm
-            exe: FactsPDF.Cli.exe
-    runs-on: ${{ matrix.os }}
+        rid: [osx-arm64, osx-x64, linux-arm64, win-arm64]
+        # osx-arm64 is the one macOS job on pull requests; osx-x64 runs on main and on demand.
+        exclude:
+          - rid: ${{ github.event_name == 'pull_request' && 'osx-x64' || 'none' }}
+    # macos-13 (the last Intel image under that name) is retired; macos-15-intel is the Intel runner GitHub offers.
+    runs-on: >-
+      ${{ fromJSON('{
+        "osx-arm64": "macos-15",
+        "osx-x64": "macos-15-intel",
+        "linux-arm64": "ubuntu-24.04-arm",
+        "win-arm64": "windows-11-arm"
+      }')[matrix.rid] }}
     timeout-minutes: 30
     defaults:
       run:
@@ -70,6 +68,7 @@ jobs:
       DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
+      EXE: ${{ matrix.rid == 'win-arm64' && 'FactsPDF.Cli.exe' || 'FactsPDF.Cli' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -88,12 +87,34 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang zlib1g-dev poppler-utils qpdf
-      - name: Install independent PDF tools (macOS, Homebrew)
-        if: runner.os == 'macOS'
+      - name: Install independent PDF tools (macOS arm64, Homebrew)
+        if: matrix.rid == 'osx-arm64'
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
           HOMEBREW_NO_INSTALL_CLEANUP: '1'
         run: brew install poppler qpdf
+      - name: Install independent PDF tools (macOS x64, conda-forge)
+        # Homebrew has no Intel bottles any more and builds cmake, then Poppler, from source,
+        # which takes longer than this job's limit. conda-forge still ships x64 binaries.
+        if: matrix.rid == 'osx-x64'
+        env:
+          MICROMAMBA_URL: https://conda.anaconda.org/conda-forge/osx-64/micromamba-2.10.0-1.tar.bz2
+          MICROMAMBA_SHA256: 535116f6c9ef426f43ca9500615954951fc6f0664f98d43f0d20bc02d6ee8acf
+          MAMBA_ROOT_PREFIX: ${{ runner.temp }}/mamba
+        run: |
+          mkdir -p "$MAMBA_ROOT_PREFIX"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/micromamba.tar.bz2" "$MICROMAMBA_URL"
+          echo "$MICROMAMBA_SHA256  $RUNNER_TEMP/micromamba.tar.bz2" | shasum -a 256 -c -
+          tar -xjf "$RUNNER_TEMP/micromamba.tar.bz2" -C "$MAMBA_ROOT_PREFIX" bin/micromamba
+          "$MAMBA_ROOT_PREFIX/bin/micromamba" create -y -n pdf --override-channels -c conda-forge poppler=26.12.0 qpdf=12.4.4
+          # Only the inspectors go on PATH, not the environment's other programs.
+          mkdir -p "$RUNNER_TEMP/pdf-tools"
+          for tool in pdfinfo pdftotext pdftoppm qpdf; do
+            printf '#!/bin/sh\nexec "%s" "$@"\n' "$MAMBA_ROOT_PREFIX/envs/pdf/bin/$tool" > "$RUNNER_TEMP/pdf-tools/$tool"
+            chmod +x "$RUNNER_TEMP/pdf-tools/$tool"
+            "$RUNNER_TEMP/pdf-tools/$tool" --version > /dev/null 2>&1 || "$RUNNER_TEMP/pdf-tools/$tool" -v
+          done
+          echo "$RUNNER_TEMP/pdf-tools" >> "$GITHUB_PATH"
       - name: Install independent PDF tools (Windows arm64, signed MSYS2 CLANGARM64 repository)
         if: runner.os == 'Windows'
         id: msys2
@@ -123,19 +144,19 @@ jobs:
       - name: Verify build identity
         run: |
           expected="FactsPDF.Cli 0.1.0-preview.1+$(git rev-parse HEAD)"
-          actual="$(artifacts/native/${{ matrix.exe }} --version | tr -d '\r')"
+          actual="$(artifacts/native/$EXE --version | tr -d '\r')"
           test "$actual" = "$expected" || { echo "Native AOT CLI build identity mismatch on ${{ matrix.rid }}: $actual" >&2; exit 1; }
       - name: Run the isolated native executable and inspect two-page PDF and error recovery
         run: |
           if [ -n "${FACTSPDF_MSYS2_BIN:-}" ]; then export PATH="$(cygpath -u "$FACTSPDF_MSYS2_BIN"):$PATH"; fi
           pdftotext -v 2>&1 | grep -qi poppler || { echo "pdftotext on PATH is not Poppler: $(command -v pdftotext)" >&2; exit 1; }
           python -m unittest discover -s scripts -p test_native_aot.py -v
-          python scripts/verify_native_aot.py --rid ${{ matrix.rid }} --executable artifacts/native/${{ matrix.exe }} --output artifacts/native-aot-evidence
+          python scripts/verify_native_aot.py --rid ${{ matrix.rid }} --executable artifacts/native/$EXE --output artifacts/native-aot-evidence
       - name: Exercise real Native AOT furniture, long-row and report feature paths
         run: |
           if [ -n "${FACTSPDF_MSYS2_BIN:-}" ]; then export PATH="$(cygpath -u "$FACTSPDF_MSYS2_BIN"):$PATH"; fi
           python -m unittest discover -s scripts -p test_native_feature_paths.py -v
-          python scripts/verify_native_feature_paths.py --executable artifacts/native/${{ matrix.exe }} --output artifacts/native-feature-evidence
+          python scripts/verify_native_feature_paths.py --executable artifacts/native/$EXE --output artifacts/native-feature-evidence
       - name: Retain Native AOT acceptance evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
