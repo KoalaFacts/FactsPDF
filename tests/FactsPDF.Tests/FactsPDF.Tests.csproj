@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Every library target is tested. The CLI ships on net10.0 only, so the other targets compile its
+    <!-- Every library target is tested. The CLI ships on net10.0 only, so the other targets (older and newer) compile its
          front end (CliApplication) into the test assembly instead of referencing the CLI project. -->
     <TargetFramework></TargetFramework>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
