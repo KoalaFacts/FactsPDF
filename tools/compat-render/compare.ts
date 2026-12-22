@@ -13,7 +13,7 @@ const RADIUS = 2;
 const MIN_SHIFT_RUN = 5;
 
 /** Whether a's pixel lies within the range of colours b has around it, which any antialiased edge does. */
-function near(a: Raster, x: number, y: number, b: Raster): boolean {
+export function near(a: Raster, x: number, y: number, b: Raster): boolean {
   const at = (y * a.width + x) * 4;
   for (let channel = 0; channel < 3; channel++) {
     let least = 255;
@@ -74,7 +74,7 @@ function samePixel(u: Raster, ux: number, uy: number, v: Raster, vx: number, vy:
   );
 }
 
-function isOnePxSeam(u: Raster, x: number, y: number, v: Raster): boolean {
+export function isOnePxSeam(u: Raster, x: number, y: number, v: Raster): boolean {
   const horiz =
     x > 0 && x + 1 < u.width && samePixel(u, x - 1, y, v, x, y) && samePixel(u, x + 1, y, v, x, y);
   const vert =

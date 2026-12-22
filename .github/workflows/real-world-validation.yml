@@ -50,10 +50,10 @@ jobs:
         run: |
           chmod +x artifacts/real-validation/cli/FactsPDF.Cli
           npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
-      - name: Calibrate the strict visual comparator
+      - name: Calibrate the page comparator
         run: node tools/realworld-validate/calibrate.ts --out artifacts/real-validation/calibration.json
       - name: Run real-world harness unit tests
-        run: node --test tools/realworld-validate/model.test.ts
+        run: node --test tools/realworld-validate/*.test.ts
       - name: Validate complete documents through the real CLI and Chromium
         run: node tools/realworld-validate/run.ts --cli artifacts/real-validation/cli/FactsPDF.Cli --out artifacts/real-validation/report
       - name: Upload document evidence and report

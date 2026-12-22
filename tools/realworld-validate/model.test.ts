@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertManifest, isSubsequence, normalizeText, preservesSourceTokens, sha256, sourceVisibleText } from './model.ts';
-import { fillRect, makeRaster, strictPixelDiff } from './visual.ts';
+import { assertManifest, assertReviewLedger, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, withReferenceStyle, type PdfPageInspection } from './model.ts';
+import { fillRect, isVisibleDefect, makeRaster, pageDefects } from './visual.ts';
 
 test('visible source text excludes head/style/script/comments and decodes entities', () => {
   const html = '<!doctype html><html><head><title>Hidden</title><style>p{color:red}</style></head><body><!-- note --><p>Fish &amp; chips &euro;5</p><script>bad()</script></body></html>';
@@ -28,22 +28,38 @@ test('source token preservation detects dropped words but tolerates generated ma
   assert.equal(preservesSourceTokens(text, 'Invoice INV-2026-1048 total EUR'), false);
 });
 
-test('strict pixel diff accepts rounding noise but detects shifts, missing rules and colour changes', () => {
-  const a = makeRaster(120, 80);
-  fillRect(a, 10, 20, 40, 2, [20, 30, 40]);
-  assert.equal(strictPixelDiff(a, a).differentPixels, 0);
-  const noise = { width: a.width, height: a.height, data: new Uint8Array(a.data) };
-  for (let i = 0; i < noise.data.length; i += 4) noise.data[i] = Math.min(255, noise.data[i] + 4);
-  assert.equal(strictPixelDiff(a, noise).differentPixels, 0);
-  const shifted = makeRaster(120, 80);
-  fillRect(shifted, 11, 20, 40, 2, [20, 30, 40]);
-  assert.ok(strictPixelDiff(a, shifted).differentPct > 0);
-  const recoloured = makeRaster(120, 80);
-  fillRect(recoloured, 10, 20, 40, 2, [20, 30, 140]);
-  assert.ok(strictPixelDiff(a, recoloured).differentPct > 0);
-  const smaller = makeRaster(118, 80);
-  assert.equal(strictPixelDiff(a, smaller).widthMismatch, true);
-  assert.ok(strictPixelDiff(a, smaller).differentPixels >= 160);
+test('typographic entities decode to the characters a page prints', () => {
+  assert.equal(sourceVisibleText('<p>&ldquo;KO&rdquo; company&rsquo;s &#8226; &bull; &unknown;</p>').trim(), '\u201cKO\u201d company\u2019s \u2022 \u2022 &unknown;');
+});
+
+test('a reprint of the same page keeps its hash, changed content does not', () => {
+  const pdf = (date: string, text: string) => Buffer.from(`%PDF-1.4\n<</CreationDate (D:${date})\n/ModDate (D:${date})>>\n(${text}) Tj\n%%EOF`, 'latin1');
+  assert.equal(pdfContentSha256(pdf('20261220', 'total 5')), pdfContentSha256(pdf('20261222', 'total 5')));
+  assert.notEqual(pdfContentSha256(pdf('20261220', 'total 5')), pdfContentSha256(pdf('20261220', 'total 6')));
+});
+
+test('the largest line move covers starts, ends and baselines', () => {
+  const page = (x: number, right: number, baseline: number): PdfPageInspection =>
+    ({ width: 595, height: 842, text: 'a', lines: ['a'], lineGeometry: [{ text: 'a', x, right, baseline, itemCount: 1 }] });
+  assert.equal(largestLineOffset([page(10, 50, 700)], [page(10, 50, 700)])?.offset, 0);
+  assert.equal(largestLineOffset([page(10, 50, 697)], [page(10, 50, 700)])?.offset, 3);
+  assert.equal(largestLineOffset([page(10, 54, 700)], [page(10, 50, 700)])?.offset, 4);
+  assert.equal(largestLineOffset([page(10, 50, 700), page(12, 50, 700)], [page(10, 50, 700), page(10, 50, 700)])?.page, 2);
+});
+
+test('page comparison ignores a 1pt move and reports moved, missing and recoloured rules', () => {
+  const page = (y: number | null, colour: [number, number, number] = [20, 30, 40]) => {
+    const raster = makeRaster(120, 80);
+    if (y !== null) fillRect(raster, 10, y, 60, 2, colour);
+    return raster;
+  };
+  assert.equal(isVisibleDefect(pageDefects(page(20), page(20))), false);
+  assert.equal(isVisibleDefect(pageDefects(page(20), page(22))), false);
+  assert.equal(isVisibleDefect(pageDefects(page(20), page(26))), true);
+  assert.equal(isVisibleDefect(pageDefects(page(20), page(null))), true);
+  assert.equal(isVisibleDefect(pageDefects(page(null), page(20))), true);
+  assert.equal(isVisibleDefect(pageDefects(page(20), page(20, [20, 30, 140]))), true);
+  assert.equal(isVisibleDefect(pageDefects(makeRaster(120, 80), makeRaster(112, 80))), true);
 });
 
 test('committed seed manifest is valid and uses unique case ids', () => {
@@ -60,4 +76,28 @@ test('committed seed manifest is valid and uses unique case ids', () => {
 
 test('sha256 is deterministic', () => {
   assert.equal(sha256('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+});
+
+test('a review with a misspelt verdict or missing hash is rejected', () => {
+  const review = { sourceSha256: 'a', factsPdfSha256: 'b', chromePdfSha256: 'c', reviewer: 'r', date: '2026-12-22', verdict: 'pass', notes: '' };
+  const ledger = (entry: object) => ({ schemaVersion: 1, reviews: { doc: [entry] } });
+  assert.doesNotThrow(() => assertReviewLedger(ledger(review)));
+  assert.throws(() => assertReviewLedger(ledger({ ...review, verdict: 'FAIL' })), /pass or fail/);
+  assert.throws(() => assertReviewLedger(ledger({ ...review, verdict: undefined })), /pass or fail/);
+  assert.throws(() => assertReviewLedger(ledger({ ...review, chromePdfSha256: '' })), /incomplete/);
+});
+
+test('the reference style never moves the doctype, which would switch Chrome to quirks mode', () => {
+  assert.equal(withReferenceStyle('<!doctype html><HEAD></HEAD><p>A', '<style/>'), '<!doctype html><HEAD><style/></HEAD><p>A');
+  assert.equal(withReferenceStyle('<!-- made by X -->\n<!DOCTYPE html>\n<p>A', '<style/>'), '<!-- made by X -->\n<!DOCTYPE html><style/>\n<p>A');
+  assert.equal(withReferenceStyle('<p>A', '<style/>'), '<style/><p>A');
+});
+
+test('paper options that the Chrome reference would not get are rejected', () => {
+  const manifest = (cliArgs: string[]) => ({
+    schemaVersion: 1, kind: 'seed-regression', name: 'n', description: 'd',
+    cases: [{ id: 'a', title: 't', category: 'c', split: 'dev', source: 's', description: 'd', cliArgs }],
+  });
+  assert.doesNotThrow(() => assertManifest(manifest(['--subset-fonts'])));
+  assert.throws(() => assertManifest(manifest(['--page-size', 'letter'])), /@page/);
 });
