@@ -32,6 +32,25 @@ public sealed class CliTests
         Assert.That(result.Error, Does.Contain("1 page"));
     }
 
+    // The CLI hands its input to the library unchanged, so one report that mixes a stylesheet, colours, borders,
+    // decorations, a table, a list and a link covers it; what each feature renders is tested through the library.
+    [Test]
+    public void StdinToStdoutWritesTheSameBytesAsTheLibraryWithoutHints()
+    {
+        const string html = "<style>@media print{.card{width:2in;padding:2mm;border-radius:6pt;background:hsl(210 50% 90%);" +
+            "border:0.5mm solid rgb(35,68,107);margin-inline:auto}}.private{display:none}</style>" +
+            "<section class=private><p>SECRET</p></section>" +
+            "<section class=card><p style='text-decoration:overline dashed blue'>Service summary</p></section>" +
+            "<table><tbody><tr><td style='vertical-align:middle'>Total</td><td>A<br>B</td></tr></tbody></table>" +
+            "<ul><li><a href='https://example.com/invoice'>Invoice</a></li></ul>";
+        using var expected = new MemoryStream();
+        PdfConverter.Convert(html, expected);
+        var result = Run(["-", "-"], Encoding.UTF8.GetBytes(html));
+        Assert.That(result.Exit, Is.Zero, result.Error);
+        Assert.That(result.Output, Is.EqualTo(expected.ToArray()));
+        Assert.That(result.Error, Does.Not.Contain("Hint:"));
+    }
+
     [Test]
     public void FileConversionCreatesPdfAndNoStdoutText()
     {

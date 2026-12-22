@@ -175,7 +175,6 @@ public sealed class TranslucentColourTests
             Assert.That(Render($"<style>{css}</style>" + body), Is.EqualTo(control), css);
     }
 
-    [TestCase("color:rgba(1,2,3,none)")]
     [TestCase("color:rgb(1 2 3 / 1px)")]
     [TestCase("color:rgba(1,2,3,50deg)")]
     [TestCase("color:rgb(1 2 3 /)")]

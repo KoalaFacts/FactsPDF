@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -184,14 +183,9 @@ public sealed class DecorationThicknessReportTests
     }
 
     [Test]
-    public void CliProducesSameRealPdfAndDisplayCommandBudgetStillApplies()
+    public void DisplayCommandBudgetStillApplies()
     {
         const string html = "<p style='text-decoration:underline dotted red;text-decoration-thickness:2pt'>AB</p>";
-        using var stdin = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var stdout = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], stdin, stdout, diagnostics), Is.Zero, diagnostics.ToString());
-        Assert.That(stdout.ToArray(), Is.EqualTo(Pdf(html, new())));
         using var tooSmall = new MemoryStream();
         var ex = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, tooSmall, Page with { MaxDisplayCommands = 1 }));
         Assert.That(ex!.Code, Is.EqualTo("FPDF1401"));

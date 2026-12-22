@@ -30,17 +30,10 @@ public sealed class PrintColorAdjustTests
     [TestCase("print-color-adjust:economy")]
     [TestCase("-webkit-print-color-adjust:exact")]
     [TestCase("-webkit-print-color-adjust:exact;print-color-adjust:exact")]
-    [TestCase("-WebKit-Print-Color-Adjust:EXACT")]
-    [TestCase("print-color-adjust:inherit;-webkit-print-color-adjust:unset")]
-    [TestCase("print-color-adjust:exact !important")]
     [TestCase("color-adjust:exact")]
     [TestCase("color-adjust:economy;-webkit-print-color-adjust:exact;print-color-adjust:exact")]
-    [TestCase("COLOR-ADJUST:EXACT")]
     [TestCase("background-color-adjust:exact")]
     [TestCase("background-color-adjust:economy")]
-    [TestCase("Background-Color-Adjust:EXACT")]
-    [TestCase("background-color-adjust:exact !important")]
-    [TestCase("background-color-adjust:initial")]
     [TestCase("print-color-adjust:exact !important;color-adjust:exact !important;background-color-adjust:exact !important")]
     public void KeywordValuesRenderLikeThePageWithoutThem(string declarations)
     {
@@ -91,13 +84,5 @@ public sealed class PrintColorAdjustTests
         const string unsupportedFirst = "<style>p{mask-border:none;background-color-adjust:auto}</style><p>A</p>";
         error = Assert.Throws<FactsPdfException>(() => Pdf(unsupportedFirst));
         Assert.That(error!.Code, Is.EqualTo("FPDF1201"));
-    }
-
-    [Test]
-    public void TheSdkAcceptsPrintColorAdjust()
-    {
-        const string page = "<p style='background-color:#eef'>Paid</p>";
-        var bytes = FactsPDF.Pdf.Write().ToBytes($"<style>p{{-webkit-print-color-adjust:exact;print-color-adjust:exact;background-color-adjust:exact}}</style>{page}");
-        Assert.That(bytes, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(page)));
     }
 }

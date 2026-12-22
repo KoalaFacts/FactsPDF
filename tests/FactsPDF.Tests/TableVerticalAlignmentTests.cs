@@ -1,5 +1,3 @@
-using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -127,18 +125,6 @@ public sealed class TableVerticalAlignmentTests
             Assert.That(label.Baseline, Is.EqualTo(terminal.Baseline).Within(0.000001));
         }
         Assert.That(Pdf(html, options), Is.Not.Empty);
-    }
-
-    [Test]
-    public void ManagedCliAndLibraryRenderIdenticalVerticallyAlignedReport()
-    {
-        var html = TwoCells("vertical-align:middle");
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostic = new StringWriter();
-        var result = CliApplication.Run(["-", "-"], input, output, diagnostic);
-        Assert.That(result, Is.Zero, diagnostic.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new PdfOptions())));
     }
 
     [TestCase("vertical-align:baseline", "FPDF1202")]

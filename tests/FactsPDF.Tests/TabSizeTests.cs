@@ -78,11 +78,4 @@ public sealed class TabSizeTests
         var error = Assert.Throws<FactsPdfException>(() => Pdf($"<p style='{declaration}'>A</p>"));
         Assert.That(error!.Code, Is.EqualTo("FPDF1201"));
     }
-
-    [Test]
-    public void TheSdkAcceptsTabSize()
-    {
-        var bytes = FactsPDF.Pdf.Write().ToBytes("<p style='-moz-tab-size:4;tab-size:4'>Paid</p>");
-        Assert.That(bytes, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes("<p>Paid</p>")));
-    }
 }

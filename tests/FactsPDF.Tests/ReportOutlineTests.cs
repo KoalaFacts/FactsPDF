@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -266,7 +265,7 @@ public sealed class ReportOutlineTests
     }
 
     [Test]
-    public void TrueTypeAndManagedCliUseSamePaintWithSearchableText()
+    public void TrueTypeOutlinePaintKeepsSearchableText()
     {
         var fonts = new PdfOptions { Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
         const string html = "<section style='outline:2pt dashed #285d91;outline-offset:1pt'>" +
@@ -274,11 +273,6 @@ public sealed class ReportOutlineTests
         var ttf = Encoding.Latin1.GetString(Pdf(html, fonts));
         Assert.That(ttf, Does.Contain("/ToUnicode"));
         Assert.That(ttf, Does.Contain(" 4.5 1.5 re "));
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero, diagnostics.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new PdfOptions())));
     }
 
     [TestCase("<section style='outline-offset:-1.5px'>AB</section>", "FPDF1202")]

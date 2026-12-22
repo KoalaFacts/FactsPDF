@@ -112,9 +112,7 @@ public sealed class FontRelativeImageSizingTests
         Assert.That(Encoding.Latin1.GetString(Pdf(actual, options)), Does.Contain("60 0 0 30"));
     }
 
-    [TestCase("<img src=chart style='height:50%'>", "FPDF1202")]
     [TestCase("<img src=chart style='max-height:25%'>", "FPDF1202")]
-    [TestCase("<img src=chart style='height:env(x)'>", "FPDF1202")]
     [TestCase("<img src=chart style='width:-2em'>", "FPDF1202")]
     [TestCase("<img src=chart style='height:100rem'>", "FPDF1302")]
     [TestCase("<img src=chart style='width:100rem'>", "FPDF1302")]

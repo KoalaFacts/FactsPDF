@@ -196,13 +196,6 @@ public sealed class OrphansWidowsTests
         Assert.That(Pdf(Doc(css, body)), Is.EqualTo(Pdf(Doc("", body))), css);
     }
 
-    [Test]
-    public void TheSdkAcceptsTheDeclaration()
-    {
-        var html = Doc("p{orphans:3;widows:3}", P("F", 3) + P("T", 7));
-        Assert.That(FactsPDF.Pdf.Write().ToBytes(html), Is.Not.Empty);
-    }
-
     [TestCase("0")]
     [TestCase("-1")]
     [TestCase("3.0")]

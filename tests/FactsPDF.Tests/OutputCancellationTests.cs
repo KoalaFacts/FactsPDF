@@ -82,8 +82,8 @@ public sealed class OutputCancellationTests
         AssertNothingWritten(outputs);
     }
 
-    [TestCaseSource(nameof(AllPaths))]
-    public void CancellationDuringRenderingStopsPromptlyAndWritesNothing(OutputPath path)
+    // The work of one uncancelled render, measured once: every output path renders through the same engine.
+    private static readonly Lazy<TimeSpan> FullRender = new(() =>
     {
         var writer = LargeWriter();
         writer.ToBytes(LargeHtml); // warm up JIT tiers
@@ -99,6 +99,14 @@ public sealed class OutputCancellationTests
             var work = run.Elapsed - (GC.GetTotalPauseDuration() - pauses);
             if (work < full) full = work;
         }
+        return full;
+    });
+
+    [TestCaseSource(nameof(AllPaths))]
+    public void CancellationDuringRenderingStopsPromptlyAndWritesNothing(OutputPath path)
+    {
+        var writer = LargeWriter();
+        var full = FullRender.Value;
         // On a machine fast enough to finish in under 100ms, "well below a full render" cannot be told
         // apart from scheduling noise, so the timing half of the test is inconclusive there.
         Assume.That(full, Is.GreaterThan(TimeSpan.FromMilliseconds(100)), $"a full render took only {full.TotalMilliseconds:F0}ms");

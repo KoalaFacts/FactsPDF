@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -63,19 +62,5 @@ public sealed class OpaqueSlashAlphaColorTests
             () => PdfConverter.Convert($"<div style='{css}'>A</div>", stream, Options));
         Assert.That(error!.Code, Is.EqualTo("FPDF1202"), css);
         Assert.That(stream.Length, Is.Zero);
-    }
-
-    [Test]
-    public void ManagedCliMatchesTheSdkForSlashAlpha()
-    {
-        const string html = "<div style='background:rgb(240 246 250 / 1);border:2pt solid hsl(210 50% 40% / 100%)'>" +
-            "<p style='color:rgba(0 128 0)'>Report status</p></div>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero, diagnostics.ToString());
-        using var expected = new MemoryStream();
-        PdfConverter.Convert(html, expected);
-        Assert.That(output.ToArray(), Is.EqualTo(expected.ToArray()));
     }
 }

@@ -164,6 +164,8 @@ public sealed class LimitBoundaryTests
         return (GC.GetAllocatedBytesForCurrentThread() - before, stopwatch.Elapsed, error);
     }
 
+    private static readonly Dictionary<string, (long Allocated, TimeSpan Elapsed, Exception? Error)> References = [];
+
     [TestCaseSource(nameof(Floods))]
     public void FloodFarBeyondTheLimitFailsWithBoundedCost(FloodCase flood)
     {
@@ -171,10 +173,13 @@ public sealed class LimitBoundaryTests
         var html = flood.Html(2);
         var failing = Measure(writer().WithLimits(l => flood.Small(l)), html);
         var half = Measure(writer().WithLimits(l => flood.Small(l)), flood.Html(1));
-        var reference = Measure(writer().WithLimits(l => flood.Large(l)), html);
+        // Several limits flood the same document under the same roomy limits, so each reference is rendered once.
+        var reference = !flood.StopsEarly ? default
+            : References.TryGetValue(html, out var known) ? known
+            : References[html] = Measure(writer().WithLimits(l => flood.Large(l)), html);
         TestContext.Out.WriteLine($"{flood.Limit}: failing {failing.Allocated / 1024} KiB in {failing.Elapsed.TotalMilliseconds:F0} ms "
-            + $"(half-size flood {half.Allocated / 1024} KiB); reference {reference.Allocated / 1024} KiB in "
-            + $"{reference.Elapsed.TotalMilliseconds:F0} ms ({reference.Error?.GetType().Name ?? "rendered"})");
+            + $"(half-size flood {half.Allocated / 1024} KiB)"
+            + (flood.StopsEarly ? $"; reference {reference.Allocated / 1024} KiB in {reference.Elapsed.TotalMilliseconds:F0} ms ({reference.Error?.GetType().Name ?? "rendered"})" : ""));
         Assert.That(failing.Error, Is.TypeOf<FactsPdfException>());
         Assert.That(((FactsPdfException)failing.Error!).Code, Is.EqualTo(flood.Code));
         Assert.That(half.Error, Is.TypeOf<FactsPdfException>());

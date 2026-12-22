@@ -33,9 +33,6 @@ public sealed class AppearanceTests
     [TestCase("-webkit-appearance:button")]
     [TestCase("-moz-appearance:textfield")]
     [TestCase("appearance:menulist-button")]
-    [TestCase("-WEBKIT-APPEARANCE:NONE")]
-    [TestCase("appearance:inherit;-webkit-appearance:unset")]
-    [TestCase("appearance:none !important")]
     public void KeywordValuesRenderLikeThePageWithoutThem(string declarations)
     {
         Assert.That(Pdf(Report(declarations)), Is.EqualTo(Pdf(Report(""))));

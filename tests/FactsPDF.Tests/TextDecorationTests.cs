@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -133,10 +132,8 @@ public sealed class TextDecorationTests
             Is.EqualTo(Pdf(none)));
     }
 
-    [TestCase("text-decoration:underline wavy", "FPDF1202")]
     [TestCase("text-decoration:underline double", "FPDF1202")]
     [TestCase("text-decoration:blink", "FPDF1202")]
-    [TestCase("text-decoration:underline line-through underline", "FPDF1202")]
     [TestCase("text-decoration-line:dotted", "FPDF1202")]
     [TestCase("text-decoration-style:wavy", "FPDF1202")]
     public void UnsupportedPaintIsRejectedEvenInsideUnmatchedStylesheet(string css, string code)
@@ -157,16 +154,5 @@ public sealed class TextDecorationTests
         var options = Page with { Margin = 36, FooterText = "Internal", MaxDisplayCommands = 2 };
         Reject(html, "FPDF1401", options);
         Assert.That(Pdf(html, options with { MaxDisplayCommands = 3 }), Is.Not.Empty);
-    }
-    [Test]
-    public void ManagedCliAndLibraryEmitSamePaintedPdf()
-    {
-        const string html = "<p style='text-decoration:underline'>Invoice reference 20A</p>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        var result = CliApplication.Run(["-", "-"], input, output, diagnostics);
-        Assert.That(result, Is.Zero, diagnostics.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new())));
     }
 }

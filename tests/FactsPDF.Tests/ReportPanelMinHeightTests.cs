@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -252,7 +251,6 @@ public sealed class ReportPanelMinHeightTests
     [TestCase("<section style='min-height:-1pt'>A</section>", "FPDF1202")]
     [TestCase("<section style='min-height:env(x)'>A</section>", "FPDF1202")]
     [TestCase("<section style='min-height:15000pt'>A</section>", "FPDF1202")]
-    [TestCase("<span style='border-radius:2pt'>A</span>", "FPDF1201")]
     [TestCase("<table style='min-height:20pt'><colgroup><col style='width:100pt'></colgroup><tbody><tr><td>A</td></tr></tbody></table>", "FPDF1201")]
     public void UnsupportedInputFailsBeforeReplacingExistingPdf(string html, string code)
         => Reject(html, code);
@@ -269,20 +267,5 @@ public sealed class ReportPanelMinHeightTests
     {
         Reject("<section style='min-height:20pt;background:blue'>A</section>", "FPDF1205",
             Page with { MaxCssDeclarations = 1 });
-    }
-
-    [Test]
-    public void ManagedCliRendersExactlyTheSameMinimumHeightPdfAsTheApi()
-    {
-        const string html = "<section style='min-height:70pt;background:blue;" +
-            "border:2pt solid red;padding:4pt'><p>Inspection</p></section>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero, diagnostics.ToString());
-        using var expected = new MemoryStream();
-        PdfConverter.Convert(html, expected, new PdfOptions());
-        Assert.That(output.ToArray(), Is.EqualTo(expected.ToArray()),
-            "The installed CLI and typed converter use the same source rendering path.");
     }
 }

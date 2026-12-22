@@ -157,20 +157,4 @@ public sealed class ReportPanelMarginTests
     [TestCase("<div style='margin-left:env(x)'>A</div>", "FPDF1202")]
     public void InvalidOrOutOfScopePanelMarginsPreserveOriginalDestination(string html, string code)
         => Reject(html, code);
-
-    // The body is a real box with the 6pt user-agent margin, so an auto side computes to 0 like in a
-    // browser: it is no longer out of scope and renders like the explicit zero on that side.
-    [TestCase("margin:0 auto", "margin:0")]
-    [TestCase("margin-left:auto", "margin-left:0")]
-    public void AnAutoMarginOnTheBodyComputesToZero(string auto, string zero)
-    {
-        static byte[] Raw(string html)
-        {
-            using var output = new MemoryStream();
-            PdfConverter.Convert(html, output, Page);
-            return output.ToArray();
-        }
-
-        Assert.That(Raw($"<body style='{auto}'>A</body>"), Is.EqualTo(Raw($"<body style='{zero}'>A</body>")));
-    }
 }

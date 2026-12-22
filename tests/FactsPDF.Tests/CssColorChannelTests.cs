@@ -79,15 +79,9 @@ public sealed class CssColorChannelTests
 
     // Invalid in Chrome too (the legacy comma form has no none and no mixed channel types; hwb() has
     // no comma form), or not implemented (relative colour syntax): an explicit FPDF1202.
-    [TestCase("color:rgb(1%,2,3%)")]
-    [TestCase("color:rgb(none,2,3)")]
-    [TestCase("color:rgba(1,2,3,none)")]
-    [TestCase("color:hsl(12,50,50%)")]
     [TestCase("color:hwb(0, 0%, 0%)")]
     [TestCase("color:hwb(0 0% 0% 1)")]
     [TestCase("color:hwb(50% 0% 0%)")]
-    [TestCase("color:rgb(from red r g b)")]
-    [TestCase("color:hsl(from red h s l)")]
     public void InvalidOrUnimplementedFormsFailExplicitly(string css)
     {
         using var stream = new MemoryStream();

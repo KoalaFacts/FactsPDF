@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -244,18 +243,6 @@ public sealed class TextDecorationPaintTests
         const string html = "<p style='text-decoration:overline dotted red'>AB</p>";
         Reject(html, "FPDF1401", Page with { MaxDisplayCommands = 1 });
         Assert.That(Pdf(html, Page with { MaxDisplayCommands = 2 }), Is.Not.Empty);
-    }
-
-    [Test]
-    public void ManagedCliAndLibraryGenerateIdenticalDecoratedPdfBytes()
-    {
-        const string html = "<p style='text-decoration:overline dashed blue'>Invoice AB</p>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        var result = CliApplication.Run(["-", "-"], input, output, diagnostics);
-        Assert.That(result, Is.Zero, diagnostics.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new())));
     }
 }
 

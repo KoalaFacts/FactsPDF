@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -114,7 +113,7 @@ public sealed class PreformattedReportTests
     }
 
     [Test]
-    public void ExplicitTrueTypeAndManagedCliUseRealPdfPath()
+    public void ExplicitTrueTypeUsesTheRealPdfPath()
     {
         var font = PdfFont.FromBytes(FontFixture.Create());
         var options = Page with { Fonts = [font] };
@@ -123,14 +122,6 @@ public sealed class PreformattedReportTests
         Assert.That(Encoding.Latin1.GetString(bytes), Does.Contain("/FontFile2"));
         Assert.That(bytes, Is.EqualTo(Pdf("<p style='font-size:9.75pt;white-space:pre-wrap'>AB  WA\n  BA</p>", options)));
         Reject("<pre>AB  C</pre>", "FPDF1504", options);
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var stdout = new MemoryStream();
-        using var stderr = new StringWriter();
-        var exit = CliApplication.Run(["-", "-"], input, stdout, stderr);
-        Assert.That(exit, Is.Zero, stderr.ToString());
-        using var expected = new MemoryStream();
-        PdfConverter.Convert(html, expected);
-        Assert.That(stdout.ToArray(), Is.EqualTo(expected.ToArray()));
     }
 
     [TestCase("<pre>AB\vBA</pre>", "FPDF1305")]

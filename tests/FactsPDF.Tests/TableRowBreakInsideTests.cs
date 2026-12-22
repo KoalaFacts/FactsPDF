@@ -117,14 +117,6 @@ public sealed class TableRowBreakInsideTests
         Assert.That(Pdf(Doc("", inline)), Is.EqualTo(Pdf(Doc("", rows))));
     }
 
-    [Test]
-    public void TheSdkAcceptsTheDeclaration()
-    {
-        var rows = Rows(40);
-        Assert.That(FactsPDF.Pdf.Write().ToBytes(Doc(Avoid, rows)),
-            Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(Doc("", rows))));
-    }
-
     // 40 lines (480pt) cannot fit a fresh 348pt fragment. Without the declaration the row starts on
     // the page tail; kept, it breaks before itself and continues from the fresh page under the header.
     [Test]

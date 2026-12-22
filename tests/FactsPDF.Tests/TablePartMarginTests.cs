@@ -63,11 +63,4 @@ public sealed class TablePartMarginTests
         Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(Doc(css), output, Page));
         Assert.That(output.Length, Is.Zero);
     }
-
-    [Test]
-    public void TheSdkAcceptsTheReset()
-    {
-        var reset = FactsPDF.Pdf.Write().ToBytes(Doc("tr,td,th,li{margin:0}"));
-        Assert.That(reset, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(Doc(""))));
-    }
 }

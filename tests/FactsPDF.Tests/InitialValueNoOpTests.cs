@@ -321,11 +321,4 @@ public sealed class InitialValueNoOpTests
         var error = Assert.Throws<FactsPdfException>(() => Pdf("<p style='shape-margin:10px'>A</p>"));
         Assert.That(error!.Code, Is.EqualTo("FPDF1201"));
     }
-
-    [Test]
-    public void TheSdkAcceptsTheInitialValues()
-    {
-        var bytes = FactsPDF.Pdf.Write().ToBytes("<p style='position:static;overflow:visible;opacity:1'>Paid</p>");
-        Assert.That(bytes, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes("<p>Paid</p>")));
-    }
 }

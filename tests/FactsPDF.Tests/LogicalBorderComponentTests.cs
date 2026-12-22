@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -128,10 +127,9 @@ public sealed class LogicalBorderComponentTests
     }
 
     [Test]
-    public void TrueTypeApiAndManagedCliMatchPhysicalEdgeOracle()
+    public void TrueTypeMatchesPhysicalEdgeOracle()
     {
-        var fontBytes = FontFixture.Create();
-        var font = PdfFont.FromBytes(fontBytes);
+        var font = PdfFont.FromBytes(FontFixture.Create());
         var options = Page with { Fonts = [font], BoldFonts = [font] };
         const string logical = "<section style='border-inline-width:2pt;" +
             "border-inline-style:solid;border-inline-color:#315f82;" +
@@ -145,21 +143,6 @@ public sealed class LogicalBorderComponentTests
             "border-top-color:#246637;border-bottom-color:#246637;" +
             "padding:4pt'><p style='margin:0;font-weight:bold'>AB</p></section>";
         Assert.That(Pdf(logical, options), Is.EqualTo(Pdf(physical, options)));
-        var path = Path.Combine(Path.GetTempPath(),
-            $"factspdf-logical-components-{Guid.NewGuid():N}.ttf");
-        try
-        {
-            File.WriteAllBytes(path, fontBytes);
-            using var input = new MemoryStream(Encoding.UTF8.GetBytes(logical));
-            using var output = new MemoryStream();
-            using var diagnostics = new StringWriter();
-            Assert.That(CliApplication.Run(["-", "-", "--page-width", "310pt",
-                "--page-height", "165pt", "--margin", "18pt",
-                "--font", path, "--font-bold", path], input, output, diagnostics),
-                Is.Zero, diagnostics.ToString());
-            Assert.That(output.ToArray(), Is.EqualTo(Pdf(logical, options)));
-        }
-        finally { File.Delete(path); }
     }
 
     [TestCase("border-inline-width:1pt 2pt 3pt")]

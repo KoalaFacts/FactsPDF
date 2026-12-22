@@ -156,13 +156,6 @@ public sealed class InteractionOnlyCssTests
     }
 
     [Test]
-    public void TheSdkAcceptsInteractionKeywords()
-    {
-        var bytes = FactsPDF.Pdf.Write().ToBytes("<p style='cursor:pointer;user-select:none;pointer-events:none'>Paid</p>");
-        Assert.That(bytes, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes("<p>Paid</p>")));
-    }
-
-    [Test]
     public void FontFamilyOnAStylesheetResolvesToTheSuppliedFontChain()
     {
         // Every family list falls back to the only installed font, so the page is unchanged.

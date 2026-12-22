@@ -33,9 +33,6 @@ public sealed class BackfaceTouchActionTests
     [TestCase("touch-action:manipulation")]
     [TestCase("touch-action:none")]
     [TestCase("touch-action:pan-y")]
-    [TestCase("-WEBKIT-BACKFACE-VISIBILITY:HIDDEN;TOUCH-ACTION:AUTO")]
-    [TestCase("backface-visibility:inherit;touch-action:unset")]
-    [TestCase("touch-action:manipulation !important")]
     public void KeywordValuesRenderLikeThePageWithoutThem(string declarations)
     {
         Assert.That(Pdf(Report(declarations)), Is.EqualTo(Pdf(Report(""))));

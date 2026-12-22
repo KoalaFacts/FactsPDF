@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -145,14 +144,9 @@ public sealed class UnderlineOffsetReportTests
     }
 
     [Test]
-    public void RealCliMatchesApiAndDisplayBudgetStillApplies()
+    public void DisplayCommandBudgetStillApplies()
     {
         const string html = "<p style='font-size:10pt;text-decoration:underline dotted red;text-underline-offset:2pt'>AB</p>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero, diagnostics.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new PdfOptions())));
         using var limited = new MemoryStream();
         var ex = Assert.Throws<FactsPdfException>(() =>
             PdfConverter.Convert(html, limited, SmallPage with { MaxDisplayCommands = 1 }));

@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -108,10 +107,9 @@ public sealed class LogicalBorderReportTests
     }
 
     [Test]
-    public void SuppliedTrueTypeAndManagedCliPaintSameBorderGeometry()
+    public void SuppliedTrueTypePaintsSameBorderGeometry()
     {
-        var fontBytes = FontFixture.Create();
-        var font = PdfFont.FromBytes(fontBytes);
+        var font = PdfFont.FromBytes(FontFixture.Create());
         var options = Page with { Fonts = [font], BoldFonts = [font] };
         const string source = "<div style='border-inline:2pt solid #315f82;" +
             "border-block:1pt dashed #246637;padding:4pt'>" +
@@ -121,26 +119,6 @@ public sealed class LogicalBorderReportTests
             "border-bottom:1pt dashed #246637;padding:4pt'>" +
             "<p style='margin:0;font-weight:bold'>AB</p></div>";
         Assert.That(Pdf(source, options), Is.EqualTo(Pdf(control, options)));
-        // CLI has independent font-role chains and independent page options.
-        // Supply the same real synthetic TrueType bytes and page geometry as the API.
-        var path = Path.Combine(Path.GetTempPath(),
-            $"factspdf-logical-borders-{Guid.NewGuid():N}.ttf");
-        try
-        {
-            File.WriteAllBytes(path, fontBytes);
-            using var input = new MemoryStream(Encoding.UTF8.GetBytes(source));
-            using var output = new MemoryStream();
-            using var diagnostics = new StringWriter();
-            Assert.That(CliApplication.Run(["-", "-", "--page-width", "310pt",
-                "--page-height", "165pt", "--margin", "18pt",
-                "--font", path, "--font-bold", path], input, output, diagnostics), Is.Zero,
-                diagnostics.ToString());
-            Assert.That(output.ToArray(), Is.EqualTo(Pdf(source, options)));
-        }
-        finally
-        {
-            File.Delete(path);
-        }
     }
 
     [TestCase("border-inline:1pt solid red blue", "FPDF1202")]
