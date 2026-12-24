@@ -98,6 +98,15 @@ public sealed class CssTextEmphasisTests
         Assert.That(marks.Count(), Is.EqualTo(4));
     }
 
+    // The first baseline in Chrome's PDF, whose page origin is 0.25pt lower than in this layout: marks use the element's own padding, not that of the box around it.
+    [TestCase("<div style=\"font-size:12pt;padding-top:9pt;text-emphasis:'o'\">A</div>", 20.5)]
+    [TestCase("<div style='padding-top:9pt'><p style=\"font-size:12pt;margin:0;text-emphasis:'o'\">A</p></div>", 25)]
+    public void MarksUseOnlyTheElementsOwnPadding(string html, double baseline)
+    {
+        var options = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20, Fonts = [PdfFont.FromBytes(KerningFontFixture.Create())] };
+        Assert.That(380 - TableLayoutTests.Layout("<style>body{margin:0}</style>" + html, options)[0].Runs[0].Baseline, Is.EqualTo(baseline).Within(0.3));
+    }
+
     // Baselines of two lines below the top of the page area, as Chrome prints them with the same font: marks push a
     // line down only by what the line, the space under the text above it, or the padding above it cannot hold.
     [TestCase("line-height:normal", 11.5, 25.75)]

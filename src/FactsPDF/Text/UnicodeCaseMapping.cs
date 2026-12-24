@@ -96,6 +96,16 @@ internal static class UnicodeCaseMapping
         return mapped;
     }
 
+    /// <summary>
+    /// The capitals a synthesised small capital prints. Rules that are not implemented do not fail here: Greek keeps
+    /// its accents, and a letter whose capital needs a combining mark (ΐ) uses its simple mapping, itself if it has none.
+    /// </summary>
+    internal static CaseMapped SmallCapital(int scalar, CaseLanguage language, int sourceOffset)
+    {
+        var mapped = Upper(scalar, language == CaseLanguage.Greek ? CaseLanguage.Root : language, sourceOffset);
+        return IsCombining(mapped.Second) || IsCombining(mapped.Third) ? new(Rune.ToUpperInvariant(new Rune(scalar)).Value) : mapped;
+    }
+
     /// <summary>A whole string as text-transform prints it, as one word segmentation context (a list marker).</summary>
     internal static string Transform(string text, TextTransform transform, CaseLanguage language, int sourceOffset)
     {

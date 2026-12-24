@@ -1744,22 +1744,26 @@ internal static class TextLayout
             // chosen. A first wrap measures them without retaining glyphs and returns the pooled
             // wrapper before the placing wrap takes it again.
             heights.Clear();
-            // Emphasis marks above the first line use the space above the paragraph; what does not fit pushes the
-            // line down. A visible list marker carries the emphasis too and adds the overflow a second time.
-            double EmphasisRoom(Line line)
+            // Emphasis marks above the first line use the paragraph's own padding and the margin above it, not the
+            // padding of the boxes around it; what does not fit pushes the line down. A visible list marker carries
+            // the emphasis too and adds the overflow a second time.
+            double EmphasisRoom(double overflow, double margin)
             {
-                var overflow = EmphasisOverflow(line);
                 if (overflow <= 0) return 0;
-                var extra = Math.Max(0, overflow - pendingTopPadding - pendingClosedPadding - Math.Max(strut, marginBefore));
+                // The box is the paragraph's own, or that of the element whose direct text this is.
+                var own = opened.Count > 0 && opened[^1].ContentEpoch == contentEpoch && !opened[^1].TopPending
+                    && (opened[^1].IsParagraph || opened[^1].SourceOffset == paragraph.SourceOffset);
+                var room = own ? opened[^1].Top + Math.Max(opened[^1].CommittedStrut, margin) : Math.Max(strut, margin);
+                var extra = Math.Max(0, overflow - room);
                 if (item.Marker is { } marker && marker.Text is not { Length: 0 } && marker.Style.Emphasis?.Mark is not null
                     && marker.Style.Visibility == TextVisibility.Visible) extra += overflow;
                 return extra;
             }
-            var firstExtra = 0d;
+            var firstExtra = 0d; var firstOverflow = 0d;
             foreach (var measured in Wrap(paragraph, item.ContentWidth, o, resolved, cancellation,
                 item.Marker, insideMarkerInset))
             {
-                if (heights.Count == 0) firstExtra = EmphasisRoom(measured);
+                if (heights.Count == 0) firstExtra = EmphasisRoom(firstOverflow = EmphasisOverflow(measured), marginBefore);
                 heights.Add(measured.Height + (heights.Count == 0 ? firstExtra : 0));
             }
             var control = LineBreakControl.Of(paragraph.Style);
@@ -1843,6 +1847,10 @@ internal static class TextLayout
                 gap = ownBox
                     ? Gap() + Math.Max(0, marginBefore - opened[^1].CommittedStrut)
                     : pendingTopPadding + pendingClosedPadding + Math.Max(strut, marginBefore);
+                // The break may have dropped the margin that held the marks.
+                heights[0] -= firstExtra;
+                firstExtra = EmphasisRoom(firstOverflow, marginBefore);
+                heights[0] += firstExtra;
             }
             // A first line made taller than a page by an inline image names the image.
             if (lines.Current.Atoms is not null && lines.Current.Height > bottom - o.MarginTop)

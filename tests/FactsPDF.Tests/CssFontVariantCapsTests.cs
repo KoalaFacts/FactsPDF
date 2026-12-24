@@ -92,6 +92,26 @@ public sealed class CssFontVariantCapsTests
         Assert.That(runs.Select(r => (r.Text, r.Style.FontSize)), Is.EqualTo(new[] { ("A", 12d), ("SS", 8.25) }));
     }
 
+    // The capital of ΐ needs a combining mark, which cannot be placed; the letter keeps its own form instead of failing.
+    [TestCase("")]
+    [TestCase(" lang='el'")]
+    public void ALetterWhoseCapitalNeedsACombiningMarkStillPrints(string language)
+    {
+        var options = new PdfOptions { Fonts = [PdfFont.FromBytes(FontFixture.Create(extraScalars: [0x390]))] };
+        var runs = TableLayoutTests.Layout($"<div{language} style='font-size:12pt;font-variant-caps:small-caps'>A\u0390</div>", options)[0].Runs;
+        Assert.That(runs.Select(r => (r.Text, r.Style.FontSize)), Is.EqualTo(new[] { ("A", 12d), ("\u0390", 8.25) }));
+    }
+
+    // Chrome kerns synthesised capitals of one size with each other: small "to" is a small T and O.
+    [Test]
+    public void SynthesisedCapitalsKern()
+    {
+        var options = new PdfOptions { Fonts = [PdfFont.FromBytes(KerningFontFixture.Create())] };
+        var run = TableLayoutTests.Layout("<div style='font-size:12pt;font-variant-caps:small-caps'>lt</div>", options)[0].Runs.Single();
+        var expected = (KerningFontFixture.Advance1000('L') + KerningFontFixture.Advance1000('T') - 282 * 1000d / KerningFontFixture.UnitsPerEm) * 8.25 / 1000;
+        Assert.That(run.Width, Is.EqualTo(expected).Within(0.01));
+    }
+
     [TestCase("font-variant-caps:normal")]
     [TestCase("font-variant-caps:initial")]
     [TestCase("font-variant:normal")]

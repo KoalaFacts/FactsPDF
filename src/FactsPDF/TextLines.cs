@@ -1578,10 +1578,7 @@ internal static class TextLines
         {
             var style = run.Style;
             var letter = scalar;
-            // The Greek rules that drop accents are not implemented; the root rules keep them.
-            CaseMapped Upper() => UnicodeCaseMapping.Apply(TextTransform.Uppercase,
-                style.CaseLanguage == CaseLanguage.Greek ? CaseLanguage.Root : style.CaseLanguage, letter, false,
-                "", 0, 0, run.SourceOffset);
+            CaseMapped Upper() => UnicodeCaseMapping.SmallCapital(letter, style.CaseLanguage, run.SourceOffset);
             static int Lowered(int upper) => Rune.ToLowerInvariant(new Rune(upper)).Value;
             var script = ShapingScripts.Of(scalar);
             if (script != ShapingScript.Common) capsScript = script;
@@ -1613,8 +1610,7 @@ internal static class TextLines
             }
             return style with
             {
-                FontSize = Math.Round(style.FontSize * PixelsPerPoint * 0.7, MidpointRounding.AwayFromZero) / PixelsPerPoint,
-                Shaping = (byte)(style.Shaping | TextShaping.NoKerning)
+                FontSize = Math.Round(style.FontSize * PixelsPerPoint * 0.7, MidpointRounding.AwayFromZero) / PixelsPerPoint
             };
         }
 
