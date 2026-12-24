@@ -8,25 +8,40 @@ public sealed class CssTextStrokeTests
 {
     private static readonly PdfOptions Options = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };
 
-    private static byte[] Pdf(string html)
+    private static byte[] Pdf(string html, PdfOptions? options = null)
     {
         using var output = new MemoryStream();
-        PdfConverter.Convert(html, output, Options);
+        PdfConverter.Convert(html, output, options ?? Options);
         return output.ToArray();
     }
 
     private static string Target(string declaration) =>
         $"<style>.target{{font-size:12pt;{declaration}}}</style><div class='target'>Target text</div>";
 
-    [TestCase("-webkit-text-stroke:1pt")]
-    [TestCase("-webkit-text-stroke:2px #c02040")]
-    [TestCase("-webkit-text-stroke:thin")]
-    [TestCase("-webkit-text-stroke:medium")]
-    [TestCase("-webkit-text-stroke:thick")]
-    [TestCase("-webkit-text-stroke-width:2px")]
-    [TestCase("-webkit-text-stroke-width:calc(8px + 4px)")]
-    public void StrokePaintsTheOutline(string declaration)
-        => Assert.That(Pdf(Target(declaration)), Is.Not.EqualTo(Pdf(Target(""))));
+    // The text stays in place and gains an outline of the declared width and colour, over its fill. The keywords are 1/48, 3/48 and 5/48 of the font size in Chrome, so these widths hold at 12pt only.
+    [TestCase("-webkit-text-stroke:1pt", 1, "#000000")]
+    [TestCase("-webkit-text-stroke:2px #c02040", 1.5, "#c02040")]
+    [TestCase("-webkit-text-stroke:#c02040 2px", 1.5, "#c02040")]
+    [TestCase("-webkit-text-stroke:thin", 0.25, "#000000")]
+    [TestCase("-webkit-text-stroke:medium", 0.75, "#000000")]
+    [TestCase("-webkit-text-stroke:thick", 1.25, "#000000")]
+    [TestCase("-webkit-text-stroke-width:2px", 1.5, "#000000")]
+    [TestCase("color:#0000ff;-webkit-text-stroke-width:2px", 1.5, "#0000ff")]
+    [TestCase("-webkit-text-stroke-width:calc(8px + 4px)", 9, "#000000")]
+    public void StrokePaintsTheOutline(string declaration, double width, string colour)
+    {
+        var plain = PaintedContent.Texts(Pdf(Target(""))).Single();
+        if (declaration.StartsWith("color:", StringComparison.Ordinal)) plain = plain with { Ink = colour };
+        Assert.That(PaintedContent.Texts(Pdf(Target(declaration))),
+            Is.EqualTo(new[] { plain with { Outline = colour, OutlineWidth = width } }));
+
+        // Embedded fonts go through another writer, which outlines in a second pass on top of the fill.
+        var embedded = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20, Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
+        static string Ab(string css) => $"<div style='font-size:12pt;{css}'>AB</div>";
+        var fill = PaintedContent.Texts(Pdf(Ab(""), embedded)).Single() with { Ink = plain.Ink };
+        Assert.That(PaintedContent.Texts(Pdf(Ab(declaration), embedded)),
+            Is.EqualTo(new[] { fill, fill with { Ink = null, Outline = colour, OutlineWidth = width } }));
+    }
 
     [TestCase("-webkit-text-stroke-color:#c02040")]
     [TestCase("-webkit-text-stroke:#c02040")]
