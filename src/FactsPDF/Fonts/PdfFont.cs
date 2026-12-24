@@ -51,6 +51,10 @@ public sealed class PdfFont
     private readonly double winAscent1000;
     private readonly double winDescent1000;
     private readonly double winLineGap1000;
+    // And the hhea values, which Chrome on macOS uses even when the font sets USE_TYPO_METRICS.
+    private readonly double hheaAscent1000;
+    private readonly double hheaDescent1000;
+    private readonly double hheaLineGap1000;
     internal double CapHeight1000 { get; }
     /// <summary>OS/2 xAvgCharWidth, which Chrome sizes text fields by.</summary>
     internal double AverageCharWidth1000 { get; }
@@ -107,6 +111,7 @@ public sealed class PdfFont
         Directory = original.Directory; Cff = original.Cff; Axes = original.Axes;
         Ascent1000 = original.Ascent1000; Descent1000 = original.Descent1000; LineGap1000 = original.LineGap1000;
         winAscent1000 = original.winAscent1000; winDescent1000 = original.winDescent1000; winLineGap1000 = original.winLineGap1000;
+        hheaAscent1000 = original.hheaAscent1000; hheaDescent1000 = original.hheaDescent1000; hheaLineGap1000 = original.hheaLineGap1000;
         CapHeight1000 = original.CapHeight1000; XHeight1000 = original.XHeight1000;
         XMin1000 = original.XMin1000; YMin1000 = original.YMin1000; XMax1000 = original.XMax1000; YMax1000 = original.YMax1000;
         ItalicAngle = original.ItalicAngle;
@@ -117,8 +122,10 @@ public sealed class PdfFont
     {
         if (platform == ChromePlatform.Windows)
             return new(winAscent1000 / 1000 * pixels, -winDescent1000 / 1000 * pixels, winLineGap1000 / 1000 * pixels);
-        var metrics = new FontVerticalMetrics(Ascent1000 / 1000 * pixels, -Descent1000 / 1000 * pixels, LineGap1000 / 1000 * pixels);
-        if (platform != ChromePlatform.MacOS || FamilyName is not ("Times" or "Helvetica" or "Courier")) return metrics;
+        if (platform != ChromePlatform.MacOS)
+            return new(Ascent1000 / 1000 * pixels, -Descent1000 / 1000 * pixels, LineGap1000 / 1000 * pixels);
+        var metrics = new FontVerticalMetrics(hheaAscent1000 / 1000 * pixels, -hheaDescent1000 / 1000 * pixels, hheaLineGap1000 / 1000 * pixels);
+        if (FamilyName is not ("Times" or "Helvetica" or "Courier")) return metrics;
         // Blink's FontMetrics::AscentDescentWithHacks brings these three families closer to their Microsoft
         // counterparts: 15% of the rounded height goes on top of the rounded ascent.
         var (ascent, descent, _) = metrics.Rounded();
@@ -170,6 +177,7 @@ public sealed class PdfFont
         if ((embedding & 0x000e) is not (0 or 8) || (embedding & ~0x010e) != 0)
             throw new FactsPdfException("FPDF1505", "Font embedding permissions are restricted, preview-only, bitmap-only or unsupported. Supply an appropriately licensed installable/editable font.");
         var ascent = (int)S16(hhea, 4); var descent = (int)S16(hhea, 6); var lineGap = (int)S16(hhea, 8);
+        (hheaAscent1000, hheaDescent1000, hheaLineGap1000) = (ascent * scale, descent * scale, Math.Max(0, lineGap) * scale);
         var typographic = os2.Length >= 78 && (U16(os2, 62) & 0x80) != 0;
         if (typographic)
         { ascent = S16(os2, 68); descent = S16(os2, 70); lineGap = S16(os2, 72); }

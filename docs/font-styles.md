@@ -92,9 +92,9 @@ another platform with `WithFonts(f => f.MatchChromeOn(ChromePlatform.Windows))` 
 | `Windows` | OS/2 `usWinAscent` and `usWinDescent` | what is left of the hhea ascent, descent and line gap after the Windows ascent and descent, at least 0 |
 | `MacOS` | hhea; Times, Helvetica and Courier get 15% of their height more ascent | hhea |
 
-A font that sets USE_TYPO_METRICS uses its OS/2 typographic values on Linux and Windows alike. Calibri,
+A font that sets USE_TYPO_METRICS uses its OS/2 typographic values on Linux and Windows; macOS ignores the flag. Calibri,
 Constantia, Consolas, Corbel, Candara and Palatino Linotype are taller on Windows; Arial, Times New Roman,
-Georgia, Verdana, Segoe UI and Courier New are the same on both. Known difference: for a web font with a
+Georgia, Verdana and Courier New are the same on all three. Known difference: for a web font with a
 VDMX table, Chrome on Linux takes the ascent and descent of the sizes listed there; FactsPDF does not read
 that table.
 

@@ -2,8 +2,8 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
-/// <summary>Text heights per platform. The expected pixels were read from Chrome 159 on Windows and Chrome 156 on
-/// Linux with DejaVu Sans re-written to carry these metrics: ascent, descent and line gap at 16px and 40px.</summary>
+/// <summary>Text heights per platform. The expected pixels were read from Chrome 159 on Windows and macOS and
+/// Chrome 156 on Linux with DejaVu Sans re-written to carry these metrics: ascent, descent and line gap at 16px and 40px.</summary>
 [TestFixture]
 public sealed class ChromePlatformMetricsTests
 {
@@ -30,21 +30,24 @@ public sealed class ChromePlatformMetricsTests
 
     private static readonly TestCaseData[] Measured =
     [
-        new TestCaseData(Probe(), new[] { 16, 5, 0, 41, 12, 0 }, new[] { 15, 4, 0, 37, 10, 0 }).SetName("WindowsReadsTheWindowsHeightAndLinuxHhea"),
-        new TestCaseData(Probe(lineGap: 400), new[] { 16, 5, 1, 41, 12, 2 }, new[] { 15, 4, 3, 37, 10, 8 }).SetName("WindowsTakesItsTallerBoxOutOfTheLineGap"),
-        new TestCaseData(Probe(lineGap: 100, windowsAscent: 1700, windowsDescent: 400), new[] { 13, 3, 3, 33, 8, 8 }, new[] { 15, 4, 1, 37, 10, 2 }).SetName("WindowsAddsAShorterBoxToTheLineGap"),
-        new TestCaseData(Probe(lineGap: -200, windowsAscent: 1700, windowsDescent: 400), new[] { 13, 3, 2, 33, 8, 6 }, new[] { 15, 4, 0, 37, 10, 0 }).SetName("ANegativeLineGapCountsAsZero"),
-        new TestCaseData(Probe(selection: UseTypoMetrics), new[] { 12, 3, 2, 29, 8, 4 }, new[] { 12, 3, 2, 29, 8, 4 }).SetName("UseTypoMetricsIsTheSameOnBoth"),
-        new TestCaseData(Probe(selection: UseTypoMetrics, version: 3), new[] { 12, 3, 2, 29, 8, 4 }, new[] { 12, 3, 2, 29, 8, 4 }).SetName("UseTypoMetricsCountsInOlderOs2Versions"),
+        new TestCaseData(Probe(), new[] { 16, 5, 0, 41, 12, 0 }, new[] { 15, 4, 0, 37, 10, 0 }, new[] { 15, 4, 0, 37, 10, 0 }).SetName("WindowsReadsTheWindowsHeightAndLinuxHhea"),
+        new TestCaseData(Probe(lineGap: 400), new[] { 16, 5, 1, 41, 12, 2 }, new[] { 15, 4, 3, 37, 10, 8 }, new[] { 15, 4, 3, 37, 10, 8 }).SetName("WindowsTakesItsTallerBoxOutOfTheLineGap"),
+        new TestCaseData(Probe(lineGap: 100, windowsAscent: 1700, windowsDescent: 400), new[] { 13, 3, 3, 33, 8, 8 }, new[] { 15, 4, 1, 37, 10, 2 }, new[] { 15, 4, 1, 37, 10, 2 }).SetName("WindowsAddsAShorterBoxToTheLineGap"),
+        new TestCaseData(Probe(lineGap: -200, windowsAscent: 1700, windowsDescent: 400), new[] { 13, 3, 2, 33, 8, 6 }, new[] { 15, 4, 0, 37, 10, 0 }, new[] { 15, 4, 0, 37, 10, 0 }).SetName("ANegativeLineGapCountsAsZero"),
+        new TestCaseData(Probe(selection: UseTypoMetrics), new[] { 12, 3, 2, 29, 8, 4 }, new[] { 12, 3, 2, 29, 8, 4 }, new[] { 15, 4, 0, 37, 10, 0 }).SetName("UseTypoMetricsAppliesExceptOnMacOS"),
+        new TestCaseData(Probe(selection: UseTypoMetrics, version: 3), new[] { 12, 3, 2, 29, 8, 4 }, new[] { 12, 3, 2, 29, 8, 4 }, new[] { 15, 4, 0, 37, 10, 0 }).SetName("UseTypoMetricsCountsInOlderOs2Versions"),
+        new TestCaseData(Probe(family: "Helvetica"), new[] { 16, 5, 0, 41, 12, 0 }, new[] { 15, 4, 0, 37, 10, 0 }, new[] { 18, 4, 0, 44, 10, 0 }).SetName("MacOSRaisesHelvetica"),
+        new TestCaseData(Probe(family: "Courier", selection: UseTypoMetrics), new[] { 12, 3, 2, 29, 8, 4 }, new[] { 12, 3, 2, 29, 8, 4 }, new[] { 18, 4, 0, 44, 10, 0 }).SetName("MacOSRaisesCourierFromHhea"),
     ];
 
     [TestCaseSource(nameof(Measured))]
-    public void MatchesChrome(PdfFont font, int[] windows, int[] linux)
+    public void MatchesChrome(PdfFont font, int[] windows, int[] linux, int[] macOS)
     {
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Pixels(font, ChromePlatform.Windows), Is.EqualTo(windows), "Windows");
             Assert.That(Pixels(font, ChromePlatform.Linux), Is.EqualTo(linux), "Linux");
+            Assert.That(Pixels(font, ChromePlatform.MacOS), Is.EqualTo(macOS), "macOS");
         }
     }
 
