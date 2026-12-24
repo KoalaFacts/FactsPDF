@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using static FactsPDF.Tests.KerningFontFixture;
 
@@ -87,6 +90,10 @@ public sealed class ContextualSubstitutionTests
         var pdf = TableLayoutTests.Pdf("<div>To</div>", new PdfOptions { Tagged = false, Fonts = [Font((5, Subtable(5, 3)), OToA)] });
         var codes = PaintedContent.Texts(pdf).Single().Codes;
         Assert.That(PaintedContent.Character(pdf, codes[..4]) + PaintedContent.Character(pdf, codes[4..]), Is.EqualTo("To"));
+        // The width the PDF gives the second code is that of the painted glyph, an a.
+        var widths = Regex.Match(Encoding.Latin1.GetString(pdf), @"/W \[1 \[([\d. ]+)\]").Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Assert.That(double.Parse(widths[1], CultureInfo.InvariantCulture), Is.EqualTo(KerningFontFixture.Advance1000('a')).Within(0.01));
+        Assert.That(KerningFontFixture.Advance1000('o'), Is.Not.EqualTo(KerningFontFixture.Advance1000('a')).Within(0.01));
     }
 
     [Test]
@@ -108,7 +115,7 @@ public sealed class ContextualSubstitutionTests
         Assert.That(Shaped(font, "To", Style with { LetterSpacing = 1 }), Is.EqualTo("To"));
     }
 
-    // What the engine does not implement fails where Chrome would change the text, and only there.
+    // What the engine does not implement fails where the rule applies, and only there.
     [TestCase(2)]
     [TestCase(5)]
     public void UnsupportedLookupsInsideARuleFailExplicitly(int inner)
