@@ -45,13 +45,13 @@ public sealed class CssTextShadowTests
     {
         var plain = PaintedContent.Texts(Pdf(Target(""))).Single();
         var texts = PaintedContent.Texts(Pdf(Target("text-shadow:1pt 1pt #ff0000,2pt 2pt #0000ff")));
-        Assert.That(texts, Has.Length.EqualTo(3));
-        Assert.That(texts[..2], Is.EquivalentTo(new[]
+        // The first layer of the list lies on top of the second, and the text on top of both.
+        Assert.That(texts, Is.EqualTo(new[]
         {
-            plain with { X = plain.X + 1, Baseline = plain.Baseline - 1, Ink = "#ff0000" },
             plain with { X = plain.X + 2, Baseline = plain.Baseline - 2, Ink = "#0000ff" },
+            plain with { X = plain.X + 1, Baseline = plain.Baseline - 1, Ink = "#ff0000" },
+            plain,
         }));
-        Assert.That(texts[2], Is.EqualTo(plain));
     }
 
     [TestCase("text-shadow:2pt 2pt 1pt", "FPDF1202")]

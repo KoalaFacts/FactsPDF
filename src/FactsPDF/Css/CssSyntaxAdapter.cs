@@ -590,12 +590,12 @@ internal static class CssSyntaxAdapter
                         if (name != "-webkit-text-stroke-color" && width is null
                             && strokeToken.Kind == CssSyntaxTokenKind.Ident && term is "thin" or "medium" or "thick")
                         {
-                            width = term switch { "thin" => "0.25pt", "medium" => "0.75pt", _ => "1.25pt" };
+                            width = term;
                             continue;
                         }
                         if (name != "-webkit-text-stroke-color" && width is null
                             && strokeToken.Kind is CssSyntaxTokenKind.Dimension or CssSyntaxTokenKind.Number
-                            && CssBoxValues.TryLength(term, out var parsedWidth, out _)
+                            && CssBoxValues.TryLength(term, out var parsedWidth, out _, 12, allowRem: true, elementFontSize: 12, allowEm: true)
                             && !parsedWidth.IsPercent && parsedWidth.Value >= 0)
                         {
                             width = term; continue;

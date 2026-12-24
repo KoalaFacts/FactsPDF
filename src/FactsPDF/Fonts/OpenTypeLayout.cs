@@ -39,20 +39,23 @@ internal sealed class ShapingPlan(PlannedLookup[] substitutions, PlannedLookup[]
     internal bool LegacyKern { get; } = legacyKern;
     /// <summary>No lookup can see the space glyph, so text may be shaped a word at a time without changing the result.</summary>
     internal bool SpaceInert { get; set; }
+    /// <summary>The feature groups that enable at least one lookup of this script.</summary>
+    internal byte Features { get; init; }
 }
 
 /// <summary>
 /// The OpenType layout data of one font program and the subset of OpenType shaping Chrome applies to simple
 /// horizontal text through HarfBuzz: the script's default language system, the default features (ccmp, locl,
-/// rlig, rclt, ltra, ltrm, liga, clig, calt; kern, plus the mark features, which act on marks only), single,
+/// rlig, rclt, ltra, ltrm, liga, clig, calt; smcp, c2sc, pcap, c2pc for font-variant-caps; kern, plus the mark features, which act on marks only), single,
 /// ligature and contextual substitutions, pair positioning (formats 1 and 2), and the legacy kern table
 /// (format 0) when the font has no GPOS table. Everything else a font asks for fails with FPDF1305 where it
 /// would change the text, never silently.
 /// </summary>
 internal sealed class FontLayout
 {
-    /// <summary>Feature groups: always on, liga/clig, calt, kern.</summary>
-    internal const byte Required = 1, CommonLigatures = 2, Contextual = 4, Kerning = 8;
+    /// <summary>Feature groups: always on, liga/clig, calt, kern, and the capital variants smcp, c2sc, pcap, c2pc.</summary>
+    internal const byte Required = 1, CommonLigatures = 2, Contextual = 4, Kerning = 8,
+        SmallCaps = 16, CapitalsToSmallCaps = 32, PetiteCaps = 64, CapitalsToPetiteCaps = 128;
     private const int MaxContext = 32;
     private readonly PdfFont font;
     private readonly byte[] data;
@@ -101,7 +104,9 @@ internal sealed class FontLayout
         if (plan is not null) return plan;
         var substitutions = gsub.Length > 0 ? Planned(Gsub, true, script) : Array.Empty<PlannedLookup>();
         var positionings = gpos.Length > 0 ? Planned(Gpos, false, script) : Array.Empty<PlannedLookup>();
-        plan = new ShapingPlan(substitutions, positionings, kern.Length > 0);
+        byte features = 0;
+        foreach (var planned in substitutions) features |= planned.Features;
+        plan = new ShapingPlan(substitutions, positionings, kern.Length > 0) { Features = features };
         var space = font.GlyphFor(' ');
         plan.SpaceInert = space == 0 || !References(plan, space);
         return Interlocked.CompareExchange(ref plans[index], plan, null) ?? plan;
@@ -125,12 +130,24 @@ internal sealed class FontLayout
         if (plan.LegacyKern && (features & Kerning) != 0) LegacyKern(slots);
     }
 
+    /// <summary>Whether one of the given feature groups turns this glyph into several (a multiple substitution).</summary>
+    internal bool Splits(ShapingPlan plan, byte features, ushort glyph)
+    {
+        var table = Gsub;
+        foreach (var planned in plan.Substitutions)
+            if ((planned.Features & features) != 0 && planned.Lookup.Type == 2)
+                foreach (var subtable in planned.Lookup.Subtables)
+                    if (Covered(table, subtable + U16(table, subtable + 2), glyph)) return true;
+        return false;
+    }
+
     // ---- Plans ----
 
     private static uint Tag(string tag) => (uint)(tag[0] << 24 | tag[1] << 16 | tag[2] << 8 | tag[3]);
     private static readonly uint Dflt = Tag("DFLT"), LowerDflt = Tag("dflt"), Latn = Tag("latn");
     private static readonly uint[] RequiredSubstitutions = [Tag("ccmp"), Tag("locl"), Tag("rlig"), Tag("rclt"), Tag("ltra"), Tag("ltrm")];
-    private static readonly uint Liga = Tag("liga"), Clig = Tag("clig"), Calt = Tag("calt"), KernTag = Tag("kern");
+    private static readonly uint Liga = Tag("liga"), Clig = Tag("clig"), Calt = Tag("calt"), KernTag = Tag("kern"),
+        Smcp = Tag("smcp"), C2sc = Tag("c2sc"), Pcap = Tag("pcap"), C2pc = Tag("c2pc");
     private static readonly uint[] RequiredPositionings = [Tag("mark"), Tag("mkmk"), Tag("curs"), Tag("dist"), Tag("abvm"), Tag("blwm")];
 
     private static byte FeatureGroup(uint tag, bool substitution)
@@ -139,6 +156,10 @@ internal sealed class FontLayout
         {
             if (tag == Liga || tag == Clig) return CommonLigatures;
             if (tag == Calt) return Contextual;
+            if (tag == Smcp) return SmallCaps;
+            if (tag == C2sc) return CapitalsToSmallCaps;
+            if (tag == Pcap) return PetiteCaps;
+            if (tag == C2pc) return CapitalsToPetiteCaps;
             return Array.IndexOf(RequiredSubstitutions, tag) >= 0 ? Required : (byte)0;
         }
         if (tag == KernTag) return Kerning;
@@ -359,6 +380,18 @@ internal sealed class FontLayout
                     Replace(ref slots[i], replacement);
                     return 1;
                 }
+                case 3:
+                {
+                    // An enabled feature has the value 1, which picks the first alternate.
+                    Need(U16(t, subtable) == 1, "Invalid alternate substitution subtable.");
+                    var index = CoverageIndex(t, subtable + U16(t, subtable + 2), glyph);
+                    if (index < 0) continue;
+                    Need(index < U16(t, subtable + 4), "Invalid alternate substitution subtable.");
+                    var alternates = subtable + U16(t, subtable + 6 + 2 * index);
+                    if (U16(t, alternates) == 0) continue;
+                    Replace(ref slots[i], U16(t, alternates + 2));
+                    return 1;
+                }
                 case 4:
                 {
                     Need(U16(t, subtable) == 1, "Invalid ligature substitution subtable.");
@@ -398,10 +431,10 @@ internal sealed class FontLayout
                     continue;
                 }
                 default:
-                    // Multiple (2), alternate (3) and reverse chaining (8) substitutions change the glyph count or
-                    // run backwards; fail only where one would act.
+                    // Multiple (2) and reverse chaining (8) substitutions change the glyph count or run backwards;
+                    // fail only where one would act.
                     if (Covered(t, subtable + U16(t, subtable + 2), glyph))
-                        throw Unsupported(lookup.Type == 2 ? "multiple substitution" : lookup.Type == 3 ? "alternate substitution" : "reverse chaining substitution", lookup.Type, slots[i].Scalar);
+                        throw Unsupported(lookup.Type == 2 ? "multiple substitution" : "reverse chaining substitution", lookup.Type, slots[i].Scalar);
                     continue;
             }
         }
