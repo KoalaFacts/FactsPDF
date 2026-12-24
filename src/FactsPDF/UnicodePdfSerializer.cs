@@ -391,8 +391,7 @@ internal static class UnicodePdfSerializer
             if (run.Style.TextBackground is { IsInvisible: false } runBackground && run.Width > 0)
             {
                 if (marks is not null) marks.Artifact(content);
-                var ascent = (run.Font?.Ascent1000 ?? 800) / 1000 * run.Style.FontSize;
-                var descent = (run.Font?.Descent1000 ?? -200) / 1000 * run.Style.FontSize;
+                var (ascent, descent) = PdfPaintSerializer.TextBackgroundExtent(run, o.ChromePlatform);
                 var backgroundHeight = ascent - descent;
                 if (backgroundHeight > 0)
                     alpha.BeginPaint(content, runBackground).AppendInvariant(runBackground.R, Number).Append(' ')
@@ -405,7 +404,7 @@ internal static class UnicodePdfSerializer
                         if (color.IsInvisible)
                         {
                             if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
-                            PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
+                            PdfPaintSerializer.AppendTextDecoration(content, run, o.ChromePlatform, o.MaxOutputBytes, ref alpha);
                             continue;
                         }
                         if (marks is not null)
@@ -456,7 +455,7 @@ internal static class UnicodePdfSerializer
                         }
                         AppendEmphasis(content, run, use, ref alpha);
                         if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
-                        PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
+                        PdfPaintSerializer.AppendTextDecoration(content, run, o.ChromePlatform, o.MaxOutputBytes, ref alpha);
                         if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
                     }
                     runClipping?.Finish(content);
@@ -549,8 +548,7 @@ internal static class UnicodePdfSerializer
             runClipping?.Enter(content, runIndex++);
             if (run.Style.TextBackground is { IsInvisible: false } runBackground && run.Width > 0)
             {
-                var ascent = (run.Font?.Ascent1000 ?? 800) / 1000 * run.Style.FontSize;
-                var descent = (run.Font?.Descent1000 ?? -200) / 1000 * run.Style.FontSize;
+                var (ascent, descent) = PdfPaintSerializer.TextBackgroundExtent(run, o.ChromePlatform);
                 var backgroundHeight = ascent - descent;
                 if (backgroundHeight > 0)
                     alpha.BeginPaint(content, runBackground).AppendInvariant(runBackground.R, Number).Append(' ')
@@ -562,7 +560,7 @@ internal static class UnicodePdfSerializer
             var fakeBold = run.Font?.SyntheticBold == true; var fakeItalic = run.Font?.SyntheticItalic == true;
             if (color.IsInvisible)
             {
-                PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
+                PdfPaintSerializer.AppendTextDecoration(content, run, o.ChromePlatform, o.MaxOutputBytes, ref alpha);
                 continue;
             }
             // A translucent run selects its alpha inside q/Q, which also restores Tc. Chrome's fake bold strokes
@@ -606,7 +604,7 @@ internal static class UnicodePdfSerializer
                 content.Append("Q\n");
             }
             AppendEmphasis(content, run, use, ref alpha);
-            PdfPaintSerializer.AppendTextDecoration(content, run, o.MaxOutputBytes, ref alpha);
+            PdfPaintSerializer.AppendTextDecoration(content, run, o.ChromePlatform, o.MaxOutputBytes, ref alpha);
             if (content.Length > o.MaxOutputBytes) throw new FactsPdfException("FPDF1401", "PDF content exceeds MaxOutputBytes.");
         }
         runClipping?.Finish(content);

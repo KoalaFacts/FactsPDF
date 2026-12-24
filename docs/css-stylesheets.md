@@ -273,7 +273,7 @@ Nothing about an element's default look lives anywhere else.
 
 The line height of every element is `line-height:normal`, as in Chrome: a line is as tall as the first
 font's ascent, descent and line gap (hhea, or the OS/2 typographic values when the font sets
-USE_TYPO_METRICS), each rounded to whole CSS pixels at the font size, with half the gap above
+USE_TYPO_METRICS; [other platforms' Chrome](font-styles.md#text-height-per-platform) on request), each rounded to whole CSS pixels at the font size, with half the gap above
 the rounded ascent. At 12pt DejaVu Sans that is 15 + 4 pixels, 14.25pt. A unitless, length or
 percentage `line-height` overrides it, and the built-in font (no font supplied) keeps 1.2.
 
