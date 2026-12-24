@@ -23,6 +23,7 @@ test('every family and alias gets its faces, and each file is served once', () =
 test('fonts are read from font files and from the PDFs that embed them', () => {
   const env = loadEnvironment();
   assert.equal(postScriptName(env.families[0].boldItalic), 'DejaVuSans-BoldOblique');
+  assert.equal(postScriptName(import.meta.filename), undefined);
   assert.ok(pageFonts(env, '').names.has('DejaVuSerifCondensed'));
   const pdf = Buffer.from('/FontName /AAAAAA+ArialMT\n/FontName /DejaVuSerif/Flags 4 /FontName /BAAAAA+ArialMT', 'latin1');
   assert.deepEqual(embeddedFonts(pdf), ['ArialMT', 'DejaVuSerif']);

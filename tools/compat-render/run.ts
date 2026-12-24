@@ -441,7 +441,7 @@ try {
   );
   if (foreign.length > 0) {
     console.error(
-      `Chromium printed ${foreign.length} compared case(s) with fonts outside the test environment. Run tools/compat-render/install-fonts.ts once on this machine.`,
+      `Chromium printed ${foreign.length} compared case(s) with fonts outside the test environment. Run tools/compat-render/install-fonts.ts once on this machine, and give a case its own fonts as plain TTF or OTF files.`,
     );
     for (const line of foreign.sort()) console.error(`  ${line}`);
     process.exitCode = 1;

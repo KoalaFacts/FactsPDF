@@ -96,7 +96,9 @@ and frame the same DejaVu files as an adopted style sheet, leaving out families 
 itself, and the markup stays untouched. Chrome maps `serif`, `sans-serif` and `monospace` to installed
 fonts only, so run `node tools/compat-render/install-fonts.ts` once per machine. `run.ts` fails when
 Chromium printed a compared case with any other font; `system-ui` always comes from the operating system,
-so a case cannot use it there. All three platforms are held to the one `known-gaps.json`. Windows runs on pull
+so a case cannot use it there. Give a case
+its own fonts as plain TTF or OTF files, whose names the check can read. Chrome on macOS
+prints `font-stretch:semi-condensed` in the normal width for generic families; name `DejaVu Sans` instead. All three platforms are held to the one `known-gaps.json`. Windows runs on pull
 requests; macOS runs on `main` and on request, because its runners queue for long. The grammar and WPT
 suites run on Linux only. `text.font-shaping/platform-metrics` and `platform-metrics-typo` use the fonts
 in `tests/compat/fonts` (DejaVu Sans subsets with a different line height in each font table), so they

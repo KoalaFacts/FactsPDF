@@ -53,7 +53,7 @@ export function pageFonts(env: Environment, origin: string): PageFonts {
   for (const [alias, target] of Object.entries(env.aliases)) addFamily(alias, byName.get(target)!);
   return {
     rules,
-    names: new Set([...files.values()].map(postScriptName)),
+    names: new Set([...files.values()].map((file) => postScriptName(file) ?? file)),
     files,
     families: {
       standard: env.defaultFamily,
@@ -67,11 +67,11 @@ export function pageFonts(env: Environment, origin: string): PageFonts {
   };
 }
 
-/** The PostScript name (name ID 6) of a plain TrueType or OpenType file. */
-export function postScriptName(file: string): string {
+/** The PostScript name (name ID 6) of a font file, or undefined unless it is plain TrueType or OpenType. */
+export function postScriptName(file: string): string | undefined {
   const data = readFileSync(file);
   if (data.readUInt32BE(0) !== 0x00010000 && data.toString('latin1', 0, 4) !== 'OTTO') {
-    throw new Error(`Cannot read the font name of ${file}: not a plain TrueType or OpenType file.`);
+    return undefined;
   }
   for (let table = 12; table < 12 + data.readUInt16BE(4) * 16; table += 16) {
     if (data.toString('latin1', table, table + 4) !== 'name') continue;
@@ -84,7 +84,7 @@ export function postScriptName(file: string): string {
       return data.toString('latin1', at, at + data.readUInt16BE(record + 8)).replaceAll('\0', '');
     }
   }
-  throw new Error(`No PostScript name in ${file}.`);
+  return undefined;
 }
 
 /** The PostScript names of the fonts a PDF printed by Chrome embeds. */

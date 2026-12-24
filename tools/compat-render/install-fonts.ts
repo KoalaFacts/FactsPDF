@@ -18,15 +18,18 @@ if (platform === 'linux') {
   const faces = loadEnvironment().families.flatMap((family) => [
     family.regular, family.bold, family.italic, family.boldItalic, ...(family.extraFaces ?? []),
   ]);
+  // A font counts as installed on Windows once the registry names its file.
+  const key = 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts';
+  if (platform === 'windows') execFileSync('reg', ['add', key, '/f'], { stdio: 'ignore' });
+  const registered = platform === 'windows' ? execFileSync('reg', ['query', key], { encoding: 'utf8' }).toLowerCase() : '';
   let installed = 0;
   for (const face of faces) {
     const target = join(folder, basename(face));
-    if (existsSync(target)) continue;
-    copyFileSync(face, target);
-    if (platform === 'windows') {
-      const key = 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts';
-      const name = `${basename(face, '.ttf')} (TrueType)`;
-      execFileSync('reg', ['add', key, '/v', name, '/t', 'REG_SZ', '/d', target, '/f'], { stdio: 'ignore' });
+    const register = platform === 'windows' && !registered.includes(target.toLowerCase());
+    if (existsSync(target) && !register) continue;
+    if (!existsSync(target)) copyFileSync(face, target);
+    if (register) {
+      execFileSync('reg', ['add', key, '/v', `${basename(face, '.ttf')} (TrueType)`, '/t', 'REG_SZ', '/d', target, '/f'], { stdio: 'ignore' });
     }
     installed++;
   }
