@@ -30,7 +30,8 @@ internal static class KerningFontFixture
     /// <summary>The advance of a character in thousandths of an em, and a pair's kerning in thousandths.</summary>
     internal static double Advance1000(char c) => Glyphs.First(g => g.Scalar == c).Advance * 1000d / UnitsPerEm;
 
-    internal static byte[] Create(Kerning kerning = Kerning.GposClasses, bool ligatures = true)
+    internal static byte[] Create(Kerning kerning = Kerning.GposClasses, bool ligatures = true,
+        (int Type, byte[] Subtable)[]? contextual = null)
     {
         var count = Glyphs.Length;
         var tables = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
@@ -65,7 +66,8 @@ internal static class KerningFontFixture
         var label = Encoding.BigEndianUnicode.GetBytes("FactsPDFKernTest");
         tables["name"] = new Writer().U16(0).U16(1).U16(18).U16(3).U16(1).U16(0x409).U16(6).U16(label.Length).U16(0).Bytes(label).ToArray();
         tables["post"] = new Writer().U32(0x00030000).U32(0).U32(0).U32(0).U32(0).U32(0).U32(0).U32(0).ToArray();
-        if (ligatures) tables["GSUB"] = Layout("liga", LigatureLookup());
+        if (contextual is not null) tables["GSUB"] = Layout("calt", contextual);
+        else if (ligatures) tables["GSUB"] = Layout("liga", LigatureLookup());
         if (kerning is Kerning.GposClasses or Kerning.GposPairs)
             tables["GPOS"] = Layout("kern", kerning == Kerning.GposClasses ? ClassPairLookup() : GlyphPairLookup());
         if (kerning == Kerning.LegacyKernTable) tables["kern"] = KernTable();
@@ -74,14 +76,28 @@ internal static class KerningFontFixture
 
     private static void Put(byte[] bytes, int at, int value) => FontFixture.U16(bytes, at, value);
 
-    // A GSUB or GPOS table whose DFLT and latn scripts enable one feature with one lookup of one subtable.
-    private static byte[] Layout(string feature, (int Type, byte[] Subtable) lookup)
+    internal static ushort Glyph(char c) => (ushort)Array.FindIndex(Glyphs, g => g.Scalar == c);
+
+    /// <summary>An OpenType table part: numbers are 16-bit fields, and a byte array is an offset to that child, which follows.</summary>
+    internal static byte[] Part(params object[] fields)
     {
-        var lookupTable = new Writer().U16(lookup.Type).U16(0).U16(1).U16(8).Bytes(lookup.Subtable).ToArray();
+        var writer = new Writer(); var children = new Writer();
+        foreach (var field in fields)
+        {
+            if (field is byte[] child) { writer.U16(2 * fields.Length + children.Length); children.Bytes(child); }
+            else writer.U16(Convert.ToInt32(field, System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return writer.Bytes(children.ToArray()).ToArray();
+    }
+
+    // A GSUB or GPOS table whose DFLT and latn scripts enable one feature with the first lookup; the feature does
+    // not name the others, so only a contextual lookup can run them. Each lookup has one subtable.
+    private static byte[] Layout(string feature, params (int Type, byte[] Subtable)[] lookups)
+    {
         var scriptList = new Writer().U16(2).Tag("DFLT").U16(14).Tag("latn").U16(14)
             .U16(4).U16(0).U16(0).U16(0xFFFF).U16(1).U16(0).ToArray();
         var featureList = new Writer().U16(1).Tag(feature).U16(8).U16(0).U16(1).U16(0).ToArray();
-        var lookupList = new Writer().U16(1).U16(4).Bytes(lookupTable).ToArray();
+        var lookupList = Part([lookups.Length, .. lookups.Select(lookup => (object)Part(lookup.Type, 0, 1, lookup.Subtable))]);
         var scriptAt = 10; var featureAt = scriptAt + scriptList.Length; var lookupAt = featureAt + featureList.Length;
         return new Writer().U16(1).U16(0).U16(scriptAt).U16(featureAt).U16(lookupAt)
             .Bytes(scriptList).Bytes(featureList).Bytes(lookupList).ToArray();
@@ -100,7 +116,7 @@ internal static class KerningFontFixture
 
     private static ushort[] FirstGlyphs() => [.. Pairs.Select(p => p.First).Distinct().Order()];
 
-    private static byte[] Coverage(ushort[] glyphs)
+    internal static byte[] Coverage(params ushort[] glyphs)
     {
         var writer = new Writer().U16(1).U16(glyphs.Length);
         foreach (var glyph in glyphs) writer.U16(glyph);

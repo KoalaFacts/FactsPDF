@@ -25,20 +25,36 @@ public sealed class CssTextEmphasisTests
     private static string Target(string declaration, string text = "ABAB")
         => $"<style>body{{font-size:12pt;line-height:1.4}}.target{{{declaration}}}</style><div class='target'>{text}</div>";
 
-    [TestCase("text-emphasis-style:dot")]
-    [TestCase("text-emphasis-style:filled dot")]
-    [TestCase("text-emphasis-style:circle")]
-    [TestCase("text-emphasis-style:double-circle")]
-    [TestCase("text-emphasis-style:triangle")]
-    [TestCase("text-emphasis-style:sesame")]
-    [TestCase("text-emphasis-style:open")]
-    [TestCase("text-emphasis-style:open circle")]
-    [TestCase("text-emphasis-style:\"compat\"")]
-    [TestCase("text-emphasis:circle")]
-    [TestCase("text-emphasis:filled dot")]
-    [TestCase("text-emphasis:dot #c02040")]
-    public void EmphasisMarksPaint(string declaration)
-        => Assert.That(Pdf(Target(declaration)), Is.Not.EqualTo(Pdf(Target(""))));
+    // As in Chrome: a mark of half the font size, centred over each letter, 0.9375em above the baseline. Each glyph
+    // of the fixture font is 600 units wide, so a 12pt letter advances 7.2pt and its 6pt mark 3.6pt.
+    [TestCase("text-emphasis-style:dot", "\u2022")]
+    [TestCase("text-emphasis-style:filled dot", "\u2022")]
+    [TestCase("text-emphasis-style:circle", "\u25cf")]
+    [TestCase("text-emphasis-style:double-circle", "\u25c9")]
+    [TestCase("text-emphasis-style:open double-circle", "\u25ce")]
+    [TestCase("text-emphasis-style:triangle", "\u25b2")]
+    [TestCase("text-emphasis-style:open triangle", "\u25b3")]
+    [TestCase("text-emphasis-style:sesame", "\ufe45")]
+    [TestCase("text-emphasis-style:open sesame", "\ufe46")]
+    [TestCase("text-emphasis-style:open", "\u25e6")]
+    [TestCase("text-emphasis-style:open circle", "\u25cb")]
+    [TestCase("text-emphasis-style:\"compat\"", "c")]
+    [TestCase("text-emphasis:circle", "\u25cf")]
+    [TestCase("text-emphasis:filled dot", "\u2022")]
+    [TestCase("text-emphasis:dot #c02040", "\u2022", "#c02040")]
+    [TestCase("color:#0000ff;text-emphasis:dot", "\u2022", "#0000ff")]
+    public void AMarkIsCentredOverEachLetter(string declaration, string mark, string colour = "#000000")
+    {
+        var pdf = Pdf(Target(declaration, "AA"));
+        var texts = PaintedContent.Texts(pdf);
+        var text = texts.Single(t => t.Size == 12);
+        var marks = texts.Where(t => t.Size != 12).ToArray();
+        Assert.That(marks.Select(m => PaintedContent.Character(pdf, m.Codes)), Is.EqualTo(new[] { mark, mark }));
+        Assert.That(marks.Select(m => m.Size), Is.All.EqualTo(6));
+        Assert.That(marks.Select(m => m.Ink), Is.All.EqualTo(colour));
+        Assert.That(marks.Select(m => m.X - text.X), Is.EqualTo(new[] { 1.8, 9.0 }).Within(1e-4));
+        Assert.That(marks.Select(m => m.Baseline - text.Baseline), Is.All.EqualTo(11.25).Within(1e-4));
+    }
 
     [TestCase("text-emphasis-style:none")]
     [TestCase("text-emphasis-style:initial")]
@@ -58,8 +74,11 @@ public sealed class CssTextEmphasisTests
 
     [Test]
     public void EmphasisIsInheritedAndMarksEveryNonSpaceCharacter()
-        => Assert.That(Pdf("<div style='text-emphasis-style:dot'>A <span>B</span> A</div>"),
-            Is.Not.EqualTo(Pdf("<div>A <span>B</span> A</div>")));
+    {
+        var pdf = Pdf("<div style='text-emphasis-style:dot'>A <span>B</span> A</div>");
+        var marks = PaintedContent.Texts(pdf).Where(t => PaintedContent.Character(pdf, t.Codes) == "\u2022");
+        Assert.That(marks.Count(), Is.EqualTo(3));
+    }
 
     [Test]
     public void PunctuationAndSpacesReceiveNoEmphasisMarks()
@@ -73,7 +92,8 @@ public sealed class CssTextEmphasisTests
     public void MissingMarkGlyphFallsBackToTheFontNotdefInsteadOfFailing()
     {
         var options = MakeOptions(extraScalars: null);
-        Assert.That(Pdf(Target("text-emphasis-style:sesame"), options), Is.Not.EqualTo(Pdf(Target(""), options)));
+        var marks = PaintedContent.Texts(Pdf(Target("text-emphasis-style:sesame"), options)).Where(t => t.Size == 6);
+        Assert.That(marks.Count(), Is.EqualTo(4));
     }
 
     [Test]
