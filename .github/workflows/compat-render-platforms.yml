@@ -4,10 +4,11 @@ name: FactsPDF Can I Render cases against Chromium on Windows and macOS
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, feat/platform-compat-checker]
   workflow_dispatch:
 concurrency:
-  group: factspdf-compat-render-platforms-${{ github.ref }}
+  # Every push to main keeps its own run: it is the only one that covers macOS.
+  group: factspdf-compat-render-platforms-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -37,6 +38,10 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
       - name: Install the pinned Chromium
         run: node tools/compat-render/node_modules/playwright/cli.js install chromium-headless-shell
+      - name: Install the test fonts and check that Chromium prints with them
+        run: |
+          node tools/compat-render/install-fonts.ts
+          node tools/compat-render/page-fonts.integration.ts
       - name: Build the FactsPDF compatibility host
         run: dotnet build tools/FactsPDF.CompatHost -c Release -o artifacts/compat-host
       - name: Render and judge

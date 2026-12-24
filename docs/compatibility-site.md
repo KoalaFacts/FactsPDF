@@ -91,9 +91,12 @@ the markup.
 Chrome reads line heights from different font tables on Windows and macOS (see "Text height per
 platform" in [font-styles.md](font-styles.md)), so `.github/workflows/compat-render-platforms.yml` runs
 the same cases against Chromium on both, with the host told to match the platform it runs on
-(`hostPlatform`). Fontconfig does not exist there: `tools/compat-render/page-fonts.ts` gives each printed
-page the same DejaVu files as an adopted style sheet and sets the browser's generic families, and the
-markup stays untouched. All three platforms are held to the one `known-gaps.json`. Windows runs on pull
+(`hostPlatform`). Fontconfig does not exist there: `tools/compat-render/page-fonts.ts` gives each document
+and frame the same DejaVu files as an adopted style sheet, leaving out families the document declares
+itself, and the markup stays untouched. Chrome maps `serif`, `sans-serif` and `monospace` to installed
+fonts only, so run `node tools/compat-render/install-fonts.ts` once per machine. `run.ts` fails when
+Chromium printed a compared case with any other font; `system-ui` always comes from the operating system,
+so a case cannot use it there. All three platforms are held to the one `known-gaps.json`. Windows runs on pull
 requests; macOS runs on `main` and on request, because its runners queue for long. The grammar and WPT
 suites run on Linux only. `text.font-shaping/platform-metrics` and `platform-metrics-typo` use the fonts
 in `tests/compat/fonts` (DejaVu Sans subsets with a different line height in each font table), so they

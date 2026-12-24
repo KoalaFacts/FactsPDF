@@ -5,7 +5,7 @@ import { chromium, type Browser, type Page, type Route } from 'playwright';
 import type { Raster } from './compare.ts';
 import { hostPlatform, writeFontConfig, type Environment } from './environment.ts';
 import type { Resource } from './host.ts';
-import { pageFonts, type PageFonts } from './page-fonts.ts';
+import { embeddedFonts, pageFonts, postScriptName, type PageFonts } from './page-fonts.ts';
 import { hash, type Store } from './store.ts';
 
 export const DPI = 144;
@@ -143,7 +143,7 @@ export class Chromium {
 
   pageKey(html: string, resources: readonly Resource[] = [], options?: PrintRequestOptions): string {
     const key = this.linuxPageKey(html, resources, options);
-    return this.fonts ? hash('page-fonts-v1', this.platform, this.fonts.css, key) : key;
+    return this.fonts ? hash('page-fonts-v2', this.platform, JSON.stringify(this.fonts.rules), key) : key;
   }
 
   private linuxPageKey(html: string, resources: readonly Resource[], options?: PrintRequestOptions): string {
@@ -208,13 +208,18 @@ export class Chromium {
           await page.setContent(html, { waitUntil: 'load' });
         }
         if (this.fonts) {
-          await page.evaluate((css) => {
-            const sheet = new CSSStyleSheet();
-            sheet.replaceSync(css);
-            document.adoptedStyleSheets = [sheet, ...document.adoptedStyleSheets];
-            // Lay out once, so that the fonts the page uses start loading.
-            document.documentElement?.getBoundingClientRect();
-          }, this.fonts.css);
+          for (const frame of page.frames()) {
+            await frame.evaluate(async (rules) => {
+              // Adopted sheets win over the document's own, so leave the families it declares itself alone.
+              const own = new Set([...document.fonts].map((face) => face.family.replace(/^["']|["']$/g, '').toLowerCase()));
+              const sheet = new CSSStyleSheet();
+              sheet.replaceSync(rules.filter((rule) => !own.has(rule.family.toLowerCase())).map((rule) => rule.css).join('\n'));
+              document.adoptedStyleSheets = [sheet, ...document.adoptedStyleSheets];
+              // Lay out once, so that the fonts the document uses start loading.
+              document.documentElement?.getBoundingClientRect();
+              await document.fonts.ready;
+            }, this.fonts.rules);
+          }
         }
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         pdf = await page.pdf(pdfOptions);
@@ -226,8 +231,15 @@ export class Chromium {
       }
     }
     if (pdf === undefined || pdf.length > MAX_PDF_BYTES) return undefined;
-    this.store.put(key, pdf);
+    if (this.foreignFonts(pdf, resources).length === 0) this.store.put(key, pdf);
     return pdf;
+  }
+
+  /** Fonts Chrome printed with that neither the environment nor the case supplied; always none on Linux, where Fontconfig offers no others. */
+  foreignFonts(pdf: Buffer, resources: readonly Resource[] = []): string[] {
+    if (!this.fonts) return [];
+    const supplied = resources.filter((resource) => resource.kind === 'font').map((resource) => postScriptName(resource.path));
+    return embeddedFonts(pdf).filter((name) => !this.fonts!.names.has(name) && !supplied.includes(name));
   }
 
   async raster(pdf: Buffer, pageNumbers?: readonly number[]): Promise<Raster[]> {

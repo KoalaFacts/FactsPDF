@@ -530,7 +530,7 @@ in-process compatibility host (`tools/FactsPDF.CompatHost`) and pinned Chromium 
 the Playwright Noble container (`mcr.microsoft.com/playwright:v1.64.0-noble`),
 judging against control pages and comparing rasters through a content-addressed store
 (`tools/compat-render/store.ts`). Baselines in `tests/compat/known-gaps.json` come
-only from that container; local runs on another OS are advisory. See
+only from that container; Chromium on Windows and macOS must match them too. See
 [compatibility-site](compatibility-site.md#rendering-cases) for the outcomes, flags,
 and shard merge contract.
 
