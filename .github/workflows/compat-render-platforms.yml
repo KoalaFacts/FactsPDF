@@ -4,7 +4,7 @@ name: FactsPDF Can I Render cases against Chromium on Windows and macOS
 on:
   pull_request:
   push:
-    branches: [main, feat/platform-compat-checker]
+    branches: [main]
   workflow_dispatch:
 concurrency:
   # Every push to main keeps its own run: it is the only one that covers macOS.
