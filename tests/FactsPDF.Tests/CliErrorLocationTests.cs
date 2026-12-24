@@ -5,6 +5,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class CliErrorLocationTests
 {
     private static (int Exit, string[] Lines) Run(string html, params string[] extra)

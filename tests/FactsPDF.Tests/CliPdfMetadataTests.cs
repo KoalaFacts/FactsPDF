@@ -5,6 +5,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class CliPdfMetadataTests
 {
     private const string Report = "<h1 style='font-weight:normal'>Quarterly report</h1><p>Invoice A</p>" +

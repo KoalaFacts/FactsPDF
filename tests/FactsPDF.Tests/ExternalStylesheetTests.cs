@@ -11,6 +11,7 @@ namespace FactsPDF.Tests;
 /// cascade and budgets as an embedded style element.
 /// </summary>
 [TestFixture]
+[PlatformSensitive]
 public sealed class ExternalStylesheetTests
 {
     private static readonly PdfWriter Writer = Pdf.Write().WithPage(p => p.Size(300, 220).Margin(20));

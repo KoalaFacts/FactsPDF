@@ -8,6 +8,7 @@ namespace FactsPDF.Tests;
 /// M7 single-page box painting contracts; cross-page painted fragmentation belongs to M8.
 /// </summary>
 [TestFixture]
+[PlatformSensitive]
 public sealed class BoxPaintingTests
 {
     private static readonly PdfOptions Options = new() { PageWidth = 300, PageHeight = 500, Margin = 20 };

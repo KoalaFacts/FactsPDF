@@ -10,6 +10,7 @@ namespace FactsPDF.Tests.CssSyntax;
 // it fails exactly the documents the parser fails, at the same opener.
 [TestFixture]
 [NonParallelizable]
+[PlatformSensitive]
 public sealed class EarlyCssDepthLimitTests
 {
     private static string Repeat(string unit, int count) => new StringBuilder(unit.Length * count).Insert(0, unit, count).ToString();

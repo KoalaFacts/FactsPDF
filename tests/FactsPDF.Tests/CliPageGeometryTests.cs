@@ -6,6 +6,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class CliPageGeometryTests
 {
     private static string Html => "<h1 style='font-weight:normal'>Quarterly report</h1>" +

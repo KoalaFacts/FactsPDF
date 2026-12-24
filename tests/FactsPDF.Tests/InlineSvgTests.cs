@@ -9,6 +9,7 @@ namespace FactsPDF.Tests;
 // replaced box from its width/height attributes, viewBox and CSS. Before, any svg failed FPDF1102.
 // Default options: A4 (841.89pt high) with a 36pt margin, so a first block's content box starts
 // at x 36 and 36pt below the page top.
+[PlatformSensitive]
 public sealed class InlineSvgTests
 {
     private static List<SvgSegment> Path(string data, int maxCommands = 10_000)

@@ -6,6 +6,7 @@ namespace FactsPDF.Tests;
 
 /// <summary>M6: width/padding and the text geometry of nested block content; no box painting.</summary>
 [TestFixture]
+[PlatformSensitive]
 public sealed class BlockGeometryTests
 {
     private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 500, Margin = 20 };

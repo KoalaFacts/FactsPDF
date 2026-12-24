@@ -5,6 +5,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class CliPageMarginTests
 {
     private static string Report => "<h1 style='font-weight:normal'>Monthly invoice summary</h1>" +

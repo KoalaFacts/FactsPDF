@@ -47,6 +47,10 @@ class PublisherTests(unittest.TestCase):
         run.update(changes)
         return run
 
+    def macos_record(self, **changes):
+        return self.run_record(**{'id': 7, 'path': '.github/workflows/macos-tests.yml',
+                                  'event': 'workflow_dispatch', **changes})
+
     def test_dotted_preview_is_accepted_without_changing_source_version(self):
         self.assertEqual(self.request(), VERSION)
 
@@ -76,7 +80,10 @@ class PublisherTests(unittest.TestCase):
                 self.request(source=source)
 
     def test_exact_successful_main_ci_is_accepted(self):
-        self.assertEqual(self.module.verify_main_ci([{'workflow_runs': [self.run_record()]}], SHA), 5)
+        for event in ('workflow_dispatch', 'schedule'):
+            with self.subTest(event=event):
+                runs = [self.run_record(), self.macos_record(event=event)]
+                self.assertEqual(self.module.verify_main_ci([{'workflow_runs': runs}], SHA), 5)
 
     def test_stale_foreign_pr_failed_or_incomplete_ci_cannot_authorize(self):
         for changes in ({'head_sha': 'b'*40}, {'event': 'pull_request'},
@@ -84,10 +91,20 @@ class PublisherTests(unittest.TestCase):
                         {'head_repository': {'full_name': 'other/FactsPDF'}},
                         {'status': 'in_progress', 'conclusion': None}, {'conclusion': 'failure'}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
-                self.module.verify_main_ci([{'workflow_runs': [self.run_record(**changes)]}], SHA)
+                self.module.verify_main_ci([{'workflow_runs': [self.run_record(**changes), self.macos_record()]}], SHA)
+
+    def test_missing_partial_failed_or_pending_macos_run_cannot_authorize(self):
+        ci = self.run_record()
+        cases = {'missing': [], 'partial push run': [self.macos_record(event='push')],
+                 'old source': [self.macos_record(head_sha='b'*40)],
+                 'pending': [self.macos_record(status='in_progress', conclusion=None)],
+                 'newer failure': [self.macos_record(), self.macos_record(id=8, conclusion='failure')]}
+        for name, runs in cases.items():
+            with self.subTest(name), self.assertRaisesRegex(ValueError, 'macOS'):
+                self.module.verify_main_ci([{'workflow_runs': [ci, *runs]}], SHA)
 
     def test_newer_failed_ci_is_not_masked_by_old_success_or_pagination(self):
-        pages = [{'workflow_runs': [self.run_record()]},
+        pages = [{'workflow_runs': [self.run_record(), self.macos_record()]},
                  {'workflow_runs': [self.run_record(id=6, conclusion='failure')]}]
         with self.assertRaises(ValueError):
             self.module.verify_main_ci(pages, SHA)

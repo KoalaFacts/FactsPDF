@@ -9,6 +9,7 @@ namespace FactsPDF.Tests;
 // renders, and must leave the reader's own error codes alone where it cannot mirror the reader.
 [TestFixture]
 [NonParallelizable]
+[PlatformSensitive]
 public sealed class EarlyDepthLimitTests
 {
     private static string Repeat(string unit, int count) => new StringBuilder(unit.Length * count).Insert(0, unit, count).ToString();

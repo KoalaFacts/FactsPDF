@@ -40,7 +40,7 @@ permissions:
   contents: read
 concurrency:
   group: factspdf-native-aot-matrix-${{ github.ref }}
-  # A push to main never cancels the run before it: osx-x64 only runs there.
+  # A push to main never cancels the run before it: osx-arm64 only runs there.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   native-aot:
@@ -49,9 +49,10 @@ jobs:
       fail-fast: false
       matrix:
         rid: [osx-arm64, osx-x64, linux-arm64, win-arm64]
-        # osx-arm64 is the one macOS job on pull requests; osx-x64 runs on main and on demand.
+        # osx-x64 is the one macOS job on pull requests: GitHub often has no arm64 macOS runner and
+        # cancels the job after 25 to 50 minutes. osx-arm64 runs on main and on demand.
         exclude:
-          - rid: ${{ github.event_name == 'pull_request' && 'osx-x64' || 'none' }}
+          - rid: ${{ github.event_name == 'pull_request' && 'osx-arm64' || 'none' }}
     # macos-13 (the last Intel image under that name) is retired; macos-15-intel is the Intel runner GitHub offers.
     runs-on: >-
       ${{ fromJSON('{
@@ -157,6 +158,13 @@ jobs:
           if [ -n "${FACTSPDF_MSYS2_BIN:-}" ]; then export PATH="$(cygpath -u "$FACTSPDF_MSYS2_BIN"):$PATH"; fi
           python -m unittest discover -s scripts -p test_native_feature_paths.py -v
           python scripts/verify_native_feature_paths.py --executable artifacts/native/$EXE --output artifacts/native-feature-evidence
+      - name: Run the platform-sensitive tests (macOS, and arm64 on Linux)
+        # Reuses these jobs' runners instead of queueing for more. net10.0 is what the CLI targets,
+        # so the library is already built. macos-tests.yml covers macOS arm64 and the other targets on main.
+        if: (matrix.rid == 'osx-x64' || matrix.rid == 'linux-arm64') && github.event_name == 'pull_request'
+        run: >-
+          dotnet test tests/FactsPDF.Tests -c Release -f net10.0 -p:RunAnalyzers=false
+          --filter "TestCategory=PlatformSensitive|TestCategory=CompressedBytesPin" --logger "console;verbosity=normal"
       - name: Retain Native AOT acceptance evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

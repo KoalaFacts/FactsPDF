@@ -1,0 +1,73 @@
+name: FactsPDF macOS tests
+# Hosted macOS runners are few and queue for up to 25 minutes, and Linux and Windows run the
+# whole suite on every target for every change (ci.yml), so macOS runs less, less often:
+# - pull requests that change the engine: the [PlatformSensitive] tests, in the osx-x64 job of the Native AOT matrix;
+# - pushes to main that can change the result: everything on net11.0, [PlatformSensitive] on the rest;
+# - weekly and by hand: everything on every target. nuget_publish.py requires such a run to publish.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'shared/**'
+      - 'tests/FactsPDF.Tests/**'
+      - 'tests/fixtures/**'
+      - 'examples/**'
+      - 'probes/browser-wasm/ProbeConversion.cs'
+      - 'scripts/node_cli_process.ts'
+      - 'scripts/test_node_cli_process.ts'
+      - 'FactsPDF.slnx'
+      - 'global.json'
+      - 'Directory.Build.props'
+      - '.editorconfig'
+      - '.github/workflows/macos-tests.yml'
+  schedule:
+    - cron: '17 14 * * 6' # Saturday 14:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # A push never cancels the run before it, and never replaces a waiting complete run.
+  group: factspdf-macos-tests-${{ github.event_name == 'push' && 'push' || 'complete' }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  tests:
+    name: tests (macos-15)
+    # macos-latest (macOS 26 arm64) hosted-runner acquisition repeatedly failed
+    # before any steps with 15-minute cancellations. macos-15 is a supported
+    # ARM64 macOS runner on a distinct OS-image pool.
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          # The same SDK and test runtimes as the tests job in ci.yml.
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.404
+            11.0.100
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify Node subprocess boundary without renderer dependencies
+        run: node --test scripts/test_node_cli_process.ts
+      # ci.yml enforces the analyzers; skipping them here only shortens the build.
+      - name: Build
+        run: dotnet build FactsPDF.slnx -c Release -p:RunAnalyzers=false
+      # One target framework at a time keeps the timing-bounded cancellation tests off a shared CPU.
+      - name: Everything on every target
+        if: github.event_name != 'push'
+        run: dotnet test FactsPDF.slnx -c Release --no-build -p:TestTfmsInParallel=false --logger "console;verbosity=normal"
+      - name: Everything on net11.0
+        if: github.event_name == 'push'
+        run: dotnet test tests/FactsPDF.Tests -c Release --no-build -f net11.0 --logger "console;verbosity=normal"
+      - name: Platform-sensitive tests on the older targets
+        if: github.event_name == 'push' && !cancelled()
+        run: |
+          for target in net8.0 net9.0 net10.0; do
+            dotnet test tests/FactsPDF.Tests -c Release --no-build -f "$target" --filter "TestCategory=PlatformSensitive|TestCategory=CompressedBytesPin" --logger "console;verbosity=normal"
+          done

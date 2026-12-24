@@ -3,29 +3,21 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Runs every job, macOS included, on a branch that needs it before merging.
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: factspdf-${{ github.ref }}
-  # A push to main never cancels the run before it: macOS tests only run there.
+  # A push to main never cancels the run before it.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   tests:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
-        # Hosted macOS runners are few and queue for up to 25 minutes, so pull requests skip
-        # them; every push to main runs the full suite there.
-        exclude:
-          - os: ${{ github.event_name == 'pull_request' && 'macos-15' || 'none' }}
+        # macos-tests.yml runs the same suite on macOS.
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    # macos-latest (macOS 26 arm64) hosted-runner acquisition repeatedly failed
-    # before any steps with 15-minute cancellations. macos-15 is a supported
-    # ARM64 macOS runner on a distinct OS-image pool; full tests stay required.
-    timeout-minutes: ${{ matrix.os == 'macos-15' && 30 || 15 }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

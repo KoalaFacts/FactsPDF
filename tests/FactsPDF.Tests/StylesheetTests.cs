@@ -5,6 +5,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class StylesheetTests
 {
     private static readonly Rgb Red = new(1, 0, 0), Blue = new(0, 0, 1), Black = new(0, 0, 0);

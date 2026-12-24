@@ -5,6 +5,7 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
+[PlatformSensitive]
 public sealed class PageNumberTests
 {
     private static readonly PdfOptions Page = new() { PageWidth = 240, PageHeight = 120, Margin = 20 };

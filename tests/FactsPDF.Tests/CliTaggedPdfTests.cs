@@ -5,6 +5,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class CliTaggedPdfTests
 {
     private const string Page = "<html lang=\"en\"><head><title>Quarterly report</title></head><body><p>Invoice A</p></body></html>";
