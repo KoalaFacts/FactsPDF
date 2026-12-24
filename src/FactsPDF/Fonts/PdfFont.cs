@@ -182,12 +182,14 @@ public sealed class PdfFont
         if (typographic)
         { ascent = S16(os2, 68); descent = S16(os2, 70); lineGap = S16(os2, 72); }
         Need(ascent > 0 && descent <= 0, "Invalid vertical font metrics.");
+        // macOS reads hhea even under USE_TYPO_METRICS; a font that leaves it unusable keeps the values above.
+        if (hheaAscent1000 <= 0) (hheaAscent1000, hheaDescent1000, hheaLineGap1000) = (ascent * scale, descent * scale, Math.Max(0, lineGap) * scale);
         Ascent1000 = ascent * scale; Descent1000 = descent * scale; LineGap1000 = Math.Max(0, lineGap) * scale;
         (winAscent1000, winDescent1000, winLineGap1000) = (Ascent1000, Descent1000, LineGap1000);
         // Without USE_TYPO_METRICS, DirectWrite takes the OS/2 Windows ascent and descent, and keeps of the hhea
-        // line gap what makes the line as tall as hhea's. A font that leaves them zero keeps hhea's.
+        // line gap what makes the line as tall as hhea's. A font that leaves both zero keeps hhea's.
         int windowsAscent = os2.Length >= 78 ? U16(os2, 74) : 0, windowsDescent = os2.Length >= 78 ? U16(os2, 76) : 0;
-        if (!typographic && windowsAscent > 0)
+        if (!typographic && (windowsAscent | windowsDescent) != 0)
         {
             var gap = Math.Max(0, lineGap) + ascent - descent - windowsAscent - windowsDescent;
             (winAscent1000, winDescent1000, winLineGap1000) = (windowsAscent * scale, -windowsDescent * scale, Math.Max(0, gap) * scale);
