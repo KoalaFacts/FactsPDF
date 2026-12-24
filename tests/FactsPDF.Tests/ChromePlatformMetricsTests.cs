@@ -85,6 +85,7 @@ public sealed class ChromePlatformMetricsTests
     [TestCase("<style>p::first-line{background:#cde}</style><p style='opacity:.5;text-decoration:underline line-through overline'>A</p>", TestName = "PlatformHeightAppliesUnderOpacity")]
     [TestCase("<p style='color:transparent;text-decoration:line-through overline #000'>A</p>", TestName = "PlatformHeightPlacesDecorationsOfTransparentText")]
     [TestCase("<p style='opacity:.5;color:transparent;text-decoration:line-through overline #000'>A</p>", TestName = "PlatformHeightPlacesDecorationsOfTransparentTextUnderOpacity")]
+    [TestCase("<p style='text-emphasis:dot'>A</p>", TestName = "PlatformHeightPlacesEmphasisMarks")]
     public void PaintsThePlatformHeight(string html)
     {
         var probe = Probe();
