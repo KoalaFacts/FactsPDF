@@ -2,6 +2,7 @@ name: FactsPDF Can I Render cases against Chromium on Windows and macOS
 # compat-render.yml compares with Chromium on Linux. Chrome lays text out from other font tables on
 # Windows and macOS, so the same cases run there too, with the engine asked to match that platform.
 on:
+  pull_request:
   push:
     branches: [main, feat/platform-compat-checker]
   workflow_dispatch:
@@ -16,7 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15-intel]
+        # macOS runners queue for long, so pull requests wait for Windows only.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-2025"]' || '["windows-2025","macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
