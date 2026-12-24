@@ -68,12 +68,12 @@ public sealed class ChromePlatformMetricsTests
     [TestCase("<p>A</p>", TestName = "PlatformHeightPlacesText")]
     [TestCase("<ul><li>A</li></ul>", TestName = "PlatformHeightPlacesAListMarker")]
     [TestCase("<p style='line-height:60px'>A</p>", TestName = "PlatformHeightPlacesTextInAFixedLine")]
-    [TestCase("<p><span style='background:#cde'>A</span></p>", TestName = "PlatformHeightSizesATextBackground")]
+    [TestCase("<style>p::first-line{background:#cde}</style><p>A</p>", TestName = "PlatformHeightSizesAFirstLineBackground")]
     [TestCase("<p><span style='background:#cde;border:2px solid #000;padding:3px'>A</span></p>", TestName = "PlatformHeightSizesAnInlineBox")]
     [TestCase("<p style='text-decoration:underline line-through overline'>A</p>", TestName = "PlatformHeightPlacesDecorations")]
     [TestCase("<div style='height:2lh;background:#cde'></div><p>A</p>", TestName = "PlatformHeightSizesTheLhUnit")]
     [TestCase("<p><input value='A' style='font:40px M'></p>", TestName = "PlatformHeightSizesAFormControl")]
-    [TestCase("<p><b>A</b></p><p><i>A</i></p>", TestName = "PlatformHeightReachesSyntheticFaces")]
+    [TestCase("<p style='font-weight:bold'>A</p><p style='font-style:italic'>A</p>", TestName = "PlatformHeightReachesSyntheticFaces")]
     public void PaintsThePlatformHeight(string html)
     {
         var probe = Probe();
