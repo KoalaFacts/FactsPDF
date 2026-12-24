@@ -6,6 +6,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class CliBuildIdentityTests
 {
     private static (int Exit, string Output, string Error, long InputPosition) Run(

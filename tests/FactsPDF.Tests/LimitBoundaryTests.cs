@@ -9,6 +9,7 @@ namespace FactsPDF.Tests;
 // input far beyond the limit with bounded time and memory.
 [TestFixture]
 [NonParallelizable]
+[PlatformSensitive]
 public sealed class LimitBoundaryTests
 {
     private static readonly byte[] FontBytes = FontFixture.Create();

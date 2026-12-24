@@ -75,7 +75,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/actions/runs?branch=main&event=push&head_sha=${SOURCE_SHA}&per_page=100" > "$RUNNER_TEMP/nuget-main-ci.json"
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/actions/runs?branch=main&head_sha=${SOURCE_SHA}&per_page=100" > "$RUNNER_TEMP/nuget-main-ci.json"
           python3 scripts/nuget_publish.py gate-ci --runs "$RUNNER_TEMP/nuget-main-ci.json" --source "$SOURCE_SHA"
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:

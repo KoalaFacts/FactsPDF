@@ -5,6 +5,7 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
+[PlatformSensitive]
 public sealed class ImageEntryTests
 {
     private string directory = null!;

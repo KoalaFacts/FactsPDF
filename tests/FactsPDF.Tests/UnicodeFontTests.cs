@@ -7,6 +7,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class UnicodeFontTests
 {
     private static PdfFont Font(bool format12 = true, bool latinOnly = false, ushort fsType = 0, bool ranged4 = false)

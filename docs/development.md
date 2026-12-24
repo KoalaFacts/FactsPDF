@@ -27,9 +27,18 @@ allocation budgets marked `[AllocationBudget]` (category `AllocationBudget`, tun
 runtime and only ever lowered) are skipped on `net8.0` and `net9.0`. They also run, and pass unchanged, on
 `net11.0`, whose zlib currently writes the same bytes as .NET 10's; every other test runs on all four. The bounded-cost checks of the resource limits run everywhere.
 
-The `tests` CI job runs the suite on all four targets on Linux and Windows for every pull request, and on macOS
-as well for every push to `main`. To run the macOS tests on a branch before merging, start the workflow by hand:
-`gh workflow run ci.yml --ref <branch>`. The `dotnet-11` job
+The `tests` CI job runs the suite on all four targets on Linux and Windows for every pull request. The
+whole suite adds little on macOS, so tests that can depend on the system or processor are marked `[PlatformSensitive]`
+and macOS runs those most often. Mark a new test class with it when it covers files, paths, line endings, the CLI, culture
+data, `Math.Sin`-style functions or deep nesting:
+
+| When | macOS runs |
+| --- | --- |
+| Pull request that changes the engine or the examples | platform-sensitive tests on `net10.0`, in the `osx-x64` Native AOT job; the `linux-arm64` job runs them too, for arm64 |
+| Push to `main` that changes the engine, its tests or their inputs | everything on `net11.0`, platform-sensitive tests on `net8.0`, `net9.0` and `net10.0` |
+| Weekly, or `gh workflow run macos-tests.yml --ref <branch>` | everything on all four targets |
+
+Publishing to NuGet requires a successful complete run (the last row) on the exact commit. The `dotnet-11` job
 covers what ships around it on the .NET 11 GA SDK (11.0.100): an isolated `net11.0` consumer must get and
 run the package's own `net11.0` asset (`verify_first_use.py --consumer-tfm net11.0 --probe-sdk 11.0.100 --probe-runtime 11.0.0`),
 and the CLI published for `net11.0` (`-p:TargetFrameworks=net11.0 -f net11.0`, managed and Native AOT) must
@@ -386,7 +395,7 @@ python scripts/verify_native_aot.py --executable artifacts/windows-native/FactsP
 
 The check requires a real Windows x64 host. It inspects both pages of the existing ASCII sample through Poppler, verifies repeat bytes, rejects an actual reordered PDF, and tests the exact unsupported-script diagnostic with exit 3, empty stdout and preservation of existing/absent targets. Successful conversion after failure must replace the preserved sentinel with the original successful PDF bytes. The job retains publish/tool versions, command logs, hashes, PDFs and page previews, and emits a small result summary without embedding PDF bytes. A Linux test run is not Windows execution evidence; the corresponding Windows CI job must pass on the commit being evaluated.
 
-The same verifier is RID-aware (`--rid`, default the host): it checks the executable header for the target (PE32+ AMD64/ARM64, ELF64 x86-64/AArch64, thin 64-bit Mach-O x86_64/arm64), refuses to run on a host that is not that OS and architecture, stages only the executable and runs the identical two-page, diagnostic, preservation and recovery checks. The [`native-aot-platform-matrix` workflow](../.github/workflows/native-aot-platform-matrix.yml) publishes `-r <rid> -p:PublishAot=true` and runs that verifier plus `verify_native_feature_paths.py` natively on `osx-arm64` (`macos-15`), `osx-x64` (`macos-15-intel`; `macos-13` is retired), `linux-arm64` (`ubuntu-24.04-arm`) and `win-arm64` (`windows-11-arm`, Poppler/qpdf from the signed MSYS2 CLANGARM64 repository). Pull requests skip `osx-x64`; it runs on pushes to `main` and by hand (`gh workflow run native-aot-platform-matrix.yml --ref <branch>`), with Poppler and qpdf from conda-forge because Homebrew has no Intel binaries. Linux x64 and Windows x64 stay in `ci.yml`. It runs only for changes under `src/`, `shared/`, `examples/`, the verifier scripts or the workflow, uses no secrets or extra permissions and never publishes a release. Locally, on a matching host:
+The same verifier is RID-aware (`--rid`, default the host): it checks the executable header for the target (PE32+ AMD64/ARM64, ELF64 x86-64/AArch64, thin 64-bit Mach-O x86_64/arm64), refuses to run on a host that is not that OS and architecture, stages only the executable and runs the identical two-page, diagnostic, preservation and recovery checks. The [`native-aot-platform-matrix` workflow](../.github/workflows/native-aot-platform-matrix.yml) publishes `-r <rid> -p:PublishAot=true` and runs that verifier plus `verify_native_feature_paths.py` natively on `osx-arm64` (`macos-15`), `osx-x64` (`macos-15-intel`; `macos-13` is retired), `linux-arm64` (`ubuntu-24.04-arm`) and `win-arm64` (`windows-11-arm`, Poppler/qpdf from the signed MSYS2 CLANGARM64 repository). Pull requests skip `osx-arm64`, because GitHub often has no arm64 macOS runner; it runs on pushes to `main` and by hand (`gh workflow run native-aot-platform-matrix.yml --ref <branch>`). `osx-x64` takes Poppler and qpdf from conda-forge because Homebrew has no Intel binaries. Linux x64 and Windows x64 stay in `ci.yml`. It runs only for changes under `src/`, `shared/`, `examples/`, the verifier scripts or the workflow, uses no secrets or extra permissions and never publishes a release. Locally, on a matching host:
 
 ```sh
 dotnet publish src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release -r osx-arm64 -p:PublishAot=true -o artifacts/native

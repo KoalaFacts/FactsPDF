@@ -12,6 +12,7 @@ namespace FactsPDF.Tests;
 // the case seed so the exact input can be regenerated. A longer, unbounded run of the same mutators found the PNG preset-dictionary
 // crash covered in PngValidationTests.
 [TestFixture]
+[PlatformSensitive]
 public sealed class RobustnessFuzzTests
 {
     private const int Seed = 20261105;

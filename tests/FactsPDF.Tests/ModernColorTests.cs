@@ -9,6 +9,7 @@ namespace FactsPDF.Tests;
 /// colour operands of Chrome's PDF for the same declarations, rounded to a byte.
 /// </summary>
 [TestFixture]
+[PlatformSensitive]
 public sealed class ModernColorTests
 {
     private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };

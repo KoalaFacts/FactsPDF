@@ -5,6 +5,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class PageFurnitureJsonTests
 {
     private string directory = null!;

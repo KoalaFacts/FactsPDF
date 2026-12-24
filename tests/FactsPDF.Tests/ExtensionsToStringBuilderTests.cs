@@ -5,6 +5,7 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 [TestFixture]
+[PlatformSensitive]
 public sealed class ExtensionsToStringBuilderTests
 {
     private static readonly double[] Values =
