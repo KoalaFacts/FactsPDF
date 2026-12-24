@@ -28,6 +28,7 @@ public sealed class CssTextStrokeTests
     [TestCase("-webkit-text-stroke-width:2px", 1.5, "#000000")]
     [TestCase("color:#0000ff;-webkit-text-stroke-width:2px", 1.5, "#0000ff")]
     [TestCase("-webkit-text-stroke-width:calc(8px + 4px)", 9, "#000000")]
+    [TestCase("-webkit-text-stroke-width:0.25em", 3, "#000000")]
     public void StrokePaintsTheOutline(string declaration, double width, string colour)
     {
         var plain = PaintedContent.Texts(Pdf(Target(""))).Single();
@@ -41,6 +42,25 @@ public sealed class CssTextStrokeTests
         var fill = PaintedContent.Texts(Pdf(Ab(""), embedded)).Single() with { Ink = plain.Ink };
         Assert.That(PaintedContent.Texts(Pdf(Ab(declaration), embedded)),
             Is.EqualTo(new[] { fill, fill with { Ink = null, Outline = colour, OutlineWidth = width } }));
+    }
+
+    // Chrome's keywords follow the font size of the element that declares them; children inherit the width.
+    [TestCase("thin", 0.5)]
+    [TestCase("medium", 1.5)]
+    [TestCase("thick", 2.5)]
+    public void KeywordsScaleWithTheFontSize(string keyword, double width)
+    {
+        var texts = PaintedContent.Texts(Pdf($"<div style='font-size:24pt;-webkit-text-stroke:{keyword}'>A<span style='font-size:12pt'>B</span></div>"));
+        Assert.That(texts.Select(t => (t.Size, t.OutlineWidth)), Is.EqualTo(new[] { (24d, width), (12d, width) }));
+    }
+
+    [Test]
+    public void EmbeddedStrokedTextClosesEveryTextObjectOnce()
+    {
+        var options = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20, Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
+        var words = System.Text.Encoding.Latin1.GetString(Pdf("<div style='-webkit-text-stroke:1pt'>AB</div>", options)).Split([' ', '\n']);
+        Assert.That(words.Count(w => w == "BT"), Is.EqualTo(2));
+        Assert.That(words.Count(w => w == "ET"), Is.EqualTo(2));
     }
 
     [TestCase("-webkit-text-stroke-color:#c02040")]

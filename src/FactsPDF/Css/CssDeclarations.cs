@@ -283,6 +283,12 @@ internal static class CssDeclarations
             }
             if (property == CssProperty.WebkitTextStrokeWidth)
             {
+                // Chrome's keywords follow the element's font size: 1/48, 3/48 and 5/48 of an em.
+                if (declaration.Value is "thin" or "medium" or "thick")
+                {
+                    style.TextStrokeWidth = style.FontSize * (declaration.Value == "thin" ? 1 : declaration.Value == "medium" ? 3 : 5) / 48;
+                    return style;
+                }
                 if (!CssBoxValues.TryLength(declaration.Value, out var strokeWidth, out _, rootFontSize,
                         allowRem: true, elementFontSize: style.FontSize, allowEm: true)
                     || strokeWidth.IsPercent || !double.IsFinite(strokeWidth.Value) || strokeWidth.Value < 0 || strokeWidth.Value > 14_400)

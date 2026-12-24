@@ -451,7 +451,7 @@ internal static class UnicodePdfSerializer
                             content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
                                 .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
                             AppendShowText(content, run, use);
-                            content.Append("ET Q\n");
+                            content.Append("Q\n");
                         }
                         AppendEmphasis(content, run, use, ref alpha);
                         if (marks is not null && PdfPaintSerializer.HasTextDecoration(run)) marks.Artifact(content);
@@ -601,7 +601,7 @@ internal static class UnicodePdfSerializer
                 content.Append(fakeItalic ? "1 0 0.25 1 " : "1 0 0 1 ")
                     .AppendInvariant(run.X, Number).Append(' ').AppendInvariant(run.Baseline, Number).Append(" Tm ");
                 AppendShowText(content, run, use);
-                content.Append("ET Q\n");
+                content.Append("Q\n");
             }
             AppendEmphasis(content, run, use, ref alpha);
             PdfPaintSerializer.AppendTextDecoration(content, run, o.ChromePlatform, o.MaxOutputBytes, ref alpha);

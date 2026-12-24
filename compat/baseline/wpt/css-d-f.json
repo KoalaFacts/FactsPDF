@@ -5944,7 +5944,7 @@
       "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-small-caps-not-applied.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-fonts/font-synthesis-small-caps.html": {
       "outcome": "differs"
@@ -6552,12 +6552,10 @@
       "message": "@font-face size-adjust supports only 100%: the renderer does not scale a face's glyphs."
     },
     "wpt/css/css-fonts/small-caps-letter-spacing-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-fonts/small-caps-letter-spacing-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1305",
-      "message": "U+FB03 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+      "outcome": "same"
     },
     "wpt/css/css-fonts/standard-font-family-10.html": {
       "outcome": "same"

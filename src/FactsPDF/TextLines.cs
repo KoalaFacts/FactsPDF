@@ -72,6 +72,21 @@ internal static class TextLines
         double FirstLineIndent = 0, TextAlignment? AlignmentOverride = null, List<InlineAtom>? Atoms = null,
         List<InlineFragment>? Fragments = null);
 
+    // A mark reaches 1.3 times the font size above the baseline, in whole CSS pixels (measured in Chrome's
+    // printed PDF for 12 to 32px text; within a pixel for Arial, Verdana and Georgia).
+    private const double EmphasisReach = 1.3;
+
+    /// <summary>How far the emphasis marks of a line rise above its line box, in points; not positive when they fit.</summary>
+    internal static double EmphasisOverflow(in Line line)
+    {
+        var reach = 0d;
+        foreach (var glyph in line.Glyphs)
+            if (glyph.Kind == GlyphKind.Text && glyph.Scalar != 32 && glyph.Style.Emphasis?.Mark is not null)
+                reach = Math.Max(reach, glyph.Style.FontSize);
+        return reach == 0 ? 0
+            : Math.Round(reach * PixelsPerPoint * EmphasisReach, MidpointRounding.AwayFromZero) / PixelsPerPoint - line.Ascent;
+    }
+
     /// <summary>
     /// The used box of an inline img or svg in a line whose containing block is
     /// <paramref name="containingWidth"/> wide; NaN measures it for automatic table layout, where a
@@ -269,8 +284,10 @@ internal static class TextLines
             if (first.Style.TextShadows is { Length: > 0 } textShadows)
             {
                 // Shadows paint behind the glyphs at their offset; CSS y grows downward while PDF baselines grow upward.
-                foreach (var shadow in textShadows)
+                // The first shadow of the list lies on top, so the last one is painted first.
+                for (var layer = textShadows.Length - 1; layer >= 0; layer--)
                 {
+                    var shadow = textShadows[layer];
                     var shadowStyle = first.Style with
                     {
                         Color = shadow.Color, TextFillColor = null, Decoration = TextDecoration.None,
@@ -482,6 +499,9 @@ internal static class TextLines
         private double width;
         private int next;
         private bool firstLine;
+        // The paragraph has text-emphasis somewhere, and the space the last line left under its text.
+        private bool hasEmphasis;
+        private double roomBelow;
         private GlyphReader reader;
         private bool readerDone;
         // Kerning and ligatures (TextShaping), and whether the current line began at a safe break (one that
@@ -571,6 +591,9 @@ internal static class TextLines
             while (check.MoveNext()) { }
             Open(available);
             firstLine = true;
+            roomBelow = 0;
+            hasEmphasis = false;
+            foreach (var run in paragraph.Runs) hasEmphasis |= run.Style.Emphasis?.Mark is not null;
             firstIndent = paragraph.Style.FirstLineIndent.Resolve(available) + firstLineMarkerInset;
             if (!double.IsFinite(firstIndent)) firstIndent = 0;
         }
@@ -1085,8 +1108,6 @@ internal static class TextLines
             return NormalLineHeight(fonts[0], style.FontSize, options.ChromePlatform);
         }
 
-        private const double PixelsPerPoint = 4d / 3;
-
         // Blink's whole-pixel ascent, descent and line gap of a font at a size.
         private static FontVerticalMetrics PixelMetrics(PdfFont font, double fontSize, ChromePlatform platform) =>
             font.VerticalMetrics(platform, fontSize * PixelsPerPoint).Rounded();
@@ -1206,17 +1227,20 @@ internal static class TextLines
                 firstLine ? firstIndent : 0,
                 softWrapped ? null : paragraph.Style.LastLineAlignment, hasAtoms ? atoms : null,
                 hasBoxes ? fragments : null);
-            // Blink reserves emphasis-mark overhang between successive lines of one paragraph:
-            // each line after the first grows by 0.1005859375em of extra ascent, which moves its
-            // baseline and everything after it down without touching the first line.
-            if (!firstLine)
+            // Emphasis marks above a line may use the room under the text of the line before; what does not fit
+            // pushes the line down (Blink's annotation overflow). The caller does the same for the first line,
+            // whose room is the space above the paragraph.
+            if (!firstLine && EmphasisOverflow(line) - roomBelow is var emphasisExtra and > 0)
+                line = line with { Height = line.Height + emphasisExtra, Ascent = line.Ascent + emphasisExtra };
+            if (hasEmphasis)
+            {
+                var textDescent = 0d;
                 foreach (var glyph in current)
-                    if (glyph.Kind == GlyphKind.Text && glyph.Scalar != 32 && glyph.Style.Emphasis?.Mark is not null)
-                    {
-                        var emphasisExtra = glyph.Style.FontSize * 0.125;
-                        line = line with { Height = line.Height + emphasisExtra, Ascent = line.Ascent + emphasisExtra };
-                        break;
-                    }
+                    if (glyph.Kind == GlyphKind.Text)
+                        textDescent = Math.Max(textDescent, glyph.Font is null ? glyph.Style.FontSize * 0.2
+                            : PixelMetrics(glyph.Font, glyph.Style.FontSize, options.ChromePlatform).Descent / PixelsPerPoint);
+                roomBelow = Math.Max(0, descent - textDescent);
+            }
             // text-emphasis on an inline replaced element lowers its baseline box by half an em.
             foreach (var glyph in current)
                 if (glyph.IsAtom && paragraph.Runs[glyph.AtomRun] is InlineImageRun emphasisImage
@@ -1504,6 +1528,8 @@ internal static class TextLines
         return new(scalar, style, value.Font, value.Width, sourceOffset);
     }
 
+    internal const double PixelsPerPoint = 4d / 3;
+
     // Reads a paragraph's glyphs after HTML whitespace collapsing, line-break handling and
     // text-transform. A mutable value: the line wrapper keeps it as a field, so a pass costs no object.
     // containingWidth sizes inline images (NaN: automatic table layout, see AtomGeometry).
@@ -1526,6 +1552,11 @@ internal static class TextLines
         // The second and third scalars of a case mapping that expands (ß to SS), emitted after the first.
         private int expandedSecond, expandedThird;
         private TextRun? expandedRun;
+        private TextStyle? expandedStyle;
+        // The style of all but the last scalar when only the last one gets the letter spacing.
+        private TextStyle? expandedLead;
+        // The script of the last letter with small capitals: digits and spaces are shaped with the text around them.
+        private ShapingScript capsScript;
         // A glyph read right after a pending collapsed space; it is resolved on the next
         // MoveNext so font diagnostics keep their order relative to the space.
         private int queuedScalar = -1;
@@ -1535,6 +1566,51 @@ internal static class TextLines
         private Glyph? queuedAtom;
 
         internal Glyph Current { get; private set; }
+
+        // font-variant-caps: the font draws its own capitals when it has them (its smcp and related features).
+        // Otherwise Chrome synthesises them: capitals at 0.7 of the font size, rounded to whole CSS pixels.
+        // small-caps and petite-caps change lowercase letters only, all-* change everything and unicase
+        // everything except lowercase letters.
+        private TextStyle CapsStyle(TextRun run, ref int scalar, ref CaseMapped expansion)
+        {
+            var style = run.Style;
+            var letter = scalar;
+            CaseMapped Upper() => UnicodeCaseMapping.SmallCapital(letter, style.CaseLanguage, run.SourceOffset);
+            static int Lowered(int upper) => Rune.ToLowerInvariant(new Rune(upper)).Value;
+            var script = ShapingScripts.Of(scalar);
+            if (script != ShapingScript.Common) capsScript = script;
+            else if (capsScript == ShapingScript.Common) capsScript = ShapingScript.Latin;
+            // The first font with the letter decides; the letter itself may be missing where its capital is not.
+            PdfFont? font = null;
+            foreach (var candidate in FontRoles.Chain(options, FontRoles.Role(style), run.SourceOffset))
+                if (candidate.GlyphFor(scalar) != 0) { font = candidate; break; }
+            if (TextShaping.NativeCaps(font, style.FontVariantCaps, capsScript) is var native and not 0)
+            {
+                // Shaping keeps one glyph per letter, so the letters are split here instead: ß is read as ss.
+                if (TextShaping.CapsSplit(font!, native, capsScript, scalar)
+                    && Upper() is { Second: not 0 } parts && expansion.Second == 0)
+                {
+                    expansion = new(Lowered(parts.First), Lowered(parts.Second), parts.Third == 0 ? 0 : Lowered(parts.Third));
+                    scalar = expansion.First;
+                }
+                return style with { Shaping = (byte)(style.Shaping | native) };
+            }
+            var lower = Rune.IsLower(new Rune(scalar));
+            var all = style.FontVariantCaps is FontVariantCaps.AllSmallCaps or FontVariantCaps.AllPetiteCaps;
+            if (style.FontVariantCaps == FontVariantCaps.Unicase ? lower : !lower && !all) return style;
+            if (lower)
+            {
+                // The full mapping, so ß becomes SS.
+                var upper = Upper();
+                if (expansion.Second == 0) expansion = upper;
+                scalar = upper.First;
+            }
+            return style with
+            {
+                FontSize = Math.Round(style.FontSize * PixelsPerPoint * 0.7, MidpointRounding.AwayFromZero) / PixelsPerPoint,
+                Shaping = all && lower && font?.Layout is not null ? (byte)(style.Shaping | TextShaping.FromLowercase) : style.Shaping
+            };
+        }
 
         internal bool MoveNext()
         {
@@ -1554,10 +1630,10 @@ internal static class TextLines
             }
             if (expandedSecond != 0)
             {
-                Current = Resolve(expandedSecond, expandedRun!.Style, expandedRun.SourceOffset, options, resolved);
+                Current = Resolve(expandedSecond, expandedThird != 0 && expandedLead is not null ? expandedLead : expandedStyle!, expandedRun!.SourceOffset, options, resolved);
                 afterText = true;
                 expandedSecond = expandedThird; expandedThird = 0;
-                if (expandedSecond == 0) expandedRun = null;
+                if (expandedSecond == 0) { expandedRun = null; expandedStyle = expandedLead = null; }
                 return true;
             }
             var runs = paragraph.Runs;
@@ -1664,40 +1740,15 @@ internal static class TextLines
                             run.Text, textIndex - consumed, textIndex, run.SourceOffset);
                         scalar = expansion.First;
                     }
-                    // font-variant-caps: Chrome synthesises small capitals at 11/16 of the element's font
-                    // size. Small/petite caps scale lowercase letters only; all-* scale the whole run;
-                    // unicase scales uppercase letters only.
                     var glyphStyle = run.Style;
-                    switch (run.Style.FontVariantCaps)
+                    TextStyle? leadingStyle = null;
+                    if (run.Style.FontVariantCaps is not (FontVariantCaps.Normal or FontVariantCaps.TitlingCaps))
                     {
-                        case FontVariantCaps.AllSmallCaps or FontVariantCaps.AllPetiteCaps:
-                            glyphStyle = run.Style with
-                            {
-                                FontSize = run.Style.FontSize * 0.6875,
-                                Shaping = (byte)(run.Style.Shaping | TextShaping.NoKerning)
-                            };
-                            if (Rune.IsLetter(new Rune(scalar))) scalar = Rune.ToUpperInvariant(new Rune(scalar)).Value;
-                            break;
-                        case FontVariantCaps.SmallCaps or FontVariantCaps.PetiteCaps:
-                            if (Rune.IsLower(new Rune(scalar)))
-                            {
-                                scalar = Rune.ToUpperInvariant(new Rune(scalar)).Value;
-                                glyphStyle = run.Style with
-                                {
-                                    FontSize = run.Style.FontSize * 0.6875,
-                                    Shaping = (byte)(run.Style.Shaping | TextShaping.NoKerning)
-                                };
-                            }
-                            break;
-                        case FontVariantCaps.Unicase:
-                            // Chrome scales everything except lowercase letters (spaces included).
-                            if (!Rune.IsLower(new Rune(scalar)))
-                                glyphStyle = run.Style with
-                                {
-                                    FontSize = run.Style.FontSize * 0.6875,
-                                    Shaping = (byte)(run.Style.Shaping | TextShaping.NoKerning)
-                                };
-                            break;
+                        var transformed = expansion.Second != 0;
+                        glyphStyle = CapsStyle(run, ref scalar, ref expansion);
+                        // One letter drawn as several small capitals gets its letter spacing once, after the last.
+                        if (!transformed && expansion.Second != 0 && glyphStyle.LetterSpacing != 0)
+                            leadingStyle = glyphStyle with { LetterSpacing = 0 };
                     }
                     if (scalar <= 127 && HtmlTokens.Space((char)scalar))
                     {
@@ -1722,15 +1773,16 @@ internal static class TextLines
                         if (expansion.Second != 0)
                         {
                             expandedSecond = expansion.Second; expandedThird = expansion.Third; expandedRun = run;
+                            expandedStyle = glyphStyle; expandedLead = leadingStyle;
                         }
                         if (pendingSpace.HasValue)
                         {
                             Current = pendingSpace.Value;
                             pendingSpace = null;
-                            queuedScalar = scalar; queuedRun = run; queuedStyle = glyphStyle;
+                            queuedScalar = scalar; queuedRun = run; queuedStyle = leadingStyle ?? glyphStyle;
                             return true;
                         }
-                        Current = Resolve(scalar, glyphStyle, run.SourceOffset, options, resolved);
+                        Current = Resolve(scalar, leadingStyle ?? glyphStyle, run.SourceOffset, options, resolved);
                         afterText = true;
                         return true;
                     }
