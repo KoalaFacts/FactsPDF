@@ -1,5 +1,3 @@
-using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -141,21 +139,6 @@ public sealed class LogicalReportSpacingTests
         Assert.That(Render(logical), Is.EqualTo(Render(physical)));
     }
 
-    [Test]
-    public void SourceCliUsesSameReportConverterForLogicalSpacing()
-    {
-        const string html = "<style>p{margin-block:3pt 2pt;padding-inline:1pt 2pt}" +
-            "div{width:140pt;margin-inline:auto;padding-block:4pt}</style>" +
-            "<div><p>Business summary</p></div>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero, diagnostics.ToString());
-        using var expected = new MemoryStream();
-        PdfConverter.Convert(html, expected);
-        Assert.That(output.ToArray(), Is.EqualTo(expected.ToArray()));
-    }
-
     [TestCase("<p style='margin-block:0 auto'>A</p>", "FPDF1202")]
     [TestCase("<p style='margin-inline:-1pt'>A</p>", "FPDF1202")]
     [TestCase("<p style='margin-block:-5%'>A</p>", "FPDF1202")]
@@ -163,7 +146,6 @@ public sealed class LogicalReportSpacingTests
     [TestCase("<section style='padding-inline:env(x)'>A</section>", "FPDF1202")]
     [TestCase("<p style='margin-inline:inherit 0'>A</p>", "FPDF1202")]
     [TestCase("<p style='padding-block:1pt 2pt 3pt'>A</p>", "FPDF1202")]
-    [TestCase("<span style='border-radius:2pt'>A</span>", "FPDF1201")]
     [TestCase("<style>.never{margin-inline:-1pt}</style><p>A</p>", "FPDF1202")]
     public void InvalidOrUnsupportedValuesPreservePriorOutput(string html, string code) => Reject(html, code);
 

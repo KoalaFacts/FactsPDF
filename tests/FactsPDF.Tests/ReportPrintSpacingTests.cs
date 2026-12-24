@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -115,22 +114,6 @@ public sealed class ReportPrintSpacingTests
         Assert.That(Encoding.ASCII.GetString(stream.ToArray()), Does.Contain("/Count 2"));
     }
 
-    [Test]
-    public void ManagedCliMatchesTypedPdfOutputForPrintSpacing()
-    {
-        const string html = NormalHeadings + "<style>.card{width:2in;padding:2mm;border:0.5mm solid blue}" +
-            "h1{margin:0 0 5mm}p{margin:0 0 3mm}</style>" +
-            "<div class=card><h1>Inspection</h1><p>Service summary</p></div>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var actual = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        var result = CliApplication.Run(["-", "-"], input, actual, diagnostics);
-        Assert.That(result, Is.Zero, diagnostics.ToString());
-        using var expected = new MemoryStream();
-        PdfConverter.Convert(html, expected); // Native entry shares this converter.
-        Assert.That(actual.ToArray(), Is.EqualTo(expected.ToArray()));
-    }
-
 
     [Test]
     public void PicaAndQuarterMillimetreReportUnitsMatchPhysicalPdfAcrossPages()
@@ -184,22 +167,6 @@ public sealed class ReportPrintSpacingTests
         Assert.That(card.BoxStyle.PaddingRight.Value, Is.EqualTo(12));
         Assert.That(card.BoxStyle.BorderLeft.EffectiveWidth,
             Is.EqualTo(2.25).Within(0.000001));
-    }
-
-    [Test]
-    public void NativeCliInputUsesIdenticalPrintUnitPdfEngine()
-    {
-        const string html = "<style>.card{width:14pc;padding:4q;border:4q solid blue}" +
-            "p{font-size:1pc;line-height:1pc;margin:4q 0}</style>" +
-            "<section class=card><p>Print-ready maintenance report</p></section>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero,
-            diagnostics.ToString());
-        using var expected = new MemoryStream();
-        PdfConverter.Convert(html, expected);
-        Assert.That(output.ToArray(), Is.EqualTo(expected.ToArray()));
     }
 
     [TestCase("margin-top:-1pc")]

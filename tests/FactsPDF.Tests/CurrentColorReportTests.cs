@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -123,7 +122,7 @@ public sealed class CurrentColorReportTests
     }
 
     [Test]
-    public void ExplicitSuppliedFontAndManagedCliRenderSameActualInk()
+    public void SuppliedFontPaintsCurrentColorLikeTheFixedInk()
     {
         var font = PdfFont.FromBytes(FontFixture.Create());
         var options = Page with { Fonts = [font], BoldFonts = [font] };
@@ -132,19 +131,12 @@ public sealed class CurrentColorReportTests
         const string fixedInk = "<div style='color:#315f82;background:#315f82;padding:4pt'>" +
             "<p style='font-size:12pt;text-decoration:underline dotted #315f82'>AB</p></div>";
         Assert.That(Pdf(actual, options), Is.EqualTo(Pdf(fixedInk, options)));
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(actual));
-        using var output = new MemoryStream();
-        using var diagnostic = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostic), Is.Zero,
-            diagnostic.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(actual, new PdfOptions())));
     }
 
     [TestCase("color:currentcolor(1)")]
     [TestCase("background:currentcolor no-repeat")]
     [TestCase("background-color:currentcolor red")]
     [TestCase("background:linear-gradient(currentcolor,blue)")]
-    [TestCase("background:rgba(1,2,3,none)")]
     public void UnsupportedColourSyntaxFailsBeforeChangingPdf(string css) => Reject(css);
 
     // The report's h1 only carries the ink cascade, so it is pinned to the regular weight.

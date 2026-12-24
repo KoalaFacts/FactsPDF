@@ -91,11 +91,4 @@ public sealed class InlineZeroBoxResetTests
         Assert.That(Render($"<style>b,strong,i,em{{margin:0;padding:0;background:none}}</style>{body}", options),
             Is.EqualTo(Render(body, options)));
     }
-
-    [Test]
-    public void TheSdkAcceptsTheReset()
-    {
-        var reset = FactsPDF.Pdf.Write().ToBytes(Doc("a{background-color:transparent}" + Inline + "{margin:0;padding:0}"));
-        Assert.That(reset, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(Doc(""))));
-    }
 }

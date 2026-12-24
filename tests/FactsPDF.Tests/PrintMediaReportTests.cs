@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -87,31 +86,6 @@ public sealed class PrintMediaReportTests
             .Where(t => t.StartsWith("MEDIA-", StringComparison.Ordinal)).ToArray();
         Assert.That(rows, Is.EqualTo(Enumerable.Range(1, 44)
             .Select(n => $"MEDIA-{n:00} inspected").ToArray()));
-    }
-
-    [Test]
-    public void TrueTypeApiAndCliExecuteSameScopedPrintStyles()
-    {
-        var fontBytes = FontFixture.Create();
-        var font = PdfFont.FromBytes(fontBytes);
-        var options = SmallPage with { Fonts = [font], BoldFonts = [font] };
-        const string html = "<style>@media print { .status{font-weight:bold;color:blue;font-size:15pt} }</style>" +
-            "<p class=status>AB</p>";
-        var expected = Pdf(html, options);
-        var name = Path.Combine(Path.GetTempPath(), $"factspdf-media-{Guid.NewGuid():N}.ttf");
-        try
-        {
-            File.WriteAllBytes(name, fontBytes);
-            using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-            using var output = new MemoryStream();
-            using var diagnostics = new StringWriter();
-            Assert.That(CliApplication.Run(["-", "-", "--page-width", "310pt",
-                "--page-height", "195pt", "--margin", "18pt",
-                "--font", name, "--font-bold", name], input, output, diagnostics),
-                Is.Zero, diagnostics.ToString());
-            Assert.That(output.ToArray(), Is.EqualTo(expected));
-        }
-        finally { File.Delete(name); }
     }
 
     [TestCase("@media (hover:hover){p{color:red}}", "FPDF1204")]

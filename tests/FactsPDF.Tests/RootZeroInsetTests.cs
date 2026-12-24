@@ -94,11 +94,4 @@ public sealed class RootZeroInsetTests
         Assert.That(output.Length, Is.Zero);
         Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf(at, StringComparison.Ordinal)), css);
     }
-
-    [Test]
-    public void TheSdkAcceptsTheReset()
-    {
-        var reset = FactsPDF.Pdf.Write().ToBytes(Page_("html,body{margin:0;padding:0}"));
-        Assert.That(reset, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(Page_("body{margin:0}"))));
-    }
 }

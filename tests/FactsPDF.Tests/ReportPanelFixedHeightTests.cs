@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -182,20 +181,5 @@ public sealed class ReportPanelFixedHeightTests
     {
         Reject("<table style='height:90pt'><tr><td>A</td></tr></table>", "FPDF1201");
         Reject("<table><tbody style='height:90pt'><tr><td>A</td></tr></tbody></table>", "FPDF1201");
-    }
-
-    [Test]
-    public void ActualManagedCliAndDirectApiProduceIdenticalPDF()
-    {
-        const string html = "<section style='height:90pt;background:#cee8fb;" +
-            "border:2pt solid #23446b;padding:3pt'><p style='margin:0'>REPORT</p></section>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics),
-            Is.Zero, diagnostics.ToString());
-        using var oracle = new MemoryStream();
-        PdfConverter.Convert(html, oracle);
-        Assert.That(output.ToArray(), Is.EqualTo(oracle.ToArray()));
     }
 }

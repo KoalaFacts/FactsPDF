@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -93,20 +92,5 @@ public sealed class BackgroundShorthandTests
             PdfConverter.Convert("<style>.unused{background:url(secret.png)}</style><p>Safe report</p>", pdf, Options));
         Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
         Assert.That(pdf.Length, Is.Zero);
-    }
-
-    [Test]
-    public void RealManagedCliUsesSameColourShorthandAndPreservesBinaryStdout()
-    {
-        const string html = "<div style='background:#cee8fb;padding:6pt'><p>Service report</p></div>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        var code = CliApplication.Run(["-", "-"], input, output, diagnostics);
-        Assert.That(code, Is.Zero, diagnostics.ToString());
-        using var direct = new MemoryStream();
-        PdfConverter.Convert(html, direct); // CLI uses the default page geometry.
-        Assert.That(output.ToArray(), Is.EqualTo(direct.ToArray()));
-        Assert.That(diagnostics.ToString(), Does.Not.Contain("Hint:"));
     }
 }

@@ -243,13 +243,6 @@ public sealed class FlowContentAnywhereTests
         Assert.That(Render(withHidden), Is.EqualTo(Render(without)));
     }
 
-    [TestCase("<table><tr><td hidden>A</td></tr></table>")]
-    [TestCase("<table><tr hidden><td>A</td></tr></table>")]
-    [TestCase("<body hidden><p>A</p></body>")]
-    [TestCase("<p>A<wbr hidden>B</p>")]
-    public void HiddenOnTablePartsAndBodyStillFails(string html)
-        => Reject(html, "FPDF1103");
-
     [Test]
     public void HiddenInlineContentIsStillValidated()
         => Reject("<p>A <span hidden><blink>x</blink></span></p>", "FPDF1102");

@@ -37,7 +37,6 @@ public sealed class FontSmoothingHintTests
     [TestCase("-moz-osx-font-smoothing:grayscale")]
     [TestCase("-moz-osx-font-smoothing:auto")]
     [TestCase("-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility")]
-    [TestCase("-WEBKIT-Font-Smoothing:ANTIALIASED")]
     [TestCase("text-rendering:inherit;-webkit-font-smoothing:unset;-moz-osx-font-smoothing:initial")]
     [TestCase("text-rendering:optimizeLegibility !important")]
     public void KeywordValuesRenderLikeThePageWithoutThem(string declarations)

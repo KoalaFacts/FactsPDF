@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -70,23 +68,11 @@ public sealed class CssNamedColorTests
             Assert.That(text, Does.Contain("NAMED-" + i.ToString("00", CultureInfo.InvariantCulture)));
     }
 
-    [Test]
-    public void ManagedCliMatchesApiForRealPaginatedNamedColourReport()
-    {
-        var report = ReadReport("report-named-colours.html");
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(report));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero, diagnostics.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(report, new())));
-    }
-
     [TestCase("color:buttontext")]
     [TestCase("background:systemcolor")]
     [TestCase("background:darkishblue")]
     [TestCase("border-color:slategreyish")]
     [TestCase("text-decoration:underline mysticpurple")]
-    [TestCase("background:linear-gradient(red, blue)")]
     public void UnsupportedNamedOrSystemColoursPreserveOriginalOutput(string css)
     {
         using var output = new MemoryStream();

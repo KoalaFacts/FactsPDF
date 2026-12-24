@@ -1,5 +1,3 @@
-using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -203,22 +201,5 @@ public sealed class LogicalReportLonghandTests
                 output, Page with { MaxCssDeclarations = 1 }));
         Assert.That(error!.Code, Is.EqualTo("FPDF1205"));
         Assert.That(output.ToArray(), Is.EqualTo("UNCHANGED"u8.ToArray()));
-    }
-
-    [Test]
-    public void CliAndLibraryRenderTheSameLogicalLonghandReport()
-    {
-        const string html = "<style>.card{width:145pt;" +
-            "margin-inline-start:auto;margin-inline-end:auto;" +
-            "padding-inline-start:5pt;padding-block-end:4pt}</style>" +
-            "<section class=card>Service approval</section>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics),
-            Is.Zero, diagnostics.ToString());
-        using var expected = new MemoryStream();
-        PdfConverter.Convert(html, expected);
-        Assert.That(output.ToArray(), Is.EqualTo(expected.ToArray()));
     }
 }

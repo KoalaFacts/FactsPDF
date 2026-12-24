@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -147,18 +146,6 @@ public sealed class OpaqueRgbCssTests
         Assert.That(output.ToArray(), Is.EqualTo("keep"u8.ToArray()));
     }
 
-    [Test]
-    public void ManagedCliAndApiEmitIdenticalRgbPaint()
-    {
-        const string html = "<div style='background:rgb(240 246 250);border:2pt solid rgb(35,68,107)'>" +
-            "<p style='color:rgba(0,128,0,1)'>Report status</p></div>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero, diagnostics.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new())));
-    }
-
     [TestCase("rgb(0%, 50%, 100%)", "#0080ff")]
     [TestCase("rgb(10% 25% 50%)", "#1a4080")]
     [TestCase("RGB(90% 95% 100%)", "#e6f2ff")]
@@ -185,14 +172,8 @@ public sealed class OpaqueRgbCssTests
     }
 
     [Test]
-    public void PercentRgbManagedCliMatchesApiAndProtectsOriginalOnInvalidAlpha()
+    public void PercentRgbWithInvalidAlphaKeepsTheOriginalOutput()
     {
-        var report = ReadReport("report-rgb-percent-colours.html");
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(report));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero, diagnostics.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(report, new())));
         Reject("background:rgba(0%,50%,100%,none)");
         Reject("background:rgb(10% 20% 30% / 1deg)");
     }

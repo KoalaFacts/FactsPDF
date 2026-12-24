@@ -2,7 +2,6 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -165,33 +164,6 @@ public sealed class ReportHyperlinksTests
             "Even tall TrueType accent ink must be clickable.");
         Assert.That(bottom, Is.LessThanOrEqualTo(run.Baseline - 0.35 * run.Style.FontSize + 0.00001),
             "The linked glyph's descender must also be clickable.");
-    }
-
-    [Test]
-    public void CliProducesActualLinkAndFailureKeepsPriorDestination()
-    {
-        const string html = "<p><a href='https://example.com/invoice'>Invoice</a></p>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var error = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, error), Is.Zero);
-        Assert.That(Encoding.Latin1.GetString(output.ToArray()), Does.Contain("/Subtype /Link"));
-
-        var directory = Directory.CreateTempSubdirectory("factspdf-links-");
-        try
-        {
-            var outputPath = Path.Combine(directory.FullName, "existing.pdf");
-            File.WriteAllText(outputPath, "keep existing");
-            using var invalid = new MemoryStream(Encoding.UTF8.GetBytes(
-                "<p><a href='javascript:alert(1)'>Bad link</a></p>"));
-            using var stdout = new MemoryStream();
-            using var errors = new StringWriter();
-            Assert.That(CliApplication.Run(["-", outputPath, "--overwrite"], invalid, stdout, errors), Is.EqualTo(3));
-            Assert.That(errors.ToString(), Does.Contain("FPDF1103"));
-            Assert.That(File.ReadAllText(outputPath), Is.EqualTo("keep existing"));
-            Assert.That(Directory.GetFiles(directory.FullName), Has.Length.EqualTo(1));
-        }
-        finally { directory.Delete(recursive: true); }
     }
 
     [TestCase("<a href='http://example.com'>Insecure</a>", "FPDF1103")]

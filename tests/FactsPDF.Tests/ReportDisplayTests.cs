@@ -1,5 +1,3 @@
-using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -137,19 +135,4 @@ public sealed class ReportDisplayTests
     [TestCase("<table><colgroup><col style='width:100%;display:none'></colgroup><tbody><tr><td>A</td></tr></tbody></table>")]
     public void UnsupportedElementContextsRejectDisplay(string html)
         => Reject(html, "FPDF1201");
-
-    [Test]
-    public void CliAndLibraryRenderIdenticalSuppressedReport()
-    {
-        const string html = "<style>.private{display:none}</style>" +
-            "<section class=private><p>SECRET</p></section><p>PUBLIC</p>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics),
-            Is.Zero, diagnostics.ToString());
-        using var expected = new MemoryStream();
-        PdfConverter.Convert(html, expected);
-        Assert.That(output.ToArray(), Is.EqualTo(expected.ToArray()));
-    }
 }

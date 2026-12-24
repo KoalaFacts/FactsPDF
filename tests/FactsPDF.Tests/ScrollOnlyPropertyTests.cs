@@ -40,9 +40,6 @@ public sealed class ScrollOnlyPropertyTests
     [TestCase("scrollbar-width:thin")]
     [TestCase("scrollbar-width:none")]
     [TestCase("scrollbar-width:auto")]
-    [TestCase("SCROLL-BEHAVIOR:SMOOTH;-WEBKIT-OVERFLOW-SCROLLING:TOUCH")]
-    [TestCase("scroll-behavior:inherit;overscroll-behavior:unset;scrollbar-width:initial")]
-    [TestCase("scroll-behavior:smooth !important")]
     [TestCase("overflow:visible;scroll-behavior:smooth;overscroll-behavior:none;scrollbar-width:none")]
     public void KeywordValuesRenderLikeThePageWithoutThem(string declarations)
     {

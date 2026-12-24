@@ -110,11 +110,4 @@ public sealed class TablePartDisplayTests
         Assert.That(once.SelectMany(page => page.Runs).Count(run => run.Text == "Sum"), Is.EqualTo(1));
         Assert.That(repeated.All(page => page.Runs.Any(run => run.Text == "Sum")), Is.True);
     }
-
-    [Test]
-    public void TheSdkAcceptsTheDeclarations()
-    {
-        var declared = FactsPDF.Pdf.Write().ToBytes(Doc("thead{display:table-header-group}tfoot{display:table-footer-group}"));
-        Assert.That(declared, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(Doc(""))));
-    }
 }

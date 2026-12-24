@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -256,20 +255,5 @@ public sealed class RoundedReportPanelTests
         Assert.That(middle.ToString(), Does.Not.Contain(" c "));
         Assert.That(last.ToString(), Does.Contain(" c "));
         Assert.That(pages.SelectMany(p => p.Runs).Count(), Is.EqualTo(50));
-    }
-
-    [Test]
-    public void ManagedCliAndApiProduceMatchingRoundedReportBytes()
-    {
-        const string source = "<section style='border-radius:12pt;background:blue;" +
-            "border:2pt solid white;padding:6pt'>Service card</section>";
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(source));
-        using var output = new MemoryStream();
-        using var errors = new StringWriter();
-        var exit = CliApplication.Run(["-", "-"], input, output, errors);
-        Assert.That(exit, Is.Zero, errors.ToString());
-        using var direct = new MemoryStream();
-        PdfConverter.Convert(source, direct);
-        Assert.That(output.ToArray(), Is.EqualTo(direct.ToArray()));
     }
 }

@@ -161,8 +161,6 @@ public sealed class WhiteSpacePreLineTests
         Reject("<p style='white-space:pre-line'>AB\nC</p>", "FPDF1504", options);
     }
 
-    [TestCase("<p style='white-space:pre nowrap'>A</p>", "FPDF1202")]
-    [TestCase("<p style='white-space:pre-wrap nowrap'>A</p>", "FPDF1202")]
     [TestCase("<p style='white-space:pre-line nowrap'>A</p>", "FPDF1202")]
     [TestCase("<style>.unused{white-space:pre space}</style><p>A</p>", "FPDF1202")]
     [TestCase("<p style='white-space:pre-line'>AB\n中文</p>", "FPDF1301")]

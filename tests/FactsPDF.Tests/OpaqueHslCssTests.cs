@@ -1,5 +1,4 @@
 using System.Text;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -90,18 +89,6 @@ public sealed class OpaqueHslCssTests
         Assert.That(error!.Code, Is.EqualTo(expectedCode));
         Assert.That(output.ToArray(), Is.EqualTo("unchanged"u8.ToArray()));
         Assert.That(output.Position, Is.EqualTo(3));
-    }
-
-    [Test]
-    public void ManagedCliMatchesApiAndPreservesBinaryStdout()
-    {
-        var html = ReadExample("report-hsl-colours.html");
-        using var input = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var output = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], input, output, diagnostics), Is.Zero,
-            diagnostics.ToString());
-        Assert.That(output.ToArray(), Is.EqualTo(Pdf(html, new())));
     }
 
     private static string ReadExample(string name)

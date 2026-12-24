@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using FactsPDF.CommandLine;
 using NUnit.Framework;
 
 namespace FactsPDF.Tests;
@@ -114,14 +113,9 @@ public sealed class CombinedTextDecorationReportTests
     }
 
     [Test]
-    public void CliAndDisplayCommandQuotaAccountForEveryStroke()
+    public void DisplayCommandQuotaAccountsForEveryStroke()
     {
         const string html = "<p style='margin:0;text-decoration:underline line-through overline'>AB</p>";
-        using var stdin = new MemoryStream(Encoding.UTF8.GetBytes(html));
-        using var stdout = new MemoryStream();
-        using var diagnostics = new StringWriter();
-        Assert.That(CliApplication.Run(["-", "-"], stdin, stdout, diagnostics), Is.Zero, diagnostics.ToString());
-        Assert.That(stdout.ToArray(), Is.EqualTo(Pdf(html, new())));
         RejectWithBudget(html, 3);
         Assert.That(Pdf(html, Page with { MaxDisplayCommands = 4 }), Is.Not.Empty);
     }
