@@ -2,7 +2,7 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
-/// <summary>font-variant-caps and the supported font-variant shorthand synthesise small capitals at 11/16 size.</summary>
+/// <summary>font-variant-caps and the supported font-variant shorthand draw the font's own small capitals or synthesise them.</summary>
 [TestFixture]
 public sealed class CssFontVariantCapsTests
 {
@@ -41,6 +41,55 @@ public sealed class CssFontVariantCapsTests
             Assert.That(text.X, Is.EqualTo(pen).Within(1e-4));
             pen += text.Codes.Length / 2 * 0.6 * text.Size;
         }
+    }
+
+    // Synthesised capitals are 0.7 of the font size in whole CSS pixels (Chrome's sizes).
+    [TestCase(9, 6)]
+    [TestCase(10, 6.75)]
+    [TestCase(14, 9.75)]
+    [TestCase(18, 12.75)]
+    [TestCase(36, 25.5)]
+    public void SynthesisedCapitalsRoundToWholePixels(double size, double capitals)
+        => Assert.That(PaintedContent.Texts(Pdf(FormattableString.Invariant($"<div style='font-size:{size}pt;font-variant-caps:small-caps'>Ab</div>"))).Select(t => t.Size),
+            Is.EqualTo(new[] { size, capitals }));
+
+    // A font with an smcp feature draws its own glyphs at the full size, kerned; here its small capital o is the
+    // glyph a, reached by a single (type 1) or an alternate (type 3) substitution. all-small-caps needs c2sc too.
+    [TestCase(1)]
+    [TestCase(3)]
+    public void TheFontsOwnSmallCapitalsAreUsed(int type)
+    {
+        ushort o = KerningFontFixture.Glyph('o'), a = KerningFontFixture.Glyph('a'), e = KerningFontFixture.Glyph('e');
+        var lookup = type == 1 ? KerningFontFixture.Part(2, KerningFontFixture.Coverage(o), 1, a)
+            : KerningFontFixture.Part(1, KerningFontFixture.Coverage(o), 1, KerningFontFixture.Part(2, a, e));
+        var options = new PdfOptions { Fonts = [PdfFont.FromBytes(KerningFontFixture.Create(contextual: [(type, lookup)], feature: "smcp"))] };
+        PlacedText[] Runs(string css) => [.. TableLayoutTests.Layout($"<div style='font-size:12pt;{css}'>To</div>", options)[0].Runs];
+
+        var native = Runs("font-variant-caps:small-caps").Single();
+        Assert.That(native.Style.FontSize, Is.EqualTo(12));
+        var expected = (KerningFontFixture.Advance1000('T') + KerningFontFixture.Advance1000('a') - 339 * 1000d / KerningFontFixture.UnitsPerEm) * 12 / 1000;
+        Assert.That(native.Width, Is.EqualTo(expected).Within(0.01));
+        // Without the property the feature stays off.
+        Assert.That(Runs("").Single().Width, Is.Not.EqualTo(expected).Within(0.01));
+    }
+
+    // Some fonts turn one letter into several small capitals, as Chrome prints a small-caps ß.
+    [Test]
+    public void ALetterTheFontSplitsIntoSeveralSmallCapitalsIsSplit()
+    {
+        var split = KerningFontFixture.Part(1, KerningFontFixture.Coverage(KerningFontFixture.Glyph('\u00df')), 1,
+            KerningFontFixture.Part(2, KerningFontFixture.Glyph('s'), KerningFontFixture.Glyph('s')));
+        var options = new PdfOptions { Fonts = [PdfFont.FromBytes(KerningFontFixture.Create(contextual: [(2, split)], feature: "smcp"))] };
+        Assert.That(TableLayoutTests.Layout("<div style='font-variant-caps:small-caps'>\u00df</div>", options)[0].Runs.Single().Text, Is.EqualTo("ss"));
+        Assert.That(TableLayoutTests.Layout("<div>\u00df</div>", options)[0].Runs.Single().Text, Is.EqualTo("\u00df"));
+    }
+
+    [Test]
+    public void SharpSBecomesTwoSmallCapitals()
+    {
+        var options = new PdfOptions { Fonts = [PdfFont.FromBytes(FontFixture.Create(extraScalars: [0xDF, 'S']))] };
+        var runs = TableLayoutTests.Layout("<div style='font-size:12pt;font-variant-caps:small-caps'>A\u00df</div>", options)[0].Runs;
+        Assert.That(runs.Select(r => (r.Text, r.Style.FontSize)), Is.EqualTo(new[] { ("A", 12d), ("SS", 8.25) }));
     }
 
     [TestCase("font-variant-caps:normal")]

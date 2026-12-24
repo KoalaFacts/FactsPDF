@@ -14,7 +14,7 @@ internal static class KerningFontFixture
     [
         (0, 1000), (' ', 651), ('.', 651), ('A', 1401), ('V', 1401), ('T', 1251), ('o', 1253), ('W', 2025), ('a', 1255),
         ('L', 1141), ('P', 1235), ('F', 1178), ('f', 721), ('i', 569), ('l', 569), ('c', 1126), ('e', 1260), ('y', 1212),
-        ('t', 803), ('s', 1067), ('E', 1294), ('|', 690), (0xFB01, 1290), (0xFB03, 1980), (0xFB00, 1411), ('-', 739),
+        ('t', 803), ('s', 1067), ('E', 1294), ('|', 690), (0xFB01, 1290), (0xFB03, 1980), (0xFB00, 1411), ('-', 739), (0xDF, 1290),
     ];
     internal const int UnitsPerEm = 2048;
     private const ushort Period = 2, A = 3, V = 4, T = 5, O = 6, W = 7, LowerA = 8, L = 9, P = 10, F = 11, LowerF = 12, LowerI = 13,
@@ -31,7 +31,7 @@ internal static class KerningFontFixture
     internal static double Advance1000(char c) => Glyphs.First(g => g.Scalar == c).Advance * 1000d / UnitsPerEm;
 
     internal static byte[] Create(Kerning kerning = Kerning.GposClasses, bool ligatures = true,
-        (int Type, byte[] Subtable)[]? contextual = null)
+        (int Type, byte[] Subtable)[]? contextual = null, string feature = "calt")
     {
         var count = Glyphs.Length;
         var tables = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
@@ -66,7 +66,7 @@ internal static class KerningFontFixture
         var label = Encoding.BigEndianUnicode.GetBytes("FactsPDFKernTest");
         tables["name"] = new Writer().U16(0).U16(1).U16(18).U16(3).U16(1).U16(0x409).U16(6).U16(label.Length).U16(0).Bytes(label).ToArray();
         tables["post"] = new Writer().U32(0x00030000).U32(0).U32(0).U32(0).U32(0).U32(0).U32(0).U32(0).ToArray();
-        if (contextual is not null) tables["GSUB"] = Layout("calt", contextual);
+        if (contextual is not null) tables["GSUB"] = Layout(feature, contextual);
         else if (ligatures) tables["GSUB"] = Layout("liga", LigatureLookup());
         if (kerning is Kerning.GposClasses or Kerning.GposPairs)
             tables["GPOS"] = Layout("kern", kerning == Kerning.GposClasses ? ClassPairLookup() : GlyphPairLookup());

@@ -15,7 +15,7 @@ internal static class TextLayout
         TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
         int RunStart = 0, int DiscStart = 0, int ImageStart = 0, int BoxStart = 0,
         RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0,
-        double? MaximumOuterHeight = null, string PageName = "auto", int EmphasisTopPage = -1)
+        double? MaximumOuterHeight = null, string PageName = "auto")
     {
         // The border-box height a max-height box is capped at (never below its minimum), or null.
         internal double? MaximumCap => MaximumOuterHeight is { } maximum ? Math.Max(maximum, MinimumOuterHeight) : null;
@@ -1744,42 +1744,23 @@ internal static class TextLayout
             // chosen. A first wrap measures them without retaining glyphs and returns the pooled
             // wrapper before the placing wrap takes it again.
             heights.Clear();
-            // Blink reserves emphasis-mark overhang above the first line of a paragraph. A top padding
-            // up to 5 CSS pixels absorbs it; a visible list marker adds a second identical increment.
-            var emphasisTop = 0d;
-            var ownerScope = -1;
-            if (paragraph.Style.Emphasis?.Mark is not null)
+            // Emphasis marks above the first line use the space above the paragraph; what does not fit pushes the
+            // line down. A visible list marker carries the emphasis too and adds the overflow a second time.
+            double EmphasisRoom(Line line)
             {
-                for (var oi = opened.Count - 1; oi >= 0; oi--)
-                    if (!opened[oi].IsParagraph) { ownerScope = oi; break; }
-                var currentPage = pages.Count - 1;
-                var alreadyApplied = ownerScope >= 0 && opened[ownerScope].EmphasisTopPage == currentPage;
-                if (!alreadyApplied)
-                {
-                    emphasisTop = Math.Max(0, 5 * 0.75 - pendingTopPadding);
-                    if (item.Marker is { } emphasisMarker && emphasisMarker.Text is not { Length: 0 }
-                        && emphasisMarker.Style.Visibility == TextVisibility.Visible)
-                        emphasisTop += 5 * 0.75;
-                    if (emphasisTop > 0 && ownerScope >= 0)
-                        opened[ownerScope] = opened[ownerScope] with { EmphasisTopPage = currentPage };
-                }
+                var overflow = EmphasisOverflow(line);
+                if (overflow <= 0) return 0;
+                var extra = Math.Max(0, overflow - pendingTopPadding - pendingClosedPadding - Math.Max(strut, marginBefore));
+                if (item.Marker is { } marker && marker.Text is not { Length: 0 } && marker.Style.Emphasis?.Mark is not null
+                    && marker.Style.Visibility == TextVisibility.Visible) extra += overflow;
+                return extra;
             }
-            static bool LineHasEmphasis(Line candidate)
-            {
-                foreach (var glyph in candidate.Glyphs)
-                    if (glyph.Kind == GlyphKind.Text && glyph.Scalar != 32 && glyph.Style.Emphasis?.Mark is not null)
-                        return true;
-                return false;
-            }
-            var measuredLineIndex = 0;
+            var firstExtra = 0d;
             foreach (var measured in Wrap(paragraph, item.ContentWidth, o, resolved, cancellation,
                 item.Marker, insideMarkerInset))
             {
-                var measuredHeight = measured;
-                if (measuredLineIndex == 0 && emphasisTop > 0 && LineHasEmphasis(measuredHeight))
-                    measuredHeight = measuredHeight with { Height = measuredHeight.Height + emphasisTop, Ascent = measuredHeight.Ascent + emphasisTop };
-                heights.Add(measuredHeight.Height);
-                measuredLineIndex++;
+                if (heights.Count == 0) firstExtra = EmphasisRoom(measured);
+                heights.Add(measured.Height + (heights.Count == 0 ? firstExtra : 0));
             }
             var control = LineBreakControl.Of(paragraph.Style);
             using var lines = Wrap(paragraph, item.ContentWidth, o, resolved, cancellation,
@@ -1891,8 +1872,8 @@ internal static class TextLayout
                 if (y >= clipLimit - 0.000001) break;
                 if (item.Ellipsis && line.Width > item.ContentWidth - line.FirstLineIndent + 0.000001)
                     line = Ellipsize(line, item.ContentWidth - line.FirstLineIndent, o, resolved, paragraph.SourceOffset);
-                if (lineIndex == 0 && emphasisTop > 0 && LineHasEmphasis(line))
-                    line = line with { Height = line.Height + emphasisTop, Ascent = line.Ascent + emphasisTop };
+                if (lineIndex == 0 && firstExtra > 0)
+                    line = line with { Height = line.Height + firstExtra, Ascent = line.Ascent + firstExtra };
                 if (line.Height > bottom - o.MarginTop)
                     throw new FactsPdfException("FPDF1302", "Line height exceeds the usable page height.",
                         TallestGlyphOffset(line, paragraphOffset));
@@ -1953,10 +1934,6 @@ internal static class TextLayout
                 lineIndex++;
             }
             while (lines.MoveNext());
-            // A first line that started on the old page and broke to a new one carries its reserved
-            // overhang with it, so later paragraphs on that new page do not reserve it a second time.
-            if (emphasisTop > 0 && ownerScope >= 0)
-                opened[ownerScope] = opened[ownerScope] with { EmphasisTopPage = pages.Count - 1 };
             strut = paragraph.Style.MarginAfter; breakNext = paragraph.Style.BreakAfter;
             lastParagraphLines = lineIndex;
             followsKeptHeading = paragraph.Style.KeepWithNext;

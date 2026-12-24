@@ -74,6 +74,35 @@ internal static class TextShaping
     internal const byte NoKerning = 1;
     /// <summary>TextStyle.Shaping bit: text-rendering:optimizeSpeed, which turns Chrome's default ligatures off.</summary>
     internal const byte OptimizeSpeed = 2;
+    // The bits above select the font's own capital variants: FontLayout's smcp, c2sc, pcap and c2pc groups.
+    private const int CapsShift = 2;
+
+    /// <summary>
+    /// The TextStyle.Shaping bits that make <paramref name="font"/> draw its own small or petite capitals for a
+    /// font-variant-caps value, or 0 when Chrome synthesises them (Blink's OpenTypeCapsSupport): petite capitals
+    /// fall back to the font's small capitals, and all-* needs both the lowercase and the capital feature.
+    /// </summary>
+    internal static byte NativeCaps(PdfFont? font, FontVariantCaps caps, ShapingScript script)
+    {
+        if (font?.Layout is not { } layout) return 0;
+        var features = layout.Plan(script).Features;
+        const byte small = FontLayout.SmallCaps, allSmall = FontLayout.SmallCaps | FontLayout.CapitalsToSmallCaps,
+            petite = FontLayout.PetiteCaps, allPetite = FontLayout.PetiteCaps | FontLayout.CapitalsToPetiteCaps;
+        byte Pick(byte wanted) => (features & wanted) == wanted ? wanted : (byte)0;
+        var chosen = caps switch
+        {
+            FontVariantCaps.SmallCaps => Pick(small),
+            FontVariantCaps.AllSmallCaps => Pick(allSmall),
+            FontVariantCaps.PetiteCaps => Pick(petite) is var own and not 0 ? own : Pick(small),
+            FontVariantCaps.AllPetiteCaps => Pick(allPetite) is var own and not 0 ? own : Pick(allSmall),
+            _ => (byte)0,
+        };
+        return (byte)(chosen >> CapsShift);
+    }
+
+    /// <summary>Whether the font's own capitals draw this letter as several glyphs, as ß as two small capitals S.</summary>
+    internal static bool CapsSplit(PdfFont font, byte nativeCaps, ShapingScript script, int scalar) =>
+        font.Layout is { } layout && layout.Splits(layout.Plan(script), (byte)(nativeCaps << CapsShift), font.GlyphFor(scalar));
 
     /// <summary>
     /// The feature groups Chrome (Blink's FontFeatures) applies for a style: kerning unless font-kerning is none
@@ -82,7 +111,7 @@ internal static class TextShaping
     /// </summary>
     internal static byte Features(TextStyle style)
     {
-        var features = FontLayout.Required;
+        var features = (byte)(FontLayout.Required | (style.Shaping & ~(NoKerning | OptimizeSpeed)) << CapsShift);
         if ((style.Shaping & NoKerning) == 0) features |= FontLayout.Kerning;
         if (style.LetterSpacing == 0 && (style.Shaping & OptimizeSpeed) == 0) features |= FontLayout.CommonLigatures | FontLayout.Contextual;
         return features;
