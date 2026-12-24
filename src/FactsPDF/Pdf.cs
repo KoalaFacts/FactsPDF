@@ -430,6 +430,16 @@ public sealed class PdfFontSetup
     /// <summary>Embeds only the glyphs the document uses, where the font's embedding permissions allow it.</summary>
     public PdfFontSetup Subset() { Options = Options with { SubsetFonts = true }; return this; }
 
+    /// <summary>Places text at the height Chrome gives it on this operating system. The default is <see cref="ChromePlatform.Linux"/>
+    /// whatever machine the code runs on, so the same document prints the same everywhere.</summary>
+    /// <param name="platform">The platform whose Chrome to match.</param>
+    public PdfFontSetup MatchChromeOn(ChromePlatform platform)
+    {
+        if (!Enum.IsDefined(platform)) throw new ArgumentOutOfRangeException(nameof(platform), platform, "Use Linux, Windows or MacOS.");
+        Options = Options with { ChromePlatform = platform };
+        return this;
+    }
+
     private static PdfFont[] Chain(PdfFont[] fonts)
     {
         ArgumentNullException.ThrowIfNull(fonts);

@@ -78,6 +78,26 @@ When font matching (or the four default chains, which act as one family of regul
 - `font-synthesis` (`none`, or any of `weight`, `style`, `small-caps`, `position`) and its longhands `font-synthesis-weight`/`-style` (`auto` or `none`) are honoured: a forbidden synthesis prints the found face as it is, as Chrome does.
 - `FPDF1507` remains only where there is nothing to synthesize from: styled text with no regular chain (the built-in Courier fallback has no bold or italic and is never synthesized).
 
+## Text height per platform
+
+Chrome reads a font's ascent, descent and line gap from different tables on each operating system, so the
+same page and font can place text up to a few points higher or lower. FactsPDF follows Chrome on Linux
+unless told otherwise, whatever machine it runs on, so a document prints the same everywhere. Choose
+another platform with `WithFonts(f => f.MatchChromeOn(ChromePlatform.Windows))` or
+`--chrome-platform windows`.
+
+| Platform | Ascent and descent | Line gap |
+| --- | --- | --- |
+| `Linux` (default) | hhea | hhea |
+| `Windows` | OS/2 `usWinAscent` and `usWinDescent` | what is left of the hhea ascent, descent and line gap after the Windows ascent and descent, at least 0 |
+| `MacOS` | hhea; Times, Helvetica and Courier get 15% of their height more ascent | hhea |
+
+A font that sets USE_TYPO_METRICS uses its OS/2 typographic values on Linux and Windows alike. Calibri,
+Constantia, Consolas, Corbel, Candara and Palatino Linotype are taller on Windows; Arial, Times New Roman,
+Georgia, Verdana, Segoe UI and Courier New are the same on both. Known difference: for a web font with a
+VDMX table, Chrome on Linux takes the ascent and descent of the sizes listed there; FactsPDF does not read
+that table.
+
 ## Failure behavior
 
 `FPDF1507` means styled text has no chain at all to draw or synthesize it from (no regular chain). `FPDF1508` means an `@font-face` source names no bound font resource. `FPDF1504` means the chosen chain (matched family faces, then the role chain) contains no glyph; styled diagnostics name the role and scalar and report the available element offset. Original normal diagnostics stay compatible. A missing role is synthesized from the nearest chain as described above, never drawn in Courier or with an undocumented downgrade.

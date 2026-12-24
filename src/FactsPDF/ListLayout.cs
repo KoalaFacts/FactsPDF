@@ -304,8 +304,8 @@ internal sealed class ListLayout
         double AscentPixels(TextStyle style, int offset)
         {
             var fonts = FontRoles.Chain(options, FontRoles.Role(style), offset);
-            var ratio = fonts.Count == 0 ? 0.8 : fonts[0].Ascent1000 / 1000;
-            return Math.Round(ratio * style.FontSize * PixelsPerPoint, MidpointRounding.AwayFromZero);
+            var pixels = style.FontSize * PixelsPerPoint;
+            return FontVerticalMetrics.Round(fonts.Count == 0 ? 0.8 * pixels : fonts[0].VerticalMetrics(options.ChromePlatform, pixels).Ascent);
         }
 
         double Measure(string text, TextStyle style, int offset)

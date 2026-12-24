@@ -323,9 +323,7 @@ internal static class FormControls
             throw new FactsPdfException("FPDF1201", "line-height on a form control is not supported yet.", offset);
         var font = fonts[0];
         var fontPixels = style.FontSize * PixelsPerPoint;
-        var ascent = Math.Round(font.Ascent1000 / 1000 * fontPixels, MidpointRounding.AwayFromZero);
-        var descent = Math.Round(-font.Descent1000 / 1000 * fontPixels, MidpointRounding.AwayFromZero);
-        var gap = Math.Round(font.LineGap1000 / 1000 * fontPixels, MidpointRounding.AwayFromZero);
+        var (ascent, descent, gap) = font.VerticalMetrics(options.ChromePlatform, fontPixels).Rounded();
         return (font, fontPixels, ascent + descent + gap, ascent + Math.Floor(gap / 2));
     }
 

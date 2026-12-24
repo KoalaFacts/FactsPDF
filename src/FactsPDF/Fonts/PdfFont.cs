@@ -47,6 +47,10 @@ public sealed class PdfFont
     internal double Descent1000 { get; }
     /// <summary>The line gap Chrome adds to ascent and descent for line-height:normal (hhea lineGap, or OS/2 typoLineGap with USE_TYPO_METRICS).</summary>
     internal double LineGap1000 { get; }
+    // The same three values as DirectWrite reports them to Chrome on Windows.
+    private readonly double winAscent1000;
+    private readonly double winDescent1000;
+    private readonly double winLineGap1000;
     internal double CapHeight1000 { get; }
     /// <summary>OS/2 xAvgCharWidth, which Chrome sizes text fields by.</summary>
     internal double AverageCharWidth1000 { get; }
@@ -102,9 +106,23 @@ public sealed class PdfFont
         Weight = original.Weight; Stretch = original.Stretch; Slant = original.Slant;
         Directory = original.Directory; Cff = original.Cff; Axes = original.Axes;
         Ascent1000 = original.Ascent1000; Descent1000 = original.Descent1000; LineGap1000 = original.LineGap1000;
+        winAscent1000 = original.winAscent1000; winDescent1000 = original.winDescent1000; winLineGap1000 = original.winLineGap1000;
         CapHeight1000 = original.CapHeight1000; XHeight1000 = original.XHeight1000;
         XMin1000 = original.XMin1000; YMin1000 = original.YMin1000; XMax1000 = original.XMax1000; YMax1000 = original.YMax1000;
         ItalicAngle = original.ItalicAngle;
+    }
+
+    /// <summary>The ascent, descent and line gap Chrome on a platform uses for this font at a size in CSS pixels.</summary>
+    internal FontVerticalMetrics VerticalMetrics(ChromePlatform platform, double pixels)
+    {
+        if (platform == ChromePlatform.Windows)
+            return new(winAscent1000 / 1000 * pixels, -winDescent1000 / 1000 * pixels, winLineGap1000 / 1000 * pixels);
+        var metrics = new FontVerticalMetrics(Ascent1000 / 1000 * pixels, -Descent1000 / 1000 * pixels, LineGap1000 / 1000 * pixels);
+        if (platform != ChromePlatform.MacOS || FamilyName is not ("Times" or "Helvetica" or "Courier")) return metrics;
+        // Blink's FontMetrics::AscentDescentWithHacks brings these three families closer to their Microsoft
+        // counterparts: 15% of the rounded height goes on top of the rounded ascent.
+        var (ascent, descent, _) = metrics.Rounded();
+        return metrics with { Ascent = ascent + Math.Floor((ascent + descent) * 0.15 + 0.5) };
     }
 
     internal ReadOnlySpan<byte> CompressedData(CancellationToken cancellation)
@@ -152,10 +170,20 @@ public sealed class PdfFont
         if ((embedding & 0x000e) is not (0 or 8) || (embedding & ~0x010e) != 0)
             throw new FactsPdfException("FPDF1505", "Font embedding permissions are restricted, preview-only, bitmap-only or unsupported. Supply an appropriately licensed installable/editable font.");
         var ascent = (int)S16(hhea, 4); var descent = (int)S16(hhea, 6); var lineGap = (int)S16(hhea, 8);
-        if (version >= 4 && os2.Length >= 78 && (U16(os2, 62) & 0x80) != 0)
+        var typographic = os2.Length >= 78 && (U16(os2, 62) & 0x80) != 0;
+        if (typographic)
         { ascent = S16(os2, 68); descent = S16(os2, 70); lineGap = S16(os2, 72); }
         Need(ascent > 0 && descent <= 0, "Invalid vertical font metrics.");
         Ascent1000 = ascent * scale; Descent1000 = descent * scale; LineGap1000 = Math.Max(0, lineGap) * scale;
+        (winAscent1000, winDescent1000, winLineGap1000) = (Ascent1000, Descent1000, LineGap1000);
+        // Without USE_TYPO_METRICS, DirectWrite takes the OS/2 Windows ascent and descent, and keeps of the hhea
+        // line gap what makes the line as tall as hhea's. A font that leaves them zero keeps hhea's.
+        int windowsAscent = os2.Length >= 78 ? U16(os2, 74) : 0, windowsDescent = os2.Length >= 78 ? U16(os2, 76) : 0;
+        if (!typographic && windowsAscent > 0)
+        {
+            var gap = Math.Max(0, lineGap) + ascent - descent - windowsAscent - windowsDescent;
+            (winAscent1000, winDescent1000, winLineGap1000) = (windowsAscent * scale, -windowsDescent * scale, Math.Max(0, gap) * scale);
+        }
         AverageCharWidth1000 = S16(os2, 2) * scale;
         CapHeight1000 = version >= 2 && os2.Length >= 90 && S16(os2, 88) > 0 ? S16(os2, 88) * scale : Ascent1000;
         if (sfnt.Contains("post")) ItalicAngle = unchecked((int)U32(sfnt.Table("post", 16), 4)) / 65536d;
