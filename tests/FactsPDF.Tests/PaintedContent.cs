@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace FactsPDF.Tests;
 
-/// <summary>One text object of a page: where its baseline starts, its size, its fill, and the colour and width of its outline.</summary>
+/// <summary>One text object of a page (<paramref name="Codes"/> holds the text up to its first kerning adjustment): where its baseline starts, its size, its fill, and the colour and width of its outline.</summary>
 internal sealed record PaintedText(string Codes, double X, double Baseline, double Size, string? Ink, string? Outline = null, double OutlineWidth = 0);
 
 /// <summary>Reads what an uncompressed PDF paints, so a test can assert positions, colours and outlines instead of "the bytes differ".</summary>
