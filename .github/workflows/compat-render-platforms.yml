@@ -1,0 +1,51 @@
+name: FactsPDF Can I Render cases against Chromium on Windows and macOS
+# compat-render.yml compares with Chromium on Linux. Chrome lays text out from other font tables on
+# Windows and macOS, so the same cases run there too, with the engine asked to match that platform.
+on:
+  push:
+    branches: [main, feat/platform-compat-checker]
+  workflow_dispatch:
+concurrency:
+  group: factspdf-compat-render-platforms-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  render:
+    name: render (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: |
+            10.0.404
+            11.0.100
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install compatibility harness dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/compat-render
+      - name: Install the pinned Chromium
+        run: node tools/compat-render/node_modules/playwright/cli.js install chromium-headless-shell
+      - name: Build the FactsPDF compatibility host
+        run: dotnet build tools/FactsPDF.CompatHost -c Release -o artifacts/compat-host
+      - name: Render and judge
+        run: node tools/compat-render/run.ts --host artifacts/compat-host/FactsPDF.CompatHost.dll --store artifacts/store --out artifacts/compat-render
+      - name: Verify known gaps
+        run: node tools/compat-render/merge.ts artifacts/compat-render
+      - name: Keep outcomes and differing PDFs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: compat-render-${{ matrix.os }}
+          path: artifacts/compat-render/
+          if-no-files-found: ignore
+          retention-days: 14

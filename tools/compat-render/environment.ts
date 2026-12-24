@@ -2,6 +2,14 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { basename, dirname, join, resolve } from 'node:path';
 import { hash } from './store.ts';
 
+export type Platform = 'linux' | 'windows' | 'macos';
+
+/** The platform whose Chrome this machine runs, which the engine is asked to match. */
+export function hostPlatform(platform: NodeJS.Platform = process.platform): Platform {
+  if (platform === 'win32') return 'windows';
+  return platform === 'darwin' ? 'macos' : 'linux';
+}
+
 export interface Family {
   name: string;
   regular: string;
@@ -116,6 +124,7 @@ export function writeHostEnvironment(filePath: string, env: Environment = loadEn
     families: [...env.families, ...aliasFamilies],
     generics: env.generics,
     defaultFamily: env.defaultFamily,
+    platform: hostPlatform(),
   };
   mkdirSync(dirname(resolve(filePath)), { recursive: true });
   writeFileSync(filePath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');

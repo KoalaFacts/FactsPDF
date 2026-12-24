@@ -4,7 +4,7 @@ namespace FactsPDF.CompatHost;
 
 internal sealed record Family(string Name, string Regular, string Bold, string Italic, string BoldItalic, string[]? ExtraFaces = null);
 
-internal sealed record HostEnvironment(Family[] Families, Dictionary<string, string> Generics, string DefaultFamily);
+internal sealed record HostEnvironment(Family[] Families, Dictionary<string, string> Generics, string DefaultFamily, string? Platform = null);
 
 internal sealed record HostResource(string Kind, string Name, string Path);
 
@@ -55,6 +55,13 @@ internal sealed class Renderer
 
             writer = writer.WithFonts(setup =>
             {
+                setup.MatchChromeOn(environment.Platform switch
+                {
+                    null or "linux" => ChromePlatform.Linux,
+                    "windows" => ChromePlatform.Windows,
+                    "macos" => ChromePlatform.MacOS,
+                    var other => throw new ArgumentException($"Unknown platform '{other}'.", nameof(environment)),
+                });
                 var byFamily = new Dictionary<string, (PdfFont Regular, PdfFont Bold, PdfFont Italic, PdfFont BoldItalic)>(
                     StringComparer.OrdinalIgnoreCase);
 
