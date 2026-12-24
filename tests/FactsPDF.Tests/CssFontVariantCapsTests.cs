@@ -112,6 +112,34 @@ public sealed class CssFontVariantCapsTests
         Assert.That(run.Width, Is.EqualTo(expected).Within(0.01));
     }
 
+    // Chrome shapes small capitals of capitals and of lowercase letters apart: "LT" and "lt" kern, "Lt" does not.
+    [TestCase("LT", true)]
+    [TestCase("lt", true)]
+    [TestCase("Lt", false)]
+    public void AllSmallCapitalsKernOnlyWithinTheirOriginalCase(string text, bool kerned)
+    {
+        var options = new PdfOptions { Fonts = [PdfFont.FromBytes(KerningFontFixture.Create())] };
+        var runs = TableLayoutTests.Layout($"<div style='font-size:12pt;font-variant-caps:all-small-caps'>{text}</div>", options)[0].Runs;
+        var expected = (KerningFontFixture.Advance1000('L') + KerningFontFixture.Advance1000('T')
+            - (kerned ? 282 * 1000d / KerningFontFixture.UnitsPerEm : 0)) * 8.25 / 1000;
+        Assert.That(runs[^1].X + runs[^1].Width - runs[0].X, Is.EqualTo(expected).Within(0.01));
+    }
+
+    // Chrome spaces the letters of the source: the two small capitals of one sharp s stay together.
+    [TestCase("font-variant-caps:small-caps", 1)]
+    [TestCase("text-transform:uppercase", 2)]
+    public void LetterSpacingFollowsTheSourceLetters(string css, int spaces)
+    {
+        var options = new PdfOptions { Fonts = [PdfFont.FromBytes(FontFixture.Create(extraScalars: [0xDF, 'S']))] };
+        double End(string spacing)
+        {
+            var run = TableLayoutTests.Layout($"<div style='font-size:12pt;{css};letter-spacing:{spacing}'>\u00dfA</div>", options)[0].Runs[^1];
+            return run.X + run.Width;
+        }
+        // The A after it is spaced as well.
+        Assert.That(End("5pt") - End("0"), Is.EqualTo(5 * (spaces + 1)).Within(0.01));
+    }
+
     [TestCase("font-variant-caps:normal")]
     [TestCase("font-variant-caps:initial")]
     [TestCase("font-variant:normal")]

@@ -1533,7 +1533,7 @@ internal static class TextLines
         return new(scalar, style, value.Font, value.Width, sourceOffset);
     }
 
-    private const double PixelsPerPoint = 4d / 3;
+    internal const double PixelsPerPoint = 4d / 3;
 
     // Reads a paragraph's glyphs after HTML whitespace collapsing, line-break handling and
     // text-transform. A mutable value: the line wrapper keeps it as a field, so a pass costs no object.
@@ -1558,6 +1558,8 @@ internal static class TextLines
         private int expandedSecond, expandedThird;
         private TextRun? expandedRun;
         private TextStyle? expandedStyle;
+        // The style of all but the last scalar when only the last one gets the letter spacing.
+        private TextStyle? expandedLead;
         // The script of the last letter with small capitals: digits and spaces are shaped with the text around them.
         private ShapingScript capsScript;
         // A glyph read right after a pending collapsed space; it is resolved on the next
@@ -1610,7 +1612,8 @@ internal static class TextLines
             }
             return style with
             {
-                FontSize = Math.Round(style.FontSize * PixelsPerPoint * 0.7, MidpointRounding.AwayFromZero) / PixelsPerPoint
+                FontSize = Math.Round(style.FontSize * PixelsPerPoint * 0.7, MidpointRounding.AwayFromZero) / PixelsPerPoint,
+                Shaping = all && lower && font?.Layout is not null ? (byte)(style.Shaping | TextShaping.FromLowercase) : style.Shaping
             };
         }
 
@@ -1632,10 +1635,10 @@ internal static class TextLines
             }
             if (expandedSecond != 0)
             {
-                Current = Resolve(expandedSecond, expandedStyle!, expandedRun!.SourceOffset, options, resolved);
+                Current = Resolve(expandedSecond, expandedThird != 0 && expandedLead is not null ? expandedLead : expandedStyle!, expandedRun!.SourceOffset, options, resolved);
                 afterText = true;
                 expandedSecond = expandedThird; expandedThird = 0;
-                if (expandedSecond == 0) { expandedRun = null; expandedStyle = null; }
+                if (expandedSecond == 0) { expandedRun = null; expandedStyle = expandedLead = null; }
                 return true;
             }
             var runs = paragraph.Runs;
@@ -1743,8 +1746,15 @@ internal static class TextLines
                         scalar = expansion.First;
                     }
                     var glyphStyle = run.Style;
+                    TextStyle? leadingStyle = null;
                     if (run.Style.FontVariantCaps is not (FontVariantCaps.Normal or FontVariantCaps.TitlingCaps))
+                    {
+                        var transformed = expansion.Second != 0;
                         glyphStyle = CapsStyle(run, ref scalar, ref expansion);
+                        // One letter drawn as several small capitals gets its letter spacing once, after the last.
+                        if (!transformed && expansion.Second != 0 && glyphStyle.LetterSpacing != 0)
+                            leadingStyle = glyphStyle with { LetterSpacing = 0 };
+                    }
                     if (scalar <= 127 && HtmlTokens.Space((char)scalar))
                     {
                         if (run.Style.PreserveSpaces)
@@ -1767,16 +1777,17 @@ internal static class TextLines
                     {
                         if (expansion.Second != 0)
                         {
-                            expandedSecond = expansion.Second; expandedThird = expansion.Third; expandedRun = run; expandedStyle = glyphStyle;
+                            expandedSecond = expansion.Second; expandedThird = expansion.Third; expandedRun = run;
+                            expandedStyle = glyphStyle; expandedLead = leadingStyle;
                         }
                         if (pendingSpace.HasValue)
                         {
                             Current = pendingSpace.Value;
                             pendingSpace = null;
-                            queuedScalar = scalar; queuedRun = run; queuedStyle = glyphStyle;
+                            queuedScalar = scalar; queuedRun = run; queuedStyle = leadingStyle ?? glyphStyle;
                             return true;
                         }
-                        Current = Resolve(scalar, glyphStyle, run.SourceOffset, options, resolved);
+                        Current = Resolve(scalar, leadingStyle ?? glyphStyle, run.SourceOffset, options, resolved);
                         afterText = true;
                         return true;
                     }

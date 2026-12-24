@@ -1744,7 +1744,7 @@ internal static class TextLayout
             // chosen. A first wrap measures them without retaining glyphs and returns the pooled
             // wrapper before the placing wrap takes it again.
             heights.Clear();
-            // Emphasis marks above the first line use the paragraph's own padding and the margin above it, not the
+            // Emphasis marks above the first line use the paragraph's own padding (not its border) and the margin above it, not the
             // padding of the boxes around it; what does not fit pushes the line down. A visible list marker carries
             // the emphasis too and adds the overflow a second time.
             double EmphasisRoom(double overflow, double margin)
@@ -1753,10 +1753,11 @@ internal static class TextLayout
                 // The box is the paragraph's own, or that of the element whose direct text this is.
                 var own = opened.Count > 0 && opened[^1].ContentEpoch == contentEpoch && !opened[^1].TopPending
                     && (opened[^1].IsParagraph || opened[^1].SourceOffset == paragraph.SourceOffset);
-                var room = own ? opened[^1].Top + Math.Max(opened[^1].CommittedStrut, margin) : Math.Max(strut, margin);
+                var room = own ? opened[^1].Top - opened[^1].Style.BorderTop.EffectiveWidth + Math.Max(opened[^1].CommittedStrut, margin) : Math.Max(strut, margin);
                 var extra = Math.Max(0, overflow - room);
                 if (item.Marker is { } marker && marker.Text is not { Length: 0 } && marker.Style.Emphasis?.Mark is not null
-                    && marker.Style.Visibility == TextVisibility.Visible) extra += overflow;
+                    && marker.Style.Visibility == TextVisibility.Visible)
+                    extra += Math.Ceiling(overflow * PixelsPerPoint - 0.000001) / PixelsPerPoint;
                 return extra;
             }
             var firstExtra = 0d; var firstOverflow = 0d;

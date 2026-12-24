@@ -74,7 +74,12 @@ internal static class TextShaping
     internal const byte NoKerning = 1;
     /// <summary>TextStyle.Shaping bit: text-rendering:optimizeSpeed, which turns Chrome's default ligatures off.</summary>
     internal const byte OptimizeSpeed = 2;
-    // The bits above select the font's own capital variants: FontLayout's smcp, c2sc, pcap and c2pc groups.
+    /// <summary>
+    /// TextStyle.Shaping bit: a synthesised capital of a lowercase letter. Chrome shapes these apart from the
+    /// letters that were capitals already, so all-small-caps does not kern the two with each other.
+    /// </summary>
+    internal const byte FromLowercase = 64;
+    // The bits between select the font's own capital variants: FontLayout's smcp, c2sc, pcap and c2pc groups.
     private const int CapsShift = 2;
 
     /// <summary>
@@ -111,7 +116,7 @@ internal static class TextShaping
     /// </summary>
     internal static byte Features(TextStyle style)
     {
-        var features = (byte)(FontLayout.Required | (style.Shaping & ~(NoKerning | OptimizeSpeed)) << CapsShift);
+        var features = (byte)(FontLayout.Required | (style.Shaping & ~(NoKerning | OptimizeSpeed | FromLowercase)) << CapsShift);
         if ((style.Shaping & NoKerning) == 0) features |= FontLayout.Kerning;
         if (style.LetterSpacing == 0 && (style.Shaping & OptimizeSpeed) == 0) features |= FontLayout.CommonLigatures | FontLayout.Contextual;
         return features;
@@ -126,7 +131,8 @@ internal static class TextShaping
         if (!ReferenceEquals(a.Font, b.Font)) return false;
         if (ReferenceEquals(a.Style, b.Style)) return true;
         return a.Style.FontSize == b.Style.FontSize && a.Style.LetterSpacing == b.Style.LetterSpacing
-            && a.Style.WordSpacing == b.Style.WordSpacing && Features(a.Style) == Features(b.Style);
+            && a.Style.WordSpacing == b.Style.WordSpacing && ((a.Style.Shaping ^ b.Style.Shaping) & FromLowercase) == 0
+            && Features(a.Style) == Features(b.Style);
     }
 
     [ThreadStatic] private static List<TextLines.Glyph>? runGlyphs;
