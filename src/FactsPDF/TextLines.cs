@@ -1069,8 +1069,7 @@ internal static class TextLines
             var size = style.FontSize;
             if (style.AbsoluteLineHeight is null && style.HasNormalLineHeight && fonts.Count > 0)
                 return NormalMetrics(fonts[0], size);
-            var ascent = size * (fonts.Count == 0 ? 0.8 : fonts[0].Ascent1000 / 1000);
-            var descent = size * (fonts.Count == 0 ? 0.2 : -fonts[0].Descent1000 / 1000);
+            var (ascent, descent) = FontBox(style, sourceOffset);
             var leading = (LineHeight(style, fonts) - ascent - descent) / 2;
             return (ascent + leading, descent + leading);
         }
@@ -1078,36 +1077,31 @@ internal static class TextLines
         // The height of one line of text in this style: the specified line-height, or for normal the
         // first font's ascent, descent and line gap as Chrome (Blink's SimpleFontData) adds them,
         // each rounded to whole CSS pixels. The built-in font has no metrics to read and keeps 1.2.
-        private static double LineHeight(TextStyle style, IReadOnlyList<PdfFont> fonts)
+        private double LineHeight(TextStyle style, IReadOnlyList<PdfFont> fonts)
         {
             if (style.AbsoluteLineHeight is { } absolute) return absolute;
             if (!style.HasNormalLineHeight) return style.FontSize * style.LineHeight;
             if (fonts.Count == 0) return style.FontSize * 1.2;
-            return NormalLineHeight(fonts[0], style.FontSize);
+            return NormalLineHeight(fonts[0], style.FontSize, options.ChromePlatform);
         }
 
         private const double PixelsPerPoint = 4d / 3;
 
         // Blink's whole-pixel ascent, descent and line gap of a font at a size.
-        private static (double Ascent, double Descent, double Gap) PixelMetrics(PdfFont font, double fontSize)
-        {
-            var pixels = fontSize * PixelsPerPoint;
-            return (Math.Round(font.Ascent1000 / 1000 * pixels, MidpointRounding.AwayFromZero),
-                Math.Round(-font.Descent1000 / 1000 * pixels, MidpointRounding.AwayFromZero),
-                Math.Round(font.LineGap1000 / 1000 * pixels, MidpointRounding.AwayFromZero));
-        }
+        private static FontVerticalMetrics PixelMetrics(PdfFont font, double fontSize, ChromePlatform platform) =>
+            font.VerticalMetrics(platform, fontSize * PixelsPerPoint).Rounded();
 
-        internal static double NormalLineHeight(PdfFont font, double fontSize)
+        internal static double NormalLineHeight(PdfFont font, double fontSize, ChromePlatform platform)
         {
-            var (ascent, descent, gap) = PixelMetrics(font, fontSize);
+            var (ascent, descent, gap) = PixelMetrics(font, fontSize, platform);
             return (ascent + descent + gap) / PixelsPerPoint;
         }
 
         // The line box's ascent and descent for line-height:normal: the line gap is leading, whose floored half
         // goes above the rounded ascent (Blink's AddLeading), the rest below.
-        private static (double Ascent, double Descent) NormalMetrics(PdfFont font, double fontSize)
+        private (double Ascent, double Descent) NormalMetrics(PdfFont font, double fontSize)
         {
-            var (ascent, descent, gap) = PixelMetrics(font, fontSize);
+            var (ascent, descent, gap) = PixelMetrics(font, fontSize, options.ChromePlatform);
             var above = ascent + Math.Floor(gap / 2);
             return (above / PixelsPerPoint, (ascent + descent + gap - above) / PixelsPerPoint);
         }
@@ -1375,7 +1369,7 @@ internal static class TextLines
         {
             var fonts = FontRoles.Chain(options, FontRoles.Role(style), sourceOffset);
             if (fonts.Count == 0) return (style.FontSize * 0.8, style.FontSize * 0.2);
-            var (ascent, descent, _) = PixelMetrics(fonts[0], style.FontSize);
+            var (ascent, descent, _) = PixelMetrics(fonts[0], style.FontSize, options.ChromePlatform);
             return (ascent / PixelsPerPoint, descent / PixelsPerPoint);
         }
 
@@ -1448,8 +1442,9 @@ internal static class TextLines
         {
             var fonts = FontRoles.Chain(options, FontRoles.Role(style), sourceOffset);
             var size = style.FontSize;
-            return fonts.Count == 0 ? (size * 0.8, size * 0.2)
-                : (size * fonts[0].Ascent1000 / 1000, size * -fonts[0].Descent1000 / 1000);
+            if (fonts.Count == 0) return (size * 0.8, size * 0.2);
+            var (ascent, descent, _) = fonts[0].VerticalMetrics(options.ChromePlatform, size * PixelsPerPoint);
+            return (ascent / PixelsPerPoint, descent / PixelsPerPoint);
         }
 
         // The first available font's x-height (Courier's 426/1000 for the built-in font).

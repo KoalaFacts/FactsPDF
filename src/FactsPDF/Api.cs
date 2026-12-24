@@ -95,6 +95,8 @@ internal sealed record PdfOptions
     public int MaxStylesheetResources { get; init; } = 16;
     /// <summary>Opt in to glyph subsetting where the supplied font permits it; otherwise embed fully.</summary>
     public bool SubsetFonts { get; init; }
+    /// <summary>The platform whose Chrome line heights and baselines follow. Never read from the machine, so a document prints the same everywhere.</summary>
+    public ChromePlatform ChromePlatform { get; init; } = ChromePlatform.Linux;
     /// <summary>Maximum UTF-16 units of CSS across embedded style elements and style attributes.</summary>
     public int MaxCssCharacters { get; init; } = 262_144;
     /// <summary>Maximum number of CSS selectors.</summary>

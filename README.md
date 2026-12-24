@@ -63,6 +63,7 @@ stdin/stdout). Common options:
 | `--font`, `--font-bold`, `--font-italic`, `--font-bold-italic` | TrueType font files, see [below](#fonts-and-images) |
 | `--font-face path`, `--font-family name=path`, `--font-generic generic=family`, `--font-resource url=path` | Register families for CSS `font-family`, map generic families, bind `@font-face` sources (TTF, WOFF, WOFF2, TTC), see [font families](docs/font-styles.md#font-families-and-font-face) |
 | `--subset-fonts` | Embed only the glyphs used |
+| `--chrome-platform linux\|windows\|macos` | Whose Chrome text heights follow (default `linux` on every machine), see [platforms](docs/font-styles.md#text-height-per-platform) |
 | `--image name=path.png` | Bind an image resource, see [below](#fonts-and-images) |
 | `--stylesheet href=path.css` | Supply the stylesheet a `<link rel="stylesheet">` or `@import` names by this exact href; nothing is downloaded ([contract](docs/css-stylesheets.md#external-stylesheets-and-import)) |
 | `--overwrite` | Allow replacing an existing output file |

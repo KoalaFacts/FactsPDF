@@ -211,6 +211,10 @@ Box lengths (`width`, `min-`/`max-width`, `height`, padding, margins, border wid
 
 `font-size` keywords use Chrome's size table for a 16px medium: `xx-small` 6.75pt, `x-small` 7.5pt, `small` 9.75pt, `medium` 12pt, `large` 13.5pt, `x-large` 18pt, `xx-large` 24pt, `xxx-large` (and `-webkit-xxx-large`) 36pt; `larger` and `smaller` scale the parent by 1.2. The earlier CSS 2 factors (7.2pt to 14.4pt) were not what Chrome prints. `letter-spacing` takes nonnegative lengths up to 1000pt (a safety bound, previously 24pt); negative and percentage letter spacing stay refused. Parity kind `block-box-model`.
 
+### Text height per platform
+
+`MatchChromeOn(ChromePlatform.Windows)` or `--chrome-platform windows|macos` places text at the height Chrome gives it on that system; the default is Linux on every machine. The tables each platform reads are in [font styles](font-styles.md#text-height-per-platform).
+
 ### Font size, line height and word spacing ranges as in Chrome
 
 `font-size` takes any positive size: the 1–144pt bound is gone, an absolute size may be below 1pt, and the computed size is clamped to Chrome's maximum of 10000px (7500pt); a line taller than the page fails at layout (`FPDF1302`) like any other oversized line. `font-size:0` still fails `FPDF1202`; a relative size below 1pt paints at its computed size, as Chrome applies no minimum font size when it prints. `line-height` takes any non-negative value, zero and multipliers above 10 included, plus `ex`, `ch`, `lh` (the parent's line height, as CSS Values 4 defines it inside `line-height`) and `rlh`. `word-spacing` takes negative lengths (em, rem, ex, ch and calc() too) and has no upper bound; percentages are invalid in Chrome and fail. An `ex`, `ch`, `lh` or `rlh` term now resolves against the font wherever it stands in a multi-term value (`object-position:2ex 0`, `transform-origin:1ch 3pt`); before, only a final term did. Tests: `FontSizeRangeTests`, `LineHeightUnitsTests`, `WordSpacingTests`, `ObjectFitTests`, `TransformOriginTests`.

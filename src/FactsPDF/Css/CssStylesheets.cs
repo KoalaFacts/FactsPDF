@@ -3607,7 +3607,7 @@ internal sealed class CssStylesheets
             if (!target.HasNormalLineHeight) return target.FontSize * target.LineHeight;
             var chain = FontRoles.Chain(options, FontRoles.Role(target), offset);
             return chain.Count == 0 ? target.FontSize * 1.2
-                : TextLines.LineWrapper.NormalLineHeight(chain[0], target.FontSize);
+                : TextLines.LineWrapper.NormalLineHeight(chain[0], target.FontSize, options.ChromePlatform);
         }
     }
 

@@ -67,6 +67,15 @@ internal static class PdfPaintSerializer
         }
     }
 
+    /// <summary>How far a text background reaches above and (negative) below the baseline, in points.</summary>
+    internal static (double Ascent, double Descent) TextBackgroundExtent(PlacedText run, ChromePlatform platform)
+    {
+        var size = run.Style.FontSize;
+        if (run.Font is null) return (0.8 * size, -0.2 * size);
+        var (ascent, descent, _) = run.Font.VerticalMetrics(platform, size / 0.75);
+        return (ascent * 0.75, -descent * 0.75);
+    }
+
     /// <summary>Whether <see cref="AppendTextDecoration"/> paints anything for the run.</summary>
     internal static bool HasTextDecoration(PlacedText run) => run.Style.Decoration != TextDecoration.None && run.Width > 0 &&
         !(run.Style.DecorationColor ?? run.Style.Color).IsInvisible;
@@ -100,7 +109,7 @@ internal static class PdfPaintSerializer
     // Decorations follow the already wrapped, font-resolved glyph advances.
     // One painted path per selected line is emitted for each measured run,
     // keeping Courier and embedded TrueType geometry consistent.
-    internal static void AppendTextDecoration(StringBuilder output, PlacedText run,
+    internal static void AppendTextDecoration(StringBuilder output, PlacedText run, ChromePlatform platform,
         int maxOutputBytes, ref PdfAlphaStates alpha)
     {
         if (!HasTextDecoration(run)) return;
@@ -125,7 +134,7 @@ internal static class PdfPaintSerializer
                     TextDecoration.Overline => 0.905 * size,
                     _ => throw new InvalidOperationException("Unsupported text decoration.")
                 }, explicitThickness ?? Math.Max(0.3, autoSize * 0.06))
-                : ChromeDecoration(line, size, font.Ascent1000 / 1000, explicitThickness, autoSize);
+                : ChromeDecoration(line, size, font.VerticalMetrics(platform, size / 0.75).Ascent * 0.75 / size, explicitThickness, autoSize);
             if (line == TextDecoration.Underline && run.Style.UnderlineOffset is { } offset) centre = -offset;
             centre += run.Baseline;
             var y = centre - thickness / 2;

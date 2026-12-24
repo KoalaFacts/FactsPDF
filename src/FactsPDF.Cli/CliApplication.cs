@@ -8,7 +8,7 @@ namespace FactsPDF.CommandLine;
 /// <summary>CLI boundary: explicit file access, bounded input decoded as Chrome decodes it (BOM, meta charset, UTF-8) and atomic file replacement.</summary>
 public static class CliApplication
 {
-    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--max-input-characters n] [--max-elements n] [--max-depth n] [--max-pages n] [--max-output-bytes n] [--max-css-characters n] [--max-css-selectors n] [--max-css-declarations n] [--max-css-match-operations n] [--max-image-resources n] [--max-total-image-bytes n] [--untagged]\n" +
+    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--chrome-platform linux|windows|macos] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--max-input-characters n] [--max-elements n] [--max-depth n] [--max-pages n] [--max-output-bytes n] [--max-css-characters n] [--max-css-selectors n] [--max-css-declarations n] [--max-css-match-operations n] [--max-image-resources n] [--max-total-image-bytes n] [--untagged]\n" +
         "Usage: FactsPDF.Cli --help\n" +
         "Usage: FactsPDF.Cli --version\n" +
         "Browser-free business-report HTML/CSS subset (inline CSS and embedded <style> rules). Supply static TrueType fonts for simple Unicode/Chinese text.\n" +
@@ -19,6 +19,7 @@ public static class CliApplication
         "A CSS @page rule (size, margins, top/bottom margin boxes) applies when these options are omitted; an option that disagrees with it fails FPDF1206.\n" +
         "Margin boxes cannot be combined with --page-furniture, --page-numbers, --header-text or --footer-text. No printer bleed or content scaling.\n" +
         "--subset-fonts embeds only needed glyphs where permitted; default is full embedding.\n" +
+        "--chrome-platform places text at the height Chrome gives it on linux (default, on every machine), windows or macos.\n" +
         "--untagged writes an untagged PDF; by default the PDF is tagged (structure tree, language from html lang, title from the title element).\n" +
         "--page-numbers adds normal 10pt decimal numbers in the existing bottom margin; default is off.\n" +
         "--header-text/--footer-text consume the next literal argument (including empty or --prefixed text); single-line, at most 1024 UTF-16 units.\n" +
@@ -52,7 +53,7 @@ public static class CliApplication
                 output.Write(Encoding.UTF8.GetBytes("FactsPDF.Cli " + version + "\n"));
                 return 0;
             }
-            var paths = new List<string>(); var fontPaths = new List<(int Role, string Path)>(); var overwrite = false; var subsetFonts = false; var pageNumbers = false; var untagged = false;
+            var paths = new List<string>(); var fontPaths = new List<(int Role, string Path)>(); var overwrite = false; var subsetFonts = false; var pageNumbers = false; var untagged = false; ChromePlatform? chromePlatform = null;
             string? pageSize = null; var landscape = false; double? requestedMargin = null;
             double? requestedPageWidth = null; double? requestedPageHeight = null;
             string? headerText = null; string? footerText = null; string? furniturePath = null;
@@ -99,6 +100,14 @@ public static class CliApplication
                 else if (arg == "--subject" && subject is null) subject = ReadMetadataArgument(args, ref i, "--subject");
                 else if (arg == "--keywords" && keywords is null) keywords = ReadMetadataArgument(args, ref i, "--keywords");
                 else if (arg == "--subset-fonts" && !subsetFonts) subsetFonts = true;
+                else if (arg == "--chrome-platform" && chromePlatform is null)
+                    chromePlatform = (++i < args.Length ? args[i].ToLowerInvariant() : null) switch
+                    {
+                        "linux" => ChromePlatform.Linux,
+                        "windows" => ChromePlatform.Windows,
+                        "macos" => ChromePlatform.MacOS,
+                        _ => throw new ArgumentException("--chrome-platform requires linux, windows or macos."),
+                    };
                 else if (arg == "--untagged" && !untagged) untagged = true;
                 else if (arg == "--page-numbers" && !pageNumbers) pageNumbers = true;
                 else if (arg == "--header-text" && headerText is null)
@@ -320,6 +329,7 @@ public static class CliApplication
                 }
                 foreach (var (generic, family) in genericFamilies) f.Generic(generic, family);
                 if (subsetFonts) f.Subset();
+                if (chromePlatform is { } platform) f.MatchChromeOn(platform);
             });
             foreach (var (option, key, font) in registered)
                 if (option == "--font-resource") writer = writer.WithFontResource(key!, font);
