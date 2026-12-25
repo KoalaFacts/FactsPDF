@@ -11,7 +11,7 @@ internal static class PdfSerializer
         var page = ReusableBuilders.RentObjects();
         var offsets = new RentedList<long>();
         offsets.Add(0);
-        var images = new PdfImageWriter(pages, cancellation);
+        var images = new PdfImageWriter(pages, o.MaxOutputBytes, cancellation);
         var firstImage = 4 + 2 * pages.Count;
         // Tagged PDF: which structure element and marked-content sequence each painted item belongs to.
         var plan = TagPlan.Create(pages, o, usesCourier: pages.Exists(p => p.Runs.Count > 0), cancellation);
@@ -77,7 +77,7 @@ internal static class PdfSerializer
                 if (effects is null || pages[i].Effects.Count == 0)
                 {
                     if (pages[i].PaintBoxes.Count > 0) marks?.Artifact(contents);
-                    PdfPaintSerializer.Append(contents, pages[i].PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, pages[i].Clips);
+                    PdfPaintSerializer.Append(contents, pages[i].PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, pages[i].Clips, images);
                     var discClipping = pages[i].Clips.Count == 0 ? null : new PdfClipping(pages[i], PdfClipping.Kind.Discs, o.PageHeight);
                     if (plan is null) PdfPaintSerializer.AppendDiscs(contents, pages[i].Discs, o.MaxOutputBytes, cancellation, ref alpha, discClipping);
                     else
@@ -254,7 +254,7 @@ internal static class PdfSerializer
     private static double Layer(StringBuilder contents, LayoutPage view, PdfImageWriter images, PdfOptions o,
         CancellationToken cancellation, ref PdfAlphaStates alpha)
     {
-        PdfPaintSerializer.Append(contents, view.PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, view.Clips);
+        PdfPaintSerializer.Append(contents, view.PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, view.Clips, images);
         PdfPaintSerializer.AppendDiscs(contents, view.Discs, o.MaxOutputBytes, cancellation, ref alpha,
             view.Clips.Count == 0 ? null : new PdfClipping(view, PdfClipping.Kind.Discs, o.PageHeight));
         images.Append(contents, view, o, cancellation, ref alpha);

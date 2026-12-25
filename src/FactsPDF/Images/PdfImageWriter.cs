@@ -8,9 +8,16 @@ internal sealed class PdfImageWriter
     private const string Number = "0.######";
     private readonly Dictionary<PdfImage, int> indices = new(ReferenceEqualityComparer.Instance);
     private readonly List<(PdfImage Image, bool Mask)> images = [];
-    internal int ObjectCount => images.Count;
+    // Blurred box-shadows (PdfShadowBlur), numbered after the images: first the soft masks, one for each
+    // size and blur, then a one-pixel colour image for each colour a mask is used with.
+    private const long MaxShadowSamples = 32_000_000;
+    private readonly Dictionary<ShadowBlurKey, int> maskIndices = [];
+    private readonly List<PdfShadowBlur> masks = [];
+    private readonly Dictionary<ShadowBlurKey, int> shadowIndices = [];
+    private readonly List<(Rgb Color, int Mask)> shadows = [];
+    internal int ObjectCount => images.Count + masks.Count + shadows.Count;
 
-    internal PdfImageWriter(List<LayoutPage> pages, CancellationToken cancellation)
+    internal PdfImageWriter(List<LayoutPage> pages, int maxOutputBytes, CancellationToken cancellation)
     {
         foreach (var page in pages)
             foreach (var placed in page.Images)
@@ -22,6 +29,57 @@ internal sealed class PdfImageWriter
                     if (image.HasAlpha) images.Add((image, true));
                 }
             }
+        long samples = 0;
+        foreach (var page in pages)
+            foreach (var key in ShadowKeys(page))
+            {
+                cancellation.ThrowIfCancellationRequested();
+                if (shadowIndices.ContainsKey(key)) continue;
+                if (!maskIndices.TryGetValue(key.Shape, out var mask))
+                {
+                    // The limits are checked on the sizes alone, before any mask is computed.
+                    if (key.Blur > PdfShadowBlur.MaxBlur)
+                        throw new FactsPdfException("FPDF1401", "A box-shadow blur radius above 1000pt is not drawn.");
+                    var blur = new PdfShadowBlur(key.Shape);
+                    samples += blur.Samples;
+                    if (samples > MaxShadowSamples)
+                        throw new FactsPdfException("FPDF1401", "The document's blurred box-shadows exceed the shadow mask limit.");
+                    maskIndices.Add(key.Shape, mask = masks.Count);
+                    masks.Add(blur);
+                }
+                shadowIndices.Add(key, shadows.Count);
+                shadows.Add((key.Color, mask));
+            }
+        long bytes = 0;
+        foreach (var mask in masks)
+        {
+            mask.Build(cancellation);
+            bytes += mask.Mask.Length;
+            Check(bytes, maxOutputBytes);
+        }
+    }
+
+    // The blurred shadows a page paints, on its boxes and on the inline boxes that travel with its images.
+    private static IEnumerable<ShadowBlurKey> ShadowKeys(LayoutPage page)
+    {
+        static IEnumerable<ShadowBlurKey> Of(PaintedBox box)
+        {
+            if (box.Style.Effects.Shadows is not { } layers || box.Width <= 0 || box.Height <= 0) yield break;
+            foreach (var layer in layers)
+                if (PdfShadowBlur.KeyOf(layer, box.Width, box.Height) is { } key) yield return key;
+        }
+        foreach (var box in page.PaintBoxes)
+            foreach (var key in Of(box)) yield return key;
+        foreach (var placed in page.Images)
+            if (placed.Decoration is { } decoration)
+                foreach (var key in Of(decoration)) yield return key;
+    }
+
+    /// <summary>The resource name and geometry of a blurred shadow registered from the pages.</summary>
+    internal (string Name, PdfShadowBlur Blur) Shadow(ShadowBlurKey key)
+    {
+        var index = shadowIndices[key];
+        return (FormattableString.Invariant($"Bs{index + 1}"), masks[shadows[index].Mask]);
     }
 
     /// <summary>
@@ -31,8 +89,9 @@ internal sealed class PdfImageWriter
     internal void AppendResources(StringBuilder output, LayoutPage page, int firstObject, int limit, CancellationToken cancellation,
         List<int>? forms = null)
     {
+        var pageShadows = shadows.Count == 0 ? null : ShadowKeys(page).Select(key => shadowIndices[key]).Distinct().Order().ToList();
         // An inline svg is painted in the content stream itself and needs no XObject.
-        if (!page.Images.Exists(placed => placed.Image is not null))
+        if (pageShadows is not { Count: > 0 } && !page.Images.Exists(placed => placed.Image is not null))
         {
             // The transparency groups of opacity below 1 (PdfEffects) are XObjects too.
             if (forms is not { Count: > 0 }) return;
@@ -43,6 +102,8 @@ internal sealed class PdfImageWriter
         }
         var start = output.Length;
         output.Append(" /XObject <<"); var seen = new HashSet<int>();
+        foreach (var index in pageShadows ?? [])
+            output.Append(" /Bs").Append(index + 1).Append(' ').Append(firstObject + images.Count + masks.Count + index).Append(" 0 R");
         foreach (var placed in page.Images)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -69,7 +130,7 @@ internal sealed class PdfImageWriter
                 marks?.Artifact(content);
                 PdfPaintSerializer.Append(content,
                     [decoration with { X = placed.X + decoration.X, Top = placed.Top + decoration.Top }],
-                    options.PageHeight, options.MaxOutputBytes, cancellation, ref alpha);
+                    options.PageHeight, options.MaxOutputBytes, cancellation, ref alpha, images: this);
             }
             if (marks is not null && plan is not null)
             {
@@ -125,14 +186,33 @@ internal sealed class PdfImageWriter
 
     internal void WriteObject(Stream output, int index, int id, int limit, CancellationToken cancellation)
     {
-        var (image, mask) = images[index];
-        var bytes = mask ? image.Alpha : image.Data;
         void WriteText(string text)
         {
             cancellation.ThrowIfCancellationRequested();
             Check(output.Position + text.Length, limit);
             output.Write(Encoding.ASCII.GetBytes(text));
         }
+        if (index >= images.Count + masks.Count)
+        {
+            // One pixel of the shadow colour; its soft mask gives it the blurred shape.
+            var (c, shape) = shadows[index - images.Count - masks.Count];
+            WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceRGB /SMask {id - (index - images.Count) + shape} 0 R /Length 3 >>\nstream\n"));
+            Check(output.Position + 3, limit);
+            output.Write([(byte)Math.Round(c.R * 255), (byte)Math.Round(c.G * 255), (byte)Math.Round(c.B * 255)]);
+            WriteText("\nendstream\nendobj\n");
+            return;
+        }
+        if (index >= images.Count)
+        {
+            var blur = masks[index - images.Count];
+            WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {blur.Columns} /Height {blur.Rows} /BitsPerComponent 8 /ColorSpace /DeviceGray /Interpolate true /Filter /FlateDecode /Length {blur.Mask.Length} >>\nstream\n"));
+            Check(output.Position + blur.Mask.Length, limit);
+            output.Write(blur.Mask);
+            WriteText("\nendstream\nendobj\n");
+            return;
+        }
+        var (image, mask) = images[index];
+        var bytes = mask ? image.Alpha : image.Data;
         if (!image.IsPng)
             WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {image.PixelWidth} /Height {image.PixelHeight} /BitsPerComponent 8 /ColorSpace /Device{(image.Components == 1 ? "Gray" : "RGB")} /Filter /DCTDecode /DecodeParms << /ColorTransform {(image.Components == 1 ? 0 : 1)} >> /Length {image.ByteLength} >>\nstream\n"));
         else

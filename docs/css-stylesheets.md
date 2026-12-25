@@ -2742,14 +2742,20 @@ None is inherited.
   alpha). An outer shadow is the border box moved by the offsets and grown by the spread, painted
   only outside the border box, under the background; an inset shadow fills the padding box outside
   the padding box moved by the offsets and shrunk by the spread, over the background and under the
-  border. The first layer is on top. A fully transparent layer paints nothing.
+  border. The first layer is on top. A fully transparent layer paints nothing. An outer shadow with
+  a blur radius is blurred as Chrome prints it: a standard deviation of half the radius, applied at
+  300 dpi by a Gaussian below two pixels of deviation and by three box filters above. It is one
+  one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
+  size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
+  border box, as in Chrome.
 
 These fail explicitly: any of the four on inline text, list items, table parts, images,
 `::before`/`::after` or inside lists and tables, except the initial value (or `inherit` of an
 initial parent value, or any `transform-origin`), which is dropped (`FPDF1201`; inline boxes need
 the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); a
-blurred shadow (blur radius above 0, which Chrome paints as a Gaussian blur; `FPDF1202`), a
-negative blur or a percentage length (`FPDF1202`); a shadow on a box with rounded corners
+blurred inset shadow (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
+radius above 1000pt, or blurred shadows whose masks together pass 32 million samples (a mask has
+16 samples per square point, at most 8 million; `FPDF1401`); a shadow on a box with rounded corners
 (`FPDF1201`) or on a box that spans pages (`FPDF1302`); a perspective acting on a 3D rotation, whose
 projection is not affine (`FPDF1202`); a 3D transform that turns the back face to the viewer
 (`FPDF1201`; `backface-visibility` is not modelled); a transformed box that spans pages, or whose
@@ -3162,7 +3168,7 @@ engine spellings older themes still write: `-webkit-`/`-moz-border-radius`,
 `-webkit-`/`-moz-box-shadow`, `-webkit-`/`-moz-`/`-ms-`/`-o-transform`,
 `-webkit-filter`, `-webkit-clip-path` and `-webkit-backdrop-filter` behave
 exactly like the standard name, so `-webkit-transform:none` is dropped while
-`-webkit-box-shadow:0 1px 2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
+`-webkit-box-shadow:inset 0 1px 2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
 `-webkit-text-decoration` and `-webkit-text-decoration-line`/`-color`/`-style`
 are aliases of the text-decoration shorthand and longhands in the same way, and
 `-webkit-border-top-left-radius`/`-top-right-radius`/`-bottom-right-radius`/`-bottom-left-radius`,

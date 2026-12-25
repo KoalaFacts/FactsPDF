@@ -65,6 +65,18 @@ runs the rest. Run every step for a risky change and before a release.
    trailer on the PR head commit for CI.
 4. Docs: `node --test scripts/check-docs.test.ts && node scripts/check-docs.ts`.
 5. `site/` data changes: `cd site && npm test && npm run validate`.
+6. A change to what converts or how it prints moves the three compatibility gates, and they stay red on `main`
+   until the same PR syncs them:
+   - Run the Can I Render cases in the reference container before pushing (about 15 minutes) and remove from
+     `tests/compat/known-gaps.json` every case the merge step reports as `now the same as Chrome`:
+     `dotnet publish tools/FactsPDF.CompatHost -c Release -r linux-x64 --self-contained -o artifacts/compat-host`, then inside
+     `mcr.microsoft.com/playwright:v1.64.0-noble`:
+     `node tools/compat-render/run.ts --host artifacts/compat-host/FactsPDF.CompatHost --store artifacts/cir/store --out artifacts/cir/shard-1 --shard 1/1 && node tools/compat-render/merge.ts artifacts/cir/shard-1`.
+   - The grammar and WPT baselines may only come from the CI container. Push, wait for the two baseline workflows of
+     the PR, download their `compat-grammar-baseline` and `compat-wpt-baseline` artifacts
+     (`gh run download <run> -n <name>`), copy the files over `compat/baseline/` and `compat/baseline/wpt/`, and push again.
+   - A case that goes from refused to differs needs an entry in `compat/regressions.json` with the reason. The file holds
+     the approvals of one PR only: reset it to `{}` when the entries left by the previous PR are reported as unused.
 
 ## Traps
 - Most examples exit 3 under default options (missing CJK font or image). In parity that is
@@ -75,3 +87,9 @@ runs the rest. Run every step for a risky change and before a release.
 - `dotnet test --no-build` after editing code runs the old build.
 - The `.ttc` fonts on the system are rejected; only a static `.ttf` counts as a supplied font.
 - Hosted CI may stay queued for long periods; the local gate is the evidence until it runs.
+- WPT `.xht` and `.xhtml` cases reach Chromium as XML. The harness gives the engine the HTML reading of the same file
+  (`xhtmlAsHtml`); a difference on such a case can still come from other XML-only syntax, not from layout.
+- A real-document mini sample that names a font such as Helvetica is not comparing like with like: only the corpus
+  manifests alias named families for Chromium. Use a generic family in hand-written samples.
+- Chrome's PDF does not hold an ideal Gaussian for a blurred shadow. Read the image objects of Chrome's own PDF
+  (size, filter, placement) before modelling a raster effect.
