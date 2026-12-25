@@ -2430,6 +2430,11 @@ internal sealed class CssStylesheets
             foreach (var rule in rules)
             {
                 budget.Work(rule.Selector.Offset);
+                // A refused rule for a pseudo-element fails on its originating element: whether the reader goes
+                // on to style that pseudo-element depends on the element (a first letter is styled on paragraphs only).
+                if (rule.Refused is not null && pseudo == CssPseudoElement.None && rule.Selector.PseudoElement != CssPseudoElement.None
+                    && rule.Selector.Matches(path, budget, Positions))
+                    throw rule.Refused;
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
                 if (rule.Refused is { } refusal) throw refusal;
                 foreach (var declaration in rule.Declarations) Offer(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));

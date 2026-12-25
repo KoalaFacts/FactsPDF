@@ -429,6 +429,15 @@ public sealed class NonStrictCssTests
     [TestCase("div", "<div hidden><p>x</p></div><p>a</p>")]
     [TestCase("div", "<div></div><p>a</p>")]
     [TestCase("html", "<p>a</p>")]
+    // A pseudo-element rule fails on its originating element, whether or not the pseudo-element is drawn.
+    [TestCase("div::first-letter", "<div>abc abc</div>")]
+    [TestCase("div::first-line", "<div>abc abc</div>")]
+    [TestCase("p::first-letter", "<p>abc</p>")]
+    [TestCase("td::first-letter", "<table><tr><td>abc</td></tr></table>")]
+    [TestCase("li::marker", "<ul><li>a</li></ul>")]
+    [TestCase("span::before", "<p><span>a</span></p>")]
+    [TestCase("div::after", "<div></div><p>a</p>")]
+    [TestCase("input::placeholder", "<p><input placeholder=\"x\"></p>")]
     public void ARuleWithUnsupportedCssFailsOnEveryKindOfElementItSelects(string type, string body)
     {
         var error = Assert.Throws<FactsPdfException>(() => NonStrict(Document(type + "{float:left}", body)))!;
