@@ -154,10 +154,14 @@
     },
     {
       "file": "no-jfif.jpg",
-      "expected_load": "FPDF1602",
-      "reason": "No explicit JFIF color contract",
+      "expected_load": "accept",
+      "reason": "JFIF is optional: three components numbered 1, 2, 3 are YCbCr without it",
       "byte_length": 6391,
-      "sha256": "c5720e11af40e87950bbfe77619370fedc92662bd8066f2662b19f8c023efc41"
+      "sha256": "c5720e11af40e87950bbfe77619370fedc92662bd8066f2662b19f8c023efc41",
+      "width": 320,
+      "height": 160,
+      "mode": "RGB",
+      "independent_decoded_sha256": "c92eafd540c345d86d78fa7cb019ff930194c2aefa97a663c019338a8f05033b"
     },
     {
       "file": "adobe-transform.jpg",

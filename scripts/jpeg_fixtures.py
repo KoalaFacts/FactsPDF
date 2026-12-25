@@ -130,7 +130,8 @@ def generate():
         "Orientation is outside the Exif 1..8 domain")
     add("nonsquare-density", replace(rgb, jfif + 8, b"\x00\x02\x00\x01"), "FPDF1602",
         "JFIF non-square pixels are outside D1")
-    add("no-jfif", rgb[:2] + rgb[jfif_end:], "FPDF1602", "No explicit JFIF color contract")
+    add("no-jfif", rgb[:2] + rgb[jfif_end:], "accept",
+        "JFIF is optional: three components numbered 1, 2, 3 are YCbCr without it", (320, 160), "RGB")
     add("adobe-transform", metadata(segment(0xEE, b"Adobe\x00\x64\x00\x00\x00\x00\x00")),
         "FPDF1602", "Adobe APP14 is outside D1 regardless of transform value")
     add("icc-marker", metadata(segment(0xE2, b"ICC_PROFILE\x00\x01\x01not-a-profile")),
