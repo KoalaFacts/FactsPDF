@@ -364,6 +364,63 @@ public sealed class NonStrictCssTests
         Assert.That(output, Is.EqualTo(Pdf.Write().ToBytes(html.Replace("p{colr:red}", "", StringComparison.Ordinal).Replace("h1{color:bogus}", "", StringComparison.Ordinal))));
     }
 
+    // Class B in a style rule that selects no element: the rule cannot change the page, so non-strict mode
+    // accepts it without a warning (a CSS framework is mostly such rules); strict mode validates every rule.
+    [TestCase(".unused{float:left}", Description = "a class no element has")]
+    [TestCase(".row{margin-left:-15px;margin-right:-15px}.col{float:left;width:50%}", Description = "the rows and columns of a grid framework")]
+    [TestCase(".unused{color:red;float:right;font-size:30pt}", Description = "supported declarations next to it stay unapplied")]
+    [TestCase("h1.unused,section>p{box-shadow:0 0 9pt #000}", Description = "no selector of the list matches")]
+    [TestCase("@media print{.unused{float:left}}", Description = "inside a media rule that applies")]
+    [TestCase(".lead:hover{filter:blur(2px)}", Description = "a state no printed element is in")]
+    [TestCase(".lead::selection{float:left}", Description = "a pseudo-element that is never printed")]
+    public void UnsupportedCssInARuleThatSelectsNoElementIsAcceptedInNonStrictModeOnly(string css)
+    {
+        var strict = Strict(Document(css));
+        Assert.That(strict.Code, Is.AnyOf("FPDF1201", "FPDF1202"));
+        var (pdf, warnings) = NonStrict(Document(css));
+        Assert.That(warnings.Items, Is.Empty);
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document(""))));
+    }
+
+    // The same CSS fails as soon as its rule selects an element, with the error strict mode throws. A later
+    // declaration that would win the cascade does not rescue it: the rule is refused, not the computed value.
+    [TestCase("p{float:left}", Description = "a type selector")]
+    [TestCase(".unused,.lead{float:left}", Description = "one selector of the list matches")]
+    [TestCase(".panel p{margin-left:-15px}", Description = "a descendant selector")]
+    [TestCase(".lead{color:navy;position:absolute}", Description = "after a supported declaration")]
+    [TestCase(".lead{float:left}.lead{float:none}", Description = "overridden later in the cascade")]
+    [TestCase("p::before{content:\"x\";float:left}", Description = "a generated pseudo-element")]
+    [TestCase("body{float:left}", Description = "the body")]
+    public void UnsupportedCssInARuleThatSelectsAnElementFailsInBothModes(string css)
+    {
+        var strict = Strict(Document(css));
+        var nonStrict = Assert.Throws<FactsPdfException>(() => NonStrict(Document(css)))!;
+        Assert.That(nonStrict.Code, Is.EqualTo(strict.Code));
+        Assert.That(nonStrict.Message, Is.EqualTo(strict.Message));
+        Assert.That(nonStrict.SourceOffset, Is.EqualTo(strict.SourceOffset));
+    }
+
+    // Every kind of element the reader styles is checked against such a rule, not only block boxes.
+    [TestCase("td", "<table><tr><td>a</td></tr></table>")]
+    [TestCase("tr", "<table><tr><td>a</td></tr></table>")]
+    [TestCase("tbody", "<table><tbody><tr><td>a</td></tr></tbody></table>")]
+    [TestCase("col", "<table><colgroup><col></colgroup><tr><td>a</td></tr></table>")]
+    [TestCase("caption", "<table><caption>c</caption><tr><td>a</td></tr></table>")]
+    [TestCase("span", "<p><span>a</span></p>")]
+    [TestCase("li", "<ul><li>a</li></ul>")]
+    [TestCase("br", "<p>a<br>b</p>")]
+    [TestCase("input", "<p><input type=\"text\" value=\"a\"></p>")]
+    [TestCase("option", "<p><select><option>a</option></select></p>")]
+    [TestCase("circle", "<p><svg width=\"10\" height=\"10\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg></p>")]
+    [TestCase("div", "<div hidden><p>x</p></div><p>a</p>")]
+    [TestCase("div", "<div></div><p>a</p>")]
+    [TestCase("html", "<p>a</p>")]
+    public void ARuleWithUnsupportedCssFailsOnEveryKindOfElementItSelects(string type, string body)
+    {
+        var error = Assert.Throws<FactsPdfException>(() => NonStrict(Document(type + "{float:left}", body)))!;
+        Assert.That(error.Message, Does.Contain("float supports only none"));
+    }
+
     [TestCase("--strict=true")]
     [TestCase("--strict", "true")]
     public void CliStrictTrueIsTheDefault(params string[] option)

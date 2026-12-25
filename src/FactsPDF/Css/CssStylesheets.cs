@@ -12,7 +12,10 @@ internal readonly record struct InlineStyle(CssDeclaration[]? Declarations, int 
 /// <summary>Per-conversion compiled rules. No static mutable cache, network access or public DOM dependency.</summary>
 internal sealed class CssStylesheets
 {
-    private sealed record Rule(CssSelector Selector, CssDeclaration[] Declarations, Layer? Layer = null);
+    // Refused: the first declaration of the rule that is valid CSS the renderer does not implement. It is
+    // not among Declarations; an element the selector matches fails with it, and a rule that selects no
+    // element (most of a CSS framework on a business document) cannot change the page, so it is accepted.
+    private sealed record Rule(CssSelector Selector, CssDeclaration[] Declarations, Layer? Layer = null, FactsPdfException? Refused = null);
     // Layer: where the declaration's cascade layer sorts (see LayerOrder), compared after importance and
     // the style attribute and before specificity, as the cascade orders them.
     private readonly record struct Winner(CssDeclaration Declaration, bool Inline, CssSpecificity Specificity, int Layer = 0, bool UserAgent = false)
@@ -1512,7 +1515,17 @@ internal sealed class CssStylesheets
 
     private void AddStyleRule(CssSelector[] selectors, List<CssDeclarationNode> nodes, Layer? layer)
     {
-        var declarations = CssSyntaxAdapter.CompileKnownDeclarations(nodes, budget, hostSelectors: selectors);
+        refusedDeclarations.Clear();
+        // Strict mode validates every declaration of every rule, selected or not; non-strict mode fails only
+        // for a rule that selects an element (Rule.Refused).
+        var declarations = CssSyntaxAdapter.CompileKnownDeclarations(nodes, budget, hostSelectors: selectors,
+            refused: budget.Warnings is null ? null : refusedDeclarations);
+        FactsPdfException? refused = null;
+        foreach (var error in refusedDeclarations)
+            if (refused is null || error.SourceOffset < refused.SourceOffset) refused = error;
+        // What the dropped declarations would have switched on is not known, so the reader takes every
+        // look-ahead that leads it to compute the style of an element the rule may select.
+        if (refused is not null) HasBoxPaintRules = HasDisplayRules = true;
         foreach (var selector in selectors)
         {
             usesStructure |= selector.UsesStructure;
@@ -1535,7 +1548,7 @@ internal sealed class CssStylesheets
                         || declaration.Property == CssProperty.Display && declaration.Value is "block" or "flex" or "grid"
                             && (selector.Rightmost.Type is not { } type || HtmlDocumentReader.InlineDisplayHost(type.ToLowerInvariant())))
                         HasDisplayRules = true;
-            var entry = new Rule(selector, declarations, layer);
+            var entry = new Rule(selector, declarations, layer, refused);
             var last = selector.Rightmost;
             if (last.Ids.Length > 0) Add(ids, last.Ids[0], entry);
             else if (last.Classes.Length > 0) Add(classes, last.Classes[0], entry);
@@ -1554,6 +1567,8 @@ internal sealed class CssStylesheets
         warnings.Add(code, message, offset);
         return contents.Where(x => !(x is CssAtRuleNode nested && CssSpecValidity.UnknownAtRule(nested.Name))).ToArray();
     }
+
+    private readonly List<FactsPdfException> refusedDeclarations = [];
 
     private static void Add(Dictionary<string, List<Rule>> index, string key, Rule rule)
     { if (!index.TryGetValue(key, out var list)) index.Add(key, list = []); list.Add(rule); }
@@ -1616,6 +1631,7 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
+                if (rule.Refused is { } refusal) throw refusal;
                 foreach (var declaration in rule.Declarations)
                 {
                     if (declaration.Property != CssProperty.Display) continue;
@@ -1658,6 +1674,7 @@ internal sealed class CssStylesheets
                 if (found >= 0) return;
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
+                if (rule.Refused is { } refusal) throw refusal;
                 foreach (var declaration in rule.Declarations)
                     if (Measured(declaration.Property) && !(universalRules && declaration.Property == CssProperty.FontFamily))
                     {
@@ -1694,6 +1711,7 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
+                if (rule.Refused is { } refusal) throw refusal;
                 foreach (var declaration in rule.Declarations)
                 {
                     var candidate = new Winner(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
@@ -2383,6 +2401,7 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
+                if (rule.Refused is { } refusal) throw refusal;
                 foreach (var declaration in rule.Declarations) Offer(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
             }
         }
@@ -3355,6 +3374,7 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (!rule.Selector.Matches(path, budget, Positions)) continue;
+                if (rule.Refused is { } refusal) throw refusal;
                 foreach (var declaration in rule.Declarations) Note(declaration, declaration.Offset);
             }
         }
