@@ -3,8 +3,8 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// A table has no horizontal margin geometry, rows, row groups, columns and column groups take
-/// no padding, and a br lays out no box, so the rest of *{margin:0;padding:0} renders
+/// Rows, row groups, columns and column groups take no padding, a br lays out no box and a table's
+/// horizontal margins are zero already, so the rest of *{margin:0;padding:0} renders
 /// byte-identical to the page without it. Nonzero values and inherit still fail with no output.
 /// </summary>
 [TestFixture]
@@ -59,8 +59,6 @@ public sealed class UnusedZeroInsetTests
         Assert.That(Pdf(Doc(css)), Is.EqualTo(Pdf(Doc("ul,ol{margin:0}"))), css);
     }
 
-    [TestCase("table{margin:0 auto}", "auto", "FPDF1201")]
-    [TestCase("table{margin-left:2px}", "2px", "FPDF1201")]
     [TestCase("tr{padding:2pt}", "2pt", "FPDF1201")]
     [TestCase("tbody{padding:inherit}", "inherit", "FPDF1201")]
     [TestCase("col{padding-left:1px}", "1px", "FPDF1201")]

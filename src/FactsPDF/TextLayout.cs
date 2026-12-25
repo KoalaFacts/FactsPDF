@@ -1310,6 +1310,9 @@ internal static class TextLayout
                 var freshSpace = new TableFreshSpace(bottom - o.MarginTop, MoveUnconsumedBlocksToNewPage(apply: false));
                 var measured = TableLayout.Measure(table, o, resolved,
                     chargeDisplayCommands, ensureDisplayCommands, cancellation, freshSpace);
+                // Auto horizontal margins take the room the table's used width leaves in its containing block.
+                if (table.AutoLeftShare > 0 && table.AvailableWidth - measured.Width is > 0.000001 and var free)
+                    table = table with { X = table.X + free * table.AutoLeftShare };
                 // Chrome's print shrink-to-fit sees every laid-out table border box, painted or not.
                 RecordLayoutRight(table.X + measured.Width);
                 // The room of a hidden table is kept, but its cells' backgrounds and borders would still be painted.

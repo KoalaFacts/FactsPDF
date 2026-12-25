@@ -338,8 +338,10 @@ with `padding-top:7pt` leaves 12pt (Chrome's distance). A percentage padding fai
 A table itself takes `margin-top`/`margin-bottom` (the margins collapse with those
 of the blocks around it, see
 [block margin collapsing](css-stylesheets.md#current-source-block-margin-collapsing-and-list-and-table-margins))
-and zero horizontal margins; a nonzero left or right margin, such as
-`margin:0 auto`, fails `FPDF1201`.
+and `margin-left`/`margin-right`: fixed margins narrow the room the table lays
+out in, and auto margins push it to the right (`margin-left:auto`) or centre it
+(`margin:0 auto`); the limits are listed with the
+[margin rules](css-stylesheets.md#current-source-block-margin-collapsing-and-list-and-table-margins).
 
 Paragraph width, borders, backgrounds and all break declarations are
 unsupported inside cells and fail `FPDF1201`, including a matched declaration
