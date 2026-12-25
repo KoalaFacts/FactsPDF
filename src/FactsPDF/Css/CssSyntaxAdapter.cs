@@ -65,7 +65,8 @@ internal static class CssSyntaxAdapter
     // the cascade decides what an invalid substitution means.
     internal static CssDeclaration[] CompileKnownDeclarations(
         IReadOnlyList<CssDeclarationNode> nodes, CssBudget budget,
-        CssSelector[]? hostSelectors = null, string? hostElement = null, int fixedOrder = 0, bool recover = true)
+        CssSelector[]? hostSelectors = null, string? hostElement = null, int fixedOrder = 0, bool recover = true,
+        List<FactsPdfException>? refused = null)
     {
         // One pooled scratch list per thread: shorthands expand into several declarations
         // (`border` into twelve), so a list sized to the nodes grew by doubling per declaration
@@ -1379,6 +1380,13 @@ internal static class CssSyntaxAdapter
                 && NeverValid(node) && !error.Message.Contains(InvalidCssNote, StringComparison.Ordinal))
             {
                 throw NamedInvalid(error, node);
+            }
+            // A style rule keeps a valid declaration the renderer does not implement apart from the ones it
+            // applies: the rule fails only on an element it selects (see CssStylesheets.AddStyleRule).
+            catch (FactsPdfException error) when (refused is not null && error.Code is "FPDF1201" or "FPDF1202")
+            {
+                output.RemoveRange(mark, output.Count - mark);
+                refused.Add(error);
             }
         }
         var compiled = output.ToArray();

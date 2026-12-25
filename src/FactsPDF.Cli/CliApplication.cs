@@ -30,7 +30,7 @@ public static class CliApplication
         "--font-face path registers a face under its name-table family names, --font-family name=path under a name you choose, for CSS font-family matching; --font-generic generic=family maps serif, sans-serif, monospace, cursive, fantasy, system-ui or math to a registered family; --font-resource url=path binds the exact url() text of an @font-face src (at most 32 such fonts; TTF, WOFF, WOFF2 or the first face of a TTC; never downloaded).\n" +
         "--image name=path supplies an explicit JPEG or supported static PNG resource (at most 16; no network downloads). Format is detected from content.\n" +
         "--stylesheet href=path supplies the UTF-8 CSS text of an external stylesheet that <link rel=stylesheet href> or @import names by this exact href (at most 16; nothing is downloaded).\n" +
-        "--strict true (default) fails on every CSS construct that is not rendered exactly. --strict false (also --strict=false) drops CSS that is invalid per the CSS specifications, as a browser does, prints each as a warning on stderr and still exits 0; valid but unsupported CSS still fails.\n" +
+        "--strict true (default) fails on every CSS construct that is not rendered exactly. --strict false (also --strict=false) drops CSS that is invalid per the CSS specifications, as a browser does, prints each as a warning on stderr and still exits 0; valid but unsupported CSS still fails, except in a style rule that selects no element.\n" +
         "--version prints the built CLI informational version for deployment and support; no document or resources are read.\n";
 
     public static int Run(string[] args, Stream input, Stream output, TextWriter error,

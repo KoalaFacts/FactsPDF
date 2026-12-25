@@ -68,7 +68,7 @@ stdin/stdout). Common options:
 | `--stylesheet href=path.css` | Supply the stylesheet a `<link rel="stylesheet">` or `@import` names by this exact href; nothing is downloaded ([contract](docs/css-stylesheets.md#external-stylesheets-and-import)) |
 | `--overwrite` | Allow replacing an existing output file |
 | `--untagged` | Write an untagged PDF; by default the PDF is [tagged](docs/tagged-pdf.md) (structure tree, language, title) |
-| `--strict false` (or `--strict=false`) | Non-strict CSS: drop CSS that is invalid per the specifications, as a browser does, and print each as a warning (exit 0); default `true` ([contract](docs/css-stylesheets.md#strict-and-non-strict-css)) |
+| `--strict false` (or `--strict=false`) | Non-strict CSS: drop CSS that is invalid per the specifications, as a browser does, and print each as a warning (exit 0), and accept unsupported CSS in style rules that select no element; default `true` ([contract](docs/css-stylesheets.md#strict-and-non-strict-css)) |
 | `--help`, `--version` | Show usage, or the exact build version and commit |
 
 Example with a header, footer and page numbers:
