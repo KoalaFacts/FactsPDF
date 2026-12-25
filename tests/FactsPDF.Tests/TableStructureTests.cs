@@ -100,7 +100,6 @@ public sealed class TableStructureTests
     [TestCase("colgroup", "width:100pt")][TestCase("tbody", "padding:2pt")]
     [TestCase("td", "min-width:100pt")]
     [TestCase("td", "margin-top:1pt")]
-    [TestCase("table", "margin-left:1pt")]
     public void TableCssApplicabilityRejectsMatchedDeclarations(string selector, string declaration)
         => Fails($"<style>{selector}{{{declaration}}}</style>" + One, "FPDF1201");
 

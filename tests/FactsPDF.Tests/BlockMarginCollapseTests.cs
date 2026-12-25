@@ -206,8 +206,6 @@ public sealed class BlockMarginCollapseTests
         => Assert.That(Distance(A + "<table style='margin:20pt 0'><tr><td>T</td></tr></table>" + B),
             Is.EqualTo(20 + 20 + 20 + 20).Within(0.001));
 
-    [TestCase("<table style='margin-left:5pt'><tr><td>T</td></tr></table>")]
-    [TestCase("<table style='margin:0 auto'><tr><td>T</td></tr></table>")]
     [TestCase("<ul style='margin-top:5%'><li>L</li></ul>")]
     [TestCase("<table style='margin-top:5%'><tr><td>T</td></tr></table>")]
     [TestCase("<table><tr><td><p style='padding:5%'>T</p></td></tr></table>")]

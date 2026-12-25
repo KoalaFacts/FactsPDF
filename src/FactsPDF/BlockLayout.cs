@@ -36,7 +36,12 @@ internal sealed record LayoutImage(ImageNode Node, double X, double ContentX, do
 internal sealed record LayoutHeadingGroup(IReadOnlyList<BlockChild> Children, int Start, int End,
     double ContentWidth) : BlockLayoutStep;
 internal sealed record LayoutTable(TableNode Node, double X, double AvailableWidth,
-    double MarginTop = 0, double MarginBottom = 0) : BlockLayoutStep;
+    double MarginTop = 0, double MarginBottom = 0) : BlockLayoutStep
+{
+    /// <summary>The share of the room the table's used width leaves that an auto left margin takes:
+    /// 1 for margin-left:auto alone, 0.5 for both sides (the table is centred), otherwise 0.</summary>
+    internal double AutoLeftShare { get; init; }
+}
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
     double VerticalEdges) : BlockLayoutStep;
 internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
@@ -97,9 +102,11 @@ internal static class BlockLayout
                     var inlineX = frame.X;
                     if (table.BoxStyle.Flex is { InlineTable: true, InlineTableIndent: { } indent } && frame.Index == 0)
                         inlineX += Checked(indent.Resolve(frame.ContentWidth), table.SourceOffset);
-                    yield return new LayoutTable(table, inlineX, frame.ContentWidth,
+                    var (marginLeft, marginRight, autoShare) = TableLayout.HorizontalMargins(table, frame.ContentWidth);
+                    yield return new LayoutTable(table, inlineX + marginLeft, frame.ContentWidth - marginLeft - marginRight,
                         Checked(table.BoxStyle.MarginTop.Resolve(frame.ContentWidth), table.SourceOffset),
-                        Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset));
+                        Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset))
+                    { AutoLeftShare = autoShare };
                     break;
                 }
                 case ImageNode image:

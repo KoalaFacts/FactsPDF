@@ -2307,16 +2307,18 @@ internal sealed class CssStylesheets
             // spacing resolves against the containing block content WIDTH at
             // layout time, not the page height. Vertical auto still fails.
             // CSS-wide inheritance/reset is resolved for the winner below.
-            // Lists, list items and tables take them as well; a table has no horizontal margin
-            // geometry, so only its zero horizontal margins (dropped above) are accepted.
+            // Lists, list items and tables take them as well. A table's horizontal margins place its
+            // box in the containing block (auto margins share the room its used width leaves, see
+            // TableLayout.HorizontalMargins); as a flex or grid item the container places it instead.
             var panelMargin = (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "body")
-                    || subject == "table" && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
+                    || subject == "table")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                     or CssProperty.MarginLeft or CssProperty.MarginRight);
-            if (subject == "table" && declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight))
+            if (subject == "table" && declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight)
+                && parentBox.HasItems && !TableZeroMargin(declaration))
                 throw new FactsPdfException("FPDF1201",
-                    $"CSS property '{declaration.Name}' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
+                    $"CSS property '{declaration.Name}' is not supported on a table that is a flex or grid item except as zero.",
                     declaration.Offset);
             if (panelMargin && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)
                 && declaration.Value.EndsWith('%') &&
@@ -3588,8 +3590,11 @@ internal sealed class CssStylesheets
             && (wide || length && value.Value == 0);
     }
 
-    // A table has no horizontal margin geometry (its zero horizontal margins change nothing) and an svg
-    // takes none; rows, row groups, columns and column groups take no padding (CSS 2.1 section 8.4); a br
+    private static bool TableZeroMargin(CssDeclaration declaration) => declaration.Value is "initial" or "unset"
+        || CssBoxValues.TryLength(declaration.Value, out var length, out _, rootFontSize: 16,
+            allowRem: true, elementFontSize: 16, allowEm: true) && length.Value == 0;
+
+    // An svg takes no margin; rows, row groups, columns and column groups take no padding (CSS 2.1 section 8.4); a br
     // lays out no box at all. So the rest of *{margin:0;padding:0} changes nothing there and is dropped.
     // inherit could carry a parent panel's inset, and nonzero values would need real geometry, so
     // both still fail. Lists and the vertical margins of a table are real boxes and are not dropped.
@@ -3599,8 +3604,7 @@ internal sealed class CssStylesheets
             or CssProperty.MarginBottom or CssProperty.MarginLeft;
         var padding = declaration.Property is CssProperty.PaddingTop or CssProperty.PaddingRight
             or CssProperty.PaddingBottom or CssProperty.PaddingLeft;
-        var horizontal = declaration.Property is CssProperty.MarginLeft or CssProperty.MarginRight;
-        if (!(margin && (element is "br" or "svg" || element == "table" && horizontal)
+        if (!(margin && element is "br" or "svg"
             || padding && element is "tr" or "thead" or "tbody" or "tfoot" or "col" or "colgroup" or "br")) return false;
         return declaration.Value is "initial" or "unset"
             || CssBoxValues.TryLength(declaration.Value, out var length, out _, rootFontSize: 16,
