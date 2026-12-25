@@ -1188,14 +1188,20 @@ internal static class TextLines
             }
             var hasAtoms = false;
             var hasBoxes = openBoxes.Count > 0;
+            var hasText = false;
             foreach (var glyph in current)
             {
                 hasAtoms |= glyph.IsAtom;
                 hasBoxes |= glyph.IsBoxEdge;
+                hasText |= !glyph.IsAtom && !glyph.IsBoxEdge;
             }
             // Chrome quirks mode lays a line with inline boxes at the height those boxes ask for;
-            // the block's own normal line-height strut does not inflate it.
-            var (ascent, descent) = options.QuirksMode && hasBoxes ? (0d, 0d) : Metrics(paragraph.Style, paragraph.SourceOffset);
+            // the block's own normal line-height strut does not inflate it. The same holds for a
+            // line that holds only images (the line height calculation quirk: an inline box with no
+            // text of its own has no height), so an image alone in a block gets no room below it
+            // for descenders.
+            var imagesOnly = options.QuirksMode && hasAtoms && !hasText && !hasBoxes;
+            var (ascent, descent) = options.QuirksMode && hasBoxes || imagesOnly ? (0d, 0d) : Metrics(paragraph.Style, paragraph.SourceOffset);
             // Every marker on the first line (an outer item's marker can share its nested list's first
             // line) is an inline box of its own font and size on the line's baseline.
             for (var marker = firstLine ? firstMarker : null; marker is not null; marker = marker.Outer)
@@ -1213,7 +1219,7 @@ internal static class TextLines
             fragments.Clear();
             atomShifts.Clear();
             if (hasBoxes) (ascent, descent) = PlaceBoxes(ascent, descent);
-            else
+            else if (!imagesOnly)
                 foreach (var glyph in current)
                 {
                     // An inline image's parent inline box contributes its own leading-adjusted

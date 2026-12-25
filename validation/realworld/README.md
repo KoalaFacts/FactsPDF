@@ -122,6 +122,12 @@ podman run --rm -v "${PWD}:/repo" -w /repo mcr.microsoft.com/playwright:v1.64.0-
 
 Outputs are `report.json`, `index.html` (side-by-side page evidence), and per-case PDFs and PNGs. The runner also accepts `--only <text>` for focused development runs, but acceptance reports must run the full corpus.
 
+When a document converts but a line is out of place, list every line of both PDFs side by side to find where the two part. A shift that starts at one line and stays constant below it points at the block just above that line:
+
+```sh
+node tools/realworld-validate/lines.ts <out>/cases/<id>/factspdf.pdf <out>/cases/<id>/chrome.pdf
+```
+
 ## Reaching the 90% target
 
 The report sets `summary.rate.targetProven` only when all of these hold; otherwise `notProvenBecause` lists what is missing:
