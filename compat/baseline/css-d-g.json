@@ -921,8 +921,8 @@
     },
     "css.display/list-item__generic": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "code": "FPDF1201",
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -1169,8 +1169,8 @@
     },
     "css.display/table-cell__generic": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "code": "FPDF1201",
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules.",
       "blocked": "FPDF1201"
     },
     "css.display/table-cell__grid-lanes": {

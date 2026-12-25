@@ -15164,22 +15164,14 @@
       "inert": true
     },
     "css.margin-left/table__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.margin-left/table__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-left/table__length-percentage": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.margin-right/block__anchor-size__anchor-size-width": {
       "outcome": "refused",
@@ -15523,24 +15515,16 @@
       "inert": true
     },
     "css.margin-right/table__auto": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-right/table__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-right/table__length-percentage": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-top/block__anchor-size__anchor-size-width": {
       "outcome": "refused",
@@ -16311,16 +16295,11 @@
       "blocked": "FPDF1201"
     },
     "css.margin/table__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin/table__margin-top-1-4": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.marker-end/block__generic__inherit": {
       "outcome": "refused",

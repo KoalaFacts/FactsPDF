@@ -9,7 +9,7 @@
     "wpt/css/compositing/Blending_in_a_group_with_filter.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/compositing/Blending_in_a_group_with_opacity.html": {
       "outcome": "refused",
@@ -18,8 +18,8 @@
     },
     "wpt/css/compositing/Text_with_SVG_background.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "SVG element 'text' is not supported."
     },
     "wpt/css/compositing/background-blending/background-blend-mode-gradient-image.html": {
       "outcome": "refused",
@@ -29,7 +29,7 @@
     "wpt/css/compositing/isolation/blend-isolation.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
+      "message": "isolation supports only auto: the report renderer does not implement other values."
     },
     "wpt/css/compositing/isolation/isolation-establishes-stacking-context.html": {
       "outcome": "refused",
@@ -38,8 +38,8 @@
     },
     "wpt/css/compositing/line-with-svg-background.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'stroke' is not supported."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-blended-element-interposed.html": {
       "outcome": "refused",
@@ -54,7 +54,7 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-blended-element-with-transparent-pixels.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-blended-with-3D-transform.html": {
       "outcome": "refused",
@@ -104,12 +104,12 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-overflowing-child-of-blended-element.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-overflowing-child.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-paragraph-background-image.html": {
       "outcome": "refused",
@@ -139,12 +139,12 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-parent-with-border-radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-parent-with-text.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-plus-lighter-basic.html": {
       "outcome": "refused",
@@ -159,7 +159,7 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-root-element-group.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "mix-blend-mode supports only normal: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-rotated-clip.html": {
       "outcome": "refused",
@@ -284,7 +284,7 @@
     "wpt/css/css-align/abspos/align-self-static-position-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-align/abspos/align-self-static-position-005.html": {
       "outcome": "refused",
@@ -299,7 +299,7 @@
     "wpt/css/css-align/abspos/align-self-static-position-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-align/abspos/align-self-static-position-008.html": {
       "outcome": "refused",
@@ -334,7 +334,7 @@
     "wpt/css/css-align/abspos/justify-self-static-position-auto-width.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
     },
     "wpt/css/css-align/abspos/justify-self-static-position-parent-direction.html": {
       "outcome": "refused",
@@ -373,13 +373,13 @@
     },
     "wpt/css/css-align/baseline-rules/grid-item-input-type-number.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A form control as a flex or grid item is not supported yet."
     },
     "wpt/css/css-align/baseline-rules/grid-item-input-type-text.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "A form control as a flex or grid item is not supported yet."
     },
     "wpt/css/css-align/baseline-rules/inline-table-inline-block-baseline-vert-rl-export.tentative.html": {
       "outcome": "refused",
@@ -412,27 +412,27 @@
     "wpt/css/css-align/blocks/align-content-block-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "align-content supports normal, stretch, flex-start, start, flex-end, end, center, space-between, space-around and space-evenly, with an optional safe or unsafe before a position; baseline values are not supported."
     },
     "wpt/css/css-align/blocks/align-content-block-break-content-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "align-content supports normal, stretch, flex-start, start, flex-end, end, center, space-between, space-around and space-evenly, with an optional safe or unsafe before a position; baseline values are not supported."
     },
     "wpt/css/css-align/blocks/align-content-block-break-content-020.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "align-content supports normal, stretch, flex-start, start, flex-end, end, center, space-between, space-around and space-evenly, with an optional safe or unsafe before a position; baseline values are not supported."
     },
     "wpt/css/css-align/blocks/align-content-block-break-overflow-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "align-content supports normal, stretch, flex-start, start, flex-end, end, center, space-between, space-around and space-evenly, with an optional safe or unsafe before a position; baseline values are not supported."
     },
     "wpt/css/css-align/blocks/align-content-block-break-overflow-020.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "align-content supports normal, stretch, flex-start, start, flex-end, end, center, space-between, space-around and space-evenly, with an optional safe or unsafe before a position; baseline values are not supported."
     },
     "wpt/css/css-align/blocks/align-content-block-in-inline-001.html": {
       "outcome": "differs"
@@ -503,7 +503,7 @@
     "wpt/css/css-align/distribution-values/space-evenly-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-align/gaps/gap-normal-used-001.html": {
       "outcome": "refused",
@@ -535,8 +535,8 @@
     },
     "wpt/css/css-align/self-alignment/self-align-safe-unsafe-flex-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-align/self-alignment/self-align-safe-unsafe-grid-001.html": {
       "outcome": "refused",
@@ -550,8 +550,8 @@
     },
     "wpt/css/css-align/self-alignment/self-align-safe-unsafe-grid-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-align/self-alignment/self-align-start-end-flex-001.html": {
       "outcome": "same"
@@ -582,27 +582,27 @@
     "wpt/css/css-anchor-position/anchor-center-overflow-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-scope supports only none: the report renderer does not implement other values."
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-center-overflow-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-scope supports only none: the report renderer does not implement other values."
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-center-overflow-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-scope supports only none: the report renderer does not implement other values."
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-center-overflow-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-scope supports only none: the report renderer does not implement other values."
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-center-overflow-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-scope supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'name' is not supported."
     },
     "wpt/css/css-anchor-position/anchor-center-safe-rtl.html": {
       "outcome": "refused",
@@ -672,7 +672,7 @@
     "wpt/css/css-anchor-position/anchor-position-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-position-circular.html": {
       "outcome": "refused",
@@ -706,8 +706,8 @@
     },
     "wpt/css/css-anchor-position/anchor-position-inline-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "position:relative on an inline element that contains a block is not supported: the offset would move the block too."
     },
     "wpt/css/css-anchor-position/anchor-position-inline-008.html": {
       "outcome": "refused",
@@ -717,7 +717,7 @@
     "wpt/css/css-anchor-position/anchor-position-multicol-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-003.html": {
       "outcome": "refused",
@@ -731,13 +731,13 @@
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'position-anchor' is not supported."
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-009.html": {
       "outcome": "refused",
@@ -747,12 +747,12 @@
     "wpt/css/css-anchor-position/anchor-position-multicol-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-012.html": {
       "outcome": "refused",
@@ -792,7 +792,7 @@
     "wpt/css/css-anchor-position/anchor-position-multicol-fixed-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-anchor-position/anchor-position-multicol-nested-001.html": {
       "outcome": "refused",
@@ -817,7 +817,7 @@
     "wpt/css/css-anchor-position/auto-margins-position-area.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "message": "position-area supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/container-queries/anchored-fallback-style-containment.html": {
       "outcome": "refused",
@@ -831,13 +831,13 @@
     },
     "wpt/css/css-anchor-position/grid-position-area-basic.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'position-anchor' is not supported."
+      "code": "FPDF1202",
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/inherit-height-from-fallback.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
     },
     "wpt/css/css-anchor-position/no-anchor-anchor-center.html": {
       "outcome": "refused",
@@ -846,8 +846,8 @@
     },
     "wpt/css/css-anchor-position/position-anchor-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
     },
     "wpt/css/css-anchor-position/position-anchor-005.html": {
       "outcome": "refused",
@@ -866,13 +866,13 @@
     },
     "wpt/css/css-anchor-position/position-anchor-match-parent-rendering.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'position-anchor' is not supported."
     },
     "wpt/css/css-anchor-position/position-anchor-match-parent-shadow.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'position-anchor' is not supported."
     },
     "wpt/css/css-anchor-position/position-anchor-none-pseudo-element-implicit-001.html": {
       "outcome": "refused",
@@ -912,17 +912,17 @@
     "wpt/css/css-anchor-position/position-area-abs-inline-container.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-anchor-position/position-area-alignment-inset-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "position-area supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/position-area-anchor-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-scope supports only none: the report renderer does not implement other values."
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/position-area-chain-pseudo-elements.html": {
       "outcome": "refused",
@@ -951,13 +951,13 @@
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-003-ltr.html": {
       "outcome": "refused",
@@ -966,18 +966,18 @@
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-003-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-004-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-004-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-005-ltr.html": {
       "outcome": "refused",
@@ -986,18 +986,18 @@
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-005-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-006-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-006-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-007-ltr.html": {
       "outcome": "refused",
@@ -1006,23 +1006,23 @@
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-007-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-008-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-anchor-position/position-area-overflow-icb-008-rtl.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'dir' is not supported."
     },
     "wpt/css/css-anchor-position/position-area-percents-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/position-area-pseudo-element-implicit-anchor.html": {
       "outcome": "refused",
@@ -1031,8 +1031,8 @@
     },
     "wpt/css/css-anchor-position/position-try-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
     },
     "wpt/css/css-anchor-position/position-try-fallbacks-001.html": {
       "outcome": "refused",
@@ -1046,23 +1046,23 @@
     },
     "wpt/css/css-anchor-position/position-try-fallbacks-multicol-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'position-anchor' is not supported."
+      "code": "FPDF1202",
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/position-try-fallbacks-multicol-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'position-anchor' is not supported."
+      "code": "FPDF1202",
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/position-try-order-include-base-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
     },
     "wpt/css/css-anchor-position/position-try-order-logical.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
     },
     "wpt/css/css-anchor-position/position-try-tree-scoped-pseudo.html": {
       "outcome": "refused",
@@ -1071,13 +1071,13 @@
     },
     "wpt/css/css-anchor-position/position-visibility-anchor-valid-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'position-visibility' is not supported."
+      "code": "FPDF1202",
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/position-visibility-anchor-valid.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'position-visibility' is not supported."
+      "code": "FPDF1202",
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/position-visibility-anchor-visible-both-position-fixed.html": {
       "outcome": "refused",
@@ -1087,7 +1087,7 @@
     "wpt/css/css-anchor-position/position-visibility-anchor-visible-clip.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-anchor-position/position-visibility-anchor-visible-css-visibility.html": {
       "outcome": "refused",
@@ -1101,8 +1101,8 @@
     },
     "wpt/css/css-anchor-position/position-visibility-anchor-visible-inline-cb.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "position:relative on an inline element that contains a block is not supported: the offset would move the block too."
     },
     "wpt/css/css-anchor-position/position-visibility-no-overflow-nested.html": {
       "outcome": "refused",
@@ -1111,8 +1111,8 @@
     },
     "wpt/css/css-anchor-position/position-visibility-no-overflow-stacked-child.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'position-visibility' is not supported."
+      "code": "FPDF1202",
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/position-visibility-no-overflow-without-anchor.html": {
       "outcome": "refused",
@@ -1121,8 +1121,8 @@
     },
     "wpt/css/css-anchor-position/position-visibility-no-overflow.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'position-visibility' is not supported."
+      "code": "FPDF1202",
+      "message": "anchor-name supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-anchor-position/pseudo-element-implicit-anchor-center.html": {
       "outcome": "refused",
@@ -1166,8 +1166,8 @@
     },
     "wpt/css/css-anchor-position/transform-006.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'position-anchor' is not supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-anchor-position/transform-009.html": {
       "outcome": "refused",
@@ -1176,8 +1176,8 @@
     },
     "wpt/css/css-anchor-position/under-invalidation.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "anchor-name supports only none: the report renderer does not implement other values."
+      "code": "FPDF1204",
+      "message": "Only block-form @media and @supports rules are supported."
     },
     "wpt/css/css-anchor-position/vertical-aligned-table-cell.html": {
       "outcome": "refused",
@@ -1386,8 +1386,8 @@
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-area-on-body-propagated-to-root.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-clip supports border-box, padding-box and content-box; 'border-area' is not rendered."
+      "code": "FPDF1201",
+      "message": "CSS box property 'border' is only supported on block elements."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-area-on-root.html": {
       "outcome": "refused",
@@ -1486,8 +1486,8 @@
     },
     "wpt/css/css-backgrounds/background-clip/clip-text-background-table-cell.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/css/css-backgrounds/background-clip/clip-text-blend-mode.html": {
       "outcome": "refused",
@@ -1507,7 +1507,7 @@
     "wpt/css/css-backgrounds/background-clip/clip-text-descendants.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-clip supports border-box, padding-box and content-box; 'text' is not rendered."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-clip/clip-text-ellipsis.html": {
       "outcome": "refused",
@@ -1587,7 +1587,7 @@
     "wpt/css/css-backgrounds/background-clip/clip-text-stacking-context-child.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-clip supports border-box, padding-box and content-box; 'text' is not rendered."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-clip/clip-text-text-align.html": {
       "outcome": "refused",
@@ -1616,8 +1616,8 @@
     },
     "wpt/css/css-backgrounds/background-color-applied-to-rounded-inline-element.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-backgrounds/background-color-body-propagation-001.html": {
       "outcome": "same"
@@ -1658,8 +1658,8 @@
     },
     "wpt/css/css-backgrounds/background-color-border-box.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-color-clip.html": {
       "outcome": "refused",
@@ -1694,8 +1694,8 @@
     },
     "wpt/css/css-backgrounds/background-gradient-subpixel-fills-area.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1103",
+      "message": "Attribute 'xml:lang' is not supported."
     },
     "wpt/css/css-backgrounds/background-image-001.html": {
       "outcome": "refused",
@@ -1755,12 +1755,12 @@
     "wpt/css/css-backgrounds/background-image-no-repeat-does-not-wrap.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-backgrounds/background-image-table-cells-straddling-no-repeat.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-backgrounds/background-image-table-cells-zoomed.html": {
       "outcome": "refused",
@@ -1795,32 +1795,32 @@
     "wpt/css/css-backgrounds/background-origin-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-backgrounds/background-origin-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-backgrounds/background-origin-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-backgrounds/background-origin-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-backgrounds/background-origin-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-attachment supports only scroll: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'padding-left' is only supported on block elements."
     },
     "wpt/css/css-backgrounds/background-origin-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-backgrounds/background-origin-008.html": {
       "outcome": "refused",
@@ -1922,8 +1922,8 @@
     },
     "wpt/css/css-backgrounds/background-position/background-position-right-in-body.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-backgrounds/background-position/subpixel-position-center.tentative.html": {
       "outcome": "refused",
@@ -2042,38 +2042,38 @@
     },
     "wpt/css/css-backgrounds/background-repeat-space-padding-box.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-repeat/background-repeat-no-repeat.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/background-repeat/background-repeat-repeat-x.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/background-repeat/background-repeat-repeat-y.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/background-repeat/background-repeat-round-roundup.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/background-repeat/background-repeat-round.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/background-repeat/background-repeat-space.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/background-repeat/gradient-repeat-spaced-with-borders.html": {
       "outcome": "refused",
@@ -2083,7 +2083,7 @@
     "wpt/css/css-backgrounds/background-rounded-image-clip-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-backgrounds/background-rounded-image-clip-002.html": {
       "outcome": "refused",
@@ -2097,8 +2097,8 @@
     },
     "wpt/css/css-backgrounds/background-size-003.html": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-size-005.html": {
       "outcome": "refused",
@@ -2274,13 +2274,13 @@
     },
     "wpt/css/css-backgrounds/background-size-applies-to-block.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "wpt/css/css-backgrounds/background-size-aspect-ratio.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "wpt/css/css-backgrounds/background-size-contain-001.html": {
       "outcome": "refused",
@@ -2329,18 +2329,18 @@
     },
     "wpt/css/css-backgrounds/background-size/background-size-contain.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/background-size/background-size-cover-contain-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-size/background-size-cover-contain-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-size/background-size-cover-svg-view.html": {
       "outcome": "refused",
@@ -2354,8 +2354,8 @@
     },
     "wpt/css/css-backgrounds/background-size/background-size-cover.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/background-size/background-size-near-zero-color.html": {
       "outcome": "same"
@@ -3408,23 +3408,23 @@
     },
     "wpt/css/css-backgrounds/background_color_padding_box.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background_properties_greater_than_images.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background_repeat_space_border_box.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-origin supports only padding-box: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background_repeat_space_content_box.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-origin supports only padding-box: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/bg-color-with-gradient.html": {
       "outcome": "refused",
@@ -3432,24 +3432,22 @@
       "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "wpt/css/css-backgrounds/box-shadow-001.htm": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-backgrounds/box-shadow-002.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-backgrounds/box-shadow-003.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-backgrounds/box-shadow-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "box-shadow blur radius must not be negative."
     },
     "wpt/css/css-backgrounds/box-shadow-005.html": {
       "outcome": "refused",
@@ -3562,8 +3560,8 @@
     },
     "wpt/css/css-backgrounds/box-shadow/box-shadow-blur-definition-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-backgrounds/box-shadow/box-shadow-table-row-display.html": {
       "outcome": "refused",
@@ -3615,8 +3613,8 @@
     },
     "wpt/css/css-backgrounds/color-behind-images.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/css3-background-clip-border-box.html": {
       "outcome": "refused",
@@ -3690,13 +3688,13 @@
     },
     "wpt/css/css-backgrounds/none-as-image-layer.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/order-of-images.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "background-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/subpixel-repeat-no-repeat-mix.html": {
       "outcome": "refused",
@@ -3705,13 +3703,13 @@
     },
     "wpt/css/css-borders/border-bottom-left-radius-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-left-radius-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-left-radius-004.xht": {
       "outcome": "refused",
@@ -3725,38 +3723,38 @@
     },
     "wpt/css/css-borders/border-bottom-left-radius-010.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-left-radius-011.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-left-radius-012.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-left-radius-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-left-radius-014.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-right-radius-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-right-radius-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-right-radius-004.xht": {
       "outcome": "refused",
@@ -3770,28 +3768,28 @@
     },
     "wpt/css/css-borders/border-bottom-right-radius-010.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-right-radius-011.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-right-radius-012.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-right-radius-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-right-radius-014.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-bottom-width-medium.html": {
       "outcome": "refused",
@@ -3849,7 +3847,7 @@
     "wpt/css/css-borders/border-image-007.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'border-image-slice' is not supported."
+      "message": "CSS property 'border-image-width' is not supported."
     },
     "wpt/css/css-borders/border-image-011.html": {
       "outcome": "refused",
@@ -3863,23 +3861,23 @@
     },
     "wpt/css/css-borders/border-image-017.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-018.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-019.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-020.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-021.html": {
       "outcome": "refused",
@@ -3894,7 +3892,7 @@
     "wpt/css/css-borders/border-image-color-scheme.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-image-source supports only none: the report renderer does not implement other values."
+      "message": "A dark color-scheme is supported only on html or :root (it repaints the canvas and default colours); Chrome's colours inside the page cannot be followed."
     },
     "wpt/css/css-borders/border-image-displayed-with-transparent-border-color.html": {
       "outcome": "refused",
@@ -3903,13 +3901,13 @@
     },
     "wpt/css/css-borders/border-image-image-type-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-slice' is not supported."
     },
     "wpt/css/css-borders/border-image-image-type-002.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-slice' is not supported."
     },
     "wpt/css/css-borders/border-image-image-type-003.htm": {
       "outcome": "refused",
@@ -3918,23 +3916,23 @@
     },
     "wpt/css/css-borders/border-image-image-type-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-slice' is not supported."
     },
     "wpt/css/css-borders/border-image-image-type-005.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-slice' is not supported."
     },
     "wpt/css/css-borders/border-image-outset-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-outset' is not supported."
     },
     "wpt/css/css-borders/border-image-outset-002.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-outset' is not supported."
     },
     "wpt/css/css-borders/border-image-outset-003.html": {
       "outcome": "refused",
@@ -3948,13 +3946,13 @@
     },
     "wpt/css/css-borders/border-image-repeat-002.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-repeat' is not supported."
     },
     "wpt/css/css-borders/border-image-repeat-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-repeat' is not supported."
     },
     "wpt/css/css-borders/border-image-repeat-005.html": {
       "outcome": "refused",
@@ -4044,12 +4042,12 @@
     "wpt/css/css-borders/border-image-repeat-space-8.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-image supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-repeat-space-9.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-image supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-repeat-stretch-round-001.html": {
       "outcome": "refused",
@@ -4078,24 +4076,24 @@
     },
     "wpt/css/css-borders/border-image-slice-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image-source supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-slice-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image-source supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-slice-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported.",
+      "code": "FPDF1202",
+      "message": "border-image-source supports only none: the report renderer does not implement other values.",
       "inert": true
     },
     "wpt/css/css-borders/border-image-slice-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-slice' is not supported."
     },
     "wpt/css/css-borders/border-image-slice-005.htm": {
       "outcome": "refused",
@@ -4104,8 +4102,8 @@
     },
     "wpt/css/css-borders/border-image-slice-006.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-slice' is not supported."
     },
     "wpt/css/css-borders/border-image-slice-007.htm": {
       "outcome": "refused",
@@ -4139,23 +4137,23 @@
     },
     "wpt/css/css-borders/border-image-width-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-image-width' is not supported."
     },
     "wpt/css/css-borders/border-image-width-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image-source supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-width-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image-source supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-width-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-image-source supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-image-width-008.html": {
       "outcome": "refused",
@@ -4193,59 +4191,51 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-radius-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token."
     },
     "wpt/css/css-borders/border-radius-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token."
     },
     "wpt/css/css-borders/border-radius-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token."
     },
     "wpt/css/css-borders/border-radius-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Unsupported CSS value token."
     },
     "wpt/css/css-borders/border-radius-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-009.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
     },
     "wpt/css/css-borders/border-radius-010.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "A corner-radius longhand requires exactly one physical length."
     },
     "wpt/css/css-borders/border-radius-011.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported.",
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel.",
       "inert": true
     },
     "wpt/css/css-borders/border-radius-012.html": {
@@ -4260,88 +4250,82 @@
     },
     "wpt/css/css-borders/border-radius-applies-to-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-002.htm": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-applies-to-003.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-005.htm": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-applies-to-006.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-007.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-008.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-009.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-010.htm": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-applies-to-011.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-012.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-013.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-014.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-015.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-016.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-applies-to-017.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-borders/border-radius-clip-001.html": {
       "outcome": "refused",
@@ -4361,12 +4345,12 @@
     "wpt/css/css-borders/border-radius-clipping-with-transform-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "filter supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-borders/border-radius-content-edge-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "border-radius is supported only on ordinary report boxes outside lists and tables."
     },
     "wpt/css/css-borders/border-radius-currentcolor.html": {
       "outcome": "refused",
@@ -4375,8 +4359,8 @@
     },
     "wpt/css/css-borders/border-radius-different-width-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-borders/border-radius-greater-than-width.html": {
       "outcome": "refused",
@@ -4386,17 +4370,15 @@
     "wpt/css/css-borders/border-radius-horizontal-value-is-zero.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-borders/border-radius-initial-value-001.htm": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-not-inherited-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
     },
     "wpt/css/css-borders/border-radius-overflow-hidden.html": {
       "outcome": "refused",
@@ -4405,8 +4387,8 @@
     },
     "wpt/css/css-borders/border-radius-shorthand-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-borders/border-radius-shorthand-002.html": {
       "outcome": "refused",
@@ -4415,48 +4397,44 @@
     },
     "wpt/css/css-borders/border-radius-style-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Rounded report boxes require an equally thick, single-colour solid border on all four sides."
     },
     "wpt/css/css-borders/border-radius-style-002.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Rounded report boxes require an equally thick, single-colour solid border on all four sides."
     },
     "wpt/css/css-borders/border-radius-style-003.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Rounded report boxes require an equally thick, single-colour solid border on all four sides."
     },
     "wpt/css/css-borders/border-radius-style-004.htm": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-style-005.htm": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-borders/border-radius-sum-of-radii-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-borders/border-radius-sum-of-radii-002.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-borders/border-radius-with-three-values-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-radius-with-two-values-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/border-right-width-medium.html": {
       "outcome": "refused",
@@ -4506,7 +4484,7 @@
     "wpt/css/css-borders/border-shape/border-shape-double-shape-default.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'fill' is not supported."
+      "message": "CSS property 'border-shape' is not supported."
     },
     "wpt/css/css-borders/border-shape/border-shape-ellipse-corner-keywords.tentative.html": {
       "outcome": "refused",
@@ -4734,13 +4712,13 @@
     },
     "wpt/css/css-borders/border-top-left-radius-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-left-radius-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-left-radius-004.xht": {
       "outcome": "refused",
@@ -4754,58 +4732,58 @@
     },
     "wpt/css/css-borders/border-top-left-radius-010.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-left-radius-011.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-left-radius-012.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-left-radius-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-left-radius-014.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-left-radius-values-001.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-borders/border-top-left-radius-values-002.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "A corner-radius longhand requires exactly one physical length."
     },
     "wpt/css/css-borders/border-top-left-radius-values-003.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-borders/border-top-left-radius-values-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "A corner-radius longhand requires exactly one physical length."
     },
     "wpt/css/css-borders/border-top-right-radius-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-right-radius-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-right-radius-004.xht": {
       "outcome": "refused",
@@ -4819,33 +4797,33 @@
     },
     "wpt/css/css-borders/border-top-right-radius-010.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-right-radius-011.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-right-radius-012.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-right-radius-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-right-radius-014.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-borders/border-top-right-radius-values-004.htm": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "A corner-radius longhand requires exactly one physical length."
     },
     "wpt/css/css-borders/border-top-width-medium.html": {
       "outcome": "refused",
@@ -5184,7 +5162,7 @@
     "wpt/css/css-borders/css-border-radius-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-borders/css3-border-image-repeat-repeat.html": {
       "outcome": "refused",
@@ -5203,8 +5181,8 @@
     },
     "wpt/css/css-borders/inner-border-non-renderable.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A corner-radius longhand requires exactly one physical length."
+      "code": "FPDF1103",
+      "message": "link rel 'assert' is not supported; only metadata links (icon, canonical, alternate, preconnect, ...) are accepted."
     },
     "wpt/css/css-borders/subpixel-border-width.tentative.html": {
       "outcome": "same"
@@ -5218,12 +5196,12 @@
     "wpt/css/css-borders/tentative/border-radius-side-shorthands/border-radius-side-shorthands-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "A corner-radius longhand requires exactly one physical length."
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/tentative/border-radius-side-shorthands/border-radius-side-shorthands-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "A corner-radius longhand requires exactly one physical length."
+      "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-borders/ttwf-reftest-borderRadius.html": {
       "outcome": "refused",
@@ -5252,8 +5230,8 @@
     },
     "wpt/css/css-box/margin-trim/block-container-block-end-collapsed-margins.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'container' is not supported in this development slice."
     },
     "wpt/css/css-box/margin-trim/block-container-block-end-self-collapsing-and-border.html": {
       "outcome": "refused",
@@ -5272,13 +5250,13 @@
     },
     "wpt/css/css-box/margin-trim/block-container-block-end-self-collapsing-item-has-larger-block-end.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'container' is not supported in this development slice."
     },
     "wpt/css/css-box/margin-trim/block-container-block-end-self-collapsing-item-has-larger-block-start.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'container' is not supported in this development slice."
     },
     "wpt/css/css-box/margin-trim/block-container-block-end-start-margin.html": {
       "outcome": "refused",
@@ -5357,13 +5335,13 @@
     },
     "wpt/css/css-box/margin-trim/block-container-block-start-collapsed-margins.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'item' is not supported in this development slice."
     },
     "wpt/css/css-box/margin-trim/block-container-block-start-self-collapsing-item-has-larger-block-end.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-trim' is not supported."
+      "code": "FPDF1102",
+      "message": "Element 'item' is not supported in this development slice."
     },
     "wpt/css/css-box/margin-trim/block-container-block-start-self-collapsing-item-larger-block-start.html": {
       "outcome": "refused",
@@ -5493,12 +5471,12 @@
     "wpt/css/css-break/background-image-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "message": "Unsupported CSS value token."
     },
     "wpt/css/css-break/background-image-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "message": "Unsupported CSS value token."
     },
     "wpt/css/css-break/background-image-003.html": {
       "outcome": "refused",
@@ -5933,8 +5911,8 @@
     },
     "wpt/css/css-break/break-before-always-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Only auto/page breaks are supported."
     },
     "wpt/css/css-break/break-between-avoid-000.html": {
       "outcome": "differs"
@@ -6121,7 +6099,7 @@
     "wpt/css/css-break/fieldset-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-break/fieldset-007.html": {
       "outcome": "refused",
@@ -6146,7 +6124,7 @@
     "wpt/css/css-break/firefox-bug-2026295-print.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/flexbox/flex-container-fragmentation-001.html": {
       "outcome": "refused",
@@ -6449,7 +6427,7 @@
     "wpt/css/css-break/flexbox/multi-line-column-flex-fragmentation-040.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-break/flexbox/multi-line-column-flex-fragmentation-041.html": {
       "outcome": "refused",
@@ -6768,7 +6746,7 @@
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-045.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-break/flexbox/multi-line-row-flex-fragmentation-046.html": {
       "outcome": "refused",
@@ -8210,103 +8188,103 @@
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-009.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-011.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-012.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-013.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-014.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-016.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-017.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-018.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-019.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-early-breaks-020.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-001.html": {
       "outcome": "refused",
@@ -8361,7 +8339,7 @@
     "wpt/css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/grid/grid-lanes/column-grid-lanes-oof-fragmentation-012.html": {
       "outcome": "refused",
@@ -8511,7 +8489,7 @@
     "wpt/css/css-break/grid/grid-lanes/column-multi-lane-fragmentation-029.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/grid/grid-lanes/column-multi-lane-fragmentation-030.html": {
       "outcome": "refused",
@@ -8620,8 +8598,8 @@
     },
     "wpt/css/css-break/grid/grid-lanes/column-subgrid-fragmentation-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/grid-lanes-container-fragmentation-001.html": {
       "outcome": "refused",
@@ -8670,164 +8648,164 @@
     },
     "wpt/css/css-break/grid/grid-lanes/overflow-clip-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/overflow-clip-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/overflow-clip-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/overflow-clip-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-009.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none.",
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported.",
       "inert": true
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-012.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-013.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-014.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-016.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-breaks-017.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-early-breaks-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-early-breaks-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-expansion-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-expansion-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-expansion-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-expansion-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-expansion-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-expansion-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-expansion-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-expansion-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-fragmented-baselines-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1103",
+      "message": "Attribute 'href' is not supported."
     },
     "wpt/css/css-break/grid/grid-lanes/row-grid-lanes-oof-fragmentation-001.html": {
       "outcome": "refused",
@@ -8852,7 +8830,7 @@
     "wpt/css/css-break/grid/grid-lanes/row-grid-lanes-oof-fragmentation-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/grid/grid-lanes/row-grid-lanes-oof-fragmentation-006.html": {
       "outcome": "refused",
@@ -9485,7 +9463,7 @@
     "wpt/css/css-break/out-of-flow-in-multicolumn-034.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-035.html": {
       "outcome": "refused",
@@ -9733,42 +9711,42 @@
     "wpt/css/css-break/out-of-flow-in-multicolumn-085.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-086.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-087.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-088.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-089.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-090.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-091.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-092.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-break/out-of-flow-in-multicolumn-093.html": {
       "outcome": "refused",
@@ -10158,7 +10136,7 @@
     "wpt/css/css-break/rounded-clipped-border.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-break/ruby-000.html": {
       "outcome": "refused",
@@ -10167,13 +10145,13 @@
     },
     "wpt/css/css-break/ruby-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'ruby-position' is not supported."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-break/ruby-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'ruby-position' is not supported."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-break/ruby-003.html": {
       "outcome": "refused",
@@ -10526,7 +10504,7 @@
     "wpt/css/css-break/table/section-with-overflow-000.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-break/table/section-with-overflow-001.html": {
       "outcome": "refused",
@@ -10705,8 +10683,8 @@
     },
     "wpt/css/css-break/table/table-col-paint-htb-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-col-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -10830,8 +10808,8 @@
     },
     "wpt/css/css-break/table/table-row-paint-htb-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-row-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -10850,8 +10828,8 @@
     },
     "wpt/css/css-break/table/table-section-paint-htb-ltr.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-break/table/table-section-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -11330,12 +11308,12 @@
     "wpt/css/css-cascade/unset-val-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-color-adjust/rendering/dark-color-scheme/color-scheme-rule-cache.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "message": "A dark color-scheme is supported only on html or :root (it repaints the canvas and default colours); Chrome's colours inside the page cannot be followed."
     },
     "wpt/css/css-color-adjust/rendering/dark-color-scheme/color-scheme-visited-link-initial.html": {
       "outcome": "differs"
@@ -11388,27 +11366,19 @@
       "outcome": "same"
     },
     "wpt/css/css-color/border-bottom-color.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/border-color-currentcolor.html": {
       "outcome": "differs"
     },
     "wpt/css/css-color/border-left-color.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/border-right-color.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/border-top-color.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/clip-opacity-out-of-flow.html": {
       "outcome": "refused",
@@ -11468,12 +11438,12 @@
     "wpt/css/css-color/composited-filters-under-opacity.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "filter supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-color/contrast-color-001.html": {
       "outcome": "refused",
       "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "message": "Only a doctype a browser reads in no-quirks mode is supported (the HTML5 doctype, HTML 4.01 Strict, XHTML 1.0 Strict, XHTML 1.1); this one selects quirks or limited-quirks mode."
     },
     "wpt/css/css-color/contrast-color-style-query.html": {
       "outcome": "refused",
@@ -11499,126 +11469,126 @@
     },
     "wpt/css/css-color/deprecated-sameas-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it.",
       "inert": true
     },
     "wpt/css/css-color/deprecated-sameas-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it.",
       "inert": true
     },
     "wpt/css/css-color/deprecated-sameas-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it.",
       "inert": true
     },
     "wpt/css/css-color/deprecated-sameas-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-009.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it.",
       "inert": true
     },
     "wpt/css/css-color/deprecated-sameas-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it.",
       "inert": true
     },
     "wpt/css/css-color/deprecated-sameas-012.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-013.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it.",
       "inert": true
     },
     "wpt/css/css-color/deprecated-sameas-014.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-015.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it.",
       "inert": true
     },
     "wpt/css/css-color/deprecated-sameas-016.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-017.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-018.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-019.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-020.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-021.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color.",
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it.",
       "inert": true
     },
     "wpt/css/css-color/deprecated-sameas-022.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/deprecated-sameas-023.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "code": "FPDF1204",
+      "message": "@supports (color: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
     },
     "wpt/css/css-color/display-p3-001.html": {
       "outcome": "same"
@@ -12171,203 +12141,145 @@
       "outcome": "same"
     },
     "wpt/css/css-color/t31-color-currentColor-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t31-color-text-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t32-opacity-basic-0.0-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t32-opacity-basic-0.6-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t32-opacity-basic-1.0-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-color/t32-opacity-clamping-0.0-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t32-opacity-clamping-1.0-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-color/t32-opacity-offscreen-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t32-opacity-offscreen-multiple-boxes-1-c.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-color/t32-opacity-offscreen-multiple-boxes-2-c.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "opacity is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-color/t32-opacity-offscreen-with-alpha-c.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t32-opacity-zorder-c.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-color/t41-html4-keywords-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t421-rgb-clip-outside-gamut-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t421-rgb-func-int-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t421-rgb-func-no-mixed-f.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Comma-separated rgb() channels must be all numbers or all percentages."
     },
     "wpt/css/css-color/t421-rgb-func-pct-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t421-rgb-func-whitespace-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t421-rgb-hex-parsing-f.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t421-rgb-hex3-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t421-rgb-hex3-expand-b.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Relative em/rem box lengths are unsupported on table rows/groups and cell widths."
     },
     "wpt/css/css-color/t421-rgb-hex6-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t421-rgb-values-meaning-b.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "Attribute 'border' is not supported."
     },
     "wpt/css/css-color/t422-rgba-a0.0-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t422-rgba-a0.6-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t422-rgba-a1.0-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-color/t422-rgba-clamping-a0.0-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t422-rgba-clamping-a1.0-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-color/t422-rgba-clip-outside-device-gamut-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t422-rgba-func-int-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t422-rgba-func-no-mixed-f.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Comma-separated rgb() channels must be all numbers or all percentages."
     },
     "wpt/css/css-color/t422-rgba-func-pct-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t422-rgba-func-whitespace-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t422-rgba-values-meaning-b.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "Attribute 'border' is not supported."
     },
     "wpt/css/css-color/t423-transparent-1-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t423-transparent-2-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t424-hsl-basic-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t424-hsl-h-rotating-b.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Relative em/rem box lengths are unsupported on table rows/groups and cell widths."
     },
     "wpt/css/css-color/t424-hsl-parsing-f.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "Comma-separated hsl() saturation and lightness must be percentages."
     },
     "wpt/css/css-color/t424-hsl-values-b-1.html": {
       "outcome": "refused",
@@ -12445,44 +12357,34 @@
       "message": "Relative em/rem box lengths are unsupported on table rows/groups and cell widths."
     },
     "wpt/css/css-color/t425-hsla-basic-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "differs"
     },
     "wpt/css/css-color/t425-hsla-h-rotating-b.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1201",
+      "message": "Relative em/rem box lengths are unsupported on table rows/groups and cell widths."
     },
     "wpt/css/css-color/t425-hsla-parsing-f.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1202",
+      "message": "hsl() needs a hue, a saturation and a lightness, comma- or space-separated, with optional alpha."
     },
     "wpt/css/css-color/t425-hsla-values-b.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "Attribute 'border' is not supported."
     },
     "wpt/css/css-color/t43-svg-keywords-a.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t44-currentcolor-background-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t44-currentcolor-border-b.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/t44-currentcolor-inherited-c.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-color/tagged-images-001.html": {
       "outcome": "refused",
@@ -12578,8 +12480,8 @@
     },
     "wpt/css/css-conditional/at-media-content-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "counter styles supported are decimal, decimal-leading-zero, lower-alpha, lower-latin, upper-alpha, upper-latin, lower-roman, upper-roman, lower-greek, armenian, upper-armenian, lower-armenian, georgian, cjk-decimal, cjk-earthly-branch, cjk-heavenly-stem, hiragana, katakana, hiragana-iroha, katakana-iroha and none."
+      "code": "FPDF1204",
+      "message": "Nested media, other at-rules and loose declarations are unsupported."
     },
     "wpt/css/css-conditional/at-media-whitespace-optional-001.html": {
       "outcome": "same"
@@ -12635,9 +12537,7 @@
       "outcome": "same"
     },
     "wpt/css/css-conditional/at-supports-016.html": {
-      "outcome": "refused",
-      "code": "FPDF1204",
-      "message": "@supports (display: ...) tests a value FactsPDF does not implement, so it cannot tell whether Chrome supports it."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/at-supports-017.html": {
       "outcome": "refused",
@@ -12767,8 +12667,8 @@
     },
     "wpt/css/css-conditional/at-supports-content-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "counter styles supported are decimal, decimal-leading-zero, lower-alpha, lower-latin, upper-alpha, upper-latin, lower-roman, upper-roman, lower-greek, armenian, upper-armenian, lower-armenian, georgian, cjk-decimal, cjk-earthly-branch, cjk-heavenly-stem, hiragana, katakana, hiragana-iroha, katakana-iroha and none."
+      "code": "FPDF1204",
+      "message": "Nested media, other at-rules and loose declarations are unsupported."
     },
     "wpt/css/css-conditional/at-supports-font-format-001.html": {
       "outcome": "refused",
@@ -12833,7 +12733,7 @@
     "wpt/css/css-conditional/container-queries/container-units-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "container-type supports only normal: the report renderer does not implement other values."
+      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
     },
     "wpt/css/css-conditional/container-queries/container-units-rule-cache.html": {
       "outcome": "refused",
@@ -12906,8 +12806,8 @@
     },
     "wpt/css/css-conditional/container-queries/style-negation-with-container-name.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'container-name' is not supported."
+      "code": "FPDF1203",
+      "message": "@container style() queries are not supported; only size queries, which never match because no element is a size container."
     },
     "wpt/css/css-conditional/container-queries/style-query-attr-tainted.html": {
       "outcome": "refused",
@@ -12916,8 +12816,8 @@
     },
     "wpt/css/css-conditional/container-queries/svg-foreignobject-no-size-container.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "container-type supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "SVG element 'foreignobject' is not supported."
     },
     "wpt/css/css-conditional/container-queries/svg-g-no-size-container.html": {
       "outcome": "refused",
@@ -12926,279 +12826,201 @@
       "inert": true
     },
     "wpt/css/css-conditional/css-supports-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-004.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-009.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-010.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-011.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-012.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-013.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-014.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-015.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-016.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-017.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-018.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-019.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-020.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-021.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-022.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-023.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-024.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-025.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-026.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-029.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-030.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-031.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-032.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1204",
+      "message": "A general-enclosed @supports condition (not a declaration) is not supported."
     },
     "wpt/css/css-conditional/css-supports-033.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1204",
+      "message": "A general-enclosed @supports condition (not a declaration) is not supported."
     },
     "wpt/css/css-conditional/css-supports-034.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1204",
+      "message": "A general-enclosed @supports condition (not a declaration) is not supported."
     },
     "wpt/css/css-conditional/css-supports-035.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-036.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-037.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-038.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1204",
+      "message": "@supports not(...) is not supported."
     },
     "wpt/css/css-conditional/css-supports-039.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-040.xht": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1204",
+      "message": "The empty general-enclosed @supports condition () is not supported."
     },
     "wpt/css/css-conditional/css-supports-041.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-042.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "differs"
     },
     "wpt/css/css-conditional/css-supports-043.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-044.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-045.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-conditional/css-supports-046.xht": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-contain/contain-body-bg-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-body-bg-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-body-bg-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-body-bg-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-body-dir-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/css-contain/contain-body-dir-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/css-contain/contain-body-dir-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/css-contain/contain-body-dir-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/css-contain/contain-body-overflow-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-body-overflow-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-body-overflow-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-body-t-o-001.html": {
       "outcome": "refused",
@@ -13222,23 +13044,23 @@
     },
     "wpt/css/css-contain/contain-body-w-m-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/css-contain/contain-body-w-m-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/css-contain/contain-body-w-m-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/css-contain/contain-body-w-m-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/css/css-contain/contain-content-001.html": {
       "outcome": "refused",
@@ -13257,8 +13079,8 @@
     },
     "wpt/css/css-contain/contain-content-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-contain/contain-content-011.html": {
       "outcome": "refused",
@@ -13267,63 +13089,63 @@
     },
     "wpt/css/css-contain/contain-html-bg-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-html-bg-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-html-bg-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-html-bg-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-html-dir-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-html-dir-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-html-dir-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-html-dir-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-html-overflow-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-html-overflow-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-html-overflow-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-html-overflow-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-contain/contain-html-t-o-001.html": {
       "outcome": "refused",
@@ -13348,22 +13170,22 @@
     "wpt/css/css-contain/contain-html-w-m-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-html-w-m-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-html-w-m-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-html-w-m-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-contain/contain-inline-size-bfc-floats-001.html": {
       "outcome": "refused",
@@ -13397,13 +13219,13 @@
     },
     "wpt/css/css-contain/contain-inline-size-grid-indefinite-height-min-height-flex-row.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "Element 'grid' is not supported in this development slice."
     },
     "wpt/css/css-contain/contain-inline-size-grid-stretches-auto-rows.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "Element 'grid' is not supported in this development slice."
     },
     "wpt/css/css-contain/contain-inline-size-grid.html": {
       "outcome": "refused",
@@ -13448,23 +13270,23 @@
     },
     "wpt/css/css-contain/contain-layout-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-layout-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-layout-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-layout-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-layout-006.html": {
       "outcome": "refused",
@@ -13514,8 +13336,8 @@
     },
     "wpt/css/css-contain/contain-layout-017.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-layout-018.html": {
       "outcome": "refused",
@@ -13525,7 +13347,7 @@
     "wpt/css/css-contain/contain-layout-baseline-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-layout-baseline-004.html": {
       "outcome": "refused",
@@ -13564,8 +13386,8 @@
     },
     "wpt/css/css-contain/contain-layout-cell-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-contain/contain-layout-containing-block-absolute-001.html": {
       "outcome": "refused",
@@ -13660,7 +13482,7 @@
     "wpt/css/css-contain/contain-layout-stacking-context-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-paint-001.html": {
       "outcome": "refused",
@@ -13679,23 +13501,23 @@
     },
     "wpt/css/css-contain/contain-paint-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-paint-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-paint-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-paint-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-paint-009.html": {
       "outcome": "refused",
@@ -13758,8 +13580,8 @@
     },
     "wpt/css/css-contain/contain-paint-021.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-paint-022.html": {
       "outcome": "refused",
@@ -13904,12 +13726,12 @@
     "wpt/css/css-contain/contain-paint-ignored-cases-internal-table-001a.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
     },
     "wpt/css/css-contain/contain-paint-ignored-cases-internal-table-001b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
     },
     "wpt/css/css-contain/contain-paint-ignored-cases-no-principal-box-001.html": {
       "outcome": "refused",
@@ -13918,13 +13740,13 @@
     },
     "wpt/css/css-contain/contain-paint-ignored-cases-ruby-containing-block-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "ruby is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby."
     },
     "wpt/css/css-contain/contain-paint-ignored-cases-ruby-stacking-and-clipping-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
     },
     "wpt/css/css-contain/contain-paint-independent-formatting-context-001.html": {
       "outcome": "refused",
@@ -13959,7 +13781,7 @@
     "wpt/css/css-contain/contain-paint-stacking-context-001a.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-paint-stacking-context-001b.html": {
       "outcome": "refused",
@@ -13984,22 +13806,22 @@
     "wpt/css/css-contain/contain-size-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-size-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-size-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-size-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-size-006.html": {
       "outcome": "refused",
@@ -14109,7 +13931,7 @@
     "wpt/css/css-contain/contain-size-063.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-size-064.html": {
       "outcome": "refused",
@@ -14194,7 +14016,7 @@
     "wpt/css/css-contain/contain-size-grid-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-size-grid-005.html": {
       "outcome": "refused",
@@ -14203,13 +14025,13 @@
     },
     "wpt/css/css-contain/contain-size-grid-indefinite-height-min-height-flex-row.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "Element 'grid' is not supported in this development slice."
     },
     "wpt/css/css-contain/contain-size-grid-stretches-auto-rows.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "code": "FPDF1102",
+      "message": "Element 'grid' is not supported in this development slice."
     },
     "wpt/css/css-contain/contain-size-inline-block-001.html": {
       "outcome": "refused",
@@ -14244,7 +14066,7 @@
     "wpt/css/css-contain/contain-size-multicol-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain supports only none: the report renderer does not implement other values."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-contain/contain-size-multicol-002.html": {
       "outcome": "refused",
@@ -14912,9 +14734,7 @@
       "message": "counter styles supported are decimal, decimal-leading-zero, lower-alpha, lower-latin, upper-alpha, upper-latin, lower-roman, upper-roman, lower-greek, armenian, upper-armenian, lower-armenian, georgian, cjk-decimal, cjk-earthly-branch, cjk-heavenly-stem, hiragana, katakana, hiragana-iroha, katakana-iroha and none."
     },
     "wpt/css/css-counter-styles/counter-name-case-sensitive.html": {
-      "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "outcome": "same"
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/broken-symbols.html": {
       "outcome": "refused",
@@ -14924,68 +14744,68 @@
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/dependent-builtin.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-calc.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-fallback-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-fallback.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-negative-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-negative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-pad-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-pad.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-prefix-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-prefix.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-range-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-range.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-suffix-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-suffix.html": {
       "outcome": "refused",
@@ -14994,13 +14814,13 @@
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-symbols-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/descriptor-symbols.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/disclosure-closed-extends-direction-001.html": {
       "outcome": "refused",
@@ -15044,98 +14864,98 @@
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/name-case-sensitivity.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/redefine-attr-mapping.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/redefine-builtin.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-additive-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports only cyclic or fixed systems."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-additive.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style descriptor is not supported."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-alphabetic-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports only cyclic or fixed systems."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-alphabetic.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-cyclic-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style needs one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-cyclic-negative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-cyclic.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-extends-fixed.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-extends-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-extends.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style system must be cyclic or fixed."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-fixed-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style needs one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-fixed.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-numeric-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports only cyclic or fixed systems."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-numeric.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-symbolic-invalid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports only cyclic or fixed systems."
     },
     "wpt/css/css-counter-styles/counter-style-at-rule/system-symbolic.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "In stylesheet 'support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "@counter-style supports one string symbol."
     },
     "wpt/css/css-counter-styles/counter-suffix.html": {
       "outcome": "refused",
@@ -15229,8 +15049,8 @@
     },
     "wpt/css/css-counter-styles/hebrew/counter-hebrew-nested.html": {
       "outcome": "refused",
-      "code": "FPDF1101",
-      "message": "Only the HTML5 doctype is supported."
+      "code": "FPDF1103",
+      "message": "meta http-equiv 'Content-Style-Type' is not supported; only content-type, X-UA-Compatible and Content-Security-Policy-Report-Only are."
     },
     "wpt/css/css-counter-styles/hebrew/css3-counter-styles-015.html": {
       "outcome": "refused",
@@ -15752,47 +15572,47 @@
     "wpt/css/css-counter-styles/symbols-function/invalid.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/symbols-function/system-alphabetic.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/symbols-function/system-cyclic.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/symbols-function/system-default.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/symbols-function/system-fixed.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/symbols-function/system-numeric.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/symbols-function/system-symbolic.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/symbols-function/used-in-counter.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/symbols-function/used-in-counters.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "In stylesheet '../counter-style-at-rule/support/test-common.css': font-variant-numeric supports only normal: the report renderer does not implement other values."
+      "message": "font-variant-numeric supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-counter-styles/tamil/css3-counter-styles-146.html": {
       "outcome": "refused",

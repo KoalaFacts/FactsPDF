@@ -811,11 +811,6 @@
     "code": "FPDF1201",
     "reason": "A summary marker outside the summary (list-style-position:outside) is not supported."
   },
-  "html.table/table-margin": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "CSS property 'margin-right' is not supported on tables except as zero; only margin-top and margin-bottom apply to a table."
-  },
   "html.table/table-pct-height": {
     "outcome": "refused",
     "code": "FPDF1201",

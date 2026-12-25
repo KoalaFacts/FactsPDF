@@ -18532,8 +18532,8 @@
     },
     "css.text-decoration-thickness/replaced__length-percentage": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Text-decoration thickness requires auto or a bounded positive length (0.2pt to 12pt after resolving em/rem).",
+      "code": "FPDF1201",
+      "message": "Text decoration paint cannot be applied to standalone images.",
       "inert": true,
       "blocked": "FPDF1201"
     },

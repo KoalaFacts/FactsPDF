@@ -83,6 +83,18 @@ export function looksLikeXhtml(html: string): boolean {
   return /^\s*<\?xml\b/i.test(html) || /xmlns\s*=\s*["']http:\/\/www\.w3\.org\/1999\/xhtml["']/i.test(html);
 }
 
+/**
+ * The HTML reading of an XHTML test, for an engine that parses HTML only. Chromium gets the file as XML,
+ * where a CDATA section in a style or script element is plain character data; an HTML parser keeps the
+ * markers as text, and in CSS the `[` then swallows every rule up to the closing `]`. Only the markers
+ * inside those two elements are removed; nothing else in the document changes.
+ */
+export function xhtmlAsHtml(html: string): string {
+  return html.replace(/(<(style|script)\b[^>]*>)([\s\S]*?)(<\/\2\s*>)/gi, (_all, open: string, _name: string, body: string, close: string) =>
+    open + body.replaceAll('<![CDATA[', '').replaceAll(']]>', '') + close,
+  );
+}
+
 export function isSelfClosingTag(html: string, attrStart: number, gt: number): boolean {
   if (gt <= attrStart || html[gt - 1] !== '/') return false;
   if (gt - 1 === attrStart) return true;
