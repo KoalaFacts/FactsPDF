@@ -25,8 +25,9 @@ namespace FactsPDF;
 /// is <c>not all</c>, as a browser treats it: <see cref="Outcome.Invalid"/> reports the first one so
 /// strict mode can fail and non-strict mode can warn. A media feature the evaluator does not model
 /// (<c>hover</c>, <c>resolution</c>, <c>prefers-reduced-data</c>, an unknown name, a
-/// general-enclosed condition, a value it cannot compute) fails <c>FPDF1204</c> in both modes,
-/// because guessing its value could print a stylesheet Chrome does not.</para>
+/// general-enclosed condition, a value it cannot compute) is unknown: a list decided without it is
+/// evaluated, and a list that depends on it fails <c>FPDF1204</c>, because guessing its value could
+/// print a stylesheet Chrome does not.</para>
 /// </summary>
 internal static class CssMediaQueries
 {
@@ -85,7 +86,17 @@ internal static class CssMediaQueries
             return area ??= pageArea();
         }
         internal int Terms { get; set; }
+        /// <summary>The failure of the first condition whose print value is not modelled.</summary>
+        internal FactsPdfException? Undecided { get; set; }
     }
+
+    // Media Queries 4, section 3.1: conditions are three-valued. A condition whose print value is not
+    // modelled is unknown (null) and combines as the specification combines its own unknown, so a query
+    // fails only when what it selects depends on that value: 'screen and (hover)' is false when printing
+    // whatever hover is, and 'print, (hover)' matches.
+    private static bool? And(bool? a, bool? b) => a == false || b == false ? false : a is null || b is null ? null : true;
+    private static bool? Or(bool? a, bool? b) => a == true || b == true ? true : a is null || b is null ? null : false;
+    private static bool? Not(bool? a) => a is { } known ? !known : null;
 
     /// <summary>Evaluates a media query list (an <c>@media</c> prelude, or a parsed <c>media</c> attribute).</summary>
     /// <param name="prelude">The list's component values.</param>
@@ -104,17 +115,19 @@ internal static class CssMediaQueries
             else queries[^1].Add(item);
         }
         if (empty) return new(true, false, null);
-        var matches = false; string? invalid = null;
-        // Every query is evaluated, so an unmodelled feature fails wherever it is written.
+        bool? matches = false; string? invalid = null;
+        // Every query is evaluated, so a malformed one is reported wherever it is written.
         foreach (var query in queries)
         {
-            try { matches |= Query(query, context); }
+            try { matches = Or(matches, Query(query, context)); }
             catch (MalformedException error) { invalid ??= error.Message; }
         }
-        return new(matches, context.UsesPageArea, invalid);
+        // The list depends on a value that is not modelled: fail rather than guess.
+        if (matches is not { } decided) throw context.Undecided!;
+        return new(decided, context.UsesPageArea, invalid);
     }
 
-    private static bool Query(List<CssSyntaxComponent> items, Context context)
+    private static bool? Query(List<CssSyntaxComponent> items, Context context)
     {
         if (items.Count == 0) throw new MalformedException("A media query list has an empty query.");
         if (items.Count > MaxTerms) throw new MalformedException("A media query is too long.");
@@ -132,16 +145,16 @@ internal static class CssMediaQueries
                     throw new MalformedException($"'{type}' is not a media type.");
                 i++;
                 // When printing, the print medium is the only one that applies; all matches every medium.
-                var result = type is "print" or "all";
+                bool? result = type is "print" or "all";
                 if (i < items.Count)
                 {
                     if (!Keyword(items[i], "and")) throw new MalformedException("A media type is followed only by 'and' and a condition.");
                     i++;
                     if (i >= items.Count) throw new MalformedException("A media query ends after 'and'.");
-                    result &= Condition(items, ref i, allowOr: false, context);
+                    result = And(result, Condition(items, ref i, allowOr: false, context));
                     if (i != items.Count) throw new MalformedException("A media query has extra terms after its condition.");
                 }
-                return lower == "not" && modifier ? !result : result;
+                return lower == "not" && modifier ? Not(result) : result;
             }
         }
         var matches = Condition(items, ref i, allowOr: true, context);
@@ -153,13 +166,13 @@ internal static class CssMediaQueries
         => item is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } token } && token.Value.Equals(keyword, StringComparison.OrdinalIgnoreCase);
 
     // <media-condition>: not <in-parens> | <in-parens> [and <in-parens>]* | <in-parens> [or <in-parens>]*.
-    private static bool Condition(List<CssSyntaxComponent> items, ref int i, bool allowOr, Context context)
+    private static bool? Condition(List<CssSyntaxComponent> items, ref int i, bool allowOr, Context context)
     {
         if (Keyword(items[i], "not"))
         {
             i++;
             if (i >= items.Count) throw new MalformedException("A media condition ends after 'not'.");
-            return !InParens(items[i++], context);
+            return Not(InParens(items[i++], context));
         }
         var result = InParens(items[i++], context);
         string? joiner = null;
@@ -172,12 +185,22 @@ internal static class CssMediaQueries
             i++;
             if (i >= items.Count) throw new MalformedException($"A media condition ends after '{word}'.");
             var next = InParens(items[i++], context);
-            result = word == "and" ? result & next : result | next;
+            result = word == "and" ? And(result, next) : Or(result, next);
         }
         return result;
     }
 
-    private static bool InParens(CssSyntaxComponent item, Context context)
+    private static bool? InParens(CssSyntaxComponent item, Context context)
+    {
+        try { return Decided(item, context); }
+        catch (FactsPdfException error) when (error.Code == "FPDF1204")
+        {
+            context.Undecided ??= error;
+            return null;
+        }
+    }
+
+    private static bool? Decided(CssSyntaxComponent item, Context context)
     {
         if (item is CssFunctionComponent function)
             throw Unsupported($"The general-enclosed media condition {function.Name}(...) is not supported.", context);

@@ -460,8 +460,15 @@ queries read the area before the root style is known).
 
 A malformed query (`screen or print`, `only (color)`, `print and`) is `not all`, as
 in Chrome: strict mode fails `FPDF1204`, non-strict mode reports it as a warning
-and lets the other queries of the list decide. These fail `FPDF1204` in both
-modes, because guessing their value could apply a stylesheet Chrome does not:
+and lets the other queries of the list decide. The conditions below have no value
+here, so they are unknown, and they combine as Media Queries 4 combines its own
+unknown: `and` with a false operand is false, `or` and a query list with a true
+member are true, and `not` keeps unknown. A query list that is decided without
+them is evaluated as Chrome evaluates it (`screen and (hover)` and
+`screen and (-webkit-min-device-pixel-ratio:0)` never apply when printing;
+`print, (hover)` and `not screen and (hover)` apply). A list that depends on
+one fails `FPDF1204`, because guessing could apply a stylesheet Chrome does not
+(`(hover)`, `print and (hover)`, `not (hover)`):
 media features whose print value FactsPDF does not model (`hover`, `pointer`,
 `any-hover`, `any-pointer`, `resolution`, `color-gamut`, `dynamic-range`,
 `inverted-colors`, `prefers-reduced-data`, `overflow-block`, `overflow-inline`,
@@ -471,6 +478,14 @@ media features whose print value FactsPDF does not model (`hover`, `pointer`,
 query, and degenerate ratios. Features that read the page area (`width`,
 `height`, `aspect-ratio`, `orientation`) also fail `FPDF1204` when content wider
 than the page prints scaled down.
+
+In non-strict mode an `@media` or `@supports` block outside a style rule whose
+condition stays unknown is carried as if it held, and each style rule in it fails
+with the block's `FPDF1204` only on an element it selects, like
+[unsupported declarations in unused rules](#strict-and-non-strict-css): rules that
+select no element print the same whether the condition holds or not. Anything
+else in such a block (`@page`, `@font-face`, `@keyframes`, `@layer`,
+`@container`) fails with the same error.
 
 `@supports` answers as Chrome's grammar answers: a declaration test the CSS
 specifications prove invalid (an unknown property, a value its grammar cannot
@@ -2279,7 +2294,7 @@ The table below is the contract (class A: invalid, dropped as a browser drops it
 | A | `FPDF1203` | CSS Syntax errors: a bad string or URL, an unmatched `)`, `]` or `}`, a stray `}` at the top level, a name without a colon, a `{}` block mixed into a value; and a string, URL, block or comment still open at the end of the style | CSS Syntax error recovery: the declaration or rule the parser drops (a bad string drops its declaration up to `;`; a stray `}` starts a rule that never gets a block); constructs open at the end are closed and kept |
 | A | `FPDF1203` | An invalid selector list: an empty selector (`h1,,p`, a trailing comma), a leading, trailing or doubled combinator, `.` without a class name, an ID that is not an identifier (`#1a`), a malformed attribute selector (`[a b]`, `[a=b x]`), an unknown pseudo-class or pseudo-element (`:frobnicate`, `::frobnicate`), a page pseudo-class outside `@page` (`:first`, `:left`, `:right`), a compound selector after a pseudo-element | The whole style rule is dropped, declarations included |
 | A | `FPDF1203` | An unknown at-rule inside a style rule (`p{color:navy;@frobnicate;font-size:9pt}`) | The at-rule is dropped; the rule's declarations stay |
-| A | `FPDF1204` | An unknown at-rule at the top level or inside `@media` (`@frobnicate{…}`, `@frobnicate;`), and `@media` or `@supports` without a block (`@media print;`) | The at-rule is dropped with its block, or up to its `;` |
+| A | `FPDF1204` | An unknown at-rule at the top level or inside `@media` (`@frobnicate{…}`, `@frobnicate;`, and the viewport at-rules Chrome does not have: `@viewport`, `@-ms-viewport`, `@-webkit-viewport`), and `@media` or `@supports` without a block (`@media print;`) | The at-rule is dropped with its block, or up to its `;` |
 | A | `FPDF1204` | A malformed media query (`@media screen or print`, also in a `media` attribute), a malformed `@supports` condition, and a misplaced or malformed `@import` | The query is `not all`; the `@supports` rule or `@import` is dropped |
 | A | `FPDF1204` | A `style` element whose `type` is neither empty nor an ASCII case-insensitive match for `text/css`: HTML does not process it as a stylesheet (Chrome 158 ignores `text/less`, and also `text/css; charset=utf-8` and ` text/css`: parameters and white space are not stripped) | The whole element is ignored, with its other attributes |
 | A | `FPDF1204` | A malformed `@keyframes` rule (no name, `none` or a CSS-wide keyword as the name, a keyframe selector other than `from`, `to` or a percentage) | Dropped; no animation can use it |
@@ -2296,6 +2311,8 @@ The table below is the contract (class A: invalid, dropped as a browser drops it
 | B | `FPDF1204` | Known at-rules (`@import`, `@supports`, `@layer`, `@container`, `@namespace`, `@charset`, …), `@page` forms outside [its supported subset](#css-page-paper-margins-and-margin-boxes) (page selectors such as `@page :first`), media queries other than one `print` or `all` (`@media screen`, also as a `style` element's `media`), declarations directly inside `@media`, and `link` stylesheets | Fails |
 | B | any | What cannot be proven invalid: values of properties without a grammar here (`box-shadow`, `background`, `transform`, `filter`, transitions, animations, grid, …), values holding a known function (`calc()`, `rgb()`), values that are valid in quirks mode (unitless lengths, hashless hex colours), arguments of functional pseudo-classes (`:is(…)`, `:nth-child(…)`), namespace prefixes and the nesting selector | Fails, as in strict mode |
 | C | `FPDF1205` and the other limit codes | Every resource limit (`MaxCssCharacters`, `MaxCssSelectors`, `MaxCssDeclarations`, `MaxCssMatchOperations`, `MaxCssSyntaxNodes`, `MaxCssSyntaxDepth`, element, depth, page and output limits) | Fails |
+
+**`@charset`.** A style element's text is already decoded and a browser's parser drops `@charset "…";` wherever it stands, so both modes accept it and it changes nothing.
 
 **Class B declarations in a style rule that selects no element.** A stylesheet written for browsers, and a CSS framework above all, is mostly rules for elements the page does not have: grid columns that float, rows with negative margins, hover states, components the document never uses. Such a rule cannot change what is printed. Strict mode validates every declaration of every rule, selected or not. Non-strict mode keeps a class B `FPDF1201` or `FPDF1202` declaration of a style rule apart from the declarations it applies, and fails with that error (the first such declaration of the rule, at its own location) only when a selector of the rule matches an element whose style is computed, including an element inside `display:none` and a `::before`, `::after`, `::marker`, `::first-line`, `::first-letter` or `::placeholder` the element has rules for. A rule that matches no element is accepted without a warning, and so is a rule whose selector names a state no printed element is in (`:hover`, `:focus`, `:active`) or a pseudo-element that is never printed (`::selection`). The check is on the rule, not on the computed value: `.lead{float:left}` fails on an element of class `lead` even when a later `float:none` wins the cascade. Declarations in a `style` attribute always apply, so they fail as before; so do class B selectors, at-rules and `@page` declarations, which are not tied to an element.
 

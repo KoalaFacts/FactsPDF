@@ -9,9 +9,10 @@ namespace FactsPDF;
 /// prove invalid (<see cref="CssSpecValidity"/>) is false; a declaration FactsPDF compiles is valid
 /// CSS (the renderer accepts only valid CSS) and is true; a custom property or a value holding
 /// <c>var()</c> is true, as it is valid when parsed. A declaration that is neither proven invalid nor
-/// compiled may be valid in Chrome, so its answer is unknown and the rule fails <c>FPDF1204</c> in
-/// both modes rather than guess. <c>selector()</c> is decided the same way. A general-enclosed
-/// condition, <c>font-tech()</c> and <c>font-format()</c> also fail <c>FPDF1204</c>.
+/// compiled may be valid in Chrome, so its answer is unknown: a condition decided without it is
+/// evaluated, and one that depends on it fails <c>FPDF1204</c> rather than guess. <c>selector()</c> is
+/// decided the same way. A general-enclosed condition, <c>font-tech()</c> and <c>font-format()</c> are
+/// unknown too.
 /// </summary>
 internal static class CssSupports
 {
@@ -34,10 +35,17 @@ internal static class CssSupports
         if (items.Count > MaxTerms) throw new MalformedException("The @supports condition is too long.");
         var terms = items.Count;
         var i = 0;
-        var result = Condition(items, ref i, declaration, selector, offset, ref terms);
+        FactsPdfException? undecided = null;
+        var result = Condition(items, ref i, declaration, selector, offset, ref terms, ref undecided);
         if (i != items.Count) throw new MalformedException("The @supports condition has extra terms.");
-        return result;
+        // The condition depends on a test whose answer is unknown: fail rather than guess.
+        return result ?? throw undecided!;
     }
+
+    // Three-valued, as CSS Conditional combines an unknown test: 'not' keeps it unknown, 'and' with a false
+    // operand is false and 'or' with a true operand is true whatever the unknown test would answer.
+    private static bool? And(bool? a, bool? b) => a == false || b == false ? false : a is null || b is null ? null : true;
+    private static bool? Or(bool? a, bool? b) => a == true || b == true ? true : a is null || b is null ? null : false;
 
     private static List<CssSyntaxComponent> NonWhitespace(IReadOnlyList<CssSyntaxComponent> values)
     {
@@ -50,15 +58,16 @@ internal static class CssSupports
     private static bool Keyword(CssSyntaxComponent item, string keyword)
         => item is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } token } && token.Value.Equals(keyword, StringComparison.OrdinalIgnoreCase);
 
-    private static bool Condition(List<CssSyntaxComponent> items, ref int i, DeclarationTest declaration, SelectorTest selector, int offset, ref int terms)
+    private static bool? Condition(List<CssSyntaxComponent> items, ref int i, DeclarationTest declaration, SelectorTest selector, int offset,
+        ref int terms, ref FactsPdfException? undecided)
     {
         if (Keyword(items[i], "not"))
         {
             i++;
             if (i >= items.Count) throw new MalformedException("The @supports condition ends after 'not'.");
-            return !InParens(items[i++], declaration, selector, offset, ref terms);
+            return InParens(items[i++], declaration, selector, offset, ref terms, ref undecided) is { } operand ? !operand : null;
         }
-        var result = InParens(items[i++], declaration, selector, offset, ref terms);
+        var result = InParens(items[i++], declaration, selector, offset, ref terms, ref undecided);
         string? joiner = null;
         while (i < items.Count && (Keyword(items[i], "and") || Keyword(items[i], "or")))
         {
@@ -67,14 +76,26 @@ internal static class CssSupports
             joiner = word;
             i++;
             if (i >= items.Count) throw new MalformedException($"The @supports condition ends after '{word}'.");
-            // Every operand is evaluated, so an unknown test fails wherever it is written.
-            var next = InParens(items[i++], declaration, selector, offset, ref terms);
-            result = word == "and" ? result & next : result | next;
+            // Every operand is evaluated, so a malformed one is reported wherever it is written.
+            var next = InParens(items[i++], declaration, selector, offset, ref terms, ref undecided);
+            result = word == "and" ? And(result, next) : Or(result, next);
         }
         return result;
     }
 
-    private static bool InParens(CssSyntaxComponent item, DeclarationTest declaration, SelectorTest selector, int offset, ref int terms)
+    private static bool? InParens(CssSyntaxComponent item, DeclarationTest declaration, SelectorTest selector, int offset,
+        ref int terms, ref FactsPdfException? undecided)
+    {
+        try { return Decided(item, declaration, selector, offset, ref terms, ref undecided); }
+        catch (FactsPdfException error) when (error.Code == "FPDF1204")
+        {
+            undecided ??= error;
+            return null;
+        }
+    }
+
+    private static bool? Decided(CssSyntaxComponent item, DeclarationTest declaration, SelectorTest selector, int offset,
+        ref int terms, ref FactsPdfException? undecided)
     {
         if (item is CssFunctionComponent function)
         {
@@ -98,12 +119,12 @@ internal static class CssSupports
             || content[0] is CssFunctionComponent && content.Count > 1)
         {
             var i = 0;
-            var nested = Condition(content, ref i, declaration, selector, offset, ref terms);
+            var nested = Condition(content, ref i, declaration, selector, offset, ref terms, ref undecided);
             if (i != content.Count) throw new MalformedException("A nested @supports condition has extra terms.");
             return nested;
         }
         if (content.Count == 1 && content[0] is CssFunctionComponent)
-            return InParens(content[0], declaration, selector, offset, ref terms);
+            return InParens(content[0], declaration, selector, offset, ref terms, ref undecided);
         if (content.Count < 2 || content[0] is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } name }
             || content[1] is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Colon })
             throw new FactsPdfException("FPDF1204", "A general-enclosed @supports condition (not a declaration) is not supported.", offset);

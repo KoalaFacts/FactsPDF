@@ -137,12 +137,51 @@ public sealed class MediaQueryTests
     [TestCase("(100px < width = 300px)")]
     [TestCase("foo(bar)")]
     [TestCase("()")]
-    [TestCase("print, (hover)")]
+    [TestCase("print and (hover)")]
+    [TestCase("not (hover)")]
+    [TestCase("(hover) or (monochrome)")]
+    [TestCase("(hover) and (color)")]
+    [TestCase("screen, (hover)")]
+    [TestCase("not print and (hover)", Description = "not (print and unknown) stays unknown")]
     public void UnmodelledFeaturesFailInBothModes(string media)
     {
         var html = "<style>@media " + media + "{p{color:red}}</style>" + Body;
         Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1204"), media);
         Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html, Page with { Strict = false }))!.Code, Is.EqualTo("FPDF1204"), media);
+    }
+
+    // Media Queries 4 conditions are three-valued: an unmodelled feature is unknown, and a query that is
+    // decided without it prints as Chrome prints it (a CSS framework's screen-only blocks, above all).
+    [TestCase("print, (hover)", true)]
+    [TestCase("(hover), print", true)]
+    [TestCase("(hover) or (color)", true)]
+    [TestCase("not screen and (hover)", true)]
+    [TestCase("screen and (hover)", false)]
+    [TestCase("screen and (-webkit-min-device-pixel-ratio:0)", false)]
+    [TestCase("(hover) and (monochrome)", false)]
+    [TestCase("(max-device-width:480px) and (orientation:portrait)", false, Description = "the page area here is landscape")]
+    [TestCase("tv and (transform-3d), screen", false, Description = "a feature no browser knows is unknown too")]
+    public void AQueryDecidedWithoutAnUnmodelledFeatureIsEvaluated(string media, bool applied)
+    {
+        Applies(media, applied);
+        Assert.That(Pdf("<style>@media " + media + "{p{color:red}}</style>" + Body, Page with { Strict = false }),
+            Is.EqualTo(applied ? Applied : Ignored), media);
+    }
+
+    // Non-strict mode: a block whose condition stays unknown is refused only for a rule in it that selects
+    // an element; rules that select nothing print the same whether the condition holds or not.
+    [Test]
+    public void AnUndecidedBlockFailsOnlyForARuleThatSelectsAnElementWhenNonStrict()
+    {
+        var unused = "<style>@media (hover){.unused{color:red}@media print{.other{float:left}}}</style>" + Body;
+        Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(unused))!.Code, Is.EqualTo("FPDF1204"));
+        Assert.That(Pdf(unused, Page with { Strict = false }), Is.EqualTo(Ignored));
+        foreach (var block in new[] { "p{color:red}", "@media print{p{color:red}}", "@keyframes k{from{color:red}}", "@page{margin:1cm}" })
+        {
+            var error = Assert.Throws<FactsPdfException>(() => Pdf("<style>@media (hover){" + block + "}</style>" + Body, Page with { Strict = false }))!;
+            Assert.That(error.Code, Is.EqualTo("FPDF1204"), block);
+            Assert.That(error.Message, Does.Contain("hover"), block);
+        }
     }
 
     [TestCase("screen or print", false)]

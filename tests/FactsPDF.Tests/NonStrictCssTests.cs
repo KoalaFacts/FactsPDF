@@ -68,6 +68,8 @@ public sealed class NonStrictCssTests
     [TestCase("[a b]{color:red}p{color:navy}", "p{color:navy}", Description = "selector: malformed attribute")]
     [TestCase("@frobnicate{p{color:red}}p{color:navy}", "p{color:navy}", Description = "unknown at-rule with a block")]
     [TestCase("@frobnicate;p{color:navy}", "p{color:navy}", Description = "unknown statement at-rule")]
+    [TestCase("@-ms-viewport{width:device-width}p{color:navy}", "p{color:navy}", Description = "a viewport at-rule Chrome never had")]
+    [TestCase("@viewport{width:device-width}p{color:navy}", "p{color:navy}", Description = "the withdrawn @viewport")]
     [TestCase("@media print;p{color:navy}", "p{color:navy}", Description = "@media without a block")]
     [TestCase("@media print{@frobnicate;p{color:navy}}", "@media print{p{color:navy}}", Description = "unknown at-rule inside @media")]
     [TestCase("p{color:navy;@frobnicate;font-size:14pt}", "p{color:navy;font-size:14pt}", Description = "unknown at-rule inside a style rule")]
@@ -362,6 +364,18 @@ public sealed class NonStrictCssTests
             $"Wrote 1 page(s), {output.Length} bytes.",
         }));
         Assert.That(output, Is.EqualTo(Pdf.Write().ToBytes(html.Replace("p{colr:red}", "", StringComparison.Ordinal).Replace("h1{color:bogus}", "", StringComparison.Ordinal))));
+    }
+
+    // A browser's parser drops @charset wherever it stands in a style element, so both modes accept it.
+    [TestCase("@charset \"UTF-8\";p{color:navy}")]
+    [TestCase("p{color:navy}@charset \"UTF-8\";")]
+    public void CharsetRuleChangesNothingInEitherMode(string css)
+    {
+        var expected = Writer.ToBytes(Document("p{color:navy}"));
+        Assert.That(Writer.ToBytes(Document(css)), Is.EqualTo(expected));
+        var (pdf, warnings) = NonStrict(Document(css));
+        Assert.That(pdf, Is.EqualTo(expected));
+        Assert.That(warnings.Items, Is.Empty);
     }
 
     // Class B in a style rule that selects no element: the rule cannot change the page, so non-strict mode
