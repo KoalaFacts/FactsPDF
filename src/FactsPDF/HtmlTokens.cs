@@ -71,8 +71,9 @@ internal static class HtmlTokens
             if (html.AsSpan(i).StartsWith("<!", StringComparison.Ordinal))
             {
                 var end = html.IndexOf('>', i + 2);
-                if (end < 0 || !html[(i + 2)..end].Trim().Equals("doctype html", StringComparison.OrdinalIgnoreCase))
-                    throw Invalid("Only the HTML5 doctype is supported.", i);
+                if (end < 0 || !html.AsSpan(i + 2, end - i - 2).Trim().Equals("doctype html", StringComparison.OrdinalIgnoreCase)
+                    && !HtmlDoctype.NoQuirks(html.AsSpan(i + 2, end - i - 2)))
+                    throw Invalid("Only a doctype a browser reads in no-quirks mode is supported (the HTML5 doctype, HTML 4.01 Strict, XHTML 1.0 Strict, XHTML 1.1); this one selects quirks or limited-quirks mode.", i);
                 i = end + 1;
                 continue;
             }

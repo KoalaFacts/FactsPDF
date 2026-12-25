@@ -2217,6 +2217,13 @@ cascade and layout read the same tree as Chrome (`HtmlTreeBuilderTests.cs`):
   `<ul><li><b>A<li>B</ul>`, text or a `p` directly in a table row group). The
   document is read in no-quirks mode: a `table` closes an open `p` with or
   without a doctype.
+- **Doctype:** the HTML5 doctype and every doctype a browser reads in no-quirks
+  mode are accepted and print the same page: HTML 4.01 Strict, XHTML 1.0
+  Strict, XHTML 1.1, `SYSTEM "about:legacy-compat"`, and identifiers on neither
+  of the HTML Standard's quirks and limited-quirks lists. A doctype that selects
+  quirks or limited-quirks mode (HTML 4.01 Transitional, XHTML 1.0
+  Transitional, HTML 3.2, a name other than `html`, a malformed doctype) fails
+  `FPDF1101`, because those modes lay out differently.
 - **Metadata in body:** `title`, `meta`, `link` and `base` are accepted in body,
   lists and table cells, where the parser inserts them as written and the
   user-agent sheet hides them; they print nothing and still count as siblings

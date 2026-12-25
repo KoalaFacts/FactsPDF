@@ -8,7 +8,7 @@ namespace FactsPDF.CommandLine;
 /// <summary>CLI boundary: explicit file access, bounded input decoded as Chrome decodes it (BOM, meta charset, UTF-8) and atomic file replacement.</summary>
 public static class CliApplication
 {
-    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--chrome-platform linux|windows|macos] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--max-input-characters n] [--max-elements n] [--max-depth n] [--max-pages n] [--max-output-bytes n] [--max-css-characters n] [--max-css-selectors n] [--max-css-declarations n] [--max-css-match-operations n] [--max-image-resources n] [--max-total-image-bytes n] [--untagged]\n" +
+    private const string Usage = "Usage: FactsPDF.Cli <input.html|-> <output.pdf|-> [--overwrite] [--page-size a4|letter] [--landscape] [--page-width length --page-height length] [--margin 0|length] [--title text] [--author text] [--subject text] [--keywords text] [--subset-fonts] [--chrome-platform linux|windows|macos] [--page-numbers] [--header-text text] [--footer-text text] [--page-furniture path.json] [--font path.ttf ...] [--font-bold path.ttf ...] [--font-italic path.ttf ...] [--font-bold-italic path.ttf ...] [--font-face path ...] [--font-family name=path ...] [--font-generic generic=family ...] [--font-resource url=path ...] [--image name=path ...] [--strict true|false] [--stylesheet href=path ...] [--max-input-characters n] [--max-elements n] [--max-depth n] [--max-pages n] [--max-output-bytes n] [--max-css-characters n] [--max-css-selectors n] [--max-css-declarations n] [--max-css-match-operations n] [--max-css-syntax-nodes n] [--max-css-custom-properties n] [--max-image-resources n] [--max-total-image-bytes n] [--untagged]\n" +
         "Usage: FactsPDF.Cli --help\n" +
         "Usage: FactsPDF.Cli --version\n" +
         "Browser-free business-report HTML/CSS subset (inline CSS and embedded <style> rules). Supply static TrueType fonts for simple Unicode/Chinese text.\n" +
@@ -60,7 +60,7 @@ public static class CliApplication
             string? title = null; string? author = null; string? subject = null; string? keywords = null;
             bool? strict = null;
             int? maxInputCharacters = null, maxElements = null, maxDepth = null, maxPages = null, maxOutputBytes = null;
-            int? maxCssCharacters = null, maxCssSelectors = null, maxCssDeclarations = null, maxCssMatchOperations = null;
+            int? maxCssCharacters = null, maxCssSelectors = null, maxCssDeclarations = null, maxCssMatchOperations = null, maxCssSyntaxNodes = null, maxCssCustomProperties = null;
             int? maxImageResources = null, maxTotalImageBytes = null;
             var imagePaths = new Dictionary<string, string>(StringComparer.Ordinal);
             var stylesheetPaths = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -195,6 +195,7 @@ public static class CliApplication
                 }
                 else if (arg is "--max-input-characters" or "--max-elements" or "--max-depth" or "--max-pages" or "--max-output-bytes"
                     or "--max-css-characters" or "--max-css-selectors" or "--max-css-declarations" or "--max-css-match-operations"
+                    or "--max-css-syntax-nodes" or "--max-css-custom-properties"
                     or "--max-image-resources" or "--max-total-image-bytes")
                 {
                     if (++i >= args.Length || !int.TryParse(args[i], NumberStyles.None, CultureInfo.InvariantCulture, out var limit) || limit <= 0)
@@ -209,6 +210,8 @@ public static class CliApplication
                         case "--max-css-selectors": if (maxCssSelectors.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssSelectors = limit; break;
                         case "--max-css-declarations": if (maxCssDeclarations.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssDeclarations = limit; break;
                         case "--max-css-match-operations": if (maxCssMatchOperations.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssMatchOperations = limit; break;
+                        case "--max-css-syntax-nodes": if (maxCssSyntaxNodes.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssSyntaxNodes = limit; break;
+                        case "--max-css-custom-properties": if (maxCssCustomProperties.HasValue) throw new ArgumentException("Unknown or repeated option."); maxCssCustomProperties = limit; break;
                         case "--max-image-resources": if (maxImageResources.HasValue) throw new ArgumentException("Unknown or repeated option."); maxImageResources = limit; break;
                         case "--max-total-image-bytes": if (maxTotalImageBytes.HasValue) throw new ArgumentException("Unknown or repeated option."); maxTotalImageBytes = limit; break;
                         default: if (maxOutputBytes.HasValue) throw new ArgumentException("Unknown or repeated option."); maxOutputBytes = limit; break;
@@ -269,7 +272,7 @@ public static class CliApplication
                     if (keywords is not null) m.Keywords(keywords);
                 });
             if (maxInputCharacters.HasValue || maxElements.HasValue || maxDepth.HasValue || maxPages.HasValue || maxOutputBytes.HasValue
-                || maxCssCharacters.HasValue || maxCssSelectors.HasValue || maxCssDeclarations.HasValue || maxCssMatchOperations.HasValue
+                || maxCssCharacters.HasValue || maxCssSelectors.HasValue || maxCssDeclarations.HasValue || maxCssMatchOperations.HasValue || maxCssSyntaxNodes.HasValue || maxCssCustomProperties.HasValue
                 || maxImageResources.HasValue || maxTotalImageBytes.HasValue)
                 writer = writer.WithLimits(l =>
                 {
@@ -282,6 +285,8 @@ public static class CliApplication
                     if (maxCssSelectors.HasValue) l.MaxCssSelectors(maxCssSelectors.Value);
                     if (maxCssDeclarations.HasValue) l.MaxCssDeclarations(maxCssDeclarations.Value);
                     if (maxCssMatchOperations.HasValue) l.MaxCssMatchOperations(maxCssMatchOperations.Value);
+                    if (maxCssSyntaxNodes.HasValue) l.MaxCssSyntaxNodes(maxCssSyntaxNodes.Value);
+                    if (maxCssCustomProperties.HasValue) l.MaxCssCustomProperties(maxCssCustomProperties.Value);
                     if (maxImageResources.HasValue) l.MaxImageResources(maxImageResources.Value);
                     if (maxTotalImageBytes.HasValue) l.MaxTotalImageBytes(maxTotalImageBytes.Value);
                 });
