@@ -96,7 +96,7 @@ internal static class CssSpecValidity
         "font-palette-values", "counter-style", "keyframes", "-webkit-keyframes", "page", "layer",
         "container", "property", "scope", "starting-style", "view-transition", "position-try",
         "custom-media", "custom-selector", "color-profile", "function", "mixin", "apply", "contents",
-        "when", "else", "document", "viewport", "-ms-viewport", "-webkit-viewport", "stylistic",
+        "when", "else", "document", "stylistic",
         "historical-forms", "styleset", "character-variant", "swash", "ornaments", "annotation",
         "top-left-corner", "top-left", "top-center", "top-right", "top-right-corner", "bottom-left-corner",
         "bottom-left", "bottom-center", "bottom-right", "bottom-right-corner", "left-top", "left-middle",

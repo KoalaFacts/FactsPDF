@@ -68,6 +68,8 @@ public sealed class NonStrictCssTests
     [TestCase("[a b]{color:red}p{color:navy}", "p{color:navy}", Description = "selector: malformed attribute")]
     [TestCase("@frobnicate{p{color:red}}p{color:navy}", "p{color:navy}", Description = "unknown at-rule with a block")]
     [TestCase("@frobnicate;p{color:navy}", "p{color:navy}", Description = "unknown statement at-rule")]
+    [TestCase("@-ms-viewport{width:device-width}p{color:navy}", "p{color:navy}", Description = "a viewport at-rule Chrome never had")]
+    [TestCase("@viewport{width:device-width}p{color:navy}", "p{color:navy}", Description = "the withdrawn @viewport")]
     [TestCase("@media print;p{color:navy}", "p{color:navy}", Description = "@media without a block")]
     [TestCase("@media print{@frobnicate;p{color:navy}}", "@media print{p{color:navy}}", Description = "unknown at-rule inside @media")]
     [TestCase("p{color:navy;@frobnicate;font-size:14pt}", "p{color:navy;font-size:14pt}", Description = "unknown at-rule inside a style rule")]
@@ -364,6 +366,18 @@ public sealed class NonStrictCssTests
         Assert.That(output, Is.EqualTo(Pdf.Write().ToBytes(html.Replace("p{colr:red}", "", StringComparison.Ordinal).Replace("h1{color:bogus}", "", StringComparison.Ordinal))));
     }
 
+    // A browser's parser drops @charset wherever it stands in a style element, so both modes accept it.
+    [TestCase("@charset \"UTF-8\";p{color:navy}")]
+    [TestCase("p{color:navy}@charset \"UTF-8\";")]
+    public void CharsetRuleChangesNothingInEitherMode(string css)
+    {
+        var expected = Writer.ToBytes(Document("p{color:navy}"));
+        Assert.That(Writer.ToBytes(Document(css)), Is.EqualTo(expected));
+        var (pdf, warnings) = NonStrict(Document(css));
+        Assert.That(pdf, Is.EqualTo(expected));
+        Assert.That(warnings.Items, Is.Empty);
+    }
+
     // Class B in a style rule that selects no element: the rule cannot change the page, so non-strict mode
     // accepts it without a warning (a CSS framework is mostly such rules); strict mode validates every rule.
     [TestCase(".unused{float:left}", Description = "a class no element has")]
@@ -415,6 +429,15 @@ public sealed class NonStrictCssTests
     [TestCase("div", "<div hidden><p>x</p></div><p>a</p>")]
     [TestCase("div", "<div></div><p>a</p>")]
     [TestCase("html", "<p>a</p>")]
+    // A pseudo-element rule fails on its originating element, whether or not the pseudo-element is drawn.
+    [TestCase("div::first-letter", "<div>abc abc</div>")]
+    [TestCase("div::first-line", "<div>abc abc</div>")]
+    [TestCase("p::first-letter", "<p>abc</p>")]
+    [TestCase("td::first-letter", "<table><tr><td>abc</td></tr></table>")]
+    [TestCase("li::marker", "<ul><li>a</li></ul>")]
+    [TestCase("span::before", "<p><span>a</span></p>")]
+    [TestCase("div::after", "<div></div><p>a</p>")]
+    [TestCase("input::placeholder", "<p><input placeholder=\"x\"></p>")]
     public void ARuleWithUnsupportedCssFailsOnEveryKindOfElementItSelects(string type, string body)
     {
         var error = Assert.Throws<FactsPdfException>(() => NonStrict(Document(type + "{float:left}", body)))!;

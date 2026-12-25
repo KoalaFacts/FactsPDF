@@ -89,7 +89,7 @@ public sealed class PrintMediaReportTests
     }
 
     [TestCase("@media (hover:hover){p{color:red}}", "FPDF1204")]
-    [TestCase("@media print,(pointer:fine){p{color:red}}", "FPDF1204")]
+    [TestCase("@media screen,(pointer:fine){p{color:red}}", "FPDF1204")]
     [TestCase("@media (min-resolution:2dppx){p{color:red}}", "FPDF1204")]
     [TestCase("@media screen or print{p{color:red}}", "FPDF1204")]
     [TestCase("@media print;", "FPDF1204")]

@@ -826,6 +826,17 @@ internal sealed class CssStylesheets
     private void ParseAtRule(CssAtRuleNode at, CssSelector[]? parents, Layer? layer)
     {
         var nested = parents is not null;
+        // Inside a conditional block whose condition could not be decided (see undecidedScope) only style
+        // rules and further conditional blocks are carried: anything else would act without an element.
+        if (undecidedScope is { } undecided && !at.Name.Equals("media", StringComparison.OrdinalIgnoreCase)
+            && !at.Name.Equals("supports", StringComparison.OrdinalIgnoreCase))
+            throw undecided;
+        // @charset "...": a style element's text is already decoded, and a browser's parser drops the
+        // rule wherever it stands, so it changes nothing.
+        if (at.Name.Equals("charset", StringComparison.OrdinalIgnoreCase) && at.Contents is null && !nested
+            && at.Prelude.Count(x => x is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) == 1
+            && at.Prelude.Any(x => x is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.String }))
+            return;
         // Keyframes only drive on-screen animations; a written PDF page shows none of them,
         // so a well-formed @keyframes block is validated and dropped.
         if (at.Name.Equals("keyframes", StringComparison.OrdinalIgnoreCase)
@@ -917,9 +928,28 @@ internal sealed class CssStylesheets
                 throw new FactsPdfException("FPDF1203", reason ?? "Nested CSS rules are not supported by the PDF renderer.", at.Span.Start);
             throw new FactsPdfException("FPDF1204", reason ?? "Only block-form @media and @supports rules are supported.", at.Span.Start);
         }
-        var matches = isMedia ? MediaMatches(at.Prelude, at.Span.Start) : SupportsMatches(at.Prelude, at.Span.Start) == true;
+        bool matches;
+        var outerScope = undecidedScope;
+        try { matches = isMedia ? MediaMatches(at.Prelude, at.Span.Start) : SupportsMatches(at.Prelude, at.Span.Start) == true; }
+        // Non-strict mode: a block whose condition depends on a value that is not modelled is carried as if
+        // it held, and every style rule in it fails on an element it selects (Rule.Refused). A block of
+        // rules that select no element prints the same whether its condition holds or not.
+        catch (FactsPdfException error) when (error.Code == "FPDF1204" && budget.Warnings is not null && !nested)
+        {
+            undecidedScope ??= error;
+            matches = true;
+        }
         if (!matches) return;
-        var contents = WithoutUnknownAtRules(at.Contents, "Nested media, other at-rules and loose declarations are unsupported.", "FPDF1204", at.Span.Start);
+        try { ParseConditionalBlock(at, parents, layer, nested); }
+        finally { undecidedScope = outerScope; }
+    }
+
+    // The innermost failure of an enclosing conditional block whose condition could not be decided.
+    private FactsPdfException? undecidedScope;
+
+    private void ParseConditionalBlock(CssAtRuleNode at, CssSelector[]? parents, Layer? layer, bool nested)
+    {
+        var contents = WithoutUnknownAtRules(at.Contents!, "Nested media, other at-rules and loose declarations are unsupported.", "FPDF1204", at.Span.Start);
         // A conditional block may carry @keyframes, which is validated and dropped, @page, which compiles
         // like a top-level one, and nested @media, @supports, @container and @layer.
         if (!nested && contents.Any(x => x is not CssQualifiedRuleNode && !(x is CssAtRuleNode inner
@@ -1520,7 +1550,7 @@ internal sealed class CssStylesheets
         // for a rule that selects an element (Rule.Refused).
         var declarations = CssSyntaxAdapter.CompileKnownDeclarations(nodes, budget, hostSelectors: selectors,
             refused: budget.Warnings is null ? null : refusedDeclarations);
-        FactsPdfException? refused = null;
+        var refused = undecidedScope;
         foreach (var error in refusedDeclarations)
             if (refused is null || error.SourceOffset < refused.SourceOffset) refused = error;
         // What the dropped declarations would have switched on is not known, so the reader takes every
@@ -2400,6 +2430,11 @@ internal sealed class CssStylesheets
             foreach (var rule in rules)
             {
                 budget.Work(rule.Selector.Offset);
+                // A refused rule for a pseudo-element fails on its originating element: whether the reader goes
+                // on to style that pseudo-element depends on the element (a first letter is styled on paragraphs only).
+                if (rule.Refused is not null && pseudo == CssPseudoElement.None && rule.Selector.PseudoElement != CssPseudoElement.None
+                    && rule.Selector.Matches(path, budget, Positions))
+                    throw rule.Refused;
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
                 if (rule.Refused is { } refusal) throw refusal;
                 foreach (var declaration in rule.Declarations) Offer(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));

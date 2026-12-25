@@ -59,6 +59,27 @@ public sealed class SupportsRuleTests
             Is.EqualTo("FPDF1202"));
     }
 
+    // An unknown test does not decide a condition its other operand already decides (CSS Conditional 3).
+    [TestCase("(color:red) or (display:ruby)", true)]
+    [TestCase("(display:ruby) or (color:red)", true)]
+    [TestCase("(color:bogus) and (display:ruby)", false)]
+    [TestCase("not ((color:bogus) and (display:ruby))", true)]
+    public void AConditionDecidedWithoutAnUnknownTestIsEvaluated(string condition, bool applied)
+    {
+        foreach (var options in new[] { Page, Page with { Strict = false } })
+            Assert.That(Pdf("<style>@supports " + condition + "{p{color:red}}</style>" + Body, options), Is.EqualTo(applied ? Applied : Ignored), condition);
+    }
+
+    // What a CSS framework ships: the sticky test cannot be decided, and its block styles a class the
+    // document does not use, so non-strict mode prints the page as it is without the block.
+    [Test]
+    public void AnUndecidedBlockOfUnusedRulesIsAcceptedWhenNonStrict()
+    {
+        var html = "<style>@supports ((position:-webkit-sticky) or (position:sticky)){.sticky-top{position:sticky;top:0}}</style>" + Body;
+        Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1204"));
+        Assert.That(Pdf(html, Page with { Strict = false }), Is.EqualTo(Ignored));
+    }
+
     // Valid in Chrome's grammar but not implemented, or not decidable: guessing could apply a block Chrome
     // ignores or ignore one it applies.
     [TestCase("(display:ruby)")]
@@ -67,7 +88,10 @@ public sealed class SupportsRuleTests
     [TestCase("()")]
     [TestCase("font-format(woff2)")]
     [TestCase("font-tech(color-COLRv1)")]
-    [TestCase("(color:red) or (display:ruby)")]
+    [TestCase("(color:red) and (display:ruby)")]
+    [TestCase("(color:bogus) or (display:ruby)")]
+    [TestCase("not (display:ruby)")]
+    [TestCase("(position:-webkit-sticky) or (position:sticky)")]
     public void UndecidableConditionsFailInBothModes(string condition)
     {
         var html = "<style>@supports " + condition + "{p{color:red}}</style>" + Body;
