@@ -51,11 +51,59 @@ public sealed class CssLineBoxMetricsTests
         }
         Assert.That(Gap(quirksOptions), Is.EqualTo(10).Within(0.0001));
         Assert.That(Gap(standardsOptions), Is.GreaterThan(10));
-        // The public conversion path enables quirks only in browser-recovery mode for a full document
-        // without an HTML5 doctype; strict mode stays standards.
+        // The public conversion path enables quirks only in browser-recovery mode for a document
+        // without a doctype; strict mode stays standards.
         var browser = quirksOptions with { QuirksMode = false };
         Assert.That(Encoding.Latin1.GetString(Pdf(html, browser)), Is.Not.EqualTo(Encoding.Latin1.GetString(Pdf("<!doctype html>" + html, browser))));
         Assert.That(Pdf(html, browser with { Strict = true }), Is.EqualTo(Pdf("<!doctype html>" + html, browser with { Strict = true })));
+    }
+
+    // The distance from the baseline of "A" to the baseline of "B", with one block between them.
+    private static double Between(string block, PdfOptions options)
+    {
+        var html = "<div>A</div>" + block + "<div>B</div>";
+        var page = TextLayout.Layout(HtmlDocumentReader.Read(html, options, CancellationToken.None), options, CancellationToken.None)[0];
+        return page.Runs.Single(r => r.Text == "A").Baseline - page.Runs.Single(r => r.Text == "B").Baseline;
+    }
+
+    private static PdfOptions WithImage(bool quirks) => new()
+    {
+        Fonts = [PdfFont.FromBytes(FontFixture.Create())], Strict = false, QuirksMode = quirks, Tagged = false,
+        Images = new Dictionary<string, PdfImage> { ["i.jpg"] = PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420")) },
+    };
+
+    // Chrome in quirks mode gives a line that holds only images the height of the images: the block's
+    // strut adds no room for descenders under them (the line height calculation quirk). 40px is 30pt.
+    [TestCase("<div><img src='i.jpg' style='height:40px'></div>", 30)]
+    [TestCase("<div><img src='i.jpg' style='height:4px'></div>", 3, Description = "shorter than a line of text")]
+    [TestCase("<div> <img src='i.jpg' style='height:40px'> </div>", 30, Description = "collapsed white space is not text")]
+    [TestCase("<div><img src='i.jpg' style='height:40px;width:20px'><img src='i.jpg' style='height:20px;width:20px'></div>", 30)]
+    [TestCase("<table style='border-spacing:0'><tr><td style='padding:0'><img src='i.jpg' style='height:40px'></td></tr></table>", 30)]
+    public void QuirksModeGivesALineOfImagesTheHeightOfTheImages(string block, double height)
+    {
+        var line = Between("", WithImage(quirks: true));
+        Assert.That(Between(block, WithImage(quirks: true)), Is.EqualTo(height + line).Within(0.0001));
+        // Without the quirk the same line also holds the block's strut, so it is taller than the image.
+        Assert.That(Between(block, WithImage(quirks: false)), Is.GreaterThan(height + line + 1));
+    }
+
+    // Text beside the image brings the strut back, in quirks mode as well.
+    [Test]
+    public void QuirksModeKeepsTheStrutOnALineWithTextBesideTheImage()
+    {
+        const string block = "<div><img src='i.jpg' style='height:40px'> AB</div>";
+        Assert.That(Between(block, WithImage(quirks: true)), Is.EqualTo(Between(block, WithImage(quirks: false))).Within(0.0001));
+    }
+
+    // A document without a doctype is in quirks mode with or without an html element, in non-strict mode.
+    [TestCase("<div>A</div><div><img src='i.jpg' style='height:40px'></div><div>B</div>")]
+    [TestCase("<html><body><div>A</div><div><img src='i.jpg' style='height:40px'></div><div>B</div></body></html>")]
+    [TestCase("  <!-- saved by a tool -->\n<div>A</div><div><img src='i.jpg' style='height:40px'></div><div>B</div>")]
+    public void ADocumentWithoutADoctypeIsLaidOutInQuirksMode(string html)
+    {
+        var options = WithImage(quirks: false);
+        Assert.That(Encoding.Latin1.GetString(Pdf(html, options)), Is.Not.EqualTo(Encoding.Latin1.GetString(Pdf("<!DOCTYPE html>" + html, options))));
+        Assert.That(Pdf(html, options with { Strict = true }), Is.EqualTo(Pdf("<!DOCTYPE html>" + html, options with { Strict = true })));
     }
 
     [Test]

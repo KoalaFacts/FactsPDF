@@ -45,11 +45,10 @@ internal static class PdfConverter
         finally { document.Structure?.Release(); }
     }
 
-    // Chrome parses a full <html> document without an HTML5 doctype in quirks mode; snippets and
-    // explicit standards documents keep the standards line-box rules.
+    // Chrome parses a document without a doctype in quirks mode, whether or not it has an html
+    // element: a template saved as a bare fragment is laid out by the quirks line-box rules too.
     private static bool MissingDocType(string html)
     {
-        if (!html.Contains("<html", StringComparison.OrdinalIgnoreCase)) return false;
         var start = html.AsSpan().TrimStart();
         return !start.StartsWith("<!doctype html", StringComparison.OrdinalIgnoreCase);
     }
