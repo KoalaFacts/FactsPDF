@@ -12,6 +12,7 @@ import { judge, type Verdict } from './judge.ts';
 import { encodePng } from './png.ts';
 import { hash, Store } from './store.ts';
 import { importWptSuite, type WptCase, type WptManifest } from './wpt/import.ts';
+import { xhtmlAsHtml } from './wpt/features.ts';
 import { WPT_AHEM_RELPATH } from './wpt/pin.ts';
 
 function parseShard(spec: string | undefined): { index: number; count: number } {
@@ -141,7 +142,9 @@ async function runSide(
 }> {
   const html = rawDocument ? body : documentOf(body);
   const hostResources = selectHostResources(resources);
-  const rendered = await pool.render({ id, html, resources: hostResources });
+  // Chromium reads an XHTML case as XML; the engine parses HTML only, so it gets the HTML reading of the same file.
+  const hostHtml = printOptions?.contentType?.startsWith('application/xhtml+xml') ? xhtmlAsHtml(html) : html;
+  const rendered = await pool.render({ id, html: hostHtml, resources: hostResources });
   const chromeKey = activeBrowser.pageKey(html, resources, printOptions);
   return { html, rendered, chromeKey };
 }

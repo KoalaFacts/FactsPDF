@@ -39116,15 +39116,15 @@
     },
     "css.column-width/list-item__box-size": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "column-width supports auto or a positive length.",
+      "code": "FPDF1201",
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.column-width/list-item__box-size-2": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "column-width supports auto or a positive length.",
+      "code": "FPDF1201",
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -39471,15 +39471,15 @@
     },
     "css.column-width/replaced__box-size": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "column-width supports auto or a positive length.",
+      "code": "FPDF1201",
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.column-width/replaced__box-size-2": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "column-width supports auto or a positive length.",
+      "code": "FPDF1201",
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -39501,15 +39501,15 @@
     },
     "css.column-width/table-cell__box-size": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "column-width supports auto or a positive length.",
+      "code": "FPDF1201",
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.column-width/table-cell__box-size-2": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "column-width supports auto or a positive length.",
+      "code": "FPDF1201",
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.",
       "inert": true,
       "blocked": "FPDF1201"
     },

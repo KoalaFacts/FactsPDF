@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extractHelpLinks, extractTagAttributes, featuresFromHelpLinks, specOfRelPath, stripHtmlComments } from './features.ts';
+import { extractHelpLinks, extractTagAttributes, featuresFromHelpLinks, specOfRelPath, stripHtmlComments, xhtmlAsHtml } from './features.ts';
 
 test('extractHelpLinks and stripHtmlComments handle comments inside style/attributes and quoted angle brackets', () => {
   const html = `<!doctype html>
@@ -71,4 +71,14 @@ test('extractTagAttributes and extractHelpLinks decode character references once
     extractHelpLinks('<link rel="h&#101;lp" href="https://drafts.csswg.org/css-align/#propdef-row-gap&amp;v=1">'),
     ['https://drafts.csswg.org/css-align/#propdef-row-gap&v=1'],
   );
+});
+
+test('xhtmlAsHtml removes CDATA markers from style and script elements only', () => {
+  assert.equal(
+    xhtmlAsHtml('<style type="text/css"><![CDATA[\n#a { color: red; }\n]]></style><p><![CDATA[kept]]></p>'),
+    '<style type="text/css">\n#a { color: red; }\n</style><p><![CDATA[kept]]></p>',
+  );
+  assert.equal(xhtmlAsHtml('<style>/*<![CDATA[*/ p { margin: 0 } /*]]>*/</style>'), '<style>/**/ p { margin: 0 } /**/</style>');
+  assert.equal(xhtmlAsHtml('<SCRIPT><![CDATA[ var a = 1; ]]></SCRIPT>'), '<SCRIPT> var a = 1; </SCRIPT>');
+  assert.equal(xhtmlAsHtml('<p>no markers</p>'), '<p>no markers</p>');
 });
