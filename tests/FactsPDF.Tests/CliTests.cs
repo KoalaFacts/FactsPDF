@@ -235,4 +235,22 @@ public sealed class CliTests
         Assert.That(recovered.Exit, Is.Zero, recovered.Error);
         Assert.That(recovered.Output, Is.Not.Empty);
     }
+
+    // A full framework stylesheet passes the default CSS syntax node and custom property budgets; the CLI
+    // raises them as the library does.
+    [Test]
+    public void CssSyntaxNodeAndCustomPropertyLimitsCanBeRaised()
+    {
+        var rules = new StringBuilder("<style>");
+        for (var i = 0; i < 400; i++) rules.Append(".u").Append(i).Append("{--v").Append(i).Append(":1;color:red}");
+        var html = Encoding.UTF8.GetBytes(rules.Append("</style><p>Hello CLI</p>").ToString());
+        var nodes = Run(["-", "-", "--max-css-syntax-nodes", "200"], html);
+        Assert.That(nodes.Exit, Is.EqualTo(3));
+        Assert.That(nodes.Error, Does.Contain("FPDF1205"));
+        Assert.That(Run(["-", "-", "--max-css-syntax-nodes", "200000"], html).Exit, Is.Zero);
+        var properties = Run(["-", "-", "--max-css-custom-properties", "100"], html);
+        Assert.That(properties.Exit, Is.EqualTo(3), properties.Error);
+        Assert.That(Run(["-", "-", "--max-css-custom-properties", "500"], html).Exit, Is.Zero);
+        Assert.That(Run(["-", "-", "--max-css-syntax-nodes", "0"], html).Exit, Is.EqualTo(2));
+    }
 }
