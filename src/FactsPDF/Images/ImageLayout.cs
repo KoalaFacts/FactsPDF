@@ -81,6 +81,44 @@ internal static class ImageLayout
         return new(left, top, width, height, outerWidth, outerHeight);
     }
 
+    /// <summary>
+    /// The outer widths an image contributes to the min-content and max-content sizes of its
+    /// container (an automatic table column, a flex item), where a percentage has nothing to resolve
+    /// against yet. A percentage width behaves as auto and a percentage max-width as none, so the
+    /// max-content contribution is the image's natural (or otherwise specified) width; and such an
+    /// image is compressible (CSS Sizing 3, 5.2.2), so its min-content contribution is only its fixed
+    /// min-width, padding and borders. Chrome sizes the column the same way and then resolves the
+    /// percentage against the column it got.
+    /// </summary>
+    internal static (double Min, double Max) IntrinsicWidths(ImageNode image)
+    {
+        var style = image.BoxStyle;
+        if (style.MinWidth is { IsPercent: true }
+            || style.Height is { IsPercent: true } || style.MinHeight is { IsPercent: true } || style.MaxHeight is { IsPercent: true }
+            || style.PaddingLeft.IsPercent || style.PaddingRight.IsPercent || style.PaddingTop.IsPercent || style.PaddingBottom.IsPercent)
+            throw new FactsPdfException("FPDF1302",
+                "Percentage image heights, min-width and padding are not supported where the container is sized from its content (automatic table layout, a flex item); give every column an explicit col width.", image.SourceOffset);
+        var compressible = style.Width is { IsPercent: true } || style.MaxWidth is { IsPercent: true };
+        // Without percentages the outer width does not depend on the containing width; the largest
+        // supported length only lets the fit check pass.
+        if (!compressible) { var fixedWidth = Resolve(image, 14_400).OuterWidth; return (fixedWidth, fixedWidth); }
+        var edges = style.PaddingLeft.Value + style.BorderLeft.EffectiveWidth + style.PaddingRight.Value + style.BorderRight.EffectiveWidth;
+        // An svg without a viewBox has no aspect ratio to derive a width from: with its percentage
+        // width read as auto it is the default 300px wide whatever its height (measured in Chrome).
+        CssLength? automatic = image.Vector is { ViewBox: null } ? new CssLength(image.NaturalWidth + (style.BorderBoxSizing ? edges : 0)) : null;
+        var natural = image with
+        {
+            BoxStyle = style with
+            {
+                Width = style.Width is { IsPercent: true } ? automatic : style.Width,
+                MaxWidth = style.MaxWidth is { IsPercent: true } ? null : style.MaxWidth,
+            },
+        };
+        var geometry = Resolve(natural, 14_400);
+        var floor = style.MinWidth is { } min ? Math.Max(0, min.Value - (style.BorderBoxSizing ? edges : 0)) : 0;
+        return (Math.Min(geometry.OuterWidth, floor + edges), geometry.OuterWidth);
+    }
+
     private static double Checked(double value, int offset)
     {
         if (!double.IsFinite(value) || value < 0 || value > 14_400)

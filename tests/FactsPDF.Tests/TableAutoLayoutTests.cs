@@ -198,8 +198,34 @@ public sealed class TableAutoLayoutTests
     {
         var html = Table("<tr><td><img src='logo' style='padding:2pt'></td><td>AB</td></tr>");
         Assert.That(Widths(html, TableImageTests.Options()), Is.EqualTo(new[] { 28d, 12d }));
-        TableStructureTests.Fails(html.Replace("padding:2pt", "width:50%", StringComparison.Ordinal), "FPDF1302", TableImageTests.Options());
     }
+
+    // An image sized by a percentage has nothing to resolve against while the columns are measured: its
+    // width reads as auto and its max-width as none, so the column's max-content width is the image's
+    // natural width (24pt here), and its min-content width is zero because such an image can shrink.
+    // The percentage then resolves against the column. All of these were compared with Chrome.
+    [TestCase("width:100%", "", 24, 24, Description = "fills the column its natural width asked for")]
+    [TestCase("width:50%", "", 24, 12, Description = "half of the column its natural width asked for")]
+    [TestCase("max-width:100%", "", 24, 24)]
+    [TestCase("width:100%;max-width:18pt", "", 18, 18, Description = "a fixed max-width caps the column")]
+    [TestCase("width:100%;padding:2pt", "", 28, 28, Description = "the percentage is the content width, so padding overflows as in a browser")]
+    [TestCase("width:100%", "width:30pt", 6, 6, Description = "squeezed by a column that cannot wrap")]
+    [TestCase("max-width:100%", "width:30pt", 6, 6)]
+    [TestCase("width:100%;min-width:10pt", "width:30pt", 10, 10, Description = "a fixed min-width is the floor")]
+    [TestCase("width:100%", "width:100pt", 50, 50, Description = "a wider table shares its room by max-content")]
+    public void AnImageSizedByAPercentageTakesItsColumnFromItsNaturalWidth(string imageStyle, string tableStyle, double column, double image)
+    {
+        var html = Table($"<tr><td><img src='logo' style='{imageStyle}'></td><td style='white-space:nowrap'>ABCD</td></tr>", "font-size:10pt;" + tableStyle);
+        var page = TableLayoutTests.Layout(html, TableImageTests.Options()).First();
+        Assert.That(Widths(html, TableImageTests.Options())[0], Is.EqualTo(column).Within(0.0001));
+        Assert.That(page.Images.Single().Width, Is.EqualTo(image).Within(0.0001));
+    }
+
+    // Percentages that need the row height or a resolved width for the cell's own box still fail.
+    [TestCase("min-width:50%")]
+    [TestCase("padding-left:10%")]
+    public void PercentageImageMinWidthAndPaddingStillFailInAnAutomaticTable(string imageStyle)
+        => TableStructureTests.Fails(Table($"<tr><td><img src='logo' style='{imageStyle}'></td><td>AB</td></tr>"), "FPDF1302", TableImageTests.Options());
 
     [Test]
     public void EmptyColumnHasZeroWidth()

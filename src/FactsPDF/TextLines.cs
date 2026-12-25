@@ -95,15 +95,9 @@ internal static class TextLines
     internal static ImageLayout.Geometry AtomGeometry(ImageNode image, double containingWidth)
     {
         if (!double.IsNaN(containingWidth)) return ImageLayout.Resolve(image, containingWidth);
-        var style = image.BoxStyle;
-        if (style.Width is { IsPercent: true } || style.MinWidth is { IsPercent: true } || style.MaxWidth is { IsPercent: true }
-            || style.Height is { IsPercent: true } || style.MinHeight is { IsPercent: true } || style.MaxHeight is { IsPercent: true }
-            || style.PaddingLeft.IsPercent || style.PaddingRight.IsPercent || style.PaddingTop.IsPercent || style.PaddingBottom.IsPercent)
-            throw new FactsPdfException("FPDF1302",
-                "Percentage image sizes are not supported in automatic table layout; give every column an explicit col width.", image.SourceOffset);
-        // Without percentages the outer width does not depend on the containing width; the largest
-        // supported length only lets the fit check pass.
-        return ImageLayout.Resolve(image, 14_400);
+        // The max-content contribution; Measure takes the min-content one from ImageLayout.IntrinsicWidths.
+        var width = ImageLayout.IntrinsicWidths(image).Max;
+        return new(0, 0, width, 0, width, 0);
     }
 
     /// <summary>
@@ -1069,8 +1063,14 @@ internal static class TextLines
                 if (Hangs(glyph)) { hanging += advance; continue; }
                 // An inline-block of automatic width contributes its min-content outer width to the
                 // min-content size and its max-content outer width (the glyph's advance) to the max-content size.
-                var minAdvance = glyph.IsAtom && paragraph.Runs[glyph.AtomRun] is InlineBlockRun blockRun
-                    ? InlineBlocks.MinOuterWidth(blockRun, options, resolved, cancellation) : advance;
+                // An image sized by a percentage is compressible: it adds its max-content width to the line
+                // and (almost) nothing to the min-content size.
+                var minAdvance = !glyph.IsAtom ? advance : paragraph.Runs[glyph.AtomRun] switch
+                {
+                    InlineBlockRun blockRun => InlineBlocks.MinOuterWidth(blockRun, options, resolved, cancellation),
+                    InlineImageRun imageRun => Math.Min(advance, ImageLayout.IntrinsicWidths(imageRun.Image).Min),
+                    _ => advance,
+                };
                 segment += hanging + minAdvance; hanging = 0;
                 // A preserved space is painted and can wrap on its own, so a line must hold one.
                 if (glyph.Scalar == 32) min = Math.Max(min, firstLineOfText && firstSegment ? advance + indent : advance);
