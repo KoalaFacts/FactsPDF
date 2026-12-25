@@ -50,6 +50,9 @@ internal sealed partial class PdfObjects
 
     internal string PageContent(int page) => Stream(objects[Ref(objects[PageIds()[page]], "/Contents")]);
 
+    /// <summary>The content of every form XObject, where effects such as opacity paint their groups.</summary>
+    internal string FormContent => string.Concat(objects.Where(o => o.Value.Contains("/Subtype /Form")).OrderBy(o => o.Key).Select(o => Stream(o.Value)));
+
     internal List<string> Annotations() => objects.Values.Where(o => o.Contains("/Type /Annot")).ToList();
 
     private string StructRoot => objects.Values.Single(o => o.Contains("/Type /StructTreeRoot"));

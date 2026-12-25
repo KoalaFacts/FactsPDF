@@ -2,6 +2,26 @@
   "text.font-shaping": {
     "ligatures": "<div style='font-variant-ligatures:none'>text</div>",
     "features": "<div style='font-feature-settings:\"liga\" 0'>text</div>",
-    "arabic": "<p>مرحبا</p>"
+    "arabic": "<p>مرحبا</p>",
+    "platform-metrics": {
+      "html": "<style>@font-face{font-family:M;src:url(m.ttf)}body{font:16px M}</style><p>Plain text</p><p style='line-height:1.5'>Fixed <span style='background:#cde;font-size:24px'>Large</span></p><ul><li>Item</li></ul><p style='text-decoration:underline'>Under</p><table><tr><td>Cell</td><td style='font-size:20px'>Tall</td></tr></table>",
+      "resources": [
+        {
+          "kind": "font",
+          "name": "m.ttf",
+          "path": "fonts/platform-metrics.ttf"
+        }
+      ]
+    },
+    "platform-metrics-typo": {
+      "html": "<style>@font-face{font-family:M;src:url(m.ttf)}body{font:16px M}</style><p>Plain text</p><p style='line-height:1.5'>Fixed <span style='background:#cde;font-size:24px'>Large</span></p><ul><li>Item</li></ul><p style='text-decoration:underline'>Under</p><table><tr><td>Cell</td><td style='font-size:20px'>Tall</td></tr></table>",
+      "resources": [
+        {
+          "kind": "font",
+          "name": "m.ttf",
+          "path": "fonts/platform-metrics-typo.ttf"
+        }
+      ]
+    }
   }
 }

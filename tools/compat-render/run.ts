@@ -115,6 +115,7 @@ let browser: Chromium | undefined;
 
 const startedAt = Date.now();
 const outcomes = new Map<string, Verdict>();
+const foreign: string[] = [];
 let compared = 0;
 let cachedVerdicts = 0;
 let next = 0;
@@ -297,7 +298,16 @@ async function evaluateCase(activeBrowser: Chromium, c: Case | WptCase): Promise
               : undefined,
         });
 
-    if (verdict.outcome !== 'crash' && verdict.outcome !== 'timeout' && verdict.outcome !== 'no judge') {
+    let suppliedFonts = true;
+    if (verdict.outcome === 'same' || verdict.outcome === 'differs') {
+      const names = new Set(
+        [mainChrome, controlChrome].flatMap((pdf) => (pdf ? activeBrowser.foreignFonts(pdf, c.resources) : [])),
+      );
+      suppliedFonts = names.size === 0;
+      if (!suppliedFonts) foreign.push(`${c.name}: ${[...names].join(', ')}`);
+    }
+
+    if (suppliedFonts && verdict.outcome !== 'crash' && verdict.outcome !== 'timeout' && verdict.outcome !== 'no judge') {
       store.put(verdictKey, Buffer.from(JSON.stringify(verdict), 'utf8'));
     }
   } else if (writeDiffers && verdict.outcome === 'differs') {
@@ -429,6 +439,13 @@ try {
   console.log(
     `Shard ${shardIndex}/${shardCount}: ${sameCount} of ${outcomes.size} cases pass (${compared} compared, ${cachedVerdicts} cached, ${(durationMs / 1000).toFixed(1)}s)`,
   );
+  if (foreign.length > 0) {
+    console.error(
+      `Chromium printed ${foreign.length} compared case(s) with fonts outside the test environment. Run tools/compat-render/install-fonts.ts once on this machine, and give a case its own fonts as plain TTF or OTF files.`,
+    );
+    for (const line of foreign.sort()) console.error(`  ${line}`);
+    process.exitCode = 1;
+  }
 } finally {
   await Promise.allSettled([browser?.close(), pool.close()]);
   rmSync(hostEnvPath, { force: true });

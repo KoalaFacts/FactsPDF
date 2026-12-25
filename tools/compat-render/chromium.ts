@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { chromium, type Browser, type Page, type Route } from 'playwright';
 import type { Raster } from './compare.ts';
-import { writeFontConfig, type Environment } from './environment.ts';
+import { hostPlatform, writeFontConfig, type Environment } from './environment.ts';
 import type { Resource } from './host.ts';
+import { embeddedFonts, pageFonts, postScriptName, type PageFonts } from './page-fonts.ts';
 import { hash, type Store } from './store.ts';
 
 export const DPI = 144;
@@ -83,6 +84,8 @@ export class Chromium {
   readonly version: string;
   private readonly browser: Browser;
   private readonly env: Environment;
+  private readonly platform = hostPlatform();
+  private readonly fonts: PageFonts | undefined;
   private readonly store: Store;
   private readonly workDir: string;
   private readonly resourceDigestCache = new Map<string, string>();
@@ -96,6 +99,7 @@ export class Chromium {
     this.browser = browser;
     this.version = browser.version();
     this.env = env;
+    this.fonts = this.platform === 'linux' ? undefined : pageFonts(env, ORIGIN);
     this.store = store;
     this.workDir = workDir;
     this.maxReaders = maxReaders;
@@ -138,6 +142,11 @@ export class Chromium {
   }
 
   pageKey(html: string, resources: readonly Resource[] = [], options?: PrintRequestOptions): string {
+    const key = this.linuxPageKey(html, resources, options);
+    return this.fonts ? hash('page-fonts-v2', this.platform, JSON.stringify(this.fonts.rules), key) : key;
+  }
+
+  private linuxPageKey(html: string, resources: readonly Resource[], options?: PrintRequestOptions): string {
     if (!options) {
       const parts: (string | Uint8Array)[] = [
         'chrome-pdf-v1',
@@ -198,6 +207,20 @@ export class Chromium {
           await page.goto(`${ORIGIN}/`);
           await page.setContent(html, { waitUntil: 'load' });
         }
+        if (this.fonts) {
+          for (const frame of page.frames()) {
+            await frame.evaluate(async (rules) => {
+              // Adopted sheets win over the document's own, so leave the families it declares itself alone.
+              const own = new Set([...document.fonts].map((face) => face.family.replace(/^["']|["']$/g, '').toLowerCase()));
+              const sheet = new CSSStyleSheet();
+              sheet.replaceSync(rules.filter((rule) => !own.has(rule.family.toLowerCase())).map((rule) => rule.css).join('\n'));
+              document.adoptedStyleSheets = [sheet, ...document.adoptedStyleSheets];
+              // Lay out once, so that the fonts the document uses start loading.
+              document.documentElement?.getBoundingClientRect();
+              await document.fonts.ready;
+            }, this.fonts.rules);
+          }
+        }
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         pdf = await page.pdf(pdfOptions);
         break;
@@ -208,8 +231,15 @@ export class Chromium {
       }
     }
     if (pdf === undefined || pdf.length > MAX_PDF_BYTES) return undefined;
-    this.store.put(key, pdf);
+    if (this.foreignFonts(pdf, resources).length === 0) this.store.put(key, pdf);
     return pdf;
+  }
+
+  /** Fonts Chrome printed with that neither the environment nor the case supplied; always none on Linux, where Fontconfig offers no others. */
+  foreignFonts(pdf: Buffer, resources: readonly Resource[] = []): string[] {
+    if (!this.fonts) return [];
+    const supplied = resources.filter((resource) => resource.kind === 'font').map((resource) => postScriptName(resource.path));
+    return embeddedFonts(pdf).filter((name) => !this.fonts!.names.has(name) && !supplied.includes(name));
   }
 
   async raster(pdf: Buffer, pageNumbers?: readonly number[]): Promise<Raster[]> {
@@ -362,8 +392,14 @@ export class Chromium {
         }
       }
 
+      if (this.fonts) {
+        const session = await page.context().newCDPSession(page);
+        await session.send('Page.setFontFamilies', { fontFamilies: this.fonts.families });
+      }
       await page.route('**/*', async (route: Route) => {
         const url = route.request().url();
+        const font = this.fonts?.files.get(url.slice(ORIGIN.length));
+        if (font !== undefined) return route.fulfill({ path: font, contentType: 'font/ttf' });
         if (documentRoute && url === documentRoute.url) {
           return route.fulfill({ contentType: documentRoute.contentType, body: documentRoute.body });
         }

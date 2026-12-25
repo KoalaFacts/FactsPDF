@@ -63,6 +63,13 @@ public sealed class ChromePlatformMetricsTests
     public void MacOSKeepsTheTypographicHeightWhenHheaIsEmpty() =>
         Assert.That(Pixels(Probe(selection: UseTypoMetrics, ascent: 0, descent: 0), ChromePlatform.MacOS), Is.EqualTo(new[] { 12, 3, 2, 29, 8, 4 }));
 
+    [Test]
+    public void SyntheticFacesKeepEveryPlatformsHeight([Values] ChromePlatform platform)
+    {
+        var font = Probe(lineGap: 400);
+        Assert.That(Pixels(font.Synthetic(bold: true, italic: true), platform), Is.EqualTo(Pixels(font, platform)));
+    }
+
     // Matched to Windows, the probe must paint what a font whose hhea holds the same height paints on Linux.
     // Any one place that reads another platform's height breaks the equality.
     [TestCase("<p>A</p>", TestName = "PlatformHeightPlacesText")]
@@ -74,6 +81,11 @@ public sealed class ChromePlatformMetricsTests
     [TestCase("<div style='height:2lh;background:#cde'></div><p>A</p>", TestName = "PlatformHeightSizesTheLhUnit")]
     [TestCase("<p><input value='A' style='font:40px M'></p>", TestName = "PlatformHeightSizesAFormControl")]
     [TestCase("<p style='font-weight:bold'>A</p><p style='font-style:italic'>A</p>", TestName = "PlatformHeightReachesSyntheticFaces")]
+    [TestCase("<p>A<span style='vertical-align:50%'>A</span></p>", TestName = "PlatformHeightPlacesARaisedSpan")]
+    [TestCase("<style>p::first-line{background:#cde}</style><p style='opacity:.5;text-decoration:underline line-through overline'>A</p>", TestName = "PlatformHeightAppliesUnderOpacity")]
+    [TestCase("<p style='color:transparent;text-decoration:line-through overline #000'>A</p>", TestName = "PlatformHeightPlacesDecorationsOfTransparentText")]
+    [TestCase("<p style='opacity:.5;color:transparent;text-decoration:line-through overline #000'>A</p>", TestName = "PlatformHeightPlacesDecorationsOfTransparentTextUnderOpacity")]
+    [TestCase("<p style='text-emphasis:dot'>A</p>", TestName = "PlatformHeightPlacesEmphasisMarks")]
     public void PaintsThePlatformHeight(string html)
     {
         var probe = Probe();
@@ -89,7 +101,11 @@ public sealed class ChromePlatformMetricsTests
         .WithFonts(f => f.Regular(font).Family("M", font).MatchChromeOn(platform))
         .ToBytes($"<style>body{{font:40px M}}</style>{html}"));
 
-    private static string PageContent(byte[] pdf) => new PdfObjects(pdf).PageContent(0);
+    private static string PageContent(byte[] pdf)
+    {
+        var objects = new PdfObjects(pdf);
+        return objects.PageContent(0) + objects.FormContent;
+    }
 
     [TestCase("linux", ChromePlatform.Linux)]
     [TestCase("Windows", ChromePlatform.Windows)]
@@ -120,7 +136,8 @@ public sealed class ChromePlatformMetricsTests
         {
             Assert.That(exit, Is.EqualTo(2));
             Assert.That(pdf, Is.Empty);
-            Assert.That(error, Does.Contain("--chrome-platform"));
+            // The usage text that follows names every option, so only the first line says what was wrong.
+            Assert.That(error.Split('\n')[0], Does.Contain("--chrome-platform requires").Or.Contain("repeated option"));
         }
     }
 
