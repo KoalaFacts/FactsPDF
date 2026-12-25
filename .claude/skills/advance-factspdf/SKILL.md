@@ -7,26 +7,30 @@ ledger: docs/mvp-roadmap.md
 # Advance FactsPDF
 
 This skill is the repo-specific half of the scheduled development task; the run
-loop is `agent-harness/skills/autonomous-dev`. It was created from the owner's former seed `agent-harness/projects/factspdf.md`, which is retired (owner, 2026-11-25): every owner rule it held is in this file, and the scheduled task's prompt and this file are the project rules. The task keeps this file current through its own PRs. It may
+loop is `agent-harness/skills/autonomous-dev`. The scheduled task's prompt and
+this file are the project rules. The task keeps this file current through its own PRs. It may
 make rules stricter, never looser, and never relaxes the hard limits in the
 scheduled task's prompt.
 
 ## Goal and metric
-- FactsPDF is a .NET 10 C# HTML-to-PDF engine: the fluent `Pdf.Write()` SDK, a
-  CLI, Native AOT and browser-wasm probes, and the "Can I Render" compatibility
+- FactsPDF is a C# HTML-to-PDF engine: the fluent `Pdf.Write()` SDK for
+  .NET 8, 9, 10 and 11, a .NET 10 CLI, Native AOT and browser-wasm probes, and the "Can I Render" compatibility
   site under `site/`.
 - Goal: a **reliable MVP** — correct, byte-for-byte deterministic output; every
   untrusted input either renders or fails with `FactsPdfException`; bounded
   memory and time; an easy SDK; near-zero allocation on the hot path; docs that
   say exactly what is true.
-- Headline metric: the ledger items done, plus per-phase allocations of the
-  200-row table (`AllocationBudgetTests`, `GC.GetAllocatedBytesForCurrentThread`
-  per phase), each with the commit it was measured on.
+- Headline metric: the real-world compatibility rate, documents drawn like
+  Chrome / all documents, where a refusal counts as a failure
+  (`validation/realworld/README.md`). The target is 90% for invoices, statements,
+  contracts and business reports. Per-phase allocations of the 200-row table
+  (`AllocationBudgetTests`) are a limit to stay under, not the goal.
 - Real progress: a merged PR that changes `src/` code with tests (or tests and
   scripts for a gate item), passing the gate below.
 
 ## Setup
-- Read first: `AGENTS.md` (binding), `CLAUDE.md`, `docs/feature-notes.md`,
+- Read `AGENTS.md` first (binding). Search these for the area you are changing and
+  read only that section; together they are over 500 KB: `docs/feature-notes.md`,
   `docs/development.md`, `docs/compatibility-site.md`, `docs/mvp-roadmap.md`.
 - Schedule: raised tier (every 4 hours, per the agent-harness README), 50 minutes per run;
   size each item to merge within the run. Housekeeping is therefore due once per Sydney
@@ -40,6 +44,12 @@ scheduled task's prompt.
 - Fonts, images and environment traps: see `.claude/skills/verify-factspdf/SKILL.md`.
 
 ## Gate
+Before merging, run the steps that cover what the change touches, with the test
+classes for that area instead of the whole suite, and parity for any change under
+`src/`. Hosted CI runs the rest in the background; check it later and fix what
+broke. Run every step yourself for a risky change (`verification-first` section 4)
+and before a release.
+
 1. Build every csproj (`git ls-files '*.csproj'`) except `examples/first-use` in
    Release with warnings as errors (CI also builds probes and acceptance
    projects outside the solution).
@@ -66,19 +76,11 @@ scheduled task's prompt.
 `docs/mvp-roadmap.md` (work-item table). Update it in every PR.
 
 ## Work order
-After Z1 (#177): P0 TypeScript parity script (plus a CI job against the merge
-base only if it fits an existing workflow without new permissions); Z2 content streams as ASCII bytes into pooled
-buffers; Z3 `TextStyle` single private copy like `BoxStyle` (#176); Z4 CSS tokenizer/parser/adapter
-allocations; Z5 layout-phase allocations; Z6 read-phase allocations; R1 soak and
-limits (every `Max*` limit, cancellation on ToBytes, ToStream, ToStreamAsync,
-ToBufferWriter, ToFile, ToFileAsync); R2 SDK usability (complete XML docs,
-README quick start and examples compile, clear `FactsPdfException` messages with
-source location for every FPDF code); R3 fixed-seed fuzzing of stylesheets and
-page furniture (`RobustnessFuzzTests`), fixing every non-`FactsPdfException` crash; R4 packaging (`dotnet pack` metadata, README, no stray files,
-documentation XML; `examples/first-use` against the packed package from a local
-feed); R5 the most valuable gap found. The ledger's table is the current state.
+Pick the item that makes the most business documents correct: first what makes the
+engine refuse a document, then layout features, then sub-point precision. The
+ledger's table is the current state.
 
-Each Z item measures allocations per phase before and after (per-phase
+An allocation change measures allocations per phase before and after (per-phase
 `GC.GetAllocatedBytesForCurrentThread` and an `EventListener` on
 `GCAllocationTick` by type), lowers `AllocationBudgetTests` budgets to about 15%
 above the new measurement (never raises them), passes parity, and claims timing
@@ -88,13 +90,13 @@ only from the existing same-harness benchmark workflow (`box-layout-resources.ym
 - Branch prefixes `perf/`, `feat/`, `fix/`, `test/`, `docs/`, `ci/`; squash
   merge pinned to the head SHA.
 - First line of every PR body: "Opened by the FactsPDF scheduled task."
-- One PR at a time; exception: while a code PR waits only on CI, the next one
-  may be built locally (not opened).
+- One PR at a time. Merge it when its targeted checks pass, without waiting for CI.
 - Releases, deploys and publish workflows (`publish-nuget.yml` and the others)
-  follow agent-harness autonomous-dev §0.2 (owner, 2026-11-24): only after the
-  merged commit passes the full gate with an independent review PASS, with a
-  SemVer version and release notes, no breaking change, no paid resource and
-  only existing credentials.
+  need the owner's go-ahead each time, because a published version cannot be taken
+  back. Ask only after the merged commit passes the full gate with an independent
+  review PASS, with a SemVer version and release notes, no breaking change, no paid
+  resource and only existing credentials. The same go-ahead is needed for
+  repository settings.
 - Other people's PRs and branches are handled only through the open-PR triage
   (autonomous-dev §3 step 0).
 
@@ -110,8 +112,9 @@ only from the existing same-harness benchmark workflow (`box-layout-resources.ym
   declared kind) and no allocation budget was raised.
 
 ## Docs scope
-- User-visible changes go only in the draft release notes
-  `docs/releases/0.1.0-preview.1.md`, kept unreleased; no new release-notes file.
+- Release notes: add user-visible changes to the one draft,
+  `docs/releases/0.1.0-preview.1.md`, kept unreleased, as well as to the docs
+  `AGENTS.md` names. Do not start another release-notes file.
 - The finished milestone and execution ledgers (`docs/*-ledger.md`, the m9–m12
   notes) are evidence records: they stay where they are, unchanged, and pages
   that cite them keep linking to them. Any other superseded note is folded into
