@@ -240,6 +240,10 @@ Non-strict mode no longer fails for valid CSS FactsPDF does not implement when i
 
 A totals table pushed to the right with `margin-left:auto`, a table centred with `margin:0 auto` and a table indented by a fixed margin are now laid out instead of refused. Fixed margins narrow the room the table lays out in; an auto margin takes the room the table's used width leaves (all of it on one side, half on each for two), in a panel and in a cell of another table too. Fourteen samples (right, centred, fixed, collapsed borders, captions, nested, in a padded panel) match Chrome's positions and page pictures. A fixed margin beside a percentage table width, an inline-table and a flex or grid item still fail ([contract](css-stylesheets.md), `TableHorizontalMarginTests.cs`).
 
+### Images sized by a percentage in tables and flex items
+
+`<img style="width:100%; max-width:300px">` in a table cell, the header of the most copied HTML invoice template, and Bootstrap's `img-fluid` (`max-width:100%`) inside a flex column no longer fail with `FPDF1302`. The column or item is sized from the image's natural width and may shrink below it, and the image then takes its percentage of the result, as Chrome does. Inline svg elements with a percentage width follow the same rule. Details: [automatic column widths](tables.md#automatic-column-widths).
+
 ### Templates without a doctype (non-strict mode)
 
 A template saved as a bare fragment, with no doctype and no `html` element, is read by a browser in quirks mode, exactly like a full document without a doctype. Non-strict mode now lays both out by the quirks line rules (strict mode keeps the standards rules for every input). One of those rules is new: a line that holds only images is as tall as the images, with no room for descenders under them, so a logo alone in a `div` no longer pushes the rest of the page down by the descent of the block's font. Text beside the image brings the usual line height back.

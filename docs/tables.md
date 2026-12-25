@@ -172,7 +172,18 @@ to percentage columns by their percentages. A `colspan` cell's widths spread
 the same way over the columns it covers, except that past their maximums its
 extra goes to percentage columns before constrained ones, as in Chrome.
 
-Automatic layout fails `FPDF1302` for percentage cell padding, image sizes or
+An image or inline svg sized by a percentage (`width:100%`, `width:50%`,
+`max-width:100%`) sizes its column as in Chrome: while the columns are measured
+the percentage width reads as `auto` and the percentage `max-width` as `none`,
+so the column's max-content width is the image's natural width (capped by a fixed
+`max-width`; an svg without a `viewBox` counts as 300px), and its min-content
+width is only the image's fixed `min-width`, padding and borders, because such
+an image can shrink. The percentage then resolves against the column the table
+gave it. The usual invoice header, a logo with `width:100%;max-width:300px`
+beside the invoice details, is laid out this way.
+
+Automatic layout fails `FPDF1302` for percentage cell padding, percentage image
+heights, `min-width` and padding, or percentage
 `text-indent` (they would depend on the width being computed) and for a
 `colspan` cell with its own `width`. Cell `em`/`rem` widths and `min-width`/
 `max-width` fail `FPDF1201`. `table-layout` is not implemented and fails

@@ -202,8 +202,12 @@ a paragraph, `span`, link or list item between words, or fill a table cell.
   (a URI action, or a named destination for an in-document `#name` link).
 - **Pagination.** A line with a tall image moves to the next page as a unit; a
   line taller than a page fails `FPDF1302` at the image.
-- **Tables.** In automatic table layout an inline image needs a non-percentage
-  size (`FPDF1302`), as a block image in a cell does.
+- **Tables and flex items.** Where a box is sized from its content (an automatic
+  table column, a flex item), an image with a percentage `width` or `max-width`
+  contributes its natural width as the preferred size and nothing as the minimum,
+  then takes its percentage of the width the box got; see
+  [automatic column widths](tables.md#automatic-column-widths). A percentage
+  height, `min-width` or padding there still fails `FPDF1302`.
 - **Block.** `display:block` keeps the block layout (no line box, no descender
   gap); inside an inline element such an image or svg splits the element
   ([blocks inside inline elements](css-stylesheets.md#blocks-inside-inline-elements)),

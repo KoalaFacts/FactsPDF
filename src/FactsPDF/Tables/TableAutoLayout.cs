@@ -428,16 +428,9 @@ internal static class TableAutoLayout
             cancellation.ThrowIfCancellationRequested();
             if (content is TableCellImage { Image: var image })
             {
-                var style = image.BoxStyle;
-                if (style.Width is { IsPercent: true } || style.MinWidth is { IsPercent: true } || style.MaxWidth is { IsPercent: true }
-                    || style.Height is { IsPercent: true } || style.MinHeight is { IsPercent: true } || style.MaxHeight is { IsPercent: true }
-                    || style.PaddingLeft.IsPercent || style.PaddingRight.IsPercent || style.PaddingTop.IsPercent || style.PaddingBottom.IsPercent)
-                    throw Geometry("Percentage image sizes are not supported in automatic table layout; give every column an explicit col width.", image.SourceOffset);
-                // Without percentages the image's outer width does not depend on the cell width;
-                // the largest supported length only lets the fit check pass.
-                var width = ImageLayout.Resolve(image, 14_400).OuterWidth;
-                min = Math.Max(min, width);
-                max = Math.Max(max, width);
+                var (imageMin, imageMax) = ImageLayout.IntrinsicWidths(image);
+                min = Math.Max(min, imageMin);
+                max = Math.Max(max, imageMax);
                 continue;
             }
             if (content is TableCellBlock block)
