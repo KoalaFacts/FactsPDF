@@ -14,7 +14,7 @@ internal static class JpegErrors
 internal readonly record struct JpegInfo(int Width, int Height, int Components);
 internal sealed record JpegComponent(int Id, int Blocks, int Quantizer);
 
-/// <summary>Bounded single-frame baseline JFIF structural and entropy validation, without IDCT or pixel buffers.</summary>
+/// <summary>Bounded single-frame baseline JPEG (JFIF, Exif or Adobe) structural and entropy validation, without IDCT or pixel buffers.</summary>
 internal ref struct JpegReader
 {
     private readonly ReadOnlySpan<byte> data;
@@ -26,7 +26,7 @@ internal ref struct JpegReader
     private JpegComponent[] components;
     private int position, segmentCount, metadataBytes, restartInterval, mcuCount;
     private JpegInfo info;
-    private bool hasFrame, hasExif;
+    private bool hasFrame, hasExif, hasJfif;
 
     private JpegReader(ReadOnlySpan<byte> bytes, PdfImageLimits bounds,
         Action<int>? scanCheckpoint, Action<int>? headerCheckpoint, CancellationToken token)
@@ -35,7 +35,7 @@ internal ref struct JpegReader
         onScanBlockCheckpoint = scanCheckpoint; onHeaderByteCheckpoint = headerCheckpoint;
         quantizers = new bool[4]; huffman = new JpegHuffmanTable?[2, 2]; components = [];
         position = 2; segmentCount = metadataBytes = restartInterval = mcuCount = 0;
-        info = default; hasFrame = hasExif = false;
+        info = default; hasFrame = hasExif = hasJfif = false;
     }
 
     // Optional per-call test checkpoints; public image loading supplies neither.
@@ -55,8 +55,6 @@ internal ref struct JpegReader
             JpegErrors.Need(marker is not (0xd8 or 0xd9) && marker is not (>= 0xd0 and <= 0xd7), "Unexpected standalone JPEG marker.");
             if (marker == 1) throw JpegErrors.Unsupported("JPEG TEM markers are unsupported.");
             var payload = Segment();
-            if (segmentCount == 1 && marker != 0xe0)
-                throw JpegErrors.Unsupported("Images require an explicit JFIF APP0 color contract.");
             if (marker is >= 0xe0 and <= 0xef or 0xfe)
             {
                 if (payload.Length > 65_536 - metadataBytes) throw JpegErrors.Limit("Image metadata exceeds 65536 bytes.");
@@ -65,8 +63,11 @@ internal ref struct JpegReader
             switch (marker)
             {
                 case 0xe0:
-                    if (segmentCount != 1) throw JpegErrors.Unsupported("Additional APP0/JFIF extension segments are unsupported.");
-                    Jfif(payload); break;
+                    // JFIF is optional: files written by cameras and by image editors start with Exif or
+                    // carry only an Adobe APP14 segment. Three components numbered 1, 2, 3 (see Frame) are
+                    // YCbCr with or without it, for a browser's decoder and for a PDF DCTDecode filter alike.
+                    if (hasJfif) throw JpegErrors.Unsupported("Additional APP0/JFIF extension segments are unsupported.");
+                    hasJfif = true; Jfif(payload); break;
                 case 0xe1:
                     // APP1 carries either EXIF or metadata such as XMP; XMP does not affect decoding
                     // and is bounded by metadataBytes above.
@@ -83,7 +84,9 @@ internal ref struct JpegReader
                     if (!payload.StartsWith("ICC_PROFILE\0"u8) || payload.Length < 34 || !payload[30..].StartsWith("RGB "u8))
                         throw JpegErrors.Unsupported("Only RGB ICC_PROFILE APP2 metadata is supported.");
                     break;
-                case 0xed: break; // Photoshop APP13 image-resource metadata does not affect decoding.
+                // Application segments that do not affect decoding (APP12 Ducky quality notes, APP13
+                // Photoshop image resources and other vendor metadata), bounded by metadataBytes above.
+                case >= 0xe3 and <= 0xed or 0xef: break;
                 case 0xee:
                     // Adobe APP14 marks the component transform; baseline 3-component JFIF files
                     // with transform 1 (YCbCr) embed directly. Other transforms remain unsupported.

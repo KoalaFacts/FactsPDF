@@ -19,6 +19,51 @@ public sealed class JpegResourceTests
                 item.TryGetProperty("height", out var height) ? height.GetInt32() : 0);
     }
 
+    private static byte[] Segment(byte marker, params byte[][] parts)
+    {
+        var payload = parts.SelectMany(p => p).ToArray();
+        return [0xff, marker, (byte)((payload.Length + 2) >> 8), (byte)(payload.Length + 2), .. payload];
+    }
+
+    private static readonly byte[] Exif = Segment(0xe1, "Exif\0\0"u8.ToArray(), [0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    private static readonly byte[] Ducky = Segment(0xec, "Ducky\0"u8.ToArray(), [1, 0, 4, 0, 0, 0, 60, 0, 0]);
+    private static readonly byte[] Xmp = Segment(0xe1, "http://ns.adobe.com/xap/1.0/\0<x:xmpmeta/>"u8.ToArray());
+    private static byte[] Adobe(byte transform) => Segment(0xee, "Adobe"u8.ToArray(), [0, 100, 0, 0, 0, 0, transform]);
+
+    // The files image editors and cameras write: Exif first, vendor notes, an Adobe APP14 segment, and JFIF
+    // absent or after Exif. A browser decodes all of them as YCbCr, as the PDF DCTDecode filter does.
+    [TestCase("exif, ducky, xmp, adobe")]
+    [TestCase("exif, jfif, adobe")]
+    [TestCase("adobe")]
+    [TestCase("exif")]
+    [TestCase("app5, jfif")]
+    public void ABaselineFileWithoutALeadingJfifSegmentIsEmbeddedAsItIs(string shape)
+    {
+        var rgb = Bytes("rgb-420");
+        var jfif = rgb.AsSpan(2, 18).ToArray();
+        Assert.That(jfif.AsSpan(4, 4).SequenceEqual("JFIF"u8), Is.True);
+        byte[] bytes = [0xff, 0xd8, .. shape.Split(", ").SelectMany(part => part switch
+        {
+            "exif" => Exif, "ducky" => Ducky, "xmp" => Xmp, "adobe" => Adobe(1), "jfif" => jfif,
+            _ => Segment(0xe5, "vendor"u8.ToArray())
+        }), .. rgb.AsSpan(20)];
+        var image = PdfImage.FromBytes(bytes);
+        Assert.That((image.PixelWidth, image.PixelHeight), Is.EqualTo((320, 160)));
+        Assert.That(image.Data.ToArray(), Is.EqualTo(bytes));
+    }
+
+    // Still outside the subset: an Adobe segment that marks the components as RGB or YCCK, and a second JFIF segment.
+    [TestCase((byte)0)]
+    [TestCase((byte)2)]
+    public void AnAdobeSegmentWithAnotherTransformFails(byte transform)
+    {
+        var rgb = Bytes("rgb-420");
+        byte[] bytes = [0xff, 0xd8, .. Exif, .. Adobe(transform), .. rgb.AsSpan(20)];
+        Assert.That(Assert.Throws<FactsPdfException>(() => PdfImage.FromBytes(bytes))!.Code, Is.EqualTo("FPDF1602"));
+        byte[] twice = [.. rgb.AsSpan(0, 20), .. rgb.AsSpan(2, 18), .. rgb.AsSpan(20)];
+        Assert.That(Assert.Throws<FactsPdfException>(() => PdfImage.FromBytes(twice))!.Code, Is.EqualTo("FPDF1602"));
+    }
+
     [TestCaseSource(nameof(Corpus))]
     public void ActualEncodedResourceMatchesItsAuthoredContract(string name, string expected, int width, int height)
     {
