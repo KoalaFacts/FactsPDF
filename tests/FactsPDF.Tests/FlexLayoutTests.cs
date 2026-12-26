@@ -294,6 +294,16 @@ public sealed class FlexLayoutTests
     }
 
     [Test]
+    public void AnSvgItemWithoutASizeFillsTheRowBesideItsMargins()
+    {
+        // WPT css-flexbox/svg-root-as-flex-item-003: a 150px row, a 50px margin, a 100px square.
+        var svg = Layout("<div style='display:flex;width:112.5pt'><svg viewBox='0 0 200 200' style='margin-right:37.5pt;flex:1 0 auto'>"
+            + "<rect width='100%' height='100%' fill='green'/></svg></div>")[0].Images.Single();
+        Assert.That(svg.Width, Is.EqualTo(75).Within(1e-9));
+        Assert.That(svg.Height, Is.EqualTo(75).Within(1e-9));
+    }
+
+    [Test]
     public void ARowOfShortItemsMovesWholeToTheNextPage()
     {
         var pages = Layout("<div style='height:440pt'></div><div style='display:flex'><div>A<br>A</div><div>B</div></div>");
