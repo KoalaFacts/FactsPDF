@@ -226,8 +226,4 @@ public sealed class DetailsSummaryFieldsetTests
         var pages = TableLayoutTests.Layout($"<fieldset>{many}</fieldset>", Page);
         Assert.That(pages.Count, Is.GreaterThan(1));
     }
-
-    [Test]
-    public void ARoundedGrooveBorderFails()
-        => Assert.That(Fails("<fieldset style='border-radius:4pt'><p>F</p></fieldset>").Code, Is.EqualTo("FPDF1201"));
 }

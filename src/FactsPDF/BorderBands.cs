@@ -105,6 +105,40 @@ internal static class BorderBands
             + Count(style.BorderBottom, bottom) + Count(style.BorderLeft, left);
     }
 
+    /// <summary>
+    /// Whether the sides of a rounded box paint as whole rings instead of one mitred side at a time: every
+    /// side with a width has one style and colour, and all sides one width unless the style is solid.
+    /// </summary>
+    internal static bool OneRing(BoxStyle style, (double Top, double Right, double Bottom, double Left) thickness)
+    {
+        BorderEdge? first = null;
+        var width = 0d;
+        foreach (var (edge, own) in (ReadOnlySpan<(BorderEdge, double)>)[(style.BorderTop, thickness.Top), (style.BorderRight, thickness.Right),
+            (style.BorderBottom, thickness.Bottom), (style.BorderLeft, thickness.Left)])
+        {
+            if (own <= 0) continue;
+            if (edge.Transparent || edge.Pattern is BorderPattern.Groove or BorderPattern.Ridge or BorderPattern.Inset or BorderPattern.Outset)
+                return false;
+            if (first is not { } seen) { first = edge; width = own; continue; }
+            if (edge.Pattern != seen.Pattern || edge.Color != seen.Color
+                || edge.Pattern != BorderPattern.Solid && Math.Abs(own - width) > Tolerance) return false;
+        }
+        return first is not null;
+    }
+
+    /// <summary>The paint operations <see cref="PdfRoundedBox"/> emits for the border of a rounded box.</summary>
+    internal static int CountRoundedCommands(double width, double height, BoxStyle style,
+        bool isFirstFragment, bool isLastFragment, bool omitLeftEdge, bool omitRightEdge)
+    {
+        var thickness = Thicknesses(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge);
+        var (top, right, bottom, left) = thickness;
+        if (OneRing(style, thickness))
+            return top > 0 ? Count(style.BorderTop, top) : right > 0 ? Count(style.BorderRight, right)
+                : bottom > 0 ? Count(style.BorderBottom, bottom) : Count(style.BorderLeft, left);
+        return Count(style.BorderTop, top) + Count(style.BorderRight, right)
+            + Count(style.BorderBottom, bottom) + Count(style.BorderLeft, left);
+    }
+
     private static int Count(BorderEdge edge, double thickness)
     {
         if (thickness <= 0 || edge.Transparent) return 0;

@@ -60,18 +60,6 @@ public sealed class InlineZeroBoxResetTests
         Assert.That(Pdf(Doc("a{background-color:transparent;color:#c00}")), Is.EqualTo(Pdf(Doc("a{color:#c00}"))));
     }
 
-    // The error points at the unsupported border-radius declaration.
-    [TestCase("span{border-radius:3pt}", "border-radius")]
-    public void InlineBoxValuesThatWouldRenderStillFailWithoutOutput(string css, string at)
-    {
-        var html = Doc(css);
-        using var output = new MemoryStream();
-        var error = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, output, Page));
-        Assert.That(error!.Code, Is.EqualTo("FPDF1201"), css);
-        Assert.That(output.Length, Is.Zero);
-        Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf(at, StringComparison.Ordinal)), css);
-    }
-
     [Test]
     public void BoldAndItalicTextAcceptTheResetToo()
     {

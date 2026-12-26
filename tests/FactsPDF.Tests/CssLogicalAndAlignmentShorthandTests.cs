@@ -87,13 +87,6 @@ public sealed class CssLogicalAndAlignmentShorthandTests
             Is.EqualTo(Pdf($"<div style='{body};{physical}'><p>Radius</p></div>")));
     }
 
-    [Test]
-    public void LogicalCornerRadiusRejectsEllipticalPair()
-    {
-        var error = Catch("<div style='width:100pt;border:1pt solid #000;border-start-start-radius:6pt 10pt'><p>A</p></div>");
-        Assert.That(error?.Code, Is.EqualTo("FPDF1202"));
-    }
-
     [TestCase("overflow-inline:hidden;overflow-block:clip", "overflow-x:hidden;overflow-y:clip")]
     [TestCase("overflow:hidden;overflow-inline:visible", "overflow:hidden;overflow-x:visible")]
     [TestCase("overflow-block:hidden", "overflow-y:hidden")]

@@ -355,6 +355,66 @@ public sealed class PaintEffectTests
     }
 
     [Test]
+    public void AShadowThatSpillsIntoThePageMarginsIsCutAtThePageArea()
+    {
+        Assert.That(Text($"<div style='{Panel};box-shadow:0 0 0 2pt red'></div>"), Does.Contain("W* n 20 20 260 360 re W n 1 0 0 rg 18 358 104 24 re f Q"));
+        Assert.That(Text($"<div style='{Panel};box-shadow:2pt 2pt red'></div>"), Does.Not.Contain("20 20 260 360 re W n"));
+    }
+
+    // Measured in Chrome: the shadow's corners are the box's own grown by the spread, but a radius smaller
+    // than the spread grows by less, and a square corner stays square.
+    [TestCase("12pt", "4pt", 16)]
+    [TestCase("2pt", "4pt", 5.5)]
+    [TestCase("6pt", "-4pt", 2)]
+    [TestCase("4pt", "-4pt", 0)]
+    public void TheShadowOfARoundedBoxHasItsCornersGrownByTheSpread(string radius, string spread, double expected)
+    {
+        var pdf = Text($"<div style='width:100pt;height:60pt;margin:20pt;border-radius:{radius};box-shadow:0 0 0 {spread} red'></div>");
+        var grown = double.Parse(spread[..^2], System.Globalization.CultureInfo.InvariantCulture);
+        var start = System.Text.RegularExpressions.Regex.Match(pdf, @"1 0 0 rg ([\d.]+) ");
+        Assert.That(double.Parse(start.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), Is.EqualTo(40 - grown + expected).Within(0.001));
+        Assert.That(Text($"<div style='width:100pt;height:60pt;margin:20pt;border-radius:0 9pt 9pt 9pt;box-shadow:0 0 0 4pt red'></div>"),
+            Does.Contain("36 364 l 36 364 l "), "the square top left corner");
+    }
+
+    [Test]
+    public void AnInsetShadowOfARoundedBoxLiesBetweenItsBackgroundAndItsBorder()
+    {
+        var pdf = Text($"<div style='{Panel};background:#eee;border:3pt solid #00f;border-radius:8pt;box-shadow:inset 2pt 2pt red'></div>");
+        int At(string ink) => pdf.IndexOf(ink, StringComparison.Ordinal);
+        Assert.That(At("0.933 0.933 0.933 rg"), Is.LessThan(At("1 0 0 rg")).And.GreaterThan(0));
+        Assert.That(At("1 0 0 rg"), Is.LessThan(At("0 0 1 rg")));
+        Assert.That(System.Text.RegularExpressions.Regex.Count(pdf[At("0.933 0.933 0.933 rg")..At("0 0 1 rg")], " c "), Is.EqualTo(12), "background, clip and hole");
+    }
+
+    [Test]
+    public void ABlurredShadowFollowsTheCornersOfTheBox()
+    {
+        (byte[] Samples, int Columns, int Rows) Mask(string css) => ShadowMask(Pdf($"<div style='width:100pt;height:60pt;margin:20pt;{css}'></div>"));
+        var square = Mask("box-shadow:0 0 8pt #000");
+        var circle = Mask("border-radius:30pt;box-shadow:0 0 8pt #000");
+        const double reach = 11.04;
+        byte Of((byte[] Samples, int Columns, int Rows) mask, double step, double x, double y) =>
+            mask.Samples[(int)((y + reach) / step) * mask.Columns + (int)((x + reach) / step)];
+        // Distances are from the corner of the shadow. Between the corners the two agree.
+        Assert.That(Of(circle, 0.24, 50, 0), Is.EqualTo(Of(square, 0.25, 50, 0)).Within(6));
+        Assert.That(Of(circle, 0.24, 50, 30), Is.EqualTo(255));
+        Assert.That(Of(square, 0.25, 2, 2), Is.GreaterThan(80));
+        Assert.That(Of(circle, 0.24, 2, 2), Is.LessThan(6));
+        // The curve is a little under half covered, as it bends away from the box.
+        Assert.That(Of(circle, 0.24, 30 * (1 - Math.Sqrt(0.5)), 30 * (1 - Math.Sqrt(0.5))), Is.InRange(105, 127));
+    }
+
+    [Test]
+    public void ARoundedShadowIsNotCutOutUnderAnOpaqueBackground()
+    {
+        // A cut and a background antialiased along the same curve would leave a light seam.
+        const string box = "width:100pt;height:60pt;margin:20pt;border-radius:8pt;box-shadow:2pt 2pt red";
+        Assert.That(Text($"<div style='{box}'></div>"), Does.Contain("W* n "));
+        Assert.That(Text($"<div style='{box};background:#fff'></div>"), Does.Not.Contain("W* n "));
+    }
+
+    [Test]
     public void AnInheritedCurrentColorShadowTakesTheChildsColour()
     {
         // The computed value keeps currentcolor, so the parent's invisible shadow is green on the child.
@@ -380,12 +440,10 @@ public sealed class PaintEffectTests
     }
 
     [TestCase("box-shadow:inset 0 0 2pt #000", "FPDF1202")]
-    [TestCase("box-shadow:0 0 2pt #000;border-radius:4pt", "FPDF1201")]
     [TestCase("box-shadow:1pt 1pt -1pt #000", "FPDF1202")]
     [TestCase("box-shadow:1pt #000", "FPDF1202")]
     [TestCase("box-shadow:1pt 1pt 0 0 0 #000", "FPDF1202")]
     [TestCase("box-shadow:1pt 1pt 10% #000", "FPDF1202")]
-    [TestCase("box-shadow:1pt 1pt #000;border-radius:4pt", "FPDF1201")]
     public void UnsupportedShadowsFail(string declarations, string code)
     {
         Assert.That(Fails($"<div style='{Panel};{declarations}'></div>").Code, Is.EqualTo(code));

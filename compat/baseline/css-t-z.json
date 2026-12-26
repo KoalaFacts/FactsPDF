@@ -3287,17 +3287,11 @@
       "inert": true
     },
     "css.-webkit-border-bottom-left-radius/list-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-bottom-left-radius/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-bottom-left-radius/overridden__border-radius": {
       "outcome": "same",
@@ -3331,28 +3325,22 @@
     "css.-webkit-border-bottom-left-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-bottom-left-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-bottom-left-radius/table-cell__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-bottom-left-radius/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-bottom-right-radius/block__border-radius__0px": {
       "outcome": "same"
@@ -3424,17 +3412,11 @@
       "inert": true
     },
     "css.-webkit-border-bottom-right-radius/list-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-bottom-right-radius/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-bottom-right-radius/overridden__border-radius": {
       "outcome": "same",
@@ -3468,28 +3450,22 @@
     "css.-webkit-border-bottom-right-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-bottom-right-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-bottom-right-radius/table-cell__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-bottom-right-radius/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-radius/block__generic__calc-8px-4px": {
       "outcome": "same"
@@ -3531,9 +3507,7 @@
       "outcome": "same"
     },
     "css.-webkit-border-radius/block__length-percentage-0-1-4-length-percentage-0-1-4__0px-0px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Unsupported CSS value token.",
+      "outcome": "same",
       "inert": true
     },
     "css.-webkit-border-radius/block__length-percentage-0-1-4-length-percentage-0-1-4__12px": {
@@ -3567,17 +3541,11 @@
       "outcome": "same"
     },
     "css.-webkit-border-radius/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-radius/list-item__length-percentage-0-1-4-length-percentage-0-1-4": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-radius/overridden__generic": {
       "outcome": "same",
@@ -3611,28 +3579,22 @@
     "css.-webkit-border-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-radius/replaced__length-percentage-0-1-4-length-percentage-0-1-4": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-radius/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-radius/table-cell__length-percentage-0-1-4-length-percentage-0-1-4": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-top-left-radius/block__border-radius__0px": {
       "outcome": "same"
@@ -3704,17 +3666,11 @@
       "inert": true
     },
     "css.-webkit-border-top-left-radius/list-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-top-left-radius/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-top-left-radius/overridden__border-radius": {
       "outcome": "same",
@@ -3748,28 +3704,22 @@
     "css.-webkit-border-top-left-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-top-left-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-top-left-radius/table-cell__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-top-left-radius/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-top-right-radius/block__border-radius__0px": {
       "outcome": "same"
@@ -3841,17 +3791,11 @@
       "inert": true
     },
     "css.-webkit-border-top-right-radius/list-item__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-top-right-radius/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-border-top-right-radius/overridden__border-radius": {
       "outcome": "same",
@@ -3885,28 +3829,22 @@
     "css.-webkit-border-top-right-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-top-right-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-top-right-radius/table-cell__border-radius": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "blocked": "FPDF1201"
+      "outcome": "same"
     },
     "css.-webkit-border-top-right-radius/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.-webkit-box-shadow/block__generic__calc-8px-4px-0px": {
       "outcome": "same"

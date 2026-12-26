@@ -66,7 +66,7 @@ internal sealed class PdfImageWriter
         {
             if (box.Style.Effects.Shadows is not { } layers || box.Width <= 0 || box.Height <= 0) yield break;
             foreach (var layer in layers)
-                if (PdfShadowBlur.KeyOf(layer, box.Width, box.Height) is { } key) yield return key;
+                if (PdfShadowBlur.KeyOf(layer, box) is { } key) yield return key;
         }
         foreach (var box in page.PaintBoxes)
             foreach (var key in Of(box)) yield return key;

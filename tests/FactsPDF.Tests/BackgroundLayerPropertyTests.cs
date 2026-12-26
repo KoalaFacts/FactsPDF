@@ -75,8 +75,6 @@ public sealed class BackgroundLayerPropertyTests
         var content = Render($"<div style='{Box};border-radius:20pt;background-clip:content-box'>X</div>");
         Assert.That(padding, Is.Not.EqualTo(border));
         Assert.That(content, Is.Not.EqualTo(padding));
-        // Unequal padding would need elliptical corners.
-        Assert.That(Failure($"<div style='{Box};padding:10pt 4pt;border-radius:20pt;background-clip:content-box'>X</div>").Code, Is.EqualTo("FPDF1201"));
     }
 
     [Test]

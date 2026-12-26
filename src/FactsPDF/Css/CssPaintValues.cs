@@ -13,39 +13,21 @@ internal static class CssPaintValues
             _ => InlineCss.Color(value, offset)
         };
 
-    // Each corner radius is zero or a visible 0.25–72pt length: a physical length, or font-relative
-    // units once the computed fonts are known (syntax validation passes neither font size and checks
-    // syntax/sign/percent only, deferring the physical 0.25–72pt range check until resolution).
-    internal static double BorderRadius(string value, int offset, double? rootFontSize = null, double? elementFontSize = null)
+    // One corner of border-radius: a non-negative length or percentage, or a horizontal and a vertical one.
+    internal static BoxCorner BorderCorner(string value, int offset, double? rootFontSize = null, double? elementFontSize = null)
     {
-        var length = CssBoxValues.Length(value, offset, rootFontSize, allowRem: true, elementFontSize, allowEm: true);
-        var unresolved = rootFontSize is null && (value.EndsWith("rem", StringComparison.Ordinal) || value.EndsWith("rlh", StringComparison.Ordinal))
-            || elementFontSize is null && !value.EndsWith("rem", StringComparison.Ordinal)
-                && (value.EndsWith("em", StringComparison.Ordinal)
-                    || value.EndsWith("ex", StringComparison.Ordinal)
-                    || value.EndsWith("ch", StringComparison.Ordinal)
-                    || value.EndsWith("lh", StringComparison.Ordinal));
-        if (length.IsPercent || !unresolved && (length.Value > 72 || length.Value is > 0 and < 0.25))
-            throw new FactsPdfException("FPDF1202",
-                "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported.", offset);
-        return length.Value;
+        var space = value.IndexOf(' ');
+        if (space < 0)
+        {
+            var radius = BorderRadius(value, offset, rootFontSize, elementFontSize);
+            return new(radius, radius);
+        }
+        return new(BorderRadius(value[..space], offset, rootFontSize, elementFontSize),
+            BorderRadius(value[(space + 1)..], offset, rootFontSize, elementFontSize));
     }
 
-    // One-to-four rectangular radii: TL, TR, BR, BL, in the legacy
-    // shorthand-compatible order. No elliptical radius syntax.
-    internal static (double TopLeft, double TopRight, double BottomRight, double BottomLeft)
-        BorderRadii(string value, int offset, double? rootFontSize = null, double? elementFontSize = null)
-    {
-        var parts = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length is < 1 or > 4)
-            throw new FactsPdfException("FPDF1202",
-                "border-radius takes one to four corner lengths.", offset);
-        var a = BorderRadius(parts[0], offset, rootFontSize, elementFontSize);
-        var b = parts.Length >= 2 ? BorderRadius(parts[1], offset, rootFontSize, elementFontSize) : a;
-        var c = parts.Length >= 3 ? BorderRadius(parts[2], offset, rootFontSize, elementFontSize) : a;
-        var d = parts.Length == 4 ? BorderRadius(parts[3], offset, rootFontSize, elementFontSize) : b;
-        return (a, b, c, d);
-    }
+    internal static CssLength BorderRadius(string value, int offset, double? rootFontSize = null, double? elementFontSize = null)
+        => CssBoxValues.Length(value, offset, rootFontSize, allowRem: true, elementFontSize, allowEm: true);
 
     internal static Rgb? BorderColor(string value, int offset)
         => value == "currentcolor" ? null : InlineCss.Color(value, offset);

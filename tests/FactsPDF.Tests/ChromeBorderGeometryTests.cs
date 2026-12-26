@@ -179,12 +179,4 @@ public sealed class ChromeBorderGeometryTests
         Assert.That(siblingFill, Is.GreaterThanOrEqualTo(0));
         Assert.That(outlineStroke, Is.GreaterThan(siblingFill));
     }
-
-    [TestCase("<div style='font-size:12pt;border-radius:0.01em;border:1pt solid #000'>A</div>")]
-    [TestCase("<div style='font-size:12pt;border-radius:10em;border:1pt solid #000'>A</div>")]
-    public void OutOfRangeResolvedFontRelativeCornerRadiiFail(string html)
-    {
-        var error = Assert.Throws<FactsPdfException>(() => Content(html));
-        Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
-    }
 }

@@ -698,7 +698,7 @@
     "wpt/html/rendering/replaced-elements/the-select-element/select-1-block-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables."
+      "message": "border-radius is not supported on images, form controls, rules, html and body."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-1-block-size.html": {
       "outcome": "refused",

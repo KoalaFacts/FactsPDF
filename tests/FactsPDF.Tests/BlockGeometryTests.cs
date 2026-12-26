@@ -129,11 +129,9 @@ public sealed class BlockGeometryTests
         => Fails("<div style='" + css + "'>A</div>", "FPDF1202");
 
     [Test]
-    public void UnsupportedInlineAndHtmlBoxPropertiesFailExplicitly()
+    public void UnsupportedHtmlBoxPropertiesFailExplicitly()
     {
-        Fails("<div><span style='border-radius:2pt'>A</span></div>", "FPDF1201");
         Fails("<html style='padding:1pt'><body><p>A</p></body></html>", "FPDF1201");
-        Fails("<style>span{border-radius:2pt}</style><span>A</span>", "FPDF1201");
         var painted = Box(HtmlDocumentReader.ReadTree(
             Reset + "<div style='border:1pt solid red'>A</div>", Page, default).Children.Single());
         // 1pt (1.33px) computes to 1px (0.75pt), as Chrome snaps border widths.

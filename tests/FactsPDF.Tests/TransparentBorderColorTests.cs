@@ -31,14 +31,6 @@ public sealed class TransparentBorderColorTests
         return count;
     }
 
-    private static void Fails(string html, string code)
-    {
-        using var stream = new MemoryStream();
-        var error = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, stream, Options));
-        Assert.That(error!.Code, Is.EqualTo(code));
-        Assert.That(stream.Length, Is.Zero);
-    }
-
     [Test]
     public void TransparentBorderTakesItsWidthAndPaintsLikePadding()
     {
@@ -104,7 +96,6 @@ public sealed class TransparentBorderColorTests
         var pdf = Render("<div style='border-radius:6pt;border:2pt solid transparent;background:#abc'>A</div>");
         Assert.That(pdf, Is.EqualTo(Render("<div style='border-radius:6pt;padding:1.5pt;background:#abc'>A</div>")),
             "Only the rounded background is filled; no ring.");
-        Fails("<div style='border-radius:6pt;border:2pt solid red;border-top-color:transparent'>A</div>", "FPDF1201");
     }
 
     [Test]

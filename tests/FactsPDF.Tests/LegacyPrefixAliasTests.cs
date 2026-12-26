@@ -104,8 +104,6 @@ public sealed class LegacyPrefixAliasTests
     [TestCase("<p style='-webkit-filter:blur(2px)'>A</p>", "FPDF1202")]
     [TestCase("<p style='-webkit-clip-path:url(x.png)'>A</p>", "FPDF1202")]
     [TestCase("<p style='-webkit-backdrop-filter:blur(4px)'>A</p>", "FPDF1202")]
-    [TestCase("<div style='-webkit-border-radius:10%;border:1pt solid #000'><p>A</p></div>", "FPDF1202")]
-    [TestCase("<ul><li style='-webkit-border-radius:4pt'>A</li></ul>", null)]
     public void PrefixedSpellingFailsWhereTheStandardNameFails(string html, string? code)
     {
         var standard = html;

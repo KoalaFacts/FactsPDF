@@ -156,9 +156,8 @@ public sealed class LogicalBorderComponentTests
         => Reject("<section style='" + css + "'><p>SAFE</p></section>", "FPDF1202");
 
     [Test]
-    public void InapplicableAndExpandedDeclarationsFailClosed()
+    public void ExpandedDeclarationsCountAgainstTheBudget()
     {
-        Reject("<p>Before <span style='border-inline-width:2pt;border-radius:2pt'>After</span></p>", "FPDF1201");
         using var output = new MemoryStream();
         output.Write("KEEP"u8);
         var error = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(

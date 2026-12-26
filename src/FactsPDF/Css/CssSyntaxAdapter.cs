@@ -552,6 +552,21 @@ internal static class CssSyntaxAdapter
                 // (#rrggbb, or #rrggbbaa when translucent), so the cascade, box paint
                 // and PDF serializers share one colour path.
                 var canonical = CanonicalValues(node);
+                // border-radius is lowered to its four corners before the cascade, each stored as one radius
+                // or as a horizontal and a vertical one, so every longhand competes with its shorthand corner.
+                if (name is "border-radius" or "border-top-left-radius" or "border-top-right-radius"
+                    or "border-bottom-right-radius" or "border-bottom-left-radius")
+                {
+                    var corners = name == "border-radius" ? CornerValues(canonical) : [CornerValue(canonical)];
+                    if (corners[0] == "revert-layer") budget.UsesRevertLayer = true;
+                    for (var i = 0; i < corners.Length; i++)
+                    {
+                        var (cornerProperty, cornerName) = corners.Length == 1 ? (property, name) : CornerProperties[i];
+                        output.Add(CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important,
+                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), FirstComponentOffset(node)));
+                    }
+                    continue;
+                }
                 var terms = Terms(canonical);
                 var valueTokens = NonWhitespaceTokens(canonical.Values);
                 if (terms.Count == 0)
@@ -754,55 +769,6 @@ internal static class CssSyntaxAdapter
                     if (!Wide(value)) ValidateComponent(physical, value, sourceToken.Span.Start);
                     Emit(Property(physical, sourceToken.Span.Start), value,
                         sourceToken.Span.Start, physical);
-                    continue;
-                }
-                // CSS four-corner order is top-left, top-right, bottom-right,
-                // bottom-left. Validate *all* components, including unmatched
-                // selectors; preserve one cascade winner for the full shorthand.
-                // Elliptical slash syntax remains rejected. Lower all four corners
-                // before winner selection so each longhand competes with its
-                // shorthand side under the normal cascade and !important.
-                if (name == "border-radius")
-                {
-                    if (terms.Count > 4)
-                        throw new FactsPdfException("FPDF1202",
-                            "border-radius takes one to four physical corner lengths.", node.Span.Start);
-                    var parts = terms.ToArray();
-                    for (var i = 0; i < parts.Length; i++)
-                    {
-                        var source = valueTokens[i].Token;
-                        if (source.Kind == CssSyntaxTokenKind.Number &&
-                            CssBoxValues.IsExactlyUnitlessZero(parts[i]))
-                            parts[i] = "0";
-                        if (Wide(parts[i]))
-                        {
-                            if (parts.Length != 1)
-                                throw new FactsPdfException("FPDF1202",
-                                    "CSS-wide radius keyword must be the only value.", source.Span.Start);
-                        }
-                        else _ = CssPaintValues.BorderRadius(parts[i], source.Span.Start);
-                    }
-                    var corners = ExpandFour(parts);
-                    var targets = new[] { CssProperty.BorderTopLeftRadius, CssProperty.BorderTopRightRadius,
-                        CssProperty.BorderBottomRightRadius, CssProperty.BorderBottomLeftRadius };
-                    var names = new[] { "border-top-left-radius", "border-top-right-radius",
-                        "border-bottom-right-radius", "border-bottom-left-radius" };
-                    for (var i = 0; i < corners.Length; i++)
-                        Emit(targets[i], corners[i], node.Span.Start, names[i]);
-                    continue;
-                }
-                if (name is "border-top-left-radius" or "border-top-right-radius"
-                    or "border-bottom-right-radius" or "border-bottom-left-radius")
-                {
-                    if (terms.Count != 1)
-                        throw new FactsPdfException("FPDF1202",
-                            "A corner-radius longhand requires exactly one physical length.", node.Span.Start);
-                    var source = valueTokens[0].Token;
-                    var radius = terms[0];
-                    if (source.Kind == CssSyntaxTokenKind.Number && CssBoxValues.IsExactlyUnitlessZero(radius))
-                        radius = "0";
-                    if (!Wide(radius)) _ = CssPaintValues.BorderRadius(radius, source.Span.Start);
-                    Emit(property, radius, source.Span.Start);
                     continue;
                 }
                 if (name == "margin")
@@ -3731,6 +3697,63 @@ internal static class CssSyntaxAdapter
         return terms;
     }
 
+    private static readonly (CssProperty Property, string Name)[] CornerProperties =
+    [
+        (CssProperty.BorderTopLeftRadius, "border-top-left-radius"), (CssProperty.BorderTopRightRadius, "border-top-right-radius"),
+        (CssProperty.BorderBottomRightRadius, "border-bottom-right-radius"), (CssProperty.BorderBottomLeftRadius, "border-bottom-left-radius")
+    ];
+
+    // The four corners (top-left, top-right, bottom-right, bottom-left) of a border-radius value: one to four
+    // radii, or one to four horizontal and one to four vertical ones around a slash.
+    private static string[] CornerValues(CssDeclarationNode node)
+    {
+        var slash = -1;
+        for (var i = 0; i < node.Values.Count && slash < 0; i++)
+            if (node.Values[i] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Delim, Value: "/" } }) slash = i;
+        if (slash >= 0)
+        {
+            var horizontal = ExpandFour(Radii(node with { Values = [.. node.Values.Take(slash)] }, 4));
+            var vertical = ExpandFour(Radii(node with { Values = [.. node.Values.Skip(slash + 1)] }, 4));
+            if (Wide(horizontal[0]) || Wide(vertical[0])) throw InvalidRadius(node.Span.Start);
+            return [.. horizontal.Zip(vertical, Corner)];
+        }
+        var radii = Radii(node, 4);
+        // -webkit-border-radius: a b is the legacy spelling of a / b.
+        if (radii.Length == 2 && node.Name.StartsWith('-'))
+        {
+            var corner = Corner(radii[0], radii[1]);
+            return [corner, corner, corner, corner];
+        }
+        return ExpandFour(radii);
+    }
+
+    // The value of one corner longhand: one radius, or a horizontal and a vertical one.
+    private static string CornerValue(CssDeclarationNode node)
+    {
+        var radii = Radii(node, 2);
+        return radii.Length == 1 ? radii[0] : Corner(radii[0], radii[1]);
+    }
+
+    private static string Corner(string horizontal, string vertical) =>
+        horizontal == vertical ? horizontal : horizontal + " " + vertical;
+
+    private static string[] Radii(CssDeclarationNode node, int most)
+    {
+        var radii = Terms(node).ToArray();
+        if (radii.Length == 0 || radii.Length > most) throw InvalidRadius(node.Span.Start);
+        var tokens = NonWhitespaceTokens(node.Values);
+        for (var i = 0; i < radii.Length; i++)
+        {
+            if (Wide(radii[i]) && radii.Length == 1) continue;
+            if (tokens[i].Token.Kind == CssSyntaxTokenKind.Number && CssBoxValues.IsExactlyUnitlessZero(radii[i])) radii[i] = "0";
+            _ = CssPaintValues.BorderRadius(radii[i], tokens[i].Token.Span.Start);
+        }
+        return radii;
+    }
+
+    private static FactsPdfException InvalidRadius(int offset) => new("FPDF1202",
+        "border-radius takes one to four lengths or percentages, optionally followed by a slash and one to four more; a corner longhand takes one or two.", offset);
+
     // The term a one-to-four value shorthand gives side i (TRBL), as CSS expands it.
     private static int SideSource(int count, int side) => count switch
     {
@@ -3885,8 +3908,6 @@ internal static class CssSyntaxAdapter
         else if (name == "outline-offset") _ = CssPaintValues.OutlineOffset(token, offset);
         else if (name == "outline-style") _ = CssPaintValues.OutlineStyle(token, offset);
         else if (name == "outline-color") _ = CssPaintValues.BorderColor(token, offset);
-        else if (name == "border-radius")
-            _ = CssPaintValues.BorderRadius(token, offset);
         else if (name == "box-sizing")
         {
             if (token is not ("content-box" or "border-box"))

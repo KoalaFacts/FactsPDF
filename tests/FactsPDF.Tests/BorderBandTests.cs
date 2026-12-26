@@ -247,7 +247,6 @@ public sealed class BorderBandTests
         => Assert.That(Bands(Content(Box("border:2pt inset #000"))), Has.Length.EqualTo(4));
 
     [TestCase("<div style='border:3px inset #000;border-top-style:dotted'></div>", "FPDF1201")]
-    [TestCase("<div style='border:3px double #000;border-radius:4pt'></div>", "FPDF1201")]
     [TestCase("<section style='outline:3px hidden #000'>A</section>", "FPDF1202")]
     [TestCase("<div style='border-style:wavy'></div>", "FPDF1202")]
     public void UnsupportedCombinationsFail(string html, string code)
