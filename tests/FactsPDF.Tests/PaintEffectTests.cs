@@ -296,7 +296,7 @@ public sealed class PaintEffectTests
         // The blur of 4pt reaches 5.76pt past the shadow: 47 mask pixels of kernel at 300 dpi, half of it and one more.
         var pdf = Pdf($"<div style='{Panel};box-shadow:2pt 3pt 4pt #f00'></div>");
         var text = Encoding.Latin1.GetString(pdf);
-        Assert.That(text, Does.Contain("q -1000000 -1000000 2000000 2000000 re 20 360 100 20 re W* n 111.75 0 0 31.75 16.24 351.01 cm /Bs1 Do Q\n"));
+        Assert.That(text, Does.Contain("q -1000000 -1000000 2000000 2000000 re 20 360 100 20 re W* n 20 20 260 360 re W n 111.75 0 0 31.75 16.24 351.01 cm /Bs1 Do Q\n"));
         Assert.That(text, Does.Contain("/XObject << /Bs1 "));
         Assert.That(text, Does.Contain("/Width 1 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceRGB /SMask"));
         var (samples, columns, rows) = ShadowMask(pdf);
@@ -341,9 +341,31 @@ public sealed class PaintEffectTests
     public void ABlurredShadowKeepsItsAlphaAndIsNotCutOutUnderAnOpaqueBackground()
     {
         // Chrome leaves the shadow whole under an opaque background, which hides it.
-        Assert.That(Text($"<div style='{Panel};box-shadow:0 0 4pt rgba(0,0,0,.5)'></div>"), Does.Contain("q /A80 gs -1000000 -1000000 2000000 2000000 re 20 360 100 20 re W* n 111.75 0 0 31.75 14.24 354.01 cm /Bs1 Do Q\n"));
-        Assert.That(Text($"<div style='{Panel};background:#fff;box-shadow:0 0 4pt rgba(0,0,0,.5)'></div>"), Does.Contain("q /A80 gs 111.75 0 0 31.75 14.24 354.01 cm /Bs1 Do Q\n"));
-        Assert.That(Text($"<div style='{Panel};background:rgba(255,255,255,.5);box-shadow:0 0 4pt #000'></div>"), Does.Contain("W* n 111.75 0 0 31.75"));
+        Assert.That(Text($"<div style='{Panel};box-shadow:0 0 4pt rgba(0,0,0,.5)'></div>"), Does.Contain("q /A80 gs -1000000 -1000000 2000000 2000000 re 20 360 100 20 re W* n 20 20 260 360 re W n 111.75 0 0 31.75 14.24 354.01 cm /Bs1 Do Q\n"));
+        Assert.That(Text($"<div style='{Panel};background:#fff;box-shadow:0 0 4pt rgba(0,0,0,.5)'></div>"), Does.Contain("q /A80 gs 20 20 260 360 re W n 111.75 0 0 31.75 14.24 354.01 cm /Bs1 Do Q\n"));
+        Assert.That(Text($"<div style='{Panel};background:rgba(255,255,255,.5);box-shadow:0 0 4pt #000'></div>"), Does.Contain("W* n 20 20 260 360 re W n 111.75 0 0 31.75"));
+    }
+
+    [Test]
+    public void ABlurThatSpillsIntoThePageMarginsIsCutAtThePageArea()
+    {
+        // Chrome prints nothing in the margins; the box sits at the page area's corner, so half its blur is outside.
+        var sides = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20, SideMargins = new PageMargins(10, 30, 40, 50) };
+        Assert.That(Text($"<div style='{Panel};box-shadow:0 0 4pt #000'></div>", sides), Does.Contain("W* n 50 40 220 350 re W n 111.75 0 0 31.75 44.24 364.01 cm /Bs1 Do Q\n"));
+    }
+
+    [Test]
+    public void AnInheritedCurrentColorShadowTakesTheChildsColour()
+    {
+        // The computed value keeps currentcolor, so the parent's invisible shadow is green on the child.
+        const string parent = "<div style='color:transparent;box-shadow:2pt 2pt currentcolor'>";
+        var inherited = Pdf($"{parent}<div style='{Panel};color:#0f0;box-shadow:inherit'></div></div>");
+        var declared = Pdf($"{parent}<div style='{Panel};color:#0f0;box-shadow:2pt 2pt #0f0'></div></div>");
+        Assert.That(inherited, Is.EqualTo(declared));
+        Assert.That(Encoding.Latin1.GetString(inherited), Does.Contain("0 1 0 rg 22 358 100 20 re f Q"));
+        // A colour that is not currentcolor is inherited as it is.
+        Assert.That(Pdf($"<div style='box-shadow:2pt 2pt #00f'><div style='{Panel};color:#0f0;box-shadow:inherit'></div></div>"),
+            Is.EqualTo(Pdf($"<div style='box-shadow:2pt 2pt #00f'><div style='{Panel};color:#0f0;box-shadow:2pt 2pt #00f'></div></div>")));
     }
 
     [Test]

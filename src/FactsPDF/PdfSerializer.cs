@@ -77,7 +77,7 @@ internal static class PdfSerializer
                 if (effects is null || pages[i].Effects.Count == 0)
                 {
                     if (pages[i].PaintBoxes.Count > 0) marks?.Artifact(contents);
-                    PdfPaintSerializer.Append(contents, pages[i].PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, pages[i].Clips, images);
+                    PdfPaintSerializer.Append(contents, pages[i].PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, pages[i].Clips, images, o);
                     var discClipping = pages[i].Clips.Count == 0 ? null : new PdfClipping(pages[i], PdfClipping.Kind.Discs, o.PageHeight);
                     if (plan is null) PdfPaintSerializer.AppendDiscs(contents, pages[i].Discs, o.MaxOutputBytes, cancellation, ref alpha, discClipping);
                     else

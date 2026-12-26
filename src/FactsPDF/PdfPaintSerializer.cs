@@ -213,7 +213,7 @@ internal static class PdfPaintSerializer
 
     internal static void Append(StringBuilder output, IReadOnlyList<PaintedBox> boxes,
         double pageHeight, int maxOutputBytes, CancellationToken cancellation, ref PdfAlphaStates alpha,
-        IReadOnlyList<ClipRegion>? clips = null, PdfImageWriter? images = null)
+        IReadOnlyList<ClipRegion>? clips = null, PdfImageWriter? images = null, PdfOptions? pageArea = null)
     {
         var chain = clips is { Count: > 0 } ? new List<int>() : null;
         var hasOutlines = false;
@@ -234,7 +234,7 @@ internal static class PdfPaintSerializer
                 // A sliced box would need its shadow cut at each page edge like its background.
                 if (!box.IsFirstFragment || !box.IsLastFragment)
                     throw new FactsPdfException("FPDF1302", "box-shadow on a box that spans pages is not supported.", box.SourceOffset);
-                Shadows(output, box, shadows, inset: false, pageHeight, maxOutputBytes, ref alpha, images);
+                Shadows(output, box, shadows, inset: false, pageHeight, maxOutputBytes, ref alpha, images, pageArea);
             }
             if (s.HasRoundedCorners)
             {
@@ -306,7 +306,7 @@ internal static class PdfPaintSerializer
     // the layers are painted last first. Each layer is one filled path inside q/Q; a blurred outer layer
     // is one image with a soft mask instead (PdfShadowBlur), under the same clip.
     private static void Shadows(StringBuilder output, PaintedBox box, BoxShadow[] shadows, bool inset,
-        double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha, PdfImageWriter? images = null)
+        double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha, PdfImageWriter? images = null, PdfOptions? pageArea = null)
     {
         var s = box.Style;
         var left = box.X; var top = box.Top; var width = box.Width; var height = box.Height;
@@ -344,6 +344,12 @@ internal static class PdfPaintSerializer
                 if (blurKey is { } key)
                 {
                     if (images is null) throw new InvalidOperationException("A blurred box-shadow needs the image writer.");
+                    // Chrome prints nothing in the page margins, so a blur that spills into them is cut at the page area.
+                    if (pageArea is { } o)
+                    {
+                        AppendRect(output, o.MarginLeft, o.MarginBottom, o.ContentWidth, o.ContentHeight);
+                        output.Append("W n ");
+                    }
                     var (name, blur) = images.Shadow(key);
                     output.AppendInvariant(blur.ImageWidth, Number).Append(" 0 0 ").AppendInvariant(blur.ImageHeight, Number).Append(' ')
                         .AppendInvariant(shapeLeft - blur.Reach, Number).Append(' ')

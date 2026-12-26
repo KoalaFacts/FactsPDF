@@ -2747,7 +2747,9 @@ None is inherited.
   300 dpi by a Gaussian below two pixels of deviation and by three box filters above. It is one
   one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
   size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
-  border box, as in Chrome.
+  border box, as in Chrome. A blur that spills into the page margins is cut at the page area, where
+  Chrome stops printing. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
+  against the child's own colour.
 
 These fail explicitly: any of the four on inline text, list items, table parts, images,
 `::before`/`::after` or inside lists and tables, except the initial value (or `inherit` of an
