@@ -10,7 +10,7 @@ namespace FactsPDF.Tests;
 [TestFixture]
 public sealed class LinearGradientTests
 {
-    private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 240, Margin = 20 };
+    private static readonly PdfOptions Page = new() { SnapToPixels = false, PageWidth = 300, PageHeight = 240, Margin = 20 };
     private const string Reset = "<!DOCTYPE html><style>html,body,p,ul{margin:0;padding:0}td,th{padding:0}</style>";
     private const string Box = "width:120pt;height:60pt;box-sizing:border-box";
 
@@ -149,7 +149,7 @@ public sealed class LinearGradientTests
         Assert.That(Failure($"<div style='background:linear-gradient({stops})'>a</div>").Code, Is.EqualTo("FPDF1202"));
         // Every box of another height writes its own shading.
         var boxes = string.Concat(Enumerable.Range(1, 40).Select(i =>
-            $"<div style='height:{i / 10d}pt;background:linear-gradient(rgba(255,0,0,.1),rgba(0,0,255,.9),rgba(255,0,0,.2))'></div>"));
+            $"<div style='height:{i}px;background:linear-gradient(rgba(255,0,0,.1),rgba(0,0,255,.9),rgba(255,0,0,.2))'></div>"));
         Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(boxes, Page with { MaxOutputBytes = 60_000 }))!.Code, Is.EqualTo("FPDF1401"));
     }
 }

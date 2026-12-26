@@ -14,7 +14,7 @@ namespace FactsPDF.Tests;
 [TestFixture]
 public sealed class BorderBandTests
 {
-    private static readonly PdfOptions Page = new() { Tagged = false, PageWidth = 300, PageHeight = 240, Margin = 20 };
+    private static readonly PdfOptions Page = new() { SnapToPixels = false, Tagged = false, PageWidth = 300, PageHeight = 240, Margin = 20 };
     private const string Reset = "<style>html,body{margin:0}p{margin:0}ul,ol{margin:0;padding:0}</style>";
 
     private static string Box(string border) => Reset + "<div style='height:30pt;" + border + "'></div>";

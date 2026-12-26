@@ -282,6 +282,11 @@ pixels, a specified `line-height` is held in whole 1/64 pixels (a number multipl
 leading. Each line's text is then painted from the line's top rounded to a whole pixel on the page; layout keeps
 the fraction, so rounding does not add up over a page. On a page shrunk to fit, the pixels count from the page area. Lines in the built-in font are not rounded.
 
+Boxes paint on whole CSS pixels too. Every edge of a background, border, outline box, shadow box, image, list
+marker and `overflow` clip rounds to the nearest pixel, so boxes that touch in layout still touch on paper, and a
+box longer than 4/64px paints at least one pixel. An inline `svg` keeps its size and only its origin rounds; so does
+an image placed by `object-fit` or `object-position`. A `clip-path` is not rounded.
+
 What the sheet leaves to the document model, because every element has it by construction: the
 `display` of each element, the centring of `th` and `caption` (the user-agent `-internal-center`,
 which gives way to an inherited alignment), the quotation marks of `q`, and the metadata elements

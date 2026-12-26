@@ -15,7 +15,7 @@ public sealed class TableImageTests
             { var i = y * 129 + 1 + x * 4; rows[i] = 255; rows[i + 2] = 100; rows[i + 3] = (byte)(x % 3 == 0 ? 0 : x % 3 == 1 ? 128 : 255); }
         return PdfImage.FromBytes(PngFixture.Image(rows, 32, 16));
     }
-    internal static PdfOptions Options() => new() { Tagged = false, Images = new Dictionary<string, PdfImage> { ["logo"] = Logo() } };
+    internal static PdfOptions Options() => new() { SnapToPixels = false, Tagged = false, Images = new Dictionary<string, PdfImage> { ["logo"] = Logo() } };
     // The expected geometry starts at the 36pt page margin with unpadded, top-aligned cells, so the
     // user-agent body margin, cell padding and middle alignment are reset.
     private const string Neutral = "<style>body{margin:0}table{border-spacing:0}td,th{padding:0;vertical-align:top}</style>";
@@ -28,7 +28,7 @@ public sealed class TableImageTests
     [Test]
     public void ExistingTextTableAndStandaloneImageBytesRemainUnchanged()
     {
-        Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Pdf(TableLayoutTests.Fixture("points")))), Is.EqualTo("1ABE207420C813DC636EE73F5D861372F18BA2BABA1C1B495783381A0E2857EA"));
+        Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Pdf(TableLayoutTests.Fixture("points"), new PdfOptions { Tagged = false, SnapToPixels = false }))), Is.EqualTo("1ABE207420C813DC636EE73F5D861372F18BA2BABA1C1B495783381A0E2857EA"));
         Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Pdf("<section style='width:100pt;padding:2pt;border:1pt solid red'><img src='logo' style='display:block;width:50%;padding:2%;border:1pt solid blue;background-color:white'></section>", Options()))), Is.EqualTo("3D79FB58764DB5A0667255C6EDE7BFFC04551499FC85A3B92D271B8986C37BAA"));
     }
 

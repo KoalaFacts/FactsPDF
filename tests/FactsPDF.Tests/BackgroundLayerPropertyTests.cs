@@ -10,7 +10,7 @@ namespace FactsPDF.Tests;
 [TestFixture]
 public sealed class BackgroundLayerPropertyTests
 {
-    private static readonly PdfOptions Options = new() { PageWidth = 300, PageHeight = 500, Margin = 20 };
+    private static readonly PdfOptions Options = new() { SnapToPixels = false, PageWidth = 300, PageHeight = 500, Margin = 20 };
 
     private static string Render(string html)
     {

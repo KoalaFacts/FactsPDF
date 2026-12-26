@@ -2226,6 +2226,7 @@ internal static class HtmlDocumentReader
                     throw new FactsPdfException("FPDF1604", $"Image resource '{resourceName}' was not supplied.", token.Offset);
                 var drawing = image.Svg is null ? null
                     : (svgImages ??= new(options, cancellation)).Draw(image, resourceName, ref boxStyle, path.Exists(open => open.Name is "td" or "th"), token.Offset);
+                if (drawing is not null) drawing.IsImage = true;
                 AddReplaced(new ImageNode(image, style, boxStyle, token.Offset, token.Attributes.GetValueOrDefault("alt"), drawing),
                     name, token.Offset);
                 path.RemoveAt(path.Count - 1); continue;

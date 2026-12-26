@@ -17,7 +17,7 @@ namespace FactsPDF.Tests;
 [PlatformSensitive]
 public sealed class PaintEffectTests
 {
-    private static readonly PdfOptions Page = new() { PageWidth = 300, PageHeight = 400, Margin = 20 };
+    private static readonly PdfOptions Page = new() { SnapToPixels = false, PageWidth = 300, PageHeight = 400, Margin = 20 };
 
     // The expected geometry starts at the page margin, so the body's user-agent margin is removed.
     private const string NoBodyMargin = "<style>body{margin:0}</style>";
@@ -350,7 +350,7 @@ public sealed class PaintEffectTests
     public void ABlurThatSpillsIntoThePageMarginsIsCutAtThePageArea()
     {
         // Chrome prints nothing in the margins; the box sits at the page area's corner, so half its blur is outside.
-        var sides = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20, SideMargins = new PageMargins(10, 30, 40, 50) };
+        var sides = new PdfOptions { SnapToPixels = false, PageWidth = 300, PageHeight = 400, Margin = 20, SideMargins = new PageMargins(10, 30, 40, 50) };
         Assert.That(Text($"<div style='{Panel};box-shadow:0 0 4pt #000'></div>", sides), Does.Match(@"q 50 40 220 350 re W n\n[^Q]*111\.75 0 0 31\.75 44\.24 364\.01 cm /Bs1 Do Q\nQ\n"));
     }
 

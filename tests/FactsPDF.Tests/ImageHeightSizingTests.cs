@@ -8,7 +8,7 @@ public sealed class ImageHeightSizingTests
 {
     private static PdfOptions Options() => new()
     {
-        Images = new Dictionary<string, PdfImage>
+        SnapToPixels = false, Images = new Dictionary<string, PdfImage>
         {
             ["chart"] = PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420"))
         }
@@ -92,6 +92,7 @@ public sealed class ImageHeightSizingTests
             width: 1000, height: 1, type: 0));
         var options = new PdfOptions
         {
+            SnapToPixels = false,
             Images = new Dictionary<string, PdfImage> { ["chart"] = image }
         };
         const string source = "<img src=chart style='height:20pt;max-width:100pt'>";

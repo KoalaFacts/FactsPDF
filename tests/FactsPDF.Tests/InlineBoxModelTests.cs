@@ -207,13 +207,13 @@ public sealed class InlineBoxModelTests
     [Test]
     public void BackgroundClipClipsInlineBoxBackgroundsIncludingWrappedFragments()
     {
-        var options = Page with { PageWidth = 72 };
+        var options = Page with { PageWidth = 72, SnapToPixels = false };
         var content = System.Text.Encoding.Latin1.GetString(Pdf(
             "<p><span style='padding:0 5pt;border:3pt solid #000;background:#f00;background-clip:content-box'>AAA AAA</span></p>", options));
         Assert.That(content, Does.Contain("1 0 0 rg 28 "));
         Assert.That(content, Does.Contain(" 18 "));
         var padding = System.Text.Encoding.Latin1.GetString(Pdf(
-            "<p><span style='padding:0 5pt;border:3pt solid #000;background:#f00;background-clip:padding-box'>B</span></p>"));
+            "<p><span style='padding:0 5pt;border:3pt solid #000;background:#f00;background-clip:padding-box'>B</span></p>", Page with { SnapToPixels = false }));
         Assert.That(padding, Does.Contain("1 0 0 rg 23 "));
         Assert.That(padding, Does.Contain(" 16 "));
     }

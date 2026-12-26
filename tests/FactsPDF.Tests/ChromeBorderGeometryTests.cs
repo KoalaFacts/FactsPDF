@@ -15,7 +15,7 @@ namespace FactsPDF.Tests;
 [TestFixture]
 public sealed class ChromeBorderGeometryTests
 {
-    private static readonly PdfOptions Page = new() { Tagged = false, PageWidth = 300, PageHeight = 240, Margin = 20 };
+    private static readonly PdfOptions Page = new() { SnapToPixels = false, Tagged = false, PageWidth = 300, PageHeight = 240, Margin = 20 };
     private const string Reset = "<style>html,body{margin:0}p,h2{margin:0;font-weight:normal}</style>";
 
     private static string Content(string html)
