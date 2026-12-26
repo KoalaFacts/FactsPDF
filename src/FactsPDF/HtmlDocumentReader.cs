@@ -476,6 +476,7 @@ internal static class HtmlDocumentReader
         List<(int Picture, HtmlToken Source)>? pictureSources = null;
         // Images written inline as data: URLs, decoded on first use.
         DataUriImages? dataImages = null;
+        SvgImages? svgImages = null;
         SvgDocument? svg = null;
         var controlGlyphs = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
         FormContext? forms = null;
@@ -2055,7 +2056,9 @@ internal static class HtmlDocumentReader
                     throw new FactsPdfException("FPDF1103", "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported.", token.Offset);
                 else if (!options.Images.TryGetValue(resourceName, out image))
                     throw new FactsPdfException("FPDF1604", $"Image resource '{resourceName}' was not supplied.", token.Offset);
-                AddReplaced(new ImageNode(image, style, boxStyle, token.Offset, token.Attributes.GetValueOrDefault("alt")),
+                var drawing = image.Svg is null ? null
+                    : (svgImages ??= new(options, cancellation)).Draw(image, resourceName, ref boxStyle, path.Exists(open => open.Name is "td" or "th"), token.Offset);
+                AddReplaced(new ImageNode(image, style, boxStyle, token.Offset, token.Attributes.GetValueOrDefault("alt"), drawing),
                     name, token.Offset);
                 path.RemoveAt(path.Count - 1); continue;
             }
@@ -2261,7 +2264,7 @@ internal static class HtmlDocumentReader
     // before it that has a srcset with a candidate; otherwise the img's own srcset, which wins over src when
     // it has a 1x candidate; otherwise src. Only what needs no device pixel ratio or viewport is decided: a
     // srcset with one candidate, without a descriptor or with 1x. A source Chrome would select for a type
-    // other than PNG or JPEG (FactsPDF draws no other) or with its own width or height fails FPDF1103.
+    // other than PNG, JPEG or SVG (FactsPDF draws no other) or with its own width or height fails FPDF1103.
     private static string? ImageSource(HtmlToken img, List<HtmlToken>? sources)
     {
         if (sources is not null)
@@ -2269,9 +2272,9 @@ internal static class HtmlDocumentReader
             {
                 var attributes = source.Attributes!;
                 if (!attributes.TryGetValue("srcset", out var set) || Candidate(set, source.Offset) is not { } candidate) continue;
-                if (attributes.TryGetValue("type", out var type) && !PngOrJpegType(type))
+                if (attributes.TryGetValue("type", out var type) && !DrawnImageType(type))
                     throw new FactsPdfException("FPDF1103",
-                        $"A picture source of type '{type}' would be the one Chrome selects; FactsPDF draws only image/png and image/jpeg sources.", source.Offset);
+                        $"A picture source of type '{type}' would be the one Chrome selects; FactsPDF draws only image/png, image/jpeg and image/svg+xml sources.", source.Offset);
                 if (attributes.ContainsKey("width") || attributes.ContainsKey("height"))
                     throw new FactsPdfException("FPDF1103",
                         "The width and height of a selected picture source replace the img's dimensions, which is not supported.", source.Offset);
@@ -2294,8 +2297,8 @@ internal static class HtmlDocumentReader
     }
 
     // The MIME types of the images FactsPDF draws, as an img or picture source type names them.
-    private static bool PngOrJpegType(string type)
-        => type.Trim(HtmlWhitespace).ToLowerInvariant() is "image/png" or "image/x-png" or "image/jpeg" or "image/jpg" or "image/pjpeg";
+    private static bool DrawnImageType(string type)
+        => type.Trim(HtmlWhitespace).ToLowerInvariant() is "image/png" or "image/x-png" or "image/jpeg" or "image/jpg" or "image/pjpeg" or "image/svg+xml";
 
     private sealed class DetailsState
     {

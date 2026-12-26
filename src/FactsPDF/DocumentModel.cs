@@ -1015,17 +1015,17 @@ internal record BlockChildList : BlockChild, IReadOnlyList<BlockChild>
 // and the position of the line's start and baseline from the control's border box top-left, in points.
 internal sealed record ControlText(List<TextLines.Glyph> Glyphs, double Width, double X, double Baseline);
 
-// A replaced element: a bound raster image, or an inline svg read into vector shapes (Vector).
+// A replaced element: a bound image, or an inline svg read into vector shapes (Vector); an SVG image has both.
 internal sealed record ImageNode(PdfImage? Image, TextStyle Style, BoxStyle BoxStyle,
     int SourceOffset, string? Alt, SvgGraphic? Vector = null, ControlText[]? Texts = null, double? Baseline = null) : BlockChild
 {
     // The intrinsic aspect ratio's terms: the pixel size, or the svg's viewBox size.
-    internal double RatioWidth => Vector?.RatioWidth ?? Image!.PixelWidth;
-    internal double RatioHeight => Vector?.RatioHeight ?? Image!.PixelHeight;
+    internal double RatioWidth => Image?.Width ?? Vector!.RatioWidth;
+    internal double RatioHeight => Image?.Height ?? Vector!.RatioHeight;
     // The natural width in points (one CSS px is 0.75pt); an svg's default is 300px.
-    internal double NaturalWidth => Vector is null ? Image!.PixelWidth * 0.75 : 225;
+    internal double NaturalWidth => Image is null or { Svg.Size: SvgFileSize.Ratio } ? 225 : Image.Width * 0.75;
     internal int CommandCount => Vector?.CommandCount ?? 1;
-    // object-fit and object-position of a raster image; null for fill at zero offset, which stretches without translating or clipping.
+    // object-fit and object-position of an image; null for fill at zero offset, which stretches without translating or clipping.
     internal ObjectPlacement? Placement => Image is null || (BoxStyle.ObjectPlacement.Fit == ObjectFit.Fill
         && BoxStyle.ObjectPlacement.X.Offset == 0 && BoxStyle.ObjectPlacement.Y.Offset == 0) ? null : BoxStyle.ObjectPlacement;
 }

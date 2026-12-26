@@ -489,7 +489,7 @@ internal static class SvgReader
 
     // A user-space length: a number, optionally with an absolute CSS unit (one user unit is one CSS px;
     // 1in = 96px = 72pt = 6pc = 2.54cm = 25.4mm = 101.6q).
-    private static double Length(string value, int offset, string attribute, bool nonNegative)
+    internal static double Length(string value, int offset, string attribute, bool nonNegative)
     {
         var text = value.AsSpan().Trim();
         var scale = 1d;
@@ -546,7 +546,7 @@ internal static class SvgReader
         return numbers;
     }
 
-    private static (double, double, double, double) ViewBox(string value, int offset)
+    internal static (double, double, double, double) ViewBox(string value, int offset)
     {
         var numbers = Numbers(value, offset, "viewBox");
         if (numbers.Count != 4 || numbers[2] <= 0 || numbers[3] <= 0)

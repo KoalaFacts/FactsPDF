@@ -1,0 +1,158 @@
+using System.Text;
+using NUnit.Framework;
+
+namespace FactsPDF.Tests;
+
+// An SVG file supplied as an img resource or a data URL draws as page vectors. Sizes and cascade results
+// were read from Chrome 158's printed output of the same files.
+[PlatformSensitive]
+public sealed class SvgImageTests
+{
+    private const string Root = "<svg xmlns='http://www.w3.org/2000/svg'";
+    private const string Shape = "<rect width='60' height='30' fill='#f00'/></svg>";
+
+    private static PdfImage Image(string svg) => PdfImage.FromBytes(Encoding.UTF8.GetBytes(svg));
+
+    private static PdfOptions With(string svg) => new() { Images = new Dictionary<string, PdfImage> { ["logo"] = Image(svg) } };
+
+    private static string Pdf(string svg, string html = "<img src=logo>")
+        => Encoding.Latin1.GetString(TableLayoutTests.Pdf("<style>body{margin:0}</style>" + html, With(svg)));
+
+    private static (double Width, double Height) Size(string attributes, string html = "<img src=logo>")
+    {
+        var placed = TableLayoutTests.Layout("<style>body{margin:0}</style><div style='width:300pt'>" + html + "</div>",
+            With($"{Root} {attributes}>{Shape}")).Single().Images.Single();
+        return (Math.Round(placed.Width, 3), Math.Round(placed.Height, 3));
+    }
+
+    private static string? Fails(Action action) => Assert.Throws<FactsPdfException>(action)!.Code;
+
+    [TestCase("width='60' height='30' viewBox='0 0 60 30'", 45, 22.5)]
+    [TestCase("width='60' height='30'", 45, 22.5)]
+    [TestCase("width='2in' height='1in' viewBox='0 0 60 30'", 144, 72)]
+    [TestCase("width='90' viewBox='0 0 60 30'", 67.5, 33.75)]
+    [TestCase("height='60' viewBox='0 0 60 30'", 90, 45)]
+    [TestCase("viewBox='0 0 60 30'", 300, 150)] // only a ratio: the width of the containing block
+    [TestCase("width='100%' height='100%' viewBox='0 0 60 30'", 300, 150)]
+    [TestCase("", 225, 112.5)] // no size at all: 300 by 150 px
+    [TestCase("width='60'", 45, 112.5)]
+    public void NaturalSizeComesFromTheFile(string attributes, double width, double height)
+        => Assert.That(Size(attributes), Is.EqualTo((width, height)));
+
+    [Test]
+    public void CssSizesTheImageInItsRatio()
+    {
+        Assert.That(Size("width='60' height='30'", "<img src=logo style='width:100pt'>"), Is.EqualTo((100d, 50d)));
+        Assert.That(Size("viewBox='0 0 60 30'", "<img src=logo style='height:40pt'>"), Is.EqualTo((80d, 40d)));
+    }
+
+    [Test]
+    public void AnImageWithoutAViewBoxStretchesAndOneWithAViewBoxKeepsItsRatio()
+    {
+        const string Html = "<img src=logo style='width:90pt;height:90pt'>";
+        Assert.That(Pdf($"{Root} width='60' height='30'>{Shape}", Html), Does.Contain("1.5 0 0 -3 "));
+        Assert.That(Pdf($"{Root} width='60' height='30' viewBox='0 0 60 30'>{Shape}", Html), Does.Contain("1.5 0 0 -1.5 "));
+    }
+
+    [Test]
+    public void ObjectFitCoverScalesTheDrawingInsideTheClippedBox()
+        => Assert.That(Pdf($"{Root} width='60' height='30' viewBox='0 0 60 30'>{Shape}",
+            "<img src=logo style='width:60pt;height:60pt;object-fit:cover'>"), Does.Contain(" 60 60 re W n 2 0 0 -2 "));
+
+    [Test]
+    public void DrawsVectorsAndNoImageObject()
+    {
+        var pdf = Pdf($"\uFEFF<?xml version='1.0'?>\n<!-- made by a tool --><!DOCTYPE svg PUBLIC '-//W3C//DTD SVG 1.1//EN' 'http://www.w3.org/x.dtd'>{Root} width='60' height='30'>{Shape}");
+        Assert.That(pdf, Does.Contain("1 0 0 rg").And.Not.Contain("/Subtype /Image"));
+    }
+
+    // The winner of each cascade paints #00f.
+    [TestCase("<style>.a{fill:#00f}</style><rect class='a' fill='#f00'")]
+    [TestCase("<style>.a{fill:#00f} rect{fill:#f00}</style><rect class='a'")]
+    [TestCase("<style>#i{fill:#00f} .a.b{fill:#f00}</style><rect id='i' class='a b'")]
+    [TestCase("<style>.a{fill:#f00} .a{fill:#00f}</style><rect class='a'")]
+    [TestCase("<style>.a{fill:#00f!important}</style><rect class='a' style='fill:#f00'")]
+    [TestCase("<style><![CDATA[ .z, * {fill:#00f} ]]></style><rect")]
+    [TestCase("<style>.a{fill:#f00}</style><rect class='a' style='fill:#00f;font-size:12px;marker:none'")]
+    [TestCase("<g style='fill:#00f'><rect/></g><rect fill='#00f' style='enable-background:new'")]
+    public void TheFilesOwnCssDecidesThePaint(string content)
+        => Assert.That(Pdf($"{Root} width='60' height='30'>{content} width='60' height='30'/></svg>"),
+            Does.Contain("0 0 1 rg").And.Not.Contain("1 0 0 rg"));
+
+    [Test]
+    public void PageCssDoesNotReachTheImage()
+    {
+        var svg = $"{Root} width='60' height='30'><rect class='a' width='60' height='30' fill='currentColor'/></svg>";
+        Assert.That(Pdf(svg, "<style>img{color:#f00}.a{opacity:.5}</style><img src=logo>"), Does.Not.Contain("1 0 0 rg").And.Not.Contain("/ca "));
+    }
+
+    [Test]
+    public void EditorDataIsLeftOut()
+        => Assert.That(Pdf($"{Root} xmlns:e='urn:editor' width='60' height='30' e:version='1'><metadata><e:x/></metadata><e:view a='1'/><title>t</title>{Shape}"),
+            Does.Contain("1 0 0 rg"));
+
+    [TestCase("<style>g rect{fill:red}</style>", "FPDF1602")]
+    [TestCase("<style>rect:first-child{fill:red}</style>", "FPDF1602")]
+    [TestCase("<style>@media print{rect{fill:red}}</style>", "FPDF1602")]
+    [TestCase("<rect style='filter:blur(2px)'/>", "FPDF1602")]
+    [TestCase("<rect style='--a:red;fill:var(--a)'/>", "FPDF1602")]
+    [TestCase("<text>x</text>", "FPDF1102")]
+    [TestCase("<image href='a.png'/>", "FPDF1102")]
+    [TestCase("<g>", "FPDF1601")]
+    [TestCase("&undeclared;", "FPDF1601")]
+    public void WhatCannotBeDrawnFails(string content, string code)
+        => Assert.That(Fails(() => Pdf($"{Root} width='60' height='30'>{content}</svg>")), Is.EqualTo(code));
+
+    [Test]
+    public void AnErrorNamesTheResourceAndTheImg()
+    {
+        var error = Assert.Throws<FactsPdfException>(() => Pdf($"{Root} width='6' height='3'><text>x</text></svg>", "<p>a</p><img src=logo>"))!;
+        Assert.That(error.Message, Does.Contain("'logo'"));
+        Assert.That(error.SourceOffset, Is.EqualTo("<style>body{margin:0}</style><p>a</p>".Length));
+    }
+
+    [TestCase("<svg width='6' height='3'/>")] // no namespace: a browser draws nothing
+    [TestCase("<html xmlns='http://www.w3.org/1999/xhtml'/>")]
+    public void OtherXmlIsNotAnImage(string xml) => Assert.That(Fails(() => Image(xml)), Is.EqualTo("FPDF1601"));
+
+    [Test]
+    public void EntitiesAreNeverExpanded()
+        => Assert.That(Fails(() => Image($"<!DOCTYPE svg [<!ENTITY a 'red'>]>{Root} width='6' height='3'><rect fill='&a;'/></svg>")), Is.EqualTo("FPDF1601"));
+
+    [Test]
+    public void MatchingManyClassesIsBounded()
+    {
+        // 2,000 rules that every one of 1,000 elements must be tried against.
+        var css = string.Concat(Enumerable.Repeat(".a.b{fill:red}", 2_000));
+        var shapes = string.Concat(Enumerable.Repeat("<rect class='a'/>", 1_000));
+        Assert.That(Fails(() => Image($"{Root} width='6' height='3'><style>{css}</style>{shapes}</svg>")), Is.EqualTo("FPDF1603"));
+    }
+
+    [Test]
+    public void ALongValueOnManyElementsIsBounded()
+    {
+        // One 100,000-character value that 1,000 elements would each parse.
+        var css = $".a{{clip-path:url(#{new string('x', 100_000)})}}";
+        var shapes = string.Concat(Enumerable.Repeat("<rect class='a'/>", 1_000));
+        Assert.That(Fails(() => Image($"{Root} width='6' height='3'><style>{css}</style>{shapes}</svg>")), Is.EqualTo("FPDF1603"));
+    }
+
+    [Test]
+    public void ARatioOnlyImageNeedsASizeInACell()
+    {
+        var svg = $"{Root} viewBox='0 0 60 30'>{Shape}";
+        Assert.That(Fails(() => Pdf(svg, "<table><tr><td><img src=logo></table>")), Is.EqualTo("FPDF1103"));
+        Assert.That(Pdf(svg, "<table><tr><td><img src=logo width=60></table>"), Does.Contain("1 0 0 rg"));
+    }
+
+    [TestCase("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Crect width='6' height='3' fill='%23f00'/%3E%3C/svg%3E")]
+    [TestCase("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='3'><rect width='6' height='3' fill='red'/></svg>")]
+    [TestCase("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc2JyBoZWlnaHQ9JzMnPjxyZWN0IHdpZHRoPSc2JyBoZWlnaHQ9JzMnIGZpbGw9J3JlZCcvPjwvc3ZnPg==")]
+    public void DataUrlsDraw(string url)
+        => Assert.That(Encoding.Latin1.GetString(TableLayoutTests.Pdf($"<img src=\"{url}\">")), Does.Contain("1 0 0 rg"));
+
+    [TestCase("data:image/svg+xml;charset=utf-16,<svg/>")]
+    [TestCase("data:image/svg+xml,")]
+    public void OtherSvgDataUrlsFail(string url)
+        => Assert.That(Fails(() => TableLayoutTests.Pdf($"<img src=\"{url}\">")), Is.EqualTo("FPDF1103"));
+}

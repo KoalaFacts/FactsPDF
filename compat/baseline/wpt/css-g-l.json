@@ -11688,8 +11688,8 @@
     },
     "wpt/css/css-images/object-fit-none-svg-width-only.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "code": "FPDF1201",
+      "message": "This object-fit needs an SVG image with a width and a height."
     },
     "wpt/css/css-images/object-fit-scale-down-png-001i.html": {
       "outcome": "refused",
@@ -11731,8 +11731,8 @@
     },
     "wpt/css/css-images/object-fit-svg-no-natural-dimensions.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "code": "FPDF1201",
+      "message": "This object-fit needs an SVG image with a width and a height."
     },
     "wpt/css/css-images/object-position-png-001i.html": {
       "outcome": "refused",

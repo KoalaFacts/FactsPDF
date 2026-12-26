@@ -28,7 +28,7 @@ internal sealed class PdfImageWriter
             foreach (var placed in page.Images)
             {
                 cancellation.ThrowIfCancellationRequested();
-                if (placed.Image is { } image && indices.TryAdd(image, images.Count))
+                if (placed.Image is { Svg: null } image && indices.TryAdd(image, images.Count))
                 {
                     images.Add((image, false));
                     if (image.HasAlpha) images.Add((image, true));
@@ -113,8 +113,8 @@ internal sealed class PdfImageWriter
         List<int>? forms = null)
     {
         var pageShadows = shadows.Count == 0 ? null : ShadowKeys(page).Select(key => shadowIndices[key]).Distinct().Order().ToList();
-        // An inline svg is painted in the content stream itself and needs no XObject.
-        if (pageShadows is not { Count: > 0 } && !page.Images.Exists(placed => placed.Image is not null))
+        // An svg is painted in the content stream itself and needs no XObject.
+        if (pageShadows is not { Count: > 0 } && !page.Images.Exists(placed => placed.Image is { Svg: null }))
         {
             // The transparency groups of opacity below 1 (PdfEffects) are XObjects too.
             if (forms is not { Count: > 0 }) return;
@@ -130,7 +130,7 @@ internal sealed class PdfImageWriter
         foreach (var placed in page.Images)
         {
             cancellation.ThrowIfCancellationRequested();
-            if (placed.Image is null) continue;
+            if (placed.Image is not { Svg: null }) continue;
             var index = indices[placed.Image];
             if (seen.Add(index)) output.Append(" /Im").Append(index + 1).Append(' ').Append(firstObject + index).Append(" 0 R");
             Check(output.Length - start, limit);
@@ -187,12 +187,12 @@ internal sealed class PdfImageWriter
 
     // The used rectangle of the image's pixels inside the content box for object-fit and object-position:
     // the natural size is the pixel size at 0.75pt per pixel, scaled by the fit and placed by the position.
-    private static (double X, double Top, double Width, double Height) Fit(PlacedImage placed, ObjectPlacement placement)
+    internal static (double X, double Top, double Width, double Height) Fit(PlacedImage placed, ObjectPlacement placement)
     {
         if (placement.Fit == ObjectFit.Fill)
             return (placed.X + placement.X.Resolve(0), placed.Top + placement.Y.Resolve(0), placed.Width, placed.Height);
-        var naturalWidth = placed.Image!.PixelWidth * 0.75;
-        var naturalHeight = placed.Image.PixelHeight * 0.75;
+        var naturalWidth = placed.Image!.Width * 0.75;
+        var naturalHeight = placed.Image.Height * 0.75;
         var contain = Math.Min(placed.Width / naturalWidth, placed.Height / naturalHeight);
         var scale = placement.Fit switch
         {
