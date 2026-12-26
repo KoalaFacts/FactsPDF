@@ -2776,15 +2776,17 @@ None is inherited.
   one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
   size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
   border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, as is all
-  other paint except text. The shadow of a box with `border-radius` has the box's corners grown by the
+  other paint except text. A blurred inset shadow is drawn the same way: Chrome blurs a frame that ends
+  a little under half the blur radius outside the padding box, so the shadow is lighter at the edge
+  of the box than halfway. The shadow of a box with `border-radius` has the box's corners grown by the
   spread; a radius smaller than the spread grows by less, and a square corner stays square. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
   against the child's own colour.
 
 These fail explicitly: any of the four on inline text, list items, table parts, images,
 `::before`/`::after` or inside lists and tables, except the initial value (or `inherit` of an
 initial parent value, or any `transform-origin`), which is dropped (`FPDF1201`; inline boxes need
-the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); a
-blurred inset shadow (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
+the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); an
+inset shadow blurred by more than 60pt (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
 radius above 1000pt, or blurred shadows whose masks together pass 32 million samples (a mask has
 16 samples per square point, at most 8 million; `FPDF1401`); a shadow on a box that spans pages (`FPDF1302`); a perspective acting on a 3D rotation, whose
 projection is not affine (`FPDF1202`); a 3D transform that turns the back face to the viewer
@@ -3198,7 +3200,7 @@ engine spellings older themes still write: `-webkit-`/`-moz-border-radius`,
 `-webkit-`/`-moz-box-shadow`, `-webkit-`/`-moz-`/`-ms-`/`-o-transform`,
 `-webkit-filter`, `-webkit-clip-path` and `-webkit-backdrop-filter` behave
 exactly like the standard name, so `-webkit-transform:none` is dropped while
-`-webkit-box-shadow:inset 0 1px 2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
+`-webkit-box-shadow:inset 0 1px -2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
 `-webkit-text-decoration` and `-webkit-text-decoration-line`/`-color`/`-style`
 are aliases of the text-decoration shorthand and longhands in the same way, and
 `-webkit-border-top-left-radius`/`-top-right-radius`/`-bottom-right-radius`/`-bottom-left-radius`,
