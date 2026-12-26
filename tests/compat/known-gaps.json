@@ -19,26 +19,6 @@
     "code": "FPDF1201",
     "reason": "CSS property 'border' is not supported on this table element."
   },
-  "css.border-radius/radius-big": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "border-radius requires zero or a 0.25pt-72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
-  },
-  "css.border-radius/radius-dashed": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Rounded report boxes require an equally thick, single-colour solid border on all four sides."
-  },
-  "css.border-radius/radius-pct": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "border-radius requires zero or a 0.25pt-72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
-  },
-  "css.border-radius/radius-slash": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "CSS terms require whitespace separators."
-  },
   "css.border-style/dotted-double": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -791,11 +771,6 @@
     "code": "FPDF1302",
     "reason": "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages."
   },
-  "html.span/span-radius": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "border-radius is supported only on ordinary report boxes outside lists and tables."
-  },
   "html.summary/summary-disc": {
     "outcome": "refused",
     "code": "FPDF1201",
@@ -830,11 +805,6 @@
     "outcome": "refused",
     "code": "FPDF1201",
     "reason": "Box sizing constraints are supported only on ordinary blocks, tables and direct images."
-  },
-  "html.td/td-radius": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "border-radius is supported only on ordinary report boxes outside lists and tables."
   },
   "html.th/th-scope": {
     "outcome": "refused",

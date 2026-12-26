@@ -1010,9 +1010,9 @@ def verify_native_rounded_panels(executable, output, work):
     bad = output / 'rounded-panels-invalid.html'
     retained = output / 'rounded-panels-preserved.pdf'
     for html, diagnostic in (
-        ("<section style='border-radius:10%'>Bad radius</section>", b'FPDF1202'),
-        ("<section style='border-radius:12pt;border:2pt dashed red'>Bad border</section>", b'FPDF1201'),
-        ("<span style='border-radius:12pt'>Bad inline</span>", b'FPDF1201'),
+        ("<section style='border-radius:-10%'>Bad radius</section>", b'FPDF1202'),
+        ("<section style='border-radius:12pt;outline:2pt solid red'>Bad outline</section>", b'FPDF1201'),
+        ("<span style='border-radius:12'>Bad inline</span>", b'FPDF1202'),
     ):
         bad.write_text(html, encoding='utf-8')
         retained.write_bytes(b'previous customer report')
@@ -1050,17 +1050,16 @@ def verify_native_rounded_panels(executable, output, work):
     assert not run(executable, corner_source, corner_pdf, cwd=work)
     assert corner_pdf.read_bytes() == asymmetric.read_bytes(), 'Per-corner longhands did not paint identical PDF geometry'
     assert run('qpdf', '--check', corner_pdf) is not None
-    for invalid in ('<section style="border-top-left-radius:9%">Invalid</section>',
-                    '<section style="border-bottom-right-radius:8pt 4pt">Invalid</section>',
-                    '<span style="border-top-right-radius:5pt">Invalid inline</span>',
+    for invalid in ('<section style="border-top-left-radius:-9%">Invalid</section>',
+                    '<section style="border-bottom-right-radius:8pt 4pt 2pt">Invalid</section>',
+                    '<span style="border-top-right-radius:5pt / 5pt">Invalid inline</span>',
                     '<section style="border-radius:10pt 2pt 4pt 1pt 3pt">Invalid</section>',
-                    '<section style="border-radius:10pt 2%">Invalid</section>'):
+                    '<section style="border-radius:10pt / ">Invalid</section>'):
         bad.write_text(invalid, encoding='utf-8')
         retained.write_bytes(b'previous customer report')
         failed = subprocess.run([str(executable), str(bad), str(retained), '--overwrite'],
                                 cwd=work, capture_output=True, timeout=120)
-        expected = b'FPDF1201' if 'Invalid inline' in invalid else b'FPDF1202'
-        assert failed.returncode == 3 and expected in failed.stderr and not failed.stdout
+        assert failed.returncode == 3 and b'FPDF1202' in failed.stderr and not failed.stdout
         assert retained.read_bytes() == b'previous customer report'
     return {'cards': 54, 'pages': count, 'pdfSha256': sha(pdf),
             'sourceSha256': sha(source), 'oracleSha256': sha(control),

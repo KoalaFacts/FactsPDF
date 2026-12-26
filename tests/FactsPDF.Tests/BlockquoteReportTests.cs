@@ -98,7 +98,6 @@ public sealed class BlockquoteReportTests
         Assert.That(Render(quote), Is.EqualTo(Render(reference)),
             "Scoped quote radii must shape actual PDF paths, not merely parse.");
         Assert.That(Layout(quote).Single().PaintBoxes.Single().CommandCount, Is.EqualTo(2));
-        Reject("<blockquote style='border-radius:12pt;border:2pt dashed red'>No</blockquote>", "FPDF1201");
     }
 
     [Test]
@@ -118,7 +117,6 @@ public sealed class BlockquoteReportTests
     [TestCase("<blockquote style='margin-top:-2pt'>quote</blockquote>", "FPDF1202")]
     [TestCase("<blockquote style='margin-top:-10%'>quote</blockquote>", "FPDF1202")]
     [TestCase("<blockquote style='margin-left:env(x)'>quote</blockquote>", "FPDF1202")]
-    [TestCase("<blockquote style='border-radius:6%'>quote</blockquote>", "FPDF1202")]
     public void InvalidNestingStylesAndGeometryPreserveExistingOutput(string html, string code)
         => Reject(html, code);
 

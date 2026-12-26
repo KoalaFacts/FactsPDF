@@ -446,7 +446,8 @@ transparency group, so its text and background fade together; a rotated stamp or
 (`transform:rotate(-8deg)`, `scale(.8)`, any 2D function, and 3D functions flattened as Chrome
 prints them) is one `cm` about its origin; a card shadow (`box-shadow:2pt 2pt #ccc`, `inset`,
 spread, several layers) is painted exactly, and the soft shadow of a card or invoice box
-(`box-shadow:0 0 10px rgba(0,0,0,.15)`) is blurred with the kernel Chrome's own PDF uses. Like Chrome, a translucent or transformed box
+(`box-shadow:0 0 10px rgba(0,0,0,.15)`) is blurred with the kernel Chrome's own PDF uses,
+along rounded corners too. Like Chrome, a translucent or transformed box
 is a stacking context that paints after the content around it. Blurred inset shadows, effects on inline
 text, list items and table parts, effects inside flex or grid items, perspective projections and
 transformed boxes that span pages or leave the page area fail explicitly. An animation that fades
@@ -481,8 +482,7 @@ shorthand and the `border`/`border-*` shorthands) keeps the edge's width in
 layout and paints nothing, so `border:4pt solid transparent` places content
 exactly like `padding:4pt` and the background shows through the edge. A later
 colour, or a `border` shorthand that omits the colour, makes the edge visible
-again. Outlines still reject `transparent` (`FPDF1202`), and a rounded box
-needs all four sides transparent or none (`FPDF1201`). See
+again. Outlines still reject `transparent` (`FPDF1202`). See
 `TransparentBorderColorTests.cs`. `border-style: hidden` on a border edge equals
 `none` (no width, no paint; FactsPDF has no collapsing table borders), while
 `outline-style: hidden` still fails `FPDF1202` (`HiddenBorderStyleTests.cs`).
@@ -587,7 +587,7 @@ edges use round-cap PDF strokes. Width, colour, padding, containing width and
 page continuation use the existing box model; a side's dash pattern restarts
 per page fragment, while only the first and last fragments paint their top
 and bottom edges. Unstyled and solid-border reports retain their legacy PDF
-bytes. This is **not** arbitrary/multi-corner rounded or double borders or full CSS Borders support. One bounded border-radius is separately documented below.
+bytes. Rounded borders are documented below.
 
 See the [76-record real report](../examples/report-patterned-borders.html),
 [scope and failure contract](css-stylesheets.md#current-source-bounded-patterned-report-borders),
@@ -604,7 +604,7 @@ mitred at the corners, as Chrome does: `double` is two stripes of round(width / 
 follow Chrome's formula for every colour (measured for 26 colours in Chrome 158): Blink's
 `Color::Dark()` and `Color::Light()`, with colours near black lightened first and colours near
 white kept as their own lit shade; a `currentcolor` two-tone side prints `#9a9a9a`/`#eeeeee`.
-Mixing with a dotted side, `border-radius` and collapsed tables fail `FPDF1201`. See
+Mixing with a dotted side and collapsed tables fail `FPDF1201`. See
 [the contract](css-stylesheets.md#double-groove-ridge-inset-and-outset-borders) and
 `BorderBandTests.cs`.
 No public binary or customer distribution rights follow from this source change.
@@ -623,31 +623,25 @@ centre), the `double`, `groove`, `ridge`, `inset`, `outset` and `auto` styles, p
 lists, tables, images, inline boxes and the `@page` area; an outline past the sheet's edge is cut
 off by the page. `outline-style:auto` paints Chrome's fixed two-pixel rounded white halo and
 currentcolour focus stroke around the box without depending on `outline-width`; banded outlines in
-`currentcolor` use Blink's dark/light shades. `border-radius` takes `em` and `rem`. Still failing:
+`currentcolor` use Blink's dark/light shades. Still failing:
 `outline-style:hidden`, em/rem/percentage outline widths and offsets, outlines on boxes with
-rounded corners and non-auto `@page` outline styles; percentage and elliptical radii; dotted sides
+rounded corners and non-auto `@page` outline styles; dotted sides of a square box
 keep their round dots. See
 [width snapping](css-stylesheets.md#border-and-outline-width-snapping) and
 `ChromeBorderGeometryTests.cs`.
 
-### Independent CSS corner-radius longhands (source-only)
+### Rounded corners on any box, with any border
 
-For invoices, summary cards and branded report headings, four separate CSS
-`border-top-left-radius`, `border-top-right-radius`,
-`border-bottom-right-radius` and `border-bottom-left-radius`
-longhands set individual **real PDF vector corners**, including across pages.
-Each takes one physical `pt/px/mm/cm/in` length (zero or 0.25–72pt) or
-a CSS-wide keyword, independently competing with `border-radius`
-shorthand using specificity, `!important` and source order. Only ordinary
-report blocks outside tables/lists, opaque fills and equal-width/colour solid
-border rings are supported; no percentages, elliptical two-axis radii,
-font-relative radii, rounded images/tables, or full CSS Borders.
-The [50-card longhand report](../examples/report-corner-longhands.html)
-is compared at native PDF-byte level against the existing independently
-authored [four-corner control](../examples/report-asymmetric-rounded-panels.html).
-Read [the exact CSS contract](css-stylesheets.md#current-source-rounded-business-report-cards-2026-11-01).
-This is source implementation, not a new public/private distributable,
-customer use right or human PDF approval.
+`border-radius` takes percentages and elliptical corners (`20pt / 10pt`), and rounds tables, cells,
+captions, lists, list items and inline boxes as well as report panels. The border of a rounded box may have
+sides of different widths, colours and styles, missing sides, and any style, `dashed` and `dotted`
+included. The [corner-longhand report](../examples/report-corner-longhands.html) shows the four longhands.
+As in Chrome, an inner radius longer than the inside of the box is not shrunk: the curve ends on the opposite
+side. Still failing: a percentage radius on a box that spans pages, and a dashed or dotted border on such a
+long inner radius (`FPDF1302`); a radius together with `outline`, with `overflow:hidden` or `clip` on a table
+or cell, or on images, form controls and rules (`FPDF1201`). See
+[the contract](css-stylesheets.md#current-source-rounded-business-report-cards-2026-11-01) and
+`RoundedBorderTests.cs`.
 
 ### Rounded commercial report cards (source-only)
 
@@ -773,7 +767,7 @@ in the line, the background and borders paint around the text on each line the e
 `top`, `bottom`) shifts the text and grows the line box as Chrome does. `sub`, `sup` and `mark`
 are supported with the user-agent sheet's styles. Source-only: the layout is covered by
 `InlineBoxModelTests.cs`; Chrome comparisons run in the integration pass. Width and height on an
-inline box are ignored; `border-radius`, `outline` and flex-item children with these properties
+inline box are ignored; `outline` and flex-item children with these properties
 still fail `FPDF1201`.
 
 The HTML `dir="ltr"` attribute (any ASCII case) is accepted on every element and changes nothing:

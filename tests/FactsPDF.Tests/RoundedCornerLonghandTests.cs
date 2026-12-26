@@ -34,8 +34,7 @@ public sealed class RoundedCornerLonghandTests
         (BlockNode)HtmlDocumentReader.ReadTree(Neutral(html), Page, default).Children.Single();
 
     private static (double TL, double TR, double BR, double BL) Corners(BlockNode node) =>
-        (node.BoxStyle.CornerRadius, node.BoxStyle.CornerTopRightRadius,
-         node.BoxStyle.CornerBottomRightRadius, node.BoxStyle.CornerBottomLeftRadius);
+        node.BoxStyle.CornerPoints();
 
     [Test]
     public void FourLonghandsGenerateExactlyTheSamePaintedPdfAsFourCornerShorthand()
@@ -133,16 +132,8 @@ public sealed class RoundedCornerLonghandTests
         Assert.That(Pdf("<p>Recovery succeeded</p>").Length, Is.GreaterThan(100));
     }
 
-    [TestCase("<section style='border-top-left-radius:10%'>X</section>", "FPDF1202")]
-    [TestCase("<section style='border-top-right-radius:73pt'>X</section>", "FPDF1202")]
-    [TestCase("<section style='border-bottom-right-radius:0.1pt'>X</section>", "FPDF1202")]
-    [TestCase("<section style='border-bottom-left-radius:2pt 3pt'>X</section>", "FPDF1202")]
     [TestCase("<section style='border-top-left-radius:4pt / 3pt'>X</section>", "FPDF1202")]
     [TestCase("<section style='border-top-left-radius:1e-999pt'>X</section>", "FPDF1202")]
-    [TestCase("<style>.unused{border-top-left-radius:10%}</style><p>X</p>", "FPDF1202")]
-    [TestCase("<span style='border-top-left-radius:5pt'>X</span>", "FPDF1201")]
-    [TestCase("<ul style='border-bottom-left-radius:5pt'><li>X</li></ul>", "FPDF1201")]
-    [TestCase("<section style='border-top-left-radius:5pt;border:2pt dashed red'>X</section>", "FPDF1201")]
     public void UnsupportedLonghandScopeAndValuesPreserveExistingOutput(string html, string error)
         => FailsProtected(html, error);
 }

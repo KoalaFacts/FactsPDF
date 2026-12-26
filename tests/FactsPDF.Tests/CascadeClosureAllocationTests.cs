@@ -41,20 +41,6 @@ public sealed class CascadeClosureAllocationTests
         Assert.That(perParagraph, Is.LessThan(PerParagraphLimit));
     }
 
-    // A rounded box with an uneven border still fails, now checked without lambdas.
-    [TestCase("border: 1pt solid red; border-left-color: blue")]
-    [TestCase("border: 1pt solid; border-left-width: 2pt")]
-    [TestCase("border: 1pt dashed")]
-    [TestCase("border: 1pt solid; border-left-width: 0")]
-    [TestCase("color: blue; border: 1pt solid red; border-left-color: currentcolor")]
-    public void RoundedBoxesStillRequireAnEvenSolidBorder(string border)
-    {
-        var html = $"<div style=\"border-radius: 4pt; {border}\">x</div>";
-        var error = Assert.Throws<FactsPdfException>(() => Pdf.Write().ToBytes(html));
-        Assert.That(error!.Code, Is.EqualTo("FPDF1201"));
-        Assert.That(error.Message, Does.Contain("Rounded report boxes"));
-    }
-
     // currentcolor on three sides and the text colour given explicitly on the fourth is one ink.
     [TestCase("border: 1pt solid red")]
     [TestCase("color: red; border: 1pt solid; border-left-color: red")]

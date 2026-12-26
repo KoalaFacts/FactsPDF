@@ -355,8 +355,8 @@ borders, which never change the line's height. A fragment that continues from an
 has no left border and padding, one that continues onto a later line no right ones
 (`box-decoration-break:slice`). Percentage padding and margins resolve against the containing
 block's width. Width, height, min and max sizes and vertical margins do not apply to an inline
-box and are accepted and ignored, as in a browser. `border-radius` and `outline` on an inline
-box, and any of these on a child of a flex or grid container, still fail `FPDF1201`.
+box and are accepted and ignored, as in a browser. `border-radius` rounds the box's own start and
+end. `outline` on an inline box, and any of these on a child of a flex or grid container, still fail `FPDF1201`.
 
 `vertical-align` on inline text takes `baseline`, `sub`, `super`, `text-top`, `text-bottom`,
 `middle`, `top`, `bottom`, lengths and percentages (of the element's own line height). The
@@ -1121,34 +1121,39 @@ preview, approve unseen reference pages or grant customer rights.
 
 ## Current-source rounded business-report cards (2026-11-01)
 
-Ordinary `p`/`pre`/`h1`–`h6`/`div`/`section`/`article`/`blockquote`
-outside lists/tables support the one-to-four-value physical `border-radius`
-shorthand. The physical `border-top-left-radius`,
-`border-top-right-radius`, `border-bottom-right-radius` and
-`border-bottom-left-radius` longhands each set one independent corner.
-Every value is zero or 0.25–72pt in `pt`, `px`, `mm`, `cm`, `in`, or `em` (the element's font
-size) and `rem` (the root's). Two values alternate opposite corners (TL/BR and TR/BL); three values
-assign TL, TR/BL, BR; four values assign TL, TR, BR, BL clockwise. Actual
-opaque PDF backgrounds and uniform solid border rings use separate cubic
-curves at each corner. Overlapping arcs are proportionally fitted to the
-available fragment. Neither text metrics nor outer dimensions change.
-On continued report boxes only the first fragment's top and the final
-fragment's bottom receive curved corners; continuation sides stay straight.
-The shorthand is expanded into four separate cascade candidates **before**
-matching. A later/more-specific longhand overrides its single corner;
-`!important` competes per corner. An important shorthand beats a normal
-longhand, and an important longhand overrides a normal shorthand only on
-its own corner. `inherit` takes the corresponding corner from the direct
-parent; `initial` and `unset` reset that corner without implicitly
-inheriting other values. Unmatched declarations and losing values are
-still validated. Output budget and destination protection remain active.
+`border-radius` and the four corner longhands (`border-top-left-radius`, `border-top-right-radius`,
+`border-bottom-right-radius`, `border-bottom-left-radius`, and the logical `border-start-start-radius`
+family) round report panels, paragraphs, headings, tables, `td`, `th`, captions, lists, list items and
+inline boxes. Each radius is any non-negative length (font-relative units and `calc()` included) or a
+percentage: a horizontal one is of the border box's width, a vertical one of its height. The shorthand
+takes one to four values, and one to four vertical ones after `/`; a longhand takes one or two. As in
+Chrome, `-webkit-border-radius: a b` means `a / b`. Radii that overlap shrink together until they fit the
+box, and a corner with a zero radius on either axis is square.
 
-Percentages, elliptical `/` radii (including two axes in one corner
-longhand), box radii on table cells, images, lists or inline
-elements, nonuniform/missing,
-dashed/dotted borders, CSS background clipping, full CSS Backgrounds &
-Borders and browser layout are **not** implemented; incompatible input
-fails explicitly. `border-radius:0` preserves the old PDF bytes.
+The background and the border follow the curve, printed as Chrome prints them:
+
+- painted sides that share a style and colour are one ring between the outer and the inner edge, whatever
+  their widths; the inner radius is the outer one less the side's width, and square once that reaches zero;
+- otherwise each side paints the part of the ring inside its own polygon. Two sides meet on the line from
+  the outer corner through the inner corner, up to the chord of the inner curve;
+- `double`, `groove`, `ridge`, `inset` and `outset` split the ring into the same bands as a square box;
+- `dashed` and `dotted` stroke the middle of the ring as one closed path, clipped to the ring, with the
+  gap fitted to the whole path (dots up to 3px wide keep their gap);
+- `background-clip` shrinks each corner by the border and padding beside it, so unequal ones are elliptical.
+
+On a box that continues across pages only the first fragment's top and the final fragment's bottom are
+curved, and a wrapped inline box curves only its own first and last ends. As in Chrome, a radius on `tr`,
+row groups, `col` and `colgroup` does nothing, and the borders of a `border-collapse:collapse` table stay
+square while its backgrounds are rounded.
+
+The shorthand is expanded into four separate cascade candidates **before** matching, so a later or more
+specific longhand overrides its single corner and `!important` competes per corner. `inherit` takes the
+corresponding corner from the direct parent; `initial` and `unset` reset it.
+
+Still failing: a percentage radius on a box that spans pages (`FPDF1302`, it depends on the height of the
+whole box); a radius on images, form controls, rules, `html` and `body`, and an `outline`
+on a box with rounded corners (`FPDF1201`). Malformed and negative radii fail `FPDF1202`.
+Pinned by `RoundedBorderTests.cs`, `RoundedCornerLonghandTests.cs` and `RoundedReportPanelTests.cs`.
 This is source capability, not part of the previously retained private
 preview binary, human PDF approval or an evaluation grant. The
 [54-card authored sample](../examples/report-rounded-panels.html) and
@@ -1302,7 +1307,7 @@ no global dash continuity across pages or CSS background clipping.
 Only the supported patterns are painted. `hidden` is `none`; `double`,
 `groove`, `ridge`, `inset` and `outset` are
 [painted as mitred bands](#double-groove-ridge-inset-and-outset-borders). Arbitrary `border-image`,
-`border-radius` with dashed/dotted/asymmetric borders, invalid mixed shorthand terms and out-of-scope elements
+invalid mixed shorthand terms and out-of-scope elements
 fail with existing `FPDF1201/1202`; impossible widths with `FPDF1302`,
 display-command limits with `FPDF1401`. Border widths are snapped to whole
 CSS pixels first (a width below 1px is 1px), so no patterned stroke is thinner
@@ -1371,7 +1376,6 @@ Still failing:
 - a `dotted` side in the same box as a `double`, `groove`, `ridge`, `inset` or `outset` side fails
   `FPDF1201`; `dotted` sides keep their round-capped strokes, which differ from Chrome's square dots
   below 4px;
-- with `border-radius` they fail `FPDF1201` (rounded borders stay four equal solid sides);
 - in a `border-collapse:collapse` table they fail `FPDF1201`.
 
 Pinned by `BorderBandTests.cs`, `ChromeBorderGeometryTests.cs` and `ReportPatternedBorderTests.cs`;
@@ -1593,9 +1597,7 @@ pagination reuse their already bounded element contracts.
 Unsupported: quote-in-list, quote-in-table/cell, quote-in-inline; `cite`
 and browser citation metadata; CSS generated quote marks; `q`/`cite`
 elements; RTL/vertical writing; negative margins; vertical
-margin percentages/auto; height, arbitrary display, floating and elliptical/per-corner
-rounded border painting. A single physical radius with a uniform solid ring
-is separately supported. Existing unsupported CSS and unplaceable geometry reject
+margin percentages/auto; height, arbitrary display and floating. Existing unsupported CSS and unplaceable geometry reject
 with `FPDF1101/1103/1201/1202/1302`, preserving the original PDF output
 on conversion failure. Quoted content is a `BlockQuote` structure element in the [tagged PDF](tagged-pdf.md).
 No separate font download or asset is involved.
@@ -1729,7 +1731,7 @@ attributes fail `FPDF1103`. A marked list item whose only content is a rule
 fails `FPDF1201` (Chrome sets the marker beside the rule). Text-only
 declarations such as `text-align`, `font-weight` or `line-height` reject with
 `FPDF1201`, as does `max-height`. Negative/percentage vertical margins,
-unsupported functions and unsupported dashed/rounded border combinations fail
+unsupported functions and `border-radius` fail
 `FPDF1201/1202`. This does not implement pseudo-elements, complex rules or
 general CSS conformance.
 
@@ -2376,7 +2378,7 @@ Renderer initial values are the writer's base font size (`WithFonts(f => f.Size(
 | break-before, break-after; page-break-before/after aliases | Explicit p/pre/headings and ordinary div/section/article/blockquote report panels outside lists/tables; auto/page. Legacy aliases accept auto/always; heading-only break-after:avoid remains a bounded keep hint. Real page boundaries, not general CSS Fragmentation. [Precise print-section scope](#current-source-print-section-page-boundaries) and [heading pagination](heading-pagination.md) |
 | break-inside; page-break-inside alias | `auto` / `avoid` on panels, paragraphs, headings, lists, list items, tables and table rows (`tr`, `thead`): a box that does not fit the rest of the page moves whole to the next page, a box taller than a page moves and then breaks normally, a box that starts a page or whose first break is forced stays. Flex/grid containers, inline elements, other table parts and anything inside a table cell fail `FPDF1201`; other values `FPDF1202`. [Exact scope](#break-inside-avoid) |
 | orphans, widows | Positive integers, inherited, on any block (`html`, `body`, report panels, `p`/`pre`/headings, lists and list items, tables and cells), initial value 2 everywhere: the minimum number of a paragraph's lines kept at the bottom of a page before a break and at the top of the next page, placed as Chrome places them, including cell paragraphs of split table rows. Inline text, `br`, `img`, `hr` and `col` drop it. `0`, negative, non-integer and other values fail `FPDF1202`. [Exact contract](#orphans-and-widows) |
-| background-clip; background-repeat, background-position, background-size | `background-clip` `border-box` (initial), `padding-box` or `content-box` on a report panel, paragraph, heading or inline box (`span`, `a`, ...) outside lists and tables (the first value of a list; the `background` shorthand resets it to `border-box`): the background colour is painted to that edge, with the corner radii of a rounded box shrinking by the border (and padding) and the top/bottom or continued inline fragment insets omitted where split. Elsewhere (list items, tables, cells) only `border-box` is accepted, on columns any value is dropped, `text` and `border-area` fail `FPDF1202`, and `content-box` with a percentage padding, or with unequal padding on a rounded box, fails `FPDF1201`. `background-repeat`, `-position` and `-size` accept every valid value (a grammar a superset of Chrome's, so an invalid value fails `FPDF1202` and is dropped in non-strict mode) on any element and change nothing: they place a background image, and only `background-image:none` is ever accepted. Pinned by `BackgroundLayerPropertyTests` and `InlineBoxModelTests` |
+| background-clip; background-repeat, background-position, background-size | `background-clip` `border-box` (initial), `padding-box` or `content-box` on a report panel, paragraph, heading or inline box (`span`, `a`, ...) outside lists and tables (the first value of a list; the `background` shorthand resets it to `border-box`): the background colour is painted to that edge, with the corner radii of a rounded box shrinking by the border (and padding) and the top/bottom or continued inline fragment insets omitted where split. Elsewhere (list items, tables, cells) only `border-box` is accepted, on columns any value is dropped, `text` and `border-area` fail `FPDF1202`, and `content-box` with a percentage padding fails `FPDF1201`. `background-repeat`, `-position` and `-size` accept every valid value (a grammar a superset of Chrome's, so an invalid value fails `FPDF1202` and is dropped in non-strict mode) on any element and change nothing: they place a background image, and only `background-image:none` is ever accepted. Pinned by `BackgroundLayerPropertyTests` and `InlineBoxModelTests` |
 | object-fit, object-position | On an `img`: `fill` (initial), `contain`, `cover`, `none`, `scale-down` and one to four position terms (`left`, `right`, `top`, `bottom`, `center`, a length or a percentage; `right 10pt bottom 5pt`, `left 10% top 20%`, negative lengths), applied to the content box inside padding and border with the image scaled at 0.75pt per pixel (or stretched to the content box for `fill` and translated by any non-zero offset) and clipped to the content box; the same boxes in lines, table cells and flex items. Every element records them (so `inherit` works) but only an `img` has pixels to place; an inline `svg` ignores them as Chrome does. A position term may be a `calc()` of lengths and a percentage (`calc(10pt + 5%)`); `anchor()` and custom lengths fail `FPDF1202`. Pinned by `ObjectFitTests` |
 | table-layout | `auto` (initial) or `fixed` on a `table`. With a table width other than `auto`, `fixed` takes the column widths from the table width, the `col` widths and the cells of the first row only (a content-box cell width plus its padding and borders, divided over the columns a spanning cell covers; percentages of the table width, plus the padding of a content-box cell, scaled down together past 100%); columns without a width share what is left equally, widths short of the table width grow in proportion, and columns wider than the table grow it, as Chrome sizes them (`border-collapse` tables included). With `width:auto` the table uses automatic layout, as Chrome does. A column left with no width and a cell that has content fails `FPDF1302` where Chrome lets the text overflow. Pinned by `TableFixedLayoutTests` |
 | hyphens | `manual` (initial) breaks a word at a soft hyphen (U+00AD, `&shy;`) and prints a hyphen where the line ends (U+2010 when the first font has it, else the hyphen-minus); an unbroken soft hyphen is invisible and has no width, and a word is breakable when the text between soft hyphens, with its hyphen, fits a line. `none` ignores soft hyphens. Inherited, on any element, also in table cells and list items. `auto` fails `FPDF1202`: Chrome hyphenates with locale dictionaries that headless Chrome does not load. Pinned by `HyphensTests` |
@@ -2747,8 +2749,9 @@ None is inherited.
   300 dpi by a Gaussian below two pixels of deviation and by three box filters above. It is one
   one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
   size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
-  border box, as in Chrome. A blur that spills into the page margins is cut at the page area, where
-  Chrome stops printing. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
+  border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, where
+  Chrome stops printing. The shadow of a box with `border-radius` has the box's corners grown by the
+  spread; a radius smaller than the spread grows by less, and a square corner stays square. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
   against the child's own colour.
 
 These fail explicitly: any of the four on inline text, list items, table parts, images,
@@ -2757,8 +2760,7 @@ initial parent value, or any `transform-origin`), which is dropped (`FPDF1201`; 
 the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); a
 blurred inset shadow (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
 radius above 1000pt, or blurred shadows whose masks together pass 32 million samples (a mask has
-16 samples per square point, at most 8 million; `FPDF1401`); a shadow on a box with rounded corners
-(`FPDF1201`) or on a box that spans pages (`FPDF1302`); a perspective acting on a 3D rotation, whose
+16 samples per square point, at most 8 million; `FPDF1401`); a shadow on a box that spans pages (`FPDF1302`); a perspective acting on a 3D rotation, whose
 projection is not affine (`FPDF1202`); a 3D transform that turns the back face to the viewer
 (`FPDF1201`; `backface-visibility` is not modelled); a transformed box that spans pages, or whose
 transformed content leaves the sheet or passes the right edge of the page area, where Chrome would

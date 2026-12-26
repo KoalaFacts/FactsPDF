@@ -673,16 +673,19 @@ internal static class TextLayout
             var radii = default(CornerRadii);
             if (scope.ClipX && scope.ClipY && style.HasRoundedCorners)
             {
+                if (style.Corners!.HasPercent && !(first && last)) throw PdfRoundedBox.PercentAcrossPages(scope.SourceOffset);
                 // The outer radius less the border (padding box), and less the padding too (content box), then
                 // plus the margin length; never negative.
+                double borderBoxWidth = width + bLeft + bRight, borderBoxHeight = end - top + (first ? bTop : 0) + (last ? bBottom : 0);
+                var outer = style.Corners.Resolve(borderBoxWidth, borderBoxHeight).Keep(true, first, true, last).Fit(borderBoxWidth, borderBoxHeight);
                 var shift = applies ? margin.Length : 0;
                 double Inner(double radius, double border, double padding) => Math.Max(0, radius - (!applies || margin.Box == ClipMarginBox.PaddingBox
                     ? border : margin.Box == ClipMarginBox.ContentBox ? border + padding : 0) + (radius > 0 ? shift : 0));
                 radii = new(
-                    first ? Inner(style.CornerRadius, bLeft, pLeft) : 0, first ? Inner(style.CornerRadius, bTop, pTop) : 0,
-                    first ? Inner(style.CornerTopRightRadius, bRight, pRight) : 0, first ? Inner(style.CornerTopRightRadius, bTop, pTop) : 0,
-                    last ? Inner(style.CornerBottomRightRadius, bRight, pRight) : 0, last ? Inner(style.CornerBottomRightRadius, bBottom, pBottom) : 0,
-                    last ? Inner(style.CornerBottomLeftRadius, bLeft, pLeft) : 0, last ? Inner(style.CornerBottomLeftRadius, bBottom, pBottom) : 0);
+                    Inner(outer.TopLeftX, bLeft, pLeft), Inner(outer.TopLeftY, bTop, pTop),
+                    Inner(outer.TopRightX, bRight, pRight), Inner(outer.TopRightY, bTop, pTop),
+                    Inner(outer.BottomRightX, bRight, pRight), Inner(outer.BottomRightY, bBottom, pBottom),
+                    Inner(outer.BottomLeftX, bLeft, pLeft), Inner(outer.BottomLeftY, bBottom, pBottom));
             }
             return (x - left, top - above, Math.Max(0, width + left + right), end + below, radii);
         }

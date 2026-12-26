@@ -109,10 +109,6 @@ public sealed class HeadAndVoidElementStyleTests
     public void VerticalAlignOnABlockBoxChangesNothing(string with, string without)
         => Assert.That(Pdf(Doc("", with)), Is.EqualTo(Pdf(Doc("", without))));
 
-    [Test]
-    public void RoundedCornersOnInlineTextStillFail()
-        => Assert.That(Fails(Doc("", "<p>Aa <span style='border-radius:2pt'>Bb</span></p>")).Code, Is.EqualTo("FPDF1201"));
-
     // currentColor is the parent's colour, not the a element's own link blue.
     [Test]
     public void CurrentColorOnALinkInheritsTheParentColour()

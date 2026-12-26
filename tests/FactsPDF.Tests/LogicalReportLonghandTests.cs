@@ -178,14 +178,12 @@ public sealed class LogicalReportLonghandTests
         => Reject("<section style='" + css + "'><p>NO</p></section>", code);
 
     [Test]
-    public void InvalidUnmatchedRuleAndUnsupportedElementsFailBeforeOutput()
+    public void AnInvalidUnmatchedRuleFailsAndABodyMarginIsAccepted()
     {
         Reject("<style>.absent{padding-inline-start:env(x)}</style><p>A</p>", "FPDF1202");
         // Body has a real margin in the user-agent sheet, so its logical margin is accepted like any panel's.
         Assert.That(Render("<body style='margin-inline-start:4pt'><p>A</p></body>"),
             Is.EqualTo(Render("<body style='margin-left:4pt'><p>A</p></body>")));
-        Reject("<span style='border-radius:2pt'>A</span>", "FPDF1201");
-        
     }
 
     [Test]

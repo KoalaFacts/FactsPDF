@@ -102,10 +102,6 @@ public sealed class FontRelativeBorderWidthTests
             "'><p>SAFE</p></section></body></html>", code);
 
     [Test]
-    public void UnsupportedElementCannotAcquireBorderByRelativeWidth()
-        => Reject("<p>Before<span style='border:0.1em solid red;border-radius:2pt'>After</span></p>", "FPDF1201");
-
-    [Test]
     public void UnstyledDocumentPreservesDefaultPdfBytes()
         => Assert.That(Pdf("<p>Report</p>"), Is.EqualTo(Pdf("<p style='border-width:0em'>Report</p>")));
 }

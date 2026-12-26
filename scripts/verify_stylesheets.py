@@ -1180,7 +1180,7 @@ def main():
             ("<section style='padding-inline-end:env(x)'>A</section>", b'FPDF1202'),
             ("<section style='margin-inline-start:1e-999pt'>A</section>", b'FPDF1202'),
             ("<section style='padding-inline-start:1e-999px'>A</section>", b'FPDF1202'),
-            ("<span style='border-radius:2pt'>A</span>", b'FPDF1201')
+            ("<section style='padding-inline-start:-2pt'>A</section>", b'FPDF1202')
         ):
             bad.write_text(html, encoding='utf-8')
             existing.write_bytes(b'original-logical-longhand-report')

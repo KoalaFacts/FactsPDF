@@ -1,1 +1,7 @@
-{}
+{
+  "wpt/css/css-borders/border-radius-shorthand-002.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Elliptical corners are drawn now, so the page is no longer refused. Its four corners match Chrome on Windows to the pixel; the reference container still reports a difference on the page."
+  }
+}

@@ -238,7 +238,9 @@ internal static class PdfPaintSerializer
             }
             if (s.HasRoundedCorners)
             {
-                RoundedBox(output, box, pageHeight, maxOutputBytes, ref alpha);
+                PdfRoundedBox.Background(output, box, ClipInsets(box), pageHeight, maxOutputBytes, ref alpha);
+                if (shadows is not null) Shadows(output, box, shadows, inset: true, pageHeight, maxOutputBytes, ref alpha);
+                PdfRoundedBox.Border(output, box, pageHeight, maxOutputBytes, ref alpha);
                 continue;
             }
             if (s.Outline.EffectiveWidth > 0 && width > 0 && height > 0) hasOutlines = true;
@@ -298,24 +300,28 @@ internal static class PdfPaintSerializer
 
 
     private const double Unbounded = 1_000_000;
+    private const double SpillTolerance = 0.001;
 
     // box-shadow as Chrome paints it (CSS Backgrounds 3, section 7.1): an outer shadow is the border box
     // moved by the offsets and grown by the spread, painted only outside the border box, under the
     // background; an inset shadow fills the padding box outside the padding box moved by the offsets
     // and shrunk by the spread, over the background and under the border. The first layer is on top, so
     // the layers are painted last first. Each layer is one filled path inside q/Q; a blurred outer layer
-    // is one image with a soft mask instead (PdfShadowBlur), under the same clip.
+    // is one image with a soft mask instead (PdfShadowBlur), under the same clip. The corners of a rounded
+    // box's shadow are its own grown by the spread.
     private static void Shadows(StringBuilder output, PaintedBox box, BoxShadow[] shadows, bool inset,
         double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha, PdfImageWriter? images = null, PdfOptions? pageArea = null)
     {
         var s = box.Style;
         var left = box.X; var top = box.Top; var width = box.Width; var height = box.Height;
+        var radii = PdfRoundedBox.Radii(box);
         if (inset)
         {
+            radii = radii.Inset(s.BorderLeft.EffectiveWidth, s.BorderTop.EffectiveWidth, s.BorderRight.EffectiveWidth, s.BorderBottom.EffectiveWidth);
             left += s.BorderLeft.EffectiveWidth; top += s.BorderTop.EffectiveWidth;
             width -= s.BorderLeft.EffectiveWidth + s.BorderRight.EffectiveWidth;
             height -= s.BorderTop.EffectiveWidth + s.BorderBottom.EffectiveWidth;
-            if (width <= 0 || height <= 0) return;
+            if (width <= 0 || height <= 0 || radii.Consume(width, height)) return;
         }
         for (var i = shadows.Length - 1; i >= 0; i--)
         {
@@ -327,29 +333,32 @@ internal static class PdfPaintSerializer
             var shapeWidth = width + 2 * grow; var shapeHeight = height + 2 * grow;
             if (!double.IsFinite(shapeLeft + shapeTop + shapeWidth + shapeHeight))
                 throw new FactsPdfException("FPDF1302", "Invalid box-shadow geometry.", box.SourceOffset);
+            var shapeRadii = radii.Grow(grow, width, height);
             alpha.BeginPaint(output, c);
             if (!inset)
             {
-                if (shapeWidth <= 0 || shapeHeight <= 0) { output.Append("Q\n"); continue; }
+                if (shapeWidth <= 0 || shapeHeight <= 0 || shapeRadii.Consume(shapeWidth, shapeHeight)) { output.Append("Q\n"); continue; }
                 // Clip to the outside of the border box (even-odd), then fill the shadow rectangle.
                 // Like Chrome, a blurred shadow is not cut out under an opaque background, which hides it:
                 // the cut and the background are antialiased separately and would leave a light seam.
-                var blurKey = PdfShadowBlur.KeyOf(shadow, width, height);
-                if (blurKey is null || s.BackgroundColor is not { A: >= 1 } || s.BackgroundClip != BackgroundClip.BorderBox)
+                var blurKey = PdfShadowBlur.KeyOf(shadow, box);
+                if (blurKey is null && !radii.Any || s.BackgroundColor is not { A: >= 1 } || s.BackgroundClip != BackgroundClip.BorderBox)
                 {
                     AppendRect(output, -Unbounded, -Unbounded, 2 * Unbounded, 2 * Unbounded);
-                    AppendRect(output, left, pageHeight - top - height, width, height);
+                    AppendShape(output, left, pageHeight - top - height, width, height, radii);
                     output.Append("W* n ");
+                }
+                // Chrome prints nothing in the page margins, so a shadow that spills into them is cut at the page area.
+                if (pageArea is { } o && (blurKey is not null || shapeLeft < o.MarginLeft - SpillTolerance || shapeTop < o.MarginTop - SpillTolerance
+                    || shapeLeft + shapeWidth > o.MarginLeft + o.ContentWidth + SpillTolerance
+                    || shapeTop + shapeHeight > o.MarginTop + o.ContentHeight + SpillTolerance))
+                {
+                    AppendRect(output, o.MarginLeft, o.MarginBottom, o.ContentWidth, o.ContentHeight);
+                    output.Append("W n ");
                 }
                 if (blurKey is { } key)
                 {
                     if (images is null) throw new InvalidOperationException("A blurred box-shadow needs the image writer.");
-                    // Chrome prints nothing in the page margins, so a blur that spills into them is cut at the page area.
-                    if (pageArea is { } o)
-                    {
-                        AppendRect(output, o.MarginLeft, o.MarginBottom, o.ContentWidth, o.ContentHeight);
-                        output.Append("W n ");
-                    }
                     var (name, blur) = images.Shadow(key);
                     output.AppendInvariant(blur.ImageWidth, Number).Append(" 0 0 ").AppendInvariant(blur.ImageHeight, Number).Append(' ')
                         .AppendInvariant(shapeLeft - blur.Reach, Number).Append(' ')
@@ -359,24 +368,30 @@ internal static class PdfPaintSerializer
                 else
                 {
                     output.AppendInvariant(c.R, Number).Append(' ').AppendInvariant(c.G, Number).Append(' ').AppendInvariant(c.B, Number).Append(" rg ");
-                    AppendRect(output, shapeLeft, pageHeight - shapeTop - shapeHeight, shapeWidth, shapeHeight);
+                    AppendShape(output, shapeLeft, pageHeight - shapeTop - shapeHeight, shapeWidth, shapeHeight, shapeRadii);
                     output.Append("f Q\n");
                 }
             }
             else
             {
                 // Clip to the padding box, then fill everything outside the moved, shrunk hole (even-odd).
-                AppendRect(output, left, pageHeight - top - height, width, height);
+                AppendShape(output, left, pageHeight - top - height, width, height, radii);
                 output.Append("W n ");
                 output.AppendInvariant(c.R, Number).Append(' ').AppendInvariant(c.G, Number).Append(' ').AppendInvariant(c.B, Number).Append(" rg ");
                 AppendRect(output, -Unbounded, -Unbounded, 2 * Unbounded, 2 * Unbounded);
                 if (shapeWidth > 0 && shapeHeight > 0)
-                    AppendRect(output, shapeLeft, pageHeight - shapeTop - shapeHeight, shapeWidth, shapeHeight);
+                    AppendShape(output, shapeLeft, pageHeight - shapeTop - shapeHeight, shapeWidth, shapeHeight, shapeRadii);
                 output.Append("f* Q\n");
             }
             if (output.Length > maxOutputBytes)
                 throw new FactsPdfException("FPDF1401", "PDF box-shadow content exceeds MaxOutputBytes.", box.SourceOffset);
         }
+    }
+
+    private static void AppendShape(StringBuilder output, double x, double y, double width, double height, CornerRadii radii)
+    {
+        if (radii.Any) PdfRoundedBox.Path(output, x, y, width, height, radii);
+        else AppendRect(output, x, y, width, height);
     }
 
     private static void AppendRect(StringBuilder output, double x, double y, double width, double height) =>
@@ -407,14 +422,13 @@ internal static class PdfPaintSerializer
             var y = pageHeight - box.Top - box.Height - offsetY;
             output.Append("q ").AppendInvariant(widthPx, Number).Append(" w 0 J 0 j 4 M ")
                 .AppendInvariant(white.R, Number).Append(' ').AppendInvariant(white.G, Number).Append(' ').AppendInvariant(white.B, Number).Append(" RG ");
-            RoundedPath(output, x, y, box.Width, box.Height, radius, radius, radius, radius);
+            PdfRoundedBox.Path(output, x, y, box.Width, box.Height, CornerRadii.Uniform(radius));
             output.Append("S Q\n");
             alpha.BeginPaint(output, autoInk).AppendInvariant(widthPx, Number).Append(" w 0 J 0 j 4 M ")
                 .AppendInvariant(autoInk.R, Number).Append(' ').AppendInvariant(autoInk.G, Number).Append(' ').AppendInvariant(autoInk.B, Number).Append(" RG ");
             var inset = 0.75;
             var darkRadius = Math.Min(radius, Math.Min(box.Width - 2 * inset, box.Height - 2 * inset) / 2);
-            RoundedPath(output, x + inset, y + inset, box.Width - 2 * inset, box.Height - 2 * inset,
-                darkRadius, darkRadius, darkRadius, darkRadius);
+            PdfRoundedBox.Path(output, x + inset, y + inset, box.Width - 2 * inset, box.Height - 2 * inset, CornerRadii.Uniform(darkRadius));
             output.Append("S Q\n");
             if (output.Length > maxOutputBytes)
                 throw new FactsPdfException("FPDF1401", "PDF outline content exceeds MaxOutputBytes.", box.SourceOffset);
@@ -516,165 +530,6 @@ internal static class PdfPaintSerializer
             if (box.IsLastFragment) bottom += style.PaddingBottom.Value;
         }
         return (left, top, right, bottom);
-    }
-
-    // Four physical corners paint one closed outer background and one even-odd
-    // border ring. On continued boxes the top two radii belong only to the
-    // first fragment; the bottom two belong only to the final fragment.
-    private static void RoundedBox(StringBuilder output, PaintedBox box,
-        double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha)
-    {
-        if (box.Width <= 0 || box.Height <= 0) return;
-        var style = box.Style;
-        var x = box.X;
-        var y = pageHeight - box.Top - box.Height;
-        var w = box.Width;
-        var h = box.Height;
-        var top = box.IsFirstFragment;
-        var bottom = box.IsLastFragment;
-        var uniform = style.CornerRadius == style.CornerTopRightRadius &&
-            style.CornerRadius == style.CornerBottomRightRadius &&
-            style.CornerRadius == style.CornerBottomLeftRadius;
-        double tl, tr, br, bl;
-        if (uniform)
-        {
-            // Preserve historical one-radius rounding and PDF byte output.
-            var r = Math.Min(style.CornerRadius,
-                Math.Min(w / 2, h / (top && bottom ? 2 : 1)));
-            tl = tr = top ? r : 0;
-            br = bl = bottom ? r : 0;
-        }
-        else
-        {
-            (tl, tr, br, bl) = FitCorners(
-                top ? style.CornerRadius : 0,
-                top ? style.CornerTopRightRadius : 0,
-                bottom ? style.CornerBottomRightRadius : 0,
-                bottom ? style.CornerBottomLeftRadius : 0, w, h);
-        }
-
-        if (style.BackgroundColor is Rgb { IsInvisible: false } bg)
-        {
-            alpha.BeginPaint(output, bg).AppendInvariant(bg.R, Number).Append(' ').AppendInvariant(bg.G, Number).Append(' ')
-                .AppendInvariant(bg.B, Number).Append(" rg ");
-            var filled = true;
-            if (style.BackgroundClip == BackgroundClip.BorderBox)
-                RoundedPath(output, x, y, w, h, tl, tr, br, bl);
-            else
-            {
-                // The clip edge is inset by the border (and the padding for the content box) and its
-                // corner radii shrink by the same distance, never below zero.
-                var (insetLeft, insetTop, insetRight, insetBottom) = ClipInsets(box);
-                var clipWidth = w - insetLeft - insetRight;
-                var clipHeight = h - insetTop - insetBottom;
-                filled = clipWidth > 0 && clipHeight > 0;
-                if (filled)
-                {
-                    double ctl, ctr, cbr, cbl;
-                    if (uniform)
-                    {
-                        var clamp = Math.Min(clipWidth / 2, clipHeight / (top && bottom ? 2 : 1));
-                        ctl = ctr = top ? Math.Min(Math.Max(0, tl - insetLeft), clamp) : 0;
-                        cbr = cbl = bottom ? Math.Min(Math.Max(0, bl - insetLeft), clamp) : 0;
-                    }
-                    else
-                        (ctl, ctr, cbr, cbl) = FitCorners(Math.Max(0, tl - insetLeft), Math.Max(0, tr - insetLeft),
-                            Math.Max(0, br - insetLeft), Math.Max(0, bl - insetLeft), clipWidth, clipHeight);
-                    RoundedPath(output, x + insetLeft, y + insetBottom, clipWidth, clipHeight, ctl, ctr, cbr, cbl);
-                }
-            }
-            output.Append(filled ? "f Q\n" : "Q\n");
-            if (output.Length > maxOutputBytes)
-                throw new FactsPdfException("FPDF1401", "PDF rounded background exceeds MaxOutputBytes.", box.SourceOffset);
-        }
-
-        var border = style.BorderLeft.EffectiveWidth;
-        if (border <= 0 || style.BorderLeft.Transparent) return;
-        var color = style.BorderLeft.Color ?? box.TextColor;
-        if (color.IsInvisible) return;
-        alpha.BeginPaint(output, color).AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ')
-            .AppendInvariant(color.B, Number).Append(" rg ");
-        RoundedPath(output, x, y, w, h, tl, tr, br, bl);
-        var topInset = top ? Math.Min(border, h) : 0;
-        var bottomInset = bottom ? Math.Min(border, h - topInset) : 0;
-        var innerWidth = w - 2 * border;
-        var innerHeight = h - topInset - bottomInset;
-        if (innerWidth > 0 && innerHeight > 0)
-        {
-            double itl, itr, ibr, ibl;
-            if (uniform)
-            {
-                // The legacy inner-ring clamp must remain byte-for-byte
-                // identical for every formerly supported single-radius card.
-                var topInner = top ? Math.Max(0, tl - border) : 0;
-                var bottomInner = bottom ? Math.Max(0, bl - border) : 0;
-                var clamp = Math.Min(innerWidth / 2,
-                    innerHeight / (top && bottom ? 2 : 1));
-                itl = itr = Math.Min(topInner, clamp);
-                ibr = ibl = Math.Min(bottomInner, clamp);
-            }
-            else
-                (itl, itr, ibr, ibl) = FitCorners(
-                    Math.Max(0, tl - border), Math.Max(0, tr - border),
-                    Math.Max(0, br - border), Math.Max(0, bl - border),
-                    innerWidth, innerHeight);
-            RoundedPath(output, x + border, y + bottomInset,
-                innerWidth, innerHeight, itl, itr, ibr, ibl);
-            output.Append("f* Q\n");
-        }
-        else output.Append("f Q\n");
-        if (output.Length > maxOutputBytes)
-            throw new FactsPdfException("FPDF1401", "PDF rounded border exceeds MaxOutputBytes.", box.SourceOffset);
-    }
-
-    // CSS's proportional corner fitting rule prevents adjacent curves from
-    // overlapping even on narrow cards and short first/last page fragments.
-    // There is no elliptical syntax: both axes use the same radius at a corner.
-    private static (double TL, double TR, double BR, double BL) FitCorners(
-        double tl, double tr, double br, double bl, double width, double height)
-    {
-        var scale = 1d;
-        if (tl + tr > width) scale = Math.Min(scale, width / (tl + tr));
-        if (bl + br > width) scale = Math.Min(scale, width / (bl + br));
-        if (tl + bl > height) scale = Math.Min(scale, height / (tl + bl));
-        if (tr + br > height) scale = Math.Min(scale, height / (tr + br));
-        return (tl * scale, tr * scale, br * scale, bl * scale);
-    }
-
-    // PDF uses bottom-origin coordinates. Cubic arcs are tangent to adjacent
-    // straight edges at each independently measured corner.
-    private static void RoundedPath(StringBuilder output, double x, double y,
-        double width, double height, double tl, double tr, double br, double bl)
-    {
-        const double k = 0.5522847498307936;
-        var right = x + width;
-        var upper = y + height;
-        output.AppendInvariant(x + bl, Number).Append(' ').AppendInvariant(y, Number).Append(" m ");
-        output.AppendInvariant(right - br, Number).Append(' ').AppendInvariant(y, Number).Append(" l ");
-        if (br > 0)
-            output.AppendInvariant(right - br + k * br, Number).Append(' ').AppendInvariant(y, Number).Append(' ')
-                .AppendInvariant(right, Number).Append(' ').AppendInvariant(y + br - k * br, Number).Append(' ')
-                .AppendInvariant(right, Number).Append(' ').AppendInvariant(y + br, Number).Append(" c ");
-        else output.AppendInvariant(right, Number).Append(' ').AppendInvariant(y, Number).Append(" l ");
-        output.AppendInvariant(right, Number).Append(' ').AppendInvariant(upper - tr, Number).Append(" l ");
-        if (tr > 0)
-            output.AppendInvariant(right, Number).Append(' ').AppendInvariant(upper - tr + k * tr, Number).Append(' ')
-                .AppendInvariant(right - tr + k * tr, Number).Append(' ').AppendInvariant(upper, Number).Append(' ')
-                .AppendInvariant(right - tr, Number).Append(' ').AppendInvariant(upper, Number).Append(" c ");
-        else output.AppendInvariant(right, Number).Append(' ').AppendInvariant(upper, Number).Append(" l ");
-        output.AppendInvariant(x + tl, Number).Append(' ').AppendInvariant(upper, Number).Append(" l ");
-        if (tl > 0)
-            output.AppendInvariant(x + tl - k * tl, Number).Append(' ').AppendInvariant(upper, Number).Append(' ')
-                .AppendInvariant(x, Number).Append(' ').AppendInvariant(upper - tl + k * tl, Number).Append(' ')
-                .AppendInvariant(x, Number).Append(' ').AppendInvariant(upper - tl, Number).Append(" c ");
-        else output.AppendInvariant(x, Number).Append(' ').AppendInvariant(upper, Number).Append(" l ");
-        output.AppendInvariant(x, Number).Append(' ').AppendInvariant(y + bl, Number).Append(" l ");
-        if (bl > 0)
-            output.AppendInvariant(x, Number).Append(' ').AppendInvariant(y + bl - k * bl, Number).Append(' ')
-                .AppendInvariant(x + bl - k * bl, Number).Append(' ').AppendInvariant(y, Number).Append(' ')
-                .AppendInvariant(x + bl, Number).Append(' ').AppendInvariant(y, Number).Append(" c ");
-        else output.AppendInvariant(x, Number).Append(' ').AppendInvariant(y, Number).Append(" l ");
-        output.Append("h ");
     }
 
     // A stroked edge replaces exactly one solid-border rectangle in the
