@@ -23,7 +23,11 @@ internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, do
             BottomRightX * scale, BottomRightY * scale, BottomLeftX * scale, BottomLeftY * scale);
     }
 
-    /// <summary>The radii of the edge that lies the given distances inside this one, never below zero.</summary>
+    /// <summary>
+    /// The radii of the edge that lies the given distances inside this one, never below zero. One can be longer
+    /// than the inner rectangle's side, whose shape is then the part of the ellipse inside it
+    /// (<see cref="CornerArc"/>): Chrome does not scale inner radii.
+    /// </summary>
     internal CornerRadii Inset(double left, double top, double right, double bottom)
     {
         // A corner whose radius is zero on one axis is square, so it has none on the other axis either.
@@ -35,20 +39,40 @@ internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, do
         return new(tlx, tly, trx, tr, brx, bry, blx, bly);
     }
 
-    /// <summary>The radii of the edge that lies the given distance outside this one, or inside it when negative.</summary>
-    internal CornerRadii Grow(double by)
+    /// <summary>The radii of the edge that lies the given distance outside a rectangle's edge with these, or inside it when negative.</summary>
+    internal CornerRadii Grow(double by, double width, double height)
     {
         if (by <= 0) return Inset(-by, -by, -by, -by);
         // A square corner stays square, and a radius smaller than the distance grows by less, so there is no
-        // jump between the two (CSS Backgrounds 3, section 7.1.1).
-        double Radius(double radius)
+        // jump between the two; the more of the sides the corner covers, the closer it gets to the whole
+        // distance, so a small circle stays one (CSS Backgrounds 3, section 7.1.1).
+        (double X, double Y) Corner(double x, double y)
         {
-            var missing = 1 - Math.Min(1, radius / by);
-            return radius + by * (1 - missing * missing * missing);
+            var coverage = width > 0 && height > 0 ? Math.Min(1, 2 * Math.Min(x / width, y / height)) : 0;
+            var uncovered = 1 - coverage * coverage * coverage;
+            double Radius(double radius)
+            {
+                var missing = 1 - Math.Min(1, radius / by);
+                return radius + by * (1 - missing * missing * missing * uncovered);
+            }
+            return (Radius(x), Radius(y));
         }
-        return new(Radius(TopLeftX), Radius(TopLeftY), Radius(TopRightX), Radius(TopRightY),
-            Radius(BottomRightX), Radius(BottomRightY), Radius(BottomLeftX), Radius(BottomLeftY));
+        var (tlx, tly) = Corner(TopLeftX, TopLeftY);
+        var (trx, tr) = Corner(TopRightX, TopRightY);
+        var (brx, bry) = Corner(BottomRightX, BottomRightY);
+        var (blx, bly) = Corner(BottomLeftX, BottomLeftY);
+        return new(tlx, tly, trx, tr, brx, bry, blx, bly);
     }
+
+    /// <summary>Whether a radius is longer than its side, so the corner's curve ends on the opposite side.</summary>
+    internal bool Exceed(double width, double height) =>
+        Math.Max(Math.Max(TopLeftX, TopRightX), Math.Max(BottomRightX, BottomLeftX)) > width + CornerArc.Tolerance
+        || Math.Max(Math.Max(TopLeftY, TopRightY), Math.Max(BottomRightY, BottomLeftY)) > height + CornerArc.Tolerance;
+
+    /// <summary>Whether a corner's curve leaves nothing of the rectangle.</summary>
+    internal bool Consume(double width, double height) => Exceed(width, height)
+        && (new CornerArc(TopLeftX, TopLeftY, width, height).IsEmpty || new CornerArc(TopRightX, TopRightY, width, height).IsEmpty
+            || new CornerArc(BottomRightX, BottomRightY, width, height).IsEmpty || new CornerArc(BottomLeftX, BottomLeftY, width, height).IsEmpty);
 
     internal static CornerRadii Uniform(double radius) => new(radius, radius, radius, radius, radius, radius, radius, radius);
 
@@ -56,6 +80,46 @@ internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, do
     internal CornerRadii Keep(bool left, bool top, bool right, bool bottom) => new(
         left && top ? TopLeftX : 0, left && top ? TopLeftY : 0, right && top ? TopRightX : 0, right && top ? TopRightY : 0,
         right && bottom ? BottomRightX : 0, right && bottom ? BottomRightY : 0, left && bottom ? BottomLeftX : 0, left && bottom ? BottomLeftY : 0);
+}
+
+/// <summary>
+/// The part of a corner's quarter ellipse inside a rectangle: from the vertical side (angle 0) to the horizontal
+/// side (a right angle), or from and to the opposite sides where a radius is longer than its side.
+/// </summary>
+internal readonly record struct CornerArc
+{
+    internal const double Tolerance = 1e-6;
+
+    internal CornerArc(double radiusX, double radiusY, double width, double height)
+    {
+        (RadiusX, RadiusY) = radiusX > 0 && radiusY > 0 ? (radiusX, radiusY) : default;
+        Start = RadiusY > height + Tolerance ? Math.Asin(1 - height / RadiusY) : 0;
+        End = RadiusX > width + Tolerance ? Math.Acos(1 - width / RadiusX) : Math.PI / 2;
+    }
+
+    internal double RadiusX { get; }
+    internal double RadiusY { get; }
+    internal double Start { get; }
+    internal double End { get; }
+    internal bool IsSquare => RadiusX <= 0;
+    internal bool IsEmpty => !IsSquare && Start >= End;
+    /// <summary>The curve starts on the opposite horizontal side, past the adjacent corner.</summary>
+    internal bool CutsStart => Start > 0;
+    /// <summary>The curve ends on the opposite vertical side, past the adjacent corner.</summary>
+    internal bool CutsEnd => End < Math.PI / 2;
+
+    /// <summary>A point of the curve, as distances from the rectangle's corner.</summary>
+    internal (double X, double Y) At(double angle) => (RadiusX * (1 - Math.Cos(angle)), RadiusY * (1 - Math.Sin(angle)));
+
+    /// <summary>The control points of the cubic Bezier curve along the arc.</summary>
+    internal ((double X, double Y) First, (double X, double Y) Second) Controls()
+    {
+        var reach = 4d / 3 * Math.Tan((End - Start) / 4);
+        var (startX, startY) = At(Start);
+        var (endX, endY) = At(End);
+        return ((startX + reach * RadiusX * Math.Sin(Start), startY - reach * RadiusY * Math.Cos(Start)),
+            (endX - reach * RadiusX * Math.Sin(End), endY + reach * RadiusY * Math.Cos(End)));
+    }
 }
 
 /// <summary>One computed corner radius: X is relative to the border box's width and Y to its height.</summary>

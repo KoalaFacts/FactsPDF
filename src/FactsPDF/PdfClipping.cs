@@ -162,7 +162,8 @@ internal sealed class PdfClipping
 
     /// <summary>
     /// Appends a closed rounded rectangle (top-down box coordinates, PDF output y-up) whose elliptical corners
-    /// are scaled down together when adjacent radii exceed a side (CSS Backgrounds 3, section 5.5).
+    /// are scaled down together when adjacent radii exceed a side (CSS Backgrounds 3, section 5.5). Chrome scales
+    /// the inner radii of a clip too, unlike those of the background and border (PdfRoundedBox).
     /// </summary>
     internal static void RoundedPath(StringBuilder output, double x, double top, double width, double height,
         CornerRadii radii, double pageHeight)

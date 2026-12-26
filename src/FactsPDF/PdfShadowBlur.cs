@@ -93,7 +93,7 @@ internal sealed class PdfShadowBlur
         var width = box.Width + 2 * shadow.Spread;
         var height = box.Height + 2 * shadow.Spread;
         return width > 0 && height > 0 ? new ShadowBlurKey(width, height, shadow.Blur, new Rgb(shadow.Color.R, shadow.Color.G, shadow.Color.B),
-            PdfRoundedBox.Radii(box).Grow(shadow.Spread).Fit(width, height)) : null;
+            PdfRoundedBox.Radii(box).Grow(shadow.Spread, box.Width, box.Height)) : null;
     }
 
     // Three passes of a box this wide; an even width takes one pass a pixel wider to stay centred.

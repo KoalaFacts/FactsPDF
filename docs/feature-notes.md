@@ -636,8 +636,10 @@ keep their round dots. See
 captions, lists, list items and inline boxes as well as report panels. The border of a rounded box may have
 sides of different widths, colours and styles, missing sides, and any style, `dashed` and `dotted`
 included. The [corner-longhand report](../examples/report-corner-longhands.html) shows the four longhands.
-Still failing: a percentage radius on a box that spans pages (`FPDF1302`), and a radius together with
-`outline`, or on images, form controls and rules (`FPDF1201`). See
+As in Chrome, an inner radius longer than the inside of the box is not shrunk: the curve ends on the opposite
+side. Still failing: a percentage radius on a box that spans pages, and a dashed or dotted border on such a
+long inner radius (`FPDF1302`); a radius together with `outline`, with `overflow:hidden` or `clip` on a table
+or cell, or on images, form controls and rules (`FPDF1201`). See
 [the contract](css-stylesheets.md#current-source-rounded-business-report-cards-2026-11-01) and
 `RoundedBorderTests.cs`.
 

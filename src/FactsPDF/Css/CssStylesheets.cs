@@ -2852,6 +2852,11 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 "Rectangular report outlines cannot be combined with rounded corners.",
                 winners[(int)CssProperty.OutlineStyle]?.Declaration.Offset ?? elementOffset);
+        // Chrome cuts the content of a table or cell to its rounded padding edge; here a table does not clip and a cell clips square.
+        if (subject is "table" or "td" or "th" && box.HasRoundedCorners && box.OverflowX is (OverflowKind.Hidden or OverflowKind.Clip))
+            throw new FactsPdfException("FPDF1201",
+                "overflow:hidden and overflow:clip on a table or cell with rounded corners are not supported.",
+                winners[(int)CssProperty.OverflowX]?.Declaration.Offset ?? elementOffset);
         CssBoxValues.Metrics = null;
         if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,

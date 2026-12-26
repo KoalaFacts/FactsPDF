@@ -321,7 +321,7 @@ internal static class PdfPaintSerializer
             left += s.BorderLeft.EffectiveWidth; top += s.BorderTop.EffectiveWidth;
             width -= s.BorderLeft.EffectiveWidth + s.BorderRight.EffectiveWidth;
             height -= s.BorderTop.EffectiveWidth + s.BorderBottom.EffectiveWidth;
-            if (width <= 0 || height <= 0) return;
+            if (width <= 0 || height <= 0 || radii.Consume(width, height)) return;
         }
         for (var i = shadows.Length - 1; i >= 0; i--)
         {
@@ -333,11 +333,11 @@ internal static class PdfPaintSerializer
             var shapeWidth = width + 2 * grow; var shapeHeight = height + 2 * grow;
             if (!double.IsFinite(shapeLeft + shapeTop + shapeWidth + shapeHeight))
                 throw new FactsPdfException("FPDF1302", "Invalid box-shadow geometry.", box.SourceOffset);
-            var shapeRadii = radii.Grow(grow).Fit(shapeWidth, shapeHeight);
+            var shapeRadii = radii.Grow(grow, width, height);
             alpha.BeginPaint(output, c);
             if (!inset)
             {
-                if (shapeWidth <= 0 || shapeHeight <= 0) { output.Append("Q\n"); continue; }
+                if (shapeWidth <= 0 || shapeHeight <= 0 || shapeRadii.Consume(shapeWidth, shapeHeight)) { output.Append("Q\n"); continue; }
                 // Clip to the outside of the border box (even-odd), then fill the shadow rectangle.
                 // Like Chrome, a blurred shadow is not cut out under an opaque background, which hides it:
                 // the cut and the background are antialiased separately and would leave a light seam.

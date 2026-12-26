@@ -9,7 +9,8 @@ namespace FactsPDF;
 /// <remarks>
 /// <para>
 /// The radii are fitted to the border box, and every inner edge has the radii of the border edge less its
-/// distance from it on each axis, so unequal border widths give elliptical inner corners. Sides of one
+/// distance from it on each axis, so unequal border widths give elliptical inner corners; a radius longer
+/// than the inner side is not scaled, and its curve ends on the opposite side. Sides of one
 /// style and colour paint as whole rings (<see cref="BorderBands.OneRing"/>). Otherwise each side paints
 /// the part of the ring inside its own polygon: from the outer corner through the inner corner to the
 /// chord of the inner corner's curve (Blink's <c>ClipBorderSidePolygon</c>), which is a square end where
@@ -37,7 +38,7 @@ internal static class PdfRoundedBox
     // A rounded rectangle in PDF coordinates: Lower is its bottom edge.
     private readonly record struct Shape(double Left, double Lower, double Width, double Height, CornerRadii Radii)
     {
-        internal bool IsEmpty => Width <= 0 || Height <= 0;
+        internal bool IsEmpty => Width <= 0 || Height <= 0 || Radii.Consume(Width, Height);
         internal double Right => Left + Width;
         internal double Upper => Lower + Height;
 
@@ -46,7 +47,7 @@ internal static class PdfRoundedBox
             var width = Width - by.Left - by.Right;
             var height = Height - by.Top - by.Bottom;
             return new(Left + by.Left, Lower + by.Bottom, width, height,
-                Radii.Inset(by.Left, by.Top, by.Right, by.Bottom).Fit(width, height));
+                Radii.Inset(by.Left, by.Top, by.Right, by.Bottom));
         }
     }
 
@@ -122,7 +123,7 @@ internal static class PdfRoundedBox
             Ring(output, outer, default, widths);
             output.Append("W* n ");
             if (polygon is not null) Clip(output, polygon);
-            Dashes(output, outer, widths, edge.Pattern, width);
+            Dashes(output, outer, widths, edge.Pattern, width, box.SourceOffset);
             output.Append("S Q\n");
             Check(output, maxOutputBytes, "PDF rounded border exceeds MaxOutputBytes.", box);
             return;
@@ -204,11 +205,14 @@ internal static class PdfRoundedBox
 
     // The path midway through the border and its dash pattern. Chrome insets the path by half of each
     // side's width in whole pixels.
-    private static void Dashes(StringBuilder output, Shape outer, Insets widths, BorderPattern pattern, double width)
+    private static void Dashes(StringBuilder output, Shape outer, Insets widths, BorderPattern pattern, double width, int offset)
     {
         static double Middle(double side) => Math.Floor(side / PointsPerPixel / 2 + Tolerance) * PointsPerPixel;
         var middle = outer.Inside(new(Middle(widths.Top), Middle(widths.Right), Middle(widths.Bottom), Middle(widths.Left)));
         if (middle.IsEmpty) middle = outer;
+        if (middle.Radii.Exceed(middle.Width, middle.Height))
+            throw new FactsPdfException("FPDF1302",
+                "A dashed or dotted border whose corner radius is longer than the inside of the box is not supported.", offset);
         var pixels = width / PointsPerPixel;
         var round = pattern == BorderPattern.Dotted && pixels > 3 + Tolerance;
         var (dash, gap) = pattern == BorderPattern.Dotted ? (width, width) : pixels >= 3 - Tolerance ? (2 * width, width) : (3 * width, 2 * width);
@@ -260,16 +264,66 @@ internal static class PdfRoundedBox
             : Arc(radiusX, radiusY, from, (from + to) / 2, tolerance) + Arc(radiusX, radiusY, (from + to) / 2, to, tolerance);
     }
 
+    // A shape with a radius longer than its side, clockwise from the end of its top-left corner. A curve that
+    // ends on the opposite side goes past the adjacent corner, which is square and left out.
+    private static void CutPath(StringBuilder output, Shape shape)
+    {
+        var r = shape.Radii;
+        CornerArc Arc(double radiusX, double radiusY) => new(radiusX, radiusY, shape.Width, shape.Height);
+        // Each corner clockwise from the top left, with the directions of its sides into the shape.
+        (CornerArc Arc, Point Corner, int X, int Y)[] corners =
+        [
+            (Arc(r.TopLeftX, r.TopLeftY), new(shape.Left, shape.Upper), 1, -1),
+            (Arc(r.TopRightX, r.TopRightY), new(shape.Right, shape.Upper), -1, -1),
+            (Arc(r.BottomRightX, r.BottomRightY), new(shape.Right, shape.Lower), -1, 1),
+            (Arc(r.BottomLeftX, r.BottomLeftY), new(shape.Left, shape.Lower), 1, 1),
+        ];
+        var started = false;
+        void Append(double x, double y) => output.AppendInvariant(x, Number).Append(' ').AppendInvariant(y, Number).Append(' ');
+        void Line(double x, double y) { Append(x, y); output.Append(started ? "l " : "m "); started = true; }
+        for (var i = 1; i <= 4; i++)
+        {
+            var (arc, corner, x, y) = corners[i % 4];
+            // The top-left and bottom-right curves run from their vertical side to their horizontal one.
+            var forward = i % 2 == 0;
+            if (arc.IsSquare)
+            {
+                CornerArc before = corners[i - 1].Arc, after = corners[(i + 1) % 4].Arc;
+                if (forward ? before.CutsStart || after.CutsEnd : before.CutsEnd || after.CutsStart) continue;
+                Line(corner.X, corner.Y);
+                continue;
+            }
+            var (first, second) = arc.Controls();
+            var (start, end) = (arc.At(arc.Start), arc.At(arc.End));
+            if (!forward) (start, first, second, end) = (end, second, first, start);
+            Line(corner.X + x * start.X, corner.Y + y * start.Y);
+            Append(corner.X + x * first.X, corner.Y + y * first.Y);
+            Append(corner.X + x * second.X, corner.Y + y * second.Y);
+            Append(corner.X + x * end.X, corner.Y + y * end.Y);
+            output.Append("c ");
+        }
+        output.Append("h ");
+    }
+
     private static void Path(StringBuilder output, Shape shape) =>
         Path(output, shape.Left, shape.Lower, shape.Width, shape.Height, shape.Radii);
 
     // The control point distance of a cubic Bezier quarter ellipse.
     private const double Kappa = 0.5522847498307936;
 
-    /// <summary>Appends a closed rounded rectangle in PDF (bottom-origin) coordinates, anticlockwise from its bottom edge.</summary>
+    /// <summary>
+    /// Appends a closed rounded rectangle in PDF (bottom-origin) coordinates, anticlockwise from its bottom edge
+    /// (clockwise when a radius is longer than its side), or nothing when its corners leave nothing of it.
+    /// </summary>
     internal static void Path(StringBuilder output, double x, double y, double width, double height, CornerRadii radii)
     {
         const double k = Kappa;
+        if (radii.Exceed(width, height))
+        {
+            var cut = new Shape(x, y, width, height, radii);
+            if (!cut.IsEmpty) CutPath(output, cut);
+            return;
+        }
         var (tlx, tly, trx, tr, brx, bry, blx, bly) = radii;
         var right = x + width;
         var upper = y + height;

@@ -158,6 +158,40 @@ public sealed class RoundedBorderTests
         Assert.That(Failure($"<div style='background:#abc;border-radius:10%'>{lines}</div>"), Is.EqualTo("FPDF1302"));
     }
 
+    [Test]
+    public void AnInnerRadiusLongerThanItsSideEndsOnTheOppositeOne()
+    {
+        // The border box is 75pt square with one 75pt corner, so the 45pt padding box is cut by the ellipse of
+        // radius 60pt about (95, 145): Chrome keeps that radius instead of shrinking it to 45pt.
+        var paint = Paint("<div style='width:60px;height:60px;border:20px solid transparent;border-radius:100px 0 0 0;background:#abc;background-clip:padding-box'></div>");
+        // The curve crosses the bottom edge at 95 - sqrt(60^2 - 15^2) and the right edge at 145 plus the same root.
+        Assert.That(paint, Does.Contain("80 160 m 36.905 160 l "));
+        Assert.That(paint, Does.Contain(" 80 203.095 c h f"));
+        Assert.That(Count(paint, " l "), Is.EqualTo(1), "only the square corner between the ends of the curve");
+    }
+
+    [Test]
+    public void ACornerThatReachesPastTheBoxInsideTheBorderHidesItsBackground()
+    {
+        var paint = Paint("<div style='width:10pt;height:10pt;border:40pt solid red;border-radius:90pt 0 0 0;background:#abc'></div>");
+        Assert.That(Count(paint, " c "), Is.EqualTo(2), "the background and the border fill the same outer edge");
+        Assert.That(paint, Does.Not.Contain("f*"));
+    }
+
+    // A circle stays one however far its shadow spreads; a small radius on a larger box grows by less.
+    [TestCase(2, 1, 149, ExpectedResult = 150)]
+    [TestCase(40, 5, 30, ExpectedResult = 17.91)]
+    [TestCase(40, 0, 30, ExpectedResult = 0)]
+    public double ASpreadShadowRadiusDependsOnHowMuchOfTheBoxTheCornerCovers(double side, double radius, double spread) =>
+        Math.Round(CornerRadii.Uniform(radius).Grow(spread, side, side).TopLeftX, 2);
+
+    [Test]
+    public void ADashedBorderThickerThanItsCurveAllowsFails() =>
+        Assert.That(Failure("<div style='width:40pt;height:40pt;border:20pt dashed red;border-radius:80pt 0 0 0'></div>"), Is.EqualTo("FPDF1302"));
+
+    [TestCase("<table style='border-radius:6pt;overflow:hidden'><tr><td>A</table>")]
+    [TestCase("<table style='border-radius:6pt;overflow:clip;border-collapse:collapse'><tr><td>A</table>")]
+    [TestCase("<table><tr><td style='border-radius:6pt;overflow:hidden'>A</table>")]
     [TestCase("<hr style='border-radius:4pt'>")]
     [TestCase("<body style='border-radius:4pt'>A</body>")]
     public void BoxesThatDoNotRoundTheirCornersFail(string html) => Assert.That(Failure(html), Is.EqualTo("FPDF1201"));
