@@ -53,29 +53,36 @@ internal static class PdfRoundedBox
     internal static FactsPdfException PercentAcrossPages(int offset) => new("FPDF1302",
         "A percentage border-radius on a box that spans pages is not supported; use a length, or keep the box on one page (break-inside:avoid).", offset);
 
+    /// <summary>The used radii of a box's border edge; a continued fragment is square at the edges it does not own.</summary>
+    internal static CornerRadii Radii(PaintedBox box)
+    {
+        if (box.Style.Corners is not { } corners) return default;
+        if (corners.HasPercent && !(box.IsFirstFragment && box.IsLastFragment)) throw PercentAcrossPages(box.SourceOffset);
+        return corners.Resolve(box.Width, box.Height)
+            .Keep(!box.OmitLeftEdge, box.IsFirstFragment, !box.OmitRightEdge, box.IsLastFragment).Fit(box.Width, box.Height);
+    }
+
+    private static Shape Outer(PaintedBox box, double pageHeight) =>
+        new(box.X, pageHeight - box.Top - box.Height, box.Width, box.Height, Radii(box));
+
     // clip: the distances from the border edge to the edge the background is clipped to.
-    internal static void Append(StringBuilder output, PaintedBox box, (double Left, double Top, double Right, double Bottom) clip,
+    internal static void Background(StringBuilder output, PaintedBox box, (double Left, double Top, double Right, double Bottom) clip,
         double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha)
+    {
+        if (box.Width <= 0 || box.Height <= 0 || box.Style.BackgroundColor is not Rgb { IsInvisible: false } background) return;
+        var edge = Outer(box, pageHeight).Inside(new(clip.Top, clip.Right, clip.Bottom, clip.Left));
+        if (edge.IsEmpty) return;
+        Ink(alpha.BeginPaint(output, background), background, "rg");
+        Path(output, edge);
+        output.Append("f Q\n");
+        Check(output, maxOutputBytes, "PDF rounded background exceeds MaxOutputBytes.", box);
+    }
+
+    internal static void Border(StringBuilder output, PaintedBox box, double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha)
     {
         if (box.Width <= 0 || box.Height <= 0) return;
         var style = box.Style;
-        if (style.Corners!.HasPercent && !(box.IsFirstFragment && box.IsLastFragment)) throw PercentAcrossPages(box.SourceOffset);
-        // A continued fragment is square at the edges it does not own.
-        var outer = new Shape(box.X, pageHeight - box.Top - box.Height, box.Width, box.Height,
-            style.Corners.Resolve(box.Width, box.Height)
-                .Keep(!box.OmitLeftEdge, box.IsFirstFragment, !box.OmitRightEdge, box.IsLastFragment).Fit(box.Width, box.Height));
-        if (style.BackgroundColor is Rgb { IsInvisible: false } background)
-        {
-            var edge = outer.Inside(new(clip.Top, clip.Right, clip.Bottom, clip.Left));
-            if (!edge.IsEmpty)
-            {
-                Ink(alpha.BeginPaint(output, background), background, "rg");
-                Path(output, edge);
-                output.Append("f Q\n");
-                Check(output, maxOutputBytes, "PDF rounded background exceeds MaxOutputBytes.", box);
-            }
-        }
-
+        var outer = Outer(box, pageHeight);
         var thickness = BorderBands.Thicknesses(box.Width, box.Height, style, box.IsFirstFragment, box.IsLastFragment,
             box.OmitLeftEdge, box.OmitRightEdge);
         var widths = new Insets(thickness.Top, thickness.Right, thickness.Bottom, thickness.Left);

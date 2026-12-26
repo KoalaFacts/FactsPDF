@@ -2848,11 +2848,6 @@ internal sealed class CssStylesheets
             var caseLanguage = UnicodeCaseMapping.LanguageOf(ElementLanguage(path));
             if (caseLanguage != style.CaseLanguage) { style = style with { CaseLanguage = caseLanguage }; styleOwned = true; }
         }
-        // A shadow of a rounded box follows the corner curves grown by the spread; not drawn.
-        if (box.HasRoundedCorners && box.Effects.Shadows is not null)
-            throw new FactsPdfException("FPDF1201",
-                "box-shadow on a box with rounded corners is not supported.",
-                winners[(int)CssProperty.BoxShadow]?.Declaration.Offset ?? elementOffset);
         if (box.HasRoundedCorners && box.Outline.EffectiveWidth > 0)
             throw new FactsPdfException("FPDF1201",
                 "Rectangular report outlines cannot be combined with rounded corners.",

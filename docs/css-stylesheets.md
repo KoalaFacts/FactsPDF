@@ -1151,7 +1151,7 @@ specific longhand overrides its single corner and `!important` competes per corn
 corresponding corner from the direct parent; `initial` and `unset` reset it.
 
 Still failing: a percentage radius on a box that spans pages (`FPDF1302`, it depends on the height of the
-whole box); a radius on images, form controls, rules, `html` and `body`, and a `box-shadow` or `outline`
+whole box); a radius on images, form controls, rules, `html` and `body`, and an `outline`
 on a box with rounded corners (`FPDF1201`). Malformed and negative radii fail `FPDF1202`.
 Pinned by `RoundedBorderTests.cs`, `RoundedCornerLonghandTests.cs` and `RoundedReportPanelTests.cs`.
 This is source capability, not part of the previously retained private
@@ -2749,8 +2749,9 @@ None is inherited.
   300 dpi by a Gaussian below two pixels of deviation and by three box filters above. It is one
   one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
   size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
-  border box, as in Chrome. A blur that spills into the page margins is cut at the page area, where
-  Chrome stops printing. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
+  border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, where
+  Chrome stops printing. The shadow of a box with `border-radius` has the box's corners grown by the
+  spread; a radius smaller than the spread grows by less, and a square corner stays square. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
   against the child's own colour.
 
 These fail explicitly: any of the four on inline text, list items, table parts, images,
@@ -2759,8 +2760,7 @@ initial parent value, or any `transform-origin`), which is dropped (`FPDF1201`; 
 the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); a
 blurred inset shadow (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
 radius above 1000pt, or blurred shadows whose masks together pass 32 million samples (a mask has
-16 samples per square point, at most 8 million; `FPDF1401`); a shadow on a box with rounded corners
-(`FPDF1201`) or on a box that spans pages (`FPDF1302`); a perspective acting on a 3D rotation, whose
+16 samples per square point, at most 8 million; `FPDF1401`); a shadow on a box that spans pages (`FPDF1302`); a perspective acting on a 3D rotation, whose
 projection is not affine (`FPDF1202`); a 3D transform that turns the back face to the viewer
 (`FPDF1201`; `backface-visibility` is not modelled); a transformed box that spans pages, or whose
 transformed content leaves the sheet or passes the right edge of the page area, where Chrome would

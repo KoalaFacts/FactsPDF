@@ -35,6 +35,21 @@ internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, do
         return new(tlx, tly, trx, tr, brx, bry, blx, bly);
     }
 
+    /// <summary>The radii of the edge that lies the given distance outside this one, or inside it when negative.</summary>
+    internal CornerRadii Grow(double by)
+    {
+        if (by <= 0) return Inset(-by, -by, -by, -by);
+        // A square corner stays square, and a radius smaller than the distance grows by less, so there is no
+        // jump between the two (CSS Backgrounds 3, section 7.1.1).
+        double Radius(double radius)
+        {
+            var missing = 1 - Math.Min(1, radius / by);
+            return radius + by * (1 - missing * missing * missing);
+        }
+        return new(Radius(TopLeftX), Radius(TopLeftY), Radius(TopRightX), Radius(TopRightY),
+            Radius(BottomRightX), Radius(BottomRightY), Radius(BottomLeftX), Radius(BottomLeftY));
+    }
+
     internal static CornerRadii Uniform(double radius) => new(radius, radius, radius, radius, radius, radius, radius, radius);
 
     /// <summary>The radii of a page or line fragment, which has only the corners between two edges it kept.</summary>

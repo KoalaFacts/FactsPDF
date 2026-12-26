@@ -238,7 +238,9 @@ internal static class PdfPaintSerializer
             }
             if (s.HasRoundedCorners)
             {
-                PdfRoundedBox.Append(output, box, ClipInsets(box), pageHeight, maxOutputBytes, ref alpha);
+                PdfRoundedBox.Background(output, box, ClipInsets(box), pageHeight, maxOutputBytes, ref alpha);
+                if (shadows is not null) Shadows(output, box, shadows, inset: true, pageHeight, maxOutputBytes, ref alpha);
+                PdfRoundedBox.Border(output, box, pageHeight, maxOutputBytes, ref alpha);
                 continue;
             }
             if (s.Outline.EffectiveWidth > 0 && width > 0 && height > 0) hasOutlines = true;
@@ -298,20 +300,24 @@ internal static class PdfPaintSerializer
 
 
     private const double Unbounded = 1_000_000;
+    private const double SpillTolerance = 0.001;
 
     // box-shadow as Chrome paints it (CSS Backgrounds 3, section 7.1): an outer shadow is the border box
     // moved by the offsets and grown by the spread, painted only outside the border box, under the
     // background; an inset shadow fills the padding box outside the padding box moved by the offsets
     // and shrunk by the spread, over the background and under the border. The first layer is on top, so
     // the layers are painted last first. Each layer is one filled path inside q/Q; a blurred outer layer
-    // is one image with a soft mask instead (PdfShadowBlur), under the same clip.
+    // is one image with a soft mask instead (PdfShadowBlur), under the same clip. The corners of a rounded
+    // box's shadow are its own grown by the spread.
     private static void Shadows(StringBuilder output, PaintedBox box, BoxShadow[] shadows, bool inset,
         double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha, PdfImageWriter? images = null, PdfOptions? pageArea = null)
     {
         var s = box.Style;
         var left = box.X; var top = box.Top; var width = box.Width; var height = box.Height;
+        var radii = PdfRoundedBox.Radii(box);
         if (inset)
         {
+            radii = radii.Inset(s.BorderLeft.EffectiveWidth, s.BorderTop.EffectiveWidth, s.BorderRight.EffectiveWidth, s.BorderBottom.EffectiveWidth);
             left += s.BorderLeft.EffectiveWidth; top += s.BorderTop.EffectiveWidth;
             width -= s.BorderLeft.EffectiveWidth + s.BorderRight.EffectiveWidth;
             height -= s.BorderTop.EffectiveWidth + s.BorderBottom.EffectiveWidth;
@@ -327,6 +333,7 @@ internal static class PdfPaintSerializer
             var shapeWidth = width + 2 * grow; var shapeHeight = height + 2 * grow;
             if (!double.IsFinite(shapeLeft + shapeTop + shapeWidth + shapeHeight))
                 throw new FactsPdfException("FPDF1302", "Invalid box-shadow geometry.", box.SourceOffset);
+            var shapeRadii = radii.Grow(grow).Fit(shapeWidth, shapeHeight);
             alpha.BeginPaint(output, c);
             if (!inset)
             {
@@ -334,22 +341,24 @@ internal static class PdfPaintSerializer
                 // Clip to the outside of the border box (even-odd), then fill the shadow rectangle.
                 // Like Chrome, a blurred shadow is not cut out under an opaque background, which hides it:
                 // the cut and the background are antialiased separately and would leave a light seam.
-                var blurKey = PdfShadowBlur.KeyOf(shadow, width, height);
-                if (blurKey is null || s.BackgroundColor is not { A: >= 1 } || s.BackgroundClip != BackgroundClip.BorderBox)
+                var blurKey = PdfShadowBlur.KeyOf(shadow, box);
+                if (blurKey is null && !radii.Any || s.BackgroundColor is not { A: >= 1 } || s.BackgroundClip != BackgroundClip.BorderBox)
                 {
                     AppendRect(output, -Unbounded, -Unbounded, 2 * Unbounded, 2 * Unbounded);
-                    AppendRect(output, left, pageHeight - top - height, width, height);
+                    AppendShape(output, left, pageHeight - top - height, width, height, radii);
                     output.Append("W* n ");
+                }
+                // Chrome prints nothing in the page margins, so a shadow that spills into them is cut at the page area.
+                if (pageArea is { } o && (blurKey is not null || shapeLeft < o.MarginLeft - SpillTolerance || shapeTop < o.MarginTop - SpillTolerance
+                    || shapeLeft + shapeWidth > o.MarginLeft + o.ContentWidth + SpillTolerance
+                    || shapeTop + shapeHeight > o.MarginTop + o.ContentHeight + SpillTolerance))
+                {
+                    AppendRect(output, o.MarginLeft, o.MarginBottom, o.ContentWidth, o.ContentHeight);
+                    output.Append("W n ");
                 }
                 if (blurKey is { } key)
                 {
                     if (images is null) throw new InvalidOperationException("A blurred box-shadow needs the image writer.");
-                    // Chrome prints nothing in the page margins, so a blur that spills into them is cut at the page area.
-                    if (pageArea is { } o)
-                    {
-                        AppendRect(output, o.MarginLeft, o.MarginBottom, o.ContentWidth, o.ContentHeight);
-                        output.Append("W n ");
-                    }
                     var (name, blur) = images.Shadow(key);
                     output.AppendInvariant(blur.ImageWidth, Number).Append(" 0 0 ").AppendInvariant(blur.ImageHeight, Number).Append(' ')
                         .AppendInvariant(shapeLeft - blur.Reach, Number).Append(' ')
@@ -359,24 +368,30 @@ internal static class PdfPaintSerializer
                 else
                 {
                     output.AppendInvariant(c.R, Number).Append(' ').AppendInvariant(c.G, Number).Append(' ').AppendInvariant(c.B, Number).Append(" rg ");
-                    AppendRect(output, shapeLeft, pageHeight - shapeTop - shapeHeight, shapeWidth, shapeHeight);
+                    AppendShape(output, shapeLeft, pageHeight - shapeTop - shapeHeight, shapeWidth, shapeHeight, shapeRadii);
                     output.Append("f Q\n");
                 }
             }
             else
             {
                 // Clip to the padding box, then fill everything outside the moved, shrunk hole (even-odd).
-                AppendRect(output, left, pageHeight - top - height, width, height);
+                AppendShape(output, left, pageHeight - top - height, width, height, radii);
                 output.Append("W n ");
                 output.AppendInvariant(c.R, Number).Append(' ').AppendInvariant(c.G, Number).Append(' ').AppendInvariant(c.B, Number).Append(" rg ");
                 AppendRect(output, -Unbounded, -Unbounded, 2 * Unbounded, 2 * Unbounded);
                 if (shapeWidth > 0 && shapeHeight > 0)
-                    AppendRect(output, shapeLeft, pageHeight - shapeTop - shapeHeight, shapeWidth, shapeHeight);
+                    AppendShape(output, shapeLeft, pageHeight - shapeTop - shapeHeight, shapeWidth, shapeHeight, shapeRadii);
                 output.Append("f* Q\n");
             }
             if (output.Length > maxOutputBytes)
                 throw new FactsPdfException("FPDF1401", "PDF box-shadow content exceeds MaxOutputBytes.", box.SourceOffset);
         }
+    }
+
+    private static void AppendShape(StringBuilder output, double x, double y, double width, double height, CornerRadii radii)
+    {
+        if (radii.Any) PdfRoundedBox.Path(output, x, y, width, height, radii);
+        else AppendRect(output, x, y, width, height);
     }
 
     private static void AppendRect(StringBuilder output, double x, double y, double width, double height) =>

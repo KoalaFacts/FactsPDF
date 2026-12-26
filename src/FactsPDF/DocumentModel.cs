@@ -547,7 +547,7 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
     {
         if (style.HasRoundedCorners)
             return width > 0 && height > 0
-                ? (style.BackgroundColor.HasValue ? 1 : 0)
+                ? (style.BackgroundColor.HasValue ? 1 : 0) + (style.Effects.Shadows?.Length ?? 0)
                   + BorderBands.CountRoundedCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge)
                 : 0;
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).

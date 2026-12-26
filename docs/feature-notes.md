@@ -446,7 +446,8 @@ transparency group, so its text and background fade together; a rotated stamp or
 (`transform:rotate(-8deg)`, `scale(.8)`, any 2D function, and 3D functions flattened as Chrome
 prints them) is one `cm` about its origin; a card shadow (`box-shadow:2pt 2pt #ccc`, `inset`,
 spread, several layers) is painted exactly, and the soft shadow of a card or invoice box
-(`box-shadow:0 0 10px rgba(0,0,0,.15)`) is blurred with the kernel Chrome's own PDF uses. Like Chrome, a translucent or transformed box
+(`box-shadow:0 0 10px rgba(0,0,0,.15)`) is blurred with the kernel Chrome's own PDF uses,
+along rounded corners too. Like Chrome, a translucent or transformed box
 is a stacking context that paints after the content around it. Blurred inset shadows, effects on inline
 text, list items and table parts, effects inside flex or grid items, perspective projections and
 transformed boxes that span pages or leave the page area fail explicitly. An animation that fades
@@ -636,7 +637,7 @@ captions, lists, list items and inline boxes as well as report panels. The borde
 sides of different widths, colours and styles, missing sides, and any style, `dashed` and `dotted`
 included. The [corner-longhand report](../examples/report-corner-longhands.html) shows the four longhands.
 Still failing: a percentage radius on a box that spans pages (`FPDF1302`), and a radius together with
-`outline` or `box-shadow`, or on images, form controls and rules (`FPDF1201`). See
+`outline`, or on images, form controls and rules (`FPDF1201`). See
 [the contract](css-stylesheets.md#current-source-rounded-business-report-cards-2026-11-01) and
 `RoundedBorderTests.cs`.
 
