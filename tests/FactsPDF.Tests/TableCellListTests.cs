@@ -50,7 +50,8 @@ public sealed class TableCellListTests
     private static byte[] Pdf(string html, bool strict = true)
     {
         using var output = new MemoryStream();
-        PdfConverter.Convert(Css + html, output, Page with { Strict = strict });
+        // With a doctype: without one, non-strict mode lays tables out by Chrome's quirks rules.
+        PdfConverter.Convert("<!doctype html>" + Css + html, output, Page with { Strict = strict });
         return output.ToArray();
     }
 

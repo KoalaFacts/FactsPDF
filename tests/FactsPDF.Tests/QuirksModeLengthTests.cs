@@ -39,6 +39,29 @@ public sealed class QuirksModeLengthTests
         Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
     }
 
+    private static string Table(string bodyStyle, string cellStyle = "") =>
+        $"<html><body style='{bodyStyle}'><table><tr><td style='{cellStyle}'>AB</td><td>CD</td></tr></table></body></html>";
+
+    [Test]
+    public void ATableStartsItsTextStyleOverWithoutADoctype()
+    {
+        const string outside = "font-size:10pt;line-height:3;text-align:center";
+        Assert.That(Pdf(Table(outside)), Is.EqualTo(Pdf(Table(""))));
+        Assert.That(Pdf("<!doctype html>" + Table(outside)), Is.Not.EqualTo(Pdf("<!doctype html>" + Table(""))));
+        // A rule on the cell still applies, and so does the colour from outside.
+        Assert.That(Pdf(Table(outside, "font-size:10pt")), Is.Not.EqualTo(Pdf(Table(outside))));
+        Assert.That(Pdf(Table("color:red")), Is.Not.EqualTo(Pdf(Table(""))));
+    }
+
+    [Test]
+    public void ACellHeightIsItsBorderBoxWithoutADoctype()
+    {
+        const string cell = "height:40px;padding:5px;border:2px solid";
+        Assert.That(Pdf(Table("", cell)), Is.EqualTo(Pdf(Table("", cell + ";box-sizing:border-box"))));
+        Assert.That(Pdf("<!doctype html>" + Table("", cell)),
+            Is.Not.EqualTo(Pdf("<!doctype html>" + Table("", cell + ";box-sizing:border-box"))));
+    }
+
     [Test]
     public void AbsoluteListItemIsRefusedInsteadOfStayingInFlow()
     {

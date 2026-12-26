@@ -22,15 +22,17 @@ internal static class SvgPainter
             .AppendInvariant(placed.Width, Matrix).Append(' ').AppendInvariant(placed.Height, Matrix).Append(" re W n ");
         AppendMatrix(content, graphic.Placement(placed.X, placed.Top, placed.Width, placed.Height, options.PageHeight));
         content.Append(" cm\n");
+        // The svg's used size in user units (CSS px), which a percentage without a viewBox refers to.
+        var (width, height) = (placed.Width / 0.75, placed.Height / 0.75);
         foreach (var shape in graphic.Shapes)
         {
             if (!shape.Visible) continue;
             if (shape.SplitPaint)
             {
-                AppendShape(content, shape, shape.Fill, null, ref alpha);
-                AppendShape(content, shape, null, shape.Stroke, ref alpha);
+                AppendShape(content, shape, shape.Fill, null, ref alpha, width, height);
+                AppendShape(content, shape, null, shape.Stroke, ref alpha, width, height);
             }
-            else AppendShape(content, shape, shape.Fill, shape.Stroke, ref alpha);
+            else AppendShape(content, shape, shape.Fill, shape.Stroke, ref alpha, width, height);
             if (content.Length > options.MaxOutputBytes)
                 throw new FactsPdfException("FPDF1401", "PDF svg content exceeds MaxOutputBytes.", shape.SourceOffset);
         }
@@ -41,7 +43,8 @@ internal static class SvgPainter
 
     // One paint of a shape inside its own q/Q: clips, transform, the constant-alpha state of a
     // translucent paint (fill and stroke share one alpha byte here), colours and the path.
-    private static void AppendShape(StringBuilder content, SvgShape shape, Rgb? fill, Rgb? stroke, ref PdfAlphaStates alpha)
+    private static void AppendShape(StringBuilder content, SvgShape shape, Rgb? fill, Rgb? stroke, ref PdfAlphaStates alpha,
+        double viewportWidth, double viewportHeight)
     {
         content.Append('q');
         foreach (var (clip, toRoot) in shape.ResolvedClips)
@@ -68,7 +71,7 @@ internal static class SvgPainter
             if (shape.LineJoin != 0) content.Append(' ').Append(shape.LineJoin).Append(" j");
             content.Append(' ').AppendInvariant(shape.MiterLimit, Coordinate).Append(" M");
         }
-        AppendPath(content, shape.Path, SvgMatrix.Identity);
+        AppendPath(content, shape.SizedPath?.Invoke(viewportWidth, viewportHeight) ?? shape.Path, SvgMatrix.Identity);
         var evenOdd = shape.FillRule == SvgFillRule.EvenOdd;
         content.Append(fill is null ? " S" : stroke is null ? evenOdd ? " f*" : " f" : evenOdd ? " B*" : " B");
         content.Append(" Q\n");

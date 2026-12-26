@@ -132,15 +132,17 @@ public sealed class TableLayoutTests
     }
 
     [Test]
-    public void EntireTableMovesOnceAndExactEmptyPageFitSucceeds()
+    public void TableSplitsBetweenRowsAfterContentAndExactEmptyPageFitSucceeds()
     {
         var options = new PdfOptions { Tagged = false, PageHeight = 120.5, Margin = 10 };
+        // 20pt of text, then a header and a row of 27.5pt each and a row of 45.5pt on a 100.5pt page: the
+        // last row does not fit and follows the repeated header on the next page.
         var pages = NLayout("<p style='margin-top:0;margin-bottom:0;font-size:10pt;line-height:2'>BEFORE</p>" + Fixture("points"), options);
         Assert.That(pages, Has.Count.EqualTo(2));
-        Assert.That(pages[0].Runs.Select(r => r.Text), Is.EqualTo(new[] { "BEFORE" }));
-        Assert.That(pages[0].PaintBoxes, Is.Empty);
+        Assert.That(pages[0].Runs[0].Text, Is.EqualTo("BEFORE"));
+        Assert.That(pages[0].PaintBoxes.Select(b => b.Top).Distinct(), Is.EqualTo(new double[] { 30, 57.5 }));
         Assert.That(pages[1].PaintBoxes.Select(b => b.Top).Min(), Is.EqualTo(10));
-        Assert.That(pages[1].PaintBoxes.Select(b => b.Top + b.Height).Max(), Is.EqualTo(110.5));
+        Assert.That(pages[1].PaintBoxes.Select(b => b.Top + b.Height).Max(), Is.EqualTo(83));
         Assert.That(NLayout(Fixture("points"), options), Has.Count.EqualTo(1));
         Assert.That(NLayout(Fixture("points"), options with { PageHeight = 120.49 }), Has.Count.EqualTo(2));
     }

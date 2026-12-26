@@ -82,15 +82,17 @@ A cell's covered column tracks include its horizontal padding and borders. Cell 
 
 Cells wrap with the same font metrics and word/CJK break rules as paragraphs. The tallest wrapped cell plus its vertical decorations determines the row height. Every cell paints to that height, with shorter text at the top. Empty or whitespace-only cells have zero text-line height plus their decorations; `br` creates the existing explicit line box. Adjacent borders remain distinct strokes, separated by the [border-spacing](#border-spacing-and-empty-cells).
 
-A short table (its complete height including decorations fits an empty usable page) moves intact to the next page if it cannot fit the remaining space. Required leading ancestor decoration must still fit with it, as in E1.
+A table that does not fit the rest of its page is split between rows, as Chrome prints it: the rows that fit stay on the page and the others follow on the next one, with the header repeated. This holds for a short table too (one whose complete height would fit an empty page). Two short tables still move intact: one with `break-inside:avoid`, and one with a caption below it. A table that is the first thing on its page stays where it is.
 
-Only a table taller than the usable page height enters multi-page pagination. It uses remaining page space when the header and body content fit; otherwise both move to the next page. Each continuation repeats every row of the header group with identical columns, text, styles and complete header-cell borders. Body content stays in source order exactly once. Rows that fit a fresh fragment with the header, the repeated footer and required decoration move as a whole; only otherwise unplaceable body rows split as described below. Without `thead`, only body content is placed.
+In a `border-collapse:collapse` table the grid line where the table is split belongs to both fragments. Chrome gives each fragment half of the line in whole CSS pixels and the odd pixel to both, so a 1px line is drawn whole at the end of one page and again at the start of the next, and a 2px line is drawn 1px on each. Lines of 3px and more are not yet placed as Chrome places them.
+
+A split table uses remaining page space when the header and body content fit; otherwise both move to the next page. Each continuation repeats every row of the header group with identical columns, text, styles and complete header-cell borders. Body content stays in source order exactly once. Rows that fit a fresh fragment with the header, the repeated footer and required decoration move as a whole; only otherwise unplaceable body rows split as described below. Without `thead`, only body content is placed.
 
 As in Chrome's print, the footer group (the first `tfoot`) closes every fragment of such a table: its rows follow the fragment's last body row, and on the last fragment they come before the table's bottom spacing, padding and border (chrome-ref c12 `long-thead-tfoot`, `long-tfoot-only`, `long-tfoot-2rows`). Chrome stops repeating the header and footer when they take more than a quarter of the page; FactsPDF then places the footer once after the last body row (`long-tfoot-big`), and so does `tfoot{display:table-row-group}`. A repeated footer in a `border-collapse:collapse` table fails `FPDF1302`, since the collapsed grid lines under every fragment's last row are not modelled; give the `tfoot` `display:table-row-group` to place it once. A table that fits a page places its footer rows once, after the body rows.
 
 The table's own background and side borders continue across page fragments; top padding/border occurs only on the first fragment and bottom padding/border only on the last, matching existing sliced block decoration. A continuing table fragment extends its background/side borders to the usable page bottom. Whole rows retain complete cell borders; continued rows use sliced cell borders. Ancestor decoration and following content use the existing block pagination rules.
 
-A header, atomic line/image or required leading/terminal decoration that cannot fit its fresh fragment fails `FPDF1302` before destination output. A complete short table still stays indivisible even when ancestor leading padding makes it impossible to place. General keep-together and page furniture are separate features.
+A header, atomic line/image or required leading/terminal decoration that cannot fit its fresh fragment fails `FPDF1302` before destination output. A short table that moves intact stays indivisible even when ancestor leading padding makes it impossible to place. General keep-together and page furniture are separate features.
 
 ## Automatic column widths
 
@@ -285,8 +287,7 @@ or vertical centering. The tallest decorated image or text cell determines the
 row height, with all cell contents aligned at the top.
 
 Cell backgrounds paint below the image's own background/borders and pixels.
-Transparent pixels reveal that background. Short tables move intact as before;
-long tables repeat an image-only header cell and its decorations on each page.
+Transparent pixels reveal that background. Split tables repeat an image-only header cell and its decorations on each page.
 Repeated placements share one PDF image and optional mask, while every draw and
 decoration is charged against the display-command limit. An image-only `th`
 needs no bold font until it actually contains text.

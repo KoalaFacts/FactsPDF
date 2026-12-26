@@ -167,7 +167,7 @@ public sealed class TableFlexGridItemTests
     [Test]
     public void AFlexTableRendersTheSameBytesInNonStrictMode()
     {
-        var html = Css + $"<div style='{Start}'><div>L</div><table>{Cells}</table></div>";
+        var html = "<!doctype html>" + Css + $"<div style='{Start}'><div>L</div><table>{Cells}</table></div>";
         using var strict = new MemoryStream();
         using var lenient = new MemoryStream();
         PdfConverter.Convert(html, strict, Page);

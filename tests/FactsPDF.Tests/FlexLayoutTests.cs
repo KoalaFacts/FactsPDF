@@ -274,6 +274,26 @@ public sealed class FlexLayoutTests
     }
 
     [Test]
+    public void AnImageItemTakesItsMargins()
+    {
+        var options = Page with
+        {
+            PageWidth = 400,
+            Images = new Dictionary<string, PdfImage> { ["chart"] = PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420")) }
+        };
+        string Row(string margin) => $"<div style='display:flex;align-items:flex-start'><img src='chart' style='width:60pt;{margin}'><div>A</div></div><div>B</div>";
+        var plain = Layout(Row(""), options)[0];
+        var moved = Layout(Row("margin:4pt 10pt 6pt 5pt"), options)[0];
+        Assert.That(moved.Images.Single().X, Is.EqualTo(plain.Images.Single().X + 5).Within(1e-9));
+        Assert.That(moved.Images.Single().Top, Is.EqualTo(plain.Images.Single().Top + 4).Within(1e-9));
+        Assert.That(Run([moved], "A").X, Is.EqualTo(Run([plain], "A").X + 15).Within(1e-9));
+        // The line is as tall as the image with its vertical margins, so the next block moves down by both.
+        Assert.That(Run([plain], "B").Baseline - Run([moved], "B").Baseline, Is.EqualTo(10).Within(1e-9));
+        var pushed = Layout(Row("margin-left:auto"), options)[0];
+        Assert.That(pushed.Images.Single().X, Is.EqualTo(400 - 20 - 7.2 - 60).Within(1e-9));
+    }
+
+    [Test]
     public void ARowOfShortItemsMovesWholeToTheNextPage()
     {
         var pages = Layout("<div style='height:440pt'></div><div style='display:flex'><div>A<br>A</div><div>B</div></div>");

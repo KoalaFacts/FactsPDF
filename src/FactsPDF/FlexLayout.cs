@@ -781,8 +781,19 @@ internal static partial class FlexLayout
                 return new Item { Child = paragraph, SourceOffset = paragraph.SourceOffset, Box = BoxStyle.Initial };
             case ImageNode image:
             {
-                var item = new Item { Child = image, SourceOffset = image.SourceOffset, Box = image.BoxStyle };
-                return item;
+                var box = image.BoxStyle;
+                if (box.MarginTop.IsPercent || box.MarginBottom.IsPercent)
+                    throw new FactsPdfException("FPDF1201",
+                        "Percentage vertical margins are not supported on flex items.", image.SourceOffset);
+                return new Item
+                {
+                    Child = image, SourceOffset = image.SourceOffset, Box = box,
+                    AutoLeft = box.MarginLeftAuto, AutoRight = box.MarginRightAuto,
+                    MarginLeft = box.MarginLeftAuto ? 0 : Checked(box.MarginLeft.Resolve(width), image.SourceOffset),
+                    MarginRight = box.MarginRightAuto ? 0 : Checked(box.MarginRight.Resolve(width), image.SourceOffset),
+                    MarginTop = Checked(box.MarginTop.Value, image.SourceOffset),
+                    MarginBottom = Checked(box.MarginBottom.Value, image.SourceOffset),
+                };
             }
             case BlockNode node:
             {
@@ -983,9 +994,9 @@ internal static partial class FlexLayout
                 : item.LayoutWidth * image.RatioHeight / image.RatioWidth;
             if (item.ImageWidth <= 0 || item.ImageHeight <= 0)
                 throw new FactsPdfException("FPDF1302", "A flex item image needs a positive width and height.", image.SourceOffset);
-            item.OuterHeight = item.ImageHeight + verticalEdges;
             // An image has no baseline: synthesize it from the bottom of its border box.
-            item.Baseline = item.LastBaseline = item.OuterHeight;
+            item.Baseline = item.LastBaseline = item.MarginTop + item.ImageHeight + verticalEdges;
+            item.OuterHeight = item.Baseline + item.MarginBottom;
             return;
         }
         var outerWidth = item.OuterCross;
@@ -1237,10 +1248,13 @@ internal static partial class FlexLayout
                     var style = image.BoxStyle;
                     var percent = style.Width is { IsPercent: true } || style.MaxWidth is { IsPercent: true }
                         || style.MinWidth is { IsPercent: true };
+                    // Margins exist on a replaced flex item only; elsewhere they are zero.
+                    var margins = (style.MarginLeftAuto || style.MarginLeft.IsPercent ? 0 : style.MarginLeft.Value)
+                        + (style.MarginRightAuto || style.MarginRight.IsPercent ? 0 : style.MarginRight.Value);
                     if (!percent)
                     {
                         var geometry = ImageLayout.Resolve(image, 14_400);
-                        return (geometry.OuterWidth, geometry.OuterWidth);
+                        return (geometry.OuterWidth + margins, geometry.OuterWidth + margins);
                     }
                     var edges = style.PaddingLeft.Value * (style.PaddingLeft.IsPercent ? 0 : 1)
                         + style.PaddingRight.Value * (style.PaddingRight.IsPercent ? 0 : 1)
@@ -1249,7 +1263,7 @@ internal static partial class FlexLayout
                     // A percentage width or max-width makes a replaced box compressible: its
                     // min-content contribution is zero.
                     var compressible = style.Width is { IsPercent: true } || style.MaxWidth is { IsPercent: true };
-                    return (compressible ? 0 : natural, natural);
+                    return ((compressible ? 0 : natural) + margins, natural + margins);
                 }
                 case BlockNode node:
                 {
