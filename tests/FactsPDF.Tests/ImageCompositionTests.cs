@@ -32,11 +32,12 @@ public sealed class ImageCompositionTests
         var pages = Layout(Flat + "<ol><li>A</li></ol>" + Image + "<ol><li>B</li></ol>", Options(embedded));
         Assert.That(pages, Has.Count.EqualTo(2));
         Assert.That(pages[0].Runs.Select(r => r.Text), Is.EqualTo(new[] { "1.", "A" }));
-        Assert.That(pages[0].Images.Single().Top, Is.EqualTo(30));
+        // A line of an embedded font is whole layout units (1/64px) high.
+        Assert.That(pages[0].Images.Single().Top, Is.EqualTo(embedded ? 29.9921875 : 30));
         Assert.That(pages[0].Images.Single().Height, Is.EqualTo(60));
         Assert.That(pages[1].Images, Is.Empty);
         Assert.That(pages[1].Runs.Select(r => r.Text), Is.EqualTo(new[] { "1.", "B" }));
-        Assert.That(pages[1].Runs.Select(r => r.Baseline), Is.All.EqualTo(77).Within(0.000001));
+        Assert.That(pages[1].Runs.Select(r => r.Baseline), Is.All.EqualTo(embedded ? 77.25 : 77).Within(0.000001));
     }
 
     [TestCase(false)]
@@ -49,11 +50,11 @@ public sealed class ImageCompositionTests
         Assert.That(pages[0].Images, Is.Empty);
         Assert.That(pages[1].Images.Single().Top, Is.EqualTo(10));
         Assert.That(pages[1].Runs.Single().Text, Is.EqualTo("A"));
-        Assert.That(pages[1].Runs.Single().Baseline, Is.EqualTo(17).Within(0.000001));
+        Assert.That(pages[1].Runs.Single().Baseline, Is.EqualTo(embedded ? 17.25 : 17).Within(0.000001));
         // C13 symbol geometry (ListLayout): ascent round(0.8 * 10pt * 4/3) = 11px, two thirds 7px, side
         // (7 + 1) / 2 = 4px = 3pt (radius 1.5pt), top 3 * (11 - 7) / 2 = 6px, so the square's top is 5px =
-        // 3.75pt above the baseline and its centre 17 + 3.75 - 1.5 = 19.25.
-        Assert.That(pages[1].Discs.Single().Y, Is.EqualTo(19.25).Within(0.000001));
+        // 3.75pt above the baseline and its centre 2.25pt above the baseline.
+        Assert.That(pages[1].Discs.Single().Y, Is.EqualTo(embedded ? 19.5 : 19.25).Within(0.000001));
     }
 
     [Test]
@@ -81,13 +82,13 @@ public sealed class ImageCompositionTests
             + "<ol><li>A</li><li>B</li></ol>" + Image
             + "<ol><li>A<ul><li>B</li></ul></li></ol></section>", options);
         Assert.That(pages, Has.Count.EqualTo(2));
-        Assert.That(pages[0].Images.Single().Top, Is.EqualTo(54.75));
+        Assert.That(pages[0].Images.Single().Top, Is.EqualTo(embedded ? 54.734375 : 54.75));
         Assert.That(pages[0].Images.Single().X, Is.EqualTo(14.75));
         Assert.That(pages[1].Runs.Select(r => r.Text), Is.EqualTo(new[] { "1.", "A", "B" }));
         Assert.That(pages[1].Discs, Has.Count.EqualTo(1));
         var first = pages[0].PaintBoxes.Single(); var last = pages[1].PaintBoxes.Single();
         Assert.That((first.Top, first.Height, first.IsFirstFragment, first.IsLastFragment), Is.EqualTo((10d, 110d, true, false)));
-        Assert.That((last.Top, last.Height, last.IsFirstFragment, last.IsLastFragment), Is.EqualTo((10d, 44.75d, false, true)));
+        Assert.That((last.Top, last.Height, last.IsFirstFragment, last.IsLastFragment), Is.EqualTo((10d, embedded ? 44.734375 : 44.75, false, true)));
     }
 
     [TestCase(false)]

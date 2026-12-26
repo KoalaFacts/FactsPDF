@@ -116,6 +116,6 @@ public sealed class PageObjectAllocationTests
         "10 0 obj\n<< /Type /Annot /Subtype /Link /Rect [10 276.56 24.4 289.16] /Border [0 0 0] /A << /S /URI /URI <68747470733A2F2F6578616D706C652E636F6D2F613F783D3126793D283229> >> >>\nendobj\n"
         + "11 0 obj\n<< /Type /Annot /Subtype /Link /Rect [13.1415 281.824 21.9015 289.489] /Border [0 0 0] /A << /S /URI /URI <6D61696C746F3A612E622B63406578616D706C652E636F6D> >> >>\nendobj\n";
     private const string ExpectedEmbeddedLinks =
-        "15 0 obj\n<< /Type /Annot /Subtype /Link /Rect [10 276.56 24.4 289.16] /Border [0 0 0] /A << /S /URI /URI <68747470733A2F2F6578616D706C652E636F6D2F613F783D3126793D283229> >> >>\nendobj\n"
-        + "16 0 obj\n<< /Type /Annot /Subtype /Link /Rect [13.1415 281.824 21.9015 289.489] /Border [0 0 0] /A << /S /URI /URI <6D61696C746F3A612E622B63406578616D706C652E636F6D> >> >>\nendobj\n";
+        "15 0 obj\n<< /Type /Annot /Subtype /Link /Rect [10 277.11 24.4 289.71] /Border [0 0 0] /A << /S /URI /URI <68747470733A2F2F6578616D706C652E636F6D2F613F783D3126793D283229> >> >>\nendobj\n"
+        + "16 0 obj\n<< /Type /Annot /Subtype /Link /Rect [13.1415 282.644 21.9015 290.309] /Border [0 0 0] /A << /S /URI /URI <6D61696C746F3A612E622B63406578616D706C652E636F6D> >> >>\nendobj\n";
 }

@@ -408,12 +408,18 @@ internal record PlacedText(string Text, double X, double Baseline, TextStyle Sty
     // its first glyph, RunOwner.Unowned, RunOwner.Artifact (page furniture) or a list marker (RunOwner.Marker).
     // Only OwnedText and LocatedText store it, so an untagged plain run stays 64 bytes.
     internal virtual int Owner => RunOwner.Unowned;
+    // Settable for LineSnapping, which moves the finished runs of a page in place.
+    public double Baseline { get; set; } = Baseline;
+    // The part of the distance from the line box's top down to the baseline that is not whole CSS pixels
+    // (LineSnapping): zero for most lines, so a plain run does not store it.
+    internal virtual float LineFraction => 0;
 }
 // A run of a tagged document: the owner packs into the padding a plain run's object has no use for.
 internal sealed record OwnedText(string Text, double X, double Baseline, TextStyle Style, PdfFont? Font, double Width,
-    int OwnerValue) : PlacedText(Text, X, Baseline, Style, Font, Width)
+    int OwnerValue, float Fraction = 0) : PlacedText(Text, X, Baseline, Style, Font, Width)
 {
     internal override int Owner => OwnerValue;
+    internal override float LineFraction => Fraction;
 }
 
 // How a placed run names the element that owns it. Non-negative values are element start offsets.
@@ -428,10 +434,11 @@ internal static class RunOwner
 // A decorated or linked run keeps its paragraph's source offset for the paint-stage
 // failures only such runs can raise; `with` copies keep the derived type and offset.
 internal sealed record LocatedText(string Text, double X, double Baseline, TextStyle Style, PdfFont? Font, double Width,
-    int Offset, int OwnerValue = RunOwner.Unowned) : PlacedText(Text, X, Baseline, Style, Font, Width)
+    int Offset, int OwnerValue = RunOwner.Unowned, float Fraction = 0) : PlacedText(Text, X, Baseline, Style, Font, Width)
 {
     internal override int SourceOffset => Offset;
     internal override int Owner => OwnerValue;
+    internal override float LineFraction => Fraction;
 }
 // SourceOffset is the list item's; it packs beside Kind, so a disc stays 56 bytes.
 internal sealed record PlacedDisc(double X, double Y, double Radius, Rgb Color, ListMarkerKind Kind = ListMarkerKind.Disc,

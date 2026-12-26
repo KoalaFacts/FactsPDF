@@ -49,7 +49,7 @@ public sealed class CssLineBoxMetricsTests
             Assert.That(runs, Has.Length.EqualTo(2));
             return runs[0].Baseline - runs[1].Baseline;
         }
-        Assert.That(Gap(quirksOptions), Is.EqualTo(10).Within(0.0001));
+        Assert.That(Gap(quirksOptions), Is.EqualTo(9.99609375).Within(0.0001)); // 13.33px in whole 1/64px
         Assert.That(Gap(standardsOptions), Is.GreaterThan(10));
         // The public conversion path enables quirks only in browser-recovery mode for a document
         // without a doctype; strict mode stays standards.
@@ -129,7 +129,7 @@ public sealed class CssLineBoxMetricsTests
         Assert.That(plain.Runs.Count, Is.EqualTo(2));
         Assert.That(mixed.Runs.Count, Is.EqualTo(3));
         Assert.That(mixed.Runs[2].Baseline, Is.EqualTo(plain.Runs[1].Baseline).Within(0.0001));
-        Assert.That(plain.Runs[0].Baseline - plain.Runs[1].Baseline, Is.EqualTo(15.6).Within(0.0001));
+        Assert.That(plain.Runs[0].Baseline - plain.Runs[1].Baseline, Is.EqualTo(15.59765625).Within(0.0001)); // 20.8px in whole 1/64px
     }
 
     [Test]

@@ -213,7 +213,7 @@ Box lengths (`width`, `min-`/`max-width`, `height`, padding, margins, border wid
 
 ### Text height per platform
 
-`MatchChromeOn(ChromePlatform.Windows)` or `--chrome-platform windows|macos` places text at the height Chrome gives it on that system; the default is Linux on every machine. The tables each platform reads are in [font styles](font-styles.md#text-height-per-platform).
+`MatchChromeOn(ChromePlatform.Windows)` or `--chrome-platform windows|macos` places text at the height Chrome gives it on that system; the default is Linux on every machine. The tables each platform reads are in [font styles](font-styles.md#text-height-per-platform). A `line-height` and the page position of every line round as Chrome rounds them ([user-agent stylesheet](css-stylesheets.md#user-agent-stylesheet)).
 
 ### Font size, line height and word spacing ranges as in Chrome
 

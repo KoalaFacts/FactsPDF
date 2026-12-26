@@ -193,6 +193,6 @@ public sealed class TableLayoutTests
         var cell = NLayout(Table(content, style, "background-color:red"), o).Single();
         var paragraph = NLayout($"<p style='{style};margin-top:0;margin-bottom:0'>{content}</p>", o).Single();
         Assert.That(cell.Runs, Is.EqualTo(paragraph.Runs));
-        Assert.That(cell.PaintBoxes.Single().Height, Is.EqualTo(70)); // two20pt CJK lines, then30pt mixed line
+        Assert.That(cell.PaintBoxes.Single().Height, Is.EqualTo(69.984375)); // two 20pt CJK lines, then a 30pt mixed line, in whole 1/64px
     }
 }
