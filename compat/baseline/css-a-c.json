@@ -6337,137 +6337,135 @@
       "outcome": "same"
     },
     "css.background-image/block__bg-image__linear-gradient-c02040-2040c0": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "css.background-image/block__bg-image__none": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/block__bg-image__url-sample.png": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/block__bg-image__url-sample.png-url-sample.png": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "css.background-image/block__generic__inherit": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/block__generic__initial": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/block__generic__revert": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/block__generic__revert-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/block__generic__unset": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/block__generic__var---compat-v": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background-image: url(\"sample.png\")' after var() substitution: background-image supports only none: the report renderer does not implement other values."
+      "message": "'background-image: url(\"sample.png\")' after var() substitution: url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/flex-item__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/flex-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/grid-item__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/grid-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/inherited__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/inherited__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/inline__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/list-item__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/list-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/overridden__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/overridden__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/page-break__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/page-break__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/page__bg-image": {
@@ -6484,23 +6482,23 @@
     "css.background-image/replaced__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-image/table-cell__bg-image": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background-image/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "blocked": "FPDF1202"
     },
     "css.background-origin/block__generic__inherit": {
@@ -8388,150 +8386,150 @@
     "css.background/block__bg-layer-final-bg-layer__center": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token.",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__repeat-x": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token.",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__scroll": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token.",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__url-sample.png": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__url-sample.png-url-sample.png": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background/block__generic__inherit": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/block__generic__initial": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/block__generic__revert": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/block__generic__revert-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/block__generic__unset": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/block__generic__var---compat-v": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: , url(\"sample.png\")' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: , url(\"sample.png\")' after var() substitution: Only one background layer is supported."
     },
     "css.background/flex-item__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/flex-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/grid-item__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/grid-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/inherited__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/inherited__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/inline__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/inline__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/list-item__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/list-item__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/overridden__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true,
       "blocked": "FPDF1202"
     },
     "css.background/overridden__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/page-break__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/page-break__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/page__bg-layer-final-bg-layer": {
@@ -8550,25 +8548,25 @@
     "css.background/replaced__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.background/table-cell__bg-layer-final-bg-layer": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "inert": true
     },
     "css.background/table-cell__generic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "Only one background layer is supported.",
       "blocked": "FPDF1202"
     },
     "css.baseline-shift/flex-item__bottom": {

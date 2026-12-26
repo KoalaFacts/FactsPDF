@@ -29,6 +29,8 @@ internal enum CssProperty
     BorderSpacing, CaptionSide, EmptyCells,
     // quotes (inherited): the marks q elements and open-quote/close-quote content insert.
     Quotes,
+    // The background image and what places it (CssBackgrounds).
+    BackgroundImage, BackgroundSize, BackgroundPosition, BackgroundRepeat,
     // position, the four physical box offsets (inset and the logical insets expand into them) and z-index.
     Position, InsetTop, InsetRight, InsetBottom, InsetLeft, ZIndex,
     // The animation longhands the cascade carries (CssAnimations): lists of layers, applied as a
@@ -436,6 +438,7 @@ internal static class CssDeclarations
         or CssProperty.AspectRatio or CssProperty.ClipPath or CssProperty.Page or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
         or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes
         or CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
+        || property is >= CssProperty.BackgroundImage and <= CssProperty.BackgroundRepeat
         || IsPositionProperty(property)
         || CssFlexValues.IsFlexOrGridProperty(property);
 

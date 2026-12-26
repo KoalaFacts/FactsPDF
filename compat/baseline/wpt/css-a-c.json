@@ -24,7 +24,7 @@
     "wpt/css/compositing/background-blending/background-blend-mode-gradient-image.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/compositing/isolation/blend-isolation.html": {
       "outcome": "refused",
@@ -114,7 +114,7 @@
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-paragraph-background-image.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/compositing/mix-blend-mode/mix-blend-mode-paragraph.html": {
       "outcome": "refused",
@@ -204,7 +204,7 @@
     "wpt/css/compositing/root-element-background-image-transparency-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/compositing/root-element-background-image-transparency-003.html": {
       "outcome": "refused",
@@ -214,12 +214,12 @@
     "wpt/css/compositing/root-element-background-image-transparency-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/compositing/root-element-background-margin-opacity.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/compositing/root-element-background-transparency.html": {
       "outcome": "refused",
@@ -439,13 +439,13 @@
     },
     "wpt/css/css-align/blocks/align-content-table-cell-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "A block ::before or ::after box is supported only in report panels, list items and body outside tables."
     },
     "wpt/css/css-align/blocks/align-content-table-cell-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "A block ::before or ::after box is supported only in report panels, list items and body outside tables."
     },
     "wpt/css/css-align/blocks/align-content-table-cell-004.html": {
       "outcome": "refused",
@@ -454,8 +454,8 @@
     },
     "wpt/css/css-align/blocks/align-content-table-cell-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "A block ::before or ::after box is supported only in report panels, list items and body outside tables."
     },
     "wpt/css/css-align/blocks/justify-items-anonymous.html": {
       "outcome": "same"
@@ -1187,7 +1187,7 @@
     "wpt/css/css-backgrounds/background-334.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/css-backgrounds/background-attachment-350.html": {
       "outcome": "refused",
@@ -1198,12 +1198,12 @@
     "wpt/css/css-backgrounds/background-attachment-fixed-border-radius-offset.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-attachment-fixed-inside-transform-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-attachment-local-hidden.html": {
       "outcome": "refused",
@@ -1213,12 +1213,12 @@
     "wpt/css/css-backgrounds/background-attachment-margin-root-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "Only one background layer is supported."
     },
     "wpt/css/css-backgrounds/background-attachment-margin-root-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "Only one background layer is supported."
     },
     "wpt/css/css-backgrounds/background-clip-002.html": {
       "outcome": "same"
@@ -1294,7 +1294,7 @@
     "wpt/css/css-backgrounds/background-clip-root.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip-text-and-blend-mode.html": {
       "outcome": "refused",
@@ -1329,7 +1329,7 @@
     "wpt/css/css-backgrounds/background-clip/clip-border-area-border-shape.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-clip supports border-box, padding-box and content-box; 'border-area' is not rendered."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-area-box-decoration-break.html": {
       "outcome": "refused",
@@ -1399,32 +1399,32 @@
     "wpt/css/css-backgrounds/background-clip/clip-border-area-text-non-solid.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-clip supports border-box, padding-box and content-box; 'border-area' is not rendered."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-area-text.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-box_with_position.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-box_with_radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-box_with_size.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-shape-table-part-background.html": {
       "outcome": "refused",
@@ -1434,42 +1434,42 @@
     "wpt/css/css-backgrounds/background-clip/clip-content-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-content-box_with_position.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-content-box_with_radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-content-box_with_size.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-padding-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-padding-box_with_position.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-padding-box_with_radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-padding-box_with_size.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-rounded-corner.html": {
       "outcome": "refused",
@@ -1484,7 +1484,7 @@
     "wpt/css/css-backgrounds/background-clip/clip-text-blend-mode.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-text-composited-descendant-with-bg-color.html": {
       "outcome": "refused",
@@ -1534,7 +1534,7 @@
     "wpt/css/css-backgrounds/background-clip/clip-text-multiline-background-image.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-clip/clip-text-multiline-linebreak.html": {
       "outcome": "refused",
@@ -1651,12 +1651,12 @@
     "wpt/css/css-backgrounds/background-color-border-box.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-color-clip.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-color-root-propagation-001.html": {
       "outcome": "refused",
@@ -1672,7 +1672,7 @@
     "wpt/css/css-backgrounds/background-gradient-interpolation-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background-image: linear-gradient( 90deg , yellow 30%, purple 95% )' after var() substitution: background-image supports only none: the report renderer does not implement other values."
+      "message": "'background-image: linear-gradient( 90deg in hsl, yellow 30%, purple 95% )' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-gradient-interpolation-002.html": {
       "outcome": "refused",
@@ -1692,47 +1692,47 @@
     "wpt/css/css-backgrounds/background-image-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-centered-with-border-radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/css-backgrounds/background-image-centered.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-cover-zoomed-1.html": {
       "outcome": "refused",
@@ -1742,7 +1742,7 @@
     "wpt/css/css-backgrounds/background-image-large-with-auto.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-image-no-repeat-does-not-wrap.html": {
       "outcome": "refused",
@@ -1762,27 +1762,27 @@
     "wpt/css/css-backgrounds/background-image-with-border-radius-fidelity.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-margin-root.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-backgrounds/background-margin-transformed-root.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-backgrounds/background-margin-will-change-root.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/css-backgrounds/background-multiple-layers-table-cell.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'border-box' is not supported in the background shorthand."
     },
     "wpt/css/css-backgrounds/background-origin-002.html": {
       "outcome": "refused",
@@ -1822,62 +1822,62 @@
     "wpt/css/css-backgrounds/background-origin/origin-border-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-border-box_with_position.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-border-box_with_radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-border-box_with_size.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-content-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-content-box_with_position.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-content-box_with_radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-content-box_with_size.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-padding-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-padding-box_with_position.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-padding-box_with_radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-origin/origin-padding-box_with_size.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-paint-order-001.html": {
       "outcome": "same"
@@ -1885,32 +1885,32 @@
     "wpt/css/css-backgrounds/background-position-calc-minmax-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-position-negative-percentage-comparison-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-position-negative-percentage-comparison.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-position-subpixel-at-border.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-position-three-four-values.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-position/background-position-bottom-right-repeat-round.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-backgrounds/background-position/background-position-right-in-body.html": {
       "outcome": "refused",
@@ -1920,122 +1920,122 @@
     "wpt/css/css-backgrounds/background-position/subpixel-position-center.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-1a.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-1b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-1c.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-1d.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-1e.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-3.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-round-4.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-10.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-1a.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-1b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-1c.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-3.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-4.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-5.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-6.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-7.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-8.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-9.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat-space-padding-box.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-repeat/background-repeat-no-repeat.xht": {
       "outcome": "refused",
@@ -2070,7 +2070,7 @@
     "wpt/css/css-backgrounds/background-repeat/gradient-repeat-spaced-with-borders.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-rounded-image-clip-001.html": {
       "outcome": "refused",
@@ -2080,219 +2080,219 @@
     "wpt/css/css-backgrounds/background-rounded-image-clip-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'padding-box' is not supported in the background shorthand."
     },
     "wpt/css/css-backgrounds/background-size-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "background-image supports only none and one linear-gradient().",
       "inert": true
     },
     "wpt/css/css-backgrounds/background-size-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "background-image supports only none and one linear-gradient().",
       "inert": true
     },
     "wpt/css/css-backgrounds/background-size-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-014.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-015.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-016.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-017.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-018.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-019.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-020.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-021.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-022.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-023.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-024.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-025.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-026.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-027.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-028.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-029.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-030.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-031.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-032.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-033.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-034.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-041.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-origin supports only padding-box: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-size-042.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-origin supports only padding-box: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/background-size-043.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-044.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-applies-to-block.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-aspect-ratio.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-contain-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-contain-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-cover-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-cover-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-cover-003.html": {
       "outcome": "refused",
@@ -2302,7 +2302,7 @@
     "wpt/css/css-backgrounds/background-size-one-value-1x1-image.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size-percentage-root.html": {
       "outcome": "refused",
@@ -2312,12 +2312,12 @@
     "wpt/css/css-backgrounds/background-size-with-negative-value.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/background-size-contain-svg-view.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/background-size-contain.xht": {
       "outcome": "refused",
@@ -2327,22 +2327,22 @@
     "wpt/css/css-backgrounds/background-size/background-size-cover-contain-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/background-size-cover-contain-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/background-size-cover-svg-view.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/background-size-cover-svg.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/background-size-cover.xht": {
       "outcome": "refused",
@@ -2355,1058 +2355,1058 @@
     "wpt/css/css-backgrounds/background-size/background-size-near-zero-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-backgrounds/background-size/background-size-near-zero-png.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/background-size-near-zero-svg.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "background-image supports only none and one linear-gradient().",
       "inert": true
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-014.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-015.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-016.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-017.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-018.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-019.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-020.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-021.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-022.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-023.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-024.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-025.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-026.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-027.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-028.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/background-size-vector-029.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/diagonal-percentage-vector-background.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--nonpercent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--nonpercent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--nonpercent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--nonpercent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--nonpercent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--nonpercent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--omitted-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--omitted-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--omitted-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--omitted-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--omitted-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--auto-32px--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--nonpercent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--nonpercent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--nonpercent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--nonpercent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--nonpercent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--nonpercent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--omitted-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--omitted-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--omitted-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--omitted-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--omitted-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--contain--width.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--nonpercent-width-nonpercent-height--crisp.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--nonpercent-width-nonpercent-height-viewbox--crisp.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--nonpercent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--nonpercent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--nonpercent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--nonpercent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--nonpercent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--nonpercent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--omitted-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--omitted-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--omitted-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--omitted-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--omitted-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/tall--cover--width.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--nonpercent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--nonpercent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--nonpercent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--nonpercent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--nonpercent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--nonpercent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--omitted-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--omitted-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--omitted-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--omitted-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--omitted-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--12px-auto--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--nonpercent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--nonpercent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--nonpercent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--nonpercent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--nonpercent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--nonpercent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--omitted-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--omitted-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--omitted-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--omitted-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--omitted-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--nonpercent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--nonpercent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--nonpercent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--nonpercent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--nonpercent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--nonpercent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--omitted-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--omitted-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--omitted-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--omitted-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--omitted-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--auto-32px--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--nonpercent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--nonpercent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--nonpercent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--nonpercent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--nonpercent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--nonpercent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--omitted-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--omitted-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--omitted-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--omitted-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--omitted-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--contain--width.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--nonpercent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--nonpercent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--nonpercent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--nonpercent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--nonpercent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--nonpercent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--omitted-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--omitted-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--omitted-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--omitted-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--omitted-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--omitted-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--percent-width-nonpercent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--percent-width-nonpercent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--percent-width-omitted-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--percent-width-omitted-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--percent-width-percent-height-viewbox.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--percent-width-percent-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/wide--cover--width.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-height-ratio-5px-auto.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-height-ratio-auto-5px.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-height-ratio-auto-auto.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-height-ratio-contain.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-height-ratio-cover.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-ratio-no-dimensions-5px-auto.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-ratio-no-dimensions-auto-5px.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-ratio-no-dimensions-auto-auto.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-ratio-no-dimensions-contain.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-ratio-no-dimensions-cover.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-width-ratio-5px-auto.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-width-ratio-auto-5px.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-width-ratio-auto-auto.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-width-ratio-contain.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background-size/vector/zero-width-ratio-cover.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/background_color_padding_box.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background_properties_greater_than_images.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/background_repeat_space_border_box.htm": {
       "outcome": "refused",
@@ -3419,9 +3419,7 @@
       "message": "background-origin supports only padding-box: the report renderer does not implement other values."
     },
     "wpt/css/css-backgrounds/bg-color-with-gradient.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "wpt/css/css-backgrounds/box-shadow-001.htm": {
       "outcome": "same"
@@ -3598,7 +3596,7 @@
     "wpt/css/css-backgrounds/color-behind-images.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/css3-background-clip-border-box.html": {
       "outcome": "refused",
@@ -3621,27 +3619,27 @@
     "wpt/css/css-backgrounds/css3-background-origin-border-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/css3-background-origin-content-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/css3-background-origin-padding-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-backgrounds/css3-background-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/css3-background-size-contain.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/css3-background-size.html": {
       "outcome": "refused",
@@ -3668,22 +3666,22 @@
     "wpt/css/css-backgrounds/linear-gradient-currentcolor-first-line.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "currentcolor in a linear-gradient background of inline text is not supported with ::first-line rules."
     },
     "wpt/css/css-backgrounds/none-as-image-layer.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/order-of-images.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-backgrounds/subpixel-repeat-no-repeat-mix.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-borders/border-bottom-left-radius-001.xht": {
       "outcome": "refused",
@@ -3858,7 +3856,7 @@
     "wpt/css/css-borders/border-image-021.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-borders/border-image-calc.html": {
       "outcome": "refused",
@@ -3918,7 +3916,7 @@
     "wpt/css/css-borders/border-image-outset-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-borders/border-image-repeat-002.htm": {
       "outcome": "refused",
@@ -4301,7 +4299,7 @@
     "wpt/css/css-borders/border-radius-clip-002.htm": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/css-borders/border-radius-clipping-002.html": {
       "outcome": "refused",
@@ -4411,7 +4409,7 @@
     "wpt/css/css-borders/border-shape/border-shape-background-origin-border-box.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "background-origin supports only padding-box: the report renderer does not implement other values."
     },
     "wpt/css/css-borders/border-shape/border-shape-circle-extent-keywords.html": {
       "outcome": "refused",
@@ -4425,8 +4423,8 @@
     },
     "wpt/css/css-borders/border-shape/border-shape-collapsed-shape-clips-background.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-shape' is not supported."
     },
     "wpt/css/css-borders/border-shape/border-shape-combined-shadow.html": {
       "outcome": "refused",
@@ -4460,8 +4458,8 @@
     },
     "wpt/css/css-borders/border-shape/border-shape-ignore-radius.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "CSS property 'border-shape' is not supported."
     },
     "wpt/css/css-borders/border-shape/border-shape-inner-outer.html": {
       "outcome": "refused",
@@ -5410,22 +5408,22 @@
     "wpt/css/css-break/background-image-000.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/css-break/background-image-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/css-break/background-image-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/css-break/background-image-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "Multi-column content that overflows the container's height or max-height into extra columns is not supported."
     },
     "wpt/css/css-break/background-image-004.html": {
       "outcome": "refused",
@@ -10721,7 +10719,7 @@
     "wpt/css/css-break/table/table-grid-paint-htb-ltr.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "repeating-linear-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-break/table/table-grid-paint-vlr-rtl.html": {
       "outcome": "refused",
@@ -12675,7 +12673,7 @@
     "wpt/css/css-conditional/container-queries/container-units-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-conditional/container-queries/container-units-rule-cache.html": {
       "outcome": "refused",
@@ -13533,7 +13531,7 @@
     "wpt/css/css-contain/contain-paint-023.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-contain/contain-paint-024.html": {
       "outcome": "refused",

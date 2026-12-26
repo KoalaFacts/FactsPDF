@@ -13,6 +13,7 @@ internal static class PdfSerializer
         offsets.Add(0);
         var images = new PdfImageWriter(pages, o.MaxOutputBytes, cancellation);
         var firstImage = 4 + 2 * pages.Count;
+        images.FirstObject = firstImage;
         // Tagged PDF: which structure element and marked-content sequence each painted item belongs to.
         var plan = TagPlan.Create(pages, o, usesCourier: pages.Exists(p => p.Runs.Count > 0), cancellation);
         var marks = plan is null ? null : new MarkedContent();

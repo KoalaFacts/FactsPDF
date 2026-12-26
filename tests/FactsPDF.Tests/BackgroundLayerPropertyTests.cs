@@ -96,6 +96,7 @@ public sealed class BackgroundLayerPropertyTests
 
     [TestCase("background-clip:text")]
     [TestCase("background-clip:border-area")]
+    [TestCase("background-clip:border-area text")]
     [TestCase("background-clip:text,border-box")]
     public void TextAndBorderAreaClipsFailExplicitly(string css)
     {

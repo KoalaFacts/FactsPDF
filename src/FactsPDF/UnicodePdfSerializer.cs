@@ -254,6 +254,7 @@ internal static class UnicodePdfSerializer
             var courierId = 3 + fonts.Count * 6;
             var firstPage = courierId + (hasCourier ? 1 : 0);
             var firstImage = firstPage + 2 * pages.Count;
+            images.FirstObject = firstImage;
             var links = new PdfLinkAnnotations(pages, o, firstImage + images.ObjectCount, cancellation, plan);
             // Opacity below 1 and transforms (PdfEffects); created only for pages that use them.
             var effects = pages.Exists(p => p.Effects.Count > 0) ? new PdfEffects(pages, firstImage + images.ObjectCount + links.Count) : null;

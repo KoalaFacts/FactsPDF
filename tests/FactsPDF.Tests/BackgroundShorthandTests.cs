@@ -56,11 +56,9 @@ public sealed class BackgroundShorthandTests
     }
 
     [TestCase("background-color:none")]
-    [TestCase("background:none red")]
-    [TestCase("background:red none")]
     [TestCase("background:'none'")]
     [TestCase("background:none none")]
-    public void NoneOutsideTheSingleShorthandValueStillFails(string css)
+    public void MisplacedNoneStillFails(string css)
     {
         using var pdf = new MemoryStream();
         var error = Assert.Throws<FactsPdfException>(() =>
@@ -70,11 +68,9 @@ public sealed class BackgroundShorthandTests
     }
 
     [TestCase("url(chart.png)")]
-    [TestCase("linear-gradient(red,blue)")]
     [TestCase("rgba(1,2,3,none)")]
-    [TestCase("#abc no-repeat")]
     [TestCase("red blue")]
-    public void ImageGradientFunctionAndMultipleComponentBackgroundsFailBeforeOutput(string value)
+    public void UnsupportedBackgroundsFailBeforeOutput(string value)
     {
         using var pdf = new MemoryStream();
         pdf.Write("retain"u8);

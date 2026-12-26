@@ -9854,7 +9854,7 @@
     "wpt/css/css-grid/layout-algorithm/flex-sizing-rows-indefinite-height.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-grid/layout-algorithm/grid-as-flex-item-should-not-shrink-to-fit-001.html": {
       "outcome": "same"
@@ -9970,8 +9970,8 @@
     },
     "wpt/css/css-grid/layout-algorithm/grid-template-flexible-rerun-track-sizing.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-grid/layout-algorithm/grid-track-ignores-max-size-001.html": {
       "outcome": "refused",
@@ -10495,43 +10495,43 @@
     },
     "wpt/css/css-images/color-stop-currentcolor.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "code": "FPDF1201",
+      "message": "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells and inline text; not on the page (html and body), table rows, form controls or pseudo-elements."
     },
     "wpt/css/css-images/conic-gradient-angle-negative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/conic-gradient-angle.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/conic-gradient-calc-angle-percentage.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/conic-gradient-center.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/conic-gradient-color-with-sibling-index.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/conic-gradient-line-height-relative-units-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/conic-gradient-line-height-relative-units-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/conic-gradient-line-height-relative-units-003.html": {
       "outcome": "refused",
@@ -10546,23 +10546,23 @@
     "wpt/css/css-images/conic-gradient-math-function-percentage.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/cross-fade-basic.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "cross-fade() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/cross-fade-natural-size-gradients.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "cross-fade() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/cross-fade-natural-size-image-and-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "cross-fade() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/cross-fade-natural-size.html": {
@@ -10574,38 +10574,38 @@
     "wpt/css/css-images/cross-fade-premultiplied-alpha.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "cross-fade() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/cross-fade-target-alpha.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "cross-fade() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/css-image-fallbacks-and-annotations.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/css-image-fallbacks-and-annotations002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/css-image-fallbacks-and-annotations003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/css-image-fallbacks-and-annotations004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/css-image-fallbacks-and-annotations005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-images/gradient-border-box.html": {
       "outcome": "refused",
@@ -10613,9 +10613,7 @@
       "message": "background-origin supports only padding-box: the report renderer does not implement other values."
     },
     "wpt/css/css-images/gradient-button.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "differs"
     },
     "wpt/css/css-images/gradient-content-box.html": {
       "outcome": "refused",
@@ -10623,14 +10621,10 @@
       "message": "background-origin supports only padding-box: the report renderer does not implement other values."
     },
     "wpt/css/css-images/gradient-move-stops.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-images/gradient-refcrash.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/css-images/gradient/conic-gradient-001.html": {
@@ -10641,92 +10635,92 @@
     "wpt/css/css-images/gradient/css-color-4-colors-default-to-oklab-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color() is not supported in linear-gradient(); use rgb(), hsl(), hwb(), hex or a named colour."
     },
     "wpt/css/css-images/gradient/css-color-4-colors-with-calc-default-to-oklab-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "color() is not supported in linear-gradient(); use rgb(), hsl(), hwb(), hex or a named colour."
     },
     "wpt/css/css-images/gradient/display-p3-linear-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-analogous-missing-components-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-analogous-missing-components-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right, color(srgb none 1 none), rgb(0 255 0))' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right, color(srgb none 1 none), rgb(0 255 0))' after var() substitution: color() is not supported in linear-gradient(); use rgb(), hsl(), hwb(), hex or a named colour."
     },
     "wpt/css/css-images/gradient/gradient-analogous-missing-components-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl shorter hue, color(srgb none 1 none), rgb(0 255 0))' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl shorter hue, color(srgb none 1 none), rgb(0 255 0))' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-analogous-missing-components-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-decreasing-hue-hsl.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-decreasing-hue-lch.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-eval-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(rgb(0% 0% 0%) calc(131070000px * (0 - 0.5)), rgb(0% 100% 0%) calc(131070000px * (1 - 0.5)))' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(rgb(0% 0% 0%) calc(131070000px * (0 - 0.5)), rgb(0% 100% 0%) calc(131070000px * (1 - 0.5)))' after var() substitution: A colour stop takes a length or percentage position."
     },
     "wpt/css/css-images/gradient/gradient-eval-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(in lab, lab(60% -50 50) calc(131070000px * (0 - 0.5)), lab(60% 50 -50) calc(131070000px * (1 - 0.5)))' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(in lab, lab(60% -50 50) calc(131070000px * (0 - 0.5)), lab(60% 50 -50) calc(131070000px * (1 - 0.5)))' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-eval-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(in lab, rgb(34.04% 57.84% 91.39%) calc(131070000px * (0 - 0.5)), rgb(64.07% 56.14% 19.72%) calc(13107000…' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(in lab, rgb(34.04% 57.84% 91.39%) calc(131070000px * (0 - 0.5)), rgb(64.07% 56.14% 19.72%) calc(13107000…' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-eval-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(rgb(0% 0% 100%) calc(131070000px * (0 - 0.5)), rgb(0% 0% none) calc(131070000px * (1 - 0.5)))' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(rgb(0% 0% 100%) calc(131070000px * (0 - 0.5)), rgb(0% 0% none) calc(131070000px * (1 - 0.5)))' after var() substitution: A colour stop takes a length or percentage position."
     },
     "wpt/css/css-images/gradient/gradient-eval-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(in lch, lch(60% 60 -70) calc(131070000px * (0 - 0.5)), lch(60% 60 70) calc(131070000px * (1 - 0.5)))' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(in lch, lch(60% 60 -70) calc(131070000px * (0 - 0.5)), lch(60% 60 70) calc(131070000px * (1 - 0.5)))' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-eval-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(in lab, lab(75% 50 86.6) calc(131070000px * (0 - 0.5)), lab(75% -50 -86.6) calc(131070000px * (1 - 0.5))…' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(in lab, lab(75% 50 86.6) calc(131070000px * (0 - 0.5)), lab(75% -50 -86.6) calc(131070000px * (1 - 0.5))…' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-eval-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(in lch, lch(60% 60 70) calc(131070000px * (0 - 0.5)), lch(60% 60 290) calc(131070000px * (1 - 0.5)))' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(in lch, lch(60% 60 70) calc(131070000px * (0 - 0.5)), lch(60% 60 290) calc(131070000px * (1 - 0.5)))' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-eval-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(in lch longer hue, lch(60% 60 170) calc(131070000px * (0 - 0.5)), lch(60% 60 190) calc(131070000px * (1 …' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(in lch longer hue, lch(60% 60 170) calc(131070000px * (0 - 0.5)), lch(60% 60 190) calc(131070000px * (1 …' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-eval-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(in lch, lch(60% 60 3670) calc(131070000px * (0 - 0.5)), lch(60% 60 3890) calc(131070000px * (1 - 0.5)))' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(in lch, lch(60% 60 3670) calc(131070000px * (0 - 0.5)), lch(60% 60 3890) calc(131070000px * (1 - 0.5)))' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-eval-010.html": {
       "outcome": "refused",
@@ -10736,162 +10730,162 @@
     "wpt/css/css-images/gradient/gradient-hue-direction.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-increasing-hue-hsl.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-increasing-hue-lch.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-infinity-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-infinity-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-infinity-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: radial-gradient(circle at 0% calc(Infinity * 1px), lime calc(Infinity * 1px), red 0)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: radial-gradient(circle at 0% calc(Infinity * 1px), lime calc(Infinity * 1px), red 0)' after var() substitution: radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 0px, blue 100px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 0px, blue 100px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 0px, blue 50px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 0px, blue 50px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 20px, blue 80px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 20px, blue 80px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 50px, blue 150px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 50px, blue 150px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red -20px, blue 30px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red -20px, blue 30px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 50px, blue 100px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 50px, blue 100px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 51px, blue 101px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 51px, blue 101px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 0px, blue 0px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 0px, blue 0px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 50px, blue 50px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 50px, blue 50px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 100px, blue 100px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 100px, blue 100px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red 120px, blue 120px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red 120px, blue 120px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in hsl longer hue, red -20px, blue -20px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in hsl longer hue, red -20px, blue -20px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-hsl-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 0px, blue 100px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 0px, blue 100px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 0px, blue 50px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 0px, blue 50px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 20px, blue 80px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 20px, blue 80px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 50px, blue 150px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 50px, blue 150px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red -20px, blue 30px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red -20px, blue 30px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 50px, blue 100px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 50px, blue 100px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 51px, blue 101px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 51px, blue 101px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 0px, blue 0px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 0px, blue 0px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 50px, blue 50px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 50px, blue 50px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 100px, blue 100px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 100px, blue 100px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red 120px, blue 120px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red 120px, blue 120px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-longer-hue-lch-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background: linear-gradient(to right in lch longer hue, red -20px, blue -20px)' after var() substitution: Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "'background: linear-gradient(to right in lch longer hue, red -20px, blue -20px)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-none-interpolation.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-powerless-hue-hsl.html": {
       "outcome": "refused",
@@ -10956,138 +10950,134 @@
     "wpt/css/css-images/gradient/gradient-single-stop-decreasing-hue-hsl.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-single-stop-decreasing-hue-oklch.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-single-stop-increasing-hue-hsl.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-single-stop-increasing-hue-oklch.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-single-stop-longer-hue-hsl-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "'background-image: linear-gradient(to right in hsl longer hue, red 0% 0%)' after var() substitution: background-image supports only none: the report renderer does not implement other values."
+      "message": "'background-image: linear-gradient(to right in hsl longer hue, red 0% 0%)' after var() substitution: A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-single-stop-longer-hue-hsl.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-single-stop-longer-hue-oklch.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-single-stop-none-interpolation.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/gradient-to-transparent.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour hint (a position between two colour stops) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/legacy-color-gradient.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "wpt/css/css-images/gradient/legacy-color-with-calc-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "The unit 'em' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
     },
     "wpt/css/css-images/gradient/linear-gradient-relative-currentcolor-stop.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "Relative colour syntax (from) is not supported."
     },
     "wpt/css/css-images/gradient/oklab-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/relative-color-default-to-oklab-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "Nested colour functions are unsupported."
     },
     "wpt/css/css-images/gradient/repeating-gradient-hsl-and-oklch.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "repeating-linear-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/gradient/srgb-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/srgb-linear-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradient/xyz-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour space (in ...) is not supported in linear-gradient()."
     },
     "wpt/css/css-images/gradients-with-border.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/gradients-with-transparent.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "differs"
     },
     "wpt/css/css-images/image-color-background-combined.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-color-background-position.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-color-background-repeat.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-color-background-size.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-color-basic.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-color-cross-fade.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "cross-fade() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/image-color-layered.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-images/image-fit-001.xht": {
       "outcome": "refused",
@@ -11107,22 +11097,22 @@
     "wpt/css/css-images/image-orientation/image-orientation-background-image.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-images/image-orientation/image-orientation-background-position.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-images/image-orientation/image-orientation-background-properties-border-radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-images/image-orientation/image-orientation-background-properties.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-images/image-orientation/image-orientation-border-image.html": {
       "outcome": "refused",
@@ -11148,7 +11138,7 @@
     "wpt/css/css-images/image-orientation/image-orientation-exif-png-3.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-images/image-orientation/image-orientation-exif-png.html": {
       "outcome": "refused",
@@ -11189,7 +11179,7 @@
     "wpt/css/css-images/image-orientation/image-orientation-none-background-repeat.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/css-images/image-orientation/image-orientation-none-border-image-repeat.html": {
       "outcome": "refused",
@@ -11240,17 +11230,17 @@
     "wpt/css/css-images/image-set/image-set-calc-x-rendering-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-calc-x-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-conic-gradient-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-content-rendering.html": {
       "outcome": "refused",
@@ -11260,98 +11250,98 @@
     "wpt/css/css-images/image-set/image-set-dpcm-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-dpi-rendering-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-dpi-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-dppx-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-empty-url-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-first-match-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-linear-gradient-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-negative-resolution-rendering-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-negative-resolution-rendering-3.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/image-set/image-set-negative-resolution-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-no-res-rendering-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-no-res-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-no-url-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-radial-gradient-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-rendering-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-repeating-conic-gradient-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-repeating-linear-gradient-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-repeating-radial-gradient-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-resolution-001.html": {
       "outcome": "refused",
@@ -11361,7 +11351,7 @@
     "wpt/css/css-images/image-set/image-set-resolution-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "-webkit-image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-resolution-003.html": {
       "outcome": "refused",
@@ -11371,72 +11361,68 @@
     "wpt/css/css-images/image-set/image-set-type-first-match-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-type-rendering-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-type-rendering-3.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-type-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-type-skip-unsupported-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-type-unsupported-rendering-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/image-set/image-set-type-unsupported-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/image-set/image-set-unordered-res-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/image-set/image-set-zero-resolution-rendering-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/image-set/image-set-zero-resolution-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/infinite-radial-gradient-refcrash.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "repeating-radial-gradient() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/css-images/linear-gradient-1.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-images/linear-gradient-2.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-images/linear-gradient-body-sibling-index.html": {
       "outcome": "refused",
@@ -11446,102 +11432,92 @@
     "wpt/css/css-images/linear-gradient-calc-em-units.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour stop takes a length or percentage position."
     },
     "wpt/css/css-images/linear-gradient-non-square.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "wpt/css/css-images/linear-gradient-sibling-index.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "A colour stop takes a length or percentage position."
     },
     "wpt/css/css-images/multiple-position-color-stop-conic-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/multiple-position-color-stop-conic.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/multiple-position-color-stop-linear-2.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "outcome": "same"
     },
     "wpt/css/css-images/multiple-position-color-stop-linear.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-images/multiple-position-color-stop-radial-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/multiple-position-color-stop-radial.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-conic-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-conic-degenerate.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-conic.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-linear-2.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-images/normalization-linear-degenerate.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-linear-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-linear.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-images/normalization-radial-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-radial-3.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-radial-4.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-radial-degenerate.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/normalization-radial.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/object-fit-contain-png-001i.html": {
       "outcome": "refused",
@@ -11841,7 +11817,7 @@
     "wpt/css/css-images/out-of-range-color-stop-conic.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/radial-gradient-container-relative-units-001.html": {
       "outcome": "refused",
@@ -11866,12 +11842,12 @@
     "wpt/css/css-images/radial-gradient-line-height-relative-units-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/radial-gradient-line-height-relative-units-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/radial-gradient-line-height-relative-units-003.html": {
       "outcome": "refused",
@@ -11886,7 +11862,7 @@
     "wpt/css/css-images/repeating-conic-gradient.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/svg-images-are-ignored.html": {
       "outcome": "refused",
@@ -11901,17 +11877,17 @@
     "wpt/css/css-images/tiled-conic-gradients.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-images/tiled-gradients.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-images/tiled-radial-gradients.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/css-inline/alignment-baseline/alignment-baseline-atomic-inline-001.html": {
       "outcome": "refused",

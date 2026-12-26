@@ -57,7 +57,7 @@
     "function.conic-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "function.contrast/basic": {
       "outcome": "refused",
@@ -96,7 +96,7 @@
     "function.filter/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "filter() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "function.fit-content/basic": {
@@ -130,7 +130,7 @@
     "function.image-set/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "image-set() is not supported as a background image; use linear-gradient()."
     },
     "function.inset/basic": {
       "outcome": "same"
@@ -150,9 +150,7 @@
       "outcome": "same"
     },
     "function.linear-gradient/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "function.log/basic": {
       "outcome": "same"
@@ -209,7 +207,7 @@
     "function.radial-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "function.rem/basic": {
       "outcome": "same"
@@ -223,17 +221,17 @@
     "function.repeating-conic-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-conic-gradient() is not supported as a background image; use linear-gradient()."
     },
     "function.repeating-linear-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-linear-gradient() is not supported as a background image; use linear-gradient()."
     },
     "function.repeating-radial-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "repeating-radial-gradient() is not supported as a background image; use linear-gradient()."
     },
     "function.rgb/basic": {
       "outcome": "same"
@@ -343,7 +341,7 @@
     "function.url/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "function.var/basic": {
       "outcome": "same"
@@ -351,7 +349,7 @@
     "function.webkit-image-set/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "-webkit-image-set() is not supported as a background image; use linear-gradient()."
     },
     "function.xywh/basic": {
       "outcome": "same"

@@ -547,12 +547,12 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
     {
         if (style.HasRoundedCorners)
             return width > 0 && height > 0
-                ? (style.BackgroundColor.HasValue ? 1 : 0) + (style.Effects.Shadows?.Length ?? 0)
+                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.Effects.Shadows?.Length ?? 0)
                   + BorderBands.CountRoundedCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge)
                 : 0;
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
         var outline = BorderBands.OutlineCommandCount(style, width, height, isFirstFragment, isLastFragment)
-            + (width > 0 && height > 0 ? style.Effects.Shadows?.Length ?? 0 : 0);
+            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) : 0);
         // A box with a double, groove, ridge, inset, outset or dashed side, or sides of different colours,
         // paints every side as a mitred polygon.
         if (BorderBands.Applies(style))
@@ -696,7 +696,7 @@ internal sealed record BoxStyle
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
-        bool ColumnBreak = false)
+        bool ColumnBreak = false, LinearGradient? Gradient = null)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -719,6 +719,8 @@ internal sealed record BoxStyle
     internal bool HasColumnBreak { get => (rare ?? Rare.Default).ColumnBreak; set { if (value != HasColumnBreak) rare = (rare ?? Rare.Default) with { ColumnBreak = value }; } }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
+    // The background-image: a linear gradient over the background colour, or null; not inherited.
+    public LinearGradient? Gradient { get => (rare ?? Rare.Default).Gradient; set { if (value != Gradient) rare = (rare ?? Rare.Default) with { Gradient = value }; } }
     private Rare? rare;
     public BackgroundClip BackgroundClip { get => (rare ?? Rare.Default).Clip; set => rare = (rare ?? Rare.Default) with { Clip = value }; }
     // object-fit and object-position of an img; not inherited.
@@ -766,7 +768,7 @@ internal sealed record BoxStyle
     public bool IsGridContainer => Flex.Display == BoxDisplay.Grid;
     // A flex or grid container: its children (inline ones and text runs too) are items.
     public bool HasItems => Flex.Display != BoxDisplay.Block;
-    public bool HasLayoutPaint => BackgroundColor.HasValue ||
+    public bool HasLayoutPaint => BackgroundColor.HasValue || Gradient is not null ||
         BorderTop.EffectiveWidth > 0 || BorderRight.EffectiveWidth > 0 ||
         BorderBottom.EffectiveWidth > 0 || BorderLeft.EffectiveWidth > 0;
     // A box shadow is ink like an outline: it never anchors layout.

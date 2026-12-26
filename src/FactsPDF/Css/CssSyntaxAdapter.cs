@@ -118,7 +118,7 @@ internal static class CssSyntaxAdapter
                 // Fail unsupported properties first even when the value contains
                 // functions or multiple tokens.
                 var initialOnly = InitialOnlyValue(name);
-                var property = initialOnly is null && !IsInteractionOnly(name) && !IsBackgroundLayerNoOp(name) && name != "font" ? Property(name, node.Span.Start) : default;
+                var property = initialOnly is null && !IsInteractionOnly(name) && name != "font" ? Property(name, node.Span.Start) : default;
                 // A supported property whose value holds var() can be checked only after substitution,
                 // for each element it applies to (CSS Custom Properties: valid at parse time when the
                 // var() syntax is). It keeps one cascade order for every declaration it expands into.
@@ -183,14 +183,6 @@ internal static class CssSyntaxAdapter
                 if (initialOnly is not null)
                 {
                     ValidateInitialOnly(name, initialOnly, node);
-                    continue;
-                }
-                // background-repeat, -position and -size place a background image, and none is ever
-                // painted (only background-image:none is accepted), so every valid value changes
-                // nothing a browser prints on a box that has only a background colour.
-                if (IsBackgroundLayerNoOp(name))
-                {
-                    ValidateBackgroundLayer(node, name);
                     continue;
                 }
                 // Interaction-only properties (cursor, pointer-events, user-select, resize) change
@@ -279,6 +271,22 @@ internal static class CssSyntaxAdapter
                     output.Add(clipSource is null
                         ? CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start)
                         : CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start, clipSource));
+                    continue;
+                }
+                // background-image, and background with an image or several values; the other background
+                // properties only say how a gradient is placed (CssBackgrounds).
+                if (name is "background-image" or "background-size" or "background-position" or "background-repeat"
+                    || name == "background" && CssBackgrounds.IsLayer(node))
+                {
+                    if (name is not ("background" or "background-image")) ValidateBackgroundLayer(node, name);
+                    var layerOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                    foreach (var part in CssBackgrounds.Compile(name, node))
+                    {
+                        if (part.Value == "revert-layer") budget.UsesRevertLayer = true;
+                        output.Add(part.Gradient is null
+                            ? CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset)
+                            : CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset, part.Gradient));
+                    }
                     continue;
                 }
                 // Paint effects (CssEffects): opacity, transform, transform-origin and box-shadow, kept as
@@ -1333,8 +1341,11 @@ internal static class CssSyntaxAdapter
                     throw new FactsPdfException("FPDF1202", "orphans and widows require a positive integer.", tokenOffset);
                 if (!Wide(token)) ValidateComponent(name, token, tokenOffset);
                 Emit(property, token, tokenOffset);
-                // The background shorthand resets the clip to its initial value, border-box.
-                if (name == "background") Emit(CssProperty.BackgroundClip, "initial", tokenOffset, "background-clip");
+                // The background shorthand resets the clip, the image and its placement to their initial values.
+                if (name == "background")
+                    foreach (var (reset, longhand) in CssBackgrounds.Resets)
+                        output.Add(CssDeclaration.Create(reset, longhand, token == "revert-layer" || token == "revert" || token == "inherit" ? token : "initial",
+                            node.Important, output[^1].Order, tokenOffset));
             }
             catch (FactsPdfException error) when (warnings is not null && error.Code is "FPDF1201" or "FPDF1202"
                 && CssSpecValidity.InvalidDeclaration(node.Name, CanonicalName(node.Name.ToLowerInvariant()), node.Values))
@@ -1598,7 +1609,7 @@ internal static class CssSyntaxAdapter
         // float places nothing beside the line boxes (W19 keeps it to none). position, the box
         // offsets, z-index and clear are compiled below.
         "float" => "none",
-        "filter" or "background-image" => "none",
+        "filter" => "none",
         // Compositing and clipping resets: nothing is blended, isolated or clipped.
         "backdrop-filter" => "none",
         "mix-blend-mode" => "normal",
@@ -1801,7 +1812,7 @@ internal static class CssSyntaxAdapter
         "margin-bottom", "margin-left", "margin-right", "break-before", "break-after", "break-inside", "width",
         "min-width", "max-width", "min-height", "height", "max-height", "box-sizing", "outline-width",
         "outline-style", "outline-color", "outline-offset", "padding-top", "padding-right", "padding-bottom",
-        "padding-left", "background-color", "background-clip", "border-top-width", "border-right-width",
+        "padding-left", "background-color", "background-clip", "background-image", "background-size", "background-position", "background-repeat", "border-top-width", "border-right-width",
         "border-bottom-width", "border-left-width", "border-top-style", "border-right-style",
         "border-bottom-style", "border-left-style", "border-top-color", "border-right-color",
         "border-bottom-color", "border-left-color", "table-layout", "object-fit", "object-position",
@@ -1822,9 +1833,6 @@ internal static class CssSyntaxAdapter
         foreach (var property in AllProperties)
             output.Add(CssDeclaration.Create(Property(property, node.Span.Start), "all", keyword, node.Important, order, node.Span.Start));
     }
-
-    private static bool IsBackgroundLayerNoOp(string name) =>
-        name is "background-repeat" or "background-position" or "background-size";
 
     // A background layer property is valid when its grammar (a superset of Chrome's) matches; a
     // value it proves invalid is dropped by every browser, so strict mode fails it.
@@ -2756,7 +2764,9 @@ internal static class CssSyntaxAdapter
         "padding-bottom" or "padding-block-end" => CssProperty.PaddingBottom,
         "padding-left" or "padding-inline" or "padding-inline-start" => CssProperty.PaddingLeft,
         "background" or "background-color" => CssProperty.BackgroundColor,
-        "background-clip" => CssProperty.BackgroundClip,
+        "background-clip" => CssProperty.BackgroundClip, "background-image" => CssProperty.BackgroundImage,
+        "background-size" => CssProperty.BackgroundSize, "background-position" => CssProperty.BackgroundPosition,
+        "background-repeat" => CssProperty.BackgroundRepeat,
         "opacity" => CssProperty.Opacity, "transform" => CssProperty.Transform, "translate" => CssProperty.Translate, "scale" => CssProperty.Scale,
         "transform-origin" => CssProperty.TransformOrigin, "box-shadow" => CssProperty.BoxShadow,
         "object-fit" => CssProperty.ObjectFit,
@@ -2802,7 +2812,7 @@ internal static class CssSyntaxAdapter
     // whiteness and blackness 0-100%) and round half up to a byte; any finite hue is reduced modulo
     // 360 degrees. calc(), min(), max() and clamp() of numbers and percentages fold into a channel.
     // Relative colour syntax (from), color-mix(), light-dark() and other functions fail FPDF1202.
-    private static CssSyntaxComponent CanonicalColor(CssSyntaxComponent component)
+    internal static CssSyntaxComponent CanonicalColor(CssSyntaxComponent component)
     {
         if (component is not CssFunctionComponent function) return component;
         var name = function.Name.ToLowerInvariant();

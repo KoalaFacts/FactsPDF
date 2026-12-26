@@ -137,7 +137,7 @@
     "wpt/css/CSS2/backgrounds/background-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-003.xht": {
       "outcome": "refused",
@@ -151,567 +151,475 @@
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-006a.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-009.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-011.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-014.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-015.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "message": "'fixed' is not supported in the background shorthand.",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-017.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-018.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-020.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "message": "'fixed' is not supported in the background shorthand.",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-021.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "message": "'fixed' is not supported in the background shorthand.",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-022.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-023.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-024.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-025.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "message": "'fixed' is not supported in the background shorthand.",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-026.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-028.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-029.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-030.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-031.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-033.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-034.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-035.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-036.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-037.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-038.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-040.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-041.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-043.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-047.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-048.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-050.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-051.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-052.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-053.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-055.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-056.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-058.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-059.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-060.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-061.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-063.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-064.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-068.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-070.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-071.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-073.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-074.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-075.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-076.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-077.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-078.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-080.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-081.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-082.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-083.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-085.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-087.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-090.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-093.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-095.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-096.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-097.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-101.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-103.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-104.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-106.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-107.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-109.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "'fixed' is not supported in the background shorthand."
     },
     "wpt/css/CSS2/backgrounds/background-111.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-114.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-117.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-120.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-128.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-130.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-135.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-137.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-138.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-139.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-141.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-144.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-147.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-150.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-152.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-153.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-154.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-156.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-161.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-163.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-171.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-174.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-177.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-180.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-182.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-184.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-185.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-187.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-188.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-190.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-194.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-195.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-196.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-198.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-201.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-204.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-326.xht": {
       "outcome": "same"
@@ -719,42 +627,42 @@
     "wpt/css/CSS2/backgrounds/background-327.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-328.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-329.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-alpha-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-alpha-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-alpha-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-alpha-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-alpha-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-applies-to-001.xht": {
       "outcome": "refused",
@@ -825,7 +733,7 @@
     "wpt/css/CSS2/backgrounds/background-attachment-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-attachment-010.xht": {
       "outcome": "refused",
@@ -870,32 +778,32 @@
     "wpt/css/CSS2/backgrounds/background-attachment-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-attachment-applies-to-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-attachment-applies-to-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-attachment-applies-to-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-attachment-applies-to-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-attachment-applies-to-014.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-attachment-applies-to-015.xht": {
       "outcome": "refused",
@@ -905,17 +813,17 @@
     "wpt/css/CSS2/backgrounds/background-bg-pos-204.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-bg-pos-206.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-bg-pos-208.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-body-001.xht": {
       "outcome": "same"
@@ -923,12 +831,12 @@
     "wpt/css/CSS2/backgrounds/background-body-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-body-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-color-129.xht": {
       "outcome": "refused",
@@ -1025,23 +933,23 @@
     "wpt/css/CSS2/backgrounds/background-image-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values.",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-image-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-001.xht": {
       "outcome": "refused",
@@ -1081,32 +989,32 @@
     "wpt/css/CSS2/backgrounds/background-image-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-014.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-015.xht": {
       "outcome": "refused",
@@ -1116,32 +1024,32 @@
     "wpt/css/CSS2/backgrounds/background-image-cover-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-cover-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-cover-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-cover-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-cover-attachment-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-transparency-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-intrinsic-001.xht": {
       "outcome": "refused",
@@ -1196,457 +1104,457 @@
     "wpt/css/CSS2/backgrounds/background-position-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-017.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-018.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-019.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-020.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-028.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-029.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-030.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-031.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-032.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-040.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-041.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-042.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-043.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-044.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-052.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-053.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-054.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-055.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-056.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-064.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-065.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-066.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-067.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-068.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-076.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-077.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-078.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-079.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-080.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-088.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-089.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-090.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-091.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-092.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-100.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-101.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-102.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-103.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-104.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-109.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-110.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-111.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-112.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-113.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-114.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-115.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-116.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-117.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-118.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-119.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-120.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-121.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-122.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-123.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-124.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-125.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-126.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-127.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-128.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-129.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-130.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-131.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-132.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-133.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-134.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-135.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-136.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-137.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-138.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-139.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-140.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-141.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-142.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-143.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-144.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-145.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-146.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-147.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-148.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-149.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-150.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-151.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-152.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-202.xht": {
       "outcome": "refused",
@@ -1666,17 +1574,17 @@
     "wpt/css/CSS2/backgrounds/background-position-applies-to-001a.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-001b.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-001c.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-001d.xht": {
       "outcome": "refused",
@@ -1696,17 +1604,17 @@
     "wpt/css/CSS2/backgrounds/background-position-applies-to-002a.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-002b.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-002c.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-002d.xht": {
       "outcome": "refused",
@@ -1726,17 +1634,17 @@
     "wpt/css/CSS2/backgrounds/background-position-applies-to-003a.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-003b.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-003c.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-003d.xht": {
       "outcome": "refused",
@@ -1761,17 +1669,17 @@
     "wpt/css/CSS2/backgrounds/background-position-applies-to-005a.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-005b.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-005c.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-005d.xht": {
       "outcome": "refused",
@@ -1791,17 +1699,17 @@
     "wpt/css/CSS2/backgrounds/background-position-applies-to-006a.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-006b.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-006c.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-006d.xht": {
       "outcome": "refused",
@@ -1826,42 +1734,42 @@
     "wpt/css/CSS2/backgrounds/background-position-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-013d.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-013e.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-014.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-position-applies-to-015.xht": {
       "outcome": "refused",
@@ -1871,27 +1779,27 @@
     "wpt/css/CSS2/backgrounds/background-repeat-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-001.xht": {
       "outcome": "refused",
@@ -1931,32 +1839,32 @@
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-009.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-010.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-014.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-repeat-applies-to-015.xht": {
       "outcome": "refused",
@@ -1966,7 +1874,7 @@
     "wpt/css/CSS2/backgrounds/background-reset-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value.",
+      "message": "'fixed' is not supported in the background shorthand.",
       "inert": true
     },
     "wpt/css/CSS2/backgrounds/background-root-001.xht": {
@@ -1975,7 +1883,7 @@
     "wpt/css/CSS2/backgrounds/background-root-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-root-003.xht": {
       "outcome": "refused",
@@ -2045,7 +1953,7 @@
     "wpt/css/CSS2/backgrounds/background-root-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-root-017.xht": {
       "outcome": "refused",
@@ -2070,7 +1978,7 @@
     "wpt/css/CSS2/backgrounds/background-root-023.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/backgrounds/background-root-024.xht": {
       "outcome": "refused",
@@ -6702,7 +6610,7 @@
     "wpt/css/CSS2/css1/c412-blockw-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Expected one supported CSS value."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c412-hz-box-000.xht": {
       "outcome": "refused",
@@ -6800,7 +6708,7 @@
     "wpt/css/CSS2/css1/c43-center-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c43-rpl-bbx-000.xht": {
       "outcome": "refused",
@@ -6825,22 +6733,22 @@
     "wpt/css/CSS2/css1/c44-ln-box-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c44-ln-box-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c44-ln-box-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c44-ln-box-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c45-bg-canvas-000.xht": {
       "outcome": "same"
@@ -6916,52 +6824,52 @@
     "wpt/css/CSS2/css1/c533-bgimage-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c533-bgimage-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c534-bgre-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c534-bgre-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c534-bgreps-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c534-bgreps-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c534-bgreps-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c534-bgreps-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c534-bgreps-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c534-bgreps-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "background-image supports only none and one linear-gradient()."
     },
     "wpt/css/CSS2/css1/c536-bgpos-000.xht": {
       "outcome": "refused",
@@ -6990,17 +6898,17 @@
     "wpt/css/CSS2/css1/c544-valgn-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c544-valgn-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c545-txttrans-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c546-txt-align-000.xht": {
       "outcome": "same"
@@ -7020,22 +6928,22 @@
     "wpt/css/CSS2/css1/c548-ln-ht-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c548-ln-ht-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c548-ln-ht-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c548-ln-ht-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5501-imrgn-t-000.xht": {
       "outcome": "refused",
@@ -7050,12 +6958,12 @@
     "wpt/css/CSS2/css1/c5502-imrgn-r-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5502-imrgn-r-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5502-imrgn-r-002.xht": {
       "outcome": "same"
@@ -7066,7 +6974,7 @@
     "wpt/css/CSS2/css1/c5502-imrgn-r-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5502-imrgn-r-005.xht": {
       "outcome": "refused",
@@ -7104,17 +7012,17 @@
     "wpt/css/CSS2/css1/c5504-imrgn-l-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5504-imrgn-l-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5504-imrgn-l-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5504-imrgn-l-003.xht": {
       "outcome": "differs"
@@ -7122,7 +7030,7 @@
     "wpt/css/CSS2/css1/c5504-imrgn-l-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5504-imrgn-l-005.xht": {
       "outcome": "refused",
@@ -7187,17 +7095,17 @@
     "wpt/css/CSS2/css1/c5507-ipadn-r-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5507-ipadn-r-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5507-ipadn-r-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5507-ipadn-r-003.xht": {
       "outcome": "differs"
@@ -7236,17 +7144,17 @@
     "wpt/css/CSS2/css1/c5509-ipadn-l-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5509-ipadn-l-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5509-ipadn-l-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5509-ipadn-l-003.xht": {
       "outcome": "differs"
@@ -7294,7 +7202,7 @@
     "wpt/css/CSS2/css1/c5511-brdr-tw-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5511-brdr-tw-002.xht": {
       "outcome": "same",
@@ -7312,7 +7220,7 @@
     "wpt/css/CSS2/css1/c5512-brdr-rw-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5512-brdr-rw-002.xht": {
       "outcome": "same",
@@ -7332,7 +7240,7 @@
     "wpt/css/CSS2/css1/c5513-brdr-bw-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5513-brdr-bw-002.xht": {
       "outcome": "same",
@@ -7350,7 +7258,7 @@
     "wpt/css/CSS2/css1/c5514-brdr-lw-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5514-brdr-lw-002.xht": {
       "outcome": "same",
@@ -7368,7 +7276,7 @@
     "wpt/css/CSS2/css1/c5515-brdr-w-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5515-brdr-w-002.xht": {
       "outcome": "same",
@@ -7450,32 +7358,32 @@
     "wpt/css/CSS2/css1/c5523-width-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5523-width-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5523-width-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5524-height-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5524-height-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5524-height-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5525-flt-l-000.xht": {
       "outcome": "refused",
@@ -7490,7 +7398,7 @@
     "wpt/css/CSS2/css1/c5525-fltblck-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5525-fltblck-001.xht": {
       "outcome": "refused",
@@ -7505,12 +7413,12 @@
     "wpt/css/CSS2/css1/c5525-fltinln-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5525-fltmrgn-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5525-fltmult-000.xht": {
       "outcome": "refused",
@@ -7525,12 +7433,12 @@
     "wpt/css/CSS2/css1/c5525-fltwidth-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5525-fltwidth-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5525-fltwidth-003.xht": {
       "outcome": "refused",
@@ -7545,12 +7453,12 @@
     "wpt/css/CSS2/css1/c5526-fltclr-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5526-flthw-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c5526c-display-000.xht": {
       "outcome": "refused",
@@ -7565,7 +7473,7 @@
     "wpt/css/CSS2/css1/c562-white-sp-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c563-list-type-000.xht": {
       "outcome": "same"
@@ -7595,22 +7503,22 @@
     "wpt/css/CSS2/css1/c61-rel-len-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c62-percent-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c64-uri-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c71-fwd-parsing-000.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/css1/c71-fwd-parsing-001.xht": {
       "outcome": "same"
@@ -7824,17 +7732,17 @@
     "wpt/css/CSS2/floats-clear/clear-clearance-calculation-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/clear-clearance-calculation-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/clear-clearance-calculation-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/clear-clearance-calculation-004.xht": {
       "outcome": "refused",
@@ -8480,7 +8388,7 @@
     "wpt/css/CSS2/floats-clear/floats-136.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/floats-clear/floats-138.xht": {
       "outcome": "refused",
@@ -8621,22 +8529,22 @@
     "wpt/css/CSS2/floats-clear/margin-collapse-018.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-023.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-024.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-027.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/margin-collapse-031.xht": {
       "outcome": "same"
@@ -8767,7 +8675,7 @@
     "wpt/css/CSS2/floats-clear/margin-collapse-clear-017.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/negative-clearance-after-adjoining-float.html": {
       "outcome": "refused",
@@ -11007,7 +10915,7 @@
     "wpt/css/CSS2/linebox/inline-formatting-context-022.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/linebox/inline-formatting-context-023.xht": {
       "outcome": "refused",
@@ -13492,7 +13400,7 @@
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-003.xht": {
       "outcome": "refused",
@@ -13507,22 +13415,22 @@
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-009.xht": {
       "outcome": "differs",
@@ -13535,32 +13443,32 @@
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-012.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-013.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-014.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-015.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-015a.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-017.xht": {
       "outcome": "differs"
@@ -13568,37 +13476,37 @@
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-019.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-020.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-021.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-022.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-025.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-026.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-028.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-029.xht": {
       "outcome": "refused",
@@ -14497,22 +14405,22 @@
     "wpt/css/CSS2/margin-padding-clear/margin-shorthand-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-shorthand-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-shorthand-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-shorthand-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-top-004.xht": {
       "outcome": "same"
@@ -15927,22 +15835,22 @@
     "wpt/css/CSS2/margin-padding-clear/padding-shorthand-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-shorthand-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-shorthand-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-shorthand-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-top-001.xht": {
       "outcome": "same"
@@ -16291,7 +16199,7 @@
     "wpt/css/CSS2/normal-flow/block-formatting-contexts-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/normal-flow/block-formatting-contexts-005.xht": {
       "outcome": "same"
@@ -18457,12 +18365,12 @@
     "wpt/css/CSS2/normal-flow/min-height-111.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/normal-flow/min-height-112.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/normal-flow/min-height-applies-to-001.xht": {
       "outcome": "refused",
@@ -20634,7 +20542,7 @@
     "wpt/css/CSS2/positioning/abspos-025.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/positioning/abspos-026.xht": {
       "outcome": "refused",
@@ -20815,7 +20723,7 @@
     "wpt/css/CSS2/positioning/abspos-zero-width-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/positioning/bottom-004.xht": {
       "outcome": "same"
@@ -21621,7 +21529,7 @@
     "wpt/css/CSS2/positioning/position-relative-nested-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/positioning/position-static-001.xht": {
       "outcome": "same"
@@ -24766,7 +24674,7 @@
     "wpt/css/CSS2/syntax/core-syntax-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/syntax/core-syntax-007.xht": {
       "outcome": "same",
@@ -25174,23 +25082,23 @@
     "wpt/css/CSS2/syntax/uri-004.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/syntax/uri-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/syntax/uri-006.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/CSS2/syntax/uri-007.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "message": "url() is not supported as a background image; use linear-gradient().",
       "inert": true
     },
     "wpt/css/CSS2/syntax/uri-008.xht": {
@@ -25220,22 +25128,22 @@
     "wpt/css/CSS2/syntax/uri-014.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/syntax/uri-015.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/syntax/uri-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/syntax/uri-017.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/syntax/uri-018.xht": {
       "outcome": "refused",
@@ -25259,17 +25167,17 @@
     "wpt/css/CSS2/tables/background-table-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/tables/background-table-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/tables/background-table-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/tables/basic-css-table-001.xht": {
       "outcome": "refused",
@@ -28797,12 +28705,12 @@
     "wpt/css/CSS2/tables/table-background-edge-and-border-model-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/tables/table-background-edge-and-border-model-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/tables/table-backgrounds-bc-cell-001.xht": {
       "outcome": "refused",
@@ -28912,7 +28820,7 @@
     "wpt/css/CSS2/tables/table-caption-margins-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/tables/table-caption-optional-001.xht": {
       "outcome": "refused",
@@ -29206,7 +29114,7 @@
     "wpt/css/CSS2/tables/table-layer-transparency-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/tables/table-layer-transparency-004.xht": {
       "outcome": "refused",
@@ -29216,7 +29124,7 @@
     "wpt/css/CSS2/tables/table-layer-transparency-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/tables/table-layer-transparency-006.xht": {
       "outcome": "refused",
@@ -29231,7 +29139,7 @@
     "wpt/css/CSS2/tables/table-layer-transparency-008.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/tables/table-layer-transparency-009.xht": {
       "outcome": "refused",
@@ -32863,7 +32771,7 @@
     "wpt/css/CSS2/visufx/clipping-016.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
     },
     "wpt/css/CSS2/visufx/clipping-017.xht": {
       "outcome": "refused",
@@ -33153,17 +33061,17 @@
     "wpt/css/CSS2/visuren/inherit-static-offset-001.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/visuren/inherit-static-offset-002.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/visuren/inherit-static-offset-003.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/visuren/inline-formatting-context-001.xht": {
       "outcome": "refused",
