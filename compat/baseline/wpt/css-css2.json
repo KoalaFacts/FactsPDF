@@ -4721,9 +4721,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-style-010.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Rounded report boxes require an equally thick, single-colour solid border on all four sides."
+      "outcome": "same"
     },
     "wpt/css/CSS2/borders/border-style-applies-to-001.xht": {
       "outcome": "refused",

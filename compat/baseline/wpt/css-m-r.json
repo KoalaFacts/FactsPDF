@@ -249,7 +249,7 @@
     "wpt/css/css-masking/clip-path/clip-path-halfBorderBox-radii-001.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "message": "clip-path supports none, a basic shape (inset, circle, ellipse, polygon, path, xywh, shape) and an optional geometry box."
     },
     "wpt/css/css-masking/clip-path/clip-path-inline-001.html": {
       "outcome": "refused",
@@ -284,7 +284,7 @@
     "wpt/css/css-masking/clip-path/clip-path-inline-007.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables."
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "wpt/css/css-masking/clip-path/clip-path-inline-008.html": {
       "outcome": "refused",
@@ -293,8 +293,8 @@
     },
     "wpt/css/css-masking/clip-path/clip-path-inline-009.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "code": "FPDF1201",
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "wpt/css/css-masking/clip-path/clip-path-inline-010.html": {
       "outcome": "refused",
@@ -3262,9 +3262,7 @@
       "outcome": "same"
     },
     "wpt/css/css-overflow/clip-008.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "outcome": "same"
     },
     "wpt/css/css-overflow/display-flex-svg-overflow-default.html": {
       "outcome": "differs"
@@ -5214,7 +5212,7 @@
     "wpt/css/css-overflow/overflow-clip-rounded-table.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is supported only on ordinary report boxes outside lists and tables."
+      "message": "overflow:hidden and overflow:clip on a table or cell with rounded corners are not supported."
     },
     "wpt/css/css-overflow/overflow-clip-transform-001.html": {
       "outcome": "refused",
@@ -5233,14 +5231,12 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-overflow/overflow-does-not-apply-to-inline-box.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "outcome": "same"
     },
     "wpt/css/css-overflow/overflow-img-border-radius.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported.",
+      "code": "FPDF1201",
+      "message": "border-radius is not supported on images, form controls, rules, html and body.",
       "inert": true
     },
     "wpt/css/css-overflow/overflow-img-display-table.html": {
@@ -8843,7 +8839,7 @@
     "wpt/css/motion/offset-path-coord-box-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "message": "offset-path supports only none: the report renderer does not implement other values."
     },
     "wpt/css/motion/offset-path-coord-box-002.html": {
       "outcome": "refused",
@@ -9038,7 +9034,7 @@
     "wpt/css/motion/offset-path-shape-circle-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "message": "offset-path supports only none: the report renderer does not implement other values."
     },
     "wpt/css/motion/offset-path-shape-circle-007.html": {
       "outcome": "refused",

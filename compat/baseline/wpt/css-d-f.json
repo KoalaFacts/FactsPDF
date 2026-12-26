@@ -6940,7 +6940,7 @@
     "wpt/css/filter-effects/backdrop-filter-nested-border-radius-clip-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "message": "backdrop-filter supports only none: the report renderer does not implement other values."
     },
     "wpt/css/filter-effects/backdrop-filter-nested-border-radius-clip-3.html": {
       "outcome": "refused",
@@ -7101,7 +7101,7 @@
     "wpt/css/filter-effects/blur-clip-border-radius.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/filter-effects/blur-clip-stacking-context-001.html": {
       "outcome": "refused",
