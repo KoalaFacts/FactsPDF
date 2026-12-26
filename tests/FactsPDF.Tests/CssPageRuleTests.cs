@@ -76,6 +76,20 @@ public sealed class CssPageRuleTests
         Assert.That(Encoding.Latin1.GetString(Pdf(html)), Does.Contain(MediaBox(300, 400)));
     }
 
+    // Widths Chrome 158 prints. The first three fall just under a whole pixel before the margins are floored to 1/64px.
+    [TestCase("A4", "12mm", 704)]
+    [TestCase("B5", "29mm", 447)]
+    [TestCase("B5", "0.6in", 551)]
+    [TestCase("A4", "10mm", 719)]
+    [TestCase("A4", "15mm", 681)]
+    [TestCase("500.7px 600.3px", "22mm", 335)]
+    [TestCase("letter", "0.5in", 720)]
+    public void TheMarginsOfThePageAreaAreWholeLayoutUnits(string size, string margin, double pixels)
+    {
+        var html = $"<style>@page{{size:{size};margin:{margin}}}body{{margin:0}}div{{height:10pt;background:#f00}}</style><div></div>";
+        Assert.That(Layout(html)[0].PaintBoxes.Single().Width, Is.EqualTo(pixels * 0.75).Within(1e-6));
+    }
+
     [TestCase("A4", 595.28, 841.89)]
     [TestCase("a4 portrait", 595.28, 841.89)]
     [TestCase("landscape A4", 841.89, 595.28)]

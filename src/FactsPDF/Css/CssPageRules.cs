@@ -520,13 +520,16 @@ internal sealed class CssPageRules
 
     private static (double Start, double End) SnapPageAxis(double paper, double start, double end)
     {
-        // Chromium places the page area at the nearest whole CSS pixel and rounds its span up.
+        // Chromium places the page area at the nearest whole CSS pixel and rounds its span up. The span is
+        // the paper less the margins in whole 1/64 pixels: A4 less 12mm twice is 703.01px, not 702.99px.
         // Keep the physical PDF page at its requested size and clip the area at its trailing edge.
         const double PointsPerPixel = 0.75;
         var origin = Math.Round(start / PointsPerPixel, MidpointRounding.AwayFromZero) * PointsPerPixel;
         if (origin >= paper) return (start, end);
-        var areaPixels = Math.Max(1, Math.Ceiling((paper - start - end) / PointsPerPixel - Tolerance));
+        var areaPixels = Math.Max(1, Math.Ceiling(paper / PointsPerPixel - LayoutUnits(start) - LayoutUnits(end) - Tolerance));
         return (origin, Math.Max(0, paper - origin - areaPixels * PointsPerPixel));
+
+        static double LayoutUnits(double margin) => Math.Floor(margin / PointsPerPixel * 64 + Tolerance) / 64;
     }
 
     private static bool Beats(Cascaded<string?> candidate, int specificity, Cascaded<string?> current, int currentSpecificity)
