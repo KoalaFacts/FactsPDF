@@ -1339,7 +1339,10 @@ internal static class TextLayout
                 breakNext = false;
                 AddMargin(table.MarginTop);
                 var tableGap = Gap();
-                if (measured.Height > bottom - o.MarginTop + 0.000001 || rowBreaks)
+                // A table breaks between its rows wherever the page ends: one that is shorter than a page but
+                // does not fit the room left on this one keeps the rows that fit here, as in Chrome.
+                if (measured.Height > bottom - o.MarginTop + 0.000001 || rowBreaks
+                    || measured.CaptionBelowHeight == 0 && !table.Node.BoxStyle.AvoidBreakInside && y + tableGap + measured.Height > bottom + 0.000001 && CurrentPageOccupied())
                 {
                     // Every fragment paints its own part of the table's box.
                     if (measured.HasTableBox) measured.PaintBoxes.RemoveAt(0);
@@ -1456,8 +1459,9 @@ internal static class TextLayout
                                 }
                                 if (clipTop && box.Top < row.Top)
                                 {
-                                    var cut = row.Top - box.Top;
-                                    if (box.Height <= cut) continue;
+                                    // The continuation shows the same share of the line as the fragment before it.
+                                    var cut = 2 * (row.Top - box.Top) - UpperShare(2 * (row.Top - box.Top));
+                                    if (box.Height <= cut + 0.000001) continue;
                                     box = box with { Top = row.Top, Height = box.Height - cut };
                                 }
                                 pages[^1].PaintBoxes.Add(box with { X = table.X + box.X,
@@ -1635,15 +1639,18 @@ internal static class TextLayout
                             }
                         }
                         // Like Chrome, a collapsed table fragment that ends between rows paints the
-                        // upper half of the grid line below its last row; the next fragment paints
-                        // the rest under its repeated header or from its top edge.
+                        // upper share of the grid line below its last row; the next fragment paints
+                        // the rest under its repeated header or from its top edge. Chrome splits a
+                        // collapsed border in whole CSS pixels and gives the odd one to both fragments, so
+                        // a 1px line is whole at the end of one page and again at the start of the next.
+                        static double UpperShare(double height) => Math.Min(height, Math.Ceiling(height / 0.75 / 2 - 0.000001) * 0.75);
                         if (!last && !affected && measured.CollapsedLines is { } collapsedLines)
                             foreach (var segment in collapsedLines[fragment.EndRow])
                             {
                                 cancellation.ThrowIfCancellationRequested();
                                 var half = segment with { X = table.X + segment.X,
                                     Top = rowTop + segment.Top - measured.Rows[fragment.EndRow].Top,
-                                    Height = segment.Height / 2, Order = paintOrder++ };
+                                    Height = UpperShare(segment.Height), Order = paintOrder++ };
                                 ChargeDisplayCommands(half.CommandCount, table.Node.SourceOffset);
                                 if (half.CommandCount > 0) pages[^1].PaintBoxes.Add(half);
                             }

@@ -586,7 +586,7 @@ rules, and count toward the CSS declaration budget.
 | `size` | `auto`; a page-size keyword `A5`, `A4`, `A3`, `B5`, `B4`, `JIS-B5`, `JIS-B4`, `letter`, `legal`, `ledger` (ASCII case-insensitive), with or without `portrait`/`landscape` in either order; `portrait` or `landscape` alone, which turns the writer's paper; one length (square) or two lengths (width height) in `pt`, `px`, `mm`, `cm`, `in`, `pc` or `q`, each side 72–14400pt |
 | `margin`, `margin-top`, `margin-right`, `margin-bottom`, `margin-left` | A nonnegative length in `pt`, `px`, `mm`, `cm`, `in`, `pc`, `q`, `em` or `rem` (both relative to the html element's font size); `initial`, `unset`, `inherit` or `revert` keep the writer's margin on that side |
 | `@top-left`, `@top-center`, `@top-right`, `@bottom-left`, `@bottom-center`, `@bottom-right` | Page-margin boxes holding only declarations |
-| `content` (in a margin box) | `none` or `normal` (no box); otherwise a sequence of strings, `counter(page)` and `counter(pages)` (optionally `, decimal`) |
+| `content` (in a margin box) | `none` or `normal` (no box); otherwise a sequence of strings, `counter(page)` and `counter(pages)` (optionally `, decimal`). `element()` (a running element) is not implemented by Chrome: non-strict mode drops the declaration with a warning, as Chrome does, and strict mode fails `FPDF1202` |
 | `color`, `font-size`, `font-weight`, `font-style`, `font-family` (in a margin box) | The values and errors the body accepts. Margin-box text uses the default font chains only, so a `font-family` that resolves to registered or `@font-face` fonts (the box's own, or the one it inherits from the root element) fails `FPDF1201`; any other family list is validated and dropped |
 
 `A4` and `letter` are exactly the writer's `A4()` (595.28 × 841.89pt) and
@@ -1916,7 +1916,8 @@ Placement matches Chrome, verified by printing synthetic pages in Chrome:
   its cell, and a paragraph that starts a cell's fragment and cannot keep them
   makes the whole row break before itself when content precedes it on the page.
   Rows that fit a fresh page still move whole (an existing difference from
-  Chrome, which also splits those; see [tables](tables.md)).
+  Chrome, which also splits those; see [tables](tables.md)). The table itself
+  is split between rows when it does not fit the rest of its page.
 - Inline text, `br`, `img`, `hr` and `col` hold no line box of their own and no
   block can nest in them, so the declaration is validated and dropped there.
 

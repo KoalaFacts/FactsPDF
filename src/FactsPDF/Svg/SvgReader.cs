@@ -179,7 +179,12 @@ internal static class SvgReader
                 element = element with { Render = false };
             if (Shape(name))
             {
-                var segments = Geometry(token, name, document.Limits);
+                // A percentage is a share of the viewBox; without one, of the svg's used size.
+                (double, double)? viewport = viewBox is { } box ? (box.Width, box.Height) : null;
+                var segments = Geometry(token, name, document.Limits, viewport, out var sized);
+                if (sized && (inClip || element.Group is not null))
+                    throw new FactsPdfException("FPDF1103",
+                        "A percentage coordinate in an svg without a viewBox is not supported inside a clipPath or under an opacity below 1.", token.Offset);
                 if (inClip)
                     top.ClipShapes!.Add(new([.. segments], element.ClipRule, element.Transform));
                 else if (element.Render && element.Visible && segments.Exists(s => s.Kind != SvgSegmentKind.Move))
@@ -200,6 +205,8 @@ internal static class SvgReader
                         var shape = new SvgShape
                         {
                             Path = [.. segments],
+                            SizedPath = sized ? (width, height) => [.. Geometry(token, name,
+                                new SvgLimits(int.MaxValue, CancellationToken.None), (width, height), out _)] : null,
                             Transform = element.Transform,
                             Fill = fill,
                             FillRule = element.FillRule,
@@ -633,17 +640,42 @@ internal static class SvgReader
 
     // A basic shape's outline as path segments, per the SVG 2 equivalent paths. A shape with a
     // zero size renders nothing; a negative size is an error.
-    private static List<SvgSegment> Geometry(HtmlToken token, string name, SvgLimits limits)
+    // viewport is the size percentages refer to, in user units; without one the outline is a placeholder
+    // for a 300 by 150 viewport and sized is set when a percentage was read.
+    private static List<SvgSegment> Geometry(HtmlToken token, string name, SvgLimits limits,
+        (double Width, double Height)? viewport, out bool sized)
     {
         var offset = token.Offset;
         var attributes = token.Attributes!;
         var segments = new List<SvgSegment>();
+        var percentages = false;
+        var (viewportWidth, viewportHeight) = viewport ?? (300, 150);
+        double Sized(string value, string attribute, bool nonNegative)
+        {
+            var text = value.AsSpan().Trim();
+            if (!text.EndsWith("%", StringComparison.Ordinal)) return Length(value, offset, attribute, nonNegative);
+            var share = Number(text[..^1].ToString(), offset, attribute) / 100;
+            if (nonNegative && share < 0)
+                throw new FactsPdfException("FPDF1103", $"SVG {attribute} must not be negative.", offset);
+            percentages |= viewport is null;
+            // SVG 2: horizontal coordinates take the viewport's width, vertical ones its height and a
+            // circle's radius the diagonal divided by the square root of two.
+            var basis = attribute switch
+            {
+                "x" or "cx" or "x1" or "x2" or "width" or "rx" => viewportWidth,
+                "r" => Math.Sqrt((viewportWidth * viewportWidth + viewportHeight * viewportHeight) / 2),
+                _ => viewportHeight,
+            };
+            var resolved = share * basis;
+            SvgLimits.CheckNumber(resolved, offset);
+            return resolved;
+        }
         double Get(string attribute, bool nonNegative = false) =>
-            attributes.TryGetValue(attribute, out var value) ? Length(value, offset, attribute, nonNegative) : 0;
+            attributes.TryGetValue(attribute, out var value) ? Sized(value, attribute, nonNegative) : 0;
         double? Optional(string attribute)
         {
             if (!attributes.TryGetValue(attribute, out var value) || IsAuto(value)) return null;
-            return Length(value, offset, attribute, nonNegative: true);
+            return Sized(value, attribute, nonNegative: true);
         }
         void Add(SvgSegment segment)
         {
@@ -712,6 +744,7 @@ internal static class SvgReader
                 break;
             }
         }
+        sized = percentages;
         return segments;
 
         void Ellipse(double cx, double cy, double rx, double ry)

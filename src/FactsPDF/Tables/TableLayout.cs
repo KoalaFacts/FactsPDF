@@ -656,11 +656,12 @@ internal static class TableLayout
                 var minHeight = naturalHeight;
                 // A cell's height is a minimum height for its row (CSS 2.1 section 17.5.3): its content box plus
                 // padding and borders, or its border box with box-sizing:border-box (Chrome reference pack c11:
-                // h-td). Its content keeps its vertical alignment within the taller row.
+                // h-td). Its content keeps its vertical alignment within the taller row. In Chrome's quirks mode
+                // the height is always the border box.
                 if (cell.BoxStyle.Height is { IsPercent: false } cellHeight)
                 {
                     var cellEdgeHeight = cellEdges.Top + cellEdges.Bottom;
-                    var cellSpecified = cell.BoxStyle.BorderBoxSizing
+                    var cellSpecified = cell.BoxStyle.BorderBoxSizing || options.QuirksMode
                         ? Math.Max(cellHeight.Value, cellEdgeHeight) : cellHeight.Value + cellEdgeHeight;
                     CheckHeight(cellSpecified, cell.SourceOffset);
                     minHeight = Math.Max(minHeight, cellSpecified);

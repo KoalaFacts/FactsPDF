@@ -93,3 +93,8 @@ runs the rest. Run every step for a risky change and before a release.
   manifests alias named families for Chromium. Use a generic family in hand-written samples.
 - Chrome's PDF does not hold an ideal Gaussian for a blurred shadow. Read the image objects of Chrome's own PDF
   (size, filter, placement) before modelling a raster effect.
+- A real template without a doctype is laid out by Chrome in quirks mode, and a hand-written sample with a doctype
+  will not reproduce its differences. Check the first bytes of the source before bisecting its CSS, and keep the
+  sample doctype-less too.
+- A layout change that moves content in an existing example fails parity until its kind is declared: add the kind
+  to `scripts/parity.ts` (with a test) and a `Parity-Expect: <kind>` trailer to the commit message.

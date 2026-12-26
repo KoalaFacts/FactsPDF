@@ -76,6 +76,9 @@
 // decoration-geometry — an existing example with underlined, struck or overlined text renders a different PDF on both
 // sides (both exit 0, same diagnostics) that shows the same glyph codes: decoration lines on embedded fonts take
 // Chrome's measured position and thickness.
+// table-split-between-rows — an existing example with a table renders a different PDF on both sides (both exit 0, same
+// diagnostics): a table that does not fit the rest of its page is split between rows as Chrome prints it, instead of
+// moving whole to the next page, and a collapsed grid line at the break is shared in whole CSS pixels.
 // Existing examples otherwise retain strict byte-for-byte parity.
 //
 // --work is a parent folder outside the repository (default: the system temp
@@ -115,7 +118,7 @@ const kindsOf = (difference: Difference): ExpectedKind[] =>
 
 export const expectedKinds = ['location-added', 'new-example-rendered', 'th-default-centred', 'orphans-widows-initial-2',
   'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf', 'block-box-model', 'synthesized-font-style',
-  'text-kerning', 'overline-ascent', 'decoration-geometry'] as const;
+  'text-kerning', 'overline-ascent', 'decoration-geometry', 'table-split-between-rows'] as const;
 export type ExpectedKind = (typeof expectedKinds)[number];
 
 function expectedKind(value: string): ExpectedKind {
@@ -349,8 +352,9 @@ export function onlyTagged(base: RunResult, head: RunResult): boolean {
 
 /** The known kind of an intended change two differing runs show, or null when it is no known kind. */
 export function classifyDifference(base: RunResult, head: RunResult, newExample = false, hasTh = false,
-  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false, hasOverline = false, hasDecoration = false): ExpectedKind | null {
-  return classifyDifferences(base, head, newExample, hasTh, hasReplaced, hasList, hasBlock, hasTitle, hasOverline, hasDecoration)[0] ?? null;
+  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false, hasOverline = false, hasDecoration = false,
+  hasTable = false): ExpectedKind | null {
+  return classifyDifferences(base, head, newExample, hasTh, hasReplaced, hasList, hasBlock, hasTitle, hasOverline, hasDecoration, hasTable)[0] ?? null;
 }
 
 /**
@@ -359,7 +363,8 @@ export function classifyDifference(base: RunResult, head: RunResult, newExample 
  * later change declares on its own (a page with both a th and a div stays th-default-centred).
  */
 export function classifyDifferences(base: RunResult, head: RunResult, newExample = false, hasTh = false,
-  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false, hasOverline = false, hasDecoration = false): ExpectedKind[] {
+  hasReplaced = false, hasList = false, hasBlock = false, hasTitle = false, hasOverline = false, hasDecoration = false,
+  hasTable = false): ExpectedKind[] {
   const kinds: ExpectedKind[] = [];
   if (hasTitle && !newExample && rendersDifferently(base, head) && base.pdf !== null && head.pdf !== null &&
       !base.pdf.includes('/Title <') && head.pdf.includes('/Title <')) {
@@ -386,6 +391,9 @@ export function classifyDifferences(base: RunResult, head: RunResult, newExample
   }
   if (hasDecoration && !newExample && rendered && shownText(base.pdf!) === shownText(head.pdf!)) {
     kinds.push('decoration-geometry');
+  }
+  if (hasTable && !newExample && rendered) {
+    kinds.push('table-split-between-rows');
   }
   if (!newExample && (rendered || decoratedOverflow(base, head) || decoratedOverflow(head, base))) {
     kinds.push('orphans-widows-initial-2');
@@ -549,7 +557,7 @@ export async function checkParity(repo: string, options: ParityOptions): Promise
           /<(ul|ol|menu)[\s>]/i.test(source),
           /<(div|section|article|header|footer|main|nav|aside|blockquote|figure|figcaption|address|dl|dt|dd|li|hr|table)[\s>]/i.test(source),
           /<title[\s>]/i.test(source), /\boverline\b/i.test(source),
-          /\b(underline|line-through|overline)\b|<(a|u|s|del|ins|abbr)[\s>]/i.test(source));
+          /\b(underline|line-through|overline)\b|<(a|u|s|del|ins|abbr)[\s>]/i.test(source), /<table[\s>]/i.test(source));
         const kind = kinds[0] ?? null;
         if (isNewExample && kind === null) {
           // A new fixture is not silently exempt from parity: report why

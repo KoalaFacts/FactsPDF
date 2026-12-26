@@ -69,12 +69,39 @@ public sealed class TablePaginationTests
     }
 
     [Test]
-    public void ShortTableStillMovesWholeEvenWhenOneRowWouldFit()
+    public void ShortTableIsSplitBetweenRowsWhenItDoesNotFitTheRestOfThePage()
     {
         var pages = TableLayoutTests.Layout(Before(2) + Table(2), Page);
         Assert.That(pages, Has.Count.EqualTo(2));
+        Assert.That(pages[0].Runs.Select(r => r.Text), Is.EqualTo(new[] { "BEFORE", "BEFORE", "HEAD", "R001" }));
+        Assert.That(pages[1].Runs.Select(r => r.Text), Is.EqualTo(new[] { "HEAD", "R002" }));
+    }
+
+    // The two short tables that still move whole, and the one that stays: nothing precedes it on its page.
+    [TestCase("break-inside:avoid", "")]
+    [TestCase("", "<caption style='caption-side:bottom'>CAP</caption>")]
+    public void ShortTableThatMustStayTogetherStillMovesWhole(string tableStyle, string caption)
+    {
+        var table = Table(2, tableStyle: tableStyle).Replace("<colgroup>", caption + "<colgroup>");
+        var pages = TableLayoutTests.Layout(Before(2) + table, Page);
+        Assert.That(pages, Has.Count.EqualTo(2));
         Assert.That(pages[0].Runs.Select(r => r.Text), Is.EqualTo(new[] { "BEFORE", "BEFORE" }));
-        Assert.That(pages[1].Runs.Select(r => r.Text), Is.EqualTo(new[] { "HEAD", "R001", "R002" }));
+        Assert.That(pages[1].Runs.Select(r => r.Text).Where(text => text != "CAP"), Is.EqualTo(new[] { "HEAD", "R001", "R002" }));
+    }
+
+    // Chrome splits a collapsed grid line at a break in whole CSS pixels and gives the odd pixel to both
+    // fragments: a 1px line is whole on both pages, a 2px line is 1px on each.
+    [TestCase(1, 0.75, 0.75)]
+    [TestCase(2, 0.75, 0.75)]
+    public void CollapsedLineAtTheBreakIsSharedInWholePixels(int pixels, double above, double below)
+    {
+        var html = Table(6, header: false, tableStyle: "border-collapse:collapse", cellStyle: $"border:{pixels}px solid blue");
+        var pages = TableLayoutTests.Layout(html, Page);
+        Assert.That(pages.Count, Is.GreaterThan(1));
+        var last = pages[0].PaintBoxes.Where(box => box.Height < 2).MaxBy(box => box.Top + box.Height)!;
+        var first = pages[1].PaintBoxes.Where(box => box.Height < 2).MinBy(box => box.Top)!;
+        Assert.That(new[] { last.Height, first.Height }, Is.EqualTo(new[] { above, below }).Within(1e-9),
+            $"bottom {last.Top}+{last.Height}, top {first.Top}+{first.Height}");
     }
 
     [Test]

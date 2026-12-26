@@ -2312,7 +2312,9 @@ internal sealed class CssStylesheets
             // TableLayout.HorizontalMargins); as a flex or grid item the container places it instead.
             var panelMargin = (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "body")
-                    || subject == "table")
+                    || subject == "table"
+                    // An image or svg that is a flex or grid item is placed by a flex container, margins included.
+                    || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                     or CssProperty.MarginLeft or CssProperty.MarginRight);
             if (subject == "table" && declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight)
@@ -2358,7 +2360,7 @@ internal sealed class CssStylesheets
             // Vertical margins on an inline replaced image do not move the line in this approximation;
             // real filings set them on decorative inline images, so browser-recovery mode accepts the
             // declaration as a no-op and strict mode refuses it below.
-            if (!options.Strict && subject == "img" && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)) return;
+            if (!options.Strict && subject == "img" && parentBox.Flex.Display != BoxDisplay.Flex && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)) return;
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)
@@ -2451,7 +2453,7 @@ internal sealed class CssStylesheets
         // The user-agent sheet is the lowest origin: its winners are kept apart and only fill in the
         // properties no author declaration decides. A pseudo-element generates no user-agent style here.
         ulong userAgentMatched = 0;
-        if (pseudo == CssPseudoElement.None && UserAgentStyleSheet.For(element.Name, Dark) is { } userAgentRules)
+        if (pseudo == CssPseudoElement.None && UserAgentStyleSheet.For(element.Name, Dark, options.QuirksMode) is { } userAgentRules)
             for (var ruleIndex = 0; ruleIndex < userAgentRules.Length; ruleIndex++)
             {
                 var rule = userAgentRules[ruleIndex];
@@ -2790,8 +2792,9 @@ internal sealed class CssStylesheets
             else if (CssDeclarations.IsBoxProperty(declaration.Property))
                 CssDeclarations.ApplyBox(Own(), parentBox, declaration, rootFontSize, style.FontSize,
                     style.Color, options.QuirksMode);
-            else if (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
+            else if ((subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "table" or "body")
+                    || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
                     rootFontSize, style.FontSize);

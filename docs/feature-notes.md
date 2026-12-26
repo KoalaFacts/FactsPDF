@@ -244,9 +244,25 @@ A totals table pushed to the right with `margin-left:auto`, a table centred with
 
 `<img style="width:100%; max-width:300px">` in a table cell, the header of the most copied HTML invoice template, and Bootstrap's `img-fluid` (`max-width:100%`) inside a flex column no longer fail with `FPDF1302`. The column or item is sized from the image's natural width and may shrink below it, and the image then takes its percentage of the result, as Chrome does. Inline svg elements with a percentage width follow the same rule. Details: [automatic column widths](tables.md#automatic-column-widths).
 
+### Invoice templates with running headers, sized logos and short tables
+
+Four changes for the same family of invoice and packing-slip templates, each compared with Chrome's print:
+
+- **`content: element(header)` in a page-margin box.** These templates are written for print tools that move a `position:running()` element into the page margin. Chrome implements neither, so it leaves the element in the flow and drops the `content` declaration. Non-strict mode now does the same and reports the declaration as a warning; strict mode still fails `FPDF1202`.
+- **Percentage coordinates in an inline `svg`.** `<rect width="100%" height="100%">`, `<circle cx="50%" cy="50%" r="20%">`, `<line x2="100%">` and `<ellipse>` resolve against the `viewBox` size, or against the size the `svg` is laid out at when it has no `viewBox`: horizontal values against the width, vertical values against the height, and a radius against the diagonal divided by the square root of two. A percentage in an `svg` without a `viewBox` inside a `clipPath` or under an opacity below 1 fails `FPDF1103`.
+- **Margins on an image or `svg` that is a flex item.** `header svg{margin-right:.5cm}` in a `display:flex` row now moves the next item, `margin-left:auto` pushes the image to the far side, and a vertical margin makes the line taller. In a grid container such a margin still fails `FPDF1201`.
+- **A short table that does not fit the rest of its page** is split between rows instead of moving whole to the next page (see [tables](tables.md)).
+
 ### Templates without a doctype (non-strict mode)
 
 A template saved as a bare fragment, with no doctype and no `html` element, is read by a browser in quirks mode, exactly like a full document without a doctype. Non-strict mode now lays both out by the quirks line rules (strict mode keeps the standards rules for every input). One of those rules is new: a line that holds only images is as tall as the images, with no room for descenders under them, so a logo alone in a `div` no longer pushes the rest of the page down by the descent of the block's font. Text beside the image brings the usual line height back.
+
+Two more quirks-mode rules apply to tables in such a template, as in Chrome:
+
+- A `table` does not take its text style from outside. Its font size starts over at `medium`, and its font weight, font style, font variant, line height, white space and text alignment start over at their initial values, so `body{font-size:10pt}` alone leaves the cells at 16px. A rule on the table or its cells still applies. The text colour is inherited from the table's parent (Chrome takes it from the `body`, which differs only when an element between the two sets a colour).
+- A `height` on a `td` or `th` is the height of the cell's border box, whatever `box-sizing` says, so the padding and borders are not added to it.
+
+The default margin at the start of a paragraph, heading or list that opens the `body` or a cell is dropped by Chrome in quirks mode; FactsPDF still keeps it.
 
 ### Legacy doctypes read in no-quirks mode
 

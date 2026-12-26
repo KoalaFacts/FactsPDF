@@ -481,4 +481,21 @@ public sealed class CssPageRuleTests
         var pages = LayoutWithFurniture(html, options);
         Assert.That(pages[0].Runs.Count, Is.EqualTo(2));
     }
+
+    // Chrome does not implement running elements: content:element() is invalid there and dropped.
+    [Test]
+    public void ARunningElementInAMarginBoxIsDroppedInRecoveryModeAndRefusedInStrictMode()
+    {
+        static byte[] Convert(string css, bool strict)
+        {
+            using var stream = new MemoryStream();
+            PdfConverter.Convert($"<!doctype html><style>@page{{margin:2cm;@top-center{{{css}}}}}</style><p>Body</p>", stream,
+                new PdfOptions { Tagged = false, Strict = strict });
+            return stream.ToArray();
+        }
+
+        Assert.That(Convert("content:element(header)", false), Is.EqualTo(Convert("", false)));
+        Assert.That(Convert("content:'A';content:element(header)", false), Is.EqualTo(Convert("content:'A'", false)));
+        Assert.That(Assert.Throws<FactsPdfException>(() => Convert("content:element(header)", true))!.Code, Is.EqualTo("FPDF1202"));
+    }
 }

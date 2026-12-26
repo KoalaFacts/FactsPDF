@@ -4922,9 +4922,7 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-flexbox/svg-root-as-flex-item-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/svg-root-as-flex-item-004.html": {
       "outcome": "refused",

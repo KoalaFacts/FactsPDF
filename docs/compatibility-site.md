@@ -257,8 +257,8 @@ milestone or release for PNG or table features.
 
 The current scope is defined by [explicit image resources](images.md) and
 [fixed-column tables](tables.md). PNG support excludes 16-bit samples, Adam7,
-APNG and ICC/HDR color transformations; SVG remains unsupported. Short tables
-move intact, and body rows that fit on a fresh page stay whole. Only oversized
+APNG and ICC/HDR color transformations; SVG remains unsupported. Tables are split
+between rows, and body rows that fit on a fresh page stay whole. Only oversized
 body rows continue through complete text lines and direct image items, with
 independent cell progress so short values appear once. Repeated headers and
 each image with its own decoration remain indivisible. The inability to place

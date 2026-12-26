@@ -73,13 +73,23 @@ internal static class UserAgentStyleSheet
     private static readonly Lazy<Compiled> compiledDark = new(
         () => Compile(Source.Replace("a[href]{color:#0000ee", "a[href]{color:#9e9eff", StringComparison.Ordinal)), LazyThreadSafetyMode.ExecutionAndPublication);
 
+    // Chrome's quirks-mode sheet: without a doctype a table does not take its text style from outside
+    // (the font size, weight, style and variant, line height, white space and alignment start over).
+    private const string QuirksSource = Source
+        + "table{font-size:medium;font-weight:normal;font-style:normal;font-variant:normal;line-height:normal;white-space:normal;text-align:start}";
+
+    private static readonly Lazy<Compiled> compiledQuirks = new(() => Compile(QuirksSource), LazyThreadSafetyMode.ExecutionAndPublication);
+
+    private static readonly Lazy<Compiled> compiledQuirksDark = new(
+        () => Compile(QuirksSource.Replace("a[href]{color:#0000ee", "a[href]{color:#9e9eff", StringComparison.Ordinal)), LazyThreadSafetyMode.ExecutionAndPublication);
+
     private sealed record Compiled(Dictionary<string, Rule[]> Rules, CssProperty[] Properties, Dictionary<CssProperty, int> Slots);
 
-    /// <summary>The properties the sheet declares, so a conversion keeps one slot for each rather than one per property.</summary>
-    internal static CssProperty[] Properties => compiled.Value.Properties;
+    /// <summary>The properties the sheet declares in either mode (the quirks sheet holds every rule), so a conversion keeps one slot for each rather than one per property.</summary>
+    internal static CssProperty[] Properties => compiledQuirks.Value.Properties;
 
     /// <summary>The index of a declared property in <see cref="Properties"/>.</summary>
-    internal static int Slot(CssProperty property) => compiled.Value.Slots[property];
+    internal static int Slot(CssProperty property) => compiledQuirks.Value.Slots[property];
 
     /// <summary>The options a conversion's user-agent matching budget is built from: it never fails.</summary>
     internal static readonly PdfOptions Unlimited = new()
@@ -90,7 +100,8 @@ internal static class UserAgentStyleSheet
     };
 
     /// <summary>The rules whose selector ends in <paramref name="element"/>, in source order, or null.</summary>
-    internal static Rule[]? For(string element, bool dark = false) => (dark ? compiledDark : compiled).Value.Rules.GetValueOrDefault(element);
+    internal static Rule[]? For(string element, bool dark = false, bool quirks = false) =>
+        (quirks ? dark ? compiledQuirksDark : compiledQuirks : dark ? compiledDark : compiled).Value.Rules.GetValueOrDefault(element);
 
     private static Compiled Compile(string source)
     {
