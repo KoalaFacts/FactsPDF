@@ -1,1 +1,7 @@
-{}
+{
+  "wpt/css/css-sizing/image-fractional-height-with-wide-aspect-ratio.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The SVG images are drawn now, so the page is no longer refused. Chrome rounds the edges of the stacked 12.5px images to whole pixels when it paints them, so some seams between two of the same green images lie up to half a pixel elsewhere."
+  }
+}

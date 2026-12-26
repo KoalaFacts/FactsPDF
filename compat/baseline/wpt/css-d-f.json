@@ -1900,19 +1900,17 @@
       "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-column-013.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-column-014.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "code": "FPDF1201",
+      "message": "Images and tables are not supported as items of a column flex container."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-column-015.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "code": "FPDF1201",
+      "message": "Images and tables are not supported as items of a column flex container."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-column-016.html": {
       "outcome": "refused",
@@ -1950,9 +1948,7 @@
       "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-row-008.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-row-009.html": {
       "outcome": "refused",
@@ -1960,14 +1956,10 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-row-010.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-row-011.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-img-row-012.html": {
       "outcome": "refused",
@@ -1994,8 +1986,8 @@
     },
     "wpt/css/css-flexbox/flex-aspect-ratio-intrinsic-padding-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "code": "FPDF1201",
+      "message": "Images and tables are not supported as items of a column flex container."
     },
     "wpt/css/css-flexbox/flex-base-size-ignores-max-width.html": {
       "outcome": "same"
@@ -2578,8 +2570,8 @@
     },
     "wpt/css/css-flexbox/flex-svg-no-intrinsic-column-001.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "code": "FPDF1201",
+      "message": "Images and tables are not supported as items of a column flex container."
     },
     "wpt/css/css-flexbox/flex-vertical-align-effect.html": {
       "outcome": "refused",
@@ -3199,7 +3191,7 @@
     "wpt/css/css-flexbox/flexbox-min-width-auto-006.html": {
       "outcome": "refused",
       "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-flexbox/flexbox-order-from-lowest.html": {
       "outcome": "same"
@@ -4448,9 +4440,7 @@
       "message": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
     },
     "wpt/css/css-flexbox/intrinsic-size/auto-min-size-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/intrinsic-size/col-flex-grow-negative-margin-001.html": {
       "outcome": "refused",
@@ -7914,8 +7904,8 @@
     },
     "wpt/css/filter-effects/svg-image-root-filter.html": {
       "outcome": "refused",
-      "code": "FPDF1103",
-      "message": "img data URLs must be data:image/png;base64,... or data:image/jpeg;base64,...; other media types, parameters and percent-encoded bodies are not supported.",
+      "code": "FPDF1602",
+      "message": "CSS property 'filter' in an SVG image is not supported.",
       "inert": true
     },
     "wpt/css/filter-effects/svg-multiple-filter-functions.html": {

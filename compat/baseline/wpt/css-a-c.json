@@ -1404,7 +1404,7 @@
     "wpt/css/css-backgrounds/background-clip/clip-border-area-text.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "image() is not supported as a background image; use linear-gradient()."
+      "message": "background-clip supports border-box, padding-box and content-box; 'border-area' is not rendered."
     },
     "wpt/css/css-backgrounds/background-clip/clip-border-box.html": {
       "outcome": "refused",
