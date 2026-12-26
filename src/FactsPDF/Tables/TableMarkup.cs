@@ -106,6 +106,9 @@ internal sealed class TableMarkup(TableNode node)
         while (coveredColumns < Node.Columns.Count && Spanned(coveredColumns)) { coveredColumns++; rowCovered = true; }
     }
 
+    // Chrome sizes a column as auto when its width is a calculation with a percentage and a length.
+    private static BoxStyle Sized(BoxStyle box) => box.Width is { IsMixed: true } ? box with { Width = null } : box;
+
     // rowSpan 0 spans to the end of the row group, as in HTML.
     internal void Start(string name, TextStyle style, BoxStyle box, int offset, int columnSpan = 1, int rowSpan = 1)
     {
@@ -120,7 +123,7 @@ internal sealed class TableMarkup(TableNode node)
                 Node.Caption = Cell;
                 break;
             case "colgroup": phase = Phase.Columns; break;
-            case "col": Node.Columns.Add(new(box.Width, offset)); break;
+            case "col": Node.Columns.Add(new(Sized(box).Width, offset)); break;
             // Only the first thead is the header and the first tfoot the footer; a later one is a body group.
             case "thead":
                 if (phase == Phase.NeedColumns) countingColumns = true;
@@ -165,6 +168,7 @@ internal sealed class TableMarkup(TableNode node)
                 // through cells without their own: the same paint as giving those cells the background.
                 if (box.BackgroundColor is null && (rowBackground ?? groupBackground) is { } inherited)
                     box = box with { BackgroundColor = inherited };
+                box = Sized(box);
                 cellHasElement = false;
                 if (rowSpan == 1) Cell = new(style, box, offset, (short)columnSpan) { Column = (short)coveredColumns };
                 else

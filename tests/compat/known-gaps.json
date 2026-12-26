@@ -87,26 +87,6 @@
     "code": "FPDF1202",
     "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
   },
-  "css.column-gap/value-clamp-columns": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
-  "css.column-gap/value-clamp-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
-  "css.column-gap/value-clamp-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
-  "css.column-gap/value-clamp-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
   "css.column-gap/value-ic-columns": {
     "outcome": "refused",
     "code": "FPDF1202",
@@ -264,26 +244,6 @@
     "outcome": "refused",
     "code": "FPDF1202",
     "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
-  },
-  "css.gap/value-clamp-columns": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
-  "css.gap/value-clamp-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
-  "css.gap/value-clamp-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
-  "css.gap/value-clamp-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
   },
   "css.gap/value-ic-columns": {
     "outcome": "refused",
@@ -505,21 +465,6 @@
     "outcome": "refused",
     "code": "FPDF1202",
     "reason": "Box lengths require pt, px, mm, cm, in, pc, q, %, scoped rem/em/ex/ch/lh/rlh, or unitless zero."
-  },
-  "css.row-gap/value-clamp-flex-column": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
-  "css.row-gap/value-clamp-flex-row": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
-  },
-  "css.row-gap/value-clamp-grid": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone."
   },
   "css.row-gap/value-ic-flex-column": {
     "outcome": "refused",

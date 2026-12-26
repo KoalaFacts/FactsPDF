@@ -110,9 +110,7 @@ internal static partial class FlexLayout
     // A gap between lines (row containers) or items (column containers): a percentage resolves
     // against the container's definite height, and against zero when the height is automatic.
     private static double BlockGap(CssLength? gap, double? definiteHeight, int offset) =>
-        gap is not { } length ? 0
-        : length.IsPercent && definiteHeight is null ? 0
-        : Checked(length.Resolve(definiteHeight ?? 0), offset);
+        gap is { } length ? Checked(length.Resolve(definiteHeight ?? 0), offset) : 0;
 
     private static double? DefiniteHeight(BoxStyle box, double verticalEdges) =>
         box.Height is { } height ? Math.Max(0, height.Value - (box.BorderBoxSizing ? verticalEdges : 0)) : null;
@@ -1317,10 +1315,11 @@ internal static partial class FlexLayout
                         min = Math.Min(min, cap.Min);
                         max = Math.Min(max, cap.Max);
                     }
-                    if (style.MinWidth is { IsPercent: false } lower)
+                    // A percentage in a minimum is of zero here (CSS Sizing 3, section 5.2.1).
+                    if (style.MinWidth is { } lower)
                     {
-                        min = Math.Max(min, Math.Max(0, lower.Value - sizing));
-                        max = Math.Max(max, Math.Max(0, lower.Value - sizing));
+                        min = Math.Max(min, Math.Max(0, lower.Resolve(0) - sizing));
+                        max = Math.Max(max, Math.Max(0, lower.Resolve(0) - sizing));
                     }
                     else if (KeywordRange(keywords.MinWidth) is { } floor)
                     {
@@ -1346,9 +1345,9 @@ internal static partial class FlexLayout
                         var cap = Math.Max(min, Math.Max(0, upper.Value - sizing));
                         max = Math.Min(max, cap);
                     }
-                    if (style.MinWidth is { IsPercent: false } lower)
+                    if (style.MinWidth is { } lower)
                     {
-                        var floor = Math.Max(0, lower.Value - sizing);
+                        var floor = Math.Max(0, lower.Resolve(0) - sizing);
                         min = Math.Max(min, floor);
                         max = Math.Max(max, floor);
                     }
@@ -1399,7 +1398,7 @@ internal static partial class FlexLayout
                     throw new FactsPdfException("FPDF1201",
                         "A multi-line column flex container with a height cannot be sized from its content.", node.SourceOffset);
                 var wrap = flex.Wrap != FlexWrapMode.NoWrap;
-                var gap = flex.ColumnGap is { IsPercent: false } fixedGap ? fixedGap.Value : 0;
+                var gap = flex.ColumnGap?.Resolve(0) ?? 0;
                 for (var i = 0; i < node.Children.Count; i++)
                 {
                     var (childMin, childMax) = Of(node.Children[i], options, resolved, cancellation, cache);
