@@ -3501,9 +3501,8 @@ percentage vertical margin on them fails `FPDF1201`. A table also takes
 `margin-left` and `margin-right`: a length or percentage narrows the room the
 table lays out in, and `auto` takes the room its used width leaves, so
 `margin-left:auto` puts a totals table at the right edge and `margin:0 auto`
-centres it, as in Chrome. Still failing: a nonzero fixed margin beside a
-percentage `width`, `min-width`, `max-width` or padding of the table, any
-horizontal margin on an `inline-table` or on a table that is a flex or grid
+centres it, as in Chrome. The table's percentages resolve against the containing
+block, not that room. Still failing: any horizontal margin on an `inline-table` or on a table that is a flex or grid
 item (`FPDF1201`), and negative margins (`FPDF1202`). `ul`, `ol` and
 `menu` take Chrome's user-agent margin of **1em** above and below (in the list's
 own font size) and none when nested inside another list, so their content

@@ -41,6 +41,14 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
     /// <summary>The share of the room the table's used width leaves that an auto left margin takes:
     /// 1 for margin-left:auto alone, 0.5 for both sides (the table is centred), otherwise 0.</summary>
     internal double AutoLeftShare { get; init; }
+
+    /// <summary>The content width of the containing block, which percentages resolve against; the available width
+    /// is this less the table's own fixed margins.</summary>
+    internal double ContainingWidth { get; init; } = AvailableWidth;
+
+    /// <summary>How wide a table with a width of its own may be: it overflows its containing block to the right, as
+    /// in Chrome, but not the page area (or the cell or item) all of it is laid out in.</summary>
+    internal double Room { get; init; } = AvailableWidth;
 }
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
     double VerticalEdges) : BlockLayoutStep;
@@ -106,7 +114,11 @@ internal static class BlockLayout
                     yield return new LayoutTable(table, inlineX + marginLeft, frame.ContentWidth - marginLeft - marginRight,
                         Checked(table.BoxStyle.MarginTop.Resolve(frame.ContentWidth), table.SourceOffset),
                         Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset))
-                    { AutoLeftShare = autoShare };
+                    {
+                        AutoLeftShare = autoShare, ContainingWidth = frame.ContentWidth,
+                        Room = Math.Max(frame.ContentWidth - marginLeft - marginRight,
+                            options.MarginLeft + options.ContentWidth - inlineX - marginLeft)
+                    };
                     break;
                 }
                 case ImageNode image:
