@@ -593,8 +593,8 @@ rules, and count toward the CSS declaration budget.
 `Letter()` (612 × 792pt); the other keywords are their exact millimetre or inch
 sizes. Unset margin sides start from the writer's margin (36pt by default).
 On each axis with authored CSS margins, the page area starts at the nearest
-whole CSS pixel and its span rounds up to the next whole CSS pixel, as in
-Chromium. The trailing edge stays within the physical PDF page. The body wraps
+whole CSS pixel and its span rounds up to the next whole CSS pixel, after each
+margin is rounded down to 1/64 pixel, as in Chromium. The trailing edge stays within the physical PDF page. The body wraps
 and paginates in that area. Media queries and viewport-unit resolution use the
 authored dimensions. When the writer supplies all margins, the page area uses
 those point values.
