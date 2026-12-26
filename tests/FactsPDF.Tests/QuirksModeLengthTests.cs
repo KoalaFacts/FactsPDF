@@ -79,6 +79,23 @@ public sealed class QuirksModeLengthTests
         Assert.That(Pdf("<!doctype html>" + Body(html)), Is.Not.EqualTo(Pdf("<!doctype html>" + Body(same))));
     }
 
+    // What comes before the doctype does not hide it, and a document written as XML has no quirks mode.
+    [TestCase("<!-- licence -->\n<!doctype html>")]
+    [TestCase("<!-- a --><!-- b -->  <!DOCTYPE html>")]
+    [TestCase("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.1//EN\" \"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\">")]
+    [TestCase("<?xml version=\"1.0\"?>")]
+    public void ADoctypeAfterCommentsOrAnXmlDocumentIsNotQuirksMode(string prefix) =>
+        Assert.That(Pdf(prefix + Body("<p>AB</p>")), Is.EqualTo(Pdf("<!doctype html>" + Body("<p>AB</p>"))));
+
+    [Test]
+    public void TheXhtmlNamespaceOnTheRootIsNotQuirksModeAndACommentAloneIs()
+    {
+        const string page = "<head></head><body><p>AB</p></body></html>";
+        Assert.That(Pdf("<html xmlns=\"http://www.w3.org/1999/xhtml\">" + page), Is.EqualTo(Pdf("<!doctype html><html>" + page)));
+        Assert.That(Pdf("<!-- no doctype --><html>" + page), Is.EqualTo(Pdf("<html>" + page)));
+        Assert.That(Pdf("<html>" + page), Is.Not.EqualTo(Pdf("<!doctype html><html>" + page)));
+    }
+
     [TestCase("<p>AB</p>", "<p style='margin:0'>AB</p>")]
     [TestCase("<p>AB</p><p>CD</p>", "<p style='margin-top:0'>AB</p><p style='margin-bottom:0'>CD</p>")]
     [TestCase("<div><p>AB</p></div>", "<div><p style='margin:0'>AB</p></div>")]

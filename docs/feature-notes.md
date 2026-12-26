@@ -263,6 +263,8 @@ Three more quirks-mode rules apply to such a template, as in Chrome:
 - A `height` on a `td` or `th` is the height of the cell's border box, whatever `box-sizing` says, so the padding and borders are not added to it.
 - The default margin above a paragraph, heading, list, `blockquote`, `dl` or `pre` that opens the `body` or a cell is dropped, also through plain `div`s around it, and so is the default margin below a paragraph that ends a cell. `<td><p>Text</p></td>` is therefore as tall as `<td>Text</td>`. A margin the stylesheet sets, a margin behind padding or a border, and a margin after other content all stay.
 
+A doctype is found behind comments and an XML declaration, as a browser finds it. A document written as XML, which starts with an XML declaration or has the XHTML namespace on its `html` element, has no quirks mode and is laid out by the standards rules even without a doctype.
+
 ### Legacy doctypes read in no-quirks mode
 
 Templates exported by older tools start with an HTML 4.01 Strict, XHTML 1.0 Strict or XHTML 1.1 doctype. A browser reads those in no-quirks mode, the mode FactsPDF lays out, so they are now accepted and print exactly as the HTML5 doctype prints. The mode is decided by the HTML Standard's algorithm (name, public and system identifiers, the quirks and limited-quirks lists); a doctype that selects quirks or limited-quirks mode still fails `FPDF1101`. All 24 tested doctypes were checked against Chromium's `document.compatMode` and the limited-quirks table-cell line height ([contract](css-stylesheets.md), `DoctypeTests.cs`).
