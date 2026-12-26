@@ -9,11 +9,6 @@
     "code": "FPDF1201",
     "reason": "CSS property 'background' is not supported on table cell paragraphs."
   },
-  "css.background-color/gradient": {
-    "outcome": "refused",
-    "code": "FPDF1202",
-    "reason": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not)."
-  },
   "css.border-collapse/col-border": {
     "outcome": "refused",
     "code": "FPDF1201",

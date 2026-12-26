@@ -134,9 +134,7 @@ public sealed class CurrentColorReportTests
     }
 
     [TestCase("color:currentcolor(1)")]
-    [TestCase("background:currentcolor no-repeat")]
     [TestCase("background-color:currentcolor red")]
-    [TestCase("background:linear-gradient(currentcolor,blue)")]
     public void UnsupportedColourSyntaxFailsBeforeChangingPdf(string css) => Reject(css);
 
     // The report's h1 only carries the ink cascade, so it is pinned to the regular weight.

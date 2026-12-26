@@ -79,6 +79,10 @@ internal static class PdfRoundedBox
         Check(output, maxOutputBytes, "PDF rounded background exceeds MaxOutputBytes.", box);
     }
 
+    /// <summary>Appends the path <see cref="Background"/> fills.</summary>
+    internal static void BackgroundPath(StringBuilder output, PaintedBox box, (double Left, double Top, double Right, double Bottom) clip, double pageHeight) =>
+        Path(output, Outer(box, pageHeight).Inside(new(clip.Top, clip.Right, clip.Bottom, clip.Left)));
+
     internal static void Border(StringBuilder output, PaintedBox box, double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha)
     {
         if (box.Width <= 0 || box.Height <= 0) return;
@@ -313,7 +317,7 @@ internal static class PdfRoundedBox
 
     /// <summary>
     /// Appends a closed rounded rectangle in PDF (bottom-origin) coordinates, anticlockwise from its bottom edge
-    /// (clockwise when a radius is longer than its side), or nothing when its corners leave nothing of it.
+    /// (clockwise when a radius is longer than its side), or a point when its corners leave nothing of it.
     /// </summary>
     internal static void Path(StringBuilder output, double x, double y, double width, double height, CornerRadii radii)
     {
@@ -321,7 +325,9 @@ internal static class PdfRoundedBox
         if (radii.Exceed(width, height))
         {
             var cut = new Shape(x, y, width, height, radii);
-            if (!cut.IsEmpty) CutPath(output, cut);
+            // A single point, so that a clip to it hides everything.
+            if (cut.IsEmpty) output.Append("0 0 m h ");
+            else CutPath(output, cut);
             return;
         }
         var (tlx, tly, trx, tr, brx, bry, blx, bly) = radii;

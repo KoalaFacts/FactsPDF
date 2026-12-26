@@ -1567,7 +1567,7 @@ internal sealed class CssStylesheets
             if (selector.PseudoElement == CssPseudoElement.DetailsContent) HasDetailsContentRules = true;
             if (!HasBoxPaintRules)
                 foreach (var declaration in declarations)
-                    if (declaration.Property is CssProperty.BackgroundColor or CssProperty.BorderTopStyle or CssProperty.BorderRightStyle
+                    if (declaration.Property is CssProperty.BackgroundColor or CssProperty.BackgroundImage or CssProperty.BorderTopStyle or CssProperty.BorderRightStyle
                         or CssProperty.BorderBottomStyle or CssProperty.BorderLeftStyle or CssProperty.OutlineStyle
                         or CssProperty.BoxShadow or CssProperty.Pending)
                         HasBoxPaintRules = true;
@@ -1858,6 +1858,14 @@ internal sealed class CssStylesheets
                 var reverting = new Winner(declaration, isInline, specificity, layer); var current = winners[(int)declaration.Property];
                 if (budget.UsesRevertLayer || (trackSpacing && declaration.Property == CssProperty.BorderSpacing)) offered.Add(reverting);
                 if (!current.HasValue || reverting.Beats(current.Value)) winners[(int)declaration.Property] = reverting;
+                return;
+            }
+            // Where a gradient cannot be painted, the winning one fails when it is computed (BackgroundGradient).
+            if (declaration.Property is >= CssProperty.BackgroundImage and <= CssProperty.BackgroundRepeat)
+            {
+                var image = new Winner(declaration, isInline, specificity, layer); var known = winners[(int)declaration.Property];
+                if (budget.UsesRevertLayer) offered.Add(image);
+                if (known is not { } other || image.Beats(other)) winners[(int)declaration.Property] = image;
                 return;
             }
             // align-content places the lines of a multi-line flex container. Only an ordinary container
@@ -2788,6 +2796,12 @@ internal sealed class CssStylesheets
                 };
                 if (box.BackgroundClip != clip) Own().BackgroundClip = clip;
             }
+            else if (declaration.Property == CssProperty.BackgroundImage)
+            {
+                if (BackgroundGradient(declaration, parentBox, subject, pseudo, inlineBox, rootFontSize, style) is { } gradient)
+                    Own().Gradient = gradient;
+            }
+            else if (declaration.Property is CssProperty.BackgroundSize or CssProperty.BackgroundPosition or CssProperty.BackgroundRepeat) { }
             else if (CssDeclarations.IsBoxProperty(declaration.Property))
                 CssDeclarations.ApplyBox(Own(), parentBox, declaration, rootFontSize, style.FontSize,
                     style.Color, options.QuirksMode);
@@ -3652,6 +3666,38 @@ internal sealed class CssStylesheets
             }
         return hash.ToHashCode();
     }
+
+    // The computed gradient of a winning background-image, or null for none. The image is as large as the padding
+    // box and starts at its corner; the winning size, position and repetition must leave it so.
+    private LinearGradient? BackgroundGradient(CssDeclaration declaration, BoxStyle parentBox, string subject,
+        CssPseudoElement pseudo, bool inlineBox, double rootFontSize, TextStyle style)
+    {
+        if (declaration.Value == "inherit" && parentBox.Gradient is not null)
+            throw new FactsPdfException("FPDF1201", "background-image:inherit of a gradient is not supported; declare the gradient on the element.", declaration.Offset);
+        if (declaration.Payload is not CssLinearGradient source) return null;
+        if (pseudo != CssPseudoElement.None || !(inlineBox || GradientHost(subject)))
+            throw new FactsPdfException("FPDF1201",
+                "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells and inline text; not on the page (html and body), table rows, form controls or pseudo-elements.", declaration.Offset);
+        string? Placement(CssProperty property) =>
+            winners[(int)property]?.Declaration is { Value: not ("initial" or "unset") } placed ? placed.Value : null;
+        if (Placement(CssProperty.BackgroundSize) is not (null or CssBackgrounds.WholeBox))
+            throw new FactsPdfException("FPDF1202", "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it.",
+                winners[(int)CssProperty.BackgroundSize]!.Value.Declaration.Offset);
+        if (Placement(CssProperty.BackgroundPosition) is not (null or CssBackgrounds.WholeBox))
+            throw new FactsPdfException("FPDF1202", "background-position with a length is not supported with a linear-gradient background.",
+                winners[(int)CssProperty.BackgroundPosition]!.Value.Declaration.Offset);
+        var repeat = Placement(CssProperty.BackgroundRepeat);
+        if (repeat is not (null or "repeat" or "no-repeat"))
+            throw new FactsPdfException("FPDF1202", "A linear-gradient background supports background-repeat:repeat, round and no-repeat.",
+                winners[(int)CssProperty.BackgroundRepeat]!.Value.Declaration.Offset);
+        return source.Resolve(rootFontSize, style.FontSize, style.Color, repeat != "no-repeat");
+    }
+
+    private static bool GradientHost(string subject) =>
+        subject is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
+            or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
+            or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
+            or "ul" or "ol" or "menu" or "li" or "table" or "td" or "th";
 
     private bool SameBoxInputs(ComputedBox computed, string element, string subject, BoxStyle parentBox, double rootFontSize,
         double fontSize, Rgb color, ListMarkerKind? listTypeHint, int first)

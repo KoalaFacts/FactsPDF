@@ -15,7 +15,12 @@ internal sealed class PdfImageWriter
     private readonly List<PdfShadowBlur> masks = [];
     private readonly Dictionary<ShadowBlurKey, int> shadowIndices = [];
     private readonly List<(Rgb Color, int Mask)> shadows = [];
-    internal int ObjectCount => images.Count + masks.Count + shadows.Count;
+    // The soft masks of translucent gradients (PdfGradients), numbered after the shadows.
+    private readonly List<GradientMask> gradients = [];
+    private readonly Dictionary<GradientMask, int> gradientIndices = [];
+    internal int ObjectCount => images.Count + masks.Count + shadows.Count + gradients.Count;
+    /// <summary>The object number of the first image, set before any page is written.</summary>
+    internal int FirstObject { get; set; }
 
     internal PdfImageWriter(List<LayoutPage> pages, int maxOutputBytes, CancellationToken cancellation)
     {
@@ -50,6 +55,21 @@ internal sealed class PdfImageWriter
                 shadowIndices.Add(key, shadows.Count);
                 shadows.Add((key.Color, mask));
             }
+        long gradientBytes = 0;
+        void Register(PaintedBox box)
+        {
+            if (box.Style.Gradient is null) return;
+            cancellation.ThrowIfCancellationRequested();
+            if (PdfGradients.MaskOf(box) is not { } mask || !gradientIndices.TryAdd(mask, gradients.Count)) return;
+            Check(gradientBytes += mask.Shading.Length, maxOutputBytes);
+            gradients.Add(mask);
+        }
+        foreach (var page in pages)
+        {
+            foreach (var box in page.PaintBoxes) Register(box);
+            foreach (var placed in page.Images)
+                if (placed.Decoration is { } decoration) Register(decoration);
+        }
         long bytes = 0;
         foreach (var mask in masks)
         {
@@ -81,6 +101,9 @@ internal sealed class PdfImageWriter
         var index = shadowIndices[key];
         return (FormattableString.Invariant($"Bs{index + 1}"), masks[shadows[index].Mask]);
     }
+
+    /// <summary>The object number of a gradient's mask registered from the pages.</summary>
+    internal int GradientMask(GradientMask mask) => FirstObject + images.Count + masks.Count + shadows.Count + gradientIndices[mask];
 
     /// <summary>
     /// Appends the page's <c>/XObject</c> resource entries (nothing for a page without images). The
@@ -191,6 +214,11 @@ internal sealed class PdfImageWriter
             cancellation.ThrowIfCancellationRequested();
             Check(output.Position + text.Length, limit);
             output.Write(Encoding.ASCII.GetBytes(text));
+        }
+        if (index >= images.Count + masks.Count + shadows.Count)
+        {
+            WriteText(FormattableString.Invariant($"{id} 0 obj\n{gradients[index - images.Count - masks.Count - shadows.Count].Form()}\nendobj\n"));
+            return;
         }
         if (index >= images.Count + masks.Count)
         {

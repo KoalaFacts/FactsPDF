@@ -709,13 +709,13 @@ internal static class CssEffects
         return shadows.Count == 0 ? null : [.. shadows];
     }
 
-    private static double SignedLength(string term, int offset, double rootFontSize, double elementFontSize)
+    internal static double SignedLength(string term, int offset, double rootFontSize, double elementFontSize)
     {
         var negative = term.StartsWith('-');
         var magnitude = negative || term.StartsWith('+') ? term[1..] : term;
         if (!CssBoxValues.TryLength(magnitude, out var length, out var error, rootFontSize, allowRem: true, elementFontSize, allowEm: true)
             || length.IsPercent)
-            throw new FactsPdfException(Invalid, error ?? "box-shadow lengths cannot be percentages.", offset);
+            throw new FactsPdfException(Invalid, error ?? "This length cannot be a percentage.", offset);
         return negative ? -length.Value : length.Value;
     }
 }
