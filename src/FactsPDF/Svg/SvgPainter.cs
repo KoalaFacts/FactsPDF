@@ -3,7 +3,7 @@ using System.Text;
 namespace FactsPDF;
 
 /// <summary>
-/// Writes an inline svg into the page content stream as PDF vector operators: a clip to the
+/// Writes an inline svg or an SVG image into the page content stream as PDF vector operators: a clip to the
 /// content box (an outer svg clips its overflow), the viewBox map, then each shape as path
 /// construction operators painted with f/f* (fill), S (stroke) or B/B* (fill then stroke, SVG's
 /// default paint order) inside its own q/Q with its clip paths and transform.
@@ -17,13 +17,15 @@ internal static class SvgPainter
         ref PdfAlphaStates alpha)
     {
         var offset = graphic.Shapes.Length > 0 ? graphic.Shapes[0].SourceOffset : -1;
+        // object-fit scales and moves the drawing inside the content box, which clips it.
+        var (x, top, drawnWidth, drawnHeight) = placed.Placement is { } fit ? PdfImageWriter.Fit(placed, fit) : (placed.X, placed.Top, placed.Width, placed.Height);
         content.Append("q ").AppendInvariant(placed.X, Matrix).Append(' ')
             .AppendInvariant(options.PageHeight - placed.Top - placed.Height, Matrix).Append(' ')
             .AppendInvariant(placed.Width, Matrix).Append(' ').AppendInvariant(placed.Height, Matrix).Append(" re W n ");
-        AppendMatrix(content, graphic.Placement(placed.X, placed.Top, placed.Width, placed.Height, options.PageHeight));
+        AppendMatrix(content, graphic.Placement(x, top, drawnWidth, drawnHeight, options.PageHeight));
         content.Append(" cm\n");
         // The svg's used size in user units (CSS px), which a percentage without a viewBox refers to.
-        var (width, height) = (placed.Width / 0.75, placed.Height / 0.75);
+        var (width, height) = (drawnWidth / 0.75, drawnHeight / 0.75);
         foreach (var shape in graphic.Shapes)
         {
             if (!shape.Visible) continue;

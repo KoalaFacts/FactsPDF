@@ -79,6 +79,8 @@
 // table-split-between-rows — an existing example with a table renders a different PDF on both sides (both exit 0, same
 // diagnostics): a table that does not fit the rest of its page is split between rows as Chrome prints it, instead of
 // moving whole to the next page, and a collapsed grid line at the break is shared in whole CSS pixels.
+// hint-reworded — a failing run whose stderr differs only in the text of its "Hint:" line, with the same exit code
+// and no PDF on either side: the refusal is the same and its advice names what is now supported.
 // Existing examples otherwise retain strict byte-for-byte parity.
 //
 // --work is a parent folder outside the repository (default: the system temp
@@ -118,7 +120,7 @@ const kindsOf = (difference: Difference): ExpectedKind[] =>
 
 export const expectedKinds = ['location-added', 'new-example-rendered', 'th-default-centred', 'orphans-widows-initial-2',
   'inline-replaced-baseline', 'list-default-margin', 'block-margin-collapse', 'ua-stylesheet', 'title-written', 'overflow-and-line-breaking', 'tagged-pdf', 'block-box-model', 'synthesized-font-style',
-  'text-kerning', 'overline-ascent', 'decoration-geometry', 'table-split-between-rows'] as const;
+  'text-kerning', 'overline-ascent', 'decoration-geometry', 'table-split-between-rows', 'hint-reworded'] as const;
 export type ExpectedKind = (typeof expectedKinds)[number];
 
 function expectedKind(value: string): ExpectedKind {
@@ -413,6 +415,10 @@ export function classifyDifferences(base: RunResult, head: RunResult, newExample
   }
   const baseLines = base.stderr.split('\n');
   const headLines = head.stderr.split('\n');
+  if (baseLines.length === headLines.length && base.stderr !== head.stderr &&
+      baseLines.every((line, i) => line === headLines[i] || (line.startsWith('Hint: ') && headLines[i].startsWith('Hint: ')))) {
+    kinds.push('hint-reworded');
+  }
   if (baseLines.some((line) => locationLine.test(line))) {
     return kinds;
   }

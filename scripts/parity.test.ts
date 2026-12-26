@@ -85,6 +85,13 @@ test('an inserted location line in a failing run is location-added', () => {
   assert.equal(classifyDifference(failed(`${message}\n`), failed(`${message}\nLocation: line 12, column 30.\n`)), 'location-added');
 });
 
+test('a failing run that differs only in its hint is hint-reworded', () => {
+  const run = (code: string, advice: string) => failed(`${code}\nLocation: line 1, column 1.\n${advice}\n`);
+  assert.equal(classifyDifference(run(message, hint), run(message, 'Hint: Supply a font.')), 'hint-reworded');
+  assert.equal(classifyDifference(run(message, hint), run('FPDF1302: other.', 'Hint: Supply a font.')), null);
+  assert.equal(classifyDifference(run(message, hint), { ...run(message, 'Hint: Supply a font.'), exitCode: 4 }), null);
+});
+
 test('anything beyond an inserted location line is no known kind', () => {
   const base = failed(`${message}\n`);
   // A changed or moved location, a changed message, an extra non-location line.

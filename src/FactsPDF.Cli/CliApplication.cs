@@ -28,7 +28,7 @@ public static class CliApplication
         "Structured furniture cannot be combined with --page-numbers, --header-text or --footer-text, including empty legacy text.\n" +
         "Repeat each font option for its independent ordered fallback chain (at most eight paths total). '-' reads stdin or writes binary PDF to stdout.\n" +
         "--font-face path registers a face under its name-table family names, --font-family name=path under a name you choose, for CSS font-family matching; --font-generic generic=family maps serif, sans-serif, monospace, cursive, fantasy, system-ui or math to a registered family; --font-resource url=path binds the exact url() text of an @font-face src (at most 32 such fonts; TTF, WOFF, WOFF2 or the first face of a TTC; never downloaded).\n" +
-        "--image name=path supplies an explicit JPEG or supported static PNG resource (at most 16; no network downloads). Format is detected from content.\n" +
+        "--image name=path supplies an explicit JPEG, supported static PNG or SVG resource (at most 16; no network downloads). Format is detected from content.\n" +
         "--stylesheet href=path supplies the UTF-8 CSS text of an external stylesheet that <link rel=stylesheet href> or @import names by this exact href (at most 16; nothing is downloaded).\n" +
         "--strict true (default) fails on every CSS construct that is not rendered exactly. --strict false (also --strict=false) drops CSS that is invalid per the CSS specifications, as a browser does, prints each as a warning on stderr and still exits 0; valid but unsupported CSS still fails, except in a style rule that selects no element.\n" +
         "--version prints the built CLI informational version for deployment and support; no document or resources are read.\n";
@@ -386,7 +386,7 @@ public static class CliApplication
                 "FPDF1505" => "Check the font licence and OS/2 fsType. Supply a different trusted TrueType font allowing installable/editable embedding; never alter permission bits or bypass the restriction.",
                 "FPDF1507" => "Supply a regular font with --font (bold and italic are synthesized from it like Chrome) or the requested style with --font-bold, --font-italic or --font-bold-italic; the built-in font has no styles.",
                 "FPDF1508" => "Bind the exact url() text of the @font-face src with --font-resource url=path. Fonts are never downloaded.",
-                "FPDF1604" => "Bind the exact case-sensitive HTML src name with --image name=path to a supported PNG or baseline JPEG. HTML does not load files or URLs automatically.",
+                "FPDF1604" => "Bind the exact case-sensitive HTML src name with --image name=path to a supported PNG, baseline JPEG or SVG. HTML does not load files or URLs automatically.",
                 _ => null
             };
             if (hint is not null) error.WriteLine("Hint: " + hint + " See https://github.com/KoalaFacts/FactsPDF/blob/main/docs/first-use-troubleshooting.md.");

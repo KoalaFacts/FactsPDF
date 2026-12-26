@@ -1,29 +1,39 @@
 namespace FactsPDF;
 
-/// <summary>Immutable explicitly supplied image. Format is recognized from bytes; supports bounded baseline JPEG and static noninterlaced PNG.</summary>
+/// <summary>Immutable explicitly supplied image. Format is recognized from bytes; supports bounded baseline JPEG, static noninterlaced PNG and SVG.</summary>
 public sealed class PdfImage
 {
     private readonly byte[] data;
     private readonly int byteLength;
     private readonly byte[]? alpha;
     private PdfImage(byte[] owned, JpegInfo info)
-    { data = owned; byteLength = owned.Length; PixelWidth = info.Width; PixelHeight = info.Height; Components = info.Components; }
+    { data = owned; byteLength = owned.Length; PixelWidth = info.Width; PixelHeight = info.Height; Width = info.Width; Height = info.Height; Components = info.Components; }
     private PdfImage(int encodedLength, PngInfo info)
-    { data = info.Color; alpha = info.Alpha; byteLength = encodedLength; IsPng = true; PixelWidth = info.Width; PixelHeight = info.Height; Components = info.Components; }
-    /// <summary>Width in pixels.</summary>
+    { data = info.Color; alpha = info.Alpha; byteLength = encodedLength; IsPng = true; PixelWidth = info.Width; PixelHeight = info.Height; Width = info.Width; Height = info.Height; Components = info.Components; }
+    private PdfImage(int encodedLength, SvgFile svg)
+    {
+        data = []; byteLength = encodedLength; Svg = svg; Width = svg.Width; Height = svg.Height;
+        PixelWidth = (int)Math.Max(1, Math.Round(svg.Width)); PixelHeight = (int)Math.Max(1, Math.Round(svg.Height));
+    }
+    /// <summary>Width in pixels; of an SVG, its natural width in CSS pixels or, without one, its viewBox's.</summary>
     public int PixelWidth { get; }
-    /// <summary>Height in pixels.</summary>
+    /// <summary>Height in pixels; of an SVG, its natural height in CSS pixels or, without one, its viewBox's.</summary>
     public int PixelHeight { get; }
     /// <summary>Original encoded input size, before any PNG expansion or recompression.</summary>
     public int ByteLength => byteLength;
     internal bool IsPng { get; }
+    /// <summary>The drawing of an SVG image, which becomes page content instead of an image object; null for a raster image.</summary>
+    internal SvgFile? Svg { get; }
+    // The unrounded size in CSS px, or the terms of an SVG's ratio.
+    internal double Width { get; }
+    internal double Height { get; }
     internal bool HasAlpha => alpha is not null;
     internal ReadOnlySpan<byte> Alpha => alpha;
     internal int Components { get; }
     internal ReadOnlySpan<byte> Data => data;
 
     /// <summary>Copies image bytes after checking the encoded limit, then validates their supported format.</summary>
-    /// <param name="source">Baseline JPEG or static, non-interlaced PNG bytes.</param>
+    /// <param name="source">Baseline JPEG, static, non-interlaced PNG or SVG bytes.</param>
     /// <param name="limits">Decoding limits; null uses the defaults.</param>
     /// <param name="cancellationToken">Cancels validation.</param>
     /// <returns>An immutable image that can be shared across conversions and threads.</returns>
@@ -61,7 +71,7 @@ public sealed class PdfImage
         return LoadOwned(buffer.ToArray(), limits, cancellationToken);
     }
 
-    /// <summary>Reads and validates a baseline JPEG or static, non-interlaced PNG file.</summary>
+    /// <summary>Reads and validates a baseline JPEG, static, non-interlaced PNG or SVG file.</summary>
     /// <param name="path">Path of the image file; only this file is read.</param>
     /// <param name="limits">Decoding limits; null uses the defaults.</param>
     /// <param name="cancellationToken">Cancels reading and validation.</param>
@@ -91,8 +101,9 @@ public sealed class PdfImage
             return new(bytes.Length, PngReader.Read(bytes, limits, cancellation));
         if (bytes.Length < 2 || bytes[0] == 255 && bytes[1] == 0)
             throw JpegErrors.Invalid("Empty or malformed image signature.");
+        if (SvgFile.Recognizes(bytes)) return new(bytes.Length, SvgFile.Read(bytes, limits, cancellation));
         if (bytes[0] != 255 || bytes[1] != 216)
-            throw JpegErrors.Unsupported("Unsupported image format. Supply a supported baseline JPEG or static PNG image.");
+            throw JpegErrors.Unsupported("Unsupported image format. Supply a supported baseline JPEG, static PNG or SVG image.");
         return new(bytes, JpegReader.Read(bytes, limits, cancellation));
     }
 }

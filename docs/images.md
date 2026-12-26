@@ -165,6 +165,36 @@ FactsPDF page and the Chrome page have the same ink bounds and differ in 40 of
 187,748 ink pixels (0.02%, anti-aliasing at curve edges; maximum channel
 difference 60/255).
 
+## SVG files
+
+An SVG file is supplied like any other image: `--image logo=logo.svg`,
+`WithImage("logo", PdfImage.FromBytes(bytes))`, or a `data:image/svg+xml` URL
+(base64 or percent-encoded UTF-8). It is recognised from its bytes and drawn as
+vectors in the page, with what [inline SVG](#inline-svg) supports.
+
+**Size.** Absolute `width` and `height` attributes are the natural size, and one
+of them with a `viewBox` gives the other. With only a `viewBox` the image fills
+its containing block's width, as Chrome does; inside a table cell it then needs
+a CSS width or height (`FPDF1103`), because Chrome shrinks it to nothing in a
+content-sized cell. With neither, missing sides are 300 by 150 px. A file with a
+size and no `viewBox` stretches to the box CSS gives it. `object-fit` and
+`object-position` work as for raster images when the file has a size.
+
+**CSS.** The file's own `style` elements and attributes apply: element, class and
+id selectors without combinators, and the properties inline SVG reads as
+attributes. Text, font and editor properties are ignored because no text is
+drawn. Page CSS never reaches the image, and `currentColor` is black.
+
+**What fails.** Malformed XML, another root element or an entity reference fails
+`FPDF1601`; other selectors, at-rules, custom properties and properties that
+would change the picture (`filter`, `transform` in CSS) `FPDF1602`; more than
+50,000 elements `FPDF1603`; elements inline SVG does not draw keep its codes. The
+document type is skipped, no entity is expanded and nothing is loaded. Metadata,
+titles, scripts and other namespaces are not rendered.
+
+**Evidence.** `SvgImageTests.cs`; 33 authored cases (sizes, `object-fit`, drawing
+program files, data URLs) rasterised beside Chrome 158.
+
 ## Inline images in line boxes
 
 An `img` or `svg` with the default `display:inline` (or `inline-block`, which
@@ -412,9 +442,8 @@ ancillary metadata, including gamma/chromaticity, density, background, Exif and
 text, is ignored after framing/type/CRC validation; compressed metadata is not
 inflated. This does not implement color management or automatic Exif rotation.
 
-16-bit samples, Adam7 interlacing, APNG and SVG image resources (SVG bytes
-passed to `PdfImage`) remain unsupported and fail explicitly; inline `svg`
-elements are drawn as vectors (see [Inline SVG](#inline-svg)). PNG and JPEG share standalone and direct-cell-item placement. The
+16-bit samples, Adam7 interlacing and APNG remain unsupported and fail
+explicitly. SVG files are drawn as vectors (see [SVG files](#svg-files)). PNG and JPEG share standalone and direct-cell-item placement. The
 engine does not fetch images from the network or bundle fonts.
 
 ### Generate the brand-report sample
