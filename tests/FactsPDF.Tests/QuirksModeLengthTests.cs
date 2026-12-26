@@ -62,6 +62,43 @@ public sealed class QuirksModeLengthTests
             Is.Not.EqualTo(Pdf("<!doctype html>" + Table("", cell + ";box-sizing:border-box"))));
     }
 
+    private static string Body(string content) => $"<html><body>{content}<div>END</div></body></html>";
+
+    private static string Cell(string content) => Body($"<div>AB</div><table><tr><td>{content}</td></tr></table>");
+
+    // Chrome drops the user-agent margin above a paragraph, heading, list or quote that opens the body or a
+    // cell, through plain blocks, and the one below a paragraph that ends a cell.
+    [TestCase("<p>AB</p><p>CD</p>", "<p style='margin-top:0'>AB</p><p>CD</p>")]
+    [TestCase("<h2 style='font-weight:normal'>AB</h2><p>CD</p>", "<h2 style='font-weight:normal;margin-top:0'>AB</h2><p>CD</p>")]
+    [TestCase("<ul><li>AB</li></ul>", "<ul style='margin-top:0'><li>AB</li></ul>")]
+    [TestCase("<blockquote>AB</blockquote>", "<blockquote style='margin-top:0'>AB</blockquote>")]
+    [TestCase("<div><div><p>AB</p></div></div><p>CD</p>", "<div><div><p style='margin-top:0'>AB</p></div></div><p>CD</p>")]
+    public void ADefaultMarginThatOpensTheBodyIsDroppedWithoutADoctype(string html, string same)
+    {
+        Assert.That(Pdf(Body(html)), Is.EqualTo(Pdf(Body(same))));
+        Assert.That(Pdf("<!doctype html>" + Body(html)), Is.Not.EqualTo(Pdf("<!doctype html>" + Body(same))));
+    }
+
+    [TestCase("<p>AB</p>", "<p style='margin:0'>AB</p>")]
+    [TestCase("<p>AB</p><p>CD</p>", "<p style='margin-top:0'>AB</p><p style='margin-bottom:0'>CD</p>")]
+    [TestCase("<div><p>AB</p></div>", "<div><p style='margin:0'>AB</p></div>")]
+    [TestCase("<h2 style='font-weight:normal'>AB</h2><p>CD</p>", "<h2 style='font-weight:normal;margin-top:0'>AB</h2><p style='margin-bottom:0'>CD</p>")]
+    [TestCase("<ul><li>AB</li></ul>", "<ul style='margin-top:0'><li>AB</li></ul>")]
+    [TestCase("AB<p>CD</p>", "AB<p style='margin-bottom:0'>CD</p>")]
+    [TestCase("<p>AB</p>CD", "<p style='margin-top:0'>AB</p>CD")]
+    public void DefaultMarginsAtTheEdgesOfACellAreDroppedWithoutADoctype(string html, string same) =>
+        Assert.That(Pdf(Cell(html)), Is.EqualTo(Pdf(Cell(same))));
+
+    // What stays: a margin the author set, a margin behind padding, and a margin after other content.
+    [TestCase("<p style='margin:12pt 0'>AB</p>", "<p style='margin:0 0 12pt'>AB</p>")]
+    [TestCase("<div style='padding:1px'><p>AB</p></div>", "<div style='padding:1px'><p style='margin-top:0'>AB</p></div>")]
+    [TestCase("AB<p>CD</p>", "AB<p style='margin-top:0'>CD</p>")]
+    public void OtherMarginsStayWithoutADoctype(string html, string different)
+    {
+        Assert.That(Pdf(Body(html)), Is.Not.EqualTo(Pdf(Body(different))));
+        Assert.That(Pdf(Cell(html)), Is.Not.EqualTo(Pdf(Cell(different))));
+    }
+
     [Test]
     public void AbsoluteListItemIsRefusedInsteadOfStayingInFlow()
     {

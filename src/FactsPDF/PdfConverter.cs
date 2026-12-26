@@ -50,7 +50,10 @@ internal static class PdfConverter
     private static bool MissingDocType(string html)
     {
         var start = html.AsSpan().TrimStart();
-        return !start.StartsWith("<!doctype html", StringComparison.OrdinalIgnoreCase);
+        if (!start.StartsWith("<!doctype", StringComparison.OrdinalIgnoreCase)) return true;
+        // Any white space may stand between the keyword and the name.
+        var name = start["<!doctype".Length..];
+        return name.Length == name.TrimStart().Length || !name.TrimStart().StartsWith("html", StringComparison.OrdinalIgnoreCase);
     }
 
     private static PdfBuffer Render(DocumentRoot document, PdfOptions options, CancellationToken cancellationToken, out int pageCount)
