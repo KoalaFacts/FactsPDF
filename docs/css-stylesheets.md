@@ -2653,7 +2653,8 @@ drawn as Chrome prints it:
 
 Refused with `FPDF1202`: `radial-`, `conic-` and `repeating-` gradients, colour hints, `in <colour space>`
 and stops in `lab()`, `oklch()` and similar functions, which Chrome mixes in another colour space; a
-gradient sized, moved or repeated along one axis; several layers; `fixed`. Refused with `FPDF1201`: a
+gradient sized, moved or repeated along one axis; several layers; `fixed`; `currentColor` on inline
+text when the page has `::first-line` rules. Refused with `FPDF1201`: a
 gradient on `html`, `body`, rows, row groups, columns, form controls and pseudo-elements, and one
 inherited by `background-image:inherit`. A gradient that is not horizontal on a box that continues on
 another page fails `FPDF1302`, because its line depends on the height of the whole box. Pinned by

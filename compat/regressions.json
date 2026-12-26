@@ -1,1 +1,12 @@
-{}
+{
+  "wpt/css/css-images/gradient-button.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "A gradient under a rounded border is drawn now, so the page is no longer refused. On Windows only the antialiased pixels along the outer edge of the border differ from Chrome."
+  },
+  "wpt/css/css-images/gradients-with-transparent.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "Gradients to transparent are drawn now, so the page is no longer refused. On Windows every pixel is within 2 of 255 levels of Chrome; the reference container still reports a difference."
+  }
+}

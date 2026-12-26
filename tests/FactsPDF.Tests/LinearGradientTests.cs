@@ -127,6 +127,15 @@ public sealed class LinearGradientTests
     public void AGradientThatWouldBeDrawnDifferentlyIsRefused(string css) =>
         Assert.That(Failure($"<div style='{css}'>a</div>").Code, Is.EqualTo("FPDF1202"));
 
+    [Test]
+    public void CurrentColorOfInlineTextFailsWithFirstLineRules()
+    {
+        // Chrome paints the span with the colour of the first line.
+        const string page = "<style>p::first-line{color:green}</style><p>a <span style='background:linear-gradient(COLOR,blue)'>b</span>";
+        Assert.That(Failure(page.Replace("COLOR", "currentcolor")).Code, Is.EqualTo("FPDF1202"));
+        Assert.DoesNotThrow(() => Pdf(page.Replace("COLOR", "red")));
+    }
+
     [TestCase("<style>body{background:linear-gradient(red,blue)}</style><p>a")]
     [TestCase("<table><tr style='background:linear-gradient(red,blue)'><td>a</table>")]
     [TestCase("<style>p::before{content:\"x\";background:linear-gradient(red,blue)}</style><p>a")]

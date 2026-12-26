@@ -3678,6 +3678,9 @@ internal sealed class CssStylesheets
         if (pseudo != CssPseudoElement.None || !(inlineBox || GradientHost(subject)))
             throw new FactsPdfException("FPDF1201",
                 "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells and inline text; not on the page (html and body), table rows, form controls or pseudo-elements.", declaration.Offset);
+        // A first line has its own colour, which currentcolor in the inline boxes on it takes; it is not known here.
+        if (inlineBox && HasFirstLineRules && source.UsesCurrentColor)
+            throw new FactsPdfException("FPDF1202", "currentcolor in a linear-gradient background of inline text is not supported with ::first-line rules.", declaration.Offset);
         string? Placement(CssProperty property) =>
             winners[(int)property]?.Declaration is { Value: not ("initial" or "unset") } placed ? placed.Value : null;
         if (Placement(CssProperty.BackgroundSize) is not (null or CssBackgrounds.WholeBox))

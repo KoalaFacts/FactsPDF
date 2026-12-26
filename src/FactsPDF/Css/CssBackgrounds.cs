@@ -172,6 +172,8 @@ internal sealed class CssLinearGradient
     private int sideX, sideY;
     private readonly List<Stop> stops = [];
 
+    internal bool UsesCurrentColor => stops.Exists(stop => stop.Color == "currentcolor");
+
     internal static CssLinearGradient Compile(CssFunctionComponent function)
     {
         var name = function.Name.ToLowerInvariant();
