@@ -80,7 +80,7 @@ internal static class FormControls
     private static readonly Rgb DisabledText = new(16 / 255d, 16 / 255d, 16 / 255d, 0.302);
     private static readonly Rgb DisabledInputFace = new(1, 1, 1, 0.6);
     private static readonly Rgb DisabledInputText = new(84 / 255d, 84 / 255d, 84 / 255d);
-    private const double PartSize = 13;
+    internal const double PartSize = 13;
 
     /// <summary>The attributes a control accepts: those that change nothing on paper, and those Build reads
     /// (<c>checked</c>, <c>size</c>, <c>multiple</c>, <c>rows</c>, <c>cols</c>, the meter and progress values).
@@ -130,17 +130,18 @@ internal static class FormControls
     /// button's collapsed label or a textarea's text (its first newline already dropped); the select
     /// options are a select's options in tree order.
     /// </summary>
-    internal static ImageNode? Build(string name, HtmlAttributes attributes, string? label, TextStyle style, BoxStyle box,
+    internal static BlockChild? Build(string name, HtmlAttributes attributes, string? label, TextStyle style, BoxStyle box,
         int offset, PdfOptions options, SvgDocument svg, Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
-        FormContext context, IReadOnlyList<SelectOption>? selectOptions = null, PlaceholderLook? placeholderLook = null)
+        FormContext context, StyledControls.Look? look, StyledControls.Part? part, IReadOnlyList<SelectOption>? selectOptions = null,
+        PlaceholderLook? placeholderLook = null)
     {
         var type = attributes.GetValueOrDefault("type")?.ToLowerInvariant();
         if (name == "input" && type == "hidden") return null;
         context.Check(offset);
         switch (name)
         {
-            case "select": return Select(attributes, selectOptions ?? [], style, box, offset, options, svg, resolved);
-            case "textarea": return Textarea(attributes, label ?? "", style, box, offset, options, svg, resolved);
+            case "select": return Select(attributes, selectOptions ?? [], style, box, offset, options, svg, resolved, look);
+            case "textarea": return Textarea(attributes, label ?? "", style, box, offset, options, svg, resolved, look);
             case "meter": return Meter(attributes, style, box, offset, svg);
             case "progress": return Progress(attributes, style, box, offset, svg, context);
         }
@@ -155,7 +156,7 @@ internal static class FormControls
             switch (type)
             {
                 case "checkbox": case "radio":
-                    return Checkable(type == "radio", attributes, style, box, offset, svg, context);
+                    return Checkable(type == "radio", attributes, style, box, offset, svg, context, part!.Value);
                 case "submit": case "reset": case "button": push = true; break;
                 case null: case "": case "text": case "email": case "url": case "tel": case "password": case "number": push = false; break;
                 default:
@@ -163,10 +164,12 @@ internal static class FormControls
                         $"input type '{type}' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden.", offset);
             }
         }
-        CheckUnstyled(box, offset, allowBackground: !push);
+        if (look is null) CheckUnstyled(box, offset, allowBackground: !push);
+        else if (attributes.ContainsKey("disabled"))
+            throw new FactsPdfException("FPDF1201", "Author styling on a disabled form control is not supported yet.", offset);
         var disabledPush = push && attributes.ContainsKey("disabled");
         var disabledInput = !push && attributes.ContainsKey("disabled");
-        var (font, fontPixels, lineHeight, baselineFromContent) = ControlFont(style, options, offset);
+        var (font, fontPixels, lineHeight, baselineFromContent) = ControlFont(style, options, offset, styled: look is not null);
 
         string text;
         var textStyle = style;
@@ -198,6 +201,13 @@ internal static class FormControls
         if (disabledPush) textStyle = style with { Color = DisabledText };
         else if (disabledInput && style.Color == new Rgb(0, 0, 0)) textStyle = style with { Color = DisabledInputText };
 
+        if (look is not null)
+        {
+            if (!push && text.Length > 0 && placeholderLook?.Box.BackgroundColor is not null && (attributes.GetValueOrDefault("value") ?? "").Length == 0)
+                throw new FactsPdfException("FPDF1201", "A ::placeholder background on an author-styled text field is not supported.", offset);
+            return StyledControls.Build(look, text, textStyle,
+                push ? null : FieldContentPixels(type, attributes, font, fontPixels, options.ChromePlatform, offset) * PointsPerPixel, 1, options, offset);
+        }
         var glyphs = TextLines.ShapeText(text, textStyle, offset, options, resolved);
         var textWidth = 0d;
         foreach (var glyph in glyphs) textWidth += glyph.Width;
@@ -211,30 +221,7 @@ internal static class FormControls
         }
         else
         {
-            double content;
-            if (type == "number" && (attributes.ContainsKey("min") || attributes.ContainsKey("max")))
-            {
-                // Chrome's compact number field (for example 68px border-box for a default range) is 4.5em wide.
-                content = Math.Ceiling(4.5 * fontPixels - 0.000001);
-            }
-            else
-            {
-                var size = DefaultSize;
-                if (attributes.GetValueOrDefault("size") is { } sizeValue)
-                {
-                    // The size attribute is a positive integer; an invalid or zero value falls back to 20.
-                    if (sizeValue.Length is > 0 and <= 4 && sizeValue.All(char.IsAsciiDigit))
-                    {
-                        var parsed = int.Parse(sizeValue, System.Globalization.CultureInfo.InvariantCulture);
-                        if (parsed > 0) size = parsed;
-                    }
-                    if (size > MaxSize)
-                        throw new FactsPdfException("FPDF1103", $"A text field size above {MaxSize} is not supported.", offset);
-                }
-                var average = Math.Round(AverageCharacterWidth(font, fontPixels), MidpointRounding.AwayFromZero);
-                var maximum = Math.Round((font.XMax1000 - font.XMin1000) / 1000 * fontPixels, MidpointRounding.AwayFromZero);
-                content = Math.Ceiling(size * average + (maximum - average));
-            }
+            var content = FieldContentPixels(type, attributes, font, fontPixels, options.ChromePlatform, offset);
             boxWidth = Border * 2 + TextPaddingX * 2 + content;
             textX = Border + TextPaddingX;
             if (textPixels > content + 0.001)
@@ -311,15 +298,40 @@ internal static class FormControls
             (Border + PaddingY + baselineFromContent) * PointsPerPixel);
     }
 
+    // The automatic content width of a text field: its size attribute in average characters, in CSS px.
+    private static double FieldContentPixels(string? type, HtmlAttributes attributes, PdfFont font, double fontPixels,
+        ChromePlatform platform, int offset)
+    {
+        // Chrome's compact number field (for example 68px border-box for a default range) is 4.5em wide.
+        if (type == "number" && (attributes.ContainsKey("min") || attributes.ContainsKey("max")))
+            return Math.Ceiling(4.5 * fontPixels - 0.000001);
+        var size = DefaultSize;
+        // size does not apply to a number field.
+        if (type != "number" && attributes.GetValueOrDefault("size") is { } sizeValue)
+        {
+            // The size attribute is a positive integer; an invalid or zero value falls back to 20.
+            if (sizeValue.Length is > 0 and <= 4 && sizeValue.All(char.IsAsciiDigit))
+            {
+                var parsed = int.Parse(sizeValue, System.Globalization.CultureInfo.InvariantCulture);
+                if (parsed > 0) size = parsed;
+            }
+            if (size > MaxSize)
+                throw new FactsPdfException("FPDF1103", $"A text field size above {MaxSize} is not supported.", offset);
+        }
+        var average = Math.Round(AverageCharacterWidth(font, fontPixels, platform), MidpointRounding.AwayFromZero);
+        var maximum = Math.Round((font.XMax1000 - font.XMin1000) / 1000 * fontPixels, MidpointRounding.AwayFromZero);
+        return Math.Ceiling(size * average + (maximum - average));
+    }
+
     // The supplied font a control's text prints in, its size in px, and Chrome's line-height:normal line (the
     // ascent, descent and line gap each rounded to whole px) with the baseline's place in it.
     internal static (PdfFont Font, double FontPixels, double LineHeight, double Baseline) ControlFont(TextStyle style,
-        PdfOptions options, int offset)
+        PdfOptions options, int offset, bool styled = false)
     {
         var fonts = FontRoles.Chain(options, FontRoles.Role(style), offset);
         if (fonts.Count == 0)
             throw new FactsPdfException("FPDF1301", "A form control prints in a supplied font; supply an explicit font chain.", offset);
-        if (!style.HasNormalLineHeight || style.AbsoluteLineHeight is not null)
+        if (!styled && !style.HasNormalLineHeight)
             throw new FactsPdfException("FPDF1201", "line-height on a form control is not supported yet.", offset);
         var font = fonts[0];
         var fontPixels = style.FontSize * PixelsPerPoint;
@@ -359,14 +371,15 @@ internal static class FormControls
     // Chrome's closed (drop-down) select (LayoutMenuList and NativeThemeBase::PaintMenuList), measured in the
     // C18 reference pack: the content is as wide as the widest option, whole px; the shown option is the last one
     // marked selected, otherwise the first that is not disabled.
-    private static ImageNode Select(HtmlAttributes attributes, IReadOnlyList<SelectOption> selectOptions, TextStyle style, BoxStyle box,
-        int offset, PdfOptions options, SvgDocument svg, Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved)
+    private static BlockChild Select(HtmlAttributes attributes, IReadOnlyList<SelectOption> selectOptions, TextStyle style, BoxStyle box,
+        int offset, PdfOptions options, SvgDocument svg, Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        StyledControls.Look? look)
     {
         if (attributes.ContainsKey("multiple") || NonNegativeInteger(attributes.GetValueOrDefault("size")) > 1)
             throw new FactsPdfException("FPDF1103",
                 "A list box (a select with multiple or a size above 1) prints its rows beside a scrollbar whose arrows Chrome draws with a system font, which is not supported; only the closed drop-down select is.", offset);
-        CheckUnstyled(box, offset);
-        var (_, _, lineHeight, baseline) = ControlFont(style, options, offset);
+        if (look is null) CheckUnstyled(box, offset);
+        var (_, _, lineHeight, baseline) = ControlFont(style, options, offset, styled: look is not null);
         var shown = -1;
         for (var i = 0; i < selectOptions.Count; i++) if (selectOptions[i].Selected) shown = i;
         for (var i = 0; shown < 0 && i < selectOptions.Count; i++) if (!selectOptions[i].Disabled) shown = i;
@@ -381,6 +394,9 @@ internal static class FormControls
             widest = Math.Max(widest, width * PixelsPerPoint);
             if (i == shown) { shownGlyphs = glyphs; shownWidth = width; }
         }
+        if (look is not null)
+            return StyledControls.Build(look, shown < 0 ? "" : selectOptions[shown].Label, style,
+                Math.Ceiling(widest - 0.000001) * PointsPerPixel, 1, options, offset);
         var boxWidth = Math.Ceiling(widest - 0.000001) + 2 * SelectBorder + SelectPaddingStart + SelectArrowBox;
         var boxHeight = lineHeight + 2 * (SelectBorder + SelectPaddingY);
         // The arrow sits in the middle of the arrow box (left = right edge inside the border - (16 + 8) / 2) and its
@@ -411,14 +427,15 @@ internal static class FormControls
     // Chrome's textarea: cols average characters (LayoutUnit::FromFloatCeil, 1/64px) plus the scrollbar gutter, by
     // rows lines of line-height:normal. The text keeps its spaces and line breaks (white-space:pre-wrap); a line that
     // would wrap, more lines than rows (a scrollbar) and tabs (tab stops) fail rather than print differently.
-    private static ImageNode Textarea(HtmlAttributes attributes, string text, TextStyle style, BoxStyle box, int offset,
-        PdfOptions options, SvgDocument svg, Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved)
+    private static BlockChild Textarea(HtmlAttributes attributes, string text, TextStyle style, BoxStyle box, int offset,
+        PdfOptions options, SvgDocument svg, Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        StyledControls.Look? look)
     {
-        CheckUnstyled(box, offset);
-        var (font, fontPixels, lineHeight, baseline) = ControlFont(style, options, offset);
+        if (look is null) CheckUnstyled(box, offset);
+        var (font, fontPixels, lineHeight, baseline) = ControlFont(style, options, offset, styled: look is not null);
         var cols = PositiveInteger(attributes.GetValueOrDefault("cols"), DefaultCols, "cols", offset);
         var rows = PositiveInteger(attributes.GetValueOrDefault("rows"), DefaultRows, "rows", offset);
-        var columns = Math.Ceiling(cols * AverageCharacterWidth(font, fontPixels) - 0.000001);
+        var columns = Math.Ceiling(cols * AverageCharacterWidth(font, fontPixels, options.ChromePlatform) - 0.000001);
         const double Inset = TextareaBorder + TextareaPadding;
         var boxWidth = 2 * Inset + columns + ScrollbarGutter;
         var boxHeight = 2 * Inset + rows * lineHeight;
@@ -431,6 +448,8 @@ internal static class FormControls
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
         if (text.Contains('\t', StringComparison.Ordinal))
             throw new FactsPdfException("FPDF1103", "A tab in a textarea advances to Chrome's tab stops, which is not supported yet.", offset);
+        if (look is not null)
+            return StyledControls.Build(look, text, textStyle, (columns + ScrollbarGutter) * PointsPerPixel, rows, options, offset);
         var lines = text.Split('\n');
         if (lines.Length > rows)
             throw new FactsPdfException("FPDF1302",
@@ -631,15 +650,21 @@ internal static class FormControls
         return double.IsFinite(number) ? number : null;
     }
 
-    private static void CheckUnstyled(BoxStyle box, int offset, bool allowBackground = false)
+    /// <summary>Whether a control's computed box leaves its native drawing alone (vertical-align only places it).</summary>
+    internal static bool Unstyled(BoxStyle box, bool allowBackground)
     {
-        var unstyled = BoxStyle.Initial with { InlineAlign = box.InlineAlign, MarkerKind = box.MarkerKind,
-            MarkerInside = box.MarkerInside, BorderBoxSizing = box.BorderBoxSizing };
+        var unstyled = BoxStyle.Initial with { InlineAlign = box.InlineAlign, MarkerKind = box.MarkerKind, MarkerString = box.MarkerString,
+            MarkerInside = box.MarkerInside, Quotes = box.Quotes, BorderBoxSizing = box.BorderBoxSizing };
         if (allowBackground && box.BackgroundClip == BackgroundClip.BorderBox && !box.BackgroundUsesCurrentColor)
             unstyled.BackgroundColor = box.BackgroundColor;
-        if (box != unstyled)
+        return box == unstyled;
+    }
+
+    private static void CheckUnstyled(BoxStyle box, int offset, bool allowBackground = false)
+    {
+        if (!Unstyled(box, allowBackground))
             throw new FactsPdfException("FPDF1201",
-                "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.", offset);
+                "Author sizing, spacing, borders, backgrounds and display on a meter or progress bar replace its native look, which is not supported yet; only vertical-align is.", offset);
     }
 
     // Chrome's author-styled text field: a flat author background with a 2px beveled inset border
@@ -672,33 +697,35 @@ internal static class FormControls
     // the user-agent margins, which the box carries so that the line height and vertical-align see the margin box.
     // Its baseline is the bottom of the part (the border box), so the checkbox's 3px bottom margin hangs below it.
     private static ImageNode Checkable(bool radio, HtmlAttributes attributes, TextStyle style, BoxStyle box, int offset,
-        SvgDocument svg, FormContext context)
+        SvgDocument svg, FormContext context, StyledControls.Part part)
     {
-        CheckUnstyled(box, offset, allowBackground: true);
         if (attributes.ContainsKey("disabled"))
             throw new FactsPdfException("FPDF1103", "A disabled checkbox or radio is not supported yet.", offset);
         var on = attributes.ContainsKey("checked");
         if (on) context.Checked(radio, attributes, offset);
-        double left = radio ? 5 : 4, top = 3, right = 3, bottom = radio ? 0 : 3;
-        double width = left + PartSize + right, height = top + PartSize + bottom;
-        var radius = radio ? PartSize / 2 : 2;
+        // The part is a square as large as the box's shorter side, in its middle.
+        var size = Math.Min(part.Width, part.Height);
+        if (size <= 1) throw new FactsPdfException("FPDF1201", "A checkbox or radio button smaller than its border is not supported.", offset);
+        double left = part.Left + (part.Width - size) / 2, top = part.Top + (part.Height - size) / 2;
+        double width = part.Left + part.Width + part.Right, height = part.Top + part.Height + part.Bottom;
+        var radius = radio ? size / 2 : 2;
         var shapes = new List<SvgShape>(3);
         // The background is inset 0.2px so the antialiased border hides its edge; the border's centre line is
         // inset half its 1px width.
-        var background = RoundedRectangle(left + 0.2, top + 0.2, PartSize - 0.4, PartSize - 0.4, radius);
+        var background = RoundedRectangle(left + 0.2, top + 0.2, size - 0.4, size - 0.4, radius);
         shapes.Add(new SvgShape { Path = background, Transform = SvgMatrix.Identity, Fill = on && !radio ? Accent : White, SourceOffset = offset });
         if (!on || radio)
             shapes.Add(new SvgShape
             {
-                Path = RoundedRectangle(left + 0.5, top + 0.5, PartSize - 1, PartSize - 1, radius), Transform = SvgMatrix.Identity,
+                Path = RoundedRectangle(left + 0.5, top + 0.5, size - 1, size - 1, radius), Transform = SvgMatrix.Identity,
                 Stroke = on ? Accent : PartBorder, StrokeWidth = 1, MiterLimit = 4, SourceOffset = offset
             });
         if (on && radio)
         {
-            const double Inset = PartSize * 0.2;
+            var inset = size * 0.2;
             shapes.Add(new SvgShape
             {
-                Path = RoundedRectangle(left + Inset, top + Inset, PartSize - 2 * Inset, PartSize - 2 * Inset, radius),
+                Path = RoundedRectangle(left + inset, top + inset, size - 2 * inset, size - 2 * inset, radius),
                 Transform = SvgMatrix.Identity, Fill = Accent, SourceOffset = offset
             });
         }
@@ -708,13 +735,13 @@ internal static class FormControls
             // miter joins (Skia's defaults).
             SvgSegment[] check =
             [
-                SvgSegment.Move(left + PartSize * 0.2, top + PartSize * 0.5),
-                SvgSegment.Line(left + PartSize * 0.4, top + PartSize * 0.7),
-                SvgSegment.Line(left + PartSize * 0.8, top + PartSize * 0.2),
+                SvgSegment.Move(left + size * 0.2, top + size * 0.5),
+                SvgSegment.Line(left + size * 0.4, top + size * 0.7),
+                SvgSegment.Line(left + size * 0.8, top + size * 0.2),
             ];
             shapes.Add(new SvgShape
             {
-                Path = check, Transform = SvgMatrix.Identity, Stroke = White, StrokeWidth = PartSize * 0.16, MiterLimit = 4,
+                Path = check, Transform = SvgMatrix.Identity, Stroke = White, StrokeWidth = size * 0.16, MiterLimit = 4,
                 SourceOffset = offset
             });
         }
@@ -723,15 +750,17 @@ internal static class FormControls
         var graphic = svg.Add(new SvgGraphic { ViewBox = (0, 0, width, height), Shapes = [.. shapes], CommandCount = commands });
         var sized = BoxStyle.Initial with
         {
-            Width = new CssLength(width * PointsPerPixel), Height = new CssLength(height * PointsPerPixel), InlineAlign = box.InlineAlign
+            Width = new CssLength(width * PointsPerPixel), Height = new CssLength(height * PointsPerPixel), InlineAlign = box.InlineAlign, Flex = part.Flex
         };
-        return new ImageNode(null, style, sized, offset, null, graphic, null, (top + PartSize) * PointsPerPixel);
+        return new ImageNode(null, style, sized, offset, null, graphic, null, (part.Top + part.Height) * PointsPerPixel);
     }
 
-    // Blink's text-control character width: OS/2 xAvgCharWidth scaled to fontPixels,
-    // falling back to 0.6em when the font has no OS/2 average width.
-    private static double AverageCharacterWidth(PdfFont font, double fontPixels)
+    // Blink's text-control character width: OS/2 xAvgCharWidth scaled to fontPixels, falling back to 0.6em when
+    // the font has no OS/2 average width. Chrome on Windows takes the advance of x in whole px instead.
+    private static double AverageCharacterWidth(PdfFont font, double fontPixels, ChromePlatform platform)
     {
+        if (platform == ChromePlatform.Windows && font.GlyphFor('x') is var x and not 0)
+            return Math.Round(font.Width1000(x) / 1000 * fontPixels, MidpointRounding.AwayFromZero);
         return font.AverageCharWidth1000 > 0
             ? font.AverageCharWidth1000 / 1000 * fontPixels : 0.6 * fontPixels;
     }
@@ -777,7 +806,7 @@ internal sealed class FormContext(IReadOnlyList<CssElement> path, CssStylesheets
                 "A form control on a page with a dark color-scheme is painted in Chrome's dark control colours, which is not supported.", offset);
         if (sheets.AppearanceOffset >= 0)
             throw new FactsPdfException("FPDF1201",
-                "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto.",
+                "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto.",
                 sheets.AppearanceOffset);
         // The control itself is the last entry of the path.
         for (var i = 0; i < path.Count - 1; i++)
