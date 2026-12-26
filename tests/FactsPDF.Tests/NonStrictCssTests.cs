@@ -383,7 +383,7 @@ public sealed class NonStrictCssTests
     [TestCase(".unused{float:left}", Description = "a class no element has")]
     [TestCase(".row{margin-left:-15px;margin-right:-15px}.col{float:left;width:50%}", Description = "the rows and columns of a grid framework")]
     [TestCase(".unused{color:red;float:right;font-size:30pt}", Description = "supported declarations next to it stay unapplied")]
-    [TestCase("h1.unused,section>p{box-shadow:0 0 9pt #000}", Description = "no selector of the list matches")]
+    [TestCase("h1.unused,section>p{box-shadow:inset 0 0 9pt #000}", Description = "no selector of the list matches")]
     [TestCase("@media print{.unused{float:left}}", Description = "inside a media rule that applies")]
     [TestCase(".lead:hover{filter:blur(2px)}", Description = "a state no printed element is in")]
     [TestCase(".lead::selection{float:left}", Description = "a pseudo-element that is never printed")]

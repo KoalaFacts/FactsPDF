@@ -857,11 +857,12 @@ internal static class CssDeclarations
                 {
                     Origin = wide ? source.Origin : CssEffects.Origin(value, declaration.Offset, rootFontSize, elementFontSize)
                 },
-                _ => effects with
-                {
-                    Shadows = wide ? source.Shadows : CssEffects.Shadows(value, declaration.Offset, rootFontSize, elementFontSize, elementColor)
-                },
+                _ => WithShadows(effects, wide ? source.ShadowLayers
+                    : CssEffects.ShadowLayers(value, declaration.Offset, rootFontSize, elementFontSize, elementColor), elementColor),
             };
+            // An inherited currentcolor layer takes this element's colour, not its parent's.
+            static PaintEffects WithShadows(PaintEffects effects, BoxShadow[]? layers, Rgb elementColor) =>
+                effects with { ShadowLayers = layers, Shadows = CssEffects.VisibleShadows(layers, elementColor) };
             if (effects != current.Effects) current.Effects = effects;
             return current;
         }

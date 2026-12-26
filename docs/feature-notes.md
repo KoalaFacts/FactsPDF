@@ -444,9 +444,10 @@ Report panels, paragraphs and headings now print `opacity`, `transform` with `tr
 `box-shadow` as Chrome does instead of failing `FPDF1202`. A faded card (`opacity:.6`) is one PDF
 transparency group, so its text and background fade together; a rotated stamp or a scaled seal
 (`transform:rotate(-8deg)`, `scale(.8)`, any 2D function, and 3D functions flattened as Chrome
-prints them) is one `cm` about its origin; a card shadow without blur (`box-shadow:2pt 2pt #ccc`,
-`inset`, spread, several layers) is painted exactly. Like Chrome, a translucent or transformed box
-is a stacking context that paints after the content around it. Blurred shadows, effects on inline
+prints them) is one `cm` about its origin; a card shadow (`box-shadow:2pt 2pt #ccc`, `inset`,
+spread, several layers) is painted exactly, and the soft shadow of a card or invoice box
+(`box-shadow:0 0 10px rgba(0,0,0,.15)`) is blurred with the kernel Chrome's own PDF uses. Like Chrome, a translucent or transformed box
+is a stacking context that paints after the content around it. Blurred inset shadows, effects on inline
 text, list items and table parts, effects inside flex or grid items, perspective projections and
 transformed boxes that span pages or leave the page area fail explicitly. An animation that fades
 in (`@keyframes fade{from{opacity:0}}`) now prints its time-zero state, as Chrome does

@@ -12,6 +12,10 @@ namespace FactsPDF;
 internal sealed record PaintEffects(double Opacity, CssTransformFunction[]? Transform, TransformOrigin Origin, BoxShadow[]? Shadows,
     CssTransformFunction[]? Translate = null, CssTransformFunction[]? Rotate = null, CssTransformFunction[]? Scale = null)
 {
+    /// <summary>Every layer of the computed box-shadow, the invisible ones included: what a child that
+    /// declares box-shadow:inherit takes over, with currentcolor still to be resolved against its own colour.</summary>
+    internal BoxShadow[]? ShadowLayers { get; init; }
+
     internal static readonly PaintEffects None = new(1, null, TransformOrigin.Initial, null);
 
     /// <summary>The opacity quantised to a byte, as Chrome's PDF backend stores a layer's alpha.</summary>
@@ -40,8 +44,8 @@ internal readonly record struct TransformOrigin(CssLength X, CssLength Y, double
     internal static TransformOrigin Initial => new(new CssLength(50, true), new CssLength(50, true), 0);
 }
 
-/// <summary>One box-shadow layer without blur: offsets and spread in points and its colour.</summary>
-internal sealed record BoxShadow(bool Inset, double X, double Y, double Spread, Rgb Color);
+/// <summary>One box-shadow layer: offsets, blur radius and spread in points and its colour.</summary>
+internal sealed record BoxShadow(bool Inset, double X, double Y, double Blur, double Spread, Rgb Color, bool CurrentColor = false);
 
 internal enum TransformArgKind : byte { Number, Length, Percent, Angle, Mixed }
 
@@ -528,9 +532,9 @@ internal static class CssEffects
 
     /// <summary>
     /// The normalised value of a box-shadow declaration whose colours are already lowered to hex terms:
-    /// none, a CSS-wide keyword, or the layers joined by commas as <c>[inset ]x y spread colour</c>
-    /// (the colour defaults to currentcolor). A layer with a blur radius above zero fails: Chrome paints
-    /// it as a Gaussian blur, which is not drawn.
+    /// none, a CSS-wide keyword, or the layers joined by commas as <c>[inset ]x y blur spread colour</c>
+    /// (the colour defaults to currentcolor). An inset layer with a blur radius above zero fails: only
+    /// the Gaussian blur of an outer shadow is drawn.
     /// </summary>
     internal static string CompileShadows(CssDeclarationNode node)
     {
@@ -572,14 +576,15 @@ internal static class CssEffects
             {
                 if (lengths[2].StartsWith('-'))
                     throw new FactsPdfException(Invalid, "box-shadow blur radius must not be negative.", layer[0].Span.Start);
-                if (SignedLength(lengths[2], layer[0].Span.Start, 16, 16) != 0)
+                if (inset && SignedLength(lengths[2], layer[0].Span.Start, 16, 16) != 0)
                     throw new FactsPdfException(Invalid,
-                        "A blurred box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur.", layer[0].Span.Start);
+                        "A blurred inset box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur.", layer[0].Span.Start);
             }
             foreach (var length in lengths) _ = SignedLength(length, layer[0].Span.Start, 16, 16);
             if (text.Length > 0) text.Append(',');
             if (inset) text.Append("inset ");
-            text.Append(lengths[0]).Append(' ').Append(lengths[1]).Append(' ').Append(lengths.Count == 4 ? lengths[3] : "0")
+            text.Append(lengths[0]).Append(' ').Append(lengths[1]).Append(' ').Append(lengths.Count >= 3 ? lengths[2] : "0")
+                .Append(' ').Append(lengths.Count == 4 ? lengths[3] : "0")
                 .Append(' ').Append(color ?? "currentcolor");
             layer.Clear();
         }
@@ -594,9 +599,23 @@ internal static class CssEffects
         return text.ToString();
     }
 
-    /// <summary>The visible layers of a normalised box-shadow value, in paint order (the first layer on
-    /// top), with currentcolor resolved; null when none would paint.</summary>
-    internal static BoxShadow[]? Shadows(string value, int offset, double rootFontSize, double elementFontSize, Rgb elementColor)
+    /// <summary>The layers of a box-shadow that paint, in paint order (the first layer on top), with
+    /// currentcolor resolved against the element's colour; null when none would paint.</summary>
+    internal static BoxShadow[]? VisibleShadows(BoxShadow[]? layers, Rgb elementColor)
+    {
+        if (layers is null) return null;
+        var visible = new List<BoxShadow>(layers.Length);
+        foreach (var layer in layers)
+        {
+            var resolved = layer.CurrentColor ? layer with { Color = elementColor } : layer;
+            if (!resolved.Color.IsInvisible) visible.Add(resolved);
+        }
+        return visible.Count == 0 ? null : [.. visible];
+    }
+
+    /// <summary>Every layer of a normalised box-shadow value, in the order written; null for none. A layer
+    /// whose colour is currentcolor is marked, since an inheriting child resolves it again.</summary>
+    internal static BoxShadow[]? ShadowLayers(string value, int offset, double rootFontSize, double elementFontSize, Rgb elementColor)
     {
         if (value == "none") return null;
         var layers = value.Split(',');
@@ -606,13 +625,14 @@ internal static class CssEffects
             var terms = layer.Split(' ');
             var inset = terms[0] == "inset";
             var at = inset ? 1 : 0;
-            var color = terms[at + 3] == "currentcolor" ? elementColor : InlineCss.Color(terms[at + 3], offset);
-            if (color.IsInvisible) continue;
+            var current = terms[at + 4] == "currentcolor";
+            var color = current ? elementColor : InlineCss.Color(terms[at + 4], offset);
             shadows.Add(new BoxShadow(inset, SignedLength(terms[at], offset, rootFontSize, elementFontSize),
                 SignedLength(terms[at + 1], offset, rootFontSize, elementFontSize),
-                SignedLength(terms[at + 2], offset, rootFontSize, elementFontSize), color));
+                SignedLength(terms[at + 2], offset, rootFontSize, elementFontSize),
+                SignedLength(terms[at + 3], offset, rootFontSize, elementFontSize), color, current));
         }
-        return shadows.Count == 0 ? null : [.. shadows];
+        return [.. shadows];
     }
 
     /// <summary>The normalised value of a text-shadow declaration: none, a CSS-wide keyword, or

@@ -3480,14 +3480,10 @@
       "message": "border-radius requires zero or a 0.25pt–72pt length (physical units, em or rem); percentages and elliptical radii are unsupported."
     },
     "wpt/css/css-backgrounds/box-shadow-calc.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'box-shadow: 19.5pt 32.25pt 45pt black' after var() substitution: A blurred box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
+      "outcome": "same"
     },
     "wpt/css/css-backgrounds/box-shadow-currentcolor.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A blurred box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
+      "outcome": "same"
     },
     "wpt/css/css-backgrounds/box-shadow-inset-without-border-radius.html": {
       "outcome": "same"
@@ -3540,8 +3536,8 @@
     },
     "wpt/css/css-backgrounds/box-shadow-svg-root-fixed-position.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A blurred box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
+      "code": "FPDF1201",
+      "message": "box-shadow is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-backgrounds/box-shadow-table-border-collapse-001.html": {
       "outcome": "refused",
@@ -5850,9 +5846,7 @@
       "message": "box-decoration-break supports only slice: the report renderer does not implement other values."
     },
     "wpt/css/css-break/box-shadow-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A blurred box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
+      "outcome": "same"
     },
     "wpt/css/css-break/box-shadow-002.html": {
       "outcome": "refused",

@@ -9,7 +9,7 @@ namespace FactsPDF.Tests;
 /// paints after the in-flow content around it in tree order (CSS 2 Appendix E, step 8): opacity as a
 /// transparency group form XObject painted with the opacity as its constant alpha (quantised to a byte,
 /// as Chrome's PDF backend stores it), a transform as a cm about the transform-origin, 3D transforms
-/// flattened orthographically. box-shadow without blur paints the offset, spread rectangle outside the
+/// flattened orthographically. box-shadow paints the offset, spread rectangle, blurred or not, outside the
 /// border box (under the background) or inside the padding box (over it), the first layer on top.
 /// Everything else fails explicitly.
 /// </summary>
@@ -276,7 +276,111 @@ public sealed class PaintEffectTests
         Assert.That(Pdf($"<div style='{Panel};box-shadow:1pt 1pt 0 red'></div>"), Is.EqualTo(Pdf($"<div style='{Panel};box-shadow:1pt 1pt red'></div>")));
     }
 
-    [TestCase("box-shadow:0 0 2pt #000", "FPDF1202")]
+    // The samples of the soft mask of the first blurred shadow, and its size.
+    private static (byte[] Samples, int Columns, int Rows) ShadowMask(byte[] pdf)
+    {
+        var text = Encoding.Latin1.GetString(pdf);
+        var header = System.Text.RegularExpressions.Regex.Match(text,
+            @"/Width (\d+) /Height (\d+) /BitsPerComponent 8 /ColorSpace /DeviceGray /Interpolate true /Filter /FlateDecode /Length (\d+) >>\nstream\n");
+        Assert.That(header.Success, "the PDF has a shadow mask");
+        using var zlib = new System.IO.Compression.ZLibStream(
+            new MemoryStream(pdf, header.Index + header.Length, int.Parse(header.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture)), System.IO.Compression.CompressionMode.Decompress);
+        using var samples = new MemoryStream();
+        zlib.CopyTo(samples);
+        return (samples.ToArray(), int.Parse(header.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), int.Parse(header.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [Test]
+    public void ABlurredShadowIsAnImageThatFadesAcrossTheEdgeOfTheShadow()
+    {
+        // The blur of 4pt reaches 5.76pt past the shadow: 47 mask pixels of kernel at 300 dpi, half of it and one more.
+        var pdf = Pdf($"<div style='{Panel};box-shadow:2pt 3pt 4pt #f00'></div>");
+        var text = Encoding.Latin1.GetString(pdf);
+        Assert.That(text, Does.Contain("q -1000000 -1000000 2000000 2000000 re 20 360 100 20 re W* n 20 20 260 360 re W n 111.75 0 0 31.75 16.24 351.01 cm /Bs1 Do Q\n"));
+        Assert.That(text, Does.Contain("/XObject << /Bs1 "));
+        Assert.That(text, Does.Contain("/Width 1 /Height 1 /BitsPerComponent 8 /ColorSpace /DeviceRGB /SMask"));
+        var (samples, columns, rows) = ShadowMask(pdf);
+        Assert.That((columns, rows, samples.Length), Is.EqualTo((447, 127, 447 * 127)));
+        byte At(double x, double y) => samples[(int)(y / 0.25) * columns + (int)(x / 0.25)];
+        // Positions are in points from the image corner; the shadow rectangle starts 5.76pt in.
+        Assert.That(At(55, 15), Is.EqualTo(255), "inside the shadow");
+        Assert.That(At(5.76, 15), Is.InRange(120, 136), "half covered on the left edge");
+        Assert.That(At(55, 5.76), Is.InRange(120, 136), "half covered on the top edge");
+        Assert.That(At(5.76, 5.76), Is.InRange(56, 72), "a quarter covered at the corner");
+        Assert.That(At(0.1, 15), Is.Zero, "nothing at the end of the blur");
+        Assert.That(At(55, 31.6), Is.Zero);
+        Assert.That(At(3.76, 15), Is.LessThan(At(4.76, 15)).And.GreaterThan(At(2.76, 15)), "fading outwards");
+        Assert.That(At(107.6, 15), Is.EqualTo(At(3.76, 15)).Within(2), "the same on both sides");
+    }
+
+    [Test]
+    public void ASmallBlurUsesTheGaussianItself()
+    {
+        // Below two mask pixels of deviation (0.96pt of blur) Chrome does not approximate the Gaussian.
+        var (samples, columns, rows) = ShadowMask(Pdf($"<div style='{Panel};box-shadow:0 0 0.72pt #000'></div>"));
+        var middle = rows / 2 * columns;
+        Assert.That(samples[middle + columns / 2], Is.EqualTo(255));
+        Assert.That(samples[middle], Is.LessThan(8));
+        Assert.That(samples.Max(), Is.EqualTo(255));
+    }
+
+    [Test]
+    public void BlurredShadowsOfTheSameSizeAndColourShareOneImage()
+    {
+        var one = Text($"<div style='{Panel};box-shadow:0 0 4pt #000'></div>");
+        var two = Text($"<div style='{Panel};box-shadow:0 0 4pt #000'></div><p>A</p><div style='{Panel};box-shadow:1pt 1pt 4pt #000'></div>");
+        var other = Text($"<div style='{Panel};box-shadow:0 0 4pt #000'></div><p>A</p><div style='{Panel};box-shadow:0 0 4pt #00f'></div>");
+        int Masks(string pdf) => System.Text.RegularExpressions.Regex.Count(pdf, "/ColorSpace /DeviceGray /Interpolate true");
+        // Another colour is another one-pixel image over the same mask.
+        Assert.That((Masks(one), Masks(two), Masks(other)), Is.EqualTo((1, 1, 1)));
+        Assert.That(System.Text.RegularExpressions.Regex.Count(two, "/Bs1 Do"), Is.EqualTo(2));
+        Assert.That(other, Does.Contain("/Bs2 Do"));
+    }
+
+    [Test]
+    public void ABlurredShadowKeepsItsAlphaAndIsNotCutOutUnderAnOpaqueBackground()
+    {
+        // Chrome leaves the shadow whole under an opaque background, which hides it.
+        Assert.That(Text($"<div style='{Panel};box-shadow:0 0 4pt rgba(0,0,0,.5)'></div>"), Does.Contain("q /A80 gs -1000000 -1000000 2000000 2000000 re 20 360 100 20 re W* n 20 20 260 360 re W n 111.75 0 0 31.75 14.24 354.01 cm /Bs1 Do Q\n"));
+        Assert.That(Text($"<div style='{Panel};background:#fff;box-shadow:0 0 4pt rgba(0,0,0,.5)'></div>"), Does.Contain("q /A80 gs 20 20 260 360 re W n 111.75 0 0 31.75 14.24 354.01 cm /Bs1 Do Q\n"));
+        Assert.That(Text($"<div style='{Panel};background:rgba(255,255,255,.5);box-shadow:0 0 4pt #000'></div>"), Does.Contain("W* n 20 20 260 360 re W n 111.75 0 0 31.75"));
+    }
+
+    [Test]
+    public void ABlurThatSpillsIntoThePageMarginsIsCutAtThePageArea()
+    {
+        // Chrome prints nothing in the margins; the box sits at the page area's corner, so half its blur is outside.
+        var sides = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20, SideMargins = new PageMargins(10, 30, 40, 50) };
+        Assert.That(Text($"<div style='{Panel};box-shadow:0 0 4pt #000'></div>", sides), Does.Contain("W* n 50 40 220 350 re W n 111.75 0 0 31.75 44.24 364.01 cm /Bs1 Do Q\n"));
+    }
+
+    [Test]
+    public void AnInheritedCurrentColorShadowTakesTheChildsColour()
+    {
+        // The computed value keeps currentcolor, so the parent's invisible shadow is green on the child.
+        const string parent = "<div style='color:transparent;box-shadow:2pt 2pt currentcolor'>";
+        var inherited = Pdf($"{parent}<div style='{Panel};color:#0f0;box-shadow:inherit'></div></div>");
+        var declared = Pdf($"{parent}<div style='{Panel};color:#0f0;box-shadow:2pt 2pt #0f0'></div></div>");
+        Assert.That(inherited, Is.EqualTo(declared));
+        Assert.That(Encoding.Latin1.GetString(inherited), Does.Contain("0 1 0 rg 22 358 100 20 re f Q"));
+        // A colour that is not currentcolor is inherited as it is.
+        Assert.That(Pdf($"<div style='box-shadow:2pt 2pt #00f'><div style='{Panel};color:#0f0;box-shadow:inherit'></div></div>"),
+            Is.EqualTo(Pdf($"<div style='box-shadow:2pt 2pt #00f'><div style='{Panel};color:#0f0;box-shadow:2pt 2pt #00f'></div></div>")));
+    }
+
+    [Test]
+    public void BlurredShadowsBeyondTheLimitsFail()
+    {
+        Assert.That(Fails($"<div style='{Panel};box-shadow:0 0 1001pt #000'></div>").Code, Is.EqualTo("FPDF1401"));
+        // Each of these needs the largest mask (eight million samples); the document may hold 32 million.
+        var big = new PdfOptions { PageWidth = 3000, PageHeight = 3000, Margin = 20 };
+        string Cards(int count) => string.Concat(Enumerable.Range(0, count).Select(i => $"<div style='width:{2000 + i}pt;height:400pt;margin:20pt;box-shadow:0 0 4pt #000'></div>"));
+        Assert.That(Pdf(Cards(3), big), Is.Not.Empty);
+        Assert.That(Fails(Cards(5), big).Code, Is.EqualTo("FPDF1401"));
+    }
+
+    [TestCase("box-shadow:inset 0 0 2pt #000", "FPDF1202")]
+    [TestCase("box-shadow:0 0 2pt #000;border-radius:4pt", "FPDF1201")]
     [TestCase("box-shadow:1pt 1pt -1pt #000", "FPDF1202")]
     [TestCase("box-shadow:1pt #000", "FPDF1202")]
     [TestCase("box-shadow:1pt 1pt 0 0 0 #000", "FPDF1202")]

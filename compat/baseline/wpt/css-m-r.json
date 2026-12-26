@@ -5102,8 +5102,8 @@
     },
     "wpt/css/css-overflow/overflow-clip-margin-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "A blurred box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
+      "code": "FPDF1201",
+      "message": "A relatively positioned box overlaps other content in a paint order a PDF page with one layer cannot reproduce (Chrome paints positioned boxes above in-flow content and orders them by z-index); move it so nothing overlaps."
     },
     "wpt/css/css-overflow/overflow-clip-margin-004.html": {
       "outcome": "refused",

@@ -99,7 +99,7 @@ public sealed class LegacyPrefixAliasTests
             Is.EqualTo(Pdf(Report("border-radius", "2pt"))));
     }
 
-    [TestCase("<p style='-webkit-box-shadow:0 1px 2px #000'>A</p>", "FPDF1202")]
+    [TestCase("<p style='-webkit-box-shadow:inset 0 1px 2px #000'>A</p>", "FPDF1202")]
     [TestCase("<p style='-webkit-transform:perspective(9px) rotateY(9deg)'>A</p>", "FPDF1202")]
     [TestCase("<p style='-webkit-filter:blur(2px)'>A</p>", "FPDF1202")]
     [TestCase("<p style='-webkit-clip-path:url(x.png)'>A</p>", "FPDF1202")]
