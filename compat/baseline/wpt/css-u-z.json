@@ -2854,7 +2854,7 @@
     "wpt/css/css-viewport/zoom/box-shadow.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "A blurred box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur."
+      "message": "zoom supports only normal: the report renderer does not implement other values."
     },
     "wpt/css/css-viewport/zoom/column-gap.html": {
       "outcome": "refused",
