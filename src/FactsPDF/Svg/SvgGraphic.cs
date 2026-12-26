@@ -108,6 +108,10 @@ internal sealed class SvgOpacityGroup(double opacity, int offset, SvgOpacityGrou
 internal sealed class SvgShape
 {
     internal required SvgSegment[] Path { get; init; }
+    // Set for a basic shape with a percentage coordinate in an svg that has no viewBox: the outline for
+    // the svg's used size in user units, which only layout knows. Path then holds a placeholder outline
+    // with the same number of segments at most.
+    internal Func<double, double, SvgSegment[]>? SizedPath { get; init; }
     internal required SvgMatrix Transform { get; init; }
     internal Rgb? Fill { get; init; }
     internal SvgFillRule FillRule { get; init; }

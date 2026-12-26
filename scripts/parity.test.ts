@@ -348,6 +348,18 @@ test('text-kerning explains changed glyph positions and shaping refusals', () =>
   assert.ok(!kinds(before, { ...refused, stderr: 'FPDF1305: U+0301 needs text processing.\n' }).includes('text-kerning'), 'another FPDF1305 is not this kind');
 });
 
+test('table-split-between-rows explains a table example that renders differently', () => {
+  const kinds = (b: RunResult, a: RunResult, newExample = false, hasTable = true) =>
+    classifyDifferences(b, a, newExample, false, false, false, false, false, false, false, hasTable);
+  const before = ok('%PDF-1.7 table moved whole');
+  const after = ok('%PDF-1.7 table split between rows');
+  assert.equal(kinds(before, after)[0], 'table-split-between-rows');
+  assert.ok(!kinds(before, after, false, false).includes('table-split-between-rows'), 'an example without a table is never this kind');
+  assert.deepEqual(kinds(before, after, true), [], 'a new example is not an existing one');
+  assert.ok(!kinds(before, { ...after, stderr: 'warning\n' }).includes('table-split-between-rows'), 'changed diagnostics are not this kind');
+  assert.ok(!kinds(before, { ...after, exitCode: 3, pdf: null }).includes('table-split-between-rows'), 'a refusal is not this kind');
+});
+
 test('decoration-geometry explains moved decoration lines under unchanged text', () => {
   const page = (rule: string, text = '0041') => ok(`%PDF-1.7 BT <${text}> Tj ET ${rule} re f`);
   const kinds = (b: RunResult, a: RunResult, newExample = false, hasDecoration = true) =>

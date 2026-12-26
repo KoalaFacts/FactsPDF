@@ -423,13 +423,27 @@ public sealed class InlineSvgTests
     [TestCase("<svg><rect width='1' height='1' transform='spin(3)'/></svg>")]
     [TestCase("<svg><circle r='-1'/></svg>")]
     [TestCase("<svg><polygon points='0 0 1'/></svg>")]
-    [TestCase("<svg><rect width='10%' height='1'/></svg>")]
+    [TestCase("<svg><clipPath id='c'><rect width='10%' height='1'/></clipPath><rect width='1' height='1' clip-path='url(#c)'/></svg>")]
+    [TestCase("<svg><g opacity='.5'><rect width='10%' height='1'/></g></svg>")]
     [TestCase("<svg><rect width='1em' height='1'/></svg>")]
     [TestCase("<svg><rect width='1vw' height='1'/></svg>")]
     [TestCase("<svg><path d='M0 0 L5'/></svg>")]
     [TestCase("<svg><path d='M0 0h1v1z' stroke-linejoin='arcs'/></svg>")]
     [TestCase("<svg><path d='M0 0h1v1z' fill='red !important'/></svg>")]
     public void UnsupportedSvgAttributesAndValuesFailFpdf1103(string html) => Reject(html, "FPDF1103");
+
+    // Percentages resolve against the viewBox, or against the laid-out size without one: x values against
+    // the width, y values against the height, a radius against the diagonal over the square root of two.
+    [TestCase("viewBox='0 0 40 20'", "<rect x='25%' y='50%' width='50%' height='100%'/>", "<rect x='10' y='10' width='20' height='20'/>")]
+    [TestCase("", "<rect x='25%' y='50%' width='50%' height='100%'/>", "<rect x='20' y='20' width='40' height='40'/>")]
+    [TestCase("viewBox='0 0 40 20'", "<line x1='0' y1='50%' x2='100%' y2='50%' stroke='red'/>", "<line x1='0' y1='10' x2='40' y2='10' stroke='red'/>")]
+    [TestCase("viewBox='0 0 40 20'", "<ellipse cx='50%' cy='50%' rx='25%' ry='25%'/>", "<ellipse cx='20' cy='10' rx='10' ry='5'/>")]
+    [TestCase("viewBox='0 0 30 40'", "<circle cx='50%' cy='50%' r='20%'/>", "<circle cx='15' cy='20' r='7.0710678118654755'/>")]
+    public void PercentageCoordinatesResolveAgainstTheViewport(string viewBox, string percent, string absolute)
+    {
+        string Page(string shape) => $"<svg width='80' height='40' {viewBox}>{shape}</svg>";
+        Assert.That(Svg(Page(percent)), Is.EqualTo(Svg(Page(absolute))));
+    }
 
     [TestCase("<p>Logo <svg width='4' height='4' style='display:block'></svg></p>")]
     [TestCase("<p><span><svg style='display:block'></svg></span></p>")]

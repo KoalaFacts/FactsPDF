@@ -235,6 +235,13 @@ internal sealed class CssPageRules
                 if (CssVariables.ContainsVar(declaration.Values))
                     throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page margin-box declarations.", declaration.Span.Start);
                 var order = budget.Declaration(declaration.Span.Start);
+                // element() names a running element of CSS Generated Content for Paged Media, which Chrome
+                // does not implement: the declaration is invalid there and the box keeps its other content.
+                if (budget.Warnings is { } warnings && RunningElement(declaration))
+                {
+                    warnings.Add(InvalidContent(declaration.Span.Start));
+                    continue;
+                }
                 var template = ParseContent(declaration);
                 if (target.Content is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
                     target.Content = new(template, declaration.Important, order, declaration.Span.Start);
@@ -329,6 +336,13 @@ internal sealed class CssPageRules
         "ledger" => (792, 1224),
         _ => null
     };
+
+    private static bool RunningElement(CssDeclarationNode declaration)
+    {
+        foreach (var value in Values(declaration.Values))
+            if (value is CssFunctionComponent function && function.Name.Equals("element", StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
 
     // none | normal | [ <string> | counter(page) | counter(pages) ]+, as a page furniture template.
     private static string? ParseContent(CssDeclarationNode declaration)

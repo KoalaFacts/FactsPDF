@@ -130,7 +130,7 @@ public sealed class NestedTableTests
     [Test]
     public void NonStrictModeRendersTheSameBytes()
     {
-        var html = Css + Around("xx<table><tr><td>T1</td></tr></table>yy");
+        var html = "<!doctype html>" + Css + Around("xx<table><tr><td>T1</td></tr></table>yy");
         byte[] Pdf(bool strict)
         {
             using var output = new MemoryStream();
