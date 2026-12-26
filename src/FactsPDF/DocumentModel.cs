@@ -450,14 +450,6 @@ internal sealed record PlacedImage(PdfImage? Image, double X, double Top, double
 /// that clips what it holds: the page's runs, list markers and images in the given index ranges and the
 /// paint boxes that name it. Parent is the enclosing region's number plus one, or 0.
 /// </summary>
-// The elliptical corner radii of a rounded clip path (horizontal X, vertical Y), in points.
-internal readonly record struct CornerRadii(double TopLeftX, double TopLeftY, double TopRightX, double TopRightY,
-    double BottomRightX, double BottomRightY, double BottomLeftX, double BottomLeftY)
-{
-    internal bool Any => TopLeftX > 0 && TopLeftY > 0 || TopRightX > 0 && TopRightY > 0
-        || BottomRightX > 0 && BottomRightY > 0 || BottomLeftX > 0 && BottomLeftY > 0;
-}
-
 // Radii: the rounded corners of a box that clips both axes and has border-radius (default: a rectangle).
 internal sealed record ClipRegion(double X, double Top, double Width, double Height, bool ClipX, bool ClipY,
     int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, CornerRadii Radii = default,
@@ -556,7 +548,7 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
         if (style.HasRoundedCorners)
             return width > 0 && height > 0
                 ? (style.BackgroundColor.HasValue ? 1 : 0)
-                  + (style.BorderLeft.EffectiveWidth > 0 && !style.BorderLeft.Transparent ? 1 : 0)
+                  + BorderBands.CountRoundedCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge)
                 : 0;
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
         var outline = BorderBands.OutlineCommandCount(style, width, height, isFirstFragment, isLastFragment)
@@ -754,15 +746,9 @@ internal sealed record BoxStyle
     // child: its actual ink resolves against the receiving element's colour.
     // The renderer still consumes only the final BackgroundColor RGB value.
     public bool BackgroundUsesCurrentColor { get; set; }
-    // Rounded-corner shorthand computes TL / TR / BR / BL physical radii.
-    // CornerRadius keeps the original TL member so one-value reports retain
-    // their source layout and exact legacy PDF bytes.
-    public double CornerRadius { get; set; }
-    public double CornerTopRightRadius { get; set; }
-    public double CornerBottomRightRadius { get; set; }
-    public double CornerBottomLeftRadius { get; set; }
-    public bool HasRoundedCorners => CornerRadius > 0 || CornerTopRightRadius > 0 ||
-        CornerBottomRightRadius > 0 || CornerBottomLeftRadius > 0;
+    // border-radius; null when the four corners are square. Not inherited.
+    public BoxCorners? Corners { get; set; }
+    public bool HasRoundedCorners => Corners is not null;
     // This non-inherited outline is painted outside the border box.
     public BorderEdge Outline { get; set; } = BorderEdge.Initial;
     public double OutlineOffset { get; set; }

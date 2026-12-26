@@ -2099,18 +2099,17 @@ internal sealed class CssStylesheets
                 && !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
-            // Rounded paint is deliberately scoped to ordinary report boxes, not
-            // table/list/image geometry or inline text. Unsupported matches fail
-            // even if a later cascade winner would remove the radius.
-            if (declaration.Property is (CssProperty.BorderRadius or CssProperty.BorderTopLeftRadius
-                or CssProperty.BorderTopRightRadius or CssProperty.BorderBottomRightRadius
-                or CssProperty.BorderBottomLeftRadius) &&
-                (subject is not ("p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
-                    or "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd") ||
-                 AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li" or "table" or "tr"
-                     or "td" or "th" or "thead" or "tbody" or "tfoot")))
-                throw new FactsPdfException("FPDF1201",
-                    "border-radius is supported only on ordinary report boxes outside lists and tables.", declaration.Offset);
+            // A row, row group or column paints its background cell by cell, so a radius there does nothing, as
+            // in Chrome. Images, controls, rules and the page's own boxes do not round their corners here.
+            if (declaration.Property is CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius
+                or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius)
+            {
+                if (subject is "tr" or "thead" or "tbody" or "tfoot" or "col" or "colgroup") return;
+                if (!inlineBox && !HtmlDocumentReader.ParagraphTag(subject) && !ReportPanel(subject)
+                    && subject is not ("table" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li"))
+                    throw new FactsPdfException("FPDF1201",
+                        "border-radius is not supported on images, form controls, rules, html and body.", declaration.Offset);
+            }
             // Block boxes (paragraphs, headings, pre, report panels, lists, list items, body) take height,
             // min-height and max-height, including percentages of a definite containing block height, which
             // BlockLayout resolves; html takes them as the basis of its children's percentages; rules take
@@ -2835,13 +2834,6 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 "background-clip:content-box with a percentage padding is not supported.",
                 winners[(int)CssProperty.BackgroundClip]?.Declaration.Offset ?? elementOffset);
-        // A rounded content box shrinks every corner radius by the padding on both axes; that is a
-        // circle only when the four paddings agree.
-        if (box.BackgroundClip == BackgroundClip.ContentBox && box.HasRoundedCorners
-            && (box.PaddingTop != box.PaddingRight || box.PaddingTop != box.PaddingBottom || box.PaddingTop != box.PaddingLeft))
-            throw new FactsPdfException("FPDF1201",
-                "background-clip:content-box on a rounded box requires equal padding on all four sides.",
-                winners[(int)CssProperty.BackgroundClip]?.Declaration.Offset ?? elementOffset);
         if (!userAgentTextStyle && parent.Decoration != TextDecoration.None)
             DecorationPropagation.Resolve(ref style, ref styleOwned, parent, DecorationPropagation.DeclaredLines(
                 winners[(int)CssProperty.TextDecoration] is { } decorationWinner ? decorationWinner.Declaration.Value : null,
@@ -2865,36 +2857,6 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 "Rectangular report outlines cannot be combined with rounded corners.",
                 winners[(int)CssProperty.OutlineStyle]?.Declaration.Offset ?? elementOffset);
-        if (box.HasRoundedCorners)
-        {
-            // Nonzero corner radii may not silently flatten asymmetric or
-            // patterned borders. The uniform ring has four independent curved
-            // corners and is actually painted;
-            // non-rounded legacy box strokes retain exactly their old bytes.
-            var edges = new[] { box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft };
-            // currentcolor is stored as null, but paints with the final
-            // computed text colour. Compare real ink, not raw nullable tokens.
-            // A loop, not lambdas: a lambda capturing style would move style and every local the
-            // local functions above capture into one closure object allocated for every element.
-            var ink = style.Color;
-            var firstInk = edges[0].Color ?? ink;
-            var painted = false; var uneven = false;
-            foreach (var edge in edges)
-            {
-                if (edge.EffectiveWidth > 0) painted = true;
-                if (edge.EffectiveWidth <= 0 || edge.Pattern != BorderPattern.Solid
-                    || edge.EffectiveWidth != edges[0].EffectiveWidth || (edge.Color ?? ink) != firstInk
-                    || edge.Transparent != edges[0].Transparent) uneven = true;
-            }
-            if (painted && uneven)
-                throw new FactsPdfException("FPDF1201",
-                    "Rounded report boxes require an equally thick, single-colour solid border on all four sides.",
-                    winners[(int)CssProperty.BorderTopLeftRadius]?.Declaration.Offset
-                     ?? winners[(int)CssProperty.BorderTopRightRadius]?.Declaration.Offset
-                     ?? winners[(int)CssProperty.BorderBottomRightRadius]?.Declaration.Offset
-                     ?? winners[(int)CssProperty.BorderBottomLeftRadius]?.Declaration.Offset
-                     ?? elementOffset);
-        }
         CssBoxValues.Metrics = null;
         if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
@@ -2932,9 +2894,6 @@ internal sealed class CssStylesheets
                 BorderTop = Groove(box.BorderTop, CssProperty.BorderTopStyle), BorderRight = Groove(box.BorderRight, CssProperty.BorderRightStyle),
                 BorderBottom = Groove(box.BorderBottom, CssProperty.BorderBottomStyle), BorderLeft = Groove(box.BorderLeft, CssProperty.BorderLeftStyle)
             };
-            if (box.HasRoundedCorners && box.BorderTop.Pattern == BorderPattern.Groove)
-                throw new FactsPdfException("FPDF1201",
-                    "Rounded report boxes require an equally thick, single-colour solid border on all four sides.", elementOffset);
         }
         else if (uaSubject == "iframe-borderless" && winners[(int)CssProperty.BorderTopStyle] is { UserAgent: true })
             box = box with { BorderTop = BorderEdge.Initial, BorderRight = BorderEdge.Initial, BorderBottom = BorderEdge.Initial, BorderLeft = BorderEdge.Initial };
@@ -3478,6 +3437,7 @@ internal sealed class CssStylesheets
     private static bool InlineBoxProperty(CssProperty property) =>
         property is >= CssProperty.PaddingTop and <= CssProperty.PaddingLeft or CssProperty.BackgroundColor
             or CssProperty.BackgroundClip or >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor
+            or CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius
             or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
             or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BoxSizing
             // Relative top/bottom shifts an inline box; offsets without position:relative are ignored statics.

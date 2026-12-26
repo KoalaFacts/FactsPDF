@@ -433,8 +433,8 @@ is the native PDF-byte comparison for the new
 NUnit asserts per-corner cascade, native PDF positioning, pagination and
 protected failure recovery. Single-radius legacy output remains unchanged.
 One value per longhand, zero or 0.25–72pt physical length, on ordinary
-report blocks only: no elliptical/percentage/em/rem/inline/table/list/image
-rounding or asymmetric/patterned rounded border rings.
+report blocks only when this was written; percentages, ellipses, tables, lists, inline boxes
+and every border style followed.
 [CSS scope](css-stylesheets.md#current-source-rounded-business-report-cards-2026-11-01).
 Current source is not the previously retained private binary, customer
 license, release, or human-approved PDF reference.

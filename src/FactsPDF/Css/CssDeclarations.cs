@@ -641,35 +641,9 @@ internal static class CssDeclarations
         if (property is CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius
             or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius)
         {
-            var radius = wide ? property switch
-            {
-                CssProperty.BorderTopLeftRadius => from.CornerRadius,
-                CssProperty.BorderTopRightRadius => from.CornerTopRightRadius,
-                CssProperty.BorderBottomRightRadius => from.CornerBottomRightRadius,
-                _ => from.CornerBottomLeftRadius
-            } : CssPaintValues.BorderRadius(value, declaration.Offset, rootFontSize, elementFontSize);
-            switch (property)
-            {
-                case CssProperty.BorderTopLeftRadius: current.CornerRadius = radius; break;
-                case CssProperty.BorderTopRightRadius: current.CornerTopRightRadius = radius; break;
-                case CssProperty.BorderBottomRightRadius: current.CornerBottomRightRadius = radius; break;
-                default: current.CornerBottomLeftRadius = radius; break;
-            }
+            current.Corners = BoxCorners.With(current.Corners, property, wide ? BoxCorners.Get(from.Corners, property)
+                : CssPaintValues.BorderCorner(value, declaration.Offset, rootFontSize, elementFontSize));
             return current;
-        }
-        if (property == CssProperty.BorderRadius)
-        {
-            var corners = wide
-                ? (from.CornerRadius, from.CornerTopRightRadius,
-                    from.CornerBottomRightRadius, from.CornerBottomLeftRadius)
-                : CssPaintValues.BorderRadii(value, declaration.Offset, rootFontSize, elementFontSize);
-            {
-                current.CornerRadius = corners.Item1;
-                current.CornerTopRightRadius = corners.Item2;
-                current.CornerBottomRightRadius = corners.Item3;
-                current.CornerBottomLeftRadius = corners.Item4;
-                return current;
-            }
         }
         // Percentage heights refer to the containing block's height; BlockLayout resolves them, and
         // they act as auto (height), 0 (min-height) or none (max-height) when that height is not definite.

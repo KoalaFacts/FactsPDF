@@ -167,14 +167,7 @@ internal sealed class PdfClipping
     internal static void RoundedPath(StringBuilder output, double x, double top, double width, double height,
         CornerRadii radii, double pageHeight)
     {
-        var scale = 1d;
-        void Fit(double sum, double side) { if (sum > side && sum > 0) scale = Math.Min(scale, side / sum); }
-        Fit(radii.TopLeftX + radii.TopRightX, width);
-        Fit(radii.BottomLeftX + radii.BottomRightX, width);
-        Fit(radii.TopLeftY + radii.BottomLeftY, height);
-        Fit(radii.TopRightY + radii.BottomRightY, height);
-        double tlx = radii.TopLeftX * scale, tly = radii.TopLeftY * scale, trx = radii.TopRightX * scale, tr_y = radii.TopRightY * scale;
-        double brx = radii.BottomRightX * scale, bry = radii.BottomRightY * scale, blx = radii.BottomLeftX * scale, bly = radii.BottomLeftY * scale;
+        var (tlx, tly, trx, tr_y, brx, bry, blx, bly) = radii.Fit(width, height);
         double x0 = x, x1 = x + width, y0 = top, y1 = top + height;
         void Point(double px, double py) =>
             output.AppendInvariant(px, Number).Append(' ').AppendInvariant(pageHeight - py, Number).Append(' ');

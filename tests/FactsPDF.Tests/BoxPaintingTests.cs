@@ -204,9 +204,8 @@ public sealed class BoxPaintingTests
         => Failure("<div style='" + css + "'>A</div>", code);
 
     [Test]
-    public void StylingInlineSpansAndHtmlCanvasRemainsUnsupported()
+    public void StylingTheHtmlCanvasRemainsUnsupported()
     {
-        Failure("<span style='border:1pt solid red;border-radius:2pt'>X</span>", "FPDF1201");
         // The html background is now the page canvas (ImpliedTableBodyAndCanvasTests); its padding is not.
         Failure("<html style='padding:2pt'><body>X</body></html>", "FPDF1201");
     }

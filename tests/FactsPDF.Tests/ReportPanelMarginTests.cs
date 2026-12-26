@@ -151,7 +151,6 @@ public sealed class ReportPanelMarginTests
     }
 
     [TestCase("<ol style='margin-top:5%'><li>A</li></ol>", "FPDF1201")]
-    [TestCase("<span style='border-radius:2pt'>A</span>", "FPDF1201")]
     [TestCase("<div style='margin-left:-2pt'>A</div>", "FPDF1202")]
     [TestCase("<div style='margin-left:env(x)'>A</div>", "FPDF1202")]
     public void InvalidOrOutOfScopePanelMarginsPreserveOriginalDestination(string html, string code)
