@@ -2089,16 +2089,14 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1201",
                         "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
             }
-            // A multi-column container is laid out on report panels and body outside tables (MultiColumnLayout).
+            // A multi-column container is laid out on report panels, paragraphs and body outside tables (MultiColumnLayout).
             else if (declaration.Property is CssProperty.ColumnCount or CssProperty.ColumnWidth
                 && declaration.Value is not ("auto" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"))
             {
-                if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
-                        or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
-                        or "dl" or "dt" or "dd" or "body")
+                if (!ColumnContainer(subject)
                     || AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot"))
                     throw new FactsPdfException("FPDF1201",
-                        "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables.", declaration.Offset);
+                        "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables.", declaration.Offset);
             }
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
@@ -2390,12 +2388,10 @@ internal sealed class CssStylesheets
                 && declaration.Value is "normal" or "initial" or "unset" or "inherit")
                 return;
             // Multi-column properties do nothing on an element that cannot be a multi-column container
-            // (only report panels and body can; another column count or width failed above), as in
+            // (only report panels, paragraphs and body can; another column count or width failed above), as in
             // Chrome, so they are validated and dropped there.
             if (declaration.Property is >= CssProperty.ColumnCount and <= CssProperty.ColumnFill
-                && subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav"
-                    or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
-                    or "dl" or "dt" or "dd" or "body"))
+                && !ColumnContainer(subject))
                 return;
             // In the separated border model Chrome paints no border on a row or row group (only cells and the
             // table have borders), so the declaration is validated and dropped, as it is there.
@@ -2982,6 +2978,11 @@ internal sealed class CssStylesheets
     // html{display:flex} only centres a body narrower than the page in a browser window; the
     // layout accepts it where the body fills the page width, where every flex container property
     // places nothing (one item, no free space, the line as tall as the item).
+    // The elements that can be multi-column containers (MultiColumnLayout).
+    private static bool ColumnContainer(string name) => name is "div" or "section" or "article" or "header" or "footer"
+        or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
+        or "dl" or "dt" or "dd" or "body" or "p" or "pre";
+
     private static bool ReportPanel(string subject) =>
         subject is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
             or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd";

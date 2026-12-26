@@ -307,11 +307,12 @@ internal static class BlockLayout
                         Visibility: node.Style.Visibility, BottomEdges: box.Bottom,
                         Extras: extras);
                     // A multi-column container lays its content out in columns (MultiColumnLayout);
-                    // paragraphs and lists keep their own margins and markers, which is not implemented.
+                    // headings and lists keep their own margins and markers, which is not implemented. The reader
+                    // makes a panel of a paragraph in columns.
                     if (style.Flex.IsMultiColumn && node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
                         or "ul" or "ol" or "menu" or "li")
                         throw new FactsPdfException("FPDF1201",
-                            "Multi-column layout is supported on report panels (div, section, ...) and body, not on paragraphs, headings, lists or list items.",
+                            "Multi-column layout is supported on report panels (div, section, ...), paragraphs and body, not on headings, lists or list items.",
                             node.SourceOffset);
                     IReadOnlyList<BlockChild> children = style.Flex.IsMultiColumn && node.Children.Count != 0
                         ? [new ColumnRows(node, box.Top + box.Bottom)]

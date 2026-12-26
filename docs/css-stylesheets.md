@@ -3585,7 +3585,7 @@ prints it:
 
 ## Multi-column layout
 
-`column-count`, `column-width` or `columns` on a report panel or `body` lays its
+`column-count`, `column-width` or `columns` on a report panel, a `p` or `pre`, or `body` lays its
 content out in columns (CSS Multi-column Layout 1), as Chrome prints it:
 
 - **Columns.** The count and width follow the specification: with only a count,
@@ -3615,7 +3615,7 @@ content out in columns (CSS Multi-column Layout 1), as Chrome prints it:
   that cannot be multi-column containers, change nothing, as in Chrome.
 - **Not supported:** `column-span` with a number, `column-fill:balance-all`,
   `columns` with a row gap, the rule styles `groove`, `ridge`, `inset` and
-  `outset` (`FPDF1202`); columns on paragraphs, headings, lists or inside tables,
+  `outset` (`FPDF1202`); columns on headings, lists or inside tables,
   a multi-column container inside another, a spanner below a direct child, a
   forced page break inside columns, content overflowing a `height` or
   `max-height` into extra columns, spanners together with a `height` or
