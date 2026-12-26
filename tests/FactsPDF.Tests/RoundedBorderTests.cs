@@ -176,7 +176,7 @@ public sealed class RoundedBorderTests
         var paint = Paint("<div style='width:10pt;height:10pt;border:40pt solid red;border-radius:90pt 0 0 0;background:#abc'></div>");
         Assert.That(Count(paint, " c "), Is.EqualTo(2), "the background and the border fill the same outer edge");
         Assert.That(paint, Does.Not.Contain("f*"));
-        var gradient = Paint("<div style='width:10pt;height:10pt;border:40pt solid red;border-radius:90pt 0 0 0;background:linear-gradient(red,blue) padding-box'></div>");
+        var gradient = Paint("<div style='width:10pt;height:10pt;border:40pt solid red;border-radius:90pt 0 0 0;background:linear-gradient(red,blue);background-clip:padding-box'></div>");
         Assert.That(gradient, Does.Contain("q 0 0 m h W n "), "nothing of the gradient shows");
     }
 
