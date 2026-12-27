@@ -221,10 +221,6 @@
     "code": "FPDF1201",
     "reason": "CSS box property 'row-gap' is only supported on block elements."
   },
-  "css.gap/value-calc-percent-flex-row": {
-    "outcome": "differs",
-    "reason": "calc() with a percentage resolves against the wrong size when the flex container has an automatic height"
-  },
   "css.gap/value-cap-columns": {
     "outcome": "refused",
     "code": "FPDF1202",
@@ -446,10 +442,6 @@
     "outcome": "refused",
     "code": "FPDF1201",
     "reason": "CSS box property 'row-gap' is only supported on block elements."
-  },
-  "css.row-gap/value-calc-percent-flex-row": {
-    "outcome": "differs",
-    "reason": "calc() with a percentage resolves against the wrong size when the flex container has an automatic height"
   },
   "css.row-gap/value-cap-flex-column": {
     "outcome": "refused",
