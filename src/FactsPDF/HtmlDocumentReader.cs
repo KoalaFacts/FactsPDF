@@ -319,12 +319,14 @@ internal static class HtmlDocumentReader
     {
         if (parent.MarginBefore == 0 && parent.MarginAfter == 0 &&
             parent.PercentMarginBefore is null && parent.PercentMarginAfter is null && !parent.BreakBefore && !parent.BreakAfter
-            && !parent.KeepWithNext)
+            && !parent.KeepWithNext && !parent.QuirkyMarginBefore && !parent.QuirkyMarginAfter)
             return parent;
         if (ReferenceEquals(shared.Parent, parent)) return shared.Style!;
         var style = parent with { };
         style.MarginBefore = 0;
         style.MarginAfter = 0;
+        style.QuirkyMarginBefore = false;
+        style.QuirkyMarginAfter = false;
         style.PercentMarginBefore = null;
         style.PercentMarginAfter = null;
         style.BreakBefore = false;

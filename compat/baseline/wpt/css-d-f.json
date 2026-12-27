@@ -2732,10 +2732,10 @@
       "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-horiz-001a.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-horiz-001b.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-vert-001a.html": {
       "outcome": "same"
@@ -2744,16 +2744,16 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-004.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-vert-001.html": {
       "outcome": "refused",
@@ -2863,7 +2863,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox-collapsed-item-baseline-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-collapsed-item-horiz-001.html": {
       "outcome": "refused",
