@@ -946,6 +946,10 @@ internal sealed class CssStylesheets
 
     // The innermost failure of an enclosing conditional block whose condition could not be decided.
     private FactsPdfException? undecidedScope;
+    /// <summary>Set by the reader, in non-strict mode, while the element it computes lies inside a display:none
+    /// element: nothing there is drawn, so its declarations are neither applied nor checked, and a rule with a
+    /// declaration the renderer does not implement may select it.</summary>
+    internal bool InHiddenSubtree { get; set; }
 
     private void ParseConditionalBlock(CssAtRuleNode at, CssSelector[]? parents, Layer? layer, bool nested)
     {
@@ -1663,6 +1667,8 @@ internal sealed class CssStylesheets
     internal string? AuthorDisplay(IReadOnlyList<CssElement> path, InlineStyle inlineDeclarations)
     {
         Winner? display = null;
+        // As in Compute, a refused rule fails only on an element that display:none does not remove.
+        FactsPdfException? matchedRefusal = null;
         var element = path[^1];
         void Scan(List<Rule> rules)
         {
@@ -1670,7 +1676,7 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
-                if (rule.Refused is { } refusal) throw refusal;
+                if (rule.Refused is { } refusal && (matchedRefusal is null || refusal.SourceOffset < matchedRefusal.SourceOffset)) matchedRefusal = refusal;
                 foreach (var declaration in rule.Declarations)
                 {
                     if (declaration.Property != CssProperty.Display) continue;
@@ -1690,6 +1696,7 @@ internal sealed class CssStylesheets
                 var candidate = new Winner(declaration, true, default);
                 if (display is not { } old || candidate.Beats(old)) display = candidate;
             }
+        if (matchedRefusal is not null && !InHiddenSubtree && display?.Declaration.Value != "none") throw matchedRefusal;
         return display?.Declaration.Value;
     }
 
@@ -1832,6 +1839,8 @@ internal sealed class CssStylesheets
         void Offer(CssDeclaration declaration, bool isInline, CssSpecificity specificity, int layer)
         {
             budget.Work(declaration.Offset);
+            // Nothing inside a display:none element is drawn, so no declaration there is applied or checked.
+            if (InHiddenSubtree) return;
             if (declaration.Property is CssProperty.Custom or CssProperty.Pending)
             {
                 (declaration.Property == CssProperty.Custom ? customDeclarations : pendingDeclarations)
@@ -2211,6 +2220,12 @@ internal sealed class CssStylesheets
             // padding or borders), so *{box-sizing:border-box} is accepted on it.
             // A td/th width takes part in automatic table layout only; TableLayout rejects it
             // in a table whose columns all have explicit widths.
+            // A negative horizontal margin widens a block in block flow past its containing block
+            // (BlockLayout.ResolveMargins). Elsewhere the box is placed by rules that do not read it.
+            if (declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight) && declaration.Value.StartsWith('-') && declaration.Value.AsSpan().IndexOfAnyInRange('1', '9') >= 0
+                && !(ReportPanel(subject) && pseudoName is null && !parentBox.HasItems))
+                throw new FactsPdfException("FPDF1201",
+                    $"A negative {declaration.Name} is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item.", declaration.Offset);
             if (subject == "col" && declaration.Property is not (CssProperty.Width or CssProperty.BoxSizing))
                 throw new FactsPdfException("FPDF1201", $"CSS property '{declaration.Name}' is not supported on this table element.", declaration.Offset);
             // hr has physical box geometry but no text. Its local font-size
@@ -2320,8 +2335,9 @@ internal sealed class CssStylesheets
             var panelMargin = (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "body")
                     || subject == "table" || StyledControl(element.Name)
-                    // An image or svg that is a flex or grid item is placed by a flex container, margins included.
-                    || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
+                    // An image or svg is a block box (display:block, or a flex or grid item) with margins, or an
+                    // inline one, where HtmlDocumentReader.AddReplaced decides what a margin may be.
+                    || subject is "img" or "svg")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                     or CssProperty.MarginLeft or CssProperty.MarginRight);
             if (subject == "table" && declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight)
@@ -2367,7 +2383,6 @@ internal sealed class CssStylesheets
             // Vertical margins on an inline replaced image do not move the line in this approximation;
             // real filings set them on decorative inline images, so browser-recovery mode accepts the
             // declaration as a no-op and strict mode refuses it below.
-            if (!options.Strict && subject == "img" && parentBox.Flex.Display != BoxDisplay.Flex && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)) return;
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)
@@ -2434,6 +2449,7 @@ internal sealed class CssStylesheets
             if (budget.UsesRevertLayer || (trackSpacing && declaration.Property == CssProperty.BorderSpacing)) offered.Add(candidate);
             if (!old.HasValue || candidate.Beats(old.Value)) winners[(int)declaration.Property] = candidate;
         }
+        FactsPdfException? matchedRefusal = null;
         void Match(List<Rule> rules)
         {
             foreach (var rule in rules)
@@ -2442,10 +2458,17 @@ internal sealed class CssStylesheets
                 // A refused rule for a pseudo-element fails on its originating element: whether the reader goes
                 // on to style that pseudo-element depends on the element (a first letter is styled on paragraphs only).
                 if (rule.Refused is not null && pseudo == CssPseudoElement.None && rule.Selector.PseudoElement != CssPseudoElement.None
-                    && rule.Selector.Matches(path, budget, Positions))
-                    throw rule.Refused;
+                    && rule.Selector.Matches(path, budget, Positions)
+                    && (matchedRefusal is null || rule.Refused.SourceOffset < matchedRefusal.SourceOffset))
+                    matchedRefusal = rule.Refused;
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
-                if (rule.Refused is { } refusal) throw refusal;
+                // The refusal waits for the cascade: an element that display:none removes draws nothing,
+                // whatever else its rules say.
+                if (rule.Refused is { } refusal)
+                {
+                    if (pseudo != CssPseudoElement.None && !InHiddenSubtree) throw refusal;
+                    if (matchedRefusal is null || refusal.SourceOffset < matchedRefusal.SourceOffset) matchedRefusal = refusal;
+                }
                 foreach (var declaration in rule.Declarations) Offer(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
             }
         }
@@ -2492,6 +2515,8 @@ internal sealed class CssStylesheets
                     Offer(inlineSlots[i].Retarget(d, inlineDeclarations.FirstOrder + i, d.Offset + inlineDeclarations.OffsetShift), true, default, LayerOrder(null, d.Important));
                 }
         }
+        if (matchedRefusal is not null && !InHiddenSubtree && !(winners[(int)CssProperty.Display] is { } hiding && hiding.Declaration.Value == "none"))
+            throw matchedRefusal;
         if (budget.UsesVariables)
         {
             // A pseudo-element is a child of its originating element: it inherits that element's
@@ -2805,7 +2830,7 @@ internal sealed class CssStylesheets
                     style.Color, options.QuirksMode);
             else if ((subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "table" or "body")
-                    || StyledControl(element.Name) || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
+                    || StyledControl(element.Name) || subject is "img" or "svg")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
                     rootFontSize, style.FontSize);
@@ -3295,7 +3320,14 @@ internal sealed class CssStylesheets
         if (CssMath.Contains(values, canonicalName))
         {
             cacheable = false;
-            values = CssMath.Resolve(values, MathContext(canonicalName), canonicalName);
+            // An expression of the wrong type after substitution (calc(-1 * var(--gutter)) with a
+            // unitless zero gutter) is invalid at computed-value time: the declaration is unset.
+            try { values = CssMath.Resolve(values, MathContext(canonicalName), canonicalName); }
+            catch (FactsPdfException error) when (budget.Warnings is not null && CssMath.IsInvalidCss(error))
+            {
+                return Unset(pending, payload, element, key, new FactsPdfException(error.Code,
+                    $"'{name}: {CssVariables.Text(values)}' after var() substitution: {error.Message[(error.Code.Length + 2)..]}", pending.Offset));
+            }
         }
         // A substituted CSS-wide keyword applies as that keyword (Chrome 158), so it compiles like the
         // literal declaration below.

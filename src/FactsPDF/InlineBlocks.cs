@@ -123,6 +123,8 @@ internal static class InlineBlocks
         var verticalEdges = paddingTop + paddingBottom + box.BorderTop.EffectiveWidth + box.BorderBottom.EffectiveWidth;
         var marginLeft = box.MarginLeftAuto ? 0 : Of(box.MarginLeft);
         var marginRight = box.MarginRightAuto ? 0 : Of(box.MarginRight);
+        if (marginLeft < 0 || marginRight < 0)
+            throw new FactsPdfException("FPDF1201", "A negative horizontal margin on an inline-block box is not supported.", offset);
         var marginBottom = Checked(box.MarginBottom.Value, offset);
         double content;
         if (box.Width is { } width) content = Math.Max(0, Of(width) - (box.BorderBoxSizing ? edges : 0));
