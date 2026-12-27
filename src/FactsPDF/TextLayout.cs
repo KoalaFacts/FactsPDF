@@ -524,7 +524,14 @@ internal static class TextLayout
                 cancellation.ThrowIfCancellationRequested();
                 page.Runs.Add(run with { Baseline = o.PageHeight - y + run.Baseline });
             }
-            if (end is not null) RecordPageRuns(runBase);
+            if (end is not null)
+            {
+                // A flex container's own first baseline is not always its topmost text's.
+                var before = end.FirstLineBaseline;
+                RecordPageRuns(runBase);
+                if (!double.IsNaN(measured.FirstBaseline))
+                    end.FirstLineBaseline = double.IsNaN(before) ? y + measured.FirstBaseline : before;
+            }
             foreach (var box in measured.PaintBoxes)
             {
                 cancellation.ThrowIfCancellationRequested();
