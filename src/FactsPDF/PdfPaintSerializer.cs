@@ -245,6 +245,7 @@ internal static class PdfPaintSerializer
                 if (s.Gradient is not null) Gradient(output, box, pageHeight, maxOutputBytes, ref alpha, images);
                 if (shadows is not null) Shadows(output, box, shadows, inset: true, pageHeight, maxOutputBytes, ref alpha);
                 PdfRoundedBox.Border(output, box, pageHeight, maxOutputBytes, ref alpha);
+                Mark(output, box, pageHeight, ref alpha);
                 continue;
             }
             if (s.Outline.EffectiveWidth > 0 && width > 0 && height > 0) hasOutlines = true;
@@ -263,6 +264,7 @@ internal static class PdfPaintSerializer
             if (BorderBands.Applies(s))
             {
                 BandedBorders(output, box, pageHeight, maxOutputBytes, ref alpha);
+                Mark(output, box, pageHeight, ref alpha);
                 continue;
             }
 
@@ -287,6 +289,7 @@ internal static class PdfPaintSerializer
             if (right > 0)
                 Border(output, s.BorderRight, box.TextColor, x + width - right, middleTop, right, middleHeight,
                     horizontal: false, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
+            Mark(output, box, pageHeight, ref alpha);
         }
         if (hasOutlines)
         {
@@ -314,6 +317,42 @@ internal static class PdfPaintSerializer
         }
     }
 
+
+    // The chevron of a select is 8 by 4px, stroked 2px in the text colour, 5px inside the right border with its top at
+    // floor(H / 2) - 2. The grip of a textarea is two black 1px diagonals 7px and 3px long, each with a white one 1px
+    // further in, at 0.6 alpha, 2px inside the bottom-right corner of the border.
+    private static void Mark(StringBuilder output, PaintedBox box, double pageHeight, ref PdfAlphaStates alpha)
+    {
+        const double Pixel = 0.75;
+        if (box.Style.ControlMark == ControlMark.None || box.Width <= 0 || box.Height <= 0) return;
+        var right = box.X + box.Width - box.RightBorderWidth;
+        void Begin(Rgb color, double width, ref PdfAlphaStates states) => states.BeginPaint(output, color)
+            .AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ')
+            .AppendInvariant(color.B, Number).Append(" RG ").AppendInvariant(width * Pixel, Number).Append(" w ");
+        void Point(double x, double y, string op) =>
+            output.AppendInvariant(x, Number).Append(' ').AppendInvariant(y, Number).Append(op);
+        if (box.Style.ControlMark == ControlMark.Chevron)
+        {
+            var left = right - 12 * Pixel;
+            var top = pageHeight - box.Top - (Math.Floor(box.Height / Pixel / 2 + 0.000001) - 2) * Pixel;
+            Begin(box.TextColor, 2, ref alpha);
+            Point(left, top, " m ");
+            Point(left + 4 * Pixel, top - 4 * Pixel, " l ");
+            Point(left + 8 * Pixel, top, " l S Q\n");
+            return;
+        }
+        var cornerX = right - 2 * Pixel;
+        var cornerY = pageHeight - box.Top - box.Height + box.BottomBorderHeight + 2 * Pixel;
+        for (var light = 0; light < 2; light++)
+        {
+            Begin(light == 0 ? new Rgb(0, 0, 0, 0.6) : new Rgb(1, 1, 1, 0.6), 1, ref alpha);
+            for (var length = 7 - light; length > 0; length -= 4)
+            {
+                Point(cornerX, cornerY + length * Pixel, " m ");
+                Point(cornerX - length * Pixel, cornerY, length > 4 ? " l " : " l S Q\n");
+            }
+        }
+    }
 
     private static void Gradient(StringBuilder output, PaintedBox box, double pageHeight, int maxOutputBytes,
         ref PdfAlphaStates alpha, PdfImageWriter? images)

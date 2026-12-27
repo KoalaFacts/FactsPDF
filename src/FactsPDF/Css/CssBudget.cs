@@ -15,8 +15,8 @@ internal sealed class CssBudget(PdfOptions options, CancellationToken token)
     /// <summary>The colour scheme the root element's last <c>color-scheme</c> declaration resolves to in print
     /// (true: dark), or null when none was declared.</summary>
     internal bool? RootDark { get; set; }
-    /// <summary>Where the first <c>appearance:none</c> or <c>appearance:base</c> declaration that could reach a form
-    /// control was written, or -1. The property is otherwise dropped (it changes no other box).</summary>
+    /// <summary>Where the first <c>appearance</c> declaration with <c>base</c> or <c>var()</c> that could reach a form
+    /// control was written, or -1. Its other keywords cascade (CssStylesheets.LastAppearance).</summary>
     internal int AppearanceOffset { get; set; } = -1;
     /// <summary>Where the first <c>accent-color</c> declaration other than auto was written, or -1. The property is
     /// otherwise dropped; it recolours a checked checkbox or radio button.</summary>

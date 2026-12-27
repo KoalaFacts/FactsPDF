@@ -3967,8 +3967,8 @@
     },
     "wpt/css/css-grid/alignment/grid-self-alignment-stretch-input-range.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1103",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-grid/alignment/replaced-alignment-with-aspect-ratio-004.html": {
       "outcome": "refused",
@@ -4830,8 +4830,8 @@
     },
     "wpt/css/css-grid/grid-items/grid-items-sizing-alignment-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-grid/grid-items/grid-layout-grid-in-grid.html": {
       "outcome": "same"
@@ -10056,12 +10056,12 @@
     "wpt/css/css-grid/stretch-grid-item-checkbox-input.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "A checkbox or radio button that stretches as a grid item is not supported; give it a width and height, or align it with place-self."
     },
     "wpt/css/css-grid/stretch-grid-item-radio-input.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "A checkbox or radio button that stretches as a grid item is not supported; give it a width and height, or align it with place-self."
     },
     "wpt/css/css-grid/subgrid/abs-pos-001.html": {
       "outcome": "refused",
@@ -10496,7 +10496,7 @@
     "wpt/css/css-images/color-stop-currentcolor.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells and inline text; not on the page (html and body), table rows, form controls or pseudo-elements."
+      "message": "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements."
     },
     "wpt/css/css-images/conic-gradient-angle-negative.html": {
       "outcome": "refused",
