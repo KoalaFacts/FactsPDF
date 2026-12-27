@@ -136,11 +136,6 @@
     "code": "FPDF1202",
     "reason": "column-fill supports auto and balance."
   },
-  "css.columns/columns-p": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
-  },
   "css.columns/forced-in-col": {
     "outcome": "refused",
     "code": "FPDF1201",
