@@ -29,7 +29,7 @@
     "wpt/html/rendering/bindings/the-select-element-0/listbox-abspos-descendant.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static."
     },
     "wpt/html/rendering/bindings/the-select-element-0/listbox-option-display-contents.html": {
       "outcome": "refused",
@@ -73,17 +73,15 @@
     },
     "wpt/html/rendering/non-replaced-elements/form-controls/input-line-height.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/html/rendering/non-replaced-elements/form-controls/input-placeholder-line-height.html": {
       "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/form-controls/select-sizing-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/form-controls/text-transform.html": {
       "outcome": "refused",
@@ -632,9 +630,7 @@
       "inert": true
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/input-border-radius.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "outcome": "same"
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/input-image-inline-alt.html": {
       "outcome": "refused",
@@ -642,14 +638,12 @@
       "message": "Attribute 'href' is not supported."
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/input-min-bsize-centered.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/input-text-indent.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "CSS property 'text-indent' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/html/rendering/replaced-elements/attributes-for-embedded-content-and-images/number-placeholder-right-aligned.html": {
       "outcome": "differs"
@@ -671,34 +665,36 @@
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-height-in-flex.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-size-empty-001-ref2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "The unit 'lh' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-size-empty-001.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-size-empty-002-ref2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "The unit 'lh' cannot be computed in a math expression (supported: pt, px, pc, in, cm, mm, q, em, rem, vw, vh, vmin, vmax and their small/large/dynamic variants)."
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-size-empty-002.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/customizable-select/min-width-in-flex.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-1-block-size-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body."
+      "outcome": "same"
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-1-block-size.html": {
       "outcome": "refused",
@@ -706,14 +702,10 @@
       "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-button-min-height-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-display-inline.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-empty.html": {
       "outcome": "refused",
@@ -733,28 +725,28 @@
       "inert": true
     },
     "wpt/html/rendering/replaced-elements/the-select-element/select-text-decoration.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-bend-overlaps-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-bstart-moves-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-iend-overlaps-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/html/rendering/replaced-elements/the-textarea-element/textarea-padding-istart-moves-content-001.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/html/rendering/sections/headingoffset-and-headingreset.html": {
       "outcome": "refused",
@@ -875,14 +867,10 @@
       "message": "A button holds only text; elements inside a button are not supported yet."
     },
     "wpt/html/rendering/widgets/button-layout/centering-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/html/rendering/widgets/button-layout/centering-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/html/rendering/widgets/button-layout/centering-003.html": {
       "outcome": "refused",
@@ -902,7 +890,7 @@
     "wpt/html/rendering/widgets/button-layout/input-type-button-clip.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "text-overflow:ellipsis on a form control is not supported."
     },
     "wpt/html/rendering/widgets/button-layout/input-type-button-newline-2.html": {
       "outcome": "refused",
@@ -919,7 +907,7 @@
     "wpt/html/rendering/widgets/button-layout/overflow-hidden-block-child-baseline.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/html/rendering/widgets/button-layout/propagate-text-decoration.html": {
       "outcome": "refused",
@@ -929,7 +917,7 @@
     "wpt/html/rendering/widgets/button-layout/scrollable-button-centering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "overflow other than visible on an inline-block, inline-flex or inline-grid box is not supported: Chrome clips its content inside the line, which is not implemented."
     },
     "wpt/html/rendering/widgets/field-sizing-placeholder-stretch.html": {
       "outcome": "refused",
@@ -945,7 +933,7 @@
     "wpt/html/rendering/widgets/input-checkbox-no-centering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/html/rendering/widgets/input-checkbox-subpixel-paint-size.html": {
       "outcome": "refused",
@@ -955,7 +943,7 @@
     "wpt/html/rendering/widgets/input-checkbox-switch-appearance-base.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto."
     },
     "wpt/html/rendering/widgets/input-checkbox-switch-states-checked-disabled.html": {
       "outcome": "refused",
@@ -1016,7 +1004,7 @@
     "wpt/html/rendering/widgets/input-checkbox-zero-size.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "A checkbox or radio button smaller than its border is not supported."
     },
     "wpt/html/rendering/widgets/input-date-baseline-min-height.html": {
       "outcome": "refused",
@@ -1025,13 +1013,13 @@
     },
     "wpt/html/rendering/widgets/input-date-baseline-print.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1103",
+      "message": "input type 'date' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/html/rendering/widgets/input-date-baseline.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1103",
+      "message": "input type 'date' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/html/rendering/widgets/input-date-content-size.html": {
       "outcome": "refused",
@@ -1052,7 +1040,7 @@
       "inert": true
     },
     "wpt/html/rendering/widgets/input-number-text-size.tentative.html": {
-      "outcome": "differs",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-password-background-suppresses-appearance.html": {
@@ -1067,12 +1055,12 @@
     "wpt/html/rendering/widgets/input-radio-no-centering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells."
     },
     "wpt/html/rendering/widgets/input-text-overflow-ellipsis-focused.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is.",
+      "message": "text-overflow:ellipsis on a form control is not supported.",
       "inert": true
     },
     "wpt/html/rendering/widgets/input-text-overflow-ellipsis-rtl.html": {
@@ -1083,7 +1071,7 @@
     "wpt/html/rendering/widgets/input-text-overflow-ellipsis.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "text-overflow:ellipsis on a form control is not supported."
     },
     "wpt/html/rendering/widgets/input-time-content-size.html": {
       "outcome": "refused",
@@ -1094,17 +1082,15 @@
     "wpt/html/rendering/widgets/placeholder-text-overflow-ellipsis.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "text-overflow:ellipsis on a form control is not supported."
     },
     "wpt/html/rendering/widgets/text-control-flow-root.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "differs"
     },
     "wpt/html/rendering/widgets/textarea-multicol.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables."
     },
     "wpt/html/rendering/widgets/the-select-element/option-checked-styling.html": {
       "outcome": "refused",
@@ -1229,22 +1215,22 @@
     "wpt/html/semantics/forms/the-meter-element/meter-appearance-none-even-less-good-value-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:none on a meter or progress bar is not supported."
     },
     "wpt/html/semantics/forms/the-meter-element/meter-appearance-none-optimum-value-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:none on a meter or progress bar is not supported."
     },
     "wpt/html/semantics/forms/the-meter-element/meter-appearance-none-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:none on a meter or progress bar is not supported."
     },
     "wpt/html/semantics/forms/the-meter-element/meter-appearance-none-suboptimum-value-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:none on a meter or progress bar is not supported."
     },
     "wpt/html/semantics/forms/the-meter-element/meter-min-rendering.html": {
       "outcome": "same",
@@ -1344,15 +1330,17 @@
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-clipping.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), and inline-block also on images and replaced elements; not on paragraphs, headings, lists, list items or table parts."
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-explicit-size.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-font-size.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-grid-before-after.html": {
       "outcome": "refused",
@@ -1382,10 +1370,14 @@
       "inert": true
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/select-text-only.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/selectedcontent-color.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select/standalone-optgroup-no-shadow-tree.html": {
       "outcome": "refused",
@@ -1400,9 +1392,7 @@
       "inert": true
     },
     "wpt/html/semantics/forms/the-select-element/select-capitalize-sizing.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "text-transform cannot be applied to standalone images."
+      "outcome": "same"
     },
     "wpt/html/semantics/forms/the-select-element/select-dropdown-vs-listbox.html": {
       "outcome": "same",
@@ -1416,13 +1406,13 @@
     },
     "wpt/html/semantics/forms/the-select-element/select-marker-end-aligned.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/semantics/forms/the-select-element/select-marker-visible-overflow.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/semantics/forms/the-select-element/select-multiple-size-1.html": {
       "outcome": "refused",
@@ -1438,13 +1428,13 @@
     },
     "wpt/html/semantics/forms/the-select-element/select-overflow-x.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "code": "FPDF1202",
+      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
     },
     "wpt/html/semantics/forms/the-textarea-element/placeholder-white-space.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "text-overflow:ellipsis on a form control is not supported."
     },
     "wpt/html/semantics/forms/the-textarea-element/textarea-newline-bidi.html": {
       "outcome": "refused",
@@ -1599,14 +1589,10 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-counter-appearance.tentative.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-flex-appearance.tentative.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "outcome": "same"
     },
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-float-appearance.tentative.html": {
       "outcome": "refused",
@@ -1617,9 +1603,7 @@
       "outcome": "same"
     },
     "wpt/html/semantics/interestfor/interestfor-pseudo-element-quotes-appearance.tentative.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "outcome": "same"
     },
     "wpt/html/semantics/links/linktypes/alternate-css.html": {
       "outcome": "refused",

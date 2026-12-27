@@ -69,15 +69,9 @@ public sealed class FormControlTests
     [TestCase("<input type=range>", "FPDF1103")]
     [TestCase("<input type=search>", "FPDF1103")]
     [TestCase("<input type=checkbox disabled>", "FPDF1103")]
-    [TestCase("<input type=checkbox style='margin:0'>", "FPDF1201")]
-    [TestCase("<input type=radio style='width:20px'>", "FPDF1201")]
     [TestCase("<button><b>A</b></button>", "FPDF1101")]
     [TestCase("<button></button>", "FPDF1103")]
     [TestCase("<button type=menu>A</button>", "FPDF1103")]
-    [TestCase("<button style='background-color:#eee'>A</button>", "FPDF1201")]
-    [TestCase("<input style='width:40pt'>", "FPDF1201")]
-    [TestCase("<input style='border:1pt solid #000'>", "FPDF1201")]
-    [TestCase("<input style='display:block'>", "FPDF1201")]
     public void UnsupportedControlsFailExplicitly(string control, string code)
         => Assert.That(Fails($"<p>{control}</p>").Code, Is.EqualTo(code));
 
@@ -194,11 +188,13 @@ public sealed class FormControlTests
     }
 
     [Test]
-    public void AppearanceNoneFailsOnlyWhereItCanReachAControl()
+    public void AppearanceCountsOnlyOnAControl()
     {
-        Assert.That(Fails("<style>input{appearance:none}</style><p><input type=checkbox></p>").Code, Is.EqualTo("FPDF1201"));
-        Assert.That(Fails("<p><button style='-webkit-appearance:none'>A</button></p>").Code, Is.EqualTo("FPDF1201"));
-        // Rules whose subject cannot be a control, and the keywords that behave like auto, change nothing.
+        Assert.That(Fails("<style>input{appearance:base}</style><p><input type=checkbox></p>").Code, Is.EqualTo("FPDF1201"));
+        Assert.That(Pdf("<p><button style='-webkit-appearance:none'>A</button></p>"), Is.Not.EqualTo(Pdf("<p><button>A</button></p>")));
+        // Rules that select no control, the spelling only Firefox read and the keywords that behave like auto change nothing.
+        Assert.That(Pdf("<style>button.close{appearance:none}button{-moz-appearance:none}</style><p><button>A</button></p>"),
+            Is.EqualTo(Pdf("<p><button>A</button></p>")));
         Assert.That(Pdf("<style>p{appearance:none}::-webkit-search-decoration{-webkit-appearance:none}button{appearance:button}</style><p><button>A</button></p>"),
             Is.EqualTo(Pdf("<p><button>A</button></p>")));
     }

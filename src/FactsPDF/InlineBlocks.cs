@@ -207,7 +207,7 @@ internal static class InlineBlocks
         var outerHeight = Math.Max(0, end.RootBlockEnd) + marginBottom;
         // The last (inline-block) or first (inline-flex, inline-grid) line-box baseline below the
         // margin box top; without one, the bottom margin edge.
-        var baseline = box.HasItems
+        var baseline = original is ControlNode control ? Math.Min(control.InlineBaseline, outerHeight) : box.HasItems
             ? double.IsNaN(end.FirstLineBaseline) ? outerHeight : end.FirstLineBaseline
             : double.IsNaN(end.LastLineBaseline) ? outerHeight : end.LastLineBaseline;
         var laid = new Laid

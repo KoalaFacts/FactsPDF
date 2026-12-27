@@ -83,8 +83,6 @@ public sealed class SelectTextareaGaugeTests
     // The tree builder ends the select at an hr, leaving the next option outside it.
     [TestCase("<select><option>A<hr><option>B</select>", "FPDF1102")]
     [TestCase("<select><option hidden>A</select>", "FPDF1103")]
-    [TestCase("<select style='width:60pt'><option>A</select>", "FPDF1201")]
-    [TestCase("<select style='line-height:2'><option>A</select>", "FPDF1201")]
     [TestCase("<select><option style='font-size:20px'>A</select>", "FPDF1201")]
     public void UnsupportedSelectsFailExplicitly(string select, string code)
         => Assert.That(Fails($"<p>{select}</p>").Code, Is.EqualTo(code));
@@ -151,14 +149,11 @@ public sealed class SelectTextareaGaugeTests
     [TestCase("<textarea>A\tB</textarea>", "FPDF1103")]
     [TestCase("<textarea cols=5000></textarea>", "FPDF1103")]
     [TestCase("<textarea disabled></textarea>", "FPDF1103")]
-    [TestCase("<textarea style='padding:0'></textarea>", "FPDF1201")]
     public void UnsupportedTextareasFailExplicitly(string textarea, string code)
         => Assert.That(Fails($"<p>{textarea}</p>").Code, Is.EqualTo(code));
 
     [TestCase("<style>textarea:placeholder-shown{color:#f00}</style><p><textarea placeholder=A></textarea></p>", "FPDF1203")]
-    [TestCase("<style>select{appearance:none}</style><p><select><option>A</select></p>", "FPDF1201")]
-    [TestCase("<style>textarea{-webkit-appearance:none}</style><p><textarea></textarea></p>", "FPDF1201")]
-    [TestCase("<style>meter{appearance:base}</style><p><meter value=0.5></meter></p>", "FPDF1201")]
+    [TestCase("<style>meter{appearance:none}</style><p><meter value=0.5></meter></p>", "FPDF1201")]
     public void StylesheetsThatReachTheNewControlsFail(string html, string code)
         => Assert.That(Fails(html).Code, Is.EqualTo(code));
 

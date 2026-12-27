@@ -33,6 +33,10 @@ internal enum CssProperty
     BackgroundImage, BackgroundSize, BackgroundPosition, BackgroundRepeat,
     // position, the four physical box offsets (inset and the logical insets expand into them) and z-index.
     Position, InsetTop, InsetRight, InsetBottom, InsetLeft, ZIndex,
+    // resize shows only on paper as a textarea's grip: it cascades (CssStylesheets.LastResize) but computes to nothing.
+    Resize,
+    // appearance shows only on a form control (CssStylesheets.LastAppearance) and computes to nothing either.
+    Appearance,
     // The animation longhands the cascade carries (CssAnimations): lists of layers, applied as a
     // keyframe state rather than to a style, so they stay the last cascade slots.
     AnimationName, AnimationDuration, AnimationDelay, AnimationIterationCount, AnimationDirection,

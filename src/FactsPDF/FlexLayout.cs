@@ -1074,6 +1074,10 @@ internal static partial class FlexLayout
         {
             var box = original.BoxStyle;
             var percentBasis = item.ContainerWidth;
+            // The box is laid out as content-box, so an authored border-box height gives up its edges.
+            var edges = box.BorderBoxSizing ? BorderAndPaddingHeight(box, percentBasis) : 0;
+            CssLength? Content(CssLength? height) => height is { IsPercent: false } length && edges > 0
+                ? new CssLength(Math.Max(0, length.Value - edges)) : height;
             var sized = box with
             {
                 Width = new CssLength(item.LayoutWidth),
@@ -1090,9 +1094,9 @@ internal static partial class FlexLayout
                 PaddingBottom = new CssLength(box.PaddingBottom.Resolve(percentBasis)),
                 Height = stretchedHeight is { } stretched
                     ? new CssLength(Math.Max(0, stretched - BorderAndPaddingHeight(box, percentBasis)))
-                    : definiteHeight ? null : box.Height,
-                MinHeight = definiteHeight ? null : box.MinHeight,
-                MaxHeight = definiteHeight ? null : box.MaxHeight,
+                    : definiteHeight ? null : Content(box.Height),
+                MinHeight = definiteHeight ? null : Content(box.MinHeight),
+                MaxHeight = definiteHeight ? null : Content(box.MaxHeight),
             };
             node = new BlockNode(original.Name, original.Style, sized, original.SourceOffset);
             foreach (var child in original.Children) node.Add(child);
