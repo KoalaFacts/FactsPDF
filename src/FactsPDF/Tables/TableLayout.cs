@@ -104,8 +104,7 @@ internal static class TableLayout
 
     // A table's horizontal margins (CSS 2.1 section 10.3.3 with the table's used width as its width):
     // the fixed ones narrow the room the table lays out in, and an auto margin takes the room the used
-    // width leaves, all of it on one side or half on each. Fixed margins change the width percentages
-    // resolve against here, so they are refused beside a percentage width, limit or padding.
+    // width leaves, all of it on one side or half on each. Percentages resolve against the containing width.
     internal static (double Left, double Right, double AutoLeftShare) HorizontalMargins(TableNode table, double containingWidth)
     {
         var box = table.BoxStyle;
@@ -114,16 +113,8 @@ internal static class TableLayout
             throw new FactsPdfException("FPDF1201", "Horizontal margins on an inline-table are not supported.", table.SourceOffset);
         var left = box.MarginLeftAuto ? 0 : Checked(box.MarginLeft.Resolve(containingWidth), table.SourceOffset);
         var right = box.MarginRightAuto ? 0 : Checked(box.MarginRight.Resolve(containingWidth), table.SourceOffset);
-        if (left != 0 || right != 0)
-        {
-            var layout = table.LayoutBox;
-            if (box.Width is { IsPercent: true } || box.MinWidth is { IsPercent: true } || box.MaxWidth is { IsPercent: true }
-                || layout.PaddingLeft.IsPercent || layout.PaddingRight.IsPercent || layout.PaddingTop.IsPercent || layout.PaddingBottom.IsPercent)
-                throw new FactsPdfException("FPDF1201",
-                    "A nonzero horizontal margin on a table with a percentage width, min-width, max-width or padding is not supported.", table.SourceOffset);
-            if (left + right >= containingWidth)
-                throw Geometry("Table horizontal margins leave the table no width.", table.SourceOffset);
-        }
+        if (left + right >= containingWidth && (left != 0 || right != 0))
+            throw Geometry("Table horizontal margins leave the table no width.", table.SourceOffset);
         // An over-constrained right auto margin alone leaves the table at the left, as without it.
         return (left, right, box.MarginLeftAuto ? box.MarginRightAuto ? 0.5 : 1 : 0);
     }
@@ -227,7 +218,7 @@ internal static class TableLayout
         var table = item.Node;
         var style = table.LayoutBox;
         var grid = table.Collapsed;
-        var edges = ResolveEdges(style, item.AvailableWidth, table.SourceOffset);
+        var edges = ResolveEdges(style, item.ContainingWidth, table.SourceOffset);
         // The separated model's border-spacing: horizontally before, between and after the columns,
         // vertically above every row and below the last (CSS 2.1 section 17.6.1). The columns share the
         // table's content width less the horizontal spacing (chrome-ref c12 spacing-percent-cols).
@@ -241,16 +232,17 @@ internal static class TableLayout
         var specifiedWidth = table.FixedOuterWidth is { } given
             ? Checked(given - edges.Left - edges.Right, table.SourceOffset)
             : style.Width is { } specified
-            ? Checked(specified.Resolve(item.AvailableWidth)
+            ? Checked(specified.Resolve(item.ContainingWidth)
                 - (style.BorderBoxSizing || grid is not null ? edges.Left + edges.Right : 0), table.SourceOffset)
             : (double?)null;
         // min-width and max-width limit the used width like the width itself (content-box unless
         // border-box or collapsed), percentages of the containing block.
         var constraintEdges = style.BorderBoxSizing || grid is not null ? edges.Left + edges.Right : 0;
         double? minWidth = table.FixedOuterWidth is null && style.MinWidth is { } lower
-            ? Math.Max(0, Checked(lower.Resolve(item.AvailableWidth), table.SourceOffset) - constraintEdges) : null;
+            ? Math.Max(0, Checked(lower.Resolve(item.ContainingWidth), table.SourceOffset) - constraintEdges) : null;
         double? maxWidth = table.FixedOuterWidth is null && style.MaxWidth is { } upper
-            ? Math.Max(0, Checked(upper.Resolve(item.AvailableWidth), table.SourceOffset) - constraintEdges) : null;
+            ? Math.Max(0, Checked(upper.Resolve(item.ContainingWidth), table.SourceOffset) - constraintEdges) : null;
+        var room = specifiedWidth is null ? item.AvailableWidth : item.Room;
         var tracks = new double[table.Columns.Count];
         // Unless every column has an explicit width, columns use automatic layout;
         // with auto table width the table then shrinks to its max-content width.
@@ -302,11 +294,11 @@ internal static class TableLayout
         var layoutMin = minWidth is null ? (double?)null : minWidth - gaps;
         if (captionFloor is { } captionTrackFloor && captionTrackFloor > (layoutMin ?? double.NegativeInfinity)) layoutMin = captionTrackFloor;
         var width = fixedLayout ? fixedWidth : automatic
-            ? TableAutoLayout.Resolve(table, constrainedWidth - gaps, item.AvailableWidth - edges.Left - edges.Right - gaps, tracks,
+            ? TableAutoLayout.Resolve(table, constrainedWidth - gaps, room - edges.Left - edges.Right - gaps, tracks,
                 options, resolved, cancellation, layoutMin, maxWidth - gaps) + gaps
             : specifiedWidth ?? item.AvailableWidth - edges.Left - edges.Right;
         var outerWidth = width + edges.Left + edges.Right;
-        if (width <= 0 || outerWidth > item.AvailableWidth + 0.000001)
+        if (width <= 0 || outerWidth > room + 0.000001)
             throw Geometry("Table outer width exceeds containing content width or is zero.", table.SourceOffset);
         if (width - gaps <= 0)
             throw Geometry("Table content width must exceed its border-spacing.", table.SourceOffset);
@@ -341,10 +333,10 @@ internal static class TableLayout
                 // or grow in proportion to their widths; an auto-width table shrinks to their sum
                 // (chrome-ref c12 spacing-fixed-cols-full, spacing-fixed-cols).
                 automatic = true;
-                width = TableAutoLayout.Resolve(table, specifiedWidth - gaps, item.AvailableWidth - edges.Left - edges.Right - gaps,
+                width = TableAutoLayout.Resolve(table, specifiedWidth - gaps, room - edges.Left - edges.Right - gaps,
                     tracks, options, resolved, cancellation, minWidth - gaps, maxWidth - gaps) + gaps;
                 outerWidth = width + edges.Left + edges.Right;
-                if (width <= 0 || outerWidth > item.AvailableWidth + 0.000001)
+                if (width <= 0 || outerWidth > room + 0.000001)
                     throw Geometry("Table outer width exceeds containing content width or is zero.", table.SourceOffset);
             }
             else if (grid is not null && authored != width)

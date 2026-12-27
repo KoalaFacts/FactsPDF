@@ -36,6 +36,8 @@ public sealed class TableHorizontalMarginTests
     [TestCase("width:25%;margin-left:auto", 300)]
     [TestCase("width:100%;margin:0 auto", 0)]
     [TestCase("width:100pt;margin-left:auto;border-collapse:collapse", 300)]
+    [TestCase("width:50%;margin-left:10%;margin-right:auto", 40)]
+    [TestCase("width:50%;margin-left:auto;margin-right:10%", 160)]
     public void TheTableStartsWhereItsMarginsPutIt(string style, double x)
         => Assert.That(Cell(Table(style)).X, Is.EqualTo(x).Within(0.001), style);
 
@@ -68,6 +70,24 @@ public sealed class TableHorizontalMarginTests
         Assert.That(cell.X, Is.EqualTo(50 + 10 + 200 - 80).Within(0.001));
     }
 
+    // The panel is 200pt wide from 50pt on, and the page has 150pt more on its right. The one cell is as wide as the table.
+    [TestCase("width:50%;margin-left:20pt", 70, 100)]
+    [TestCase("width:calc(40% + 30pt);margin-left:60%", 170, 110)] // 30pt past the panel
+    [TestCase("width:100%;margin:0 10pt", 60, 200)]
+    [TestCase("width:110%;margin:0 auto", 50, 220)]
+    [TestCase("width:110%;margin-left:5pt;table-layout:fixed", 55, 220)]
+    [TestCase("width:300pt;margin-left:50pt", 100, 300)] // up to the edge of the page
+    [TestCase("min-width:60%;margin-left:20pt", 70, 120)]
+    public void PercentagesResolveInThePanelAndASetWidthMayOverflowIt(string style, double x, double width)
+        => Assert.That(Cell("<div style='width:200pt;margin-left:50pt'>" + Table(style) + "</div>"), Is.EqualTo((x, width)));
+
+    [Test]
+    public void AMaximumWidthPercentageIgnoresTheMargins()
+    {
+        var rows = "<tr><td>" + string.Join(' ', Enumerable.Repeat("Quarterly revenue", 12)) + "</td></tr>";
+        Assert.That(Cell(Table("max-width:50%;margin-right:20pt", rows)), Is.EqualTo((0d, 200d)));
+    }
+
     [Test]
     public void ANestedTableIsPlacedInItsCell()
     {
@@ -87,10 +107,9 @@ public sealed class TableHorizontalMarginTests
         Assert.That(Cell("<style>table{margin-left:0}table{margin:0 auto}</style>" + Table("width:100pt")).X, Is.EqualTo(150).Within(0.001));
     }
 
-    // Still refused: a fixed margin changes the width a percentage resolves against in this layout, an
-    // inline-table is an inline-level box, and a flex or grid container places its items itself.
-    [TestCase("<table style='width:50%;margin-left:20pt'><tr><td>T</td></tr></table>", "FPDF1201")]
-    [TestCase("<table style='max-width:50%;margin-right:20pt'><tr><td>T</td></tr></table>", "FPDF1201")]
+    // Still refused: an inline-table is an inline-level box, a flex or grid container places its items itself,
+    // and a table may not run past the page area.
+    [TestCase("<table style='width:90%;margin-left:20%'><tr><td>T</td></tr></table>", "FPDF1302")]
     [TestCase("<table style='display:inline-table;margin-left:20pt'><tr><td>T</td></tr></table>", "FPDF1201")]
     [TestCase("<div style='display:flex'><table style='margin-left:auto'><tr><td>T</td></tr></table></div>", "FPDF1201")]
     [TestCase("<table style='margin-left:-5pt'><tr><td>T</td></tr></table>", "FPDF1202")]

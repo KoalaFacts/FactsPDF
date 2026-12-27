@@ -181,6 +181,27 @@ public sealed class MultiColumnLayoutTests
         Assert.That(Run(pages, "L15", page: 1).X, Is.EqualTo(156).Within(1e-9));
     }
 
+    // A paragraph lays its own lines out in columns, with its margins outside them.
+    [TestCase("p")]
+    [TestCase("pre")]
+    public void AParagraphBalancesItsLinesBetweenItsMargins(string tag)
+    {
+        var pages = Layout($"<div>Before</div><{tag} style='margin:10pt 0 5%;font-size:12pt;column-count:2'>L1<br>L2<br>L3<br>L4<br>L5<br>L6</{tag}><div>After</div>");
+        Assert.That(Run(pages, "L1").Baseline, Is.EqualTo(FirstBaseline - 14.4 - 10).Within(0.005));
+        Assert.That(Run(pages, "L3").X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(pages, "L4").X, Is.EqualTo(156).Within(1e-9));
+        Assert.That(Run(pages, "L4").Baseline, Is.EqualTo(Run(pages, "L1").Baseline).Within(1e-9));
+        Assert.That(Run(pages, "After").Baseline, Is.EqualTo(FirstBaseline - 14.4 - 10 - 3 * 14.4 - 260 * 0.05).Within(0.005));
+    }
+
+    [Test]
+    public void AParagraphInColumnsCollapsesItsMarginsWithItsNeighbours()
+    {
+        var pages = Layout("<p style='margin:0 0 20pt'>Before</p><p style='margin:30pt 0 10pt;column-count:2'>L1<br>L2<br>L3<br>L4</p><p style='margin:15pt 0'>After</p>");
+        Assert.That(Run(pages, "L1").Baseline, Is.EqualTo(FirstBaseline - 14.4 - 30).Within(0.005));
+        Assert.That(Run(pages, "After").Baseline, Is.EqualTo(FirstBaseline - 14.4 - 30 - 2 * 14.4 - 15).Within(0.005));
+    }
+
     [Test]
     public void ColumnPropertiesOnAFlexContainerDoNothing()
         => Assert.That(Run(Layout("<div style='display:flex;column-count:2'><div>A</div><div>B</div></div>"), "B").X,
@@ -188,7 +209,9 @@ public sealed class MultiColumnLayoutTests
 
     [TestCase("<div style='column-count:2;height:30pt'><div>A</div><div>B</div><div>C</div><div>D</div><div>E</div><div>F</div></div>", "FPDF1201")]
     [TestCase("<div style='column-count:2'><div><div style='column-span:all'>A</div></div></div>", "FPDF1201")]
-    [TestCase("<p style='column-count:2'>A</p>", "FPDF1201")]
+    [TestCase("<h2 style='column-count:2'>A</h2>", "FPDF1201")]
+    [TestCase("<p style='column-count:2;break-before:page'>A</p>", "FPDF1201")]
+    [TestCase("<table><tr><td><p style='column-count:2'>A</p></td></tr></table>", "FPDF1201")]
     [TestCase("<div style='display:flex'><div style='column-count:2'>A</div></div>", "FPDF1201")]
     [TestCase("<div style='column-span:2'>A</div>", "FPDF1202")]
     [TestCase("<div style='column-fill:balance-all'>A</div>", "FPDF1202")]
