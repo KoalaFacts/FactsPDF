@@ -13,7 +13,8 @@ namespace FactsPDF;
 /// box never depends on where in the line it falls.</item>
 /// <item>The baseline of an inline-block is the baseline of its last line box; one without a line box
 /// aligns its bottom margin edge to the baseline. An inline-flex or inline-grid box takes its first
-/// baseline (the first item's or row's), else its bottom margin edge (all measured in Chrome 158).</item>
+/// baseline (a flex box: of the first baseline-aligned item on its first line, else of its first item; a
+/// grid: of its first row), else its bottom margin edge (all measured in Chrome).</item>
 /// <item>Text decorations of the inline ancestors do not reach its content (the reader computes its
 /// style without them).</item>
 /// </list>
@@ -207,7 +208,7 @@ internal static class InlineBlocks
         var outerHeight = Math.Max(0, end.RootBlockEnd) + marginBottom;
         // The last (inline-block) or first (inline-flex, inline-grid) line-box baseline below the
         // margin box top; without one, the bottom margin edge.
-        var baseline = box.HasItems
+        var baseline = original is ControlNode control ? Math.Min(control.InlineBaseline, outerHeight) : box.HasItems
             ? double.IsNaN(end.FirstLineBaseline) ? outerHeight : end.FirstLineBaseline
             : double.IsNaN(end.LastLineBaseline) ? outerHeight : end.LastLineBaseline;
         var laid = new Laid

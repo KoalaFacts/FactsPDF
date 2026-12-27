@@ -145,6 +145,10 @@ internal sealed record TextStyle
     public TextAlignment Alignment { get; set; }
     public double MarginBefore { get; set; }
     public double MarginAfter { get; set; }
+    // Chrome's quirks mode: the margin is the element's user-agent default, which is dropped at the start
+    // (before) or the end (after, a paragraph's only) of the body or of a table cell. Not inherited.
+    internal bool QuirkyMarginBefore { get; set; }
+    internal bool QuirkyMarginAfter { get; set; }
     public bool BreakBefore { get; set; }
     public bool BreakAfter { get; set; }
     /// <summary>Computed font-weight, 1 to 1000 (CSS Fonts 4); 400 is normal.</summary>
@@ -547,12 +551,12 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
     {
         if (style.HasRoundedCorners)
             return width > 0 && height > 0
-                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.Effects.Shadows?.Length ?? 0)
+                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.Effects.Shadows?.Length ?? 0) + (int)style.ControlMark
                   + BorderBands.CountRoundedCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge)
                 : 0;
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
         var outline = BorderBands.OutlineCommandCount(style, width, height, isFirstFragment, isLastFragment)
-            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) : 0);
+            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) + (int)style.ControlMark : 0);
         // A box with a double, groove, ridge, inset, outset or dashed side, or sides of different colours,
         // paints every side as a mitred polygon.
         if (BorderBands.Applies(style))
@@ -589,6 +593,8 @@ internal enum BackgroundClip { BorderBox, PaddingBox, ContentBox }
 // Double, Groove, Ridge, Inset and Outset are painted as Chrome paints them: filled bands with
 // mitred corners in the border colour or its two shades (BorderBands). The fieldset's user-agent
 // 2px groove is a Groove too.
+// The drop-down chevron of a select and the resize grip of a textarea; the value is its number of strokes.
+internal enum ControlMark : byte { None, Chevron, Grip }
 internal enum BorderPattern { Solid, Dashed, Dotted, Groove, Double, Ridge, Inset, Outset, Auto }
 internal readonly record struct BorderEdge(double Width, bool Solid, Rgb? Color)
 {
@@ -696,7 +702,8 @@ internal sealed record BoxStyle
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
-        bool ColumnBreak = false, LinearGradient? Gradient = null)
+        bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
+        bool QuirkContainer = false)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -717,10 +724,17 @@ internal sealed record BoxStyle
     public bool AvoidBreakAfter { get => (rare ?? Rare.Default).AvoidAfter; set => rare = (rare ?? Rare.Default) with { AvoidAfter = value }; }
     // Column breaks (column, avoid-column) or break-inside:avoid-page: no-ops in normal flow, rejected inside multi-column.
     internal bool HasColumnBreak { get => (rare ?? Rare.Default).ColumnBreak; set { if (value != HasColumnBreak) rare = (rare ?? Rare.Default) with { ColumnBreak = value }; } }
+    // Chrome's quirks mode: the top margin is the user-agent default of a paragraph, heading, list or quote,
+    // which is dropped at the start of the body or of a table cell.
+    internal bool QuirkyMarginTop { get => (rare ?? Rare.Default).QuirkyTop; set { if (value != QuirkyMarginTop) rare = (rare ?? Rare.Default) with { QuirkyTop = value }; } }
+    // Chrome's quirks mode: the body, where default margins are dropped at the start.
+    internal bool QuirkContainer { get => (rare ?? Rare.Default).QuirkContainer; set { if (value != QuirkContainer) rare = (rare ?? Rare.Default) with { QuirkContainer = value }; } }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     // The background-image: a linear gradient over the background colour, or null; not inherited.
     public LinearGradient? Gradient { get => (rare ?? Rare.Default).Gradient; set { if (value != Gradient) rare = (rare ?? Rare.Default) with { Gradient = value }; } }
+    // What Chrome draws on a styled select or textarea besides its CSS boxes (StyledControls); no property sets it.
+    public ControlMark ControlMark { get => (rare ?? Rare.Default).Mark; set { if (value != ControlMark) rare = (rare ?? Rare.Default) with { Mark = value }; } }
     private Rare? rare;
     public BackgroundClip BackgroundClip { get => (rare ?? Rare.Default).Clip; set => rare = (rare ?? Rare.Default) with { Clip = value }; }
     // object-fit and object-position of an img; not inherited.
@@ -772,7 +786,7 @@ internal sealed record BoxStyle
         BorderTop.EffectiveWidth > 0 || BorderRight.EffectiveWidth > 0 ||
         BorderBottom.EffectiveWidth > 0 || BorderLeft.EffectiveWidth > 0;
     // A box shadow is ink like an outline: it never anchors layout.
-    public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0 || Effects.Shadows is not null;
+    public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0 || Effects.Shadows is not null || ControlMark != ControlMark.None;
 }
 
 // The computed position (static or relative), box offsets and z-index of one box (see BoxStyle).
@@ -870,7 +884,14 @@ internal sealed record GridRows(BlockNode Container, double VerticalEdges) : Blo
 // The column content of a multi-column container, standing in for its children in block layout.
 internal sealed record ColumnRows(BlockNode Container, double VerticalEdges) : BlockChild;
 
-internal sealed record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
+/// <summary>
+/// A styled form control whose text does not decide where it sits on a line: InlineBaseline is that place below its
+/// top margin edge, infinity its bottom margin edge. A type of its own keeps every other block node at 64 bytes.
+/// </summary>
+internal sealed record ControlNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset, double InlineBaseline)
+    : BlockNode(Name, Style, BoxStyle, SourceOffset);
+
+internal record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
 {
     /// <summary>The node's children: the node is its own child list, so no separate list object.</summary>
     public BlockChildList Children => this;

@@ -2574,9 +2574,7 @@
       "message": "Images and tables are not supported as items of a column flex container."
     },
     "wpt/css/css-flexbox/flex-vertical-align-effect.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flex-wrap-002.html": {
       "outcome": "refused",
@@ -2734,10 +2732,10 @@
       "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-horiz-001a.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-horiz-001b.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-vert-001a.html": {
       "outcome": "same"
@@ -2746,16 +2744,16 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-004.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-vert-001.html": {
       "outcome": "refused",
@@ -2766,9 +2764,7 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-nested-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-single-item-001a.html": {
       "outcome": "refused",
@@ -2867,7 +2863,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox-collapsed-item-baseline-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-collapsed-item-horiz-001.html": {
       "outcome": "refused",
@@ -3579,7 +3575,7 @@
     "wpt/css/css-flexbox/flexbox_columns-flexitems.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+      "message": "A multi-column container cannot be sized from its content (in a flex or grid item, an automatic table column or an inline-block); give it a width."
     },
     "wpt/css/css-flexbox/flexbox_direction-column-reverse.html": {
       "outcome": "same"
@@ -4808,28 +4804,28 @@
     },
     "wpt/css/css-flexbox/select-element-multiple.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1103",
+      "message": "A list box (a select with multiple or a size above 1) prints its rows beside a scrollbar whose arrows Chrome draws with a system font, which is not supported; only the closed drop-down select is."
     },
     "wpt/css/css-flexbox/select-element-zero-height-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-flexbox/select-element-zero-height-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-flexbox/stretch-flex-item-checkbox-input.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "Percentages and negative margins on a checkbox or radio button are not supported."
     },
     "wpt/css/css-flexbox/stretch-flex-item-radio-input.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "Percentages and negative margins on a checkbox or radio button are not supported."
     },
     "wpt/css/css-flexbox/stretch-input-in-column.html": {
       "outcome": "refused",
@@ -6647,7 +6643,7 @@
     "wpt/css/css-forms/button-base-appearance-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto."
     },
     "wpt/css/css-forms/datetime-stacking-context.html": {
       "outcome": "refused",
@@ -6657,12 +6653,12 @@
     "wpt/css/css-forms/input-button-base-appearance-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto."
     },
     "wpt/css/css-forms/input-color-base-appearance-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto."
     },
     "wpt/css/css-forms/input-no-resizer.html": {
       "outcome": "same",
@@ -6671,17 +6667,17 @@
     "wpt/css/css-forms/input-number-base-appearance-rendering.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto."
     },
     "wpt/css/css-forms/input-search-base-appearance-rendering.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto."
     },
     "wpt/css/css-forms/input-text-base-appearance-rendering.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto."
     },
     "wpt/css/css-forms/meter-base-appearance-custom-style-initial-rendering.tentative.html": {
       "outcome": "refused",
@@ -6691,22 +6687,20 @@
     "wpt/css/css-forms/meter-base-appearance-rendering.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "message": "A meter or progress bar as a flex or grid item is not supported yet."
     },
     "wpt/css/css-forms/progress-base-appearance-rendering.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "message": "A meter or progress bar as a flex or grid item is not supported yet."
     },
     "wpt/css/css-forms/select-combobox-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "outcome": "same"
     },
     "wpt/css/css-forms/textarea-base-appearance-rendering.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:base, or var() in appearance, is not supported on a form control; use appearance:none or leave it at auto."
     },
     "wpt/css/fill-stroke/paint-order-001.html": {
       "outcome": "refused",

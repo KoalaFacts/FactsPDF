@@ -2359,7 +2359,7 @@
     "wpt/css/css-sizing/aspect-ratio/select-element-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "aspect-ratio on a form control is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/table-element-001.html": {
       "outcome": "refused",
@@ -3146,8 +3146,8 @@
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-021.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1101",
+      "message": "A button holds only text; elements inside a button are not supported yet."
     },
     "wpt/css/css-sizing/intrinsic-percent-replaced-022.html": {
       "outcome": "refused",
@@ -3237,8 +3237,8 @@
     },
     "wpt/css/css-sizing/range-percent-intrinsic-size-1.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "min-width:min-content is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items."
     },
     "wpt/css/css-sizing/range-percent-intrinsic-size-2.html": {
       "outcome": "refused",
@@ -4300,12 +4300,12 @@
     "wpt/css/css-tables/tentative/paint/background-image-row-collapsed.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells and inline text; not on the page (html and body), table rows, form controls or pseudo-elements."
+      "message": "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements."
     },
     "wpt/css/css-tables/tentative/paint/background-image-row.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells and inline text; not on the page (html and body), table rows, form controls or pseudo-elements."
+      "message": "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements."
     },
     "wpt/css/css-tables/tentative/paint/collapsed-border-large-cell.html": {
       "outcome": "refused",
@@ -8610,8 +8610,8 @@
     },
     "wpt/css/css-text/text-align/text-align-end-019.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1305",
+      "message": "U+0648 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/text-align/text-align-end-020.html": {
       "outcome": "refused",
@@ -8951,8 +8951,8 @@
     },
     "wpt/css/css-text/text-align/text-align-start-019.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1305",
+      "message": "U+0648 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-text/text-align/text-align-start-020.html": {
       "outcome": "refused",
@@ -11194,43 +11194,43 @@
     },
     "wpt/css/css-text/white-space/textarea-break-spaces-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-005.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-006.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-007.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-011.html": {
       "outcome": "refused",
@@ -11239,18 +11239,18 @@
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-012.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-013.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-014.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/trailing-ideographic-space-001.html": {
       "outcome": "refused",
@@ -11538,52 +11538,52 @@
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "overflow other than visible on an inline-block, inline-flex or inline-grid box is not supported: Chrome clips its content inside the line, which is not implemented."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "overflow other than visible on an inline-block, inline-flex or inline-grid box is not supported: Chrome clips its content inside the line, which is not implemented."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-003.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "overflow other than visible on an inline-block, inline-flex or inline-grid box is not supported: Chrome clips its content inside the line, which is not implemented."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-004.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "overflow other than visible on an inline-block, inline-flex or inline-grid box is not supported: Chrome clips its content inside the line, which is not implemented."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-005.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "overflow other than visible on an inline-block, inline-flex or inline-grid box is not supported: Chrome clips its content inside the line, which is not implemented."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-rtl-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-rtl-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-rtl-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-rtl-004.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-text/white-space/trailing-space-and-text-alignment-rtl-005.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1202",
+      "message": "direction supports only ltr: the report renderer does not implement other values."
     },
     "wpt/css/css-text/white-space/trailing-space-rtl-001.html": {
       "outcome": "refused",
@@ -14455,99 +14455,85 @@
       "message": "transform is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-transforms/transform-input-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform-input-002.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'file' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-003.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-004.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform-input-005.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform-input-006.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform-input-007.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform-input-008.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'datetime' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-009.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'date' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-010.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'month' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-011.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'week' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-012.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'time' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-013.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'datetime-local' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-014.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform-input-015.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-016.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "input type 'color' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-transforms/transform-input-017.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "Automatic margins, minimum and maximum sizes, effects and display:block on a checkbox or radio button are not supported."
     },
     "wpt/css/css-transforms/transform-input-018.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces."
+      "message": "Automatic margins, minimum and maximum sizes, effects and display:block on a checkbox or radio button are not supported."
     },
     "wpt/css/css-transforms/transform-input-019.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/css-transforms/transform-list-separation/svg-transform-list-separations-001.html": {
       "outcome": "refused",
@@ -16256,9 +16242,7 @@
       "outcome": "same"
     },
     "wpt/css/selectors/selector-required.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/css/selectors/selector-structural-pseudo-root.html": {
       "outcome": "same"

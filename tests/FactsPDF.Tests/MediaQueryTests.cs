@@ -16,7 +16,8 @@ public sealed class MediaQueryTests
     private static byte[] Pdf(string html, PdfOptions? options = null)
     {
         using var output = new MemoryStream();
-        PdfConverter.Convert(html, output, options ?? Page);
+        // With a doctype: without one, non-strict mode lays the page out by Chrome's quirks rules.
+        PdfConverter.Convert("<!doctype html>" + html, output, options ?? Page);
         return output.ToArray();
     }
 
