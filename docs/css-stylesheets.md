@@ -3501,9 +3501,8 @@ percentage vertical margin on them fails `FPDF1201`. A table also takes
 `margin-left` and `margin-right`: a length or percentage narrows the room the
 table lays out in, and `auto` takes the room its used width leaves, so
 `margin-left:auto` puts a totals table at the right edge and `margin:0 auto`
-centres it, as in Chrome. Still failing: a nonzero fixed margin beside a
-percentage `width`, `min-width`, `max-width` or padding of the table, any
-horizontal margin on an `inline-table` or on a table that is a flex or grid
+centres it, as in Chrome. The table's percentages resolve against the containing
+block, not that room. Still failing: any horizontal margin on an `inline-table` or on a table that is a flex or grid
 item (`FPDF1201`), and negative margins (`FPDF1202`). `ul`, `ol` and
 `menu` take Chrome's user-agent margin of **1em** above and below (in the list's
 own font size) and none when nested inside another list, so their content
@@ -3586,7 +3585,7 @@ prints it:
 
 ## Multi-column layout
 
-`column-count`, `column-width` or `columns` on a report panel or `body` lays its
+`column-count`, `column-width` or `columns` on a report panel, a `p` or `pre`, or `body` lays its
 content out in columns (CSS Multi-column Layout 1), as Chrome prints it:
 
 - **Columns.** The count and width follow the specification: with only a count,
@@ -3616,7 +3615,7 @@ content out in columns (CSS Multi-column Layout 1), as Chrome prints it:
   that cannot be multi-column containers, change nothing, as in Chrome.
 - **Not supported:** `column-span` with a number, `column-fill:balance-all`,
   `columns` with a row gap, the rule styles `groove`, `ridge`, `inset` and
-  `outset` (`FPDF1202`); columns on paragraphs, headings, lists or inside tables,
+  `outset` (`FPDF1202`); columns on headings, lists or inside tables,
   a multi-column container inside another, a spanner below a direct child, a
   forced page break inside columns, content overflowing a `height` or
   `max-height` into extra columns, spanners together with a `height` or

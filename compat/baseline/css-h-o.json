@@ -4521,8 +4521,7 @@
       "outcome": "same"
     },
     "css.inline-size/page-break__box-size": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.inline-size/page-break__generic": {
       "outcome": "same",
@@ -10510,8 +10509,7 @@
       "inert": true
     },
     "css.letter-spacing/page-break__length-percentage": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.letter-spacing/page-break__normal": {
       "outcome": "same",
@@ -21775,8 +21773,7 @@
       "inert": true
     },
     "css.max-inline-size/page-break__box-size": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.max-inline-size/page-break__generic": {
       "outcome": "same",
@@ -22441,8 +22438,7 @@
       "inert": true
     },
     "css.max-width/page-break__box-size": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.max-width/page-break__generic": {
       "outcome": "same",

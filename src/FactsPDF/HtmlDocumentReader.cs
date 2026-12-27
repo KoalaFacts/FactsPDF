@@ -1844,6 +1844,18 @@ internal static class HtmlDocumentReader
             // CSS Backgrounds 3, section 2.11.2: when the root element has no background the body's
             // background paints the canvas, and the body box itself paints none.
             var paintedBodyBox = boxStyle;
+            // The lines of a paragraph in columns are the content of a panel: the columns take the paragraph's
+            // box, and its margins stand outside them.
+            var paragraphColumns = name is "p" or "pre" && boxStyle.Flex.IsMultiColumn;
+            if (paragraphColumns)
+            {
+                paintedBodyBox = boxStyle = boxStyle with
+                {
+                    MarginTop = style.PercentMarginBefore ?? new CssLength(style.MarginBefore),
+                    MarginBottom = style.PercentMarginAfter ?? new CssLength(style.MarginAfter)
+                };
+                style = style with { MarginBefore = 0, MarginAfter = 0, PercentMarginBefore = null, PercentMarginAfter = null };
+            }
             if (name == "body" && result.CanvasColor is null && boxStyle.BackgroundColor is { } bodyBackground)
             {
                 result.CanvasColor = bodyBackground;
@@ -2126,7 +2138,7 @@ internal static class HtmlDocumentReader
             BlockNode? box = null;
             if (boxed)
             {
-                box = new BlockNode(name is "form" or "details" or "summary" or "fieldset" ? "div" : name, style, paintedBodyBox, token.Offset)
+                box = new BlockNode(name is "form" or "details" or "summary" or "fieldset" || paragraphColumns ? "div" : name, style, paintedBodyBox, token.Offset)
                 {
                     ListStart = listStart, ListValue = listValue, ListReversed = listReversed
                 };
