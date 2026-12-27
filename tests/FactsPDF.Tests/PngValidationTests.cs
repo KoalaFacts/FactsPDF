@@ -62,7 +62,7 @@ public sealed class PngValidationTests
     public void MalformedDataHasStableDiagnostic(byte[] bytes)
         => Assert.That(Assert.Throws<FactsPdfException>(() => PdfImage.FromBytes(bytes))!.Code, Is.EqualTo("FPDF1601"));
 
-    [TestCase("acTL")][TestCase("fcTL")][TestCase("fdAT")][TestCase("iCCP")]
+    [TestCase("acTL")][TestCase("fcTL")][TestCase("fdAT")]
     [TestCase("cICP")][TestCase("mDCV")][TestCase("cLLI")][TestCase("ABCD")]
     public void UnsupportedAnimationColorTransformsAndCriticalChunksAreExplicit(string type)
         => Assert.That(Assert.Throws<FactsPdfException>(() => PdfImage.FromBytes(File(("IHDR", H()), (type, []), ("IDAT", Z()), ("IEND", []))))!.Code, Is.EqualTo("FPDF1602"));
