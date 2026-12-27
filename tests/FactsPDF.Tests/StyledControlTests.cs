@@ -23,6 +23,13 @@ public sealed class StyledControlTests
 
     private static double Px(double points) => Math.Round(points / 0.75, 2);
 
+    // ::picker(select) is a valid selector, so the rule is not dropped with it.
+    [Test]
+    public void ACustomizableSelectIsRefusedInNonStrictMode() =>
+        Assert.That(Assert.Throws<FactsPdfException>(() => TableLayoutTests.Layout(
+            "<style>select,::picker(select){appearance:base-select}</style><select><option>A</select>", Page with { Strict = false }))!.Code,
+            Is.EqualTo("FPDF1202"));
+
     private static string? Fails(string html) =>
         Assert.Throws<FactsPdfException>(() => Layout(html))!.Code;
 
@@ -69,6 +76,21 @@ public sealed class StyledControlTests
         Assert.That(Layout("<div><input type=checkbox checked style='appearance:none'></div>").PaintBoxes, Is.Empty);
         Assert.That(Box("<input type=checkbox style='appearance:none;border:1px solid #000;width:16px;height:16px'>"),
             Is.EqualTo((4d, 3d, 16d, 16d)));
+    }
+
+    // Chrome's user-agent colours: a control without its native look has the platform's.
+    [TestCase("button", ChromePlatform.Linux, 239)]
+    [TestCase("button", ChromePlatform.Windows, 240)]
+    [TestCase("button", ChromePlatform.MacOS, 239)]
+    [TestCase("select", ChromePlatform.Linux, 239)]
+    [TestCase("select", ChromePlatform.Windows, 255)]
+    [TestCase("select", ChromePlatform.MacOS, 255)]
+    [TestCase("textarea", ChromePlatform.Linux, 255)]
+    public void TheFaceOfAStyledControlFollowsThePlatform(string name, ChromePlatform platform, int face)
+    {
+        var page = TableLayoutTests.Layout($"<div><{name} style='display:block;border:1px solid #000'>{(name == "select" ? "<option>" : "")}A</{name}></div>",
+            Page with { ChromePlatform = platform }).Single();
+        Assert.That(page.PaintBoxes.Single().Style.BackgroundColor!.Value.R * 255, Is.EqualTo(face).Within(0.001));
     }
 
     [Test]

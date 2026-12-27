@@ -46,7 +46,8 @@ internal static class StyledControls
     private static readonly Rgb Gray = new(118 / 255d, 118 / 255d, 118 / 255d);
     private static readonly Rgb White = new(1, 1, 1);
     private static readonly Rgb NativeFace = new(239 / 255d, 239 / 255d, 239 / 255d);
-    private static readonly Rgb StyledFace = new(240 / 255d, 240 / 255d, 240 / 255d);
+    // Windows gives a button's face its system colour.
+    private static readonly Rgb WindowsFace = new(240 / 255d, 240 / 255d, 240 / 255d);
 
     private static Kind? KindOf(string name, HtmlAttributes attributes) => name switch
     {
@@ -66,7 +67,8 @@ internal static class StyledControls
     /// The styled look of the control just computed by <paramref name="sheets"/>, or null for a control whose
     /// native drawing is unchanged (or whose type has no box to style). A flex or grid item is always a box.
     /// </summary>
-    internal static Look? Read(string name, HtmlAttributes attributes, TextStyle style, BoxStyle box, CssStylesheets sheets, bool item, int offset)
+    internal static Look? Read(string name, HtmlAttributes attributes, TextStyle style, BoxStyle box, CssStylesheets sheets, bool item,
+        ChromePlatform platform, int offset)
     {
         var bare = sheets.LastAppearance == "none";
         if (bare && name is "meter" or "progress")
@@ -128,6 +130,10 @@ internal static class StyledControls
             if (!sheets.AuthorSets(color)) edge = edge with { Color = ua.Color, Transparent = false };
             return edge;
         }
+        // Without its native look a select has a button's face on Linux and is white elsewhere.
+        var face = native ? kind == Kind.Button ? NativeFace : White
+            : kind == Kind.Button ? platform == ChromePlatform.Windows ? WindowsFace : NativeFace
+            : select && platform == ChromePlatform.Linux ? NativeFace : White;
         var corner = new BoxCorner(new CssLength(2.5 * Pixel), new CssLength(2.5 * Pixel));
         var result = box with
         {
@@ -139,7 +145,7 @@ internal static class StyledControls
             BorderRight = Edge(box.BorderRight, CssProperty.BorderRightWidth, CssProperty.BorderRightStyle, CssProperty.BorderRightColor),
             BorderBottom = Edge(box.BorderBottom, CssProperty.BorderBottomWidth, CssProperty.BorderBottomStyle, CssProperty.BorderBottomColor),
             BorderLeft = Edge(box.BorderLeft, CssProperty.BorderLeftWidth, CssProperty.BorderLeftStyle, CssProperty.BorderLeftColor),
-            BackgroundColor = background ? box.BackgroundColor : kind != Kind.Button ? White : native ? NativeFace : StyledFace,
+            BackgroundColor = background ? box.BackgroundColor : face,
             BorderBoxSizing = sheets.AuthorSets(CssProperty.BoxSizing) ? box.BorderBoxSizing : kind is Kind.Button or Kind.Select,
             ControlMark = kind == Kind.Select && !bare ? ControlMark.Chevron : grip ? ControlMark.Grip : ControlMark.None,
             Corners = native ? new BoxCorners(corner, corner, corner, corner) : box.Corners,

@@ -860,7 +860,8 @@ a value wider than the field (`FPDF1302`), no supplied font for a control with t
 flex or grid item, is laid out as an ordinary box over Chrome's user-agent values, so margins, percentage widths, rounded
 corners, shadows and gradients work as on a `div`. An author background, border or `border-radius`, or `appearance:none`,
 drops the native look: the sides the author leaves alone paint a 2px outset (button) or inset (text field) border or a 1px
-#767676 one (select, textarea). Sizes, padding and margins alone keep the native look at the new size. A button and a select
+#767676 one (select, textarea), and the background Chrome gives it on the chosen platform: a button is #efefef (#f0f0f0 on
+Windows), a select #efefef on Linux and white elsewhere, a field or textarea white. Sizes, padding and margins alone keep the native look at the new size. A button and a select
 are border-box, a text field and a textarea content-box. A select adds its 16px arrow box to the author's padding; with
 `appearance:none` it has neither the box nor the chevron. `resize:none` removes a textarea's grip. A styled textarea wraps
 its text. A checkbox or radio button takes margins, `width` and `height` and keeps its native part, and with
