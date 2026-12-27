@@ -3907,9 +3907,9 @@ and `word-break:break-word` break a word only when no earlier opportunity fits.
 
 **Overflow.** A word, line, box or image wider than its box overflows it instead of failing `FPDF1302`; a line always holds at
 least one unbreakable unit. Content that spills past the right edge of the page area prints scaled down, as in Chrome: the
-document is laid out again on a page as much wider as the overflow (at most 1.5 times) and printed at the original size
+document is laid out again on a page as much wider as the overflow (at most 1.5 times) and printed at the original size; the page area is measured in whole CSS pixels, rounded up
 (`PdfOptions.PrintShrink`). The overflow is Chrome's layout overflow, so the border box of every block counts whether it
-paints or not (an unpainted `div` 350pt wide on a 260pt page area prints at 260/350, like a painted one); a margin does not
+paints or not (an unpainted `div` 350pt wide on a 260pt page area, 347 whole pixels, prints at 260.25/350, like a painted one); a margin does not
 (`width:240pt;margin-right:60pt` fits), and nothing inside a box that clips (`overflow:hidden`) or transforms counts beyond
 that box (measured on the Chrome 158 C15 reference pack, `shrink-*` cases). Overflow beyond that is cut off by the page. Page headers, footers and numbers cannot be combined
 with a scaled page (`FPDF1302`). Zero-width spaces, joiners, the word joiner and variation selectors advance nothing and paint

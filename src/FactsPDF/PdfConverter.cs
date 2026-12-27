@@ -95,25 +95,20 @@ internal static class PdfConverter
         // page scaled down. Chrome lays the document out again on a page as much wider as the overflow (at
         // most 1.5 times), and prints that page at the original size.
         var overflow = TextLayout.OverflowRight(pages);
-        if (overflow > options.PageWidth - options.MarginRight + 0.01)
+        if (Overflows())
         {
-            // Before shrinking an overflowing browser-recovery page, Chrome has already snapped its
-            // print area to whole CSS pixels. That slight widening (698px instead of 697.28px on
-            // this A4 geometry) changes both the overflow and the shrink ratio, so measure again.
-            if (options.QuirksMode && document.PageRules is null)
+            // Chrome shrinks against its print area, which is in whole CSS pixels: 698px instead of 697.71px on A4
+            // with half-inch margins. The wider area changes both the overflow and the ratio, so measure again.
+            var snapped = CssPageRules.SnapRemainingArea(document.PageRules, options);
+            if (snapped != options)
             {
-                const double pointsPerPixel = 0.75;
-                const double tolerance = 1e-6;
-                var left = Math.Round(options.MarginLeft / pointsPerPixel, MidpointRounding.AwayFromZero) * pointsPerPixel;
-                var top = Math.Round(options.MarginTop / pointsPerPixel, MidpointRounding.AwayFromZero) * pointsPerPixel;
-                var widthPixels = Math.Max(1, Math.Ceiling((options.PageWidth - options.MarginLeft - options.MarginRight) / pointsPerPixel - tolerance));
-                var heightPixels = Math.Max(1, Math.Ceiling((options.PageHeight - options.MarginTop - options.MarginBottom) / pointsPerPixel - tolerance));
-                var right = Math.Max(0, options.PageWidth - left - widthPixels * pointsPerPixel);
-                var bottom = Math.Max(0, options.PageHeight - top - heightPixels * pointsPerPixel);
-                options = options with { SideMargins = new PageMargins(top, right, bottom, left) };
+                options = snapped;
                 pages = TextLayout.Layout(document, options, cancellationToken);
                 overflow = TextLayout.OverflowRight(pages);
             }
+        }
+        if (Overflows())
+        {
             var shrink = Math.Min((overflow - options.MarginLeft) / options.ContentWidth, MaxPrintShrink);
             // Whether Chrome's media queries see the wider layout page is not modelled.
             if (document.UsesPageAreaMedia)
@@ -132,6 +127,8 @@ internal static class PdfConverter
             };
             pages = TextLayout.Layout(document, options, cancellationToken);
         }
+        bool Overflows() => overflow > options.PageWidth - options.MarginRight + 0.01;
+
         // The root background is the canvas: Chrome prints it over the page content area, clipping
         // it at the page margins. Opaque white paints nothing visible on paper, so it adds no command.
         // On the dark scheme the canvas is #121212 unless the root paints its own (even white).

@@ -507,12 +507,20 @@ internal sealed class CssPageRules
 
     // CSS resolution uses the authored geometry. The used print area snaps before layout.
     internal PdfOptions SnapContentArea(PdfOptions page)
+        => SnapContentArea(page, SetsMargin(3) || SetsMargin(1), SetsMargin(0) || SetsMargin(2));
+
+    /// <summary>Snaps the axes that <see cref="SnapContentArea(PdfOptions)"/> left alone: the margins no @page rule set.</summary>
+    internal static PdfOptions SnapRemainingArea(CssPageRules? rules, PdfOptions page)
+        => SnapContentArea(page, rules is null || !(rules.SetsMargin(3) || rules.SetsMargin(1)),
+            rules is null || !(rules.SetsMargin(0) || rules.SetsMargin(2)));
+
+    private static PdfOptions SnapContentArea(PdfOptions page, bool horizontal, bool vertical)
     {
         var (left, right) = (page.MarginLeft, page.MarginRight);
         var (top, bottom) = (page.MarginTop, page.MarginBottom);
-        var (extraWidth, extraHeight) = (0d, 0d);
-        if (SetsMargin(3) || SetsMargin(1)) (left, right, extraWidth) = SnapPageAxis(page.PageWidth, left, right);
-        if (SetsMargin(0) || SetsMargin(2)) (top, bottom, extraHeight) = SnapPageAxis(page.PageHeight, top, bottom);
+        var (extraWidth, extraHeight) = page.AreaRounding;
+        if (horizontal) (left, right, extraWidth) = SnapPageAxis(page.PageWidth, left, right);
+        if (vertical) (top, bottom, extraHeight) = SnapPageAxis(page.PageHeight, top, bottom);
         page = page with { AreaRounding = (extraWidth, extraHeight) };
         if ((left, right, top, bottom) == (page.MarginLeft, page.MarginRight, page.MarginTop, page.MarginBottom)) return page;
         return left == right && right == top && top == bottom
