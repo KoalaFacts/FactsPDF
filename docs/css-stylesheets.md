@@ -381,9 +381,10 @@ an inline image:
   margins apply; vertical margins grow the line box.
 - An inline-block's baseline is its last line box's; without one (an empty box) its bottom margin
   edge stands on the baseline. An inline-grid box takes its first row's baseline. An inline-flex
-  box takes the baseline of the first item on its first line that is baseline aligned
-  (`align-self: baseline`, or `align-items: baseline` on the box), else of its first item; an item
-  without text gives the bottom of its border box. `vertical-align` takes every value it takes on an image, and `sub`/`super` shift the
+  box takes the baseline of the first item that is baseline aligned (`align-self: baseline`, or
+  `align-items: baseline` on the box) on the line at its cross start, else of that line's first
+  item: the first line, or the last one under `wrap-reverse`. An item whose text is hidden with
+  `visibility` keeps its baseline, and one without text gives the bottom of its border box. `vertical-align` takes every value it takes on an image, and `sub`/`super` shift the
   box as they shift text.
 - The box breaks lines like one character: the text around it wraps before or after it, and a box
   wider than the line stands on a line of its own and overflows.

@@ -224,15 +224,15 @@ internal static partial class FlexLayout
         }
     }
 
-    private static MeasuredFlex Combine(List<List<Item>> lines, double height, PdfOptions options, LayoutBudget budget,
-        CancellationToken cancellation)
+    private static MeasuredFlex Combine(List<List<Item>> lines, double height, bool wrapReverse, PdfOptions options,
+        LayoutBudget budget, CancellationToken cancellation)
     {
         if (lines.Count == 1)
-            return Assemble(lines[0], height, options, budget, cancellation, flexRow: true);
+            return Assemble(lines[0], height, options, budget, cancellation, baseline: BaselineItem(lines, wrapReverse, row: true));
         var all = new List<Item>();
         foreach (var items in lines) all.AddRange(items);
         // A browser breaks between the lines of a container that does not fit the page.
-        return Assemble(all, height, options, budget, cancellation, keepWhole: false, flexRow: true);
+        return Assemble(all, height, options, budget, cancellation, keepWhole: false, baseline: BaselineItem(lines, wrapReverse, row: true));
     }
 
     private static MeasuredFlex MeasureRowLines(List<List<Item>> lines, double[] cross, double[] offsets, double height,
@@ -243,7 +243,7 @@ internal static partial class FlexLayout
             var top = wrapReverse ? height - offsets[i] - cross[i] : offsets[i];
             foreach (var item in lines[i]) item.LineTop = top;
         }
-        return Combine(lines, height, options, budget, cancellation);
+        return Combine(lines, height, wrapReverse, options, budget, cancellation);
     }
 
     private static List<MeasuredFlex> MeasureRow(LayoutFlexLine line, List<Item> ordered, bool moved, PdfOptions options,
@@ -363,7 +363,7 @@ internal static partial class FlexLayout
         if (ownUnits)
         {
             for (var l = 0; l < lines.Count; l++)
-                result.Add(Splittable(Assemble(lines[l], cross[l], options, budget, cancellation, flexRow: l == 0 ? true : null), lines[l], options, resolved, budget, cancellation));
+                result.Add(Splittable(Assemble(lines[l], cross[l], options, budget, cancellation, baseline: l == 0 ? BaselineItem(lines, wrapReverse: false, row: true) : null), lines[l], options, resolved, budget, cancellation));
             unitGap = lines.Count > 1 ? lineGap : 0;
             return result;
         }
@@ -479,7 +479,7 @@ internal static partial class FlexLayout
                 item.LineTop = 0;
                 one.Clear();
                 one.Add(item);
-                result.Add(Assemble(one, item.OuterMain, options, budget, cancellation, flexRow: result.Count == 0 ? false : null));
+                result.Add(Assemble(one, item.OuterMain, options, budget, cancellation, baseline: result.Count == 0 ? item : null));
             }
             unitGap = mainGap;
             return result;
@@ -489,7 +489,7 @@ internal static partial class FlexLayout
                 "A column flex container whose items a browser would keep together is taller than the usable page height.", offset);
         var all = new List<Item>(ordered.Count);
         foreach (var items in lines) all.AddRange(items);
-        result.Add(Assemble(all, innerMain, options, budget, cancellation, all.Count > 1 ? false : null, flexRow: false));
+        result.Add(Assemble(all, innerMain, options, budget, cancellation, all.Count > 1 ? false : null, baseline: BaselineItem(lines, wrapReverse, row: false)));
         unitGap = 0;
         return result;
     }
@@ -673,7 +673,7 @@ internal static partial class FlexLayout
     // item. Boxes paint in the given (order-modified document) order; text, markers and figures
     // follow document order, the reading order Tagged PDF takes from the content order.
     private static MeasuredFlex Assemble(List<Item> items, double height, PdfOptions options,
-        LayoutBudget budget, CancellationToken cancellation, bool? keepWhole = null, bool? flexRow = null)
+        LayoutBudget budget, CancellationToken cancellation, bool? keepWhole = null, Item? baseline = null)
     {
         var runs = new List<PlacedText>();
         var boxes = new List<PaintedBox>();
@@ -766,20 +766,22 @@ internal static partial class FlexLayout
         }
         return new(height, runs, boxes, images, discs, keepWhole ?? whole, Charged: charged, Clips: clips)
         {
-            FirstBaseline = flexRow is { } row && items.Count > 0 ? ContainerBaseline(items, row) : double.NaN
+            FirstBaseline = baseline is null ? double.NaN : baseline.LineTop + baseline.CrossOffset + baseline.Baseline
         };
     }
 
-    // A flex container's first baseline: that of the first item on its first line that is baseline
-    // aligned, else of the first item (an item without text gives the bottom of its border box). In a
-    // column container no item is baseline aligned, so it is the first item's.
-    private static double ContainerBaseline(List<Item> items, bool row)
+    // The item that gives a flex container its first baseline (CSS Flexible Box Layout 1 section 8.5):
+    // on the line at the cross start (the last line under wrap-reverse), the first item that is
+    // baseline aligned, else the first item; an item without text gives the bottom of its border box.
+    // In a column container no item is baseline aligned, so it is the line's first item.
+    private static Item? BaselineItem(List<List<Item>> lines, bool wrapReverse, bool row)
     {
-        var first = items[0];
+        var line = lines[wrapReverse ? ^1 : 0];
+        if (line.Count == 0) return null;
         if (row)
-            foreach (var item in items)
-                if (item.LineTop == first.LineTop && item.Align == FlexAlign.Baseline) { first = item; break; }
-        return first.LineTop + first.CrossOffset + first.Baseline;
+            foreach (var item in line)
+                if (item.Align == FlexAlign.Baseline) return item;
+        return line[0];
     }
 
     // The items in document order: the same list when already in it.
@@ -1079,7 +1081,10 @@ internal static partial class FlexLayout
             baselines.Add(Math.Round(below, 6));
         }
         var synthesized = item.OuterHeight - item.MarginBottom;
-        item.Baseline = double.IsPositiveInfinity(first) ? synthesized : first;
+        // The layout's own record also knows the lines of hidden text, which leave no run, and the
+        // first baseline of a flex container inside the item.
+        item.Baseline = !double.IsNaN(end.FirstLineBaseline) ? end.FirstLineBaseline
+            : double.IsPositiveInfinity(first) ? synthesized : first;
         item.LastBaseline = double.IsNegativeInfinity(last) ? synthesized : last;
         // A browser keeps a single paragraph of up to three lines together (orphans and widows of
         // two) and never breaks inside an image; anything more could be split between pages.
