@@ -535,7 +535,8 @@ internal static class UnicodePdfSerializer
     private static double Layer(StringBuilder content, LayoutPage view, PdfImageWriter images, Dictionary<PdfFont, FontUse> byFont,
         PdfOptions o, CancellationToken cancellation, ref PdfAlphaStates alpha)
     {
-        PdfPaintSerializer.Append(content, view.PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, view.Clips, images);
+        PdfPaintSerializer.Append(content, view.PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, view.Clips, images,
+            view.IsTransformed ? null : o);
         PdfPaintSerializer.AppendDiscs(content, view.Discs, o.MaxOutputBytes, cancellation, ref alpha,
             view.Clips.Count == 0 ? null : new PdfClipping(view, PdfClipping.Kind.Discs, o.PageHeight));
         images.Append(content, view, o, cancellation, ref alpha);

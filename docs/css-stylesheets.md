@@ -2174,7 +2174,7 @@ existing body; attributes on a repeated `html` or `head` start tag still fail
 
 A `tr` directly in a `table` (or after its `colgroup`, `caption` or `thead`) is put in a `tbody` the parser implies (the HTML "in table" insertion mode), closed by the next `thead`, `tbody` or `tfoot` or the table's end tag; it takes part in selectors like an explicit `tbody`.
 
-`background-color` on `html`, or on `body` when `html` has none, is the page canvas: as Chrome prints it, it covers the page content area under every other paint and is clipped at the page margins. Opaque white and transparent paint nothing; other box properties on `html` still fail `FPDF1201`. With `html{display:flex}` the `body` is a flex item, so a `body` wider than the page content box shrinks to it (`flex-shrink` 1, never below its min-content width) and lays out like an auto-width body; a `body` that cannot shrink (`flex-shrink:0`, a `min-width`, or min-content wider than the page) fails `FPDF1201`.
+`background-color` on `html`, or on `body` when `html` has none, is the page canvas: as Chrome prints it, it covers the page content area, to the nearest CSS pixel, under every other paint and is clipped at the page margins. Boxes, borders, outlines, shadows and images are also cut at the page area; text, list markers and the contents of a transformed box are not. Opaque white and transparent paint nothing; other box properties on `html` still fail `FPDF1201`. With `html{display:flex}` the `body` is a flex item, so a `body` wider than the page content box shrinks to it (`flex-shrink` 1, never below its min-content width) and lays out like an auto-width body; a `body` that cannot shrink (`flex-shrink:0`, a `min-width`, or min-content wider than the page) fails `FPDF1201`.
 
 ### HTML tree construction
 
@@ -2772,8 +2772,8 @@ None is inherited.
   300 dpi by a Gaussian below two pixels of deviation and by three box filters above. It is one
   one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
   size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
-  border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, where
-  Chrome stops printing. The shadow of a box with `border-radius` has the box's corners grown by the
+  border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, as is all
+  other paint except text. The shadow of a box with `border-radius` has the box's corners grown by the
   spread; a radius smaller than the spread grows by less, and a square corner stays square. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
   against the child's own colour.
 

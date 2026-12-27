@@ -510,24 +510,27 @@ internal sealed class CssPageRules
     {
         var (left, right) = (page.MarginLeft, page.MarginRight);
         var (top, bottom) = (page.MarginTop, page.MarginBottom);
-        if (SetsMargin(3) || SetsMargin(1)) (left, right) = SnapPageAxis(page.PageWidth, left, right);
-        if (SetsMargin(0) || SetsMargin(2)) (top, bottom) = SnapPageAxis(page.PageHeight, top, bottom);
+        var (extraWidth, extraHeight) = (0d, 0d);
+        if (SetsMargin(3) || SetsMargin(1)) (left, right, extraWidth) = SnapPageAxis(page.PageWidth, left, right);
+        if (SetsMargin(0) || SetsMargin(2)) (top, bottom, extraHeight) = SnapPageAxis(page.PageHeight, top, bottom);
+        page = page with { AreaRounding = (extraWidth, extraHeight) };
         if ((left, right, top, bottom) == (page.MarginLeft, page.MarginRight, page.MarginTop, page.MarginBottom)) return page;
         return left == right && right == top && top == bottom
             ? page with { Margin = left, SideMargins = null }
             : page with { SideMargins = new PageMargins(top, right, bottom, left) };
     }
 
-    private static (double Start, double End) SnapPageAxis(double paper, double start, double end)
+    private static (double Start, double End, double Rounding) SnapPageAxis(double paper, double start, double end)
     {
         // Chromium places the page area at the nearest whole CSS pixel and rounds its span up. The span is
         // the paper less the margins in whole 1/64 pixels: A4 less 12mm twice is 703.01px, not 702.99px.
         // Keep the physical PDF page at its requested size and clip the area at its trailing edge.
         const double PointsPerPixel = 0.75;
         var origin = Math.Round(start / PointsPerPixel, MidpointRounding.AwayFromZero) * PointsPerPixel;
-        if (origin >= paper) return (start, end);
-        var areaPixels = Math.Max(1, Math.Ceiling(paper / PointsPerPixel - LayoutUnits(start) - LayoutUnits(end) - Tolerance));
-        return (origin, Math.Max(0, paper - origin - areaPixels * PointsPerPixel));
+        if (origin >= paper) return (start, end, 0);
+        var span = paper / PointsPerPixel - LayoutUnits(start) - LayoutUnits(end);
+        var areaPixels = Math.Max(1, Math.Ceiling(span - Tolerance));
+        return (origin, Math.Max(0, paper - origin - areaPixels * PointsPerPixel), Math.Max(0, areaPixels - span) * PointsPerPixel);
 
         static double LayoutUnits(double margin) => Math.Floor(margin / PointsPerPixel * 64 + Tolerance) / 64;
     }

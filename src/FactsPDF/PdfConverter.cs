@@ -126,6 +126,7 @@ internal static class PdfConverter
             {
                 PageWidth = options.PageWidth * shrink, PageHeight = options.PageHeight * shrink,
                 Margin = options.Margin * shrink, PrintShrink = shrink,
+                AreaRounding = (options.AreaRounding.Width * shrink, options.AreaRounding.Height * shrink),
                 SideMargins = options.SideMargins is { } sides
                     ? new PageMargins(sides.Top * shrink, sides.Right * shrink, sides.Bottom * shrink, sides.Left * shrink) : null,
             };
@@ -139,7 +140,8 @@ internal static class PdfConverter
         {
             var sheet = BoxStyle.Initial with { BackgroundColor = canvas };
             foreach (var page in pages)
-                page.InsertBackdrop(new PaintedBox(options.MarginLeft, options.MarginTop, options.ContentWidth, options.ContentHeight, sheet, canvas, int.MinValue));
+                page.InsertBackdrop(new PaintedBox(options.MarginLeft, options.MarginTop, CanvasSpan(options.ContentWidth, options.AreaRounding.Width),
+                    CanvasSpan(options.ContentHeight, options.AreaRounding.Height), sheet, canvas, int.MinValue));
         }
         if (options.PageBackground is { IsInvisible: false } pageInk)
         {
@@ -191,6 +193,10 @@ internal static class PdfConverter
 
     // Chrome's limit on shrinking a page to fit overflowing content (measured: 260pt of content wide prints up to 390pt).
     private const double MaxPrintShrink = 1.5;
+
+    // Layout rounds the page area up to whole CSS pixels; Chrome paints the canvas to the nearest one.
+    private static double CanvasSpan(double content, double rounding)
+        => rounding > 0 ? Math.Round((content - rounding) / 0.75, MidpointRounding.AwayFromZero) * 0.75 : content;
 
     // ParamName is always the public "options" parameter; the message names the property.
     private static void Validate(PdfOptions options)

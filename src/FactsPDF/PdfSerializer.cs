@@ -255,7 +255,8 @@ internal static class PdfSerializer
     private static double Layer(StringBuilder contents, LayoutPage view, PdfImageWriter images, PdfOptions o,
         CancellationToken cancellation, ref PdfAlphaStates alpha)
     {
-        PdfPaintSerializer.Append(contents, view.PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, view.Clips, images);
+        PdfPaintSerializer.Append(contents, view.PaintBoxes, o.PageHeight, o.MaxOutputBytes, cancellation, ref alpha, view.Clips, images,
+            view.IsTransformed ? null : o);
         PdfPaintSerializer.AppendDiscs(contents, view.Discs, o.MaxOutputBytes, cancellation, ref alpha,
             view.Clips.Count == 0 ? null : new PdfClipping(view, PdfClipping.Kind.Discs, o.PageHeight));
         images.Append(contents, view, o, cancellation, ref alpha);

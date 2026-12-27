@@ -217,8 +217,11 @@ internal static class PdfPaintSerializer
     {
         var chain = clips is { Count: > 0 } ? new List<int>() : null;
         var hasOutlines = false;
+        var pageClip = pageArea is null ? null : PdfPageClip.For(boxes, pageArea);
+        var clipped = false;
         foreach (var box in boxes.OrderBy(x => x.Order))
         {
+            ClipToPage(!PdfPageClip.IsBackdrop(box));
             if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, box.Clip, pageHeight);
             cancellation.ThrowIfCancellationRequested();
             var s = box.Style;
@@ -234,7 +237,7 @@ internal static class PdfPaintSerializer
                 // A sliced box would need its shadow cut at each page edge like its background.
                 if (!box.IsFirstFragment || !box.IsLastFragment)
                     throw new FactsPdfException("FPDF1302", "box-shadow on a box that spans pages is not supported.", box.SourceOffset);
-                Shadows(output, box, shadows, inset: false, pageHeight, maxOutputBytes, ref alpha, images, pageArea);
+                Shadows(output, box, shadows, inset: false, pageHeight, maxOutputBytes, ref alpha, images);
             }
             if (s.HasRoundedCorners)
             {
@@ -292,12 +295,23 @@ internal static class PdfPaintSerializer
             foreach (var box in boxes.OrderBy(x => x.Order))
             {
                 if (box.Style.Outline.EffectiveWidth <= 0 || box.Width <= 0 || box.Height <= 0 || box.Style.HasRoundedCorners) continue;
+                ClipToPage(!PdfPageClip.IsBackdrop(box));
                 if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, box.Clip, pageHeight);
                 cancellation.ThrowIfCancellationRequested();
                 AppendOutline(output, box, pageHeight, maxOutputBytes, ref alpha);
             }
         }
         if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, 0, pageHeight);
+        ClipToPage(false);
+
+        // The boxes' own clips nest inside the page's, so they close before it does.
+        void ClipToPage(bool wanted)
+        {
+            if (pageClip is not { } clip || wanted == clipped) return;
+            if (chain is not null) PdfClipping.MoveBoxClip(output, clips!, chain, 0, pageHeight);
+            if (wanted) clip.Open(output); else PdfPageClip.Close(output);
+            clipped = wanted;
+        }
     }
 
 
@@ -316,7 +330,6 @@ internal static class PdfPaintSerializer
     }
 
     private const double Unbounded = 1_000_000;
-    private const double SpillTolerance = 0.001;
 
     // box-shadow as Chrome paints it (CSS Backgrounds 3, section 7.1): an outer shadow is the border box
     // moved by the offsets and grown by the spread, painted only outside the border box, under the
@@ -326,7 +339,7 @@ internal static class PdfPaintSerializer
     // is one image with a soft mask instead (PdfShadowBlur), under the same clip. The corners of a rounded
     // box's shadow are its own grown by the spread.
     private static void Shadows(StringBuilder output, PaintedBox box, BoxShadow[] shadows, bool inset,
-        double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha, PdfImageWriter? images = null, PdfOptions? pageArea = null)
+        double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha, PdfImageWriter? images = null)
     {
         var s = box.Style;
         var left = box.X; var top = box.Top; var width = box.Width; var height = box.Height;
@@ -363,14 +376,6 @@ internal static class PdfPaintSerializer
                     AppendRect(output, -Unbounded, -Unbounded, 2 * Unbounded, 2 * Unbounded);
                     AppendShape(output, left, pageHeight - top - height, width, height, radii);
                     output.Append("W* n ");
-                }
-                // Chrome prints nothing in the page margins, so a shadow that spills into them is cut at the page area.
-                if (pageArea is { } o && (blurKey is not null || shapeLeft < o.MarginLeft - SpillTolerance || shapeTop < o.MarginTop - SpillTolerance
-                    || shapeLeft + shapeWidth > o.MarginLeft + o.ContentWidth + SpillTolerance
-                    || shapeTop + shapeHeight > o.MarginTop + o.ContentHeight + SpillTolerance))
-                {
-                    AppendRect(output, o.MarginLeft, o.MarginBottom, o.ContentWidth, o.ContentHeight);
-                    output.Append("W n ");
                 }
                 if (blurKey is { } key)
                 {
