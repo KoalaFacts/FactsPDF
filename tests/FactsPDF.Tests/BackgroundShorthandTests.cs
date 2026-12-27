@@ -55,6 +55,22 @@ public sealed class BackgroundShorthandTests
             Is.EqualTo(Convert("<div>A</div>")));
     }
 
+    // An escaped space is part of the word, so none of these is a colour (WPT css/CSS2/syntax/escapes-014).
+    [TestCase("color:\\0020yellow")]
+    [TestCase("background:\\0020red")]
+    [TestCase("background-color:\\0020red")]
+    public void AColourWithAnEscapedSpaceIsDropped(string css)
+    {
+        static byte[] Lenient(string html)
+        {
+            using var pdf = new MemoryStream();
+            PdfConverter.Convert(html, pdf, Options with { Strict = false });
+            return pdf.ToArray();
+        }
+        Assert.That(Lenient("<p style='color:green;background:blue;" + css + "'>A</p>"),
+            Is.EqualTo(Lenient("<p style='color:green;background:blue'>A</p>")));
+    }
+
     [TestCase("background-color:none")]
     [TestCase("background:'none'")]
     [TestCase("background:none none")]
