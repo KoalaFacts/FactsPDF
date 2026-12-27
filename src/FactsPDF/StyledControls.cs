@@ -1,8 +1,9 @@
 namespace FactsPDF;
 
 /// <summary>A text field's or textarea's text: a browser clips or scrolls what its box cannot hold, so a line wider
-/// than the box, or a line past <paramref name="MaxLines"/>, fails instead of painting outside the control.</summary>
-internal sealed record FieldTextRun(string Text, TextStyle Style, int SourceOffset, int MaxLines)
+/// than the box, or a line past <paramref name="MaxLines"/>, fails instead of painting outside the control.
+/// <paramref name="Scrolls"/>: the text scrolls inside the box, so it does not widen it.</summary>
+internal sealed record FieldTextRun(string Text, TextStyle Style, int SourceOffset, int MaxLines, bool Scrolls)
     : TextRun(Text, Style, false, SourceOffset);
 
 /// <summary>
@@ -34,7 +35,9 @@ internal static class StyledControls
     internal enum Kind { Button, Field, Select, Textarea }
 
     /// <summary>A control's box with the user-agent values under the author's, and its text style.</summary>
-    internal sealed record Look(Kind Kind, BoxStyle Box, TextStyle Style);
+    /// <remarks>ClipsLabel: the label is one line that the box clips, as in a push-button input; a button element
+    /// wraps its label and lets it overflow.</remarks>
+    internal sealed record Look(Kind Kind, BoxStyle Box, TextStyle Style, bool ClipsLabel);
 
     /// <summary>The author margins and size of a checkbox or radio button, in CSS px, and its placement as a flex or grid item.</summary>
     internal readonly record struct Part(double Left, double Top, double Right, double Bottom, double Width, double Height, FlexStyle Flex);
@@ -69,6 +72,13 @@ internal static class StyledControls
         if (bare && name is "meter" or "progress")
             throw new FactsPdfException("FPDF1201", "appearance:none on a meter or progress bar is not supported.", offset);
         if (KindOf(name, attributes) is not { } kind) return null;
+        void Refuse(bool found, string what)
+        {
+            if (found) throw new FactsPdfException("FPDF1201", what + " on a form control is not supported.", offset);
+        }
+        Refuse(box.TextOverflowEllipsis, "text-overflow:ellipsis");
+        Refuse(box.AspectRatioWidth > 0, "aspect-ratio");
+        Refuse(!item && box.DisplayBlock && box.Flex.JustifySelf == FlexAlign.Stretch, "justify-self:stretch");
         bool Any(CssProperty first, CssProperty last)
         {
             for (var property = first; property <= last; property++) if (sheets.AuthorSets(property)) return true;
@@ -79,6 +89,8 @@ internal static class StyledControls
             || Any(CssProperty.BorderTopWidth, CssProperty.BorderLeftColor)
             || Any(CssProperty.BorderTopLeftRadius, CssProperty.BorderBottomLeftRadius);
         var aligned = sheets.AuthorSets(CssProperty.TextAlign);
+        // Chrome draws this outline square around the rounded native look.
+        Refuse(!painted && box.Outline.EffectiveWidth > 0, "An outline without a border or background");
         // A background colour alone on a text field has its own drawing in FormControls.
         var flat = kind == Kind.Field && box.BackgroundColor is not null;
         var plain = !item && !bare && (!painted || flat && !Any(CssProperty.BorderTopWidth, CssProperty.BorderLeftColor)
@@ -137,7 +149,7 @@ internal static class StyledControls
         {
             Alignment = aligned ? style.Alignment : kind == Kind.Button ? TextAlignment.Center : TextAlignment.Left
         };
-        return new Look(kind, result, style);
+        return new Look(kind, result, style, ClipsLabel: kind == Kind.Button && name == "input");
     }
 
     /// <summary>A checkbox or radio button with appearance:none: an empty box in the user-agent margins that paints only
@@ -175,6 +187,11 @@ internal static class StyledControls
             || box.MinHeight is not null || box.MaxHeight is not null || box.DisplayBlock || box.Effects != PaintEffects.None)
             throw new FactsPdfException("FPDF1201",
                 "Automatic margins, minimum and maximum sizes, effects and display:block on a checkbox or radio button are not supported.", offset);
+        // A grid item with no size of its own fills its cell, whose size is not known here.
+        if (container is { Display: BoxDisplay.Grid } && (box.Width is null && (box.Flex.JustifySelf ?? container.JustifyItems) == FlexAlign.Stretch
+                || box.Height is null && (box.Flex.AlignSelf ?? container.AlignItems) == FlexAlign.Stretch))
+            throw new FactsPdfException("FPDF1201",
+                "A checkbox or radio button that stretches as a grid item is not supported; give it a width and height, or align it with place-self.", offset);
         // A stretched item draws its part in the middle.
         var flex = container is not null && box.Height is null && (box.Flex.AlignSelf ?? container.AlignItems) == FlexAlign.Stretch
             ? box.Flex with { AlignSelf = FlexAlign.Center } : box.Flex;
@@ -215,16 +232,16 @@ internal static class StyledControls
         {
             Color = textStyle.Color, FontSize = textStyle.FontSize, Weight = textStyle.Weight, Slant = textStyle.Slant,
             Families = textStyle.Families, LetterSpacing = textStyle.LetterSpacing, Transform = textStyle.Transform,
-            NoWrap = kind is Kind.Field or Kind.Select || style.NoWrap,
-            PreserveSpaces = kind is Kind.Field or Kind.Textarea || style.PreserveSpaces,
+            NoWrap = kind is Kind.Field or Kind.Select || look.ClipsLabel || style.NoWrap,
+            PreserveSpaces = kind is Kind.Field or Kind.Textarea || look.ClipsLabel || style.PreserveSpaces,
             PreserveLineBreaks = kind is Kind.Field or Kind.Textarea || style.PreserveLineBreaks,
             BreakWords = kind == Kind.Textarea || style.BreakWords
         };
         var paragraph = new Paragraph(run, offset);
         if (text.Length == 0) paragraph.Runs.Add(new TextRun("", run, true, offset));
-        else if (kind == Kind.Button) paragraph.Runs.Add(new TextRun(text, run, false, offset));
+        else if (kind == Kind.Button && !look.ClipsLabel) paragraph.Runs.Add(new TextRun(text, run, false, offset));
         else paragraph.Runs.Add(new FieldTextRun(text, run, offset,
-            kind == Kind.Textarea ? (int)Math.Floor(contentHeight / line + 0.001) : 1));
+            kind == Kind.Textarea ? (int)Math.Floor(contentHeight / line + 0.001) : 1, kind != Kind.Button));
         paragraph.IsAnonymous = true;
 
         var inner = new BlockNode("div", style, BoxStyle.Initial with

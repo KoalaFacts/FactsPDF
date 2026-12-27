@@ -75,6 +75,24 @@ public sealed class StyledControlTests
     public void SizeDoesNotApplyToANumberField()
         => Assert.That(TableLayoutTests.Pdf("<input type=number size=4>", Page), Is.EqualTo(TableLayoutTests.Pdf("<input type=number>", Page)));
 
+    // Chrome counts the characters of the longest number that the limits and the step allow.
+    [TestCase("min=0 max=1000", "min=1 max=9999")]
+    [TestCase("min=0 max=1000", "min=0 max=1 step=0.01")]
+    [TestCase("min=-5 max=5", "min=0 max=10 step=1")]
+    [TestCase("min=0 max=10 step=any", "")]
+    [TestCase("min=0", "")]
+    public void ANumberFieldIsAsWideAsItsLongestNumber(string limits, string same)
+    {
+        double Width(string attributes) => Box($"<input type=number style='padding:0' {attributes}>").Width;
+        Assert.That(Width(limits), Is.EqualTo(Width(same)));
+        Assert.That(Width("min=0 max=10000"), Is.GreaterThan(Width("min=0 max=1000")).And.LessThan(Width("")));
+    }
+
+    [Test]
+    public void ASelectIsAsWideAsItsTransformedOptions()
+        => Assert.That(Box("<select style='text-transform:uppercase;padding:0'><option>aaaa</select>").Width,
+            Is.EqualTo(Box("<select style='padding:0'><option>AAAA</select>").Width));
+
     [Test]
     public void ABorderBoxHeightOfAFlexItemIncludesItsBorder()
     {
@@ -89,6 +107,20 @@ public sealed class StyledControlTests
         Assert.That(Px(page.PaintBoxes.Single().Height), Is.EqualTo(80d));
     }
 
+    // Chrome scrolls or clips the text inside the box, whatever its length.
+    [TestCase("<input style='padding:0' value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'>")]
+    [TestCase("<div style='display:flex'><input value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'></div>")]
+    [TestCase("<input type=button style='width:30px' value='A A A A A A A A'>")]
+    public void TextThatDoesNotFitItsBoxIsRefused(string html) => Assert.That(Fails(html), Is.EqualTo("FPDF1302"));
+
+    [Test]
+    public void AButtonWithAnAuthorBoxKeepsItsOutline()
+        => Assert.That(Layout("<button style='display:block;background:#123;outline:3px solid blue'>A</button>").PaintBoxes.Single().Style.Outline.EffectiveWidth, Is.EqualTo(2.25));
+
+    [Test]
+    public void AGridItemWithItsOwnPlaceIsDrawn()
+        => Assert.DoesNotThrow(() => Layout("<div style='display:grid;place-items:center'><input type=checkbox></div>"));
+
     [Test]
     public void AnUnderlineAroundAControlDoesNotReachItsText()
     {
@@ -101,5 +133,10 @@ public sealed class StyledControlTests
     [TestCase("<div style='height:100px'><input style='padding-top:5%'></div>")]
     [TestCase("<style>input::placeholder{background:#123}</style><input style='padding:0' placeholder=A>")]
     [TestCase("<style>input::before{content:'x'}</style><input type=checkbox>")]
+    [TestCase("<input type=submit style='outline:1px solid blue'>")]
+    [TestCase("<input style='text-overflow:ellipsis' value=A>")]
+    [TestCase("<select style='aspect-ratio:1/1;height:50px'><option>A</select>")]
+    [TestCase("<textarea style='display:block;justify-self:stretch'></textarea>")]
+    [TestCase("<div style='display:grid'><input type=checkbox></div>")]
     public void WhatCannotBeDrawnIsRefused(string html) => Assert.That(Fails(html), Is.EqualTo("FPDF1201"));
 }

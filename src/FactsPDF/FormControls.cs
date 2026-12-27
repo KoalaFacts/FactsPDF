@@ -302,10 +302,11 @@ internal static class FormControls
     private static double FieldContentPixels(string? type, HtmlAttributes attributes, PdfFont font, double fontPixels,
         ChromePlatform platform, int offset)
     {
-        // Chrome's compact number field (for example 68px border-box for a default range) is 4.5em wide.
-        if (type == "number" && (attributes.ContainsKey("min") || attributes.ContainsKey("max")))
-            return Math.Ceiling(4.5 * fontPixels - 0.000001);
         var size = DefaultSize;
+        // A number field with both limits is as wide as the longest number they and the step allow, beside the
+        // 15px its spin buttons keep on screen.
+        var digits = type == "number" ? NumberDigits(attributes, offset) : 0;
+        if (digits > 0) size = digits;
         // size does not apply to a number field.
         if (type != "number" && attributes.GetValueOrDefault("size") is { } sizeValue)
         {
@@ -320,7 +321,41 @@ internal static class FormControls
         }
         var average = Math.Round(AverageCharacterWidth(font, fontPixels, platform), MidpointRounding.AwayFromZero);
         var maximum = Math.Round((font.XMax1000 - font.XMin1000) / 1000 * fontPixels, MidpointRounding.AwayFromZero);
-        return Math.Ceiling(size * average + (maximum - average));
+        return Math.Ceiling(size * average + (maximum - average)) + (digits > 0 ? 15 : 0);
+    }
+
+    // The characters of the longest number a number field with min, max and a step can hold (Chrome's
+    // NumberInputType::SizeShouldIncludeDecoration); zero when it has no such limit.
+    private static int NumberDigits(HtmlAttributes attributes, int offset)
+    {
+        int before = 0, after = 0;
+        foreach (var name in (ReadOnlySpan<string>)["min", "max", "step"])
+        {
+            var value = attributes.GetValueOrDefault(name) ?? "";
+            if (name == "step" && value.Equals("any", StringComparison.OrdinalIgnoreCase)) return 0;
+            if (value.Contains('e', StringComparison.OrdinalIgnoreCase) && double.TryParse(value, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out _))
+                throw new FactsPdfException("FPDF1103", $"The {name} of a number field cannot use an exponent.", offset);
+            var negative = value.StartsWith('-');
+            var number = negative ? value.AsSpan(1) : value.AsSpan();
+            var point = number.IndexOf('.');
+            var whole = (point < 0 ? number : number[..point]).TrimStart('0');
+            var fraction = point < 0 ? default : number[(point + 1)..];
+            var valid = number.Length > 0 && !(point >= 0 && fraction.IsEmpty)
+                && !whole.ContainsAnyExceptInRange('0', '9') && !fraction.ContainsAnyExceptInRange('0', '9');
+            if (name == "step") valid = valid && !negative && (whole.Length > 0 || fraction.ContainsAnyExcept('0'));
+            if (!valid)
+            {
+                if (name != "step") return 0;
+                whole = "1"; // the default step
+                fraction = default;
+                negative = false;
+            }
+            before = Math.Max(before, Math.Max(whole.Length, 1) + (negative ? 1 : 0));
+            after = Math.Max(after, fraction.Length);
+        }
+        var digits = before + (after > 0 ? after + 1 : 0);
+        return digits <= MaxSize ? digits : throw new FactsPdfException("FPDF1103", $"A text field size above {MaxSize} is not supported.", offset);
     }
 
     // The supplied font a control's text prints in, its size in px, and Chrome's line-height:normal line (the
@@ -389,7 +424,8 @@ internal static class FormControls
         double widest = 0, shownWidth = 0;
         for (var i = 0; i < selectOptions.Count; i++)
         {
-            var glyphs = TextLines.ShapeText(selectOptions[i].Label, style, offset, options, resolved);
+            var label = UnicodeCaseMapping.Transform(selectOptions[i].Label, style.Transform, style.CaseLanguage, offset);
+            var glyphs = TextLines.ShapeText(label, style, offset, options, resolved);
             var width = Advance(glyphs);
             widest = Math.Max(widest, width * PixelsPerPoint);
             if (i == shown) { shownGlyphs = glyphs; shownWidth = width; }

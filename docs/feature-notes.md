@@ -843,8 +843,8 @@ content box is `size * round(avg) + (max - round(avg))` wide using `OS/2` `xAvgC
 Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), number, submit, reset, button, hidden,
 checkbox and radio, with `value`, `placeholder`, `size`, `name`, `checked`, `readonly` (a read-only field paints like an
 editable one), `disabled` on text-like fields and buttons, `min`, `max`, `step` and the other attributes that change nothing on paper.
-A constrained `number` field with `min` or `max` is Chrome's compact 4.5em content box (68px border box at the default
-13.3333px font). A disabled text field or push button paints Chrome's dimmed native parts (a #a9a9a9 20% backdrop, a white
+A `number` field with both `min` and `max`, and no `step=any`, is as wide as the longest number that they and the step allow,
+plus the 15px of its spin buttons; any other one has the default width. A disabled text field or push button paints Chrome's dimmed native parts (a #a9a9a9 20% backdrop, a white
 60% face and a 30.2% #767676 border; disabled button labels are #101010 at 30.2% alpha and disabled field text #545454).
 An author `background` or `color` on a text-like field paints Chrome's beveled classic field: the author background covers the
 border box under a 2px border (#212121 top and left, #cacaca bottom and right); on a disabled field that border is composited
@@ -864,8 +864,10 @@ drops the native look: the sides the author leaves alone paint a 2px outset (but
 are border-box, a text field and a textarea content-box. A select adds its 16px arrow box to the author's padding; with
 `appearance:none` it has neither the box nor the chevron. `resize:none` removes a textarea's grip. A styled textarea wraps
 its text. A checkbox or radio button takes margins, `width` and `height` and keeps its native part, and with
-`appearance:none` it is an empty box that paints only what the author gives it. A `::before` or `::after` with content on
-a button, checkbox or radio button is refused (`FPDF1201`). See `StyledControlTests.cs`.
+`appearance:none` it is an empty box that paints only what the author gives it. Refused (`FPDF1201`):
+`::before` or `::after` with content on a button, checkbox or radio button; `text-overflow:ellipsis`, `aspect-ratio` and
+`justify-self:stretch` on a control; an outline around the native look; and a checkbox or radio button that stretches as a
+grid item. Text that Chrome would clip or scroll inside a control is refused too (`FPDF1302`). See `StyledControlTests.cs`.
 
 Checkboxes and radio buttons are Chrome's 13px native parts (NativeThemeBase `PaintCheckbox` and `PaintRadio`) drawn as
 vector paths, not glyphs, inside the user-agent margins (checkbox `3px 3px 3px 4px`, radio `3px 3px 0 5px`), with the

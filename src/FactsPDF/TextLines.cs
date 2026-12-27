@@ -1032,6 +1032,7 @@ internal static class TextLines
         // The widths IntrinsicWidths reports: the glyphs as a table cell or flex item sees them.
         internal (double Min, double Max) Measure()
         {
+            if (paragraph.Runs.Count == 1 && paragraph.Runs[0] is FieldTextRun { Scrolls: true }) return (0, 0);
             Open(double.NaN);
             var indent = paragraph.Style.FirstLineIndent.Value;
             double min = 0, max = 0, line = 0, segment = 0, hanging = 0;
