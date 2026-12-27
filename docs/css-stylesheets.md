@@ -278,9 +278,9 @@ the rounded ascent. At 12pt DejaVu Sans that is 15 + 4 pixels, 14.25pt. A unitle
 percentage `line-height` overrides it, and the built-in font (no font supplied) keeps 1.2.
 
 With a supplied font, text sits where Chrome paints it. The font's ascent and descent round to whole CSS
-pixels, a specified `line-height` is held in whole 1/64 pixels, and the ascent takes the whole pixels of half the
+pixels, a specified `line-height` is held in whole 1/64 pixels (a number multiplies the font size rounded to 1/64 pixel), and the ascent takes the whole pixels of half the
 leading. Each line's text is then painted from the line's top rounded to a whole pixel on the page; layout keeps
-the fraction, so rounding does not add up over a page. Lines in the built-in font are not rounded.
+the fraction, so rounding does not add up over a page. On a page shrunk to fit, the pixels count from the page area. Lines in the built-in font are not rounded.
 
 What the sheet leaves to the document model, because every element has it by construction: the
 `display` of each element, the centring of `th` and `caption` (the user-agent `-internal-center`,

@@ -21,14 +21,14 @@ internal static class LineSnapping
 
     /// <summary>Moves the runs of a finished page to where Chrome paints them. The built-in font has no
     /// counterpart in Chrome and its lines keep their place.</summary>
-    internal static void Snap(List<PlacedText> runs, double pageHeight)
+    internal static void Snap(List<PlacedText> runs, double pageHeight, double originTop = 0)
     {
         foreach (var run in runs)
         {
             if (run.Font is null) continue;
             // Whole pixels between the line's top and this point do not change which way it rounds.
-            var top = (pageHeight - run.Baseline) * PixelsPerPoint - run.LineFraction;
-            run.Baseline = pageHeight - (Math.Floor(top + 0.5 + Tolerance) + run.LineFraction) / PixelsPerPoint;
+            var top = (pageHeight - originTop - run.Baseline) * PixelsPerPoint - run.LineFraction;
+            run.Baseline = pageHeight - originTop - (Math.Floor(top + 0.5 + Tolerance) + run.LineFraction) / PixelsPerPoint;
         }
     }
 }

@@ -1108,10 +1108,8 @@ internal static class TextLines
         // below the font's height keeps the font's ascent.
         private (double Ascent, double Descent) SpecifiedMetrics(PdfFont font, double fontSize, double lineHeight)
         {
-            const double UnitsPerPixel = 64;
             var (ascent, descent, _) = PixelMetrics(font, fontSize, options.ChromePlatform);
-            // The tolerance keeps a whole number of units that points cannot hold exactly.
-            var height = Math.Floor(lineHeight * PixelsPerPoint * UnitsPerPixel + 1e-6);
+            var height = Units(lineHeight);
             var half = Math.Truncate((height - (ascent + descent) * UnitsPerPixel) / 2);
             var above = ascent + Math.Floor(half / UnitsPerPixel);
             return (above / PixelsPerPoint, (height / UnitsPerPixel - above) / PixelsPerPoint);
@@ -1122,11 +1120,20 @@ internal static class TextLines
         // each rounded to whole CSS pixels. The built-in font has no metrics to read and keeps 1.2.
         private double LineHeight(TextStyle style, IReadOnlyList<PdfFont> fonts)
         {
-            if (style.AbsoluteLineHeight is { } absolute) return absolute;
-            if (!style.HasNormalLineHeight) return style.FontSize * style.LineHeight;
+            // Chrome holds a length to the nearest layout unit. A number multiplies the font size held that way, and
+            // the product is cut to a unit; the tolerance keeps one that floating point leaves a hair short.
+            if (style.AbsoluteLineHeight is { } absolute)
+                return fonts.Count == 0 ? absolute : Units(absolute) / UnitsPerPixel / PixelsPerPoint;
+            if (!style.HasNormalLineHeight)
+                return fonts.Count == 0 ? style.FontSize * style.LineHeight
+                    : Math.Floor(Units(style.FontSize) * style.LineHeight + 1e-6) / UnitsPerPixel / PixelsPerPoint;
             if (fonts.Count == 0) return style.FontSize * 1.2;
             return NormalLineHeight(fonts[0], style.FontSize, options.ChromePlatform);
         }
+
+        private const double UnitsPerPixel = 64;
+
+        private static double Units(double points) => Math.Round(points * PixelsPerPoint * UnitsPerPixel, MidpointRounding.AwayFromZero);
 
         // Blink's whole-pixel ascent, descent and line gap of a font at a size.
         private static FontVerticalMetrics PixelMetrics(PdfFont font, double fontSize, ChromePlatform platform) =>

@@ -20,6 +20,11 @@ internal sealed record PdfOptions
     /// out at a wider page and printed scaled down by this factor, as Chrome does (see PdfConverter).
     /// </summary>
     internal double PrintShrink { get; init; } = 1;
+    /// <summary>
+    /// Where the whole CSS pixels that paint snaps to are counted from: the paper's corner, or the page area's
+    /// when the page is shrunk, which leaves its margins at a fraction of the larger layout page.
+    /// </summary>
+    internal (double X, double Top) PixelOrigin => PrintShrink == 1 ? (0, 0) : (MarginLeft, MarginTop);
     /// <summary>The writer set the paper size or orientation explicitly (<see cref="PdfPageSetup"/>), so a CSS <c>@page</c> size must agree.</summary>
     internal bool PageSizeExplicit { get; init; }
     /// <summary>The writer set the margin explicitly (<see cref="PdfPageSetup.Margin"/>), so CSS <c>@page</c> margins must agree.</summary>

@@ -164,7 +164,7 @@ internal static class PdfConverter
         foreach (var page in pages)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            LineSnapping.Snap(page.Runs, options.PageHeight);
+            LineSnapping.Snap(page.Runs, options.PageHeight, options.PixelOrigin.Top);
             displayCommands += (long)page.Runs.Count + page.Runs.Sum(run => TextDecorationCommands.Count(run.Style.Decoration))
                 + page.Runs.Count(run => run.Style.LinkUri is not null)
                 + page.Discs.Count;
