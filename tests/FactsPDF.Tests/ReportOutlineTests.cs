@@ -47,7 +47,7 @@ public sealed class ReportOutlineTests
         Assert.That(box.Style.Outline.EffectiveWidth, Is.EqualTo(1.5));
         Assert.That(box.Style.OutlineOffset, Is.EqualTo(3));
         var content = Encoding.Latin1.GetString(Pdf(a));
-        Assert.That(content, Does.Contain("1 J [0.001 3] 0 d"));
+        Assert.That(content, Does.Contain(" 1.5 w [1.5 1.5] 0 d "));
         Assert.That(content, Does.Contain(" S Q"));
         Assert.That(content, Does.Contain(" Tj ET"));
     }

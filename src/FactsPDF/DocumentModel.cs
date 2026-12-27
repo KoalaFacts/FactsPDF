@@ -566,7 +566,7 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
         var outline = BorderBands.OutlineCommandCount(style, width, height, isFirstFragment, isLastFragment)
             + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) + (style.BackgroundImage is null ? 0 : 1) + (int)style.ControlMark : 0);
-        // A box with a double, groove, ridge, inset, outset or dashed side, or sides of different colours,
+        // A box with a double, groove, ridge, inset, outset, dashed or dotted side, or sides of different colours,
         // paints every side as a mitred polygon.
         if (BorderBands.Applies(style))
             return outline + (width > 0 && height > 0 && style.BackgroundColor.HasValue ? 1 : 0)

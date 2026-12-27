@@ -32,6 +32,11 @@ namespace FactsPDF;
 /// and the gap is stretched or shrunk (Blink's <c>SelectBestDashGap</c>) so the side starts and ends
 /// with a dash; a side shorter than two dashes and a gap is solid.
 /// </para>
+/// <para>
+/// A dotted side runs and is clipped the same way. Wider than 3px it is round dots one width apart, the gap
+/// fitted like a dash's; up to 3px it is square dots two widths apart, not fitted, with a dot at each end
+/// (<see cref="SquareDots"/>).
+/// </para>
 /// </remarks>
 internal static class BorderBands
 {
@@ -41,11 +46,10 @@ internal static class BorderBands
 
     /// <summary>
     /// Whether the box paints its sides as mitred polygons: a painted double, groove, ridge, inset or outset
-    /// side, a painted dashed side (without a dotted one), or painted sides of different colours.
+    /// side, a painted dashed or dotted side, or painted sides of different colours.
     /// </summary>
     internal static bool Applies(BoxStyle style) =>
-        HasBandedSide(style) || !HasPainted(style, BorderPattern.Dotted)
-            && (HasPainted(style, BorderPattern.Dashed) || MixedInks(style));
+        HasBandedSide(style) || HasPainted(style, BorderPattern.Dotted) || HasPainted(style, BorderPattern.Dashed) || MixedInks(style);
 
     /// <summary>Whether the box has a painted double, groove, ridge, inset or outset side.</summary>
     internal static bool HasBandedSide(BoxStyle style) =>
@@ -142,7 +146,7 @@ internal static class BorderBands
     private static int Count(BorderEdge edge, double thickness)
     {
         if (thickness <= 0 || edge.Transparent) return 0;
-        if (edge.Pattern == BorderPattern.Dashed) return 1;
+        if (edge.Pattern is BorderPattern.Dashed or BorderPattern.Dotted) return 1;
         var (outerEnd, innerStart) = Split(edge.Pattern, thickness, own: true);
         return (outerEnd > 0 ? 1 : 0) + (thickness - innerStart > 0 ? 1 : 0);
     }
@@ -248,8 +252,28 @@ internal static class BorderBands
     internal static (double Dash, double Gap, int Count) Dashes(double width, double length)
     {
         var wide = width / PointsPerPixel >= 3 - Tolerance;
-        var dash = width * (wide ? 2 : 3);
-        var gap = width * (wide ? 1 : 2);
+        return Fit(width, width * (wide ? 2 : 3), width * (wide ? 1 : 2), length);
+    }
+
+    /// <summary>Whether a dotted side <paramref name="width"/> thick has round dots; a narrower one has square dots.</summary>
+    internal static bool RoundDots(double width) => width / PointsPerPixel > 3 + Tolerance;
+
+    /// <summary>
+    /// The distance between the centres of a side's round dots and the distance from the first to the last. The
+    /// step is a hundredth of a pixel short, as Blink's is. A side under two dots long has one dot, a side of
+    /// exactly two has no gap and prints as one rounded line, which is a step of 0, and up to three it has two.
+    /// </summary>
+    internal static (double Step, double Span) RoundDotSteps(double width, double length)
+    {
+        if (length < 2 * width - Tolerance) return (0, 0);
+        var (dot, gap, count) = Fit(width, width, width, length);
+        var span = length - width;
+        if (count == 0) return (span > width + Tolerance ? span - 0.01 * PointsPerPixel : 0, span);
+        return (dot + gap - 0.01 * PointsPerPixel, span);
+    }
+
+    private static (double Dash, double Gap, int Count) Fit(double width, double dash, double gap, double length)
+    {
         if (!(width > 0) || length < 2 * dash + gap - Tolerance) return (dash, gap, 0);
         var fewer = Math.Floor((length + gap) / (dash + gap) + Tolerance);
         var more = fewer + 1;
@@ -257,6 +281,33 @@ internal static class BorderBands
         var moreGap = (length - more * dash) / (more - 1);
         return moreGap <= 0 || Math.Abs(fewerGap - gap) < Math.Abs(moreGap - gap)
             ? (dash, fewerGap, (int)fewer) : (dash, moreGap, (int)more);
+    }
+
+    /// <summary>
+    /// The square dots of a dotted side up to 3px <paramref name="width"/> along an outer
+    /// length of <paramref name="length"/>. Chrome fills a dot at each end and dashes the line between them with a
+    /// phase that depends on the length in whole pixels. Measured for every length from 1px to 49px and 300px to
+    /// 313px, across and down, at 1px, 2px and 3px; a 3px side 7px long is the one difference, a pixel.
+    /// Returns the length of the first and of the last dot (0 when there is only one), and where the evenly spaced
+    /// dots between them start and how many they are.
+    /// </summary>
+    internal static (double First, double Last, double Start, int Count) SquareDots(double width, double length)
+    {
+        var thick = Math.Max(1, (int)Math.Round(width / PointsPerPixel));
+        var pixels = (int)Math.Round(length / PointsPerPixel);
+        var phase = pixels % (2 * thick);
+        // Where the first dot after the end one starts. An even number of 1px dots and gaps, or of 3px ones,
+        // widens an end dot by a pixel.
+        var (first, last, next) = thick switch
+        {
+            1 => phase == 0 ? (2, 1, 3) : (1, 1, 2),
+            2 => (2, 2, phase switch { 2 => 4, 3 => 5, _ => 3 }),
+            _ => phase switch { 0 => (4, 4, 7), 1 or 2 => (3, 3, 5), 3 => (3, 3, 6), _ => (3, 3, 7) }
+        };
+        var firstLength = Math.Min(length, first * PointsPerPixel);
+        if (pixels <= thick + 1) return (firstLength, 0, 0, 0);
+        var count = Math.Max(0, (pixels - last - next + thick) / (2 * thick));
+        return (firstLength, last * PointsPerPixel, next * PointsPerPixel, count);
     }
 
     /// <summary>
@@ -278,14 +329,14 @@ internal static class BorderBands
     }
 
     /// <summary>
-    /// The paint commands of a box's outline: one stroke for a solid or dotted outline, the sides'
+    /// The paint commands of a box's outline: one stroke for a solid outline, the sides'
     /// polygons for the other styles (<see cref="OutlineCommands"/>).
     /// </summary>
     internal static int OutlineCommandCount(BoxStyle style, double width, double height, bool isFirstFragment, bool isLastFragment)
     {
         var outline = style.Outline;
         if (outline.EffectiveWidth <= 0 || width <= 0 || height <= 0) return 0;
-        if (outline.Pattern is BorderPattern.Solid or BorderPattern.Dotted) return 1;
+        if (outline.Pattern == BorderPattern.Solid) return 1;
         if (outline.Pattern == BorderPattern.Auto) return 2;
         var (x, y) = OutlineOffsets(style, width, height);
         return OutlineCommands(outline, width + 2 * (x + outline.EffectiveWidth), height + 2 * (y + outline.EffectiveWidth),
@@ -293,7 +344,7 @@ internal static class BorderBands
     }
 
     /// <summary>
-    /// The filled polygons of an outline of a banded or dashed style: the sides of the outline box
+    /// The filled polygons of an outline of a banded, dashed or dotted style: the sides of the outline box
     /// (<paramref name="width"/> by <paramref name="height"/>, the border box grown by the offset and
     /// the outline width), each as thick as the outline; a continued page fragment has no top or bottom side.
     /// </summary>
