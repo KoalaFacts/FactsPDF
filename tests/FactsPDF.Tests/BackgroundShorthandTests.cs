@@ -67,6 +67,35 @@ public sealed class BackgroundShorthandTests
         Assert.That(pdf.Length, Is.Zero);
     }
 
+    // Chrome drops these declarations; strict mode says so instead of painting them.
+    [TestCase("left left")]
+    [TestCase("0 0 0")]
+    [TestCase("0 red 0")]
+    [TestCase("left red top")]
+    [TestCase("red 5px left")]
+    [TestCase("red center center center")]
+    [TestCase("red bottom 5px 5px")]
+    [TestCase("red no-repeat repeat-x")]
+    [TestCase("0 0 / cover cover")]
+    [TestCase("red / cover")]
+    [TestCase("-moz-linear-gradient(red, blue)")]
+    public void AnInvalidShorthandFailsAndIsDroppedInNonStrictMode(string value)
+    {
+        var html = $"<div style='background:green;background:{value}'>Safe report</div>";
+        Assert.That(Assert.Throws<FactsPdfException>(() => Convert(html))!.Code, Is.EqualTo("FPDF1202"));
+        using var pdf = new MemoryStream();
+        PdfConverter.Convert(html, pdf, Options with { Strict = false });
+        Assert.That(pdf.ToArray(), Is.EqualTo(Convert("<div style='background:green'>Safe report</div>")));
+    }
+
+    [TestCase("red top left")]
+    [TestCase("no-repeat red 0 0")]
+    [TestCase("none 0 0 / cover repeat no-repeat scroll red")]
+    [TestCase("red left top 5px")]
+    [TestCase("center/10px 20% red")]
+    public void PlacementWithoutAnImagePaintsTheColour(string value) =>
+        Assert.That(Convert($"<div style='background:{value}'>A</div>"), Is.EqualTo(Convert("<div style='background:red'>A</div>")));
+
     [TestCase("url(chart.png)")]
     [TestCase("rgba(1,2,3,none)")]
     [TestCase("red blue")]
