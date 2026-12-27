@@ -1258,8 +1258,11 @@ Normal declaration order, specificity, `!important` and CSS-wide
 ```
 
 On supported paragraph/heading and inline text runs, the selected ink and
-pattern paint an actual PDF path at a font-proportional height, clipped to
-the **real measured glyph width**. Wrapped lines and subsequent pages paint
+pattern paint an actual PDF path at a font-proportional height, as wide as the
+**real measured glyph width**. Dashed and dotted lines run between whole pixels
+with the dashes and dots of a [border side](#double-groove-ridge-inset-and-outset-borders)
+of the same thickness, except that dots up to 3px are plain squares one width
+apart. Wrapped lines and subsequent pages paint
 their own runs, including explicit TrueType faces. Existing solid
 underline/strike-through output remains byte-identical by default.
 
@@ -1379,7 +1382,8 @@ A `dashed` side is dashes along its whole outer length, clipped to its mitred po
 three widths long with a gap of two widths below 3px, two widths with a gap of one width from 3px,
 and the gap is stretched or shrunk to the nearer of the two dash counts that start and end the side
 with a dash (Blink's `SelectBestDashGap`; Chrome 158 prints a 3px dashed 206px side as 23 dashes with
-3.09px gaps). A side shorter than two dashes and a gap is solid. Each dashed side is one display
+3.09px gaps). A side shorter than two dashes and a gap shrinks all three to fit, and one no longer than
+two dashes is solid. Each dashed side is one display
 command; a dashed border never fails for being thin or short.
 
 A `dotted` side also runs along its whole outer length, clipped to its mitred polygon, and may share a

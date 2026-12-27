@@ -68,7 +68,7 @@ public sealed class UnderlineOffsetReportTests
             Assert.That(path.Success, Is.True, stroke);
             var x = double.Parse(path.Groups["x"].Value, CultureInfo.InvariantCulture);
             var y = double.Parse(path.Groups["y"].Value, CultureInfo.InvariantCulture);
-            Assert.That(x, Is.EqualTo(run.X).Within(0.01), stroke);
+            Assert.That(x, Is.EqualTo(stroke == "solid" ? run.X : Math.Floor(run.X / 0.75) * 0.75).Within(0.01), stroke);
             Assert.That(y, Is.EqualTo(stroke == "solid" ? run.Baseline - 2 - 0.3 : run.Baseline - 2)
                 .Within(0.01), stroke);
             Assert.That(Pdf(html), Is.Not.EqualTo(Pdf(html.Replace("2pt", "auto", StringComparison.Ordinal))));

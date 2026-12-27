@@ -951,9 +951,10 @@ def verify_native_decoration_paint(executable, output, work):
     assert sum(word[0] == 'FINALCHECK' for word in words) == 1, 'Missing final painted note'
     streams = extract_vector_page_streams(pdf.read_bytes(), pages)
     paths = b'\n'.join(streams)
-    dotted = paths.count(b'1 J [0.001 ')
-    patterned = paths.count(b'] 0 d ')
-    dashed = patterned - dotted  # dotted markers share the trailing '] 0 d' operator
+    patterns = re.findall(rb'\[([\d.]+) ([\d.]+)\] 0 d ', paths)
+    patterned = len(patterns)
+    dotted = sum(mark == gap for mark, gap in patterns)  # square dots are as long as their gaps
+    dashed = patterned - dotted
     clipped = paths.count(b' re W n ')
     solid = paths.count(b' re f Q')
     assert dashed >= 20 and dotted >= 21 and solid >= 20, (

@@ -277,6 +277,19 @@ public sealed class BorderBandTests
         Assert.That(dots.Span / 0.75, Is.EqualTo(span).Within(0.001));
     }
 
+    // Chrome 159, a 6px side: solid up to 24px, two shrunk dashes up to 30px.
+    [TestCase(24, 12, 6, 0)]
+    [TestCase(25, 10, 5, 2)]
+    [TestCase(28, 11.2, 5.6, 2)]
+    [TestCase(30, 12, 6, 2)]
+    public void AShortDashedSideShrinksItsDashes(int length, double dash, double gap, int count)
+    {
+        var dashes = BorderBands.Dashes(4.5, length * 0.75);
+        Assert.That(dashes.Dash / 0.75, Is.EqualTo(dash).Within(0.001));
+        Assert.That(dashes.Gap / 0.75, Is.EqualTo(gap).Within(0.001));
+        Assert.That(dashes.Count, Is.EqualTo(count));
+    }
+
     [Test]
     public void ADottedSideJoinsOtherStyles()
     {

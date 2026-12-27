@@ -252,7 +252,14 @@ internal static class BorderBands
     internal static (double Dash, double Gap, int Count) Dashes(double width, double length)
     {
         var wide = width / PointsPerPixel >= 3 - Tolerance;
-        return Fit(width, width * (wide ? 2 : 3), width * (wide ? 1 : 2), length);
+        var (dash, gap) = (width * (wide ? 2 : 3), width * (wide ? 1 : 2));
+        // Too short for two dashes and their gap but longer than the dashes alone: all three shrink together.
+        if (length > 2 * dash + Tolerance && length < 2 * dash + gap - Tolerance)
+        {
+            var scale = length / (2 * dash + gap);
+            return (dash * scale, gap * scale, 2);
+        }
+        return Fit(width, dash, gap, length);
     }
 
     /// <summary>Whether a dotted side <paramref name="width"/> thick has round dots; a narrower one has square dots.</summary>

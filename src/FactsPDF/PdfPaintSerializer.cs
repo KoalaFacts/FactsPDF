@@ -152,23 +152,36 @@ internal static class PdfPaintSerializer
             else
             {
                 // A single PDF stroked path is charged as one decoration command.
-                // Clip the dash marks/round caps inside the measured glyph advance:
-                // no extension into neighbouring cells or outside the PDF panel.
+                // The clip keeps the marks inside the text's own width.
                 if (run.Width < 0.001)
                     throw new FactsPdfException("FPDF1302", "Text decoration is too short to paint.", run.SourceOffset);
                 alpha.BeginPaint(output, c).AppendInvariant(c.R, Number).Append(' ').AppendInvariant(c.G, Number).Append(' ')
                     .AppendInvariant(c.B, Number).Append(" RG ").AppendInvariant(thickness, Number).Append(" w ");
+                // Chrome draws the line between whole pixels, both ends rounded down, with a border's dashes and
+                // dots; its square dots only lack the ones a border has at each end.
+                const double pixel = 0.75;
+                var left = Math.Floor(run.X / pixel + 1e-6) * pixel;
+                var length = Math.Max(pixel, Math.Floor((run.X + run.Width) / pixel + 1e-6) * pixel - left);
+                var (from, to) = (left, left + length);
                 if (run.Style.DecorationPattern == TextDecorationPattern.Dashed)
-                    output.Append('[').AppendInvariant(3 * thickness, Number).Append(' ')
-                        .AppendInvariant(3 * thickness, Number).Append("] 0 d ");
-                else if (run.Style.DecorationPattern == TextDecorationPattern.Dotted)
-                    output.Append("1 J [0.001 ").AppendInvariant(2 * thickness, Number).Append("] 0 d ");
+                {
+                    var (dash, gap, count) = BorderBands.Dashes(thickness, length);
+                    if (count > 0) AppendDash(output, dash, gap);
+                }
+                else if (!BorderBands.RoundDots(thickness))
+                    AppendDash(output, thickness, thickness);
                 else
-                    throw new InvalidOperationException("Unsupported text decoration stroke.");
-                output.AppendInvariant(run.X, Number).Append(' ').AppendInvariant(y, Number).Append(' ')
-                    .AppendInvariant(run.Width, Number).Append(' ').AppendInvariant(thickness, Number)
-                    .Append(" re W n ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(centre, Number)
-                    .Append(" m ").AppendInvariant(run.X + run.Width, Number).Append(' ').AppendInvariant(centre, Number)
+                {
+                    var (step, span) = BorderBands.RoundDotSteps(thickness, length);
+                    from += thickness / 2;
+                    to = from + Math.Max(span, 0.01);
+                    output.Append("1 J ");
+                    if (step > 0) AppendDash(output, 0.001, step - 0.001);
+                }
+                output.AppendInvariant(left, Number).Append(' ').AppendInvariant(y, Number).Append(' ')
+                    .AppendInvariant(length, Number).Append(' ').AppendInvariant(thickness, Number)
+                    .Append(" re W n ").AppendInvariant(from, Number).Append(' ').AppendInvariant(centre, Number)
+                    .Append(" m ").AppendInvariant(to, Number).Append(' ').AppendInvariant(centre, Number)
                     .Append(" l S Q\n");
             }
             if (output.Length > maxOutputBytes)
@@ -690,7 +703,7 @@ internal static class PdfPaintSerializer
         {
             output.AppendInvariant(ink.R, Number).Append(' ').AppendInvariant(ink.G, Number).Append(' ').AppendInvariant(ink.B, Number)
                 .Append(" RG ").AppendInvariant(thickness, Number).Append(round ? " w 1 J " : " w ");
-            if (dash > 0) output.Append('[').AppendInvariant(dash, Number).Append(' ').AppendInvariant(gap, "0.#####").Append("] 0 d ");
+            if (dash > 0) AppendDash(output, dash, gap);
             var upper = pageHeight - box.Top;
             var across = side switch
             {
@@ -707,6 +720,9 @@ internal static class PdfPaintSerializer
                 : output.AppendInvariant(across, Number).Append(' ').AppendInvariant(upper - along, Number);
         }
     }
+
+    private static void AppendDash(StringBuilder output, double dash, double gap)
+        => output.Append('[').AppendInvariant(dash, Number).Append(' ').AppendInvariant(gap, "0.#####").Append("] 0 d ");
 
     // Opens a graphics state with the ink as its fill colour, clipped to a side's mitred polygon.
     private static void ClipToSide(StringBuilder output, PaintedBox box, Side side, double thickness,
