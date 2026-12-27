@@ -31,6 +31,16 @@ public sealed class PageClipTests
     [TestCase("<div style='width:300px;box-shadow:inset 0 0 0 5px red'></div>")]
     public void PaintInsideThePageAreaWritesNoClip(string html) => Assert.That(Text(html), Does.Not.Contain(Clip));
 
+    // The area starts at the nearest whole pixel, 28px, and would end past the paper: a box filling it ends at the
+    // paper's edge and keeps its last pixel, as in Chrome.
+    [Test]
+    public void AnAreaThatReachesThePaperEdgeIsNotCutShort()
+    {
+        var text = Text("<style>@page{size:300pt 400pt;margin:20pt 0.49px 18pt 20.625pt}</style><div style='background:red'></div>");
+        Assert.That(text, Does.Contain("1 0 0 rg 21 "));
+        Assert.That(text, Does.Not.Contain("re W n"));
+    }
+
     // The canvas is the page's own: it is not cut, and spans whole pixels.
     [Test]
     public void TheCanvasIsPaintedToTheNearestPixelBeforeTheClip()
