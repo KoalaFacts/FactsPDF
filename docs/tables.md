@@ -352,7 +352,10 @@ of the blocks around it, see
 [block margin collapsing](css-stylesheets.md#current-source-block-margin-collapsing-and-list-and-table-margins))
 and `margin-left`/`margin-right`: fixed margins narrow the room the table lays
 out in, and auto margins push it to the right (`margin-left:auto`) or centre it
-(`margin:0 auto`); the limits are listed with the
+(`margin:0 auto`). Percentages resolve against the containing block, whatever the
+margins, and a table with a `width` may overflow it to the right, as in Chrome, up
+to the edge of the page area or of the cell or item it lies in (`FPDF1302` beyond
+it, and for an auto-width table whose columns do not fit). The limits are listed with the
 [margin rules](css-stylesheets.md#current-source-block-margin-collapsing-and-list-and-table-margins).
 
 Paragraph width, borders, backgrounds and all break declarations are

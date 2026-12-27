@@ -16514,9 +16514,7 @@
       "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/CSS2/normal-flow/blocks-026.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/normal-flow/blocks-027.xht": {
       "outcome": "same"
@@ -18801,9 +18799,7 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/CSS2/normal-flow/replaced-elements-001.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/replaced-min-max-001.xht": {
       "outcome": "refused",
@@ -22448,14 +22444,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/selectors/default-attribute-selector-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/css/CSS2/selectors/default-attribute-selector-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "same"
     },
     "wpt/css/CSS2/selectors/descendent-selector-001.xht": {
       "outcome": "same",

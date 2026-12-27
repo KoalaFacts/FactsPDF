@@ -743,8 +743,10 @@ internal static class HtmlDocumentReader
         // flex), inline text, or null when content is none or normal or display is none.
         object? Generate(CssPseudoElement pseudo, string name, TextStyle style, BoxStyle box, int offset)
         {
-            // A replaced image generates no ::before or ::after box in a browser.
-            if (name is "img" or "input" || ReplacedTag(name)) return null;
+            // A replaced image generates no ::before or ::after box in a browser,
+            // nor does a text field, but a checkbox or radio button does.
+            if (name == "img" || ReplacedTag(name) || name == "input"
+                && path[^1].Attributes?.GetValueOrDefault("type")?.ToLowerInvariant() is not ("checkbox" or "radio")) return null;
             var (display, content) = sheets.PseudoKeys(path, pseudo);
             if (content is null || content[0] is not ('"' or CounterContent.Marker) || display == "none") return null;
             var block = box.HasItems || display is "block" or "flex";
@@ -1098,6 +1100,21 @@ internal static class HtmlDocumentReader
                 anonymous = true;
             }
             current.Runs.Add(new InlineImageRun(node, parentStyle.KeepWithNext ? parentStyle with { KeepWithNext = false } : parentStyle));
+        }
+
+        // A form control with author styling: a block box as a flex or grid item or with display:block, and an
+        // atomic inline box in the open paragraph otherwise.
+        void AddControl(BlockNode node, bool block, int offset)
+        {
+            if (!block)
+            {
+                AddInlineBlock(node, offset);
+                return;
+            }
+            SplitInlines(offset);
+            Flush();
+            if (FlatCell() && table!.Cell is { } cell) cell.Contents.Add(new TableCellBlock(node));
+            else children.Add(node);
         }
 
         // The box of a canvas, video or iframe: an svg-like vector box with nothing to draw, sized as a
@@ -1844,6 +1861,18 @@ internal static class HtmlDocumentReader
             // CSS Backgrounds 3, section 2.11.2: when the root element has no background the body's
             // background paints the canvas, and the body box itself paints none.
             var paintedBodyBox = boxStyle;
+            // The lines of a paragraph in columns are the content of a panel: the columns take the paragraph's
+            // box, and its margins stand outside them.
+            var paragraphColumns = name is "p" or "pre" && boxStyle.Flex.IsMultiColumn;
+            if (paragraphColumns)
+            {
+                paintedBodyBox = boxStyle = boxStyle with
+                {
+                    MarginTop = style.PercentMarginBefore ?? new CssLength(style.MarginBefore),
+                    MarginBottom = style.PercentMarginAfter ?? new CssLength(style.MarginAfter)
+                };
+                style = style with { MarginBefore = 0, MarginAfter = 0, PercentMarginBefore = null, PercentMarginAfter = null };
+            }
             if (name == "body" && result.CanvasColor is null && boxStyle.BackgroundColor is { } bodyBackground)
             {
                 result.CanvasColor = bodyBackground;
@@ -1985,8 +2014,21 @@ internal static class HtmlDocumentReader
             }
             if (FormControls.Tag(name))
             {
-                if (!boxStyle.DisplayNone && suppressed == 0 && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true })
-                    throw new FactsPdfException("FPDF1201", "A form control as a flex or grid item is not supported yet.", token.Offset);
+                var controlItem = (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
+                if (name is "meter" or "progress" && !boxStyle.DisplayNone && suppressed == 0 && controlItem)
+                    throw new FactsPdfException("FPDF1201", "A meter or progress bar as a flex or grid item is not supported yet.", token.Offset);
+                // Text decorations do not reach an atomic inline box, and a control starts its text afresh.
+                if (style.Decoration != TextDecoration.None)
+                    style = style with { Decoration = TextDecoration.None, DecorationColor = null, DecorationThickness = null,
+                        DecorationPattern = TextDecorationPattern.Solid };
+                // Read before any other element is computed: it asks which properties the author set.
+                var look = StyledControls.Read(name, token.Attributes!, style, boxStyle, sheets, controlItem, options.ChromePlatform, token.Offset);
+                StyledControls.Part? part = null;
+                BlockNode? bareControl = null;
+                if (name == "input" && !boxStyle.DisplayNone && token.Attributes!.GetValueOrDefault("type")?.ToLowerInvariant() is { } check
+                    && check is "checkbox" or "radio")
+                    if (sheets.LastAppearance == "none") bareControl = StyledControls.Bare(check == "radio", style, boxStyle, sheets, token.Offset);
+                    else part = StyledControls.ReadPart(check == "radio", boxStyle, sheets, controlItem ? stack[^1].BoxStyle.Flex : null, token.Offset);
                 string? label = null;
                 List<FormControls.SelectOption>? selectOptions = null;
                 if (name == "button")
@@ -2035,11 +2077,12 @@ internal static class HtmlDocumentReader
                         throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
                     placeholderLook = new FormControls.PlaceholderLook(placeholderStyle, placeholderBox);
                 }
-                var control = FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs, forms,
-                    selectOptions, placeholderLook);
+                var control = bareControl ?? FormControls.Build(name, token.Attributes!, label, style, boxStyle, token.Offset, options, svg, controlGlyphs, forms,
+                    look, part, selectOptions, placeholderLook);
                 path.RemoveAt(path.Count - 1);
                 if (control is null) continue;
-                AddReplaced(control, name, token.Offset);
+                if (control is BlockNode styled) AddControl(styled, boxStyle.DisplayBlock || controlItem, token.Offset);
+                else AddReplaced((ImageNode)control, name, token.Offset);
                 continue;
             }
             if (name == "img")
@@ -2126,7 +2169,7 @@ internal static class HtmlDocumentReader
             BlockNode? box = null;
             if (boxed)
             {
-                box = new BlockNode(name is "form" or "details" or "summary" or "fieldset" ? "div" : name, style, paintedBodyBox, token.Offset)
+                box = new BlockNode(name is "form" or "details" or "summary" or "fieldset" || paragraphColumns ? "div" : name, style, paintedBodyBox, token.Offset)
                 {
                     ListStart = listStart, ListValue = listValue, ListReversed = listReversed
                 };

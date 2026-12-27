@@ -843,19 +843,32 @@ content box is `size * round(avg) + (max - round(avg))` wide using `OS/2` `xAvgC
 Supported: `button` with text only, `input` types text, email, url, tel (and no or an unknown-empty type), number, submit, reset, button, hidden,
 checkbox and radio, with `value`, `placeholder`, `size`, `name`, `checked`, `readonly` (a read-only field paints like an
 editable one), `disabled` on text-like fields and buttons, `min`, `max`, `step` and the other attributes that change nothing on paper.
-A constrained `number` field with `min` or `max` is Chrome's compact 4.5em content box (68px border box at the default
-13.3333px font). A disabled text field or push button paints Chrome's dimmed native parts (a #a9a9a9 20% backdrop, a white
+A `number` field with both `min` and `max`, and no `step=any`, is as wide as the longest number that they and the step allow,
+plus the 15px of its spin buttons; any other one has the default width. A disabled text field or push button paints Chrome's dimmed native parts (a #a9a9a9 20% backdrop, a white
 60% face and a 30.2% #767676 border; disabled button labels are #101010 at 30.2% alpha and disabled field text #545454).
 An author `background` or `color` on a text-like field paints Chrome's beveled classic field: the author background covers the
 border box under a 2px border (#212121 top and left, #cacaca bottom and right); on a disabled field that border is composited
 at 30.2% alpha. Fails explicitly:
 other input types (`FPDF1103`), elements inside a button (`FPDF1101`), a disabled checkbox or radio, a control inside a `fieldset disabled`,
 a disabled select or textarea and two checked radio buttons with one name (`FPDF1103`), an empty button label,
-author width, height, padding, margin, border, background on a push button/select/textarea, or display on a control,
-`appearance:none`/`base` that can reach a control, `accent-color` with a checked checkbox or radio button, and any control on a dark `color-scheme` page (`FPDF1201`),
-a value wider than the field (`FPDF1302`), no supplied font for a control with text (`FPDF1301`), and controls as flex or grid items (`FPDF1201`).
+author styling on a disabled control, a percentage height or vertical padding, `appearance:base` that can reach a control, `accent-color` with a checked checkbox or radio button, and any control on a dark `color-scheme` page (`FPDF1201`),
+a value wider than the field (`FPDF1302`), no supplied font for a control with text (`FPDF1301`), and a meter or progress bar as a flex or grid item (`FPDF1201`).
 `selectedcontent`, `legend`, `option`/`optgroup` outside a `select` or `datalist` and `ruby`/`rt`/`rp` still fail
 `FPDF1102`, each with a message naming what Chrome paints (`FormControlTests.cs`).
+
+**Author styling.** A button, text field, select or textarea that author CSS sizes, spaces, borders or paints, or that is a
+flex or grid item, is laid out as an ordinary box over Chrome's user-agent values, so margins, percentage widths, rounded
+corners, shadows and gradients work as on a `div`. An author background, border or `border-radius`, or `appearance:none`,
+drops the native look: the sides the author leaves alone paint a 2px outset (button) or inset (text field) border or a 1px
+#767676 one (select, textarea), and the background Chrome gives it on the chosen platform: a button is #efefef (#f0f0f0 on
+Windows), a select #efefef on Linux and white elsewhere, a field or textarea white. Sizes, padding and margins alone keep the native look at the new size. A button and a select
+are border-box, a text field and a textarea content-box. A select adds its 16px arrow box to the author's padding; with
+`appearance:none` it has neither the box nor the chevron. `resize:none` removes a textarea's grip. A styled textarea wraps
+its text. A checkbox or radio button takes margins, `width` and `height` and keeps its native part, and with
+`appearance:none` it is an empty box that paints only what the author gives it. Refused (`FPDF1201`):
+`::before` or `::after` with content on a button, checkbox or radio button; `text-overflow:ellipsis`, `aspect-ratio` and
+`justify-self:stretch` on a control; an outline around the native look; and a checkbox or radio button that stretches as a
+grid item. Text that Chrome would clip or scroll inside a control is refused too (`FPDF1302`). See `StyledControlTests.cs`.
 
 Checkboxes and radio buttons are Chrome's 13px native parts (NativeThemeBase `PaintCheckbox` and `PaintRadio`) drawn as
 vector paths, not glyphs, inside the user-agent margins (checkbox `3px 3px 3px 4px`, radio `3px 3px 0 5px`), with the
@@ -886,7 +899,7 @@ box with Chrome's coordinates relative to the control's origin (`SelectTextareaG
   keeps concatenating across them, as in Chrome. Fails: `multiple` or `size` above 1 (a list box, whose scrollbar
   arrows Chrome draws with a system font), `disabled` or only disabled options, `optgroup` and `hr` inside
   (`FPDF1103`), option fonts, letter or word spacing or `text-transform` (they change Chrome's width; a universal
-  `font-family` is accepted) and the usual author box styling and `line-height` (`FPDF1201`).
+  `font-family` is accepted) (`FPDF1201`).
 - **textarea** (13.3333px, `font-family:monospace` from the user-agent sheet, which like `pre` keeps the supplied font):
   `cols * avg` (ceiled to whole px) plus the 15px scrollbar gutter, plus 1px border and 2px padding a side, by `rows`
   lines (20 and 2 by default); painted like the select (1px opaque #767676 border) with Chrome's resize grip (two black
@@ -895,7 +908,7 @@ box with Chrome's coordinates relative to the control's origin (`SelectTextareaG
   in and the box's baseline is its bottom margin edge; an empty textarea shows its `placeholder` in #757575. Fails:
   more lines than `rows`
   (a scrollbar) and a line wider than `cols` (it would wrap) (`FPDF1302`), tabs, `disabled` and `cols`/`rows` above 1000
-  (`FPDF1103`), author box styling (`FPDF1201`), `:placeholder-shown` on a textarea with a placeholder (`FPDF1203`).
+  (`FPDF1103`), `:placeholder-shown` on a textarea with a placeholder (`FPDF1203`).
 - **meter** and **progress**, at the measured 16px font size: 5em and 10em by 1em boxes aligned by the user-agent
   `vertical-align:-0.2em`, each with an 8px bar centred in it. meter: an #efefef track (radius 4px), a 1px #767676 ring at
   77/255 alpha around the inner track inset 1px (radius 3px) and the value bar `floor(ratio * 78)` px wide, clipped to the

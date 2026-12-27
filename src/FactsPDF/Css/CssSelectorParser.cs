@@ -183,7 +183,7 @@ internal static class CssSelectorParser
     // only :is() and :where()).
     private static readonly FrozenSet<string> PseudoClassFriendlyElements = new[]
     {
-        "file-selector-button", "details-content", "scroll-marker", "scroll-marker-group", "part", "scroll-button",
+        "file-selector-button", "details-content", "scroll-marker", "scroll-marker-group", "part", "scroll-button", "picker",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     // The attributes whose values HTML compares ASCII case-insensitively on an HTML element.
@@ -444,13 +444,13 @@ internal static class CssSelectorParser
             // The legacy single-colon spelling exists only for ::before, ::after, ::first-line and ::first-letter.
             if (!double_ && !(name is "first-line" or "first-letter")) throw Invalid("Unknown pseudo-class.", colon);
             friendly = name.StartsWith("-webkit-", StringComparison.Ordinal) || PseudoClassFriendlyElements.Contains(name);
-            chainablePseudoElement = name is "slotted" or "part" or "details-content";
+            chainablePseudoElement = name is "slotted" or "part" or "details-content" or "picker";
             return CssPseudoElement.None;
         }
 
         // The arguments Chrome 158 accepts for a functional pseudo-element: ::cue() and ::slotted() take one compound
         // selector, ::part() one or more identifiers, ::highlight() and the view-transition ones an identifier or *,
-        // ::scroll-button() only *.
+        // ::scroll-button() only *, ::picker() only select (the open list of a customizable select).
         private bool ValidFunctionalPseudoElement(string name, CssFunctionComponent call, int depth, bool inHas)
         {
             var values = call.Values.Where(v => !IsSpace(v)).ToArray();
@@ -465,6 +465,9 @@ internal static class CssSelectorParser
                     return values.Length == 1 && IsNameOrStar(values[0]);
                 case "scroll-button":
                     return values.Length == 1 && IsDelim(values[0], "*");
+                case "picker":
+                    return values.Length == 1 && values[0] is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } control }
+                        && LowerAscii(control.Value) == "select";
                 default:
                     return false;
             }
@@ -476,7 +479,7 @@ internal static class CssSelectorParser
         private bool AfterPseudoElement(IReadOnlyList<CssSyntaxComponent> items, ref int i, int end, bool friendly, int depth, bool inHas)
         {
             var next = items[i + 1];
-            // ::slotted(), ::part() and ::details-content may be followed by ::before or ::after.
+            // ::slotted(), ::part(), ::picker() and ::details-content may be followed by ::before or ::after.
             if (chainablePseudoElement && IsColon(next) && i + 2 < end
                 && items[i + 2] is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Ident } generated
                 && LowerAscii(generated.Token.Value) is "before" or "after")

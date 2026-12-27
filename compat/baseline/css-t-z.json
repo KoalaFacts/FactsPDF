@@ -36591,8 +36591,7 @@
       "outcome": "same"
     },
     "css.width/page-break__box-size": {
-      "outcome": "differs",
-      "blocked": "differs"
+      "outcome": "same"
     },
     "css.width/page-break__generic": {
       "outcome": "same",

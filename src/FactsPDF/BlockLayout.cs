@@ -41,6 +41,14 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
     /// <summary>The share of the room the table's used width leaves that an auto left margin takes:
     /// 1 for margin-left:auto alone, 0.5 for both sides (the table is centred), otherwise 0.</summary>
     internal double AutoLeftShare { get; init; }
+
+    /// <summary>The content width of the containing block, which percentages resolve against; the available width
+    /// is this less the table's own fixed margins.</summary>
+    internal double ContainingWidth { get; init; } = AvailableWidth;
+
+    /// <summary>How wide a table with a width of its own may be: it overflows its containing block to the right, as
+    /// in Chrome, but not the page area (or the cell or item) all of it is laid out in.</summary>
+    internal double Room { get; init; } = AvailableWidth;
 }
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
     double VerticalEdges) : BlockLayoutStep;
@@ -106,7 +114,11 @@ internal static class BlockLayout
                     yield return new LayoutTable(table, inlineX + marginLeft, frame.ContentWidth - marginLeft - marginRight,
                         Checked(table.BoxStyle.MarginTop.Resolve(frame.ContentWidth), table.SourceOffset),
                         Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset))
-                    { AutoLeftShare = autoShare };
+                    {
+                        AutoLeftShare = autoShare, ContainingWidth = frame.ContentWidth,
+                        Room = Math.Max(frame.ContentWidth - marginLeft - marginRight,
+                            options.MarginLeft + options.ContentWidth - inlineX - marginLeft)
+                    };
                     break;
                 }
                 case ImageNode image:
@@ -295,11 +307,12 @@ internal static class BlockLayout
                         Visibility: node.Style.Visibility, BottomEdges: box.Bottom,
                         Extras: extras);
                     // A multi-column container lays its content out in columns (MultiColumnLayout);
-                    // paragraphs and lists keep their own margins and markers, which is not implemented.
+                    // headings and lists keep their own margins and markers, which is not implemented. The reader
+                    // makes a panel of a paragraph in columns.
                     if (style.Flex.IsMultiColumn && node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
                         or "ul" or "ol" or "menu" or "li")
                         throw new FactsPdfException("FPDF1201",
-                            "Multi-column layout is supported on report panels (div, section, ...) and body, not on paragraphs, headings, lists or list items.",
+                            "Multi-column layout is supported on report panels (div, section, ...), paragraphs and body, not on headings, lists or list items.",
                             node.SourceOffset);
                     IReadOnlyList<BlockChild> children = style.Flex.IsMultiColumn && node.Children.Count != 0
                         ? [new ColumnRows(node, box.Top + box.Bottom)]

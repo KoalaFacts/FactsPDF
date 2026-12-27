@@ -554,12 +554,12 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
     {
         if (style.HasRoundedCorners)
             return width > 0 && height > 0
-                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.Effects.Shadows?.Length ?? 0)
+                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.Effects.Shadows?.Length ?? 0) + (int)style.ControlMark
                   + BorderBands.CountRoundedCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge)
                 : 0;
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
         var outline = BorderBands.OutlineCommandCount(style, width, height, isFirstFragment, isLastFragment)
-            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) : 0);
+            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) + (int)style.ControlMark : 0);
         // A box with a double, groove, ridge, inset, outset or dashed side, or sides of different colours,
         // paints every side as a mitred polygon.
         if (BorderBands.Applies(style))
@@ -596,6 +596,8 @@ internal enum BackgroundClip { BorderBox, PaddingBox, ContentBox }
 // Double, Groove, Ridge, Inset and Outset are painted as Chrome paints them: filled bands with
 // mitred corners in the border colour or its two shades (BorderBands). The fieldset's user-agent
 // 2px groove is a Groove too.
+// The drop-down chevron of a select and the resize grip of a textarea; the value is its number of strokes.
+internal enum ControlMark : byte { None, Chevron, Grip }
 internal enum BorderPattern { Solid, Dashed, Dotted, Groove, Double, Ridge, Inset, Outset, Auto }
 internal readonly record struct BorderEdge(double Width, bool Solid, Rgb? Color)
 {
@@ -703,7 +705,7 @@ internal sealed record BoxStyle
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
-        bool ColumnBreak = false, LinearGradient? Gradient = null)
+        bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -728,6 +730,8 @@ internal sealed record BoxStyle
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     // The background-image: a linear gradient over the background colour, or null; not inherited.
     public LinearGradient? Gradient { get => (rare ?? Rare.Default).Gradient; set { if (value != Gradient) rare = (rare ?? Rare.Default) with { Gradient = value }; } }
+    // What Chrome draws on a styled select or textarea besides its CSS boxes (StyledControls); no property sets it.
+    public ControlMark ControlMark { get => (rare ?? Rare.Default).Mark; set { if (value != ControlMark) rare = (rare ?? Rare.Default) with { Mark = value }; } }
     private Rare? rare;
     public BackgroundClip BackgroundClip { get => (rare ?? Rare.Default).Clip; set => rare = (rare ?? Rare.Default) with { Clip = value }; }
     // object-fit and object-position of an img; not inherited.
@@ -779,7 +783,7 @@ internal sealed record BoxStyle
         BorderTop.EffectiveWidth > 0 || BorderRight.EffectiveWidth > 0 ||
         BorderBottom.EffectiveWidth > 0 || BorderLeft.EffectiveWidth > 0;
     // A box shadow is ink like an outline: it never anchors layout.
-    public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0 || Effects.Shadows is not null;
+    public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0 || Effects.Shadows is not null || ControlMark != ControlMark.None;
 }
 
 // The computed position (static or relative), box offsets and z-index of one box (see BoxStyle).
@@ -877,7 +881,14 @@ internal sealed record GridRows(BlockNode Container, double VerticalEdges) : Blo
 // The column content of a multi-column container, standing in for its children in block layout.
 internal sealed record ColumnRows(BlockNode Container, double VerticalEdges) : BlockChild;
 
-internal sealed record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
+/// <summary>
+/// A styled form control whose text does not decide where it sits on a line: InlineBaseline is that place below its
+/// top margin edge, infinity its bottom margin edge. A type of its own keeps every other block node at 64 bytes.
+/// </summary>
+internal sealed record ControlNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset, double InlineBaseline)
+    : BlockNode(Name, Style, BoxStyle, SourceOffset);
+
+internal record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
 {
     /// <summary>The node's children: the node is its own child list, so no separate list object.</summary>
     public BlockChildList Children => this;

@@ -107,9 +107,9 @@ public sealed partial class HyphensTests
     {
         var table = $"<div style='width:70pt'><table style='width:100%'><tr><td>{Word}</td></tr></table></div>";
         Assert.That(Lines(table), Has.Some.EndsWith("-"));
-        // The same word without soft hyphens cannot fit.
-        Assert.That(Failure("<div style='width:70pt'><table style='width:100%'><tr><td>Supercalifragilistic</td></tr></table></div>").Code,
-            Is.EqualTo("FPDF1302"));
+        // The same word without soft hyphens cannot fit, so the table grows past its panel to hold it.
+        Assert.That(Lines("<div style='width:70pt'><table style='width:100%'><tr><td>Supercalifragilistic</td></tr></table></div>"),
+            Is.EqualTo(new[] { "Supercalifragilistic" }));
     }
 
     [Test]
