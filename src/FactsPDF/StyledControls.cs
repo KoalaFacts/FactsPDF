@@ -68,7 +68,7 @@ internal static class StyledControls
     /// native drawing is unchanged (or whose type has no box to style). A flex or grid item is always a box.
     /// </summary>
     internal static Look? Read(string name, HtmlAttributes attributes, TextStyle style, BoxStyle box, CssStylesheets sheets, bool item,
-        ChromePlatform platform, int offset)
+        ChromePlatform platform, bool quirks, int offset)
     {
         var bare = sheets.LastAppearance == "none";
         if (bare && name is "meter" or "progress")
@@ -146,7 +146,9 @@ internal static class StyledControls
             BorderBottom = Edge(box.BorderBottom, CssProperty.BorderBottomWidth, CssProperty.BorderBottomStyle, CssProperty.BorderBottomColor),
             BorderLeft = Edge(box.BorderLeft, CssProperty.BorderLeftWidth, CssProperty.BorderLeftStyle, CssProperty.BorderLeftColor),
             BackgroundColor = background ? box.BackgroundColor : face,
-            BorderBoxSizing = sheets.AuthorSets(CssProperty.BoxSizing) ? box.BorderBoxSizing : kind is Kind.Button or Kind.Select,
+            BorderBoxSizing = sheets.AuthorSets(CssProperty.BoxSizing) ? box.BorderBoxSizing
+                // Chrome's quirks sheet: input:not([type=image]), textarea{box-sizing:border-box}.
+                : kind is Kind.Button or Kind.Select || quirks,
             ControlMark = kind == Kind.Select && !bare ? ControlMark.Chevron : grip ? ControlMark.Grip : ControlMark.None,
             Corners = native ? new BoxCorners(corner, corner, corner, corner) : box.Corners,
         };

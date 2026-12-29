@@ -2207,7 +2207,7 @@ internal static class HtmlDocumentReader
                     style = style with { Decoration = TextDecoration.None, DecorationColor = null, DecorationThickness = null,
                         DecorationPattern = TextDecorationPattern.Solid };
                 // Read before any other element is computed: it asks which properties the author set.
-                var look = StyledControls.Read(name, token.Attributes!, style, boxStyle, sheets, controlItem, options.ChromePlatform, token.Offset);
+                var look = StyledControls.Read(name, token.Attributes!, style, boxStyle, sheets, controlItem, options.ChromePlatform, options.QuirksMode, token.Offset);
                 StyledControls.Part? part = null;
                 BlockNode? bareControl = null;
                 if (name == "input" && !boxStyle.DisplayNone && token.Attributes!.GetValueOrDefault("type")?.ToLowerInvariant() is { } check
