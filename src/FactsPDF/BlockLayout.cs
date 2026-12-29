@@ -53,6 +53,8 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
     double VerticalEdges) : BlockLayoutStep;
 internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
+/// <summary>An empty box no margin collapses through: the blank display:table box of a clearfix.</summary>
+internal sealed record LayoutBarrier(int SourceOffset) : BlockLayoutStep;
 internal sealed record LayoutColumns(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
 
 /// <summary>
@@ -151,6 +153,9 @@ internal static class BlockLayout
                         ResolveParagraphMargins(paragraph, frame.ParagraphMarginBasis ?? frame.ContentWidth, options),
                         frame.X, frame.ContentWidth,
                         lists?.Marker(paragraph), frame.MarkerRightX, frame.Ellipsis);
+                    break;
+                case BlockNode { BoxStyle.Floats: FloatRole.Barrier } barrier:
+                    yield return new LayoutBarrier(barrier.SourceOffset);
                     break;
                 case BlockNode node:
                 {

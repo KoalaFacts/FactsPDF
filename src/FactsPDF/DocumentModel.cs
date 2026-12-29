@@ -741,7 +741,7 @@ internal sealed record BoxStyle
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
         bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
-        bool QuirkContainer = false)
+        bool QuirkContainer = false, BoxFloat Float = BoxFloat.None, BoxClear Clear = BoxClear.None, FloatRole Floats = FloatRole.None)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -777,6 +777,12 @@ internal sealed record BoxStyle
     public BackgroundClip BackgroundClip { get => (rare ?? Rare.Default).Clip; set => rare = (rare ?? Rare.Default) with { Clip = value }; }
     // object-fit and object-position of an img; not inherited.
     public ObjectPlacement ObjectPlacement { get => (rare ?? Rare.Default).Placement; set => rare = (rare ?? Rare.Default) with { Placement = value }; }
+    // float and clear; neither is inherited. A float is laid out in a row of floats (FloatRole.Row).
+    public BoxFloat Float { get => (rare ?? Rare.Default).Float; set { if (value != Float) rare = (rare ?? Rare.Default) with { Float = value }; } }
+    public BoxClear Clear { get => (rare ?? Rare.Default).Clear; set { if (value != Clear) rare = (rare ?? Rare.Default) with { Clear = value }; } }
+    // What the reader made of this box for float layout: the anonymous row that holds a run of
+    // floats, or the empty table box of a clearfix, which only keeps margins apart.
+    public FloatRole Floats { get => (rare ?? Rare.Default).Floats; set { if (value != Floats) rare = (rare ?? Rare.Default) with { Floats = value }; } }
     // table-layout:fixed on a table: columns come from the table width, the col widths and the first row.
     public bool FixedTableLayout { get => (rare ?? Rare.Default).FixedTable; set => rare = (rare ?? Rare.Default) with { FixedTable = value }; }
     // display:table-row-group on a tfoot: its rows are laid out once instead of repeating per page fragment.
@@ -834,6 +840,11 @@ internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Righ
 }
 
 internal enum BoxDisplay { Block, Flex, Grid }
+internal enum BoxFloat : byte { None, Left, Right }
+internal enum BoxClear : byte { None, Left, Right, Both }
+// Row: the anonymous box around a run of floated siblings, laid out by FlexLayout as floats.
+// Barrier: an empty box that is not collapsed through (the blank display:table box of a clearfix).
+internal enum FloatRole : byte { None, Row, Barrier }
 // Main-axis distribution of a flex line or of grid columns. Normal (also stretch) packs flex items
 // at the main start and stretches auto grid tracks. Start and End are the writing-mode start and end
 // (the left or top edge, whatever the flex direction), FlexStart and FlexEnd the main start and end
