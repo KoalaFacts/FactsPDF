@@ -491,12 +491,14 @@ internal static partial class FlexLayout
         {
             var legend = ordered[0];
             ordered[1].X = line.X - bodyInset;
-            // Without auto margins the legend's text-align places its box: Chrome centres the border box in
-            // the fieldset's content box, or puts the margin box at its right edge.
-            if (!legend.AutoLeft && !legend.AutoRight && legend.Child is BlockNode { Style.Alignment: var alignment })
+            // Without auto margins a physical text-align (left, center, right; not start, end or -webkit-*) places the
+            // legend's box: Chrome moves it by half the room its border box leaves in the fieldset's content
+            // box, keeping its left margin, or puts its margin box at the right edge.
+            if (!legend.AutoLeft && !legend.AutoRight && legend.Child is BlockNode { Style: { Alignment: var alignment } style }
+                && (style.Direction & (TextDirection.PhysicalAlign | TextDirection.BlockAlign)) == TextDirection.PhysicalAlign)
             {
                 var box = legend.LayoutWidth + legend.Edges;
-                if (alignment == TextAlignment.Center) legend.X = line.X + (width - box) / 2 - legend.MarginLeft;
+                if (alignment == TextAlignment.Center) legend.X = line.X + (width - box) / 2;
                 else if (alignment == TextAlignment.Right) legend.X = line.X + width - legend.MarginRight - box - legend.MarginLeft;
             }
             innerMain = PlaceLegend(legend, ordered[1], mainGap);

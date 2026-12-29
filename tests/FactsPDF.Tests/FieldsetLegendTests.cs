@@ -103,6 +103,36 @@ public sealed class FieldsetLegendTests
     }
 
     [Test]
+    public void APhysicalTextAlignPlacesTheLegendAndTheOtherKeywordsLeaveItAtTheStart()
+    {
+        const double Start = 15 + 0.75 * 26, Width = 370 - 0.75 * 52;
+        PlacedText Title(string fieldset, string legend) => Run(Layout(
+            $"<fieldset style='{Box};{fieldset}'><legend style='{legend}'>Title</legend><div>content</div></fieldset>"), "Title");
+        var start = Title("", "");
+        // text-align inherits from the fieldset. The border box (the text and 2px padding on either side)
+        // is centred in the content box and then moved by the legend's left margin.
+        var centred = Title("text-align:center", "margin-left:30px");
+        Assert.That(centred.X, Is.EqualTo(Start + (Width - centred.Width - 3) / 2 + 22.5 + 1.5).Within(0.001));
+        var right = Title("", "text-align:right;margin-right:30px");
+        Assert.That(right.X, Is.EqualTo(Start + Width - 22.5 - right.Width - 1.5).Within(0.001));
+        foreach (var keyword in new[] { "left", "start", "end", "justify", "-webkit-center", "-webkit-right" })
+            Assert.That(Title("", $"text-align:{keyword}").X, Is.EqualTo(start.X).Within(0.001), keyword);
+        // An auto margin wins over text-align.
+        Assert.That(Title("text-align:center", "margin-left:auto").X, Is.EqualTo(Start + Width - start.Width - 1.5).Within(0.001));
+    }
+
+    [Test]
+    public void AsAFlexItemTheFieldsetGrowsLikeAnyOtherItem()
+    {
+        var page = Layout("<div style='display:flex'><fieldset style='flex:1;margin:0;border:4px solid #c00;padding:10px 20px'>"
+            + "<legend>Title</legend><div>content</div></fieldset><div style='flex:1'>side</div></div>");
+        // Both items grow from a base of nothing, the fieldset's being its 48px of padding and border:
+        // (370 - 36) / 2 + 36.
+        Assert.That(page.PaintBoxes.OrderBy(painted => painted.Order).First().Width, Is.EqualTo(203).Within(0.001));
+        Assert.That(Run(page, "side").X, Is.EqualTo(15 + 203).Within(0.001));
+    }
+
+    [Test]
     public void TheFirstLegendIsDrawnFirstAndASecondOneIsContent()
     {
         var page = Layout($"<fieldset style='{Box}'><div>before</div><legend>Title</legend><legend>Second</legend></fieldset>");
@@ -110,6 +140,16 @@ public sealed class FieldsetLegendTests
         Assert.That(Run(page, "before").Baseline, Is.GreaterThan(Run(page, "Second").Baseline));
         Assert.That(page.Clips, Has.Count.EqualTo(2));
     }
+
+    [Test]
+    public void AListItemWithTextBeforeTheFieldsetKeepsItsMarker()
+        => Assert.That(Layout("<ol><li>text<fieldset><legend>Title</legend><div>content</div></fieldset></li></ol>").Runs
+            .Any(run => run.Text.Contains("1.", StringComparison.Ordinal)), Is.True);
+
+    [Test]
+    public void AFieldsetWithALegendThatDoesNotFitTheRestOfThePageIsRefused()
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf("<div style='height:440pt'>filler</div>"
+            + "<fieldset><legend>Title</legend><div>one</div><div>two</div><div>three</div></fieldset>"))!.Code, Is.EqualTo("FPDF1302"));
 
     [Test]
     public void ALegendOutsideAFieldsetIsABlock()
@@ -120,6 +160,8 @@ public sealed class FieldsetLegendTests
     [TestCase("<fieldset style='overflow:hidden'><legend>L</legend></fieldset>")]
     [TestCase("<fieldset><legend style='float:left'>L</legend></fieldset>")]
     [TestCase("<table><tr><td><fieldset><legend>L</legend></fieldset></td></tr></table>")]
+    [TestCase("<ul><li><fieldset><legend>L</legend></fieldset></li></ul>")]
+    [TestCase("<ul><li><div style='display:flex'><div>text</div></div></li></ul>")]
     public void WhatChromeLaysOutAnotherWayIsRefused(string html)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1201"));
 }
