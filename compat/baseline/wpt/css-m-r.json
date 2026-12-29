@@ -2205,7 +2205,7 @@
     "wpt/css/css-multicol/multicol-list-item-001.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables."
     },
     "wpt/css/css-multicol/multicol-list-item-003.html": {
       "outcome": "refused",
@@ -2690,17 +2690,17 @@
     "wpt/css/css-multicol/multicol-span-all-button-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables."
     },
     "wpt/css/css-multicol/multicol-span-all-button-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables."
     },
     "wpt/css/css-multicol/multicol-span-all-button-003.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables."
     },
     "wpt/css/css-multicol/multicol-span-all-children-height-001.html": {
       "outcome": "refused",
@@ -2788,12 +2788,12 @@
     "wpt/css/css-multicol/multicol-span-all-list-item-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables."
     },
     "wpt/css/css-multicol/multicol-span-all-list-item-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels and body outside tables."
+      "message": "Multi-column layout (column-count, column-width, columns) is supported only on report panels, paragraphs and body outside tables."
     },
     "wpt/css/css-multicol/multicol-span-all-margin-001.xht": {
       "outcome": "differs"
