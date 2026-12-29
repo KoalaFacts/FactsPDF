@@ -3909,7 +3909,7 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_flex-natural.html": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox_flex-none-wrappable-content.html": {
       "outcome": "same"
@@ -4042,7 +4042,7 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox_margin-auto-overflow.html": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox_margin-auto.html": {
       "outcome": "same"

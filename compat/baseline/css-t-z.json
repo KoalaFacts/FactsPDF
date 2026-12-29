@@ -3325,13 +3325,13 @@
     "css.-webkit-border-bottom-left-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-bottom-left-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -3450,13 +3450,13 @@
     "css.-webkit-border-bottom-right-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-bottom-right-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -3579,14 +3579,14 @@
     "css.-webkit-border-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-radius/replaced__length-percentage-0-1-4-length-percentage-0-1-4": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-radius/table-cell__generic": {
@@ -3704,13 +3704,13 @@
     "css.-webkit-border-top-left-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-top-left-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -3829,13 +3829,13 @@
     "css.-webkit-border-top-right-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.-webkit-border-top-right-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
