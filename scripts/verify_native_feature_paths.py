@@ -635,26 +635,19 @@ def verify_native_patterned_borders(executable, output, work):
         width, height, _ = page
         assert b'nan' not in stream.lower(), 'Invalid native PDF border geometry'
         for line in stream.splitlines():
-            if line.startswith(b'q ') and line.endswith(b' l S Q'):
+            if line.startswith(b'q ') and line.endswith((b' f Q', b' S Q')) and b' l h W n ' in line and b' re ' in line:
                 parts = line.split()
-                if b'd' not in parts or b'RG' not in parts or b'w' not in parts:
-                    continue
-                assert b'1 J [0.001 3] 0 d' in line, ('Unexpected native dotted stroke pattern', line)
-                assert b' re W n ' in line, ('Patterned border lacks measured-box clipping', line)
-                values = [float(parts[index]) for index in
-                          (parts.index(b'm')-2, parts.index(b'm')-1,
-                           parts.index(b'l')-2, parts.index(b'l')-1)]
-                x1, y1, x2, y2 = values
-                assert all(0 <= x <= width for x in (x1, x2)) and all(0 <= y <= height for y in (y1, y2)), ('Off-page patterned border stroke', page_idx, values)
-                dotted += 1
-            elif line.startswith(b'q ') and line.endswith(b' f Q') and b' l h W n ' in line and b' re ' in line:
-                parts = line.split()
-                assert b'rg' in parts, ('Dashed border lacks fill color', line)
+                assert b'rg' in parts, ('Patterned border lacks fill color', line)
                 values = [float(parts[parts.index(op) - k]) for op in (b'm', b'l') for k in (2, 1)]
-                assert all(0 <= x <= width for x in values[::2]) and all(0 <= y <= height for y in values[1::2]), ('Off-page dashed border clip', page_idx, values)
-                dashed += 1
+                assert all(0 <= x <= width for x in values[::2]) and all(0 <= y <= height for y in values[1::2]), ('Off-page patterned border clip', page_idx, values)
+                if line.endswith(b' S Q'):
+                    # The dots between the two end ones are the dashes of one stroke.
+                    assert b' f ' in line and b' 1.5 w [1.5 1.5] 0 d ' in line, ('Unexpected native dotted pattern', line)
+                    dotted += 1
+                else:
+                    dashed += 1
     assert dashed >= count * 2, ('Lost paginated dashed vertical border sides', dashed, count)
-    assert dotted == 4, ('Expected four dotted summary border strokes', dotted)
+    assert dotted == 4, ('Expected four dotted summary border sides', dotted)
     for name, css, code in [('invalid-pattern', '2pt wavy red', 'FPDF1202')]:
         bad = output / f'patterned-border-{name}.html'
         dest = output / f'patterned-border-{name}.pdf'
@@ -829,7 +822,7 @@ def verify_native_report_outline(executable, output, work):
     assert re.findall(r'Service record (\d{2})', words) == [
         f'{i:02d}' for i in range(1, 45)], 'Native report records missing'
     paint = b'\n'.join(extract_vector_page_streams(actual.read_bytes(), pages))
-    assert paint.count(b'1 J [0.001 3] 0 d') >= pages, 'PDF lacks dotted outlines'
+    assert paint.count(b' 1.5 w [1.5 1.5] 0 d ') >= pages, 'PDF lacks dotted outlines'
     invalid = output / 'report-outlines-invalid.html'
     assert 'outline:2pt dotted #285d91' in authored
     invalid.write_text(authored.replace('outline:2pt dotted #285d91',
@@ -958,9 +951,10 @@ def verify_native_decoration_paint(executable, output, work):
     assert sum(word[0] == 'FINALCHECK' for word in words) == 1, 'Missing final painted note'
     streams = extract_vector_page_streams(pdf.read_bytes(), pages)
     paths = b'\n'.join(streams)
-    dotted = paths.count(b'1 J [0.001 ')
-    patterned = paths.count(b'] 0 d ')
-    dashed = patterned - dotted  # dotted markers share the trailing '] 0 d' operator
+    patterns = re.findall(rb'\[([\d.]+) ([\d.]+)\] 0 d ', paths)
+    patterned = len(patterns)
+    dotted = sum(mark == gap for mark, gap in patterns)  # square dots are as long as their gaps
+    dashed = patterned - dotted
     clipped = paths.count(b' re W n ')
     solid = paths.count(b' re f Q')
     assert dashed >= 20 and dotted >= 21 and solid >= 20, (

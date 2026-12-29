@@ -120,7 +120,7 @@ public sealed class PaintByteLimitLocationTests
 
     [TestCase("background-color:#eee", "PDF paint content exceeds MaxOutputBytes.")]
     [TestCase("border:1pt solid #000", "PDF paint content exceeds MaxOutputBytes.")]
-    [TestCase("border:1pt dotted #000", "PDF patterned border exceeds MaxOutputBytes.")]
+    [TestCase("border:1pt dotted #000", "PDF dotted border exceeds MaxOutputBytes.")]
     [TestCase("border:1pt dashed #000", "PDF dashed border exceeds MaxOutputBytes.")]
     [TestCase("background-color:#eee;border-radius:4pt", "PDF rounded background exceeds MaxOutputBytes.")]
     [TestCase("border:1pt solid #000;border-radius:4pt", "PDF rounded border exceeds MaxOutputBytes.")]

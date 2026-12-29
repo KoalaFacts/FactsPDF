@@ -2997,15 +2997,6 @@ internal sealed class CssStylesheets
                 BorderLeft = Inset(box.BorderLeft, CssProperty.BorderLeftStyle, CssProperty.BorderLeftColor)
             };
         }
-        // Double, groove, ridge, inset and outset sides are painted as mitred bands (BorderBands); a
-        // rounded box with them already failed above. A dotted side cannot join them.
-        if (BorderBands.HasBandedSide(box))
-        {
-            CheckBandedSide(box.BorderTop, CssProperty.BorderTopStyle, elementOffset);
-            CheckBandedSide(box.BorderRight, CssProperty.BorderRightStyle, elementOffset);
-            CheckBandedSide(box.BorderBottom, CssProperty.BorderBottomStyle, elementOffset);
-            CheckBandedSide(box.BorderLeft, CssProperty.BorderLeftStyle, elementOffset);
-        }
         // The HTML hidden attribute is the user-agent rule [hidden]{display:none}, below every author
         // declaration, so an author display:block still shows the element. Applied after the box cache
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
@@ -3014,15 +3005,6 @@ internal sealed class CssStylesheets
         return (style, box);
     }
 
-    // One side of a box with a banded side. Every side then paints as a mitred polygon; a dashed side
-    // is its dashes clipped to one (BorderBands), but the dots of a dotted side are not.
-    private void CheckBandedSide(BorderEdge edge, CssProperty styleProperty, int elementOffset)
-    {
-        if (edge.EffectiveWidth <= 0 || edge.Pattern != BorderPattern.Dotted) return;
-        throw new FactsPdfException("FPDF1201",
-            "A dotted border side cannot share a box with a double, groove, ridge, inset or outset side.",
-            winners[(int)styleProperty]?.Declaration.Offset ?? elementOffset);
-    }
     // The elements display:none removes (see Compute): everything with a box or inline content of its own
     // but html and body; table parts and svg content are none of these names.
     private static bool DisplayNoneHost(string subject) =>

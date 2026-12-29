@@ -246,7 +246,58 @@ public sealed class BorderBandTests
     public void InsetAndOutsetTakeAnyWidth()
         => Assert.That(Bands(Content(Box("border:2pt inset #000"))), Has.Length.EqualTo(4));
 
-    [TestCase("<div style='border:3px inset #000;border-top-style:dotted'></div>", "FPDF1201")]
+    // Chrome's square dots along a side, in pixels: a dot at each end, and between them dots two widths apart
+    // whose first gap depends on the length: the first dot's length, the start and number of the middle ones,
+    // the last dot's length.
+    [TestCase(1, 7, "1 2x2 1")]
+    [TestCase(1, 8, "2 3x2 1")]
+    [TestCase(2, 12, "2 3x2 2")]
+    [TestCase(2, 13, "2 3x2 2")]
+    [TestCase(2, 14, "2 4x2 2")]
+    [TestCase(2, 15, "2 5x2 2")]
+    [TestCase(3, 18, "4 7x1 4")]
+    [TestCase(3, 20, "3 5x2 3")]
+    [TestCase(3, 23, "3 7x2 3")]
+    [TestCase(2, 3, "2 0x0 0")]
+    public void ANarrowDottedSideHasChromesSquareDots(int width, int length, string dots)
+    {
+        var (first, last, start, count) = BorderBands.SquareDots(width * 0.75, length * 0.75);
+        Assert.That($"{first / 0.75:0.##} {start / 0.75:0.##}x{count} {last / 0.75:0.##}", Is.EqualTo(dots));
+    }
+
+    // 310px of 5px dots: 32 of them, 4.839px apart.
+    [TestCase(5, 310, 9.829, 305)]
+    [TestCase(4, 7, 0, 0)]
+    [TestCase(4, 8, 0, 4)]
+    [TestCase(4, 9, 4.99, 5)]
+    public void AWideDottedSideHasFittedRoundDots(int width, int length, double step, double span)
+    {
+        var dots = BorderBands.RoundDotSteps(width * 0.75, length * 0.75);
+        Assert.That(dots.Step / 0.75, Is.EqualTo(step).Within(0.001));
+        Assert.That(dots.Span / 0.75, Is.EqualTo(span).Within(0.001));
+    }
+
+    // Chrome 159, a 6px side: solid up to 24px, two shrunk dashes up to 30px.
+    [TestCase(24, 12, 6, 0)]
+    [TestCase(25, 10, 5, 2)]
+    [TestCase(28, 11.2, 5.6, 2)]
+    [TestCase(30, 12, 6, 2)]
+    public void AShortDashedSideShrinksItsDashes(int length, double dash, double gap, int count)
+    {
+        var dashes = BorderBands.Dashes(4.5, length * 0.75);
+        Assert.That(dashes.Dash / 0.75, Is.EqualTo(dash).Within(0.001));
+        Assert.That(dashes.Gap / 0.75, Is.EqualTo(gap).Within(0.001));
+        Assert.That(dashes.Count, Is.EqualTo(count));
+    }
+
+    [Test]
+    public void ADottedSideJoinsOtherStyles()
+    {
+        var content = Content(Box("border:6px double #000;border-top:3px dotted #000"));
+        Assert.That(Bands(content), Has.Length.EqualTo(6), "Two bands on each of the three double sides.");
+        Assert.That(content, Does.Contain("q 0 0 0 rg 20 220 m 280 220 l 275.5 217.75 l 24.5 217.75 l h W n 20 217.75 2.25 2.25 re "));
+    }
+
     [TestCase("<section style='outline:3px hidden #000'>A</section>", "FPDF1202")]
     [TestCase("<div style='border-style:wavy'></div>", "FPDF1202")]
     public void UnsupportedCombinationsFail(string html, string code)

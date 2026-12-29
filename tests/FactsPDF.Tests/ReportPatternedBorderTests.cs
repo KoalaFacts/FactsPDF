@@ -37,10 +37,11 @@ public sealed class ReportPatternedBorderTests
 
     private static (string X1, string Y1, string X2, string Y2) ClippedLine(string pdf)
     {
-        var line = pdf.Split('\n').Single(value => value.Contains(" re W n "));
+        var line = pdf.Split('\n').Single(value => value.EndsWith(" l S Q", StringComparison.Ordinal));
         var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var move = Array.IndexOf(parts, "m");
-        var draw = Array.IndexOf(parts, "l");
+        Assert.That(line, Does.Contain(" l h W n "), "The dots must be clipped to the measured border side.");
+        var move = Array.LastIndexOf(parts, "m");
+        var draw = Array.LastIndexOf(parts, "l");
         Assert.That(move, Is.GreaterThan(1), "Missing PDF move-to operator.");
         Assert.That(draw, Is.GreaterThan(move + 2), "Missing PDF line-to operator.");
         return (parts[move - 2], parts[move - 1], parts[draw - 2], parts[draw - 1]);
@@ -58,17 +59,18 @@ public sealed class ReportPatternedBorderTests
     }
 
     [Test]
-    public void DottedShorthandPaintsRealPdfStrokesWithIndependentColour()
+    public void DottedShorthandPaintsSquareDotsClippedToEachSide()
     {
         // 2pt snaps to 2px (1.5pt), as Chrome computes border widths.
         var html = "<section style='width:120pt;border:2pt dotted red;background:#e5f1f6;padding:5pt'>INVOICE 22</section>";
         var box = Layout(html)[0].PaintBoxes.Single();
-        Assert.That(box.CommandCount, Is.EqualTo(5), "One background and four stroke edges.");
+        Assert.That(box.CommandCount, Is.EqualTo(5), "One background and one path of dots per side.");
         Assert.That(box.Width, Is.EqualTo(133).Within(0.00001));
         var pdf = Encoding.ASCII.GetString(Pdf(html));
-        Assert.That(pdf, Does.Contain("1 0 0 RG"));
-        Assert.That(pdf, Does.Contain("1 J [0.001 3] 0 d"));
-        Assert.That(pdf.Split(" l S Q\n").Length - 1, Is.EqualTo(4));
+        Assert.That(pdf.Split(" l h W n ").Length - 1, Is.EqualTo(4));
+        Assert.That(pdf, Does.Contain("1 0 0 rg "));
+        Assert.That(pdf, Does.Contain(" 1.5 1.5 re "), "The dots at the corners.");
+        Assert.That(pdf, Does.Contain(" 1.5 w [1.5 1.5] 0 d "), "The dots between them.");
         Assert.That(pdf, Does.Contain("INVOICE").Or.Contain("Tm <"));
     }
 
@@ -136,7 +138,7 @@ public sealed class ReportPatternedBorderTests
         Assert.That(overridden.BoxStyle.BorderRight.Pattern, Is.EqualTo(BorderPattern.Solid));
         Assert.That(overridden.BoxStyle.BorderRight.EffectiveWidth,
             Is.EqualTo(2.25).Within(0.00001));
-        Assert.That(Encoding.ASCII.GetString(Pdf(html)), Does.Contain("[6.75 6.75] 0 d"),
+        Assert.That(Encoding.ASCII.GetString(Pdf(html)), Does.Contain(" 4.5 2.25 re "),
             "Inherited default-width dashed edges must actually paint in the PDF.");
     }
 
@@ -187,10 +189,7 @@ public sealed class ReportPatternedBorderTests
         Assert.That(box.Height, Is.EqualTo(length).Within(0.00001));
         Assert.That(box.CommandCount, Is.EqualTo(1));
         var pdf = Encoding.ASCII.GetString(Pdf(html));
-        Assert.That(pdf, Does.Contain("1 J [0.001 39] 0 d"));
-        Assert.That(pdf, Does.Contain(" re W n "),
-            "The short or square line and its caps must be clipped to the measured border slice.");
-        Assert.That(pdf, Does.Contain(" l S Q"), "A real noncollapsed stroke must be emitted.");
+        Assert.That(pdf, Does.Contain(" 19.5 w 1 J "), "A side under two dots long has one round dot.");
         var (x1, y1, x2, y2) = ClippedLine(pdf);
         Assert.That(x1, Is.EqualTo(x2), "The side stroke must stay vertical.");
         Assert.That(y1, Is.Not.EqualTo(y2),
@@ -218,9 +217,7 @@ public sealed class ReportPatternedBorderTests
         var box = Layout(html).Single().PaintBoxes.Single();
         Assert.That(box.Width, Is.EqualTo(1).Within(0.00001));
         var pdf = Encoding.ASCII.GetString(Pdf(html));
-        Assert.That(pdf, Does.Contain("1 J [0.001 39] 0 d"));
-        Assert.That(pdf, Does.Contain(" re W n "));
-        Assert.That(pdf, Does.Contain(" l S Q"));
+        Assert.That(pdf, Does.Contain(" 19.5 w 1 J "));
         var (x1, y1, x2, y2) = ClippedLine(pdf);
         Assert.That(x1, Is.Not.EqualTo(x2), "Short horizontal strokes must have real length.");
         Assert.That(y1, Is.EqualTo(y2), "The horizontal stroke must stay level.");
@@ -267,8 +264,7 @@ public sealed class ReportPatternedBorderTests
     [Test]
     public void UnsupportedStylesResourcesAndCommandLimitsRetainOriginalOutput()
     {
-        // A dotted side next to a banded one, and invalid style terms, still fail.
-        FailsAndRetains("<div style='border:3px ridge blue;border-top-style:dotted'>X</div>", "FPDF1201");
+        // Invalid style terms still fail.
         FailsAndRetains("<div style='border:2pt dashed dotted'>X</div>", "FPDF1202");
         FailsAndRetains("<div style='border:2pt dashed red'>X</div>", "FPDF1401",
             Page with { MaxDisplayCommands = 2 });

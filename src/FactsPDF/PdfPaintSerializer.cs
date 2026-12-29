@@ -4,8 +4,8 @@ namespace FactsPDF;
 
 /// <summary>
 /// Shared ASCII/Unicode PDF painter. Legacy solid borders are filled
-/// rectangles; bounded dashed/dotted borders are measured PDF strokes; a box with a double,
-/// groove, ridge, inset or outset side paints every side as mitred filled bands (BorderBands).
+/// rectangles; a box with a dashed, dotted, double, groove, ridge, inset or outset side paints every
+/// side between mitred corners (BorderBands).
 /// All boxes are painted before text.
 /// Coordinates are PDF points; layout's top-origin becomes PDF bottom-origin.
 /// </summary>
@@ -152,23 +152,36 @@ internal static class PdfPaintSerializer
             else
             {
                 // A single PDF stroked path is charged as one decoration command.
-                // Clip the dash marks/round caps inside the measured glyph advance:
-                // no extension into neighbouring cells or outside the PDF panel.
+                // The clip keeps the marks inside the text's own width.
                 if (run.Width < 0.001)
                     throw new FactsPdfException("FPDF1302", "Text decoration is too short to paint.", run.SourceOffset);
                 alpha.BeginPaint(output, c).AppendInvariant(c.R, Number).Append(' ').AppendInvariant(c.G, Number).Append(' ')
                     .AppendInvariant(c.B, Number).Append(" RG ").AppendInvariant(thickness, Number).Append(" w ");
+                // Chrome draws the line between whole pixels, both ends rounded down, with a border's dashes and
+                // dots; its square dots only lack the ones a border has at each end.
+                const double pixel = 0.75;
+                var left = Math.Floor(run.X / pixel + 1e-6) * pixel;
+                var length = Math.Max(pixel, Math.Floor((run.X + run.Width) / pixel + 1e-6) * pixel - left);
+                var (from, to) = (left, left + length);
                 if (run.Style.DecorationPattern == TextDecorationPattern.Dashed)
-                    output.Append('[').AppendInvariant(3 * thickness, Number).Append(' ')
-                        .AppendInvariant(3 * thickness, Number).Append("] 0 d ");
-                else if (run.Style.DecorationPattern == TextDecorationPattern.Dotted)
-                    output.Append("1 J [0.001 ").AppendInvariant(2 * thickness, Number).Append("] 0 d ");
+                {
+                    var (dash, gap, count) = BorderBands.Dashes(thickness, length);
+                    if (count > 0) AppendDash(output, dash, gap);
+                }
+                else if (!BorderBands.RoundDots(thickness))
+                    AppendDash(output, thickness, thickness);
                 else
-                    throw new InvalidOperationException("Unsupported text decoration stroke.");
-                output.AppendInvariant(run.X, Number).Append(' ').AppendInvariant(y, Number).Append(' ')
-                    .AppendInvariant(run.Width, Number).Append(' ').AppendInvariant(thickness, Number)
-                    .Append(" re W n ").AppendInvariant(run.X, Number).Append(' ').AppendInvariant(centre, Number)
-                    .Append(" m ").AppendInvariant(run.X + run.Width, Number).Append(' ').AppendInvariant(centre, Number)
+                {
+                    var (step, span) = BorderBands.RoundDotSteps(thickness, length);
+                    from += thickness / 2;
+                    to = from + Math.Max(span, 0.01);
+                    output.Append("1 J ");
+                    if (step > 0) AppendDash(output, 0.001, step - 0.001);
+                }
+                output.AppendInvariant(left, Number).Append(' ').AppendInvariant(y, Number).Append(' ')
+                    .AppendInvariant(length, Number).Append(' ').AppendInvariant(thickness, Number)
+                    .Append(" re W n ").AppendInvariant(from, Number).Append(' ').AppendInvariant(centre, Number)
+                    .Append(" m ").AppendInvariant(to, Number).Append(' ').AppendInvariant(centre, Number)
                     .Append(" l S Q\n");
             }
             if (output.Length > maxOutputBytes)
@@ -275,19 +288,19 @@ internal static class PdfPaintSerializer
             var bottom = box.BottomBorderHeight;
             var left = box.LeftBorderWidth;
             if (top > 0)
-                Border(output, s.BorderTop, box.TextColor, x, y, width, top,
-                    horizontal: true, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
+                SolidSide(output, s.BorderTop, box.TextColor, x, y, width, top,
+                    pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
             if (bottom > 0)
-                Border(output, s.BorderBottom, box.TextColor, x, y + height - bottom, width, bottom,
-                    horizontal: true, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
+                SolidSide(output, s.BorderBottom, box.TextColor, x, y + height - bottom, width, bottom,
+                    pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
             var middleTop = y + top;
             var middleHeight = Math.Max(0, height - top - bottom);
             if (left > 0)
-                Border(output, s.BorderLeft, box.TextColor, x, middleTop, left, middleHeight,
-                    horizontal: false, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
+                SolidSide(output, s.BorderLeft, box.TextColor, x, middleTop, left, middleHeight,
+                    pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
             if (right > 0)
-                Border(output, s.BorderRight, box.TextColor, x + width - right, middleTop, right, middleHeight,
-                    horizontal: false, pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
+                SolidSide(output, s.BorderRight, box.TextColor, x + width - right, middleTop, right, middleHeight,
+                    pageHeight, maxOutputBytes, box.SourceOffset, ref alpha);
             Mark(output, box, pageHeight, ref alpha);
         }
         if (hasOutlines)
@@ -493,9 +506,9 @@ internal static class PdfPaintSerializer
                 throw new FactsPdfException("FPDF1401", "PDF outline content exceeds MaxOutputBytes.", box.SourceOffset);
             return;
         }
-        // Chrome paints a dashed, double, groove, ridge, inset or outset outline as those borders of the
+        // Chrome paints a dashed, dotted, double, groove, ridge, inset or outset outline as those borders of the
         // outline box: the border box grown by the offset and the outline width.
-        if (edge.Pattern is not (BorderPattern.Solid or BorderPattern.Dotted))
+        if (edge.Pattern != BorderPattern.Solid)
         {
             var growX = offsetX + thickness;
             var growY = offsetY + thickness;
@@ -518,53 +531,31 @@ internal static class PdfPaintSerializer
         if (ink.IsInvisible) return;
         alpha.BeginPaint(output, ink).AppendInvariant(ink.R, Number).Append(' ').AppendInvariant(ink.G, Number).Append(' ')
             .AppendInvariant(ink.B, Number).Append(" RG ").AppendInvariant(thickness, Number).Append(" w ");
-        if (edge.Pattern == BorderPattern.Dotted)
-            output.Append("1 J [0.001 ").AppendInvariant(2 * thickness, Number).Append("] 0 d ");
-        else if (edge.Pattern != BorderPattern.Solid)
-            throw new InvalidOperationException("Invalid outline pattern.");
-        if (edge.Pattern == BorderPattern.Solid)
-        {
-            // A solid outline must be one joined path at each visible corner.
-            // Independent butt-capped edge subpaths leave an unpainted outer
-            // quadrant at thick corners. The default miter join closes it.
-            // Continuations have no imaginary top/bottom cap across pages.
-            output.Append("0 j ");
-            if (box.IsFirstFragment && box.IsLastFragment)
-                output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" m ")
-                    .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l h ");
-            else if (box.IsFirstFragment)
-                output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" m ")
-                    .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ");
-            else if (box.IsLastFragment)
-                output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
-                    .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ");
-            else
-                output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
-                    .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ");
-        }
+        // A solid outline must be one joined path at each visible corner.
+        // Independent butt-capped edge subpaths leave an unpainted outer
+        // quadrant at thick corners. The default miter join closes it.
+        // Continuations have no imaginary top/bottom cap across pages.
+        output.Append("0 j ");
+        if (box.IsFirstFragment && box.IsLastFragment)
+            output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" m ")
+                .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ")
+                .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ")
+                .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l h ");
+        else if (box.IsFirstFragment)
+            output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" m ")
+                .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ")
+                .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ")
+                .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ");
+        else if (box.IsLastFragment)
+            output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
+                .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ")
+                .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ")
+                .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ");
         else
-        {
-            // Dotted paths intentionally remain separate: their dash phase
-            // and rounded caps restart at each scoped report-panel edge.
             output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
                 .AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ")
                 .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
                 .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ");
-            if (box.IsFirstFragment)
-                output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yTop, Number).Append(" m ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yTop, Number).Append(" l ");
-            if (box.IsLastFragment)
-                output.AppendInvariant(xLeft, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" m ")
-                    .AppendInvariant(xRight, Number).Append(' ').AppendInvariant(yBottom, Number).Append(" l ");
-        }
         output.Append("S Q\n");
         if (output.Length > maxOutputBytes)
             throw new FactsPdfException("FPDF1401", "PDF outline content exceeds MaxOutputBytes.", box.SourceOffset);
@@ -591,59 +582,12 @@ internal static class PdfPaintSerializer
         return (left, top, right, bottom);
     }
 
-    // A stroked edge replaces exactly one solid-border rectangle in the
-    // display-command budget. Each stroke is independently enclosed in q/Q,
-    // so PDF dash state never leaks into later text, images or panel borders.
-    // Stroke centre lines are inset by half the visible width, including the
-    // round caps on dotted strokes. Top/bottom are omitted on middle fragments;
-    // side patterns restart on each retained page fragment (no CSS slice clone).
-    private static void Border(StringBuilder output, BorderEdge edge, Rgb textColor,
-        double x, double top, double width, double height, bool horizontal,
+    private static void SolidSide(StringBuilder output, BorderEdge edge, Rgb textColor,
+        double x, double top, double width, double height,
         double pageHeight, int maxOutputBytes, int sourceOffset, ref PdfAlphaStates alpha)
     {
-        if (width <= 0 || height <= 0 || edge.EffectiveWidth <= 0 || edge.Transparent) return;
-        var color = edge.Color ?? textColor;
-        if (color.IsInvisible) return;
-        if (edge.Pattern == BorderPattern.Solid)
-        {
-            Rect(output, color, x, top, width, height, pageHeight, maxOutputBytes, sourceOffset, ref alpha);
-            return;
-        }
-        var stroke = horizontal ? height : width;
-        // Reject genuinely sub-millipoint widths, but tolerate the roundoff
-        // introduced when page coordinates are subtracted for a 0.001pt edge.
-        // Both values serialize to the same visible 0.001pt PDF linewidth.
-        if (stroke < 0.001 - 1e-10)
-            throw new FactsPdfException("FPDF1302", "Patterned border is too thin to paint.", sourceOffset);
-        // Border strokes span the *full* measured edge and are clipped to the
-        // edge rectangle. An inset centreline can disappear after formatting rounds
-        // two nearby endpoints to the same PDF coordinate (even when the
-        // edge is longer than its thickness). Clipping also contains the
-        // round end caps of dotted strokes on every page fragment.
-        // The solid branch above deliberately retains its original PDF bytes.
-        var x1 = horizontal ? x : x + width / 2;
-        var x2 = horizontal ? x + width : x1;
-        var y1 = horizontal ? pageHeight - top - height / 2 : pageHeight - top;
-        var y2 = horizontal ? y1 : pageHeight - top - height;
-        if (!double.IsFinite(x1 + x2 + y1 + y2 + stroke))
-            throw new InvalidOperationException("Invalid patterned border geometry.");
-        alpha.BeginPaint(output, color).AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ')
-            .AppendInvariant(color.B, Number).Append(" RG ").AppendInvariant(stroke, Number).Append(" w ");
-        if (edge.Pattern == BorderPattern.Dashed)
-            output.Append('[').AppendInvariant(3 * stroke, Number).Append(' ').AppendInvariant(3 * stroke, Number).Append("] 0 d ");
-        else if (edge.Pattern == BorderPattern.Dotted)
-            output.Append("1 J [0.001 ").AppendInvariant(2 * stroke, Number).Append("] 0 d ");
-        else
-            throw new InvalidOperationException("Invalid patterned border kind.");
-        // One clip per stroke, inside the q/Q state pair. This prevents both
-        // dash fragments and round caps from painting outside the measured box.
-        output.AppendInvariant(x, Number).Append(' ').AppendInvariant(pageHeight - top - height, Number)
-            .Append(' ').AppendInvariant(width, Number).Append(' ').AppendInvariant(height, Number)
-            .Append(" re W n ");
-        output.AppendInvariant(x1, Number).Append(' ').AppendInvariant(y1, Number).Append(" m ")
-            .AppendInvariant(x2, Number).Append(' ').AppendInvariant(y2, Number).Append(" l S Q\n");
-        if (output.Length > maxOutputBytes)
-            throw new FactsPdfException("FPDF1401", "PDF patterned border exceeds MaxOutputBytes.", sourceOffset);
+        if (edge.EffectiveWidth <= 0 || edge.Transparent) return;
+        Rect(output, edge.Color ?? textColor, x, top, width, height, pageHeight, maxOutputBytes, sourceOffset, ref alpha);
     }
 
     private enum Side { Top, Right, Bottom, Left }
@@ -674,13 +618,16 @@ internal static class PdfPaintSerializer
         double thickness, double before, double after, double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha)
     {
         if (thickness <= 0 || edge.Transparent) return;
-        if (edge.Pattern == BorderPattern.Dotted)
-            throw new InvalidOperationException("A dotted side cannot share a box with mitred sides.");
         var color = BorderBands.BaseInk(edge, box.TextColor);
         if (color.IsInvisible) return;
         if (edge.Pattern == BorderPattern.Dashed)
         {
             DashedSide(output, box, side, thickness, before, after, color, pageHeight, maxOutputBytes, ref alpha);
+            return;
+        }
+        if (edge.Pattern == BorderPattern.Dotted)
+        {
+            DottedSide(output, box, side, thickness, before, after, color, pageHeight, maxOutputBytes, ref alpha);
             return;
         }
         var (outerEnd, innerStart) = BorderBands.Split(edge.Pattern, thickness, own: true);
@@ -713,6 +660,74 @@ internal static class PdfPaintSerializer
             Band(output, box, side, (0, thickness), (0, before), (0, after), ink, pageHeight, maxOutputBytes, ref alpha);
             return;
         }
+        ClipToSide(output, box, side, thickness, before, after, ink, pageHeight, ref alpha);
+        for (var i = 0; i < count; i++)
+        {
+            var start = i * (dash + gap);
+            AppendAlong(output, box, side, thickness, start, Math.Min(length, start + dash) - start, pageHeight);
+            if (output.Length > maxOutputBytes)
+                throw new FactsPdfException("FPDF1401", "PDF dashed border exceeds MaxOutputBytes.", box.SourceOffset);
+        }
+        output.Append("f Q\n");
+    }
+
+    // A dotted side as Chrome prints it (BorderBands), along the side's whole outer length and clipped to its
+    // mitred polygon: up to 3px square dots, the end ones filled and the others the dashes of one stroke; wider
+    // ones round, the round caps of one stroke's empty dashes.
+    private static void DottedSide(StringBuilder output, PaintedBox box, Side side, double thickness,
+        double before, double after, Rgb ink, double pageHeight, int maxOutputBytes, ref PdfAlphaStates alpha)
+    {
+        var horizontal = side is Side.Top or Side.Bottom;
+        var length = horizontal ? box.Width : box.Height;
+        ClipToSide(output, box, side, thickness, before, after, ink, pageHeight, ref alpha);
+        if (BorderBands.RoundDots(thickness))
+        {
+            var (step, span) = BorderBands.RoundDotSteps(thickness, length);
+            // Its two ends stay apart once rounded, or some viewers paint nothing.
+            Line(output, thickness / 2, thickness / 2 + Math.Max(span, 0.01), round: true, step > 0 ? 0.001 : 0, step - 0.001);
+        }
+        else
+        {
+            var (first, last, start, count) = BorderBands.SquareDots(thickness, length);
+            AppendAlong(output, box, side, thickness, 0, first, pageHeight);
+            if (last > 0) AppendAlong(output, box, side, thickness, length - last, last, pageHeight);
+            output.Append(count > 0 ? "f " : "f");
+            if (count > 0) Line(output, start, start + (2 * count - 1) * thickness, round: false, thickness, thickness);
+        }
+        output.Append(" Q\n");
+        if (output.Length > maxOutputBytes)
+            throw new FactsPdfException("FPDF1401", "PDF dotted border exceeds MaxOutputBytes.", box.SourceOffset);
+
+        // Strokes the middle of the side between two distances along it.
+        void Line(StringBuilder output, double from, double to, bool round, double dash, double gap)
+        {
+            output.AppendInvariant(ink.R, Number).Append(' ').AppendInvariant(ink.G, Number).Append(' ').AppendInvariant(ink.B, Number)
+                .Append(" RG ").AppendInvariant(thickness, Number).Append(round ? " w 1 J " : " w ");
+            if (dash > 0) AppendDash(output, dash, gap);
+            var upper = pageHeight - box.Top;
+            var across = side switch
+            {
+                Side.Top => upper - thickness / 2,
+                Side.Bottom => upper - box.Height + thickness / 2,
+                Side.Left => box.X + thickness / 2,
+                _ => box.X + box.Width - thickness / 2
+            };
+            Point(from).Append(" m ");
+            Point(to).Append(" l S");
+
+            StringBuilder Point(double along) => horizontal
+                ? output.AppendInvariant(box.X + along, Number).Append(' ').AppendInvariant(across, Number)
+                : output.AppendInvariant(across, Number).Append(' ').AppendInvariant(upper - along, Number);
+        }
+    }
+
+    private static void AppendDash(StringBuilder output, double dash, double gap)
+        => output.Append('[').AppendInvariant(dash, Number).Append(' ').AppendInvariant(gap, "0.#####").Append("] 0 d ");
+
+    // Opens a graphics state with the ink as its fill colour, clipped to a side's mitred polygon.
+    private static void ClipToSide(StringBuilder output, PaintedBox box, Side side, double thickness,
+        double before, double after, Rgb ink, double pageHeight, ref PdfAlphaStates alpha)
+    {
         var (x0, y0, x1, y1, x2, y2, x3, y3) = Quad(box, side, (0, thickness), (0, before), (0, after), pageHeight);
         alpha.BeginPaint(output, ink).AppendInvariant(ink.R, Number).Append(' ').AppendInvariant(ink.G, Number).Append(' ')
             .AppendInvariant(ink.B, Number).Append(" rg ")
@@ -720,20 +735,17 @@ internal static class PdfPaintSerializer
             .AppendInvariant(x1, Number).Append(' ').AppendInvariant(y1, Number).Append(" l ")
             .AppendInvariant(x2, Number).Append(' ').AppendInvariant(y2, Number).Append(" l ")
             .AppendInvariant(x3, Number).Append(' ').AppendInvariant(y3, Number).Append(" l h W n ");
+    }
+
+    // A rectangle as thick as a side, from start along it, counted from its left or top end.
+    private static void AppendAlong(StringBuilder output, PaintedBox box, Side side, double thickness,
+        double start, double length, double pageHeight)
+    {
         var upper = pageHeight - box.Top;
-        var lower = upper - box.Height;
-        for (var i = 0; i < count; i++)
-        {
-            var start = i * (dash + gap);
-            var end = Math.Min(length, start + dash);
-            if (horizontal)
-                AppendRect(output, box.X + start, side == Side.Top ? upper - thickness : lower, end - start, thickness);
-            else
-                AppendRect(output, side == Side.Left ? box.X : box.X + box.Width - thickness, upper - end, thickness, end - start);
-            if (output.Length > maxOutputBytes)
-                throw new FactsPdfException("FPDF1401", "PDF dashed border exceeds MaxOutputBytes.", box.SourceOffset);
-        }
-        output.Append("f Q\n");
+        if (side is Side.Top or Side.Bottom)
+            AppendRect(output, box.X + start, side == Side.Top ? upper - thickness : upper - box.Height, length, thickness);
+        else
+            AppendRect(output, side == Side.Left ? box.X : box.X + box.Width - thickness, upper - start - length, thickness, length);
     }
 
     // One band of a side, from depth.From to depth.To measured inwards from the outer edge; its ends

@@ -1258,8 +1258,11 @@ Normal declaration order, specificity, `!important` and CSS-wide
 ```
 
 On supported paragraph/heading and inline text runs, the selected ink and
-pattern paint an actual PDF path at a font-proportional height, clipped to
-the **real measured glyph width**. Wrapped lines and subsequent pages paint
+pattern paint an actual PDF path at a font-proportional height, as wide as the
+**real measured glyph width**. Dashed and dotted lines run between whole pixels
+with the dashes and dots of a [border side](#double-groove-ridge-inset-and-outset-borders)
+of the same thickness, except that dots up to 3px are plain squares one width
+apart. Wrapped lines and subsequent pages paint
 their own runs, including explicit TrueType faces. Existing solid
 underline/strike-through output remains byte-identical by default.
 
@@ -1305,10 +1308,8 @@ Border widths remain the existing nonnegative, bounded absolute values and
 thin/medium/thick; colours use the existing RGB (with alpha) and `currentcolor`
 rules. There is no new element applicability, font synthesis or layout mode.
 
-A nonzero dashed edge paints Chrome's fitted dashes
-([dashed sides](#double-groove-ridge-inset-and-outset-borders)). A dotted edge uses
-round caps and a zero-approaching on segment with an off gap of twice the
-width, creating visible circular marks. Each stroke is contained in the
+A nonzero dashed or dotted edge paints Chrome's dashes or dots
+([dashed and dotted sides](#double-groove-ridge-inset-and-outset-borders)). Each side is contained in the
 existing border rectangle, charged as one display command, and enclosed
 in PDF `q/Q` graphics state. Fill backgrounds and legacy solid rectangles
 are unchanged. Patterned edges consume the *same* measured geometry as solid
@@ -1381,14 +1382,18 @@ A `dashed` side is dashes along its whole outer length, clipped to its mitred po
 three widths long with a gap of two widths below 3px, two widths with a gap of one width from 3px,
 and the gap is stretched or shrunk to the nearer of the two dash counts that start and end the side
 with a dash (Blink's `SelectBestDashGap`; Chrome 158 prints a 3px dashed 206px side as 23 dashes with
-3.09px gaps). A side shorter than two dashes and a gap is solid. Each dashed side is one display
+3.09px gaps). A side shorter than two dashes and a gap shrinks all three to fit, and one no longer than
+two dashes is solid. Each dashed side is one display
 command; a dashed border never fails for being thin or short.
+
+A `dotted` side also runs along its whole outer length, clipped to its mitred polygon, and may share a
+box with any other style. Up to 3px it is square dots two widths apart with a dot at each end; the first
+gap depends on the length in whole pixels, and an end dot can be a pixel longer (measured for every
+length from 1px to 49px). Wider sides have round dots, the gap fitted like a dash's. A dotted `outline`
+prints the same way.
 
 Still failing:
 
-- a `dotted` side in the same box as a `double`, `groove`, `ridge`, `inset` or `outset` side fails
-  `FPDF1201`; `dotted` sides keep their round-capped strokes, which differ from Chrome's square dots
-  below 4px;
 - in a `border-collapse:collapse` table they fail `FPDF1201`.
 
 Pinned by `BorderBandTests.cs`, `ChromeBorderGeometryTests.cs` and `ReportPatternedBorderTests.cs`;

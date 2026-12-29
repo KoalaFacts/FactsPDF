@@ -89,7 +89,7 @@ public sealed class TextDecorationPaintTests
     }
 
     [TestCase("dashed", "] 0 d ")]
-    [TestCase("dotted", "1 J [0.001 ")]
+    [TestCase("dotted", "] 0 d ")]
     public void PatternedTextRuleUsesClippedPdfStrokeAndNotAFakeTextRun(string stroke, string marker)
     {
         var html = "<p style='font-size:10pt;text-decoration:overline " +
@@ -104,6 +104,23 @@ public sealed class TextDecorationPaintTests
         Assert.That(data, Does.Contain("<41424344> Tj ET"));
         Assert.That(run.Width, Is.EqualTo(24).Within(0.000001));
         Assert.That(Pdf(html), Is.Not.EqualTo(Pdf("<p>ABCD</p>")));
+    }
+
+    // Measured in Chrome 159: an underline 28px long.
+    [TestCase("dotted", 1, "[0.75 0.75] 0 d ")]
+    [TestCase("dotted", 3, "[2.25 2.25] 0 d ")]
+    [TestCase("dotted", 4, "1 J [0.001 ")]
+    [TestCase("dashed", 1, "[2.25 1.5] 0 d ")]
+    [TestCase("dashed", 2, "[4.5 3.75] 0 d ")]
+    [TestCase("dashed", 3, "[4.5 1] 0 d ")]
+    [TestCase("dashed", 6, "[8.4 4.2] 0 d ")]
+    public void PatternedLinesHaveTheDashesAndDotsOfABorder(string style, int thickness, string pattern)
+    {
+        // Seven Courier letters of 3pt from x = 26.25pt, which is 35px.
+        var pdf = Encoding.Latin1.GetString(Pdf("<p style='margin:0;font-size:5pt;text-decoration:underline " + style
+            + " #ff0000;text-decoration-thickness:" + thickness + "px'>AAAAAAA</p>", Page with { Margin = 20.25 }));
+        Assert.That(pdf, Does.Contain(pattern));
+        Assert.That(pdf, Does.Contain(" 26.25 "));
     }
 
     [Test]
