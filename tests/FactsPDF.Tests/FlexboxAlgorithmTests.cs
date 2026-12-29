@@ -69,6 +69,20 @@ public sealed class FlexboxAlgorithmTests
         Assert.That(Run(pages, "C").Baseline, Is.EqualTo(FirstBaseline - 28.8).Within(1e-9));
     }
 
+    // Chrome rounds a percentage down to 1/64 px before it breaks lines: at 301px, 16.666667% is
+    // 3210 units and the row of a half and three sixths (19262 of 19264 units) stays whole, although
+    // the percentages add up to more than 100%. 16.67% is 3211 units and the last item wraps.
+    [TestCase("16.666667%", false)]
+    [TestCase("16.67%", true)]
+    public void PercentageItemsFitALineByChromesLayoutUnits(string sixth, bool wraps)
+    {
+        var item = $"style='flex:0 0 {sixth};max-width:{sixth}'";
+        var pages = Layout("<div style='display:flex;flex-wrap:wrap;width:301px'><div style='flex:0 0 50%;max-width:50%'>A</div>" +
+            $"<div {item}>B</div><div {item}>C</div><div {item}>D</div></div>");
+        Assert.That(Run(pages, "C").Baseline, Is.EqualTo(FirstBaseline).Within(1e-9));
+        Assert.That(Run(pages, "D").Baseline, Is.EqualTo(wraps ? FirstBaseline - 14.4 : FirstBaseline).Within(1e-9));
+    }
+
     [Test]
     public void NowrapShrinksTheSameItemsIntoOneLine()
     {

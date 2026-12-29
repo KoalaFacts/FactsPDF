@@ -138,6 +138,9 @@ internal static partial class FlexLayout
     // Breaks items (in order-modified document order) into flex lines: an item starts a new line
     // when its outer hypothetical main size and the gap no longer fit; a line always takes at
     // least one item. A single-line container has one line.
+    // Chrome holds a size in 1/64 px and rounds a percentage down to one, so 50% and three times
+    // 16.666667% fit one line, although they add up to more than 100%. A size from a percentage is
+    // taken that way here (seen in Chrome at thirteen container widths); others are left exact.
     private static List<List<Item>> CollectLines(List<Item> items, bool multiLine, double size, double gap)
     {
         var lines = new List<List<Item>>(multiLine ? 4 : 1);
@@ -151,6 +154,8 @@ internal static partial class FlexLayout
         foreach (var item in items)
         {
             var outer = item.Hypothetical + item.MainExtra;
+            if (item.Box.Flex.Basis is { IsPercent: true } || item.Box.Width is { IsPercent: true } || item.Box.MaxWidth is { IsPercent: true })
+                outer = Math.Min(outer, Math.Floor(outer / 0.75 * 64 + 1e-6) / 64 * 0.75);
             if (current is null || used + gap + outer > size + Epsilon)
             {
                 current = [];
@@ -686,9 +691,11 @@ internal static partial class FlexLayout
         var clipCount = 0;
         var whole = true;
         var charged = 0;
+        var boxStarts = new int[items.Count + 1];
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
+            boxStarts[i] = boxes.Count;
             cancellation.ThrowIfCancellationRequested();
             whole &= item.Unsplittable;
             var top = item.LineTop + item.CrossOffset;
@@ -725,6 +732,7 @@ internal static partial class FlexLayout
                     boxes.Add(box with { X = box.X + item.X, Top = box.Top + top, Clip = box.Clip > 0 ? box.Clip + clipBase : 0 });
             }
         }
+        boxStarts[items.Count] = boxes.Count;
         List<ClipRegion>? clips = null;
         if (clipCount > 0)
         {
@@ -732,6 +740,7 @@ internal static partial class FlexLayout
             for (var c = 0; c < clipCount; c++) clips.Add(null!);
         }
         var content = DocumentOrder(items);
+        List<ItemInk>? inks = null;
         for (var i = 0; i < content.Count; i++)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -757,20 +766,171 @@ internal static partial class FlexLayout
                     images.Add(image with { X = image.X + dx, Top = image.Top + top });
                 foreach (var disc in page.Discs)
                     discs.Add(disc with { X = disc.X + dx, Y = disc.Y - output.PageHeight - top });
+                var itemIndex = ReferenceEquals(content, items) ? i : items.IndexOf(item);
                 if (page.Clips.Count > 0)
                 {
-                    var itemIndex = ReferenceEquals(content, items) ? i : items.IndexOf(item);
                     var clipBase = clipBases![itemIndex];
                     for (var c = 0; c < page.Clips.Count; c++)
                         clips![clipBase + c] = ShiftClip(page.Clips[c], dx, top, clampTop: false,
                             runBase, discBase, imageBase, clipBase);
                 }
+                if (boxes.Count > boxStarts[itemIndex + 1] - boxStarts[itemIndex])
+                    (inks ??= []).Add(new(itemIndex, item.SourceOffset, ContentInk(page, dx, top, output.PageHeight)));
             }
         }
+        if (inks is not null) CheckCovered(inks, boxes, boxStarts, cancellation);
+        CheckBoxesApart(items, boxes, boxStarts, cancellation);
         return new(height, runs, boxes, images, discs, keepWhole ?? whole, Charged: charged, Clips: clips)
         {
             FirstBaseline = baseline is null ? double.NaN : baseline.LineTop + baseline.CrossOffset + baseline.Baseline
         };
+    }
+
+    // What one item draws after the boxes: the rectangles of its text, markers and images, cut by the
+    // item's own clips, in the container's top-down coordinates.
+    private readonly record struct InkRect(double Left, double Top, double Right, double Bottom)
+    {
+        internal bool IsEmpty => Left >= Right || Top >= Bottom;
+        // Edges that only touch do not overlap.
+        internal bool Meets(double left, double top, double right, double bottom) =>
+            left < right && top < bottom && Left < right - 0.01 && left < Right - 0.01 && Top < bottom - 0.01 && top < Bottom - 0.01;
+    }
+
+    private sealed record ItemInk(int Item, int SourceOffset, List<InkRect> Rects)
+    {
+        internal InkRect Bounds { get; } = Rects.Count == 0 ? default : new(Rects.Min(r => r.Left), Rects.Min(r => r.Top),
+            Rects.Max(r => r.Right), Rects.Max(r => r.Bottom));
+    }
+
+    // A run's glyphs reach from 0.8em above to 0.25em below its baseline, as the positioned-box check takes them.
+    private static List<InkRect> ContentInk(LayoutPage page, double dx, double top, double pageHeight)
+    {
+        var rects = new List<InkRect>();
+        for (var r = 0; r < page.Runs.Count; r++)
+        {
+            var run = page.Runs[r];
+            if (run.Width <= 0 || run.Style.Decoration == TextDecoration.None && string.IsNullOrWhiteSpace(run.Text)) continue;
+            var baseline = pageHeight - run.Baseline + top;
+            Add(run.X + dx, baseline - 0.8 * run.Style.FontSize, run.X + dx + run.Width, baseline + 0.25 * run.Style.FontSize, 0, r);
+        }
+        for (var d = 0; d < page.Discs.Count; d++)
+        {
+            var disc = page.Discs[d];
+            var y = pageHeight - disc.Y + top;
+            Add(disc.X + dx - disc.Radius, y - disc.Radius, disc.X + dx + 2 * disc.Radius, y + disc.Radius, 1, d);
+        }
+        for (var m = 0; m < page.Images.Count; m++)
+        {
+            var image = page.Images[m];
+            Add(image.X + dx, image.Top + top, image.X + dx + image.Width, image.Top + top + image.Height, 2, m);
+        }
+        return rects;
+
+        // kind: 0 run, 1 marker, 2 image; index: its place in the item's own lists, which its clips name.
+        void Add(double left, double upper, double right, double lower, int kind, int index)
+        {
+            foreach (var clip in page.Clips)
+            {
+                var (start, end) = kind switch
+                {
+                    0 => (clip.RunStart, clip.RunEnd), 1 => (clip.DiscStart, clip.DiscEnd), _ => (clip.ImageStart, clip.ImageEnd)
+                };
+                if (index < start || index >= end) continue;
+                if (clip.ClipX) { left = Math.Max(left, clip.X + dx); right = Math.Min(right, clip.X + dx + clip.Width); }
+                if (clip.ClipY) { upper = Math.Max(upper, clip.Top + top); lower = Math.Min(lower, clip.Top + top + clip.Height); }
+            }
+            var rect = new InkRect(left, upper, right, lower);
+            if (!rect.IsEmpty) rects.Add(rect);
+        }
+    }
+
+    // Chrome paints a flex item, a grid item and a float whole, one after the other, so the background
+    // and borders of one cover what another lets overflow onto them (the later one in the usual order;
+    // in a reversed container Chrome was seen to cover the later item's text with the earlier item's
+    // background). A FactsPDF page paints every box first and text, markers and images after, which
+    // would leave that overflow on top. Content of one item that reaches the paint of another is refused.
+    private static void CheckCovered(List<ItemInk> inks, List<PaintedBox> boxes, int[] boxStarts, CancellationToken cancellation)
+    {
+        foreach (var ink in inks)
+        {
+            if (ink.Rects.Count == 0) continue;
+            cancellation.ThrowIfCancellationRequested();
+            var bounds = ink.Bounds;
+            for (var b = 0; b < boxes.Count; b++)
+            {
+                // The item's own boxes lie under its content in Chrome too.
+                if (b == boxStarts[ink.Item] && boxStarts[ink.Item + 1] > b) { b = boxStarts[ink.Item + 1] - 1; continue; }
+                var box = boxes[b];
+                // A box inside a clip is cut to its own item.
+                if (box.Width <= 0 || box.Height <= 0 || box.Clip > 0 || !bounds.Meets(box.X, box.Top, box.X + box.Width, box.Top + box.Height)
+                    || box.CommandCount == 0) continue;
+                cancellation.ThrowIfCancellationRequested();
+                var fill = box.Style.BackgroundColor.HasValue || PdfGradients.Count(box.Style) > 0;
+                foreach (var rect in ink.Rects)
+                {
+                    if (fill ? !rect.Meets(box.X, box.Top, box.X + box.Width, box.Top + box.Height)
+                        : !(rect.Meets(box.X, box.Top, box.X + box.Width, box.Top + box.TopBorderHeight)
+                            || rect.Meets(box.X, box.Top + box.Height - box.BottomBorderHeight, box.X + box.Width, box.Top + box.Height)
+                            || rect.Meets(box.X, box.Top, box.X + box.LeftBorderWidth, box.Top + box.Height)
+                            || rect.Meets(box.X + box.Width - box.RightBorderWidth, box.Top, box.X + box.Width, box.Top + box.Height)))
+                        continue;
+                    throw new FactsPdfException("FPDF1201",
+                        "Content of a flex item, grid item or float that overflows onto the background or border of another one is not supported: Chrome paints each of them whole, so the other one covers the overflow. Give the content room, or clip it with overflow:hidden.",
+                        ink.SourceOffset);
+                }
+            }
+        }
+    }
+
+    // The same for what the items paint as boxes. Where a background or border of one item lies on one
+    // of another, the order Chrome paints them in is not always the order of the items: a relatively
+    // positioned box inside an item paints above every item, and a reversed container was seen to
+    // paint in the other direction. Boxes of different items that overlap are refused.
+    private static void CheckBoxesApart(List<Item> items, List<PaintedBox> boxes, int[] boxStarts, CancellationToken cancellation)
+    {
+        if (boxes.Count < 2) return;
+        var bounds = new InkRect[items.Count];
+        var painted = 0;
+        for (var i = 0; i < items.Count; i++)
+        {
+            double left = double.PositiveInfinity, top = double.PositiveInfinity, right = double.NegativeInfinity, bottom = double.NegativeInfinity;
+            for (var b = boxStarts[i]; b < boxStarts[i + 1]; b++)
+            {
+                var box = boxes[b];
+                if (box.Width <= 0 || box.Height <= 0 || box.Clip > 0 || box.CommandCount == 0) continue;
+                left = Math.Min(left, box.X); top = Math.Min(top, box.Top);
+                right = Math.Max(right, box.X + box.Width); bottom = Math.Max(bottom, box.Top + box.Height);
+            }
+            bounds[i] = new(left, top, right, bottom);
+            if (!bounds[i].IsEmpty) painted++;
+        }
+        if (painted < 2) return;
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (bounds[i].IsEmpty) continue;
+            cancellation.ThrowIfCancellationRequested();
+            for (var j = i + 1; j < items.Count; j++)
+            {
+                if (bounds[j].IsEmpty || !bounds[i].Meets(bounds[j].Left, bounds[j].Top, bounds[j].Right, bounds[j].Bottom)) continue;
+                for (var a = boxStarts[i]; a < boxStarts[i + 1]; a++)
+                {
+                    var first = boxes[a];
+                    if (first.Width <= 0 || first.Height <= 0 || first.Clip > 0 || first.CommandCount == 0) continue;
+                    var rect = new InkRect(first.X, first.Top, first.X + first.Width, first.Top + first.Height);
+                    if (!rect.Meets(bounds[j].Left, bounds[j].Top, bounds[j].Right, bounds[j].Bottom)) continue;
+                    cancellation.ThrowIfCancellationRequested();
+                    for (var b = boxStarts[j]; b < boxStarts[j + 1]; b++)
+                    {
+                        var second = boxes[b];
+                        if (second.Width <= 0 || second.Height <= 0 || second.Clip > 0 || second.CommandCount == 0
+                            || !rect.Meets(second.X, second.Top, second.X + second.Width, second.Top + second.Height)) continue;
+                        throw new FactsPdfException("FPDF1201",
+                            "A background or border of one flex item, grid item or float that lies on one of another is not supported: the order Chrome paints them in depends on positioning and on the direction of the container. Give the boxes room, or clip the overflow with overflow:hidden.",
+                            items[i].SourceOffset);
+                    }
+                }
+            }
+        }
     }
 
     // The item that gives a flex container its first baseline (CSS Flexible Box Layout 1 section 8.5):
