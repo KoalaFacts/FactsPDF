@@ -689,7 +689,7 @@ internal static class TextLines
             lineStartSafe = true;
             reader = new GlyphReader(paragraph, options, resolved, containingWidth, cancellation);
             hasRightToLeft = false;
-            foreach (var run in paragraph.Runs) hasRightToLeft |= Bidi.MayHoldRightToLeft(run.Text);
+            for (var r = 0; r < paragraph.Runs.Count && !hasRightToLeft; r++) hasRightToLeft = Bidi.MayHoldRightToLeft(paragraph.Runs[r].Text);
             var style = paragraph.Style;
             analyzer.Reset(style.LineBreak,
                 style.KeepAll ? WordBreakMode.KeepAll : style.BreakAll ? WordBreakMode.BreakAll : WordBreakMode.Normal);

@@ -190,16 +190,19 @@ internal struct ShapingChunker
     private bool hasKey;
     private ShapingScript script;
     private bool scriptKnown;
+    // The last answer of FollowingScript and where its scan stopped: it holds for every range that ends before there.
+    private ShapingScript following;
+    private int followingEnd;
     [ThreadStatic] private static ShapeSlot[]? slots;
 
     /// <summary>Glyphs before this index are shaped and final.</summary>
     internal readonly int Shaped => shaped;
 
     /// <summary>Moves the indices after the list dropped its first <paramref name="removed"/> glyphs.</summary>
-    internal void Rebase(int removed) { shaped -= removed; scan -= removed; }
+    internal void Rebase(int removed) { shaped -= removed; scan -= removed; followingEnd -= removed; }
 
     /// <summary>Shapes again from <paramref name="at"/>, whose glyphs were reset to their natural form, keeping the script context.</summary>
-    internal void Restart(int at) { shaped = scan = at; hasKey = false; }
+    internal void Restart(int at) { shaped = scan = at; hasKey = false; followingEnd = 0; }
 
     private static Role RoleOf(in TextLines.Glyph glyph)
     {
@@ -274,7 +277,7 @@ internal struct ShapingChunker
     }
 
     // Shapes glyphs [shaped, end): one font, style and script.
-    private readonly void Flush(List<TextLines.Glyph> glyphs, int end)
+    private void Flush(List<TextLines.Glyph> glyphs, int end)
     {
         var first = -1;
         for (var k = shaped; k < end; k++)
@@ -326,11 +329,17 @@ internal struct ShapingChunker
     }
 
     // The first letter's script after a range that has none, up to where shaping stops.
-    private static ShapingScript FollowingScript(List<TextLines.Glyph> glyphs, int from)
+    private ShapingScript FollowingScript(List<TextLines.Glyph> glyphs, int from)
     {
-        for (var i = from; i < glyphs.Count && RoleOf(glyphs[i]) != Role.Boundary; i++)
-            if (RoleOf(glyphs[i]) == Role.Shapable && ShapingScripts.Of(glyphs[i].Scalar) is var script and not ShapingScript.Common) return script;
-        return ShapingScript.Common;
+        if (from <= followingEnd) return following;
+        following = ShapingScript.Common;
+        for (followingEnd = from; followingEnd < glyphs.Count && RoleOf(glyphs[followingEnd]) != Role.Boundary; followingEnd++)
+            if (RoleOf(glyphs[followingEnd]) == Role.Shapable && ShapingScripts.Of(glyphs[followingEnd].Scalar) is var script and not ShapingScript.Common)
+            {
+                following = script;
+                break;
+            }
+        return following;
     }
 
     // The positional form of an Arabic letter, from the letters it joins. Chrome joins letters across a change of

@@ -114,6 +114,17 @@ public sealed class RightToLeftTextTests
     public void WhatIsNotImplementedFails(string body) =>
         Assert.That(Assert.Throws<FactsPdfException>(() => Runs(body))!.Code, Is.EqualTo("FPDF1305"));
 
+    // Numbers and signs that change direction at every step, with no letter to give them a script: each step must
+    // not read the rest of the paragraph again. Quadratic work takes minutes here; the limit is far above linear work.
+    [Test, CancelAfter(30_000)]
+    public void ManyChangesOfDirectionStayLinear(CancellationToken cancellation)
+    {
+        var text = string.Concat(Enumerable.Repeat("\u0663.. ", 60_000));
+        var laidOut = Task.Run(() => TextLines.ShapeText(text, Style, 0, Options(), []), cancellation);
+        Assert.That(laidOut.Wait(20_000, cancellation), Is.True);
+        Assert.That(laidOut.Result.Select(glyph => glyph.Level).Distinct().Order(), Is.EqualTo(new byte[] { 0, 1, 2 }));
+    }
+
     [Test]
     public void ArabicNeedsAFontThatJoinsIt()
     {

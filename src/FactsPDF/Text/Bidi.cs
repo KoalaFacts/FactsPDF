@@ -22,8 +22,13 @@ internal static class Bidi
     internal static bool IsRightToLeft(int scalar) => scalar >= 0x0590 && BidiData.Of(scalar) is BidiClass.R or BidiClass.AL;
 
     /// <summary>Whether text may hold a right-to-left letter: a quick test that never misses one.</summary>
-    internal static bool MayHoldRightToLeft(ReadOnlySpan<char> text) =>
-        text.ContainsAnyInRange('\u0590', '\u08FF') || text.ContainsAnyInRange('\uFB1D', '\uFDFF') || text.ContainsAnyInRange('\uFE70', '\uFEFC');
+    internal static bool MayHoldRightToLeft(ReadOnlySpan<char> text)
+    {
+        // A plain loop: the generic range searches box their bounds until the runtime has optimised them.
+        foreach (var character in text)
+            if (character >= '\u0590' && character is <= '\u08FF' or >= '\uFB1D' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFC') return true;
+        return false;
+    }
 
     /// <summary>Whether the text of one placed run is written right to left: a run has one direction, which its letters show.</summary>
     internal static bool IsRightToLeft(string text)
