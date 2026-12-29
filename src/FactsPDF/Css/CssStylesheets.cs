@@ -1932,6 +1932,7 @@ internal sealed class CssStylesheets
             {
                 var relativeNoOpHost = subject == "div" && !parentBox.HasItems;
                 CheckUnpositioned(declaration, subject, relativeNoOpHost);
+                if (declaration.Property == CssProperty.Position && declaration.Value == "relative") IgnoredRelative = true;
                 if (relativeNoOpHost)
                 {
                     var slot = declaration.Property - CssProperty.Position;
@@ -2259,7 +2260,9 @@ internal sealed class CssStylesheets
             // A negative horizontal margin widens a block in block flow past its containing block
             // (BlockLayout.ResolveMargins). Elsewhere the box is placed by rules that do not read it.
             if (declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight) && declaration.Value.StartsWith('-') && declaration.Value.AsSpan().IndexOfAnyInRange('1', '9') >= 0
-                && !(ReportPanel(subject) && pseudoName is null && !parentBox.HasItems))
+                && !(ReportPanel(subject) && pseudoName is null && !parentBox.HasItems)
+                // The reader accepts it on an absolutely positioned table only.
+                && !(subject == "table" && OutOfFlowHost(subject, path)))
                 throw new FactsPdfException("FPDF1201",
                     $"A negative {declaration.Name} is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item.", declaration.Offset);
             if (subject == "col" && declaration.Property is not (CssProperty.Width or CssProperty.BoxSizing))
@@ -3238,10 +3241,27 @@ internal sealed class CssStylesheets
     // and tables (the boxes the block flow paints and clips) and body. A pseudo-element's generated box
     // is not one of them.
     private static bool PositionHost(string subject, IReadOnlyList<CssElement> path, CssPseudoElement pseudo) =>
-        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path)
+        pseudo == CssPseudoElement.None && (subject == "body" || ClipHost(subject, path) || OutOfFlowHost(subject, path)
             // Inline boxes support relative top/bottom shifts (Workiva uses them for footnote markers).
             || (HtmlDocumentReader.InlineTag(subject) || subject == "font")
                 && !AnyElement(path, e => e.Name is "ol" or "ul" or "menu" or "li"));
+
+    /// <summary>A list or table outside lists and tables: it can be absolute, but no other position moves it, so the
+    /// reader drops the offsets of one that stays in the flow.</summary>
+    internal static bool OutOfFlowHost(string subject, IReadOnlyList<CssElement> path)
+    {
+        if (subject is not ("table" or "ul" or "ol" or "menu")) return false;
+        for (var i = 0; i < path.Count - 1; i++)
+            if (path[i].Name is "ol" or "ul" or "menu" or "li" or "table") return false;
+        return true;
+    }
+
+    /// <summary>Whether position:relative was accepted on an element whose box is laid out as static, which an
+    /// absolutely positioned descendant would still refer to.</summary>
+    internal bool IgnoredRelative { get; private set; }
+
+    /// <summary>Whether margin-top or margin-bottom of the element last computed is auto, which a box in the flow reads as zero.</summary>
+    internal bool LastMarginAuto(CssProperty margin) => winners[(int)margin]?.Declaration.Value == "auto";
 
     // position, an offset or z-index on a box that is never relatively positioned. Such a box is static
     // (relative fails below), and on a static box the offsets move nothing and z-index orders nothing

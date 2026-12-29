@@ -1555,7 +1555,7 @@ accepted and lay out as `none`, since `float` accepts only `none`. A positioned 
 would overlap other content in an order the one-layer PDF page cannot reproduce, a negative
 `z-index` over painted content, a nonzero offset on a box that spans pages or leaves the page
 area, a percentage `top`/`bottom` and `relative` on other elements fail `FPDF1201`;
-`absolute`, `fixed` and `sticky` still fail `FPDF1202`. Floats are not laid out yet. Contract:
+`sticky` still fails `FPDF1202`. Floats are not laid out yet. Contract:
 [Relative positioning](css-stylesheets.md#relative-positioning); tests:
 [RelativePositioningTests](../tests/FactsPDF.Tests/RelativePositioningTests.cs).
 
@@ -2641,6 +2641,16 @@ not centred by the element around the table. `align="middle"` is `center`. On he
 `align="left"` and `align="right"` on a table make it a float and still fail `FPDF1103`.
 
 Evidence: `LegacyAlignTests.cs`; 16 authored cases rasterised beside Chrome 159.
+
+## Absolutely positioned boxes
+
+`position:absolute` and `position:fixed` place blocks, lists and tables in the padding box of the nearest positioned or
+transformed ancestor, or in the page area, as Chrome does. Before, both failed. The box is measured and laid out as a
+fragment in `src/FactsPDF/AbsoluteLayout.cs` once its containing block is closed, and painted after the page's flow in
+`z-index` order. What cannot be painted in Chrome's order or place fails; the
+[contract](css-stylesheets.md#absolute-and-fixed-positioning) lists those cases.
+
+Evidence: `AbsolutePositionTests.cs`; 46 authored cases rasterised beside Chrome 159.
 
 ## Right-to-left paragraphs, blocks and tables
 

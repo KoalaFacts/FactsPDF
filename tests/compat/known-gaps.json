@@ -408,7 +408,7 @@
   "css.position/position-abs": {
     "outcome": "refused",
     "code": "FPDF1202",
-    "reason": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative."
+    "reason": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
   },
   "css.quotes/lang-de": {
     "outcome": "refused",

@@ -496,6 +496,8 @@ internal sealed class LayoutPage
     private static readonly List<EffectRegion> NoEffects = [];
     public List<EffectRegion> Effects => effects ?? NoEffects;
     internal List<EffectRegion> WritableEffects => effects ??= [];
+    /// <summary>The regions of absolutely positioned boxes, in the order they were placed; set once the page is complete.</summary>
+    internal EffectRegion[]? AbsoluteRegions { get; set; }
 
     /// <summary>Puts a box under everything else on the page (the canvas), keeping the effect regions' box ranges.</summary>
     internal void InsertBackdrop(PaintedBox box)
@@ -529,6 +531,8 @@ internal sealed record EffectRegion(byte Alpha, PdfMatrix? Transform, int Order,
     /// content, not after all of it, so nothing later may overlap them (TextLayout.CheckItemsLast).</summary>
     internal bool HoldsItems { get; init; }
     internal bool IsEffect => Alpha < 255 || Transform is not null;
+    /// <summary>The absolutely positioned box the region holds, painted above all the in-flow content.</summary>
+    internal AbsoluteBox? Absolute { get; init; }
 
     internal EffectRegion ShiftBoxes(int by) => this with { BoxStart = BoxStart + by, BoxEnd = BoxEnd + by, Parent = Parent };
 }
@@ -810,13 +814,12 @@ internal sealed record BoxStyle
     // counter-reset, counter-increment and counter-set; not inherited.
     public CounterOps Counters { get => (rare ?? Rare.Default).Counters; set => rare = (rare ?? Rare.Default) with { Counters = value }; }
     // position, the box offsets (top, right, bottom, left; null is auto) and z-index (null is auto);
-    // none is inherited. Only position:static and relative are computed: absolute, fixed and sticky
-    // fail when parsed.
-    private BoxOffsets Offsets { get => (rare ?? Rare.Default).Offsets; set => rare = (rare ?? Rare.Default) with { Offsets = value }; }
+    // none is inherited. position:sticky fails when parsed.
+    internal BoxOffsets Offsets { get => (rare ?? Rare.Default).Offsets; set => rare = (rare ?? Rare.Default) with { Offsets = value }; }
     public bool RelativePosition { get => Offsets.Relative; set => Offsets = Offsets with { Relative = value }; }
-    // position:absolute is computed so the reader can drop an empty, non-painting out-of-flow box;
-    // any painted or non-empty absolute box fails FPDF1202.
-    public bool AbsolutePosition { get => Offsets.Absolute; set => Offsets = Offsets with { Absolute = value }; }
+    // position:absolute or fixed: the reader takes the box out of the flow (AbsoluteBox).
+    public bool AbsolutePosition { get => Offsets.Absolute; set { if (value != Offsets.Absolute) Offsets = Offsets with { Absolute = value }; } }
+    public bool FixedPosition { get => Offsets.Fixed; set { if (value != Offsets.Fixed) Offsets = Offsets with { Fixed = value }; } }
     public CssLength? InsetTop { get => Offsets.Top; set => Offsets = Offsets with { Top = value }; }
     public CssLength? InsetRight { get => Offsets.Right; set => Offsets = Offsets with { Right = value }; }
     public CssLength? InsetBottom { get => Offsets.Bottom; set => Offsets = Offsets with { Bottom = value }; }
@@ -853,8 +856,9 @@ internal sealed record BoxStyle
     public bool HasPaint => HasLayoutPaint || Outline.EffectiveWidth > 0 || Effects.Shadows is not null || ControlMark != ControlMark.None;
 }
 
-// The computed position (static or relative), box offsets and z-index of one box (see BoxStyle).
-internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Right, CssLength? Bottom, CssLength? Left, int? ZIndex, bool Absolute = false)
+// The computed position, box offsets and z-index of one box (see BoxStyle). Fixed is set together with Absolute.
+internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Right, CssLength? Bottom, CssLength? Left, int? ZIndex,
+    bool Absolute = false, bool Fixed = false)
 {
     internal static readonly BoxOffsets Initial = new(false, null, null, null, null, null);
 }
@@ -959,6 +963,16 @@ internal sealed record ColumnRows(BlockNode Container, double VerticalEdges) : B
 /// </summary>
 internal sealed record ControlNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset, double InlineBaseline)
     : BlockNode(Name, Style, BoxStyle, SourceOffset);
+
+/// <summary>
+/// A block that positioned boxes inside it refer to (position:relative, absolute or a transform), with the
+/// absolutely positioned boxes placed in it. A type of its own keeps every other block node at 64 bytes.
+/// </summary>
+internal sealed record ContainingBlock(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset)
+    : BlockNode(Name, Style, BoxStyle, SourceOffset)
+{
+    internal List<AbsoluteBox>? Absolutes { get; set; }
+}
 
 internal record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList
 {
@@ -1146,6 +1160,8 @@ internal sealed class DocumentRoot
     /// <summary>The page area (width, height in points) the media queries were evaluated against when
     /// one read it; layout must print on a page that leaves the same area.</summary>
     internal (double Width, double Height)? MediaPageArea { get; set; }
+    /// <summary>The absolutely positioned boxes of the document, or null when it has none.</summary>
+    internal AbsoluteBoxes? Absolutes { get; set; }
     /// <summary>The targets of in-document links (href="#name"), or null when no link names one.</summary>
     internal LinkTargets? LinkTargets { get; set; }
     /// <summary>The html element's computed text style, which the page context inherits; null without an html element.</summary>
