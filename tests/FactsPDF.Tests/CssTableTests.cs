@@ -125,10 +125,14 @@ public sealed class CssTableTests
     [TestCase("<div class='t' style='float:left'><div class='c'>a</div></div>", "FPDF1201")]
     [TestCase("<div class='t'><div class='c' style='max-width:50px'>a</div></div>", "FPDF1201")]
     [TestCase("<div class='t'><div class='c' style='position:relative;top:5px'>a</div></div>", "FPDF1201")]
-    [TestCase("<table><tr><td><div class='t'><div class='c'>a</div></div></td></tr></table>", "FPDF1201")]
     [TestCase("<div style='position:relative'><div class='t'><div class='c'><div style='position:absolute;top:0'>a</div></div></div></div>", "FPDF1202")]
     public void WhatIsNotLaidOutLikeChromeIsRefused(string html, string code)
         => Assert.That(Code(html), Is.EqualTo(code));
+
+    [Test]
+    public void DirectlyInATableCellItIsTheCellsBlockContent()
+        => Assert.That(Geometry("<table style='width:100%'><tr><td><div class='t b'><div class='c p'>a</div></div>after</td><td>x</td></tr></table>"),
+            Is.EqualTo(Geometry("<table style='width:100%'><tr><td><div><div class='t b'><div class='c p'>a</div></div></div>after</td><td>x</td></tr></table>")));
 
     [Test]
     public void TablesOfBothKindsNestToTheSameDepth()

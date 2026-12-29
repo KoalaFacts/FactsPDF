@@ -886,10 +886,11 @@ internal static class HtmlDocumentReader
                 if (closing.Box is { BoxStyle.Flex.TablePart: not TablePart.None } part)
                 {
                     var parentPart = stack.Count > 1 && stack[^2].Box is { } holder ? holder.BoxStyle.Flex.TablePart : TablePart.None;
-                    if (closing.Outer is not null || closing.FlexItem || table?.Cell is not null && cellBlocks == 1
+                    var inCell = table?.Cell is not null && cellBlocks == 1;
+                    if (closing.Outer is not null || closing.FlexItem || inCell && part.BoxStyle.Flex.TablePart != TablePart.Table
                         || !ReferenceEquals(children[^1], part))
                         throw new FactsPdfException("FPDF1201",
-                            "display:table, table-row and table-cell are supported on report panels in block flow, not on a flex or grid item, an inline box, a positioned box or directly in a table cell (put it in a div).", part.SourceOffset);
+                            "display:table, table-row and table-cell are supported on report panels in block flow, not on a flex or grid item, an inline box or a positioned box.", part.SourceOffset);
                     // The innermost table closes first, so a nesting past the limit is refused before any is built.
                     if (part.BoxStyle.Flex.TablePart == TablePart.Table)
                         CheckTableDepth(CssTableDepth(stack) + (table is null ? 0 : 1 + (outerTables?.Count ?? 0)), part.SourceOffset);
@@ -897,7 +898,20 @@ internal static class HtmlDocumentReader
                     else if (parentPart != TablePart.Table && !(parentPart == TablePart.Row && part.BoxStyle.Flex.TablePart == TablePart.Cell))
                         throw new FactsPdfException("FPDF1201",
                             "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported.", part.SourceOffset);
-                    if (part.BoxStyle.Flex.TablePart == TablePart.Table) closing = closing with { Box = null };
+                    if (part.BoxStyle.Flex.TablePart == TablePart.Table)
+                    {
+                        // Directly in a td or th the table is the cell's block content, in an anonymous block.
+                        BlockNode? cellBlock = null;
+                        if (inCell)
+                        {
+                            cellBlock = new BlockNode("div", part.Style, BoxStyle.Initial, part.SourceOffset);
+                            cellBlock.Add(children[^1]);
+                            children[^1] = cellBlock;
+                        }
+                        // The frame opened as a block of the cell and no longer closes as one.
+                        else if (table?.Cell is not null) cellBlocks--;
+                        closing = closing with { Box = cellBlock };
+                    }
                 }
                 // The outermost block (a list, panel, heading ...) of a cell becomes one content of the cell instead of a child of
                 // the block that holds the table. An atomic inline box is in its paragraph instead.
@@ -2051,6 +2065,8 @@ internal static class HtmlDocumentReader
                 }
                 else if (name == "details" && attribute == "open") detailsOpen = true;
                 else if (ElementAttribute(source, attribute, token.Offset)) { }
+                // size belongs to input, select, hr and font; on any other element it is a name without a meaning.
+                else if (attribute == "size" && name is not ("input" or "select" or "hr" or "font" or "basefont")) { }
                 // A custom attribute (one neither HTML nor SVG defines) and the global attributes that only affect
                 // interaction, editing or accessibility print nothing; they are kept for attribute selectors.
                 else if (HtmlAttributeNames.Ignored(attribute)) { }
