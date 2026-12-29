@@ -333,6 +333,9 @@ internal sealed class FontLayout
 
     private int GlyphClass(ushort glyph) => glyphClassDef == 0 ? 0 : ClassOf(Gdef, glyphClassDef, glyph);
 
+    /// <summary>Whether the font classes a glyph as a mark (GDEF).</summary>
+    internal bool IsMark(ushort glyph) => GlyphClass(glyph) == 3;
+
     // Whether a lookup's flags make it step over a glyph: tails and default-ignorables always, and the
     // GDEF base, ligature and mark classes the flags name.
     private bool Skipped(ReadOnlySpan<ShapeSlot> slots, int k, ushort flag)

@@ -2617,14 +2617,15 @@ print inside left-to-right paragraphs as Chrome prints them. Before, any such le
 - **PDF output:** a right-to-left run is written from its last glyph, as Chrome writes it; each glyph's ToUnicode entry
   is the letters it shows, a ligature's in reading order.
 - **Refusals (`FPDF1305`):** `dir="rtl"` and `direction:rtl` still fail as before. Also refused: vowel marks and other
-  combining marks; U+200D beside an Arabic letter; a style, font or box edge that changes inside a joined word; an inline box with an edge between
+  combining marks, and a letter the font itself classes as a mark (U+0674 in Arial, Times New Roman and Tahoma); U+200D beside an Arabic letter; a style, font or box edge that changes inside a joined word; an inline box with an edge between
   right-to-left words, and an inline image or inline-block between them; `letter-spacing`, `text-emphasis`,
   `text-overflow:ellipsis` and soft hyphens on such text; a line break inside a joined word; mirrored characters other than ( ) [ ] { } < > « » ‹ › ≤ ≥;
   a font without the joining features or layout tables; and what the font asks for beyond
   [the shaping below](#kerning-and-default-ligatures).
 
 Evidence: `RightToLeftTextTests.cs`; every letter alone, first, in the middle and last in its word, numbers, dates,
-brackets, wrapped and justified lines compared with Chrome 159.
+brackets, wrapped and justified lines compared with Chrome 159 in DejaVu Sans, Arial, Times New Roman and Tahoma. Segoe UI
+positions some letters with a lookup FactsPDF does not implement, so text with them fails.
 
 ## Kerning and default ligatures
 

@@ -84,7 +84,7 @@ public sealed class RightToLeftTextTests
     public void StyledWordsChangePlacesAndKeepTheirStyle()
     {
         var runs = Runs("<p>\u05D0 <span style='color:red'>\u05D1</span> b</p>");
-        Assert.That(runs.Select(run => run.Text.Trim()), Is.EqualTo(new[] { "\u05D1", "\u05D0", "b" }));
+        Assert.That(runs.Select(run => run.Text.Trim()).Where(text => text.Length > 0), Is.EqualTo(new[] { "\u05D1", "\u05D0", "b" }));
         Assert.That(runs[0].Style.Color, Is.EqualTo(new Rgb(255, 0, 0)));
     }
 
@@ -113,6 +113,28 @@ public sealed class RightToLeftTextTests
     [TestCase("<p>\u0628\u064E</p>")]
     public void WhatIsNotImplementedFails(string body) =>
         Assert.That(Assert.Throws<FactsPdfException>(() => Runs(body))!.Code, Is.EqualTo("FPDF1305"));
+
+    // The space after a right-to-left word is shaped with that word, so Latin kerning does not pull the next word to it.
+    [TestCase("a b", -200)]
+    [TestCase("\u05D0 b", 0)]
+    [TestCase("\u0627 b", 0)]
+    public void ASpaceAfterARightToLeftWordDoesNotKern(string text, int kerning)
+    {
+        var width = text.Sum(c => Advance(c)) + kerning;
+        Assert.That(Runs($"<p>{text}</p>").Sum(run => run.Width), Is.EqualTo(width * 12 / KerningFontFixture.UnitsPerEm).Within(1e-3));
+
+        static double Advance(char c) => TextShaping.ShapeRun(Arabic, Style, c.ToString()).Single().Width1000 * KerningFontFixture.UnitsPerEm / 1000;
+    }
+
+    // Chrome gives such a letter no width and hangs it on the letter before it.
+    [Test]
+    public void ALetterTheFontClassesAsAMarkFails()
+    {
+        var font = PdfFont.FromBytes(KerningFontFixture.CreateArabic(mark: '\u0627'));
+        var error = Assert.Throws<FactsPdfException>(() => TableLayoutTests.Layout($"<p>{Beh}{Alef}</p>", Options(font)));
+        Assert.That(error!.Code, Is.EqualTo("FPDF1305"));
+        Assert.That(error.Message, Does.Contain("U+0627 is a combining mark"));
+    }
 
     // Numbers and signs that change direction at every step, with no letter to give them a script: each step must
     // not read the rest of the paragraph again. Quadratic work takes minutes here; the limit is far above linear work.

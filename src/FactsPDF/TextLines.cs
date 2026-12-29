@@ -26,13 +26,15 @@ internal static class TextLines
     internal readonly record struct Glyph(int Scalar, TextStyle Style, PdfFont? Font, double Width1000, int SourceOffset = -1,
         GlyphKind Kind = GlyphKind.Text, ushort GlyphId = 0, float Kern1000 = 0, byte Shaping = 0)
     {
-        internal const byte TailMark = 1, BreakMark = 2, LevelMask = 12;
+        internal const byte TailMark = 1, BreakMark = 2, LevelMask = 12, ScriptMark = 16;
         private const int LevelShift = 2;
         /// <summary>The bidi embedding level (Bidi.ResolveLevels): odd for right-to-left text.</summary>
         internal byte Level => (byte)((Shaping & LevelMask) >> LevelShift);
         internal Glyph AtLevel(byte level) => this with { Shaping = (byte)(Shaping & ~LevelMask | level << LevelShift) };
         internal bool LigatureTail => (Shaping & TailMark) != 0;
         internal bool ShapeBreak => (Shaping & BreakMark) != 0;
+        /// <summary>The script changes here from or to a right-to-left one: the space before kerns with no letter after it.</summary>
+        internal bool ScriptBreak => (Shaping & ScriptMark) != 0;
         internal bool IsAtom => Kind == GlyphKind.Atom;
         internal bool IsBoxEdge => Kind >= GlyphKind.BoxStart;
         internal bool IsFixedWidth => Kind != GlyphKind.Text;
@@ -307,7 +309,7 @@ internal static class TextLines
     // Whether a glyph continues the run `first` begins: one style, font, direction and structure element.
     private static bool SharesRun(in Glyph first, in Glyph glyph, DocumentStructure? structure) =>
         glyph.Kind == GlyphKind.Text && TextStyle.PaintsAlike(glyph.Style, first.Style)
-        && ReferenceEquals(glyph.Font, first.Font) && glyph.Level == first.Level && glyph.Scalar != 9
+        && ReferenceEquals(glyph.Font, first.Font) && glyph.Level == first.Level && !glyph.ScriptBreak && glyph.Scalar != 9
         && glyph.Scalar != WordBreakOpportunity && glyph.Scalar != ZeroWidthNonJoiner
         // A glyph inserted after shaping (a soft hyphen's hyphen, an ellipsis) starts a run of its own, so no
         // kerning or ligature forms across it; a font without layout tables needs no boundary (same bytes as

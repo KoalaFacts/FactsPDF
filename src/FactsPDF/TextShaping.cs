@@ -16,6 +16,8 @@ internal static class ShapingScripts
     /// <summary>The OpenType script tag HarfBuzz selects first for a script (Common text uses DFLT).</summary>
     internal static uint Tag(ShapingScript script) => Tags[(int)script];
 
+    internal static bool IsRightToLeft(ShapingScript script) => script is ShapingScript.Arabic or ShapingScript.Hebrew;
+
     /// <summary>
     /// The Unicode Script property of a scalar in the simple subset (TextLines.CheckSimpleScalar): letters of
     /// the scripts above, Common for digits, punctuation, symbols and spaces (they take the script of the text
@@ -259,6 +261,9 @@ internal struct ShapingChunker
                 {
                     Flush(glyphs, i);
                     shaped = i;
+                    // The run painted here has to be shaped apart from the space before it as well.
+                    if (ShapingScripts.IsRightToLeft(script) || ShapingScripts.IsRightToLeft(glyphScript))
+                        glyphs[i] = glyph with { Shaping = (byte)(glyph.Shaping | TextLines.Glyph.ScriptMark) };
                 }
                 script = glyphScript; scriptKnown = true;
             }
@@ -304,6 +309,9 @@ internal struct ShapingChunker
                 slot.Glyph = font.GlyphFor(rightToLeft ? Bidi.Mirror(glyph.Scalar) : glyph.Scalar);
                 if (slot.Glyph == 0 && glyph.Font!.GlyphFor(glyph.Scalar) != 0)
                     throw new FactsPdfException("FPDF1504", $"Font {font.PostScriptName} has no glyph for U+{Bidi.Mirror(glyph.Scalar):X4}, the mirror image of U+{glyph.Scalar:X4} that right-to-left text draws.", glyph.SourceOffset);
+                // HarfBuzz gives such a glyph no advance and hangs it on the letter before it (U+0674 in Times New Roman).
+                if (glyph.Scalar >= 0x0590 && glyph.Level > 0 && layout.IsMark(slot.Glyph))
+                    throw new FactsPdfException("FPDF1305", $"U+{glyph.Scalar:X4} is a combining mark in font {font.PostScriptName}, which needs mark positioning.", glyph.SourceOffset);
                 if (Bidi.Joining(glyph.Scalar) != JoiningType.None) slot.Form = FormOf(glyphs, shaped + k, shaped, end, plan);
                 slot.Advance1000 = slot.Glyph == 0 ? 0 : font.Width1000(slot.Glyph);
             }
@@ -323,7 +331,7 @@ internal struct ShapingChunker
                 GlyphId = slot.Glyph,
                 Width1000 = slot.Advance1000,
                 Kern1000 = (float)slot.Kern1000,
-                Shaping = (byte)((glyph.Shaping & (TextLines.Glyph.BreakMark | TextLines.Glyph.LevelMask)) | ((slot.Flags & ShapeSlot.Tail) != 0 ? TextLines.Glyph.TailMark : 0)),
+                Shaping = (byte)((glyph.Shaping & (TextLines.Glyph.BreakMark | TextLines.Glyph.LevelMask | TextLines.Glyph.ScriptMark)) | ((slot.Flags & ShapeSlot.Tail) != 0 ? TextLines.Glyph.TailMark : 0)),
             };
         }
     }
