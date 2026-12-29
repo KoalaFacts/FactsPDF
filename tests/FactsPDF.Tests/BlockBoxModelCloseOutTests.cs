@@ -181,6 +181,29 @@ public sealed class BlockBoxModelCloseOutTests
             Is.EqualTo(natural).Within(0.001), "h-pct-html-only: body's height is auto");
     }
 
+    // Compared with Chrome on 12 pages: a width on html that is the page area's own changes nothing.
+    [TestCase("html{width:100%}")]
+    [TestCase("html{width:210mm}")]
+    [TestCase("@media print{html,body{width:210mm;height:297mm}}")]
+    [TestCase("html{width:794px}")]
+    public void AWidthOnHtmlThatIsThePageAreasChangesNothing(string css)
+    {
+        var a4 = new PdfOptions { PageWidth = 210 * 72 / 25.4, PageHeight = 297 * 72 / 25.4, Margin = 0 };
+        const string body = "<div style='border:2px solid #333'>box</div><p style='text-align:right'>right</p>";
+        var plain = Layout(body, a4)[0];
+        var sized = Layout("<style>" + css + "</style>" + body, a4)[0];
+        Assert.That(sized.Runs.Select(run => (run.X, run.Baseline)), Is.EqualTo(plain.Runs.Select(run => (run.X, run.Baseline))));
+        Assert.That(sized.PaintBoxes.Select(box => (box.X, box.Width)), Is.EqualTo(plain.PaintBoxes.Select(box => (box.X, box.Width))));
+    }
+
+    [TestCase("html{width:793px}")]
+    [TestCase("html{width:150mm}")]
+    [TestCase("html{width:250mm}")]
+    [TestCase("html{width:50%}")]
+    public void AnyOtherWidthOnHtmlIsRefused(string css)
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf("<style>" + css + "</style><p>x</p>",
+            new PdfOptions { PageWidth = 210 * 72 / 25.4, PageHeight = 297 * 72 / 25.4, Margin = 0 }))!.Code, Is.EqualTo("FPDF1201"));
+
     [Test]
     public void HtmlAndBodyAtFullHeightMakeThePageAreaTheBasis()
     {
