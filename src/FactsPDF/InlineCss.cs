@@ -18,17 +18,17 @@ internal static class InlineCss
         return style;
     }
 
-    // Applies one already-separated declaration exactly as Apply(style, name + ":" + value, ...)
-    // would, without building, splitting and re-slicing that string. Trim and ToLowerInvariant
-    // return the same instance when nothing changes, so the usual lower-case, trimmed
-    // stylesheet value costs no allocation here.
+    // Applies one already-separated declaration as Apply(style, name + ":" + value, ...) would,
+    // without building, splitting and re-slicing that string. The value keeps its outer spaces,
+    // which in a parsed value can only be escaped ones (color:\20 red is not red). ToLowerInvariant
+    // returns the same instance when nothing changes, so the usual lower-case value costs no allocation.
     public static TextStyle Apply(TextStyle style, string name, string value, bool paragraph, bool inline, int offset)
     {
         // A ';' in either part, or a ':' in the name, splits differently in the joined form.
         if (name.Contains(';') || value.Contains(';') || name.Contains(':'))
             return Apply(style, name + ":" + value, paragraph, inline, offset);
         if (name.Length == 0) throw Invalid("Expected property: value.", offset);
-        ApplyTrimmed(style, name.Trim().ToLowerInvariant(), value.Trim().ToLowerInvariant(), paragraph, inline, offset);
+        ApplyTrimmed(style, name.Trim().ToLowerInvariant(), value.ToLowerInvariant(), paragraph, inline, offset);
         return style;
     }
 

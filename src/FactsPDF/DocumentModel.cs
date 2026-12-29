@@ -145,6 +145,10 @@ internal sealed record TextStyle
     public TextAlignment Alignment { get; set; }
     public double MarginBefore { get; set; }
     public double MarginAfter { get; set; }
+    // Chrome's quirks mode: the margin is the element's user-agent default, which is dropped at the start
+    // (before) or the end (after, a paragraph's only) of the body or of a table cell. Not inherited.
+    internal bool QuirkyMarginBefore { get; set; }
+    internal bool QuirkyMarginAfter { get; set; }
     public bool BreakBefore { get; set; }
     public bool BreakAfter { get; set; }
     /// <summary>Computed font-weight, 1 to 1000 (CSS Fonts 4); 400 is normal.</summary>
@@ -482,6 +486,8 @@ internal sealed class LayoutPage
     public List<PlacedImage> Images { get; } = [];
     /// <summary>The right-most border-box edge of the blocks laid out on the page, painted or not (print shrink).</summary>
     internal double LayoutRight { get; set; } = double.NegativeInfinity;
+    /// <summary>Set on the view of a transformed box, whose coordinates are not the page's.</summary>
+    internal bool IsTransformed { get; set; }
     // Created by the first box with opacity below 1 or a transform, so a page without one allocates no list.
     private List<EffectRegion>? effects;
     private static readonly List<EffectRegion> NoEffects = [];
@@ -580,12 +586,48 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
 // borders/backgrounds; M8 slices continued decorations across page fragments.
 // A length in points, or (IsPercent) a percentage of the containing block plus Fixed points, which only
 // a calc() sum of a percentage and a length produces.
-internal readonly record struct CssLength(double Value, bool IsPercent = false, double Fixed = 0)
+internal readonly record struct CssLength
 {
-    internal double Resolve(double containingWidth) => IsPercent ? containingWidth * Value / 100 + Fixed : Value;
+    // Null for a plain length. It stands for IsPercent as well, so a length stays three words.
+    private readonly CssPercentage? percentage;
 
-    /// <summary>Whether the length is a percentage plus a fixed length (see calc()).</summary>
-    internal bool IsMixed => IsPercent && Fixed != 0;
+    internal CssLength(double Value, bool IsPercent = false, double Fixed = 0)
+    {
+        this.Value = Value;
+        this.Fixed = Fixed;
+        percentage = IsPercent ? CssPercentage.Unbounded : null;
+    }
+
+    /// <summary>A percentage kept between two bounds: what min(), max() and clamp() leave to layout.</summary>
+    internal CssLength(CssLength value, CssLength? low, CssLength? high)
+    {
+        Value = value.Value;
+        Fixed = value.Fixed;
+        percentage = new(low, high);
+    }
+
+    public double Value { get; init; }
+    public double Fixed { get; init; }
+    public bool IsPercent => percentage is not null;
+
+    internal double Resolve(double containingWidth)
+    {
+        if (percentage is null) return Value;
+        var length = containingWidth * Value / 100 + Fixed;
+        if (percentage.High is { } high) length = Math.Min(length, high.Resolve(containingWidth));
+        if (percentage.Low is { } low) length = Math.Max(length, low.Resolve(containingWidth));
+        return length;
+    }
+
+    /// <summary>Whether the length is more than one percentage: with a fixed length (see calc()) or bounds.</summary>
+    internal bool IsMixed => IsPercent && (Fixed != 0 || IsBounded);
+
+    internal bool IsBounded => percentage is { } bounds && bounds != CssPercentage.Unbounded;
+}
+
+internal sealed record CssPercentage(CssLength? Low, CssLength? High)
+{
+    internal static readonly CssPercentage Unbounded = new(null, null);
 }
 
 // Specified values are retained until the containing block's content width is known.
@@ -705,7 +747,8 @@ internal sealed record BoxStyle
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
-        bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None)
+        bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
+        bool QuirkContainer = false)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -726,6 +769,11 @@ internal sealed record BoxStyle
     public bool AvoidBreakAfter { get => (rare ?? Rare.Default).AvoidAfter; set => rare = (rare ?? Rare.Default) with { AvoidAfter = value }; }
     // Column breaks (column, avoid-column) or break-inside:avoid-page: no-ops in normal flow, rejected inside multi-column.
     internal bool HasColumnBreak { get => (rare ?? Rare.Default).ColumnBreak; set { if (value != HasColumnBreak) rare = (rare ?? Rare.Default) with { ColumnBreak = value }; } }
+    // Chrome's quirks mode: the top margin is the user-agent default of a paragraph, heading, list or quote,
+    // which is dropped at the start of the body or of a table cell.
+    internal bool QuirkyMarginTop { get => (rare ?? Rare.Default).QuirkyTop; set { if (value != QuirkyMarginTop) rare = (rare ?? Rare.Default) with { QuirkyTop = value }; } }
+    // Chrome's quirks mode: the body, where default margins are dropped at the start.
+    internal bool QuirkContainer { get => (rare ?? Rare.Default).QuirkContainer; set { if (value != QuirkContainer) rare = (rare ?? Rare.Default) with { QuirkContainer = value }; } }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     // The background-image: a linear gradient over the background colour, or null; not inherited.

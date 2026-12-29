@@ -113,7 +113,7 @@ For `<img src="logo">`, bind the same case-sensitive name explicitly:
 dotnet run --project src/FactsPDF.Cli -c Release -- input.html output.pdf --image logo=/path/to/logo.png
 ```
 
-Supported static PNG, baseline JPEG and SVG formats are detected from the supplied
+Supported static PNG, JPEG and SVG formats are detected from the supplied
 bytes, not the extension. In .NET, bind a loaded `PdfImage` under the same name
 with `WithImage("logo", image)`. See [image constraints](images.md) before changing a
 format; a resource hint does not make network images or other unsupported

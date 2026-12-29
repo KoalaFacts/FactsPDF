@@ -1149,9 +1149,7 @@
       "outcome": "same"
     },
     "wpt/html/semantics/embedded-content/the-img-element/document-base-url.html": {
-      "outcome": "refused",
-      "code": "FPDF1604",
-      "message": "Image resource 'cat.jpg' was not supplied.",
+      "outcome": "same",
       "inert": true
     },
     "wpt/html/semantics/embedded-content/the-img-element/responsive-image-select-print.html": {

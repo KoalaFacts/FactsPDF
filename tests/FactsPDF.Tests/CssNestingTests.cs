@@ -17,7 +17,8 @@ public sealed class CssNestingTests
     private static byte[] Pdf(string html)
     {
         using var output = new MemoryStream();
-        PdfConverter.Convert(html, output, Page);
+        // With a doctype: without one, non-strict mode lays the page out by Chrome's quirks rules.
+        PdfConverter.Convert("<!doctype html>" + html, output, Page);
         return output.ToArray();
     }
 
@@ -103,7 +104,7 @@ public sealed class CssNestingTests
     {
         var html = Doc(".a{.b{color:#c00} ..y{color:#00c} .d{color:#080}}", Body);
         Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1203"));
-        Assert.That(FactsPDF.Pdf.Write().WithPage(p => p.Size(300, 400).Margin(20)).WithStrict(false).ToBytes(html),
+        Assert.That(FactsPDF.Pdf.Write().WithPage(p => p.Size(300, 400).Margin(20)).WithStrict(false).ToBytes("<!doctype html>" + html),
             Is.EqualTo(FactsPDF.Pdf.Write().WithPage(p => p.Size(300, 400).Margin(20)).ToBytes(Doc(".a .b{color:#c00} .a .d{color:#080}", Body))));
     }
 

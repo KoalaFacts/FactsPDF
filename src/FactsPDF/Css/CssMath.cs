@@ -15,7 +15,8 @@ internal readonly record struct CssMathContext(double Em, double Rem, double Vie
 /// for lengths, percentages, angles and numbers. An expression is folded to points (or degrees for an
 /// angle) when it holds no percentage with an unknown base; a percentage plus a length stays one value
 /// with both parts (resolved against the containing block at layout); min(), max() and clamp() that
-/// compare a percentage with a length cannot be folded before layout and fail explicitly. Dividing by
+/// compare a percentage with a length stay a value with a lower and an upper bound in width, min-width,
+/// max-width and gaps, and fail explicitly elsewhere. Dividing by
 /// zero, a number mixed into a length sum, a missing operator or a unit the renderer cannot compute
 /// fail with FPDF1202.
 /// </summary>
@@ -64,7 +65,16 @@ internal static class CssMath
     private enum Kind { Number, Length, Percent, Mixed, Angle }
 
     // A value: a number, a length-percentage as points plus percent, or an angle in degrees.
-    private readonly record struct Quantity(Kind Kind, double Number, double Points, double Percent, double Degrees = 0);
+    private readonly record struct Quantity(Kind Kind, double Number, double Points, double Percent, double Degrees = 0)
+    {
+        // Set by a comparison only layout can decide: the value is max(Low, min(this, High)).
+        internal Bounds? Bounds { get; init; }
+    }
+
+    private sealed record Bounds(Quantity? Low, Quantity? High);
+
+    private const string LayoutComparison =
+        "min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout, and are supported only in width, min-width, max-width and gaps, on their own; use lengths or percentages alone.";
 
     /// <summary>The components with every math function and viewport length replaced by the one token it
     /// resolves to: a number, a length in pt, a percentage, or a length plus percentage written
@@ -168,14 +178,21 @@ internal static class CssMath
                 token = new(CssSyntaxTokenKind.Dimension, Format(deg), raw, span, Unit: "deg");
                 break;
             default:
-                var mixPct = Finite(quantity.Percent, at);
-                var mixPts = Finite(quantity.Points, at);
-                raw = Format(mixPct) + "%" + (mixPts < 0 ? "-" : "+") + Format(Math.Abs(mixPts)) + "pt";
+                raw = Linear(quantity);
+                if (quantity.Bounds is { } bounds)
+                {
+                    if (property is not ("width" or "min-width" or "max-width" or "column-gap" or "row-gap" or "gap" or "grid-gap")) throw Invalid(LayoutComparison, at, cssInvalid: false);
+                    if (bounds.Low is { } low) raw += ">" + Linear(low);
+                    if (bounds.High is { } high) raw += "<" + Linear(high);
+                }
                 token = new(CssSyntaxTokenKind.Dimension, raw, raw, span, Unit: "pt");
                 break;
         }
         return new CssTokenComponent(token);
     }
+
+    private static string Linear(Quantity quantity) =>
+        Format(quantity.Percent) + "%" + (quantity.Points < 0 ? "-" : "+") + Format(Math.Abs(quantity.Points)) + "pt";
 
     private static string Format(double value) => (value == 0 ? 0 : value).ToString("0.########", CultureInfo.InvariantCulture);
 
@@ -542,8 +559,32 @@ internal static class CssMath
             var numB = Finite(b.Number, offset);
             return larger ? (numA >= numB ? a : b) : (numA <= numB ? a : b);
         }
+        // A value with a bound takes the other bound, or a stricter one of the same kind.
+        if (b.Bounds is not null) (a, b) = (b, a);
+        if (a.Bounds is { } bounds)
+        {
+            var bound = larger ? bounds.Low : bounds.High;
+            if (b.Bounds is not null) throw Invalid(LayoutComparison, offset, cssInvalid: false);
+            // min(max(value, low), high) is max(low, min(value, high)) while low is the smaller bound, and high otherwise.
+            if (!larger && bounds.Low is { } low)
+            {
+                if (low.Percent != b.Percent) throw Invalid(LayoutComparison, offset, cssInvalid: false);
+                if (low.Points > b.Points) return b;
+            }
+            if (bound is { } old)
+            {
+                if (old.Percent != b.Percent) throw Invalid(LayoutComparison, offset, cssInvalid: false);
+                b = old.Points > b.Points == larger ? old : b;
+            }
+            return a with { Bounds = larger ? bounds with { Low = b } : bounds with { High = b } };
+        }
         if (a.Kind == Kind.Mixed || b.Kind == Kind.Mixed || a.Kind != b.Kind)
-            throw Invalid("min(), max() and clamp() that compare a percentage with a length depend on the containing block, which is known only at layout; use lengths or percentages alone.", offset, cssInvalid: false);
+        {
+            _ = Finite(a.Percent + a.Points + b.Percent + b.Points, offset);
+            if (a.Percent == b.Percent) return a.Points > b.Points == larger ? a : b;
+            if (a.Kind == Kind.Length) (a, b) = (b, a);
+            return new(Kind.Mixed, 0, a.Points, a.Percent) { Bounds = larger ? new(b, null) : new(null, b) };
+        }
         var first = Finite(a.Kind == Kind.Percent ? a.Percent : a.Points, offset);
         var second = Finite(b.Kind == Kind.Percent ? b.Percent : b.Points, offset);
         return larger ? (first >= second ? a : b) : (first <= second ? a : b);
@@ -571,6 +612,7 @@ internal static class CssMath
             if (a.Kind != b.Kind) throw Invalid("A sum or difference needs both sides of one type: a number cannot be added to a length or percentage.", offset);
             return new(Kind.Number, Finite(a.Number + sign * b.Number, offset), 0, 0);
         }
+        if (a.Bounds is not null || b.Bounds is not null) throw Invalid(LayoutComparison, offset, cssInvalid: false);
         var points = a.Points + sign * b.Points;
         var percent = a.Percent + sign * b.Percent;
         var kind = a.Kind == Kind.Percent && b.Kind == Kind.Percent ? Kind.Percent

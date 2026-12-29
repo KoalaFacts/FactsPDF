@@ -194,8 +194,8 @@ internal static partial class FlexLayout
     {
         var style = container.BoxStyle.Flex;
         var offset = container.SourceOffset;
-        var columnGap = style.ColumnGap is { } cg ? (cg.IsPercent ? (width is { } w ? cg.Resolve(w) : 0) : cg.Value) : 0;
-        var rowGap = style.RowGap is { } rg ? (rg.IsPercent ? (height is { } h ? rg.Resolve(h) : 0) : rg.Value) : 0;
+        var columnGap = style.ColumnGap?.Resolve(width ?? 0) ?? 0;
+        var rowGap = style.RowGap?.Resolve(height ?? 0) ?? 0;
         var areas = style.GridAreas;
 
         // The explicit grid.
@@ -800,8 +800,7 @@ internal static partial class FlexLayout
             ? Math.Max(0, upper.Value - (box.BorderBoxSizing ? grid.VerticalEdges : 0)) : null;
         var columnGap = Checked(style.ColumnGap?.Resolve(width) ?? 0, offset);
         var percentRowGap = style.RowGap is { IsPercent: true } && height is null;
-        var sizingRowGap = style.RowGap is { } gapLength
-            ? (gapLength.IsPercent ? (height is { } h ? gapLength.Resolve(h) : 0) : Checked(gapLength.Value, offset)) : 0;
+        var sizingRowGap = Checked(style.RowGap?.Resolve(height ?? 0) ?? 0, offset);
 
         var plan = Plan(container, width, height, minHeight, maxHeight, cancellation);
         var cells = plan.Cells;
@@ -1030,7 +1029,7 @@ internal static partial class FlexLayout
     {
         var style = node.BoxStyle.Flex;
         var plan = Plan(node, null, null, null, null, cancellation);
-        var gap = style.ColumnGap is { IsPercent: false } fixedGap ? fixedGap.Value : 0;
+        var gap = style.ColumnGap?.Resolve(0) ?? 0;
         var items = new List<Contribution>(plan.Cells.Count);
         foreach (var cell in plan.Cells)
         {
