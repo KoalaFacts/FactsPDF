@@ -1299,6 +1299,27 @@ internal static class TextLayout
                     opened[i] = opened[i] with { HasOccupiedDescendant = true };
                 return;
             }
+            if (step is LayoutBarrier barrier)
+            {
+                // A box without height that is not collapsed through: the margins before it are placed
+                // and the ones after it start anew, and its parent is no longer empty.
+                var barrierGap = Gap();
+                if (y + barrierGap > bottom + 0.000001 && CurrentPageOccupied())
+                {
+                    NewPage(barrier.SourceOffset);
+                    MoveUnconsumedBlocksToNewPage();
+                    barrierGap = Gap();
+                }
+                ResolveOpenTops(y + barrierGap);
+                y += barrierGap;
+                breakTop = quirkStart = false;
+                pendingTopPadding = pendingClosedPadding = 0;
+                strut = plainStrut = 0;
+                contentEpoch++;
+                for (var i = 0; i < opened.Count; i++)
+                    opened[i] = opened[i] with { HasOccupiedDescendant = true };
+                return;
+            }
             if (step is LayoutFlexLine flex)
             {
                 // Flex lines (or column items) are placed unit by unit; the gap between two units

@@ -379,13 +379,13 @@ public sealed class NonStrictCssTests
 
     // Class B in a style rule that selects no element: the rule cannot change the page, so non-strict mode
     // accepts it without a warning (a CSS framework is mostly such rules); strict mode validates every rule.
-    [TestCase(".unused{float:left}", Description = "a class no element has")]
-    [TestCase(".row{margin-left:-15px;margin-right:-15px}.col{float:left;width:50%}", Description = "the rows and columns of a grid framework")]
-    [TestCase(".unused{color:red;float:right;font-size:30pt}", Description = "supported declarations next to it stay unapplied")]
+    [TestCase(".unused{filter:blur(1px)}", Description = "a class no element has")]
+    [TestCase(".row{margin-left:-15px;margin-right:-15px}.col{filter:blur(1px);width:50%}", Description = "the rows and columns of a grid framework")]
+    [TestCase(".unused{color:red;filter:blur(1px);font-size:30pt}", Description = "supported declarations next to it stay unapplied")]
     [TestCase("h1.unused,section>p{text-shadow:0 0 9pt #000}", Description = "no selector of the list matches")]
-    [TestCase("@media print{.unused{float:left}}", Description = "inside a media rule that applies")]
+    [TestCase("@media print{.unused{filter:blur(1px)}}", Description = "inside a media rule that applies")]
     [TestCase(".lead:hover{filter:blur(2px)}", Description = "a state no printed element is in")]
-    [TestCase(".lead::selection{float:left}", Description = "a pseudo-element that is never printed")]
+    [TestCase(".lead::selection{filter:blur(1px)}", Description = "a pseudo-element that is never printed")]
     public void UnsupportedCssInARuleThatSelectsNoElementIsAcceptedInNonStrictModeOnly(string css)
     {
         var strict = Strict(Document(css));
@@ -397,13 +397,13 @@ public sealed class NonStrictCssTests
 
     // The same CSS fails as soon as its rule selects an element, with the error strict mode throws. A later
     // declaration that would win the cascade does not rescue it: the rule is refused, not the computed value.
-    [TestCase("p{float:left}", Description = "a type selector")]
-    [TestCase(".unused,.lead{float:left}", Description = "one selector of the list matches")]
+    [TestCase("p{filter:blur(1px)}", Description = "a type selector")]
+    [TestCase(".unused,.lead{filter:blur(1px)}", Description = "one selector of the list matches")]
     [TestCase(".panel p{margin-left:-15px}", Description = "a descendant selector")]
     [TestCase(".lead{color:navy;position:absolute}", Description = "after a supported declaration")]
-    [TestCase(".lead{float:left}.lead{float:none}", Description = "overridden later in the cascade")]
-    [TestCase("p::before{content:\"x\";float:left}", Description = "a generated pseudo-element")]
-    [TestCase("body{float:left}", Description = "the body")]
+    [TestCase(".lead{filter:blur(1px)}.lead{filter:none}", Description = "overridden later in the cascade")]
+    [TestCase("p::before{content:\"x\";filter:blur(1px)}", Description = "a generated pseudo-element")]
+    [TestCase("body{filter:blur(1px)}", Description = "the body")]
     public void UnsupportedCssInARuleThatSelectsAnElementFailsInBothModes(string css)
     {
         var strict = Strict(Document(css));
@@ -418,9 +418,9 @@ public sealed class NonStrictCssTests
     // without that rule.
     [TestCase(".panel{position:sticky}.panel{display:none}", Description = "the hidden element itself")]
     [TestCase("@media print{.panel{display:none!important}}.panel{position:sticky;display:flex}", Description = "hidden for print only")]
-    [TestCase(".lead{float:left}.panel{display:none}", Description = "a block inside the hidden element")]
-    [TestCase(".lead::before{content:\"x\";float:left}.panel{display:none}", Description = "a pseudo-element inside it")]
-    [TestCase(".panel::before{content:\"x\";float:left}.panel{display:none}", Description = "a pseudo-element of the hidden element")]
+    [TestCase(".lead{filter:blur(1px)}.panel{display:none}", Description = "a block inside the hidden element")]
+    [TestCase(".lead::before{content:\"x\";filter:blur(1px)}.panel{display:none}", Description = "a pseudo-element inside it")]
+    [TestCase(".panel::before{content:\"x\";filter:blur(1px)}.panel{display:none}", Description = "a pseudo-element of the hidden element")]
     public void UnsupportedCssOnAnElementThatDisplayNoneRemovesIsAcceptedInNonStrictModeOnly(string css)
     {
         Assert.That(Strict(Document(css)).Code, Is.AnyOf("FPDF1201", "FPDF1202"));
@@ -468,7 +468,7 @@ public sealed class NonStrictCssTests
     }
 
     // Hiding one element does not excuse the rule on another, and a rule that shows the element again fails.
-    [TestCase(".panel{display:none}p{float:left}", Description = "a paragraph outside the hidden element")]
+    [TestCase(".panel{display:none}p{filter:blur(1px)}", Description = "a paragraph outside the hidden element")]
     [TestCase(".panel{position:sticky;display:none}.panel{display:block}", Description = "display:none loses the cascade")]
     public void UnsupportedCssOnAnElementThatIsStillDrawnFails(string css)
     {
@@ -502,8 +502,8 @@ public sealed class NonStrictCssTests
     [TestCase("input::placeholder", "<p><input placeholder=\"x\"></p>")]
     public void ARuleWithUnsupportedCssFailsOnEveryKindOfElementItSelects(string type, string body)
     {
-        var error = Assert.Throws<FactsPdfException>(() => NonStrict(Document(type + "{float:left}", body)))!;
-        Assert.That(error.Message, Does.Contain("float supports only none"));
+        var error = Assert.Throws<FactsPdfException>(() => NonStrict(Document(type + "{filter:blur(1px)}", body)))!;
+        Assert.That(error.Message, Does.Contain("filter supports only none"));
     }
 
     [TestCase("--strict=true")]

@@ -31,6 +31,13 @@ public sealed class BreakInsideAvoidTests
     private static string Lines(int count, string label)
         => string.Concat(Enumerable.Range(1, count).Select(i => $"<p>{label}{i}</p>"));
 
+    [Test]
+    public void AvoidOnAnImageChangesNothing()
+    {
+        const string svg = "<p>A</p><svg width='100' height='40' viewBox='0 0 100 40'><rect width='100' height='40' fill='#369'/></svg>";
+        Assert.That(Render(Doc(svg, "svg,img{page-break-inside:avoid}")), Is.EqualTo(Render(Doc(svg))));
+    }
+
     private static void RejectAndRecover(string html, string code, int? offset = null)
     {
         using var stream = new MemoryStream();
