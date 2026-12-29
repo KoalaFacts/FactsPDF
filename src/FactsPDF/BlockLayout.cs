@@ -89,6 +89,7 @@ internal static class BlockLayout
         var frames = new Stack<Frame>();
         if (root.FlexRootOffset >= 0)
             FlexLayout.CheckRootFlexNoOp(root, options, cancellation);
+        if (!fragment) CheckRootWidth(root, options);
         var bodyPresent = !fragment && root.Children.Count == 1 && root.Children[0] is BlockNode { Name: "body" };
         // CSS Writing Modes 4, section 8: the body's direction is the one of the block around it as well.
         var pageDirection = root.Children.Count == 1 && root.Children[0] is BlockNode { Name: "body" } pageBody ? pageBody.Style : root.RootStyle;
@@ -630,6 +631,19 @@ internal static class BlockLayout
     // The definite height of html's content box, which body's percentage heights refer to: html's height
     // resolved against the initial containing block (the page area), constrained by its min-height and
     // max-height. Null when html's height is auto (Chrome reference pack c11: h-pct-root, h-pct-body-only).
+    // html is laid out as wide as the page area. A width that says the same (100%, or the page's own width on
+    // a page without margins, as print style sheets write it) changes nothing; any other would narrow the
+    // root box or overflow the page, which Chrome answers by scaling the page down.
+    private static void CheckRootWidth(DocumentRoot root, PdfOptions options)
+    {
+        if (root.RootBox is not { Width: { } width } box) return;
+        var used = width.Resolve(options.ContentWidth);
+        // Half a CSS pixel: Chrome lays the page out in whole pixels.
+        if (!double.IsFinite(used) || Math.Abs(used - options.ContentWidth) > 0.375)
+            throw new FactsPdfException("FPDF1201",
+                "A width on html other than the width of the page area is not supported.", Math.Max(root.FlexRootOffset, 0));
+    }
+
     private static double? RootHeight(DocumentRoot root, PdfOptions options)
     {
         if (root.RootBox is not { Height: { } height } box) return null;

@@ -1042,8 +1042,10 @@ and minimum-height panel sections below where they disagree.
   prints platform-specific scrollbars). Content that overflows a fixed-height box inside a balanced multi-column
   container fails `FPDF1302`. A fixed-height or minimum-height box is still moved whole to the next
   page where Chrome would split it at the page end, and a fixed-height box whose content overflows across
-  a page fails `FPDF1302`. html width, padding and border, and table, row group and caption heights are
-  not implemented.
+  a page fails `FPDF1302`. A `width` on html that equals the width of the page area (`100%`, or
+  `210mm` on an A4 page without margins, as print style sheets write it) changes nothing and is accepted;
+  any other fails `FPDF1201`, as it would narrow the root box or overflow the page. html padding and
+  border, and table, row group and caption heights are not implemented.
 
 ## Current-source fixed-height report panels
 
