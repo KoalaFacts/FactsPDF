@@ -576,9 +576,6 @@ internal static class CssEffects
             {
                 if (lengths[2].StartsWith('-'))
                     throw new FactsPdfException(Invalid, "box-shadow blur radius must not be negative.", layer[0].Span.Start);
-                if (inset && SignedLength(lengths[2], layer[0].Span.Start, 16, 16) != 0)
-                    throw new FactsPdfException(Invalid,
-                        "A blurred inset box-shadow (blur radius above 0) is not supported; Chrome paints it as a Gaussian blur.", layer[0].Span.Start);
             }
             foreach (var length in lengths) _ = SignedLength(length, layer[0].Span.Start, 16, 16);
             if (text.Length > 0) text.Append(',');

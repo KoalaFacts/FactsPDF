@@ -48,6 +48,8 @@ internal sealed class PdfImageWriter
                     // The limits are checked on the sizes alone, before any mask is computed.
                     if (key.Blur > PdfShadowBlur.MaxBlur)
                         throw new FactsPdfException("FPDF1401", "A box-shadow blur radius above 1000pt is not drawn.");
+                    if (key.Hole is not null && key.Blur > PdfShadowBlur.MaxInsetBlur)
+                        throw new FactsPdfException("FPDF1202", "An inset box-shadow with a blur radius above 60pt is not supported; Chrome cuts its blur short.");
                     var blur = new PdfShadowBlur(key.Shape);
                     samples += blur.Samples;
                     if (samples > MaxShadowSamples)
