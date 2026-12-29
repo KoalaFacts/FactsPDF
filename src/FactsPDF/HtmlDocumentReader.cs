@@ -1809,17 +1809,18 @@ internal static class HtmlDocumentReader
                     if (HtmlPresentationalHints.Colour(property, value, token.Offset) is { } colourHint)
                         (extraHints ??= []).Add(colourHint);
                 }
-                else if (attribute == "align" && name is "p" or "div" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "td" or "th")
+                else if (attribute == "align" && name is "p" or "div" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "td" or "th"
+                    or "tr" or "thead" or "tbody" or "tfoot")
                 {
-                    if (HtmlPresentationalHints.Align(value, token.Offset) is { } alignHint)
+                    if (HtmlPresentationalHints.Align(name, value, token.Offset) is { } alignHint)
                         (extraHints ??= []).Add(alignHint);
                 }
                 // Legacy size attributes on <font> and <hr> are presentational hints; author CSS in real
                 // filings overrides the font size and the rule thickness is cosmetic, so accept them.
                 else if (attribute == "rowspan" && name is "td" or "th") rowSpan = ParseRowSpan(value);
                 else if (attribute == "size" && (source == "font" || name == "hr")) { }
-                // hr align is a no-op for a full-width rule; width already reaches CSS width above.
-                else if (name == "hr" && attribute == "align") { }
+                else if (attribute == "align" && (name == "hr" || name == "table" && value.Equals("center", StringComparison.OrdinalIgnoreCase)))
+                    (extraHints ??= []).AddRange(HtmlPresentationalHints.AlignMargins(value, token.Offset));
                 else if (name == "hr" && attribute == "noshade") noshade = true;
                 else if (attribute == "popover")
                 {
@@ -1970,6 +1971,9 @@ internal static class HtmlDocumentReader
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
                     pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : name == "hr" && noshade ? "hr-noshade" : null,
                     inlineLevel: atomic || blockified, spacingHint: spacingHint, extraHints: extraHints);
+            // A table is placed by -webkit-left, -webkit-center or -webkit-right and starts its own cells afresh.
+            var alignReset = name == "table" && TextDirection.BlockShare(style) is not null;
+            if (alignReset) style = style with { Alignment = style.RightToLeft ? TextAlignment.Right : TextAlignment.Left, Direction = (byte)(style.Direction & ~TextDirection.AlignMask) };
             if (name is not ("head" or "title"))
             {
                 style = TextDirection.Resolve(style, parent);
@@ -2012,7 +2016,7 @@ internal static class HtmlDocumentReader
                 continue;
             }
             var winningTextAlign = name is "head" or "title" ? null : sheets.LastTextAlign;
-            var alignStart = winningTextAlign switch
+            var alignStart = alignReset || winningTextAlign switch
             {
                 null => parentAlignStart && name is not ("th" or "caption"),
                 "start" or "initial" => true,

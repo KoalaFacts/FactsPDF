@@ -60,7 +60,7 @@ internal static class UserAgentStyleSheet
         td,th{padding:1px}
         tr,td,th{vertical-align:inherit}
         thead,tbody,tfoot{vertical-align:middle}
-        center{text-align:center}
+        center{text-align:-webkit-center}
         legend{padding-left:2px;padding-right:2px}
         """;
 

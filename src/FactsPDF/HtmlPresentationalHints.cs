@@ -118,13 +118,28 @@ internal static class HtmlPresentationalHints
     internal static CssDeclaration? Colour(CssProperty property, string value, int offset)
         => LegacyColor(value) is { } css ? CssDeclaration.Create(property, property == CssProperty.Color ? "color" : "background-color", css, false, 0, offset) : null;
 
-    /// <summary>The legacy align attribute maps to text-align on block text containers and cells; other
-    /// values and elements are ignored by HTML's presentational hint rules (or rejected by the reader).</summary>
-    internal static CssDeclaration? Align(string value, int offset)
+    /// <summary>The legacy align attribute maps to text-align on block text containers, rows and cells; other
+    /// values and elements are ignored by HTML's presentational hint rules (or rejected by the reader). On all but
+    /// headings the sides and center also place the blocks inside, as Chrome's -webkit- keywords do.</summary>
+    internal static CssDeclaration? Align(string element, string value, int offset)
     {
-        var keyword = value.Trim().ToLowerInvariant();
+        var keyword = value.ToLowerInvariant();
+        if (keyword == "middle") keyword = "center";
+        if (element[0] != 'h' && keyword is "left" or "right" or "center")
+            return CssDeclaration.Create(CssProperty.TextAlign, "text-align", "-webkit-" + keyword, false, 0, offset);
         return keyword is "left" or "right" or "center" or "justify" or "start" or "end"
             ? CssDeclaration.Create(CssProperty.TextAlign, "text-align", keyword, false, 0, offset) : null;
+    }
+
+    /// <summary>The align attribute of a rule and center on a table map to auto margins.</summary>
+    internal static CssDeclaration[] AlignMargins(string value, int offset)
+    {
+        bool left = value.Equals("left", StringComparison.OrdinalIgnoreCase), right = value.Equals("right", StringComparison.OrdinalIgnoreCase);
+        return
+        [
+            CssDeclaration.Create(CssProperty.MarginLeft, "margin-left", left ? "0" : "auto", false, 0, offset),
+            CssDeclaration.Create(CssProperty.MarginRight, "margin-right", right ? "0" : "auto", false, 0, offset)
+        ];
     }
 
     /// <summary>The border attribute on img maps to solid N-pixel borders in the current text colour.
