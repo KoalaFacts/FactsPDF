@@ -660,6 +660,10 @@ internal static class HtmlDocumentReader
         // Replaces every run of floated boxes among the children from start on with one anonymous row
         // (FloatRole.Row), which FlexLayout lays out as floats. Nothing may flow beside a float: the
         // box after a run clears it, or the run ends its parent and the parent contains its floats.
+        // Boxes whose last floats reach below them (GatherFloats.Leak), with where those floats start, and the
+        // ones that became the block content of a table cell, which must stay the cell's last content.
+        Dictionary<BlockNode, int>? leaking = null;
+        List<(TableCell Cell, BlockNode Node, int Offset)>? cellLeaks = null;
         void GatherFloats(int start, Frame? parent)
         {
             static bool Floated(BlockChild child) => child is BlockNode { BoxStyle.Float: not BoxFloat.None };
@@ -675,6 +679,36 @@ internal static class HtmlDocumentReader
                 }
                 return clear;
             }
+            const string notContained = "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item).";
+            // Chrome's html and a box that starts a block formatting context are as tall as their floats.
+            bool Contains(Frame? frame) => frame is not { } holder || holder.Name == "body" && !holder.BoxStyle.HasLayoutPaint
+                || holder.BoxStyle.Float != BoxFloat.None || holder.Outer is not null
+                || holder.BoxStyle.OverflowX is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
+                || holder.BoxStyle.OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
+                || holder.BoxStyle.Flex.TablePart != TablePart.None
+                || stack.Count > 1 && stack[^2].Box is { BoxStyle.HasItems: true };
+            // The floats reach below a box that does not contain them, down to the end of the block formatting
+            // context around it. While nothing follows the box up to there, and the box shows nothing of its
+            // own height (no paint, padding, margin or height), that looks as if the box contained them; the
+            // box is noted and checked when what is around it closes.
+            void Leak(Frame holder, int offset)
+            {
+                var box = holder.BoxStyle;
+                if (holder.Box is not { } node || box.HasPaint || box.HasItems || box.Flex.IsMultiColumn || box.Height is not null || box.MinHeight is not null
+                    || box.MarginTop.Value != 0 || box.MarginBottom.Value != 0
+                    || box.PaddingTop.Value != 0 || box.PaddingBottom.Value != 0
+                    || box.BorderTop.EffectiveWidth > 0 || box.BorderBottom.EffectiveWidth > 0
+                    || box.RelativePosition || box.AbsolutePosition || ListTag(holder.Name) || holder.Name == "li")
+                    throw new FactsPdfException("FPDF1201", notContained, offset);
+                (leaking ??= []).Add(node, offset);
+            }
+            if (leaking is { Count: > 0 })
+                for (var i = start; i < children.Count; i++)
+                {
+                    if (children[i] is not BlockNode leaky || !leaking.Remove(leaky, out var offset)) continue;
+                    if (i != children.Count - 1) throw new FactsPdfException("FPDF1201", notContained, offset);
+                    if (!Contains(parent)) Leak(parent!.Value, offset);
+                }
             for (var i = start; i < children.Count; i++)
             {
                 if (!Floated(children[i])) continue;
@@ -691,16 +725,7 @@ internal static class HtmlDocumentReader
                 }
                 if (end == children.Count)
                 {
-                    // Chrome's html and a box that starts a block formatting context are as tall as their floats.
-                    var contained = parent is not { } holder || holder.Name == "body" && !holder.BoxStyle.HasLayoutPaint
-                        || holder.BoxStyle.Float != BoxFloat.None || holder.Outer is not null
-                        || holder.BoxStyle.OverflowX is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
-                        || holder.BoxStyle.OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
-                        || holder.BoxStyle.Flex.TablePart != TablePart.None
-                        || stack.Count > 1 && stack[^2].Box is { BoxStyle.HasItems: true };
-                    if (!contained)
-                        throw new FactsPdfException("FPDF1201",
-                            "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item).", first.SourceOffset);
+                    if (!Contains(parent)) Leak(parent!.Value, first.SourceOffset);
                 }
                 else
                 {
@@ -921,6 +946,9 @@ internal static class HtmlDocumentReader
                         throw new InvalidOperationException("Cell list is not the current child.");
                     children.RemoveAt(children.Count - 1);
                     listCell.Contents.Add(new TableCellBlock(closing.Box));
+                    // A cell contains its floats, as long as nothing in it follows the box they reach below.
+                    if (leaking is not null && leaking.Remove(closing.Box, out var leakOffset))
+                        (cellLeaks ??= []).Add((listCell, closing.Box, leakOffset));
                 }
             }
             if (closing.Box is not null && table?.Cell is not null) cellBlocks--;
@@ -2678,6 +2706,13 @@ internal static class HtmlDocumentReader
         Flush();
         svg?.Resolve(tokens);
         if (floats) GatherFloats(0, null);
+        if (cellLeaks is not null)
+            foreach (var (cell, node, offset) in cellLeaks)
+                if (cell.Contents[^1] is not TableCellBlock last || !ReferenceEquals(last.Node, node))
+                    throw new FactsPdfException("FPDF1201",
+                        "Floats that end a box which does not contain them are not supported when other content of the table cell follows the box: clear them (a clearfix, or an empty box with clear).", offset);
+        if (leaking is { Count: > 0 })
+            throw new FactsPdfException("FPDF1201", "Floats that end a box which does not contain them are not supported here: clear them (a clearfix, or an empty box with clear).", leaking.Values.Min());
         result.Children.TakeChildren(children, 0);
         if (result.Absolutes is { } absolutes)
         {

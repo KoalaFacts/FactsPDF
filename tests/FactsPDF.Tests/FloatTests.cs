@@ -26,6 +26,36 @@ public sealed class FloatTests
     private static double Below(List<PlacedText> runs, string upper, string lower)
         => Run(runs, upper).Baseline - Run(runs, lower).Baseline;
 
+    private static string Places(string body) => string.Join('|', Runs(body)
+        .Select(run => FormattableString.Invariant($"{run.Text}@{run.X:F2},{run.Baseline:F2}")));
+
+    private const string Pair = "<div class='l' style='width:50%'>A</div><div class='l' style='width:50%'>B<br>B2</div>";
+
+    // Compared with Chrome on 15 pages: a box that shows nothing of its own and ends with floats it does not
+    // contain looks as if it contained them, as long as nothing follows before the containing box ends.
+    [TestCase("<div style='overflow:hidden'><div>{0}</div></div><p>C</p>")]
+    [TestCase("<div style='overflow:hidden'><div><div>{0}</div></div></div><p>C</p>")]
+    [TestCase("<div style='overflow:hidden'><p>T</p><div>{0}</div></div><p>C</p>")]
+    [TestCase("<div class='l' style='width:200pt'><div>{0}</div></div><p style='clear:both;padding-top:1px'>C</p>")]
+    [TestCase("<div style='display:flex'><div style='flex:1'><div>{0}</div></div><div style='flex:1'>I</div></div><p>C</p>")]
+    [TestCase("<table style='width:100%'><tr><td><div>{0}</div></td><td>D</td></tr></table><p>C</p>")]
+    [TestCase("<div>{0}</div>")]
+    public void FloatsThatReachBelowABoxWithNothingAfterItStandAsIfContained(string template)
+        => Assert.That(Places(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)),
+            Is.EqualTo(Places(string.Format(System.Globalization.CultureInfo.InvariantCulture, template.Replace("<div>{0}</div>", "<div style='overflow:hidden'>{0}</div>", StringComparison.Ordinal), Pair))));
+
+    [TestCase("<div style='overflow:hidden'><div>{0}</div><p>beside</p></div>")]
+    [TestCase("<div style='overflow:hidden'><div><div>{0}</div></div><p>beside</p></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='background:#eee'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='margin-bottom:10px'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='border-bottom:1px solid'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><div style='min-height:5px'>{0}</div></div>")]
+    [TestCase("<table><tr><td><div>{0}</div><div>follows</div></td></tr></table>")]
+    [TestCase("<div>{0}</div><p>beside</p>")]
+    public void FloatsThatReachBelowABoxThatShowsItOrHasContentAfterItAreRefused(string template)
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Runs(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)))!.Code,
+            Is.EqualTo("FPDF1201"));
+
     [Test]
     public void FloatsStandSideBySideAndWhatClearsThemStandsBelow()
     {

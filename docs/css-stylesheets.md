@@ -1882,7 +1882,12 @@ clearfix and floated `.col-*` boxes) and how hand-written templates put two bloc
   with a clearfix of its own (`<div class="clearfix"></div>`) counts too: its `::after` table
   clears, so the box ends below the floats. Or the run ends
   its parent and the parent is as tall as its floats: a box with `overflow` other than `visible`
-  or `clip`, a float, an inline-block, a flex or grid item, or `body`.
+  or `clip`, a float, an inline-block, a flex or grid item, a table cell, or `body`.
+- Floats that end a box which does not contain them reach below it, down to the end of the box
+  around it that does. That looks the same as containing them while the box shows nothing of its
+  own height (no background, border, vertical padding or margin, height or minimum height) and
+  nothing follows it before that end, and is accepted then, through any number of such boxes.
+  Anything else fails `FPDF1201`.
 - A clearfix is read as what it is: `display: table` on `::before` and `::after` with blank
   `content` (`""` or spaces) makes a box without height that no margin collapses through, so the
   margins of the first and last child stay inside the parent, as in Chrome. With `clear` the
