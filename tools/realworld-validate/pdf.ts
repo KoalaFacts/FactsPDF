@@ -59,15 +59,20 @@ function makeLines(items: PositionedItem[]): PdfPageInspection['lineGeometry'] {
     let text = '';
     let slanted = '';
     let right = Number.NEGATIVE_INFINITY;
+    let rightIsSpace = false;
     for (const item of ordered) {
       if (text.length > 0 && item.x > right + Math.max(0.8, item.fontSize * 0.12)
           && !/\s$/.test(text) && !/^\s/.test(item.str)) text += ' ';
       text += item.str;
       if (item.slanted) slanted += item.str;
-      right = Math.max(right, item.x + item.width);
+      if (item.x + item.width > right) {
+        right = item.x + item.width;
+        // Chrome ends some runs with the space that precedes the next box; its advance is not ink.
+        rightIsSpace = /\s$/.test(item.str);
+      }
     }
     if (text.trim().length > 0) {
-      result.push({ text, slanted, x: ordered[0].x, right, baseline: line.y, itemCount: ordered.length });
+      result.push({ text, slanted, x: ordered[0].x, right, rightIsSpace, baseline: line.y, itemCount: ordered.length });
     }
   }
   return result;

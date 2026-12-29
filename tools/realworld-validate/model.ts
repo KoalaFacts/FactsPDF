@@ -209,7 +209,7 @@ export interface PdfPageInspection {
   height: number;
   text: string;
   lines: string[];
-  lineGeometry: { text: string; slanted: string; x: number; right: number; baseline: number; itemCount: number }[];
+  lineGeometry: { text: string; slanted: string; x: number; right: number; rightIsSpace?: boolean; baseline: number; itemCount: number }[];
 }
 
 export interface PdfInspection {
@@ -253,7 +253,8 @@ export function largestLineOffset(facts: readonly PdfPageInspection[], chrome: r
     for (let line = 0; line < Math.min(own.length, reference.length); line++) {
       const offset = Math.max(
         Math.abs(own[line].x - reference[line].x),
-        Math.abs(own[line].right - reference[line].right),
+        // A right edge that is the advance of a trailing space says nothing about where the ink ends.
+        own[line].rightIsSpace || reference[line].rightIsSpace ? 0 : Math.abs(own[line].right - reference[line].right),
         Math.abs(own[line].baseline - reference[line].baseline),
       );
       if (worst === null || offset > worst.offset) worst = { page: page + 1, text: reference[line].text, offset };
