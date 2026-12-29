@@ -104,7 +104,7 @@ internal static class FormControls
             return true;
         return element == "input" && attribute is ("type" or "placeholder" or "size" or "required" or "autocomplete"
             or "maxlength" or "minlength" or "pattern" or "list" or "spellcheck" or "inputmode" or "autocapitalize"
-            or "checked" or "readonly" or "disabled" or "min" or "max" or "step")
+            or "checked" or "readonly" or "disabled" or "min" or "max" or "step" or "accept")
             || element == "button" && attribute is "type" or "disabled";
     }
 

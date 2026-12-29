@@ -237,7 +237,7 @@
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-border-box-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-border-box-border-radius-001.html": {
       "outcome": "refused",
@@ -367,7 +367,7 @@
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-content-box-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-content-box-border-radius-001.html": {
       "outcome": "refused",
@@ -467,7 +467,7 @@
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-padding-box-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/shape-box/shape-outside-padding-box-border-radius-001.html": {
       "outcome": "refused",
@@ -1162,7 +1162,7 @@
     "wpt/css/css-shapes/shape-outside/supported-shapes/inset/shape-outside-inset-031.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-shapes/shape-outside/supported-shapes/path/shape-outside-path-000.html": {
       "outcome": "refused",
@@ -1509,8 +1509,8 @@
     },
     "wpt/css/css-sizing/aspect-ratio/auto-margins-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/css-sizing/aspect-ratio/block-aspect-ratio-001.html": {
       "outcome": "same"
@@ -2650,7 +2650,7 @@
     "wpt/css/css-sizing/contain-intrinsic-size/contain-intrinsic-size-016.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain-intrinsic-size supports only none: the report renderer does not implement other values."
+      "message": "contain supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/contain-intrinsic-size/contain-intrinsic-size-017.html": {
       "outcome": "refused",
@@ -2670,7 +2670,7 @@
     "wpt/css/css-sizing/contain-intrinsic-size/contain-intrinsic-size-020.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "contain-intrinsic-size supports only none: the report renderer does not implement other values."
+      "message": "width:min-content is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items."
     },
     "wpt/css/css-sizing/contain-intrinsic-size/contain-intrinsic-size-021.html": {
       "outcome": "refused",
@@ -3172,7 +3172,7 @@
     "wpt/css/css-sizing/intrinsic-ratio-replaced-box-sizing.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "message": "Margins, rounded corners and outlines on an inline img are not supported; use display:block."
     },
     "wpt/css/css-sizing/intrinsic-size-min-content-box-sizing.html": {
       "outcome": "differs"
@@ -3208,7 +3208,7 @@
     "wpt/css/css-sizing/min-content-le-max-content.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
     },
     "wpt/css/css-sizing/min-content-min-width-000.html": {
       "outcome": "refused",
@@ -3421,7 +3421,7 @@
     "wpt/css/css-sizing/stretch-function-inline-size-margins-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-sizing/stretch-function-inline-size-orthogonal-001.html": {
       "outcome": "refused",
@@ -3481,12 +3481,12 @@
     "wpt/css/css-sizing/stretch/bfc-next-to-float-1.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/stretch/bfc-next-to-float-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-sizing/stretch/block-height-003.html": {
       "outcome": "refused",
@@ -3716,13 +3716,13 @@
     },
     "wpt/css/css-tables/absolute-tables-010.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-tables/absolute-tables-011.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-tables/absolute-tables-012.html": {
       "outcome": "refused",
@@ -3877,8 +3877,8 @@
     },
     "wpt/css/css-tables/colspan-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-tables/display-contents-001.html": {
       "outcome": "refused",
@@ -3957,8 +3957,8 @@
     },
     "wpt/css/css-tables/html-display-table.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "CSS box property 'border' is only supported on block elements."
     },
     "wpt/css/css-tables/internal-containing-block-001.html": {
       "outcome": "refused",
@@ -4284,8 +4284,8 @@
     },
     "wpt/css/css-tables/tentative/padding-percentage.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-tables/tentative/paint/background-image-column-collapsed.html": {
       "outcome": "refused",
@@ -9270,7 +9270,7 @@
       "outcome": "same"
     },
     "wpt/css/css-text/text-indent/text-indent-overflow.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/text-indent/text-indent-percentage-001.xht": {
       "outcome": "refused",
@@ -9886,7 +9886,7 @@
     "wpt/css/css-text/white-space/break-spaces-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/break-spaces-002.html": {
       "outcome": "refused",
@@ -10177,7 +10177,7 @@
     "wpt/css/css-text/white-space/break-spaces-with-ideographic-space-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/break-spaces-with-ideographic-space-002.html": {
       "outcome": "refused",
@@ -10636,12 +10636,12 @@
     "wpt/css/css-text/white-space/hanging-whitespace-001.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Only one background layer is supported."
     },
     "wpt/css/css-text/white-space/hanging-whitespace-002.tentative.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Only one background layer is supported."
     },
     "wpt/css/css-text/white-space/hanging-whitespace-003.tentative.html": {
       "outcome": "refused",
@@ -10749,7 +10749,7 @@
     "wpt/css/css-text/white-space/pre-wrap-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-text/white-space/pre-wrap-012.html": {
       "outcome": "refused",
@@ -11189,8 +11189,8 @@
     },
     "wpt/css/css-text/white-space/textarea-break-spaces-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-text/white-space/textarea-break-spaces-002.html": {
       "outcome": "refused",
@@ -11234,8 +11234,8 @@
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-011.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-text/white-space/textarea-pre-wrap-012.html": {
       "outcome": "refused",
@@ -11741,7 +11741,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-text/white-space/white-space-pre-wrap-trailing-spaces-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-text/white-space/white-space-pre-wrap-trailing-spaces-002.html": {
       "outcome": "same"
@@ -14290,8 +14290,8 @@
     },
     "wpt/css/css-transforms/transform-background-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "code": "FPDF1201",
+      "message": "transform is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-transforms/transform-background-007.html": {
       "outcome": "refused",
@@ -14300,8 +14300,8 @@
     },
     "wpt/css/css-transforms/transform-background-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "code": "FPDF1201",
+      "message": "transform is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-transforms/transform-box/cssbox-content-box-002.html": {
       "outcome": "refused",
@@ -15208,8 +15208,8 @@
     },
     "wpt/css/css-transforms/transform-root-bg-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "code": "FPDF1201",
+      "message": "transform is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-transforms/transform-root-bg-002.html": {
       "outcome": "refused",
@@ -15218,13 +15218,13 @@
     },
     "wpt/css/css-transforms/transform-root-bg-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "code": "FPDF1201",
+      "message": "transform is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-transforms/transform-root-bg-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "code": "FPDF1201",
+      "message": "transform is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted."
     },
     "wpt/css/css-transforms/transform-rotate-001.html": {
       "outcome": "differs"
@@ -16089,9 +16089,7 @@
       "inert": true
     },
     "wpt/css/selectors/not-default-ns-002.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/selectors/not-default-ns-003.html": {
       "outcome": "refused",

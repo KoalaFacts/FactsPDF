@@ -1,1 +1,42 @@
-{}
+{
+  "css.margin-left/replaced__length-percentage": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The zero and initial values of this margin on an inline image are accepted now and draw the same as Chrome; the case counts as differs only because its control, a nonzero margin on the inline image, is still refused (FPDF1201)."
+  },
+  "css.margin-right/replaced__length-percentage": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The zero and initial values of this margin on an inline image are accepted now and draw the same as Chrome; the case counts as differs only because its control, a nonzero margin on the inline image, is still refused (FPDF1201)."
+  },
+  "css.margin/replaced__margin-top-1-4": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The zero and initial values of this margin on an inline image are accepted now and draw the same as Chrome; the case counts as differs only because its control, a nonzero margin on the inline image, is still refused (FPDF1201)."
+  },
+  "css.margin-inline/replaced__margin-top-1-2": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The zero and initial values of this margin on an inline image are accepted now and draw the same as Chrome; the case counts as differs only because its control, a nonzero margin on the inline image, is still refused (FPDF1201)."
+  },
+  "css.margin-inline-end/replaced__margin-top": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The zero and initial values of this margin on an inline image are accepted now and draw the same as Chrome; the case counts as differs only because its control, a nonzero margin on the inline image, is still refused (FPDF1201)."
+  },
+  "css.margin-inline-start/replaced__margin-top": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The zero and initial values of this margin on an inline image are accepted now and draw the same as Chrome; the case counts as differs only because its control, a nonzero margin on the inline image, is still refused (FPDF1201)."
+  },
+  "wpt/css/css-flexbox/flexbox_justifycontent-left-002.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "A span that is a flex item takes its background, width and padding now, so the page is no longer refused. Layout and text match Chrome; one row of pixels at the edge between two items of the column-reverse container is painted in the neighbouring item's colour (whole-pixel rounding of an item edge at a fractional position)."
+  },
+  "wpt/css/css-flexbox/flexbox_justifycontent-right-002.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "A span that is a flex item takes its background, width and padding now, so the page is no longer refused. Layout and text match Chrome; one row of pixels at the edge between two items of the column-reverse container is painted in the neighbouring item's colour (whole-pixel rounding of an item edge at a fractional position)."
+  }
+}

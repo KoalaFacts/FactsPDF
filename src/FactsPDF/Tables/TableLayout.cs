@@ -623,8 +623,8 @@ internal static class TableLayout
                             var alignedX = x + cellEdges.Left + padLeft + line.FirstLineIndent +
                                 ((line.AlignmentOverride ?? paragraph.Style.Alignment) switch
                                 {
-                                    TextAlignment.Center => (lineWidth - line.Width) / 2,
-                                    TextAlignment.Right => lineWidth - line.Width,
+                                    TextAlignment.Center => Math.Max(0, lineWidth - line.Width) / 2,
+                                    TextAlignment.Right => Math.Max(0, lineWidth - line.Width),
                                     _ => 0
                                 });
                             var lineStart = runs.Count;
@@ -937,8 +937,8 @@ internal static class TableLayout
                     var lineWidth = contentWidth - line.FirstLineIndent;
                     var x = edges.Left + line.FirstLineIndent + ((line.AlignmentOverride ?? paragraph.Style.Alignment) switch
                     {
-                        TextAlignment.Center => (lineWidth - line.Width) / 2,
-                        TextAlignment.Right => lineWidth - line.Width,
+                        TextAlignment.Center => Math.Max(0, lineWidth - line.Width) / 2,
+                        TextAlignment.Right => Math.Max(0, lineWidth - line.Width),
                         _ => 0
                     });
                     AppendLine(line, x, -height - line.Ascent, runs, charge, cancellation, offset);
