@@ -2603,6 +2603,30 @@ and `visibility:hidden|collapse` keeps the layout and paints nothing. Table cell
 list marker stays outside the clipped box it hangs on. `overflow:scroll` and an overflowing `auto` outside cells fail
 `FPDF1201` because Chrome prints scrollbars. Details: [Overflow, clipping and line breaking](css-stylesheets.md#overflow-clipping-and-line-breaking).
 
+## Arabic and Hebrew words in left-to-right text
+
+Arabic (with the Persian and Urdu letters of U+0620 to U+06FF, and the presentation form characters) and Hebrew words
+print inside left-to-right paragraphs as Chrome prints them. Before, any such letter failed `FPDF1305`. The code is in
+`src/FactsPDF/Text/Bidi.cs`, `src/FactsPDF/TextShaping.cs` and `TextLines.VisualOrder`.
+
+- **Order:** the Unicode Bidirectional Algorithm (UAX #9) for a left-to-right paragraph, over the whole paragraph and
+  then line by line: right-to-left words swap places, numbers inside them keep reading left to right, and brackets
+  follow the text they hold and turn around in right-to-left text. A `br` starts the ordering again.
+- **Joining:** Arabic letters take their `isol`, `init`, `medi` and `fina` forms and the font's ligatures (lam-alef), in
+  HarfBuzz's stages. Colours, links and underlines may change between words. U+200C parts letters.
+- **PDF output:** a right-to-left run is written from its last glyph, as Chrome writes it; each glyph's ToUnicode entry
+  is the letters it shows, a ligature's in reading order.
+- **Refusals (`FPDF1305`):** `dir="rtl"` and `direction:rtl` still fail as before. Also refused: vowel marks and other
+  combining marks, and a letter the font itself classes as a mark (U+0674 in Arial, Times New Roman and Tahoma); U+200D beside an Arabic letter; a style, font or box edge that changes inside a joined word; an inline box with an edge between
+  right-to-left words, and an inline image or inline-block between them; `letter-spacing`, `text-emphasis`,
+  `text-overflow:ellipsis` and soft hyphens on such text; a line break inside a joined word; mirrored characters other than ( ) [ ] { } < > « » ‹ › ≤ ≥;
+  a font without the joining features or layout tables; and what the font asks for beyond
+  [the shaping below](#kerning-and-default-ligatures).
+
+Evidence: `RightToLeftTextTests.cs`; every letter alone, first, in the middle and last in its word, numbers, dates,
+brackets, wrapped and justified lines compared with Chrome 159 in DejaVu Sans, Arial, Times New Roman and Tahoma. Segoe UI
+positions some letters with a lookup FactsPDF does not implement, so text with them fails.
+
 ## Kerning and default ligatures
 
 Chrome shapes print text with HarfBuzz, which kerns by default (`font-kerning:auto`) and applies the font's default

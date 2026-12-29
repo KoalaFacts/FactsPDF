@@ -17,6 +17,8 @@ internal struct ShapeSlot
     internal byte Flags;
     internal int Scalar;
     internal int Index;
+    /// <summary>The positional form of an Arabic letter: one of FontLayout's Isolated, Final, Medial and Initial groups, or 0.</summary>
+    internal ushort Form;
 }
 
 /// <summary>A GSUB or GPOS lookup: its type (an extension already unwrapped), flags and subtable offsets in its table.</summary>
@@ -28,7 +30,7 @@ internal sealed class LayoutLookup(int type, ushort flag, int[] subtables)
 }
 
 /// <summary>A lookup a script's default language system enables, with the feature groups that enable it.</summary>
-internal readonly record struct PlannedLookup(LayoutLookup Lookup, byte Features);
+internal readonly record struct PlannedLookup(LayoutLookup Lookup, ushort Features);
 
 /// <summary>What shaping one script with one font runs: its GSUB and GPOS lookups in lookup order.</summary>
 internal sealed class ShapingPlan(PlannedLookup[] substitutions, PlannedLookup[] positionings, bool legacyKern)
@@ -40,13 +42,14 @@ internal sealed class ShapingPlan(PlannedLookup[] substitutions, PlannedLookup[]
     /// <summary>No lookup can see the space glyph, so text may be shaped a word at a time without changing the result.</summary>
     internal bool SpaceInert { get; set; }
     /// <summary>The feature groups that enable at least one lookup of this script.</summary>
-    internal byte Features { get; init; }
+    internal ushort Features { get; init; }
 }
 
 /// <summary>
 /// The OpenType layout data of one font program and the subset of OpenType shaping Chrome applies to simple
 /// horizontal text through HarfBuzz: the script's default language system, the default features (ccmp, locl,
-/// rlig, rclt, ltra, ltrm, liga, clig, calt; smcp, c2sc, pcap, c2pc for font-variant-caps; kern, plus the mark features, which act on marks only), single,
+/// rlig, rclt, ltra, ltrm, liga, clig, calt; smcp, c2sc, pcap, c2pc for font-variant-caps; kern, plus the mark features, which act on marks only;
+/// isol, fina, medi and init for Arabic, in HarfBuzz's stages), single,
 /// ligature and contextual substitutions, pair positioning (formats 1 and 2), and the legacy kern table
 /// (format 0) when the font has no GPOS table. Everything else a font asks for fails with FPDF1305 where it
 /// would change the text, never silently.
@@ -54,8 +57,16 @@ internal sealed class ShapingPlan(PlannedLookup[] substitutions, PlannedLookup[]
 internal sealed class FontLayout
 {
     /// <summary>Feature groups: always on, liga/clig, calt, kern, and the capital variants smcp, c2sc, pcap, c2pc.</summary>
-    internal const byte Required = 1, CommonLigatures = 2, Contextual = 4, Kerning = 8,
+    internal const ushort Required = 1, CommonLigatures = 2, Contextual = 4, Kerning = 8,
         SmallCaps = 16, CapitalsToSmallCaps = 32, PetiteCaps = 64, CapitalsToPetiteCaps = 128;
+    /// <summary>The positional forms of Arabic letters (isol, fina, medi, init): each applies to the letters in that form.</summary>
+    internal const ushort Isolated = 256, Final = 512, Medial = 1024, Initial = 2048;
+    /// <summary>The features of one text direction: ltra and ltrm, or rtla.</summary>
+    internal const ushort LeftToRight = 4096, RightToLeft = 8192;
+    private const ushort Forms = Isolated | Final | Medial | Initial;
+    // HarfBuzz shapes Arabic in stages, each over the whole text before the next: composition, the four forms one
+    // after another, required ligatures, contextual alternates, then the rest. Other scripts have one stage.
+    private const int ArabicStages = 8;
     private const int MaxContext = 32;
     private readonly PdfFont font;
     private readonly byte[] data;
@@ -104,7 +115,7 @@ internal sealed class FontLayout
         if (plan is not null) return plan;
         var substitutions = gsub.Length > 0 ? Planned(Gsub, true, script) : Array.Empty<PlannedLookup>();
         var positionings = gpos.Length > 0 ? Planned(Gpos, false, script) : Array.Empty<PlannedLookup>();
-        byte features = 0;
+        ushort features = 0;
         foreach (var planned in substitutions) features |= planned.Features;
         plan = new ShapingPlan(substitutions, positionings, kern.Length > 0) { Features = features };
         var space = font.GlyphFor(' ');
@@ -113,13 +124,14 @@ internal sealed class FontLayout
     }
 
     /// <summary>Shapes one range of a single font, script and style: substitutions, then positioning.</summary>
-    internal void Shape(ShapingPlan plan, byte features, Span<ShapeSlot> slots)
+    internal void Shape(ShapingPlan plan, ushort features, Span<ShapeSlot> slots)
     {
         if (plan.Substitutions.Length > 0)
         {
             var table = Gsub;
             foreach (var planned in plan.Substitutions)
-                if ((planned.Features & features) != 0) Substitute(table, planned.Lookup, slots);
+                if ((planned.Features & Forms) is var form and not 0) Substitute(table, planned.Lookup, slots, form);
+                else if ((planned.Features & features) != 0) Substitute(table, planned.Lookup, slots, 0);
         }
         if (plan.Positionings.Length > 0)
         {
@@ -127,11 +139,11 @@ internal sealed class FontLayout
             foreach (var planned in plan.Positionings)
                 if ((planned.Features & features) != 0) Position(table, planned.Lookup, slots);
         }
-        if (plan.LegacyKern && (features & Kerning) != 0) LegacyKern(slots);
+        if (plan.LegacyKern && (features & Kerning) != 0) LegacyKern(slots, (features & RightToLeft) != 0);
     }
 
     /// <summary>Whether one of the given feature groups turns this glyph into several (a multiple substitution).</summary>
-    internal bool Splits(ShapingPlan plan, byte features, ushort glyph)
+    internal bool Splits(ShapingPlan plan, ushort features, ushort glyph)
     {
         var table = Gsub;
         foreach (var planned in plan.Substitutions)
@@ -145,12 +157,14 @@ internal sealed class FontLayout
 
     private static uint Tag(string tag) => (uint)(tag[0] << 24 | tag[1] << 16 | tag[2] << 8 | tag[3]);
     private static readonly uint Dflt = Tag("DFLT"), LowerDflt = Tag("dflt"), Latn = Tag("latn");
-    private static readonly uint[] RequiredSubstitutions = [Tag("ccmp"), Tag("locl"), Tag("rlig"), Tag("rclt"), Tag("ltra"), Tag("ltrm")];
+    private static readonly uint[] RequiredSubstitutions = [Tag("ccmp"), Tag("locl"), Tag("rlig"), Tag("rclt")];
     private static readonly uint Liga = Tag("liga"), Clig = Tag("clig"), Calt = Tag("calt"), KernTag = Tag("kern"),
-        Smcp = Tag("smcp"), C2sc = Tag("c2sc"), Pcap = Tag("pcap"), C2pc = Tag("c2pc");
+        Smcp = Tag("smcp"), C2sc = Tag("c2sc"), Pcap = Tag("pcap"), C2pc = Tag("c2pc"),
+        Isol = Tag("isol"), Fina = Tag("fina"), Medi = Tag("medi"), Init = Tag("init"),
+        Ltra = Tag("ltra"), Ltrm = Tag("ltrm"), Rtla = Tag("rtla"), Rlig = Tag("rlig"), Rclt = Tag("rclt");
     private static readonly uint[] RequiredPositionings = [Tag("mark"), Tag("mkmk"), Tag("curs"), Tag("dist"), Tag("abvm"), Tag("blwm")];
 
-    private static byte FeatureGroup(uint tag, bool substitution)
+    private static ushort FeatureGroup(uint tag, bool substitution, ShapingScript script)
     {
         if (substitution)
         {
@@ -160,17 +174,31 @@ internal sealed class FontLayout
             if (tag == C2sc) return CapitalsToSmallCaps;
             if (tag == Pcap) return PetiteCaps;
             if (tag == C2pc) return CapitalsToPetiteCaps;
-            return Array.IndexOf(RequiredSubstitutions, tag) >= 0 ? Required : (byte)0;
+            if (tag == Ltra || tag == Ltrm) return LeftToRight;
+            if (tag == Rtla) return RightToLeft;
+            if (script == ShapingScript.Arabic)
+            {
+                if (tag == Isol) return Isolated;
+                if (tag == Fina) return Final;
+                if (tag == Medi) return Medial;
+                if (tag == Init) return Initial;
+            }
+            return Array.IndexOf(RequiredSubstitutions, tag) >= 0 ? Required : (ushort)0;
         }
         if (tag == KernTag) return Kerning;
-        return Array.IndexOf(RequiredPositionings, tag) >= 0 ? Required : (byte)0;
+        return Array.IndexOf(RequiredPositionings, tag) >= 0 ? Required : (ushort)0;
     }
+
+    private static int ArabicStage(uint tag) =>
+        tag == Isol ? 1 : tag == Fina ? 2 : tag == Medi ? 3 : tag == Init ? 4 : tag == Rlig ? 5 : tag == Calt ? 6
+        : tag == Rclt || tag == Liga || tag == Clig ? 7 : 0;
 
     private PlannedLookup[] Planned(ReadOnlySpan<byte> table, bool substitution, ShapingScript script)
     {
         int scriptList = U16(table, 4), featureList = U16(table, 6), lookupList = U16(table, 8);
         var lookupCount = U16(table, lookupList);
-        var groups = new byte[lookupCount];
+        var stages = substitution && script == ShapingScript.Arabic ? ArabicStages : 1;
+        var groups = new ushort[stages * lookupCount];
         var scriptTable = FindScript(table, scriptList, ShapingScripts.Tag(script));
         if (scriptTable < 0) return [];
         int langSys = U16(table, scriptTable);
@@ -185,20 +213,22 @@ internal sealed class FontLayout
             if (index == 0xFFFF) continue;
             Need(index < featureCount, "Invalid OpenType feature index.");
             var record = featureList + 2 + 6 * index;
-            var group = k < 0 ? Required : FeatureGroup(U32(table, record), substitution);
+            var tag = U32(table, record);
+            var group = k < 0 ? Required : FeatureGroup(tag, substitution, script);
             if (group == 0) continue;
+            var stage = stages == 1 || k < 0 ? 0 : ArabicStage(tag);
             var feature = featureList + U16(table, record + 4);
             var lookups = U16(table, feature + 2);
             for (var j = 0; j < lookups; j++)
             {
                 var lookup = U16(table, feature + 4 + 2 * j);
                 Need(lookup < lookupCount, "Invalid OpenType lookup index.");
-                groups[lookup] |= group;
+                groups[stage * lookupCount + lookup] |= group;
             }
         }
         var planned = new List<PlannedLookup>();
-        for (var i = 0; i < lookupCount; i++)
-            if (groups[i] != 0) planned.Add(new(LookupAt(substitution, i), groups[i]));
+        for (var i = 0; i < groups.Length; i++)
+            if (groups[i] != 0) planned.Add(new(LookupAt(substitution, i % lookupCount), groups[i]));
         return [.. planned];
     }
 
@@ -303,6 +333,9 @@ internal sealed class FontLayout
 
     private int GlyphClass(ushort glyph) => glyphClassDef == 0 ? 0 : ClassOf(Gdef, glyphClassDef, glyph);
 
+    /// <summary>Whether the font classes a glyph as a mark (GDEF).</summary>
+    internal bool IsMark(ushort glyph) => GlyphClass(glyph) == 3;
+
     // Whether a lookup's flags make it step over a glyph: tails and default-ignorables always, and the
     // GDEF base, ligature and mark classes the flags name.
     private bool Skipped(ReadOnlySpan<ShapeSlot> slots, int k, ushort flag)
@@ -340,11 +373,13 @@ internal sealed class FontLayout
 
     // ---- Substitution ----
 
-    private void Substitute(ReadOnlySpan<byte> t, LayoutLookup lookup, Span<ShapeSlot> slots)
+    // With a positional form, the lookup starts only at letters in that form.
+    private void Substitute(ReadOnlySpan<byte> t, LayoutLookup lookup, Span<ShapeSlot> slots, int form)
     {
         for (var i = 0; i < slots.Length; i++)
         {
             if (Skipped(slots, i, lookup.Flag) || (slots[i].Flags & ShapeSlot.NonJoiner) != 0) continue;
+            if (form != 0 && slots[i].Form != form) continue;
             SubstituteAt(t, lookup, slots, i, 0);
         }
     }
@@ -665,7 +700,7 @@ internal sealed class FontLayout
 
     // ---- Legacy kern table ----
 
-    private void LegacyKern(Span<ShapeSlot> slots)
+    private void LegacyKern(Span<ShapeSlot> slots, bool rightToLeft)
     {
         for (var i = 0; i < slots.Length; i++)
         {
@@ -673,6 +708,12 @@ internal sealed class FontLayout
             var j = NextPosition(slots, i, 0);
             if (j < 0) return;
             ref var slot = ref slots[i];
+            if (rightToLeft)
+            {
+                // A legacy pair is in painting order, and its adjustment would go to the other glyph.
+                if (LegacyPair(slots[j].Glyph, slot.Glyph, slot.Scalar) != 0) throw Unsupported("legacy kerning of right-to-left text", 0, slot.Scalar);
+                continue;
+            }
             var value = LegacyPair(slot.Glyph, slots[j].Glyph, slot.Scalar);
             if (value != 0) slot.Kern1000 += value * scale;
         }

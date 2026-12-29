@@ -31,12 +31,65 @@ internal static class KerningFontFixture
     internal static double Advance1000(char c) => Glyphs.First(g => g.Scalar == c).Advance * 1000d / UnitsPerEm;
 
     internal static byte[] Create(Kerning kerning = Kerning.GposClasses, bool ligatures = true,
-        (int Type, byte[] Subtable)[]? contextual = null, string feature = "calt")
+        (int Type, byte[] Subtable)[]? contextual = null, string feature = "calt") => Create(Glyphs, kerning,
+            contextual is not null ? Layout(feature, contextual) : ligatures ? Layout("liga", LigatureLookup()) : null);
+
+    // Arabic: beh and lam join both ways and alef only the letter before it. The font draws the joined forms with the
+    // glyphs of their presentation form characters, so a test can name each glyph by its character.
+    private static readonly (int Scalar, int Advance)[] ArabicGlyphs =
+    [
+        (0, 1000), (' ', 600), ('a', 1200), ('b', 1300), ('1', 1100), ('2', 1100), (',', 500), ('.', 500), ('(', 700), (')', 700), ('-', 700),
+        ('$', 1100), ('\u0628', 1900), ('\u0627', 550), ('\u0644', 1500), ('\u0663', 1100), ('\u05D0', 1400), ('\u05D1', 1350),
+        ('\uFE90', 1950), ('\uFE91', 800), ('\uFE92', 850), ('\uFE8E', 600), ('\uFEDE', 1550), ('\uFEDF', 650), ('\uFEE0', 700),
+        ('\uFEFB', 1200), ('\uFEFC', 1250), ('[', 700), (']', 700), ('%', 1500), ('\u201C', 800), ('\u2045', 800), ('\u2046', 800),
+    ];
+
+    internal static char ArabicCharacter(ushort glyph) => (char)ArabicGlyphs[glyph].Scalar;
+
+    /// <summary>A font for beh, alef, lam, two Hebrew letters and a few signs; without <paramref name="joining"/> it has no Arabic features.
+    /// Latin text kerns a space with the b after it, and <paramref name="mark"/> is a letter the font classes as a mark.</summary>
+    internal static byte[] CreateArabic(bool joining = true, char? mark = null)
     {
-        var count = Glyphs.Length;
+        static ushort At(char c) => (ushort)Array.FindIndex(ArabicGlyphs, g => g.Scalar == c);
+        static byte[] Single(params (char From, char To)[] pairs)
+        {
+            var ordered = pairs.OrderBy(p => At(p.From)).ToArray();
+            return Part([2, Coverage([.. ordered.Select(p => At(p.From))]), pairs.Length, .. ordered.Select(p => (object)At(p.To))]);
+        }
+        static byte[] Ligature(char first, char joined) => Part(1, Coverage(At(first)), 1, Part(1, Part(At(joined), 2, At('\uFE8E'))));
+        var kerning = Layout("kern", (2, Part(1, Coverage(At(' ')), 4, 0, 1, Part(1, At('b'), -200))));
+        var classes = mark is { } letter ? new Writer().U32(0x00010000).U16(12).U16(0).U16(0).U16(0).U16(1).U16(At(letter)).U16(1).U16(3).ToArray() : null;
+        if (!joining) return Create(ArabicGlyphs, Kerning.None, Layout("liga", (1, Single(('a', 'b')))));
+        // The ligatures come first in the lookup list: only the order of the shaping stages lets them see the forms.
+        (string Feature, int Type, byte[] Subtable)[] lookups =
+        [
+            ("rlig", 4, Ligature('\uFEDF', '\uFEFB')), ("rlig", 4, Ligature('\uFEE0', '\uFEFC')),
+            ("fina", 1, Single(('\u0628', '\uFE90'), ('\u0627', '\uFE8E'), ('\u0644', '\uFEDE'))),
+            ("init", 1, Single(('\u0628', '\uFE91'), ('\u0644', '\uFEDF'))),
+            ("medi", 1, Single(('\u0628', '\uFE92'), ('\u0644', '\uFEE0'))),
+        ];
+        string[] features = ["fina", "init", "medi", "rlig"];
+        var scriptList = new Writer().U16(1).Tag("arab").U16(8).U16(4).U16(0).U16(0).U16(0xFFFF).U16(4).U16(0).U16(1).U16(2).U16(3).ToArray();
+        var featureList = new Writer().U16(features.Length); var featureTables = new Writer();
+        foreach (var feature in features)
+        {
+            featureList.Tag(feature).U16(2 + 6 * features.Length + featureTables.Length);
+            int[] used = [.. Enumerable.Range(0, lookups.Length).Where(i => lookups[i].Feature == feature)];
+            featureTables.U16(0).U16(used.Length);
+            foreach (var index in used) featureTables.U16(index);
+        }
+        featureList.Bytes(featureTables.ToArray());
+        var lookupList = Part([lookups.Length, .. lookups.Select(l => (object)Part(l.Type, 0, 1, l.Subtable))]);
+        return Create(ArabicGlyphs, Kerning.None, new Writer().U16(1).U16(0).U16(10).U16(10 + scriptList.Length)
+            .U16(10 + scriptList.Length + featureList.Length).Bytes(scriptList).Bytes(featureList.ToArray()).Bytes(lookupList).ToArray(), kerning, classes);
+    }
+
+    private static byte[] Create((int Scalar, int Advance)[] glyphs, Kerning kerning, byte[]? gsub, byte[]? gpos = null, byte[]? gdef = null)
+    {
+        var count = glyphs.Length;
         var tables = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
         // cmap: one format 12 subtable (platform 3, encoding 10).
-        var mapped = Glyphs.Select((g, id) => (g.Scalar, Id: id)).Where(g => g.Id > 0).OrderBy(g => g.Scalar).ToArray();
+        var mapped = glyphs.Select((g, id) => (g.Scalar, Id: id)).Where(g => g.Id > 0).OrderBy(g => g.Scalar).ToArray();
         var sub = new Writer().U16(12).U16(0).U32((uint)(16 + mapped.Length * 12)).U32(0).U32((uint)mapped.Length);
         foreach (var (scalar, id) in mapped) sub.U32((uint)scalar).U32((uint)scalar).U32((uint)id);
         tables["cmap"] = new Writer().U16(0).U16(1).U16(3).U16(10).U32(12).Bytes(sub.ToArray()).ToArray();
@@ -46,7 +99,7 @@ internal static class KerningFontFixture
             .U16(1).U16(0).U16(0).U16(0).U16(0).U16(0).U16(0).U16(0).U16(count).ToArray();
         tables["maxp"] = new Writer().U32(0x00010000).U16(count).U16(4).U16(1).U16(0).U16(0).U16(2).U16(0).U16(0).U16(0).U16(0).U16(0).U16(0).U16(0).U16(0).ToArray();
         var hmtx = new Writer();
-        foreach (var (_, advance) in Glyphs) hmtx.U16(advance).U16(100);
+        foreach (var (_, advance) in glyphs) hmtx.U16(advance).U16(100);
         tables["hmtx"] = hmtx.ToArray();
         var os2 = new byte[96];
         Put(os2, 0, 4); Put(os2, 2, 1100); Put(os2, 4, 400); Put(os2, 6, 5); Put(os2, 62, 64); Put(os2, 68, 1556); Put(os2, 70, unchecked((ushort)-492));
@@ -66,8 +119,9 @@ internal static class KerningFontFixture
         var label = Encoding.BigEndianUnicode.GetBytes("FactsPDFKernTest");
         tables["name"] = new Writer().U16(0).U16(1).U16(18).U16(3).U16(1).U16(0x409).U16(6).U16(label.Length).U16(0).Bytes(label).ToArray();
         tables["post"] = new Writer().U32(0x00030000).U32(0).U32(0).U32(0).U32(0).U32(0).U32(0).U32(0).ToArray();
-        if (contextual is not null) tables["GSUB"] = Layout(feature, contextual);
-        else if (ligatures) tables["GSUB"] = Layout("liga", LigatureLookup());
+        if (gsub is not null) tables["GSUB"] = gsub;
+        if (gpos is not null) tables["GPOS"] = gpos;
+        if (gdef is not null) tables["GDEF"] = gdef;
         if (kerning is Kerning.GposClasses or Kerning.GposPairs)
             tables["GPOS"] = Layout("kern", kerning == Kerning.GposClasses ? ClassPairLookup() : GlyphPairLookup());
         if (kerning == Kerning.LegacyKernTable) tables["kern"] = KernTable();
