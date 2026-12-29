@@ -2629,6 +2629,19 @@ Evidence: `RightToLeftTextTests.cs`; every letter alone, first, in the middle an
 brackets, wrapped and justified lines compared with Chrome 159 in DejaVu Sans, Arial, Times New Roman and Tahoma. Segoe UI
 positions some letters with a lookup FactsPDF does not implement, so text with them fails.
 
+## The align attribute and the center element
+
+`center`, and `align` on `div`, `p`, `td`, `th`, `tr` and row groups, place the blocks and tables inside them as well as
+the text, as Chrome does with `text-align:-webkit-left`, `-webkit-center` and `-webkit-right` (which CSS may now name
+too). Before, only the text moved and a table inside `center` stayed at the left. The value inherits until a `text-align`
+replaces it; an auto margin or `justify-self` on the inner block wins; a `table` element starts afresh, so its cells are
+not centred by the element around the table. `align="middle"` is `center`. On headings `align` moves text only.
+
+`hr align` places a rule narrower than its container, and `table align="center"` centres the table by auto margins.
+`align="left"` and `align="right"` on a table make it a float and still fail `FPDF1103`.
+
+Evidence: `LegacyAlignTests.cs`; 16 authored cases rasterised beside Chrome 159.
+
 ## Right-to-left paragraphs, blocks and tables
 
 `dir="rtl"` on `html`, `body`, blocks and tables, and `direction:rtl` in CSS, lay content out from the right as Chrome

@@ -69,7 +69,7 @@ internal static class BlockLayout
     private readonly record struct Frame(IReadOnlyList<BlockChild> Children, int Index, double X,
         double ContentWidth, double Bottom, bool IsRoot,
         double MarkerRightX = 0, int KeepUntil = 0, double MarginBottom = 0, bool IsDocumentBody = false,
-        double? ParagraphMarginBasis = null, bool Ellipsis = false, double? DefiniteHeight = null, bool RightToLeft = false);
+        double? ParagraphMarginBasis = null, bool Ellipsis = false, double? DefiniteHeight = null, bool RightToLeft = false, double? BlockShare = null);
 
     // fragment: the root is a self-contained fragment (a flex item, a table cell's block content), whose
     // containing block height is not known here. resolved: the font cache intrinsic widths are measured with.
@@ -88,7 +88,7 @@ internal static class BlockLayout
         // CSS Writing Modes 4, section 8: the body's direction is the one of the block around it as well.
         var pageDirection = root.Children.Count == 1 && root.Children[0] is BlockNode { Name: "body" } pageBody ? pageBody.Style : root.RootStyle;
         frames.Push(new(root.Children, 0, options.MarginLeft, options.ContentWidth, 0, true,
-            DefiniteHeight: bodyPresent ? RootHeight(root, options) : null, RightToLeft: pageDirection is { RightToLeft: true }));
+            DefiniteHeight: bodyPresent ? RootHeight(root, options) : null, RightToLeft: pageDirection is { RightToLeft: true }, BlockShare: TextDirection.BlockShare(root.RootStyle)));
         while (frames.Count > 0)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -116,7 +116,7 @@ internal static class BlockLayout
                     var inlineX = frame.X;
                     if (table.BoxStyle.Flex is { InlineTable: true, InlineTableIndent: { } indent } && frame.Index == 0)
                         inlineX += Checked(indent.Resolve(frame.ContentWidth), table.SourceOffset);
-                    var (marginLeft, marginRight, autoShare) = TableLayout.HorizontalMargins(table, frame.ContentWidth, frame.RightToLeft);
+                    var (marginLeft, marginRight, autoShare) = TableLayout.HorizontalMargins(table, frame.ContentWidth, frame.RightToLeft, frame.BlockShare);
                     yield return new LayoutTable(table, inlineX + marginLeft, frame.ContentWidth - marginLeft - marginRight,
                         Checked(table.BoxStyle.MarginTop.Resolve(frame.ContentWidth), table.SourceOffset),
                         Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset))
@@ -138,7 +138,7 @@ internal static class BlockLayout
                     if (frame.RightToLeft && geometry.OuterWidth + marginLeft + marginRight > frame.ContentWidth + 0.000001)
                         throw new FactsPdfException("FPDF1201", "An image wider than its right-to-left block is not supported.", image.SourceOffset);
                     if (box.MarginLeftAuto) marginLeft = box.MarginRightAuto ? free / 2 : free;
-                    else if (frame.RightToLeft && !box.MarginRightAuto) marginLeft += free;
+                    else if (!box.MarginRightAuto) marginLeft += free * (frame.BlockShare ?? (frame.RightToLeft ? 1 : 0));
                     var x = frame.X + marginLeft;
                     yield return new LayoutImage(image, x, x + geometry.Left, geometry.Top,
                         geometry.Width, geometry.Height, geometry.OuterWidth, geometry.OuterHeight,
@@ -201,7 +201,7 @@ internal static class BlockLayout
                     // CSS 2.1 section 10.3.3: a right-to-left containing block gives up the left margin, so the box
                     // stands at the right and one that is too wide reaches out of the left.
                     if (frame.RightToLeft && containing - marginLeft - marginRight - box.OuterWidth is var spare
-                        && (spare < -0.000001 || spare > 0.000001 && !style.MarginLeftAuto && !style.MarginRightAuto))
+                        && (spare < -0.000001 || spare > 0.000001 && !style.MarginLeftAuto && !style.MarginRightAuto && frame.BlockShare is null))
                         marginLeft += spare;
                     if (frame.RightToLeft && (options.RightToLeft && marginLeft < -0.000001 || style.Flex.JustifySelf is not null))
                         throw new FactsPdfException("FPDF1201", style.Flex.JustifySelf is not null
@@ -215,6 +215,9 @@ internal static class BlockLayout
                         var free = containing - box.OuterWidth - marginLeft - marginRight;
                         if (free > 0) marginLeft += justify == FlexAlign.Center ? free / 2 : free;
                     }
+                    // text-align:-webkit-center and its siblings place the block, unless a margin or justify-self does.
+                    else if (frame.BlockShare is > 0 and var share && !style.MarginLeftAuto && !style.MarginRightAuto && style.Flex.JustifySelf is null)
+                        marginLeft += Math.Max(0, containing - box.OuterWidth - marginLeft - marginRight) * share;
                     var x = frame.X + marginLeft;
                     // Chrome cuts what a negative margin moves out of the page area; nothing is cut here.
                     if ((marginLeft < 0 || marginRight < 0)
@@ -364,7 +367,7 @@ internal static class BlockLayout
                             ? containing : null,
                         Ellipsis: style.TextOverflowEllipsis && style.ClipsX,
                         // The used content height is the percentage basis of the children when it is definite.
-                        DefiniteHeight: fixedContent, RightToLeft: node.Style.RightToLeft));
+                        DefiniteHeight: fixedContent, RightToLeft: node.Style.RightToLeft, BlockShare: TextDirection.BlockShare(node.Style)));
                     break;
                 }
                 default:

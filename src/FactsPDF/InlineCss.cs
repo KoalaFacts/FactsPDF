@@ -296,7 +296,8 @@ internal static class InlineCss
                 style.Direction = (byte)(style.Direction & ~TextDirection.AlignMask | TextDirection.Align(value));
                 style.Alignment = value switch
                 {
-                    "left" or "start" => TextAlignment.Left, "center" => TextAlignment.Center, "right" or "end" => TextAlignment.Right,
+                    "left" or "start" or "-webkit-left" => TextAlignment.Left, "center" or "-webkit-center" => TextAlignment.Center,
+                    "right" or "end" or "-webkit-right" => TextAlignment.Right,
                     "justify" => TextAlignment.Justify,
                     _ => throw Invalid("Only left, center, right, LTR start/end and word-space justify alignment are supported.", offset)
                 };

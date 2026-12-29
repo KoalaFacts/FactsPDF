@@ -105,10 +105,11 @@ internal static class TableLayout
     // A table's horizontal margins (CSS 2.1 section 10.3.3 with the table's used width as its width):
     // the fixed ones narrow the room the table lays out in, and an auto margin takes the room the used
     // width leaves, all of it on one side or half on each. Percentages resolve against the containing width.
-    internal static (double Left, double Right, double AutoLeftShare) HorizontalMargins(TableNode table, double containingWidth, bool rightToLeft)
+    internal static (double Left, double Right, double AutoLeftShare) HorizontalMargins(TableNode table, double containingWidth, bool rightToLeft, double? blockShare = null)
     {
         var box = table.BoxStyle;
-        if (!box.MarginLeftAuto && !box.MarginRightAuto && box.MarginLeft.Value == 0 && box.MarginRight.Value == 0) return (0, 0, rightToLeft ? 1 : 0);
+        var share = blockShare is { } aligned && box.Flex is not { InlineTable: true } ? aligned : rightToLeft ? 1 : 0;
+        if (!box.MarginLeftAuto && !box.MarginRightAuto && box.MarginLeft.Value == 0 && box.MarginRight.Value == 0) return (0, 0, share);
         if (box.Flex is { InlineTable: true })
             throw new FactsPdfException("FPDF1201", "Horizontal margins on an inline-table are not supported.", table.SourceOffset);
         var left = box.MarginLeftAuto ? 0 : Checked(box.MarginLeft.Resolve(containingWidth), table.SourceOffset);
@@ -117,7 +118,7 @@ internal static class TableLayout
             throw Geometry("Table horizontal margins leave the table no width.", table.SourceOffset);
         // An over-constrained right auto margin alone leaves the table at the left, as without it.
         // In a right-to-left block the room the width leaves lies on the left.
-        return (left, right, box.MarginLeftAuto ? box.MarginRightAuto ? 0.5 : 1 : rightToLeft && !box.MarginRightAuto ? 1 : 0);
+        return (left, right, box.MarginLeftAuto ? box.MarginRightAuto ? 0.5 : 1 : box.MarginRightAuto ? 0 : share);
     }
 
     internal static MeasuredTable Measure(LayoutTable item, PdfOptions options,
