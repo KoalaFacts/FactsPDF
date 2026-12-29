@@ -151,10 +151,59 @@ public sealed class RightToLeftLayoutTests
         Assert.That(page.PaintBoxes.Single().X, Is.EqualTo(Right - 50).Within(1e-6));
     }
 
+    private const string Boxed = "<span style='background:#ff0;border:0 solid red;border-left-width:4.5pt;padding:0 12pt 0 3pt;margin:0 6pt 0 9pt'>";
+
+    [Test]
+    public void AnInlineBoxSurroundsItsTextAndKeepsItsOwnSides()
+    {
+        var page = Page($"<p dir=rtl>\u05D0 {Boxed}\u05D1</span> \u05D0\u05D0</p>");
+        var box = page.Images.Single();
+        var texts = page.Runs.Where(run => run.Text.Trim().Length > 0).OrderBy(run => run.X).ToArray();
+        Assert.That(texts.Select(run => run.Text.Trim()), Is.EqualTo(new[] { "\u05D0\u05D0", "\u05D1", "\u05D0" }));
+        Assert.That(box.X + 7.5, Is.EqualTo(texts[1].X).Within(1e-6), "the border and the padding on the left");
+        Assert.That(box.X + box.Width - 12, Is.EqualTo(texts[1].X + texts[1].Width).Within(1e-6), "the padding on the right");
+        Assert.That(texts[2].X + texts[2].Width, Is.EqualTo(Right).Within(1e-6));
+        Assert.That(box.X + box.Width + 6, Is.EqualTo(texts[2].X).Within(1e-6), "the margin on the right");
+        Assert.That(box.X - 9, Is.EqualTo(texts[0].X + texts[0].Width).Within(1e-6), "the margin on the left");
+    }
+
+    [Test]
+    public void AnInlineBoxThatWrapsIsOpenAtTheLeftOfItsFirstLine()
+    {
+        var pieces = Page($"<p dir=rtl>\u05D0 {Boxed}\u05D1<br>\u05D0\u05D0</span></p>").Images;
+        Assert.That(pieces.Select(piece => (piece.Decoration!.OmitLeftEdge, piece.Decoration.OmitRightEdge)),
+            Is.EqualTo(new[] { (true, false), (false, true) }));
+        Assert.That(pieces[1].X + pieces[1].Width, Is.EqualTo(Right).Within(1e-6));
+    }
+
+    [Test]
+    public void AnInlineBoxOfRightToLeftWordsInALeftToRightLineOpensAtTheLeft()
+    {
+        var page = Page($"<p>a {Boxed}\u05D0 \u05D1</span> \u05D0\u05D0 b</p>");
+        var box = page.Images.Single();
+        // The word after the box is painted before it.
+        Assert.That(page.Runs.Single(run => run.Text.Contains("\u05D0\u05D0")).X, Is.LessThan(box.X));
+        var pieces = Page($"<p>a {Boxed}\u05D0<br>\u05D1</span></p>").Images;
+        Assert.That(pieces.Select(piece => (piece.Decoration!.OmitLeftEdge, piece.Decoration.OmitRightEdge)),
+            Is.EqualTo(new[] { (false, true), (true, false) }));
+    }
+
+    [Test]
+    public void NestedAndEmptyInlineBoxesStandInReadingOrderFromTheRight()
+    {
+        static string Box(string colour, string text) => $"<span style='background:{colour};padding:0 3pt'>{text}</span>";
+        var boxes = Page($"<p dir=rtl>\u05D0 {Box("#111", "\u05D1 " + Box("#222", "\u05D0\u05D0"))}{Box("#333", "")}{Box("#444", "")} \u05D1\u05D1</p>").Images
+            .OrderBy(box => box.SourceOffset).ToArray();
+        var (outer, inner, first, second) = (boxes[0], boxes[1], boxes[2], boxes[3]);
+        Assert.That(inner.X, Is.EqualTo(outer.X + 3).Within(1e-6));
+        Assert.That(first.X + 6, Is.EqualTo(outer.X).Within(1e-6));
+        Assert.That(second.X + 6, Is.EqualTo(first.X).Within(1e-6));
+    }
+
     // What Chrome draws and FactsPDF cannot yet fails, never silently.
     [TestCase("<p>a <span dir=rtl>b</span></p>")]
     [TestCase("<p dir=rtl>a <bdi>b</bdi></p>")]
-    [TestCase("<p dir=rtl>a <span style='padding:2px'>b</span></p>")]
+    [TestCase("<p dir=rtl>a <span style='padding:2px'>b \u05D0</span></p>", TestName = "a box whose text the writing direction takes apart, right to left")]
     [TestCase("<ul dir=rtl><li>a</ul>")]
     [TestCase("<div dir=rtl style='display:flex'><p>a</p></div>")]
     [TestCase("<div dir=rtl><div style='float:left'>a</div>b</div>", TestName = "text beside a float, as in left-to-right content")]

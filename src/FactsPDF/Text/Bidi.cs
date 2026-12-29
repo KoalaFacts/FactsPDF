@@ -86,8 +86,6 @@ internal static class Bidi
         {
             if ((i & 1023) == 0) cancellation.ThrowIfCancellationRequested();
             var glyph = glyphs[i];
-            if (glyph.IsBoxEdge && rightToLeft) throw new FactsPdfException("FPDF1305",
-                "An inline element with a background, border, padding, margin or vertical-align in a right-to-left paragraph is not supported.", glyph.SourceOffset);
             if (glyph.IsBoxEdge || glyph.Kind == TextLines.GlyphKind.Text && TextLines.IsInvisible(glyph.Scalar)) continue;
             if (glyph.Kind == TextLines.GlyphKind.Text && glyph.Scalar == 10)
             {

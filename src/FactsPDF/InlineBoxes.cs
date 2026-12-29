@@ -32,8 +32,10 @@ internal sealed class InlineBox(BoxStyle box, TextStyle style, TextStyle parentS
     /// </summary>
     internal bool Interrupted { get; set; }
 
-    /// <summary>Whether the box has a right margin, border or padding: an end edge that takes room in a line.</summary>
-    internal bool HasEndEdge => Box.PaddingRight.Value != 0 || Box.MarginRight.Value != 0 || Box.BorderRight.EffectiveWidth > 0;
+    /// <summary>Whether the box has a margin, border or padding at its end (its left side in right-to-left text): an end edge that takes room in a line.</summary>
+    internal bool HasEndEdge => Style.RightToLeft
+        ? Box.PaddingLeft.Value != 0 || Box.MarginLeft.Value != 0 || Box.BorderLeft.EffectiveWidth > 0
+        : Box.PaddingRight.Value != 0 || Box.MarginRight.Value != 0 || Box.BorderRight.EffectiveWidth > 0;
 
     /// <summary>
     /// Whether the computed box has padding, a border, a margin, a background or a vertical-align,

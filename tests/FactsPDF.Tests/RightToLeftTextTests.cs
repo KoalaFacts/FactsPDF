@@ -104,7 +104,7 @@ public sealed class RightToLeftTextTests
     [TestCase("<p style='text-emphasis:dot'>\u05D0</p>")]
     [TestCase("<p>\u0628<b style='color:red'>\u0628</b></p>")]
     [TestCase("<p>\u0628<span style='font-size:20px'>\u0628</span></p>")]
-    [TestCase("<p>\u05D0 <span style='padding:2px'>\u05D1</span></p>")]
+    [TestCase("<p>\u05D0 <span style='padding:2px'>a \u05D1</span> \u05D0</p>", TestName = "a box whose text the writing direction takes apart")]
     [TestCase("<p>\u05D0 <span style='display:inline-block'>a</span> \u05D1</p>")]
     [TestCase("<p style='width:40px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis'>\u05D0\u05D0\u05D0\u05D0\u05D0\u05D0\u05D0\u05D0</p>")]
     [TestCase("<p style='width:20px;overflow-wrap:anywhere'>\u0628\u0628\u0628\u0628\u0628\u0628</p>")]

@@ -70,6 +70,9 @@ internal static class TextLines
         // The piece starts a box that a block split earlier in the paragraph flow (an InlineBoxRun
         // continuation): like a continued piece it has no left margin, border or padding.
         internal bool Continuation;
+        // Set where right-to-left text is put in painting order: the right edge belongs to another line's piece,
+        // and the box began on an earlier line.
+        internal bool OmitRight, Carried;
         internal double Relative, SubAscent, SubDescent;
         internal int Parent, Root;
         internal bool Deferred;
@@ -134,6 +137,7 @@ internal static class TextLines
         void Close(bool continues, double right)
         {
             var (index, left, imageIndex) = open![^1];
+            continues |= line.Fragments![index].OmitRight;
             open.RemoveAt(open.Count - 1);
             shift = open.Count > 0 ? line.Fragments![open[^1].Fragment].Shift : 0;
             var fragment = line.Fragments![index];
@@ -167,7 +171,7 @@ internal static class TextLines
                     // An inline element can be the target of an in-document link: jump to the top-left
                     // corner of its first border box, as for a block target.
                     var fragment = line.Fragments[nextFragment];
-                    if (targets is not null && targets.IsTarget(fragment.Box.SourceOffset))
+                    if (targets is not null && !fragment.Carried && targets.IsTarget(fragment.Box.SourceOffset))
                     {
                         var left = fragment.Continued || fragment.Continuation ? x : x + fragment.MarginLeft;
                         var top = baseline + fragment.Shift + fragment.Ascent + fragment.PaddingTop
@@ -322,58 +326,187 @@ internal static class TextLines
         && (structure is null || structure.HolderAt(glyph.SourceOffset) == structure.HolderAt(first.SourceOffset));
 
     /// <summary>
-    /// The line with its runs in painting order (rule L2 of UAX #9 for a left-to-right paragraph): each stretch of
-    /// right-to-left text and the numbers in it turns around run by run. The glyphs of a run stay in reading order,
-    /// which is how its text is shaped; the PDF writer shows a right-to-left run from its last glyph.
+    /// The line with its runs in painting order (rule L2 of UAX #9): each stretch of right-to-left text and the
+    /// numbers in it turns around run by run, and each inline box surrounds what it holds. The glyphs of a run stay
+    /// in reading order, which is how its text is shaped; the PDF writer shows a right-to-left run from its last glyph.
     /// </summary>
-    private static Line VisualOrder(Line line, DocumentStructure? structure)
+    private static Line VisualOrder(in Line line, DocumentStructure? structure)
+    {
+        foreach (var glyph in line.Glyphs)
+            if (!glyph.IsBoxEdge && glyph.Level != 0) return Reorder(line, structure);
+        return line;
+    }
+
+    // Apart from VisualOrder, so that a line without right-to-left text allocates nothing.
+    private static Line Reorder(Line line, DocumentStructure? structure)
     {
         var source = line.Glyphs;
-        var from = 0;
-        while (from < source.Count && (source[from].IsBoxEdge || source[from].Level == 0)) from++;
-        if (from == source.Count) return line;
-        var glyphs = new List<Glyph>(source);
+        var glyphs = new List<Glyph>(source.Count);
+        // The content a box holds, in glyphs without the edges, which cut the runs they lie between.
+        var spans = line.Fragments is { Count: > 0 } fragments ? new BoxSpan[fragments.Count] : [];
+        HashSet<int>? cuts = null;
+        if (spans.Length == 0) glyphs.AddRange(source);
+        else ReadSpans(line, glyphs, spans, cuts = []);
         // L1: white space that ends the line keeps the paragraph's direction.
-        for (var i = glyphs.Count - 1; i >= from; i--)
+        for (var i = glyphs.Count - 1; i >= 0; i--)
         {
-            if (glyphs[i].IsBoxEdge) continue;
             if (glyphs[i].Kind != GlyphKind.Text || glyphs[i].Scalar != 32 && !IsInvisible(glyphs[i].Scalar)) break;
             glyphs[i] = glyphs[i].AtLevel(0);
         }
         var runs = new List<(int Start, int End, byte Level)>();
-        var ordered = new List<Glyph>(glyphs.Count);
         for (var i = 0; i < glyphs.Count;)
         {
-            if (glyphs[i].IsBoxEdge || glyphs[i].Level == 0) { ordered.Add(glyphs[i++]); continue; }
-            runs.Clear();
-            while (i < glyphs.Count && !glyphs[i].IsBoxEdge && glyphs[i].Level > 0)
-            {
-                var start = i++;
-                var first = glyphs[start];
-                if (first.Kind == GlyphKind.Text && first.Scalar is not (WordBreakOpportunity or ZeroWidthNonJoiner))
-                    while (i < glyphs.Count && SharesRun(first, glyphs[i], structure)) i++;
-                runs.Add((start, i, first.Level));
-            }
-            var next = i;
-            while (next < glyphs.Count && glyphs[next].IsBoxEdge) next++;
-            if (next > i && next < glyphs.Count && glyphs[next].Level > 0) throw new FactsPdfException("FPDF1305",
-                "An inline element with a background, border, padding or margin that starts or ends between right-to-left words is not supported.", glyphs[next].SourceOffset);
-            // Numbers read left to right, so their runs turn around twice.
-            for (var a = 0; a < runs.Count; a++)
-            {
-                if (runs[a].Level != 2) continue;
-                var b = a;
-                while (b < runs.Count && runs[b].Level == 2) b++;
-                runs.Reverse(a, b - a);
-                a = b;
-            }
-            for (var r = runs.Count - 1; r >= 0; r--)
-                for (var g = runs[r].Start; g < runs[r].End; g++)
-                    // Turned around, two runs that alike glyphs would join stay two.
-                    ordered.Add(g == runs[r].Start && r + 1 < runs.Count && runs[r + 1].Level == runs[r].Level && !glyphs[g].IsAtom
-                        ? glyphs[g] with { Shaping = (byte)(glyphs[g].Shaping | Glyph.ScriptMark) } : glyphs[g]);
+            var start = i++;
+            var first = glyphs[start];
+            if (first.Level == 0)
+                while (i < glyphs.Count && glyphs[i].Level == 0 && cuts?.Contains(i) != true) i++;
+            else if (first.Kind == GlyphKind.Text && first.Scalar is not (WordBreakOpportunity or ZeroWidthNonJoiner))
+                while (i < glyphs.Count && cuts?.Contains(i) != true && SharesRun(first, glyphs[i], structure)) i++;
+            runs.Add((start, i, first.Level));
         }
-        return line with { Glyphs = ordered, Atoms = VisualAtoms(line.Atoms, glyphs, ordered) };
+        // The runs from the left, as their places in reading order.
+        var visual = new List<int>(runs.Count);
+        for (var r = 0; r < runs.Count; r++) visual.Add(r);
+        for (var a = 0; a < runs.Count; a++)
+        {
+            if (runs[a].Level == 0) continue;
+            var b = a;
+            while (b < runs.Count && runs[b].Level > 0) b++;
+            visual.Reverse(a, b - a);
+            // Numbers read left to right, so their runs turn around twice.
+            for (var c = a; c < b; c++)
+            {
+                if (runs[visual[c]].Level != 2) continue;
+                var d = c;
+                while (d < b && runs[visual[d]].Level == 2) d++;
+                visual.Reverse(c, d - c);
+                c = d;
+            }
+            a = b;
+        }
+        var ordered = new List<Glyph>(source.Count + spans.Length);
+        void Emit(int at)
+        {
+            var (start, end, level) = runs[visual[at]];
+            for (var g = start; g < end; g++)
+                // Turned around, two runs that alike glyphs would join stay two.
+                ordered.Add(g == start && level > 0 && at > 0 && runs[visual[at - 1]].Level == level && !glyphs[g].IsAtom
+                    ? glyphs[g] with { Shaping = (byte)(glyphs[g].Shaping | Glyph.ScriptMark) } : glyphs[g]);
+        }
+        if (spans.Length == 0)
+        {
+            for (var r = 0; r < runs.Count; r++) Emit(r);
+            return line with { Glyphs = ordered, Atoms = VisualAtoms(line.Atoms, glyphs, ordered) };
+        }
+        var placed = PlaceSpans(line.Fragments!, spans, runs, visual, ordered, Emit);
+        return line with { Glyphs = ordered, Atoms = VisualAtoms(line.Atoms, glyphs, ordered), Fragments = placed };
+    }
+
+    // What an inline box holds on one line: glyphs [Start, End) in reading order, then the places [Left, Right) of
+    // its runs from the left. Opens and Closes: the box's own start or end lies on this line, taking the given room.
+    private struct BoxSpan
+    {
+        internal int Fragment, Parent, Start, End, Left, Right;
+        internal bool Opens, Closes;
+        internal double StartWidth, EndWidth;
+    }
+
+    // Splits a line into its glyphs without the box edges, what each box holds and where edges cut the text.
+    private static void ReadSpans(in Line line, List<Glyph> glyphs, BoxSpan[] spans, HashSet<int> cuts)
+    {
+        var fragments = line.Fragments!;
+        var open = new Stack<int>();
+        var next = 0;
+        void Open(bool opens, double width)
+        {
+            spans[next] = new() { Fragment = next, Parent = open.Count > 0 ? open.Peek() : -1, Start = glyphs.Count, Opens = opens, StartWidth = width };
+            open.Push(next++);
+        }
+        while (next < fragments.Count && fragments[next].Continued) Open(false, 0);
+        foreach (var glyph in line.Glyphs)
+        {
+            if (!glyph.IsBoxEdge) { glyphs.Add(glyph); continue; }
+            cuts.Add(glyphs.Count);
+            if (glyph.Kind == GlyphKind.BoxStart) Open(!fragments[next].Continuation, glyph.Width);
+            else if (open.TryPop(out var closed))
+                spans[closed] = spans[closed] with { End = glyphs.Count, Closes = true, EndWidth = glyph.Width };
+        }
+        while (open.TryPop(out var rest)) spans[rest].End = glyphs.Count;
+    }
+
+    // Puts the runs and the box edges in painting order and returns the boxes in the order they open from the left.
+    private static List<InlineFragment> PlaceSpans(List<InlineFragment> fragments, BoxSpan[] spans,
+        List<(int Start, int End, byte Level)> runs, List<int> visual, List<Glyph> ordered, Action<int> emit)
+    {
+        var places = new int[runs.Count];
+        for (var at = 0; at < visual.Count; at++) places[visual[at]] = at;
+        // The first run at or after a glyph: every edge lies between two runs.
+        int RunAt(int glyph)
+        {
+            int low = 0, high = runs.Count;
+            while (low < high)
+            {
+                var middle = (low + high) / 2;
+                if (runs[middle].Start < glyph) low = middle + 1; else high = middle;
+            }
+            return low;
+        }
+        for (var s = 0; s < spans.Length; s++)
+        {
+            ref var span = ref spans[s];
+            var box = fragments[span.Fragment].Box;
+            int first = RunAt(span.Start), end = RunAt(span.End);
+            if (first == end)
+            {
+                // An empty box stands between the runs before and after it.
+                var before = first > 0 ? places[first - 1] : box.Style.RightToLeft ? runs.Count : -1;
+                var after = first < runs.Count ? places[first] : box.Style.RightToLeft ? -1 : runs.Count;
+                if (Math.Abs(before - after) != 1) throw Split(box);
+                span.Left = span.Right = Math.Max(before, after);
+                continue;
+            }
+            int left = int.MaxValue, right = -1;
+            for (var r = first; r < end; r++) { left = Math.Min(left, places[r]); right = Math.Max(right, places[r]); }
+            if (right - left + 1 != end - first) throw Split(box);
+            span.Left = left; span.Right = right + 1;
+        }
+        // Boxes that stand in one box follow each other from the left; empty ones at one place keep their reading order.
+        Array.Sort(spans, (a, b) =>
+        {
+            if (a.Parent != b.Parent) return a.Parent.CompareTo(b.Parent);
+            if (a.Left != b.Left) return a.Left.CompareTo(b.Left);
+            if (a.Right != b.Right) return a.Right.CompareTo(b.Right);
+            return fragments[a.Fragment].Box.Style.RightToLeft ? b.Fragment.CompareTo(a.Fragment) : a.Fragment.CompareTo(b.Fragment);
+        });
+        var children = new int[spans.Length + 1];
+        for (var s = spans.Length - 1; s >= 0; s--) children[spans[s].Parent + 1] = s + 1;
+        var placed = new List<InlineFragment>(spans.Length);
+        void Fill(int parent, int left, int right)
+        {
+            var at = left;
+            for (var s = children[parent + 1] - 1; s >= 0 && s < spans.Length && spans[s].Parent == parent; s++)
+            {
+                var span = spans[s];
+                while (at < span.Left) emit(at++);
+                var fragment = fragments[span.Fragment];
+                var rightToLeft = fragment.Box.Style.RightToLeft;
+                fragment.Carried = !span.Opens;
+                fragment.Continued = false;
+                fragment.Continuation = rightToLeft ? !span.Closes : !span.Opens;
+                fragment.OmitRight = rightToLeft ? !span.Opens : !span.Closes;
+                placed.Add(fragment);
+                ordered.Add(new Glyph(-2, fragment.Box.Style, null, rightToLeft ? span.EndWidth : span.StartWidth, fragment.Box.SourceOffset, GlyphKind.BoxStart));
+                Fill(span.Fragment, span.Left, span.Right);
+                at = span.Right;
+                ordered.Add(new Glyph(-2, fragment.Box.Style, null, rightToLeft ? span.StartWidth : span.EndWidth, fragment.Box.SourceOffset, GlyphKind.BoxEnd));
+            }
+            while (at < right) emit(at++);
+        }
+        Fill(-1, 0, runs.Count);
+        return placed;
+
+        static FactsPdfException Split(InlineBox box) => new("FPDF1305",
+            "An inline element with a background, border, padding or margin whose text the writing direction takes apart is not supported.", box.SourceOffset);
     }
 
     // The line's inline images in painting order: the painter takes the next one at each image's glyph. Glyphs
@@ -1839,8 +1972,10 @@ internal static class TextLines
                         // An inline box edge takes room but is no text: a collapsed space before it stays
                         // before it, and it neither ends a word nor starts the text after it.
                         var edges = boxRun.Box.Resolve(containingWidth);
-                        var edge = new Glyph(-(runIndex + 2), run.Style, null,
-                            boxRun.IsStart ? (boxRun.Continuation ? 0 : edges.Start) : edges.End,
+                        // A right-to-left box starts at its right side.
+                        var atStart = boxRun.IsStart && boxRun.Continuation ? 0
+                            : boxRun.IsStart != boxRun.Box.Style.RightToLeft ? edges.Start : edges.End;
+                        var edge = new Glyph(-(runIndex + 2), run.Style, null, atStart,
                             run.SourceOffset, boxRun.IsStart ? GlyphKind.BoxStart : GlyphKind.BoxEnd);
                         runIndex++;
                         if (pendingSpace.HasValue)
