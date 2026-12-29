@@ -15,7 +15,7 @@ public sealed class ContainerQueryTests
     private const string Body = "<div class=a><p class=b>T</p></div><p>E</p>";
 
     private static byte[] Pdf(string css, bool strict = true)
-        => FactsPDF.Pdf.Write().WithPage(p => p.Size(300, 400).Margin(20)).WithStrict(strict).ToBytes($"<style>{css}</style>{Body}");
+        => FactsPDF.Pdf.Write().WithPage(p => p.Size(300, 400).Margin(20)).WithStrict(strict).ToBytes($"<!doctype html><style>{css}</style>{Body}");
 
     private static FactsPdfException Fails(string css)
         => Assert.Throws<FactsPdfException>(() => Pdf(css))!;

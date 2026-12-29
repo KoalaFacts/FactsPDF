@@ -658,7 +658,7 @@ The existing combined report examples exercise these capabilities together:
   font chains and ordered character fallback.
 - Headings, paragraphs, nested blocks, backgrounds, solid borders and lists
   nested up to two levels.
-- Explicitly supplied baseline JPEG images.
+- Explicitly supplied baseline and progressive JPEG images.
 - Fixed-column tables with whole-row pagination and repeated headers.
 - Heading/first-paragraph keeps, page numbers and static single-line page text.
 
@@ -754,7 +754,7 @@ Missing resources produce explicit diagnostics.
 | Area | Supported evaluation scope | Current boundary |
 | --- | --- | --- |
 | Tables | Explicit fixed columns, column spans, ordered paragraph/image cells, repeated single-row header, oversized body rows split at text-line/image boundaries | Short tables and rows that fit a fresh page stay whole; no automatic widths, row spans, nested tables or split images/headers |
-| Images | Explicitly bound baseline JPEG and supported static PNG, including alpha/tRNS; standalone or direct image items in cells; inline `svg` paths and basic shapes as PDF vectors | No SVG image files, SVG text/gradients/transparency, APNG, interlaced/16-bit PNG, inline/list images, text wrapping around images or automatic URL loading |
+| Images | Explicitly bound baseline and progressive JPEG and supported static PNG, including alpha/tRNS; standalone or direct image items in cells; inline `svg` paths and basic shapes as PDF vectors | No SVG image files, SVG text/gradients/transparency, APNG, interlaced/16-bit PNG, inline/list images, text wrapping around images or automatic URL loading |
 | Fonts | Explicit static TrueType roles and character fallback | No automatic family discovery, synthetic styles, full shaping or RTL |
 | Page furniture | Legacy literal header/footer and current page number, plus structured left/centre/right styled regions with actual total page count and first-page replacement via .NET/CLI | No HTML header templates or general CSS Paged Media |
 | Layout | Documented block/text subset with print-unit lengths (`mm/cm/in`) and real horizontal/vertical paragraph/heading margins and explicit-width `margin:0 auto` centring; bounded `min-width`/`max-width` on ordinary report blocks drive actual width/centred panels | No negative/vertical-auto or general container/cell paragraph horizontal margins, flex/grid, CSS Paged Media or arbitrary webpage conversion |

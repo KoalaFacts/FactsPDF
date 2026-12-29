@@ -145,6 +145,10 @@ internal sealed record TextStyle
     public TextAlignment Alignment { get; set; }
     public double MarginBefore { get; set; }
     public double MarginAfter { get; set; }
+    // Chrome's quirks mode: the margin is the element's user-agent default, which is dropped at the start
+    // (before) or the end (after, a paragraph's only) of the body or of a table cell. Not inherited.
+    internal bool QuirkyMarginBefore { get; set; }
+    internal bool QuirkyMarginAfter { get; set; }
     public bool BreakBefore { get; set; }
     public bool BreakAfter { get; set; }
     /// <summary>Computed font-weight, 1 to 1000 (CSS Fonts 4); 400 is normal.</summary>
@@ -700,7 +704,8 @@ internal sealed record BoxStyle
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
-        bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None)
+        bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
+        bool QuirkContainer = false)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -721,6 +726,11 @@ internal sealed record BoxStyle
     public bool AvoidBreakAfter { get => (rare ?? Rare.Default).AvoidAfter; set => rare = (rare ?? Rare.Default) with { AvoidAfter = value }; }
     // Column breaks (column, avoid-column) or break-inside:avoid-page: no-ops in normal flow, rejected inside multi-column.
     internal bool HasColumnBreak { get => (rare ?? Rare.Default).ColumnBreak; set { if (value != HasColumnBreak) rare = (rare ?? Rare.Default) with { ColumnBreak = value }; } }
+    // Chrome's quirks mode: the top margin is the user-agent default of a paragraph, heading, list or quote,
+    // which is dropped at the start of the body or of a table cell.
+    internal bool QuirkyMarginTop { get => (rare ?? Rare.Default).QuirkyTop; set { if (value != QuirkyMarginTop) rare = (rare ?? Rare.Default) with { QuirkyTop = value }; } }
+    // Chrome's quirks mode: the body, where default margins are dropped at the start.
+    internal bool QuirkContainer { get => (rare ?? Rare.Default).QuirkContainer; set { if (value != QuirkContainer) rare = (rare ?? Rare.Default) with { QuirkContainer = value }; } }
     // opacity, transform, transform-origin and box-shadow; not inherited.
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     // The background-image: a linear gradient over the background colour, or null; not inherited.

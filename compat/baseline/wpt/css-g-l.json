@@ -3502,7 +3502,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/alignment/grid-align-baseline-explicit-placement.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-grid/alignment/grid-align-content-end-001.html": {
       "outcome": "same"

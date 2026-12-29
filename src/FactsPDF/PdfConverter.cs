@@ -47,10 +47,35 @@ internal static class PdfConverter
 
     // Chrome parses a document without a doctype in quirks mode, whether or not it has an html
     // element: a template saved as a bare fragment is laid out by the quirks line-box rules too.
+    // Comments and processing instructions may stand before the doctype. A document written as XML
+    // (an XML declaration, or the XHTML namespace on its html element) has no quirks mode.
     private static bool MissingDocType(string html)
     {
         var start = html.AsSpan().TrimStart();
-        return !start.StartsWith("<!doctype html", StringComparison.OrdinalIgnoreCase);
+        var xml = false;
+        while (true)
+        {
+            int end;
+            if (start.StartsWith("<!--", StringComparison.Ordinal)) end = start.IndexOf("-->", StringComparison.Ordinal) is var at and >= 0 ? at + 3 : -1;
+            else if (start.StartsWith("<?", StringComparison.Ordinal))
+            {
+                xml |= start.StartsWith("<?xml", StringComparison.OrdinalIgnoreCase);
+                end = start.IndexOf('>') + 1;
+            }
+            else break;
+            if (end <= 0) return !xml;
+            start = start[end..].TrimStart();
+        }
+        if (start.StartsWith("<!doctype", StringComparison.OrdinalIgnoreCase))
+        {
+            // Any white space may stand between the keyword and the name.
+            var name = start["<!doctype".Length..];
+            return name.Length == name.TrimStart().Length || !name.TrimStart().StartsWith("html", StringComparison.OrdinalIgnoreCase);
+        }
+        if (xml) return false;
+        if (!start.StartsWith("<html", StringComparison.OrdinalIgnoreCase)) return true;
+        var close = start.IndexOf('>');
+        return close < 0 || !start[..close].Contains("http://www.w3.org/1999/xhtml", StringComparison.Ordinal);
     }
 
     private static PdfBuffer Render(DocumentRoot document, PdfOptions options, CancellationToken cancellationToken, out int pageCount)

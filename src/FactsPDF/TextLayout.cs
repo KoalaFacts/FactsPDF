@@ -42,8 +42,8 @@ internal static class TextLayout
         public AvoidProbe[] Probes = [], Armed = [];
         public BlockLayoutStep? Unit;
         public OpenBlock[] Opened = [];
-        public double Y, Strut, PendingTop, PendingClosed, RootBlockEnd, FirstLineBaseline, LastLineBaseline;
-        public bool BreakNext, BreakTop, FollowsKeptHeading, ClosedBoxOccupied, ViolatedOrphansWidows;
+        public double Y, Strut, PlainStrut, PendingTop, PendingClosed, RootBlockEnd, FirstLineBaseline, LastLineBaseline;
+        public bool BreakNext, BreakTop, QuirkStart, FollowsKeptHeading, ClosedBoxOccupied, ViolatedOrphansWidows;
     }
 
     [ThreadStatic] private static Dictionary<BlockNode, MarkerOverride>? activeMarkerStyles;
@@ -241,6 +241,13 @@ internal static class TextLayout
         // The cursor is at the top of a page an unforced break started and nothing, not even padding,
         // has been placed yet: the margins that would collapse there adjoin the break and are truncated.
         var breakTop = false;
+        // Chrome's quirks mode. quirkStart: the cursor is at the start of the body or of a table cell, where
+        // nothing has been placed yet and no padding or border beyond the container's own (quirkPadding)
+        // lies above it; a user-agent top margin there is dropped. plainStrut is the strut without a
+        // paragraph's user-agent bottom margin, which is dropped at the end of a cell.
+        var quirkStart = o.QuirksMode && (end is null || end.QuirkContainer);
+        var quirkPadding = 0d;
+        var plainStrut = 0d;
         // The last placed text was a break-after:avoid heading. A break before the paragraph that
         // follows it would violate that avoid, which Chrome ranks below breaking its orphans.
         var followsKeptHeading = false;
@@ -341,8 +348,10 @@ internal static class TextLayout
 
         void AddMargin(double margin)
         {
-            if (!AdjoinsBreak()) strut = Math.Max(strut, margin);
+            if (!AdjoinsBreak()) { strut = Math.Max(strut, margin); plainStrut = Math.Max(plainStrut, margin); }
         }
+
+        bool AtQuirkStart() => quirkStart && pendingTopPadding <= quirkPadding + 0.000001 && pendingClosedPadding == 0;
 
         // The top margin of a paragraph about to be placed, with the break truncation applied. A paragraph
         // with its own padding sits inside that padding, so only what lies above its box counts.
@@ -434,7 +443,7 @@ internal static class TextLayout
             {
                 pendingTopPadding = leading;
                 pendingClosedPadding = 0;
-                strut = keptStrut;
+                strut = plainStrut = keptStrut;
                 breakTop = !forced;
             }
             return leading + keptStrut;
@@ -504,7 +513,7 @@ internal static class TextLayout
         {
             ResolveOpenTops(y + rowLead);
             y += rowLead;
-            breakTop = false;
+            breakTop = quirkStart = false;
             var page = pages[^1];
             var runBase = page.Runs.Count;
             var discBase = page.Discs.Count;
@@ -515,7 +524,14 @@ internal static class TextLayout
                 cancellation.ThrowIfCancellationRequested();
                 page.Runs.Add(run with { Baseline = o.PageHeight - y + run.Baseline });
             }
-            if (end is not null) RecordPageRuns(runBase);
+            if (end is not null)
+            {
+                // A flex container's own first baseline is not always its topmost text's.
+                var before = end.FirstLineBaseline;
+                RecordPageRuns(runBase);
+                if (!double.IsNaN(measured.FirstBaseline))
+                    end.FirstLineBaseline = double.IsNaN(before) ? y + measured.FirstBaseline : before;
+            }
             foreach (var box in measured.PaintBoxes)
             {
                 cancellation.ThrowIfCancellationRequested();
@@ -985,7 +1001,7 @@ internal static class TextLayout
                     throw new FactsPdfException("FPDF1201",
                         "position:relative inside a flex or grid item is not supported.", begin.SourceOffset);
                 var closesTop = begin.PaddingTop > 0 || closesEdges;
-                AddMargin(begin.MarginTop);
+                AddMargin(begin.Style.QuirkyMarginTop && AtQuirkStart() ? 0 : begin.MarginTop);
                 var start = y + pendingTopPadding + pendingClosedPadding + strut;
                 var committedStrut = closesTop ? strut : 0;
                 opened.Add(new(begin.PaddingTop, contentEpoch, begin.Style,
@@ -1012,6 +1028,11 @@ internal static class TextLayout
                     strut = 0;
                 }
                 pendingTopPadding += begin.PaddingTop;
+                if (begin.Style.QuirkContainer)
+                {
+                    quirkStart = true;
+                    quirkPadding = pendingTopPadding;
+                }
                 return;
             }
             if (step is EndBlock closing)
@@ -1053,7 +1074,8 @@ internal static class TextLayout
                     scope.FixedOuterHeight.HasValue || scope.ClosesEdges))
                 {
                     ResolveOpenTops(edgeTop);
-                    pendingClosedPadding += strut;
+                    // The end of a quirks-mode cell drops a paragraph's user-agent bottom margin.
+                    pendingClosedPadding += end is { QuirkContainer: true } && opened.Count == 0 ? Math.Min(strut, plainStrut) : strut;
                     strut = 0;
                 }
                 // Preflight moves a short minimum-height panel to a fresh
@@ -1255,7 +1277,7 @@ internal static class TextLayout
                     throw new FactsPdfException("FPDF1302", "Image and required leading decoration cannot fit on a page.", image.Node.SourceOffset);
                 ResolveOpenTops(y + imageGap);
                 y += imageGap;
-                breakTop = false;
+                breakTop = quirkStart = false;
                 var painted = new PaintedBox(image.X, y, image.OuterWidth, image.OuterHeight,
                     image.Node.BoxStyle, image.Node.Style.Color, paintOrder++, SourceOffset: image.Node.SourceOffset);
                 if (image.Node.Style.Visibility == TextVisibility.Visible)
@@ -1378,7 +1400,7 @@ internal static class TextLayout
                                 measured.Rows[rowIndex].SourceOffset);
                         ResolveOpenTops(y + tableGap);
                         y += tableGap;
-                        breakTop = false;
+                        breakTop = quirkStart = false;
                         var last = fragment.EndRow == bodyEnd;
                         // A top caption stays with the first fragment, above the table box; a bottom
                         // caption with the last, below it.
@@ -1674,7 +1696,7 @@ internal static class TextLayout
                             tableGap = Gap();
                         }
                     }
-                    strut = table.MarginBottom;
+                    strut = plainStrut = table.MarginBottom;
                     if (lastRowBreak) breakNext = true;
                     return;
                 }
@@ -1693,7 +1715,7 @@ internal static class TextLayout
                     throw new FactsPdfException("FPDF1302", "Table and required leading decoration cannot fit on a page.", table.Node.SourceOffset);
                 ResolveOpenTops(y + tableGap);
                 y += tableGap;
-                breakTop = false;
+                breakTop = quirkStart = false;
                 var tableRunBase = pages[^1].Runs.Count;
                 var tableClipBase = pages[^1].Clips.Count;
                 if (measured.Clips is { } tableClips)
@@ -1731,7 +1753,7 @@ internal static class TextLayout
                     }
                 y += measured.Height;
                 pendingTopPadding = pendingClosedPadding = 0;
-                strut = table.MarginBottom;
+                strut = plainStrut = table.MarginBottom;
                 contentEpoch++;
                 followsKeptHeading = false;
                 for (var i = 0; i < opened.Count; i++)
@@ -1741,7 +1763,7 @@ internal static class TextLayout
             }
             var item = (LayoutParagraph)step;
             var paragraph = item.Paragraph;
-            var marginBefore = paragraph.Style.MarginBefore;
+            var marginBefore = paragraph.Style.QuirkyMarginBefore && AtQuirkStart() ? 0 : paragraph.Style.MarginBefore;
             // Fit failures name the list item or the paragraph's element.
             var paragraphOffset = item.Marker?.SourceOffset ?? paragraph.SourceOffset;
             // Do not allocate the next paragraph's glyph/line lists after an
@@ -1877,7 +1899,7 @@ internal static class TextLayout
                 opened[^1] = opened[^1] with { StartY = y + gap - opened[^1].Top };
             ResolveOpenTops(y + gap);
             y += gap;
-            breakTop = false;
+            breakTop = quirkStart = false;
             pendingTopPadding = 0;
             pendingClosedPadding = 0;
             contentEpoch++;
@@ -1957,6 +1979,7 @@ internal static class TextLayout
             }
             while (lines.MoveNext());
             strut = paragraph.Style.MarginAfter; breakNext = paragraph.Style.BreakAfter;
+            plainStrut = paragraph.Style.QuirkyMarginAfter ? 0 : strut;
             lastParagraphLines = lineIndex;
             followsKeptHeading = paragraph.Style.KeepWithNext;
         }
@@ -2002,8 +2025,8 @@ internal static class TextLayout
                 Commands = budget.DisplayCommands, RootBlockEnd = end?.RootBlockEnd ?? -1,
                 FirstLineBaseline = end?.FirstLineBaseline ?? double.NaN,
                 LastLineBaseline = end?.LastLineBaseline ?? double.NaN,
-                Y = y, Strut = strut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
-                BreakNext = breakNext, BreakTop = breakTop, FollowsKeptHeading = followsKeptHeading,
+                Y = y, Strut = strut, PlainStrut = plainStrut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
+                BreakNext = breakNext, BreakTop = breakTop, QuirkStart = quirkStart, FollowsKeptHeading = followsKeptHeading,
                 ClosedBoxOccupied = closedBoxOccupied, ViolatedOrphansWidows = violatedOrphansWidows, ContentEpoch = contentEpoch, PaintOrder = paintOrder,
                 Regions = regions?.Count ?? 0, Fragments = fragments?.Count ?? 0
             };
@@ -2047,8 +2070,8 @@ internal static class TextLayout
                 end.FirstLineBaseline = probe.FirstLineBaseline;
                 end.LastLineBaseline = probe.LastLineBaseline;
             }
-            y = probe.Y; strut = probe.Strut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
-            breakNext = probe.BreakNext; breakTop = probe.BreakTop; followsKeptHeading = probe.FollowsKeptHeading;
+            y = probe.Y; strut = probe.Strut; plainStrut = probe.PlainStrut; pendingTopPadding = probe.PendingTop; pendingClosedPadding = probe.PendingClosed;
+            breakNext = probe.BreakNext; breakTop = probe.BreakTop; quirkStart = probe.QuirkStart; followsKeptHeading = probe.FollowsKeptHeading;
             closedBoxOccupied = probe.ClosedBoxOccupied; violatedOrphansWidows = probe.ViolatedOrphansWidows; contentEpoch = probe.ContentEpoch; paintOrder = probe.PaintOrder;
             regions?.RemoveRange(probe.Regions, regions.Count - probe.Regions);
             fragments?.RemoveRange(probe.Fragments, fragments.Count - probe.Fragments);
@@ -2435,4 +2458,6 @@ internal sealed class FragmentEnd
     public double FirstLineBaseline = double.NaN;
     public double LastLineBaseline = double.NaN;
     public bool ViolatedOrphansWidows;
+    /// <summary>The fragment is a table cell of a quirks-mode document (set by the caller).</summary>
+    public bool QuirkContainer;
 }

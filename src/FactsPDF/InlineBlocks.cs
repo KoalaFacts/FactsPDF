@@ -13,7 +13,8 @@ namespace FactsPDF;
 /// box never depends on where in the line it falls.</item>
 /// <item>The baseline of an inline-block is the baseline of its last line box; one without a line box
 /// aligns its bottom margin edge to the baseline. An inline-flex or inline-grid box takes its first
-/// baseline (the first item's or row's), else its bottom margin edge (all measured in Chrome 158).</item>
+/// baseline (a flex box: of the first baseline-aligned item on its first line, else of its first item; a
+/// grid: of its first row), else its bottom margin edge (all measured in Chrome).</item>
 /// <item>Text decorations of the inline ancestors do not reach its content (the reader computes its
 /// style without them).</item>
 /// </list>

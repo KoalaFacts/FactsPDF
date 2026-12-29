@@ -2732,10 +2732,10 @@
       "outcome": "differs"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-horiz-001a.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-horiz-001b.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-item-vert-001a.html": {
       "outcome": "same"
@@ -2744,16 +2744,16 @@
       "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-002.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-003.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-horiz-004.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-baseline-multi-line-vert-001.html": {
       "outcome": "refused",
@@ -2863,7 +2863,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-flexbox/flexbox-collapsed-item-baseline-001.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-flexbox/flexbox-collapsed-item-horiz-001.html": {
       "outcome": "refused",
@@ -7448,9 +7448,7 @@
       "message": "border-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/filter-effects/filter-function/filter-function-003.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only rgb()/rgba(), hsl()/hsla(), hwb(), lab(), lch(), oklab(), oklch() and color() colour functions are supported (color-mix(), light-dark() and other functions are not).",
+      "outcome": "same",
       "inert": true
     },
     "wpt/css/filter-effects/filter-function/filter-function-004.html": {
@@ -7480,34 +7478,22 @@
       "message": "mask supports only none: the report renderer does not implement other values."
     },
     "wpt/css/filter-effects/filter-function/filter-function-conic-gradient.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "filter() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "wpt/css/filter-effects/filter-function/filter-function-linear-gradient.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "filter() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "wpt/css/filter-effects/filter-function/filter-function-radial-gradient.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "filter() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "wpt/css/filter-effects/filter-function/filter-function-repeating-conic-gradient.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "filter() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "wpt/css/filter-effects/filter-function/filter-function-repeating-linear-gradient.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "filter() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "wpt/css/filter-effects/filter-function/filter-function-repeating-radial-gradient.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "filter() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "wpt/css/filter-effects/filter-grayscale-001.html": {
       "outcome": "refused",
