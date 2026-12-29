@@ -244,9 +244,9 @@ public sealed class FontFamilyMatchingTests
     [Test]
     public void PageMarginBoxesTakeTheirFamilyFromTheBoxThePageOrTheHtmlElement()
     {
-        Assert.That(BoxFamily("html{font-family:'Report Sans'}@page{@top-center{content:'A'}}"), Does.Contain("Report Sans"));
-        Assert.That(BoxFamily("@page{font-family:'Report Sans';@top-center{content:'A'}}"), Does.Contain("Report Sans"));
-        Assert.That(BoxFamily("@page{@top-center{content:'A';font:12pt 'Report Sans'}}"), Does.Contain("Report Sans"));
+        Assert.That(BoxFamily("html{font-family:'Report Sans'}@page{@top-center{content:'A'}}"), Is.EqualTo("report sans"));
+        Assert.That(BoxFamily("@page{font-family:'Report Sans';@top-center{content:'A'}}"), Is.EqualTo("report sans"));
+        Assert.That(BoxFamily("@page{@top-center{content:'A';font:12pt 'Report Sans'}}"), Is.EqualTo("report sans"));
         Assert.That(BoxFamily("html{font-family:'Report Sans'}@page{@top-center{content:'A';font-family:Unknown}}"), Is.Empty);
 
         static string BoxFamily(string css)

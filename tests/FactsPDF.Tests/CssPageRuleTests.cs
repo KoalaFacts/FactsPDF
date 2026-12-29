@@ -309,6 +309,7 @@ public sealed class CssPageRuleTests
     [TestCase("@page{margin:var(--m)}", "FPDF1202")]
     [TestCase("@page{margin-top:var(--m)}", "FPDF1202")]
     [TestCase("@page{size:var(--s)}", "FPDF1202")]
+    [TestCase("@page{@bottom-center{content:'x';color:var(--c)}}", "FPDF1202")]
     [TestCase("html{text-transform:uppercase}@page{@bottom-center{content:'x'}}", "FPDF1201")]
     [TestCase("html{text-shadow:1px 1px red}@page{@bottom-center{content:'x'}}", "FPDF1201")]
     public void UnsupportedPageRuleFormsFailExplicitly(string css, string code)
@@ -369,15 +370,16 @@ public sealed class CssPageRuleTests
         Assert.That(furniture.LeftPages!.HeaderLeft!.FontSize, Is.EqualTo(14));
     }
 
-    // Chrome: an undefined var() without a fallback leaves the inherited value.
+    // Chrome: an undefined var() without a fallback leaves the inherited value; strict mode refuses it, as in the body.
     [Test]
     public void MarginBoxVariablesReadTheCustomPropertiesOfTheHtmlElement()
     {
         var regions = Effective("<style>:root{--c:#1ee494;--s:9pt}body{--c:#c00}@page{@top-left{content:'A';color:var(--c)}"
-            + "@top-center{content:'B';color:var(--none)}@top-right{content:'C';font-size:var(--none,var(--s))}}</style><p>x</p>").PageFurniture!.Default;
+            + "@top-right{content:'C';font-size:var(--none,var(--s))}}</style><p>x</p>").PageFurniture!.Default;
         Assert.That(regions.HeaderLeft!.Color, Is.EqualTo(new PdfRgbColor(0x1e, 0xe4, 0x94)));
-        Assert.That(regions.HeaderCenter!.Color, Is.EqualTo(new PdfRgbColor(0, 0, 0)));
         Assert.That(regions.HeaderRight!.FontSize, Is.EqualTo(9));
+        const string page = "<style>@page{@top-left{content:'A';color:var(--none)}}</style><p>x</p>";
+        Assert.That(Pdf(page, new PdfOptions { Strict = false }), Is.EqualTo(Pdf(page.Replace(";color:var(--none)", ""), new PdfOptions { Strict = false })));
     }
 
     // Chrome cuts the margin boxes along the authored margins (53pt is 70.67px), not along the page area, which starts
@@ -385,7 +387,7 @@ public sealed class CssPageRuleTests
     [Test]
     public void EachMarginBoxIsCentredInItsMarginByItself()
     {
-        const string css = "<style>@page{size:500pt 200pt;margin:53pt 50pt 41pt 77pt;@top-left{content:'A';font-size:30px}"
+        const string css = "<style>body{margin:0}@page{size:500pt 200pt;margin:53pt 50pt 41pt 77pt;@top-left{content:'A';font-size:30px}"
             + "@top-right{content:'B';font-size:9px}@bottom-left{content:'C'}}</style><p>x</p>";
         var document = HtmlDocumentReader.ReadTree(css, new PdfOptions(), default);
         var options = document.PageRules!.SnapContentArea(document.PageRules.Apply(new PdfOptions(), document.RootStyle));
