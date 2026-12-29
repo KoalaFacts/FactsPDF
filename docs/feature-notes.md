@@ -2642,8 +2642,8 @@ print inside left-to-right paragraphs as Chrome prints them. Before, any such le
 - **PDF output:** a right-to-left run is written from its last glyph, as Chrome writes it; each glyph's ToUnicode entry
   is the letters it shows, a ligature's in reading order.
 - **Refusals (`FPDF1305`):** vowel marks and other
-  combining marks, and a letter the font itself classes as a mark (U+0674 in Arial, Times New Roman and Tahoma); U+200D beside an Arabic letter; a style, font or box edge that changes inside a joined word; an inline box with an edge between
-  right-to-left words, and an inline image or inline-block between them; `letter-spacing`, `text-emphasis`,
+  combining marks, and a letter the font itself classes as a mark (U+0674 in Arial, Times New Roman and Tahoma); U+200D beside an Arabic letter; a style, font or box edge that changes inside a joined word; an inline box
+  whose text the ordering takes apart, and an inline image or inline-block between right-to-left words; `letter-spacing`, `text-emphasis`,
   `text-overflow:ellipsis` and soft hyphens on such text; a line break inside a joined word; mirrored characters other than ( ) [ ] { } < > « » ‹ › ≤ ≥;
   a font without the joining features or layout tables; and what the font asks for beyond
   [the shaping below](#kerning-and-default-ligatures).
@@ -2685,6 +2685,9 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
   brackets follow Chrome's order. `text-align:start` (the initial value) is the right, `end` the left, and `text-indent`
   and the last justified line start at the right. `dir` is a presentational hint below every author declaration.
 - **Blocks and images** stand at the right of a right-to-left block, whose left margin gives way.
+- **Inline boxes** (padding, borders, margins, a background, `vertical-align` or a font size of their own) surround their
+  text where the ordering puts it and keep their left and right sides. One that wraps is open at the left of its first
+  line and at the right of the next. In left-to-right paragraphs they may hold right-to-left words the same way.
 - **Floats** keep the side they name, and the text inside starts at the right. The limits of floats in
   left-to-right content apply.
 - **`::before` and `::after`** boxes with `display:block`, such as a clearfix, stand like any other block.
@@ -2695,12 +2698,12 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
 - **`:dir()`** matches by the nearest `dir` attribute.
 - **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** flex, grid and multi-column containers, lists,
   form controls, `details`, `fieldset`, inline SVG, inline-blocks, horizontal offsets of positioned boxes, inline-start
-  and inline-end sides, `justify-self`, preserved white space, `text-overflow:ellipsis`, inline boxes with an edge,
-  a direction on inline text (`bdi`, `bdo`), and a line, image or table wider than its block. With a right-to-left
+  and inline-end sides, `justify-self`, preserved white space, `text-overflow:ellipsis`, an inline box whose text the
+  ordering takes apart (it holds one part of a phrase in the other direction), a direction on inline text (`bdi`, `bdo`), and a line, image or table wider than its block. With a right-to-left
   `html` also content wider than the page and `@page` margin boxes; with the direction on `body` those work.
   `dir="auto"` still fails `FPDF1103`.
 
-Evidence: `RightToLeftLayoutTests.cs`; about 85 authored cases rasterised beside Chrome 159 in Arial.
+Evidence: `RightToLeftLayoutTests.cs`; about 130 authored cases rasterised beside Chrome 159 in Arial.
 
 ## Kerning and default ligatures
 
