@@ -1807,7 +1807,9 @@ A flex or grid container with `break-inside:avoid` moves whole like a panel
 keeps the whole row, exactly like the same declaration on the `tr` (Chrome moves
 the row: `break-inside-td`). `avoid-page` is `avoid` on paged media;
 `avoid-column` keeps nothing, because a report never has a multi-column
-container (`break-inside-avoid-page`, `break-inside-avoid-column`).
+container (`break-inside-avoid-page`, `break-inside-avoid-column`). On an `img`
+or an inline `svg` it changes nothing: an image is never split between pages
+(print resets write `img { page-break-inside: avoid }`).
 
 **Not supported:** `break-inside:avoid` on inline elements, `tbody`, `tfoot`
 and anywhere inside a table cell, which break by cell lines (`FPDF1201`);
@@ -1842,6 +1844,48 @@ A `td` or `th` with `break-inside:avoid` keeps its row the same way. `tbody`,
 `tfoot` and `table` still fail `FPDF1201`; values other than `auto`, `avoid`,
 `avoid-page` (= `avoid`) and `avoid-column` (keeps nothing) fail `FPDF1202`
 (`TableRowBreakInsideTests.cs`, `PagedMediaBreakTests.cs`).
+
+## Floats and clear
+
+`float` (`none`, `left`, `right`, and `inline-start` and `inline-end`, which are left and right) is
+laid out on report panels (`div`, `section`, ...), paragraphs and headings, where nothing flows
+beside the float. This is how grid frameworks build rows of columns (Bootstrap 3: a `.row` with a
+clearfix and floated `.col-*` boxes) and how hand-written templates put two blocks side by side.
+
+- A run of floated sibling boxes is placed by the rules of CSS 2 section 9.5.1, as Chrome places
+  it: each float goes as high as the earlier ones allow and then as far to its side as it can; one
+  that does not fit beside the floats at that height moves down to where it does, which can be
+  beside a taller float. Left and right floats share a row. Only the top edge of a float is tested.
+- A float with a `width` has that width (percentages of its containing block, `box-sizing`,
+  `min-width` and `max-width` apply). Without one it shrinks to fit its content. Its `auto`
+  horizontal margins are zero, and its margins never collapse with any other margin.
+- Chrome lays out in units of 1/64 px and rounds widths down, so twelve columns of `8.33333333%`
+  or six of `16.66666667%` fit one row; the same tolerance is applied here.
+- What follows the run must stand below it. Either the next box clears the floats (`clear` on
+  their side or `both`): an empty box, the blank box of a clearfix, a table, or a box whose top no
+  margin reaches (no top margin of its own, and padding, a border or no content). An empty box
+  with a clearfix of its own (`<div class="clearfix"></div>`) counts too: its `::after` table
+  clears, so the box ends below the floats. Or the run ends
+  its parent and the parent is as tall as its floats: a box with `overflow` other than `visible`
+  or `clip`, a float, an inline-block, a flex or grid item, or `body`.
+- A clearfix is read as what it is: `display: table` on `::before` and `::after` with blank
+  `content` (`""` or spaces) makes a box without height that no margin collapses through, so the
+  margins of the first and last child stay inside the parent, as in Chrome. With `clear` the
+  `::after` box also stands below the floats. The box takes no margins, padding, borders,
+  background, height or float, and any other `display: table` pseudo-element fails `FPDF1201`.
+- A row of floats that all start at one height is split between pages like a flex line. Floats
+  that wrap beside a taller float are kept together.
+- `float` does nothing on a flex or grid item, as in CSS.
+- `clear` without floats before it changes nothing.
+
+These fail `FPDF1201`, since each would be laid out differently from Chrome: text or a box that
+does not clear flowing beside a float; a float after text of the same box (it would stand on that
+line); floats that end a box which neither contains nor clears them; a clearing box with a top
+margin, or one whose first child's margin collapses through its top (with clearance that margin
+shares the room of the floats); a float directly in a table cell or on an inline-block; and
+`float` on inline elements, images, form controls, tables and their parts, lists, list items,
+`body`, `html` and pseudo-elements. A `br` with a `clear` attribute after floats is text beside
+them and fails the same way.
 
 ## Relative positioning
 
@@ -1878,9 +1922,8 @@ prints them, on paragraphs (`p`, `pre`, `h1`-`h6`), report panels (`div`, `secti
   that overflows onto the box is not checked: Chrome would paint the positioned box above it. A
   nonzero offset or a negative `z-index` there fails `FPDF1201`. `html` accepts `position:relative`, any `z-index` and zero or `auto` offsets
   (the root element is the root stacking context); a nonzero offset there fails `FPDF1201`.
-- `clear` (`none`, `left`, `right`, `both`, `inline-start`, `inline-end`) and the `br` element's
-  `clear` attribute lay out exactly as without them: `float` accepts only `none`, so no float
-  exists to clear.
+- `clear` and the `br` element's `clear` attribute are described under
+  [Floats and clear](#floats-and-clear).
 - Tagged PDF keeps a positioned box in document order in the structure tree.
 
 Still failing: `position:absolute`, `fixed` and `sticky` (`FPDF1202`); `position:relative` on

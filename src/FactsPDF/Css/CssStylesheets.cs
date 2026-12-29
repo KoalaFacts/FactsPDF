@@ -1951,7 +1951,14 @@ internal sealed class CssStylesheets
             // object-fit and object-position fit an img's pixels into its content box. Every element
             // records them, since a child may inherit them, but only an img has replaced content to
             // place (an inline svg ignores them as well).
+            // A float is laid out where the reader can gather it into a row of floats: a report panel,
+            // paragraph or heading. Anywhere else the box would silently stay in the flow.
+            if (declaration.Property == CssProperty.Float && declaration.Value is "left" or "right" or "inline-start" or "inline-end" or "inherit"
+                && (pseudo != CssPseudoElement.None || !(ReportPanel(subject) || HtmlDocumentReader.ParagraphTag(subject)) || subject is "dt" or "dd"))
+                throw new FactsPdfException("FPDF1201",
+                    "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements.", declaration.Offset);
             if (declaration.Property is CssProperty.ObjectFit or CssProperty.ObjectPosition or CssProperty.TableLayout or CssProperty.Resize or CssProperty.Appearance
+                or CssProperty.Float or CssProperty.Clear
                 or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes)
             {
                 var fitCandidate = new Winner(declaration, isInline, specificity); var fitOld = winners[(int)declaration.Property];
@@ -2180,6 +2187,9 @@ internal sealed class CssStylesheets
             // has break-inside:avoid moves whole to the next page, like tr).
             if (declaration.Property == CssProperty.BreakInside && subject is not ("tr" or "thead" or "td" or "th"))
             {
+                // An image is never split between pages, with or without avoid (print resets write
+                // img{page-break-inside:avoid}).
+                if (subject is "img" or "svg") return;
                 if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
                         or "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "li" or "table"))
                     throw new FactsPdfException("FPDF1201",
@@ -3552,6 +3562,10 @@ internal sealed class CssStylesheets
     {
         if (element is not null) return TablePartDisplayError(value, element);
         if (selectors is not { Length: > 0 }) return UnsupportedDisplay;
+        // A clearfix: display:table on ::before and ::after only. The reader takes the blank box it
+        // makes and refuses any other.
+        if (value == "table" && Array.TrueForAll(selectors, static s => s.PseudoElement is CssPseudoElement.Before or CssPseudoElement.After))
+            return null;
         foreach (var selector in selectors)
         {
             var error = selector.Rightmost.Type is { } type ? TablePartDisplayError(value, type) : UnsupportedDisplay;
