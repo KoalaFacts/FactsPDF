@@ -378,16 +378,14 @@ internal static class InlineCss
     internal const double MaxFontSize = 7500;
 
     /// <summary>
-    /// A computed font size as Chrome computes it: any positive size, clamped to <see cref="MaxFontSize"/>.
-    /// A negative size is invalid CSS. Zero (text laid out with no size and no painted glyphs) is not
-    /// modelled and fails FPDF1202. Chrome applies no minimum font size when it prints: 0.1em of 10pt
+    /// A computed font size as Chrome computes it: zero or any positive size, clamped to <see cref="MaxFontSize"/>.
+    /// A negative size is invalid CSS. Text of size zero is laid out and paints nothing
+    /// (<see cref="TextLines.AppendLine"/>). Chrome applies no minimum font size when it prints: 0.1em of 10pt
     /// prints at 1pt.
     /// </summary>
     internal static double ComputedFontSize(double size, int offset)
     {
         if (double.IsNaN(size) || size < 0) throw Invalid("font-size must not be negative.", offset);
-        if (size == 0)
-            throw Invalid("font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled).", offset);
         return Math.Min(size, MaxFontSize);
     }
 
@@ -430,12 +428,12 @@ internal static class InlineCss
     };
 
     // Unmatched rules are validated without assuming a synthetic computed root.
-    internal static double? RootRelativeScale(string value, int offset, double maxFactor, bool allowZero = false)
+    internal static double? RootRelativeScale(string value, int offset, double maxFactor)
     {
         if (!value.EndsWith("rem", StringComparison.Ordinal)) return null;
         var factor = Number(value[..^3], offset);
-        if (factor < 0 || factor == 0 && !allowZero || factor > maxFactor)
-            throw Invalid("Root-relative rem requires a bounded positive finite multiplier.", offset);
+        if (factor < 0 || factor > maxFactor)
+            throw Invalid("Root-relative rem requires a bounded non-negative finite multiplier.", offset);
         return factor;
     }
 
@@ -452,11 +450,11 @@ internal static class InlineCss
         if (!double.TryParse(numberText,
                 NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture, out var number) ||
-            !double.IsFinite(number) || number <= 0)
-            throw Invalid("Relative font-size requires a positive finite percentage or em length.", offset);
+            !double.IsFinite(number) || number < 0)
+            throw Invalid("Relative font-size requires a non-negative finite percentage or em length.", offset);
         var scale = percent ? number / 100 : number;
         if (!double.IsFinite(scale))
-            throw Invalid("Relative font-size requires a positive finite percentage or em length.", offset);
+            throw Invalid("Relative font-size requires a non-negative finite percentage or em length.", offset);
         return scale;
     }
 

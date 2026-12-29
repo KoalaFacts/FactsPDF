@@ -74,11 +74,8 @@ public sealed class RelativeFontSizingTests
         Assert.That(paragraphs[1].Style.FontSize, Is.EqualTo(12));
     }
 
-    [TestCase("0%")]
     [TestCase("-10%")]
-    [TestCase("0em")]
     [TestCase("-1em")]
-    [TestCase("0rem")]
     [TestCase("1ex")]
     [TestCase("env(x)")]
     [TestCase("bogus")]

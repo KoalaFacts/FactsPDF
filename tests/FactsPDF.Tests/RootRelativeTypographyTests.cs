@@ -121,7 +121,6 @@ public sealed class RootRelativeTypographyTests
         Assert.That(Pdf(relative + body + "</body></html>"), Is.Not.EqualTo(Pdf("<p>AB WA</p>")));
     }
 
-    [TestCase("font-size:0rem")]
     [TestCase("font-size:-1rem")]
     [TestCase("line-height:-1rem")]
     [TestCase("font-size:2ex")]

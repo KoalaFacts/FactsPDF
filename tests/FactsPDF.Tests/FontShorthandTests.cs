@@ -187,7 +187,6 @@ public sealed class FontShorthandTests
 
     // Valid CSS the renderer cannot draw fails exactly as the longhand does, at the offending token.
     [TestCase(".a{font:oblique -10deg 12pt F}", "-10deg", "negative angle")]
-    [TestCase(".a{font:0 F}", "0 F", "font-size:0 is not supported")]
     [TestCase(".a{font:12pt \"\"}", "\"\"", "font-family supports only")]
     public void UndrawableValuesFailLikeTheLonghand(string css, string at, string message)
     {

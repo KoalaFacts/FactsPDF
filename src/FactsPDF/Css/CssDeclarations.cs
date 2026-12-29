@@ -197,7 +197,7 @@ internal static class CssDeclarations
             }
             if (property == CssProperty.LineHeight)
             {
-                var rem = InlineCss.RootRelativeScale(declaration.Value, declaration.Offset, double.MaxValue, allowZero: true);
+                var rem = InlineCss.RootRelativeScale(declaration.Value, declaration.Offset, double.MaxValue);
                 if (rem.HasValue)
                 {
                     var computed = rootFontSize * rem.Value;
