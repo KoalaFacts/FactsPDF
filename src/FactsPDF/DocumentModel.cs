@@ -579,12 +579,48 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
 // borders/backgrounds; M8 slices continued decorations across page fragments.
 // A length in points, or (IsPercent) a percentage of the containing block plus Fixed points, which only
 // a calc() sum of a percentage and a length produces.
-internal readonly record struct CssLength(double Value, bool IsPercent = false, double Fixed = 0)
+internal readonly record struct CssLength
 {
-    internal double Resolve(double containingWidth) => IsPercent ? containingWidth * Value / 100 + Fixed : Value;
+    // Null for a plain length. It stands for IsPercent as well, so a length stays three words.
+    private readonly CssPercentage? percentage;
 
-    /// <summary>Whether the length is a percentage plus a fixed length (see calc()).</summary>
-    internal bool IsMixed => IsPercent && Fixed != 0;
+    internal CssLength(double Value, bool IsPercent = false, double Fixed = 0)
+    {
+        this.Value = Value;
+        this.Fixed = Fixed;
+        percentage = IsPercent ? CssPercentage.Unbounded : null;
+    }
+
+    /// <summary>A percentage kept between two bounds: what min(), max() and clamp() leave to layout.</summary>
+    internal CssLength(CssLength value, CssLength? low, CssLength? high)
+    {
+        Value = value.Value;
+        Fixed = value.Fixed;
+        percentage = new(low, high);
+    }
+
+    public double Value { get; init; }
+    public double Fixed { get; init; }
+    public bool IsPercent => percentage is not null;
+
+    internal double Resolve(double containingWidth)
+    {
+        if (percentage is null) return Value;
+        var length = containingWidth * Value / 100 + Fixed;
+        if (percentage.High is { } high) length = Math.Min(length, high.Resolve(containingWidth));
+        if (percentage.Low is { } low) length = Math.Max(length, low.Resolve(containingWidth));
+        return length;
+    }
+
+    /// <summary>Whether the length is more than one percentage: with a fixed length (see calc()) or bounds.</summary>
+    internal bool IsMixed => IsPercent && (Fixed != 0 || IsBounded);
+
+    internal bool IsBounded => percentage is { } bounds && bounds != CssPercentage.Unbounded;
+}
+
+internal sealed record CssPercentage(CssLength? Low, CssLength? High)
+{
+    internal static readonly CssPercentage Unbounded = new(null, null);
 }
 
 // Specified values are retained until the containing block's content width is known.

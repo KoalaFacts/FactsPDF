@@ -117,6 +117,53 @@ public sealed class CssMathTests
         => Assert.That(Pdf("<div style='width:200pt'><div style='background:#cde;width:calc(50% + 10pt)'>A</div></div>"),
             Is.EqualTo(Pdf("<div style='width:200pt'><div style='background:#cde;width:110pt'>A</div></div>")));
 
+    // Each value as Chrome computes it in a 200pt container.
+    [TestCase("width:min(150pt, 100%)", "width:150pt")]
+    [TestCase("width:min(100%, 920pt)", "width:200pt")]
+    [TestCase("width:min(920pt, calc(100% - 32pt))", "width:168pt")]
+    [TestCase("width:max(60pt, 25%)", "width:60pt")]
+    [TestCase("width:max(60pt, 75%)", "width:150pt")]
+    [TestCase("width:clamp(50pt, 50%, 80pt)", "width:80pt")]
+    [TestCase("width:clamp(50pt, 10%, 80pt)", "width:50pt")]
+    [TestCase("width:clamp(50pt, 30%, 80pt)", "width:60pt")]
+    [TestCase("width:clamp(90pt, 30%, 80pt)", "width:90pt")]
+    [TestCase("width:clamp(10%, 50pt, 90%)", "width:50pt")]
+    [TestCase("width:max(50pt, min(30%, 80pt))", "width:60pt")]
+    [TestCase("width:min(80pt, max(10%, 50pt))", "width:50pt")]
+    [TestCase("width:min(80pt, max(10%, 90pt))", "width:80pt")]
+    [TestCase("width:min(50%, 80pt, 70pt)", "width:70pt")]
+    [TestCase("max-width:min(80pt, 100%)", "max-width:80pt")]
+    [TestCase("width:20pt;min-width:max(40pt, 10%)", "width:20pt;min-width:40pt")]
+    [TestCase("display:flex;gap:clamp(5pt, 10%, 15pt)", "display:flex;gap:5pt 15pt")]
+    public void AComparisonOfAPercentageWithALengthIsDecidedAtLayout(string written, string resolved)
+    {
+        static string Html(string style) => $"<div style='width:200pt'><div style='background:#cde;{style}'><p>A</p><p>B</p></div></div>";
+        Assert.That(Pdf(Html(written)), Is.EqualTo(Pdf(Html(resolved))));
+    }
+
+    // Chrome counts a percentage in a minimum as zero while it measures content, which leaves the length.
+    [Test]
+    public void AComparedMinimumStillWidensAnItemSizedFromItsContent()
+    {
+        static string Html(string width) => $"<div style='display:flex'><div><div style='min-width:{width};background:#cde'>A</div></div><div>B</div></div>";
+        Assert.That(Pdf(Html("max(90pt, 50%)")), Is.EqualTo(Pdf(Html("90pt"))));
+    }
+
+    [TestCase("calc(50% + 15pt)")]
+    [TestCase("min(45pt, 50%)")]
+    [TestCase("max(150pt, 50%)")]
+    public void AColumnWhoseWidthMixesAPercentageAndALengthIsAuto(string width)
+    {
+        static string Html(string style) => $"<table style='width:180pt'><tr><td{style}>A</td><td>Bee bee bee</td></tr></table>";
+        Assert.That(Pdf(Html($" style='width:{width}'")), Is.EqualTo(Pdf(Html(""))));
+    }
+
+    // An escaped unit can spell the characters the bounds are written with.
+    [TestCase(@"width:10\3c\3c\3cpt")]
+    [TestCase(@"width:5\%+3pt\<4\%+3pt\>5\%+3pt")]
+    public void AnEscapedUnitIsNotAComparison(string declaration)
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(Box(declaration)))!.Code, Is.EqualTo("FPDF1202"));
+
     [Test]
     public void EmIsTheElementsFontSizeAndRemTheRoots()
     {
@@ -226,9 +273,10 @@ public sealed class CssMathTests
 
     [TestCase("width:calc(10pt / 0)")]
     [TestCase("width:calc(10pt / (1 - 1))")]
-    [TestCase("width:min(10%, 30pt)")]
-    [TestCase("width:max(10%, 30pt)")]
-    [TestCase("width:clamp(10%, 50pt, 90%)")]
+    [TestCase("height:min(10%, 30pt)")]
+    [TestCase("padding:max(10%, 30pt)")]
+    [TestCase("width:min(30pt, 10%, 20%)")]
+    [TestCase("width:calc(min(10%, 30pt) + 1pt)")]
     [TestCase("width:calc(10ex)")]
     [TestCase("width:calc(10ch + 1pt)")]
     [TestCase("width:calc(sqrt(-1) * 10px)")]
