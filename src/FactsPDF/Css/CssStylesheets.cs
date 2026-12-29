@@ -2014,12 +2014,15 @@ internal sealed class CssStylesheets
                     "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted.",
                     declaration.Offset);
             // Paint effects (opacity, transform, box-shadow) are painted on report panels, paragraphs and
-            // headings outside lists and tables, which lay out as page-flow block boxes. Elsewhere the
+            // headings outside lists and tables, which lay out as page-flow block boxes. An image has its shadow
+            // painted with its box and its opacity with the picture, wherever it stands. Elsewhere the
             // initial value (and transform-origin, which moves nothing without a transform) changes
             // nothing and is dropped; inherit is dropped only when the parent's value is the initial one.
             if (declaration.Property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
                 or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
-                && (pseudo != CssPseudoElement.None || !ClipHost(subject, path) && !(StyledControl(element.Name) && ClipHost("div", path))))
+                && (pseudo != CssPseudoElement.None || !ClipHost(subject, path) && !(StyledControl(element.Name) && ClipHost("div", path)))
+                && !(pseudo == CssPseudoElement.None && (declaration.Property == CssProperty.BoxShadow && subject is "img" or "svg"
+                    || declaration.Property == CssProperty.Opacity && subject == "img")))
             {
                 if (EffectNoOp(declaration, parentBox)) return;
                 throw new FactsPdfException("FPDF1201",

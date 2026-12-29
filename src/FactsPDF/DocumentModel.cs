@@ -460,6 +460,16 @@ internal sealed record PlacedImage(PdfImage? Image, double X, double Top, double
     /// <summary>The rounded corners of the content box, which cut the picture (CSS Backgrounds 3, section 4.3).</summary>
     internal CornerRadii Radii { get; init; }
 
+    /// <summary>The opacity of the picture, which is the whole element's: one with paint of its own takes none.</summary>
+    internal double Opacity { get; init; } = 1;
+
+    /// <summary>This picture with the corners and opacity its box gives it; the lengths are of the content in the border box.</summary>
+    internal PlacedImage In(BoxStyle style, double left, double top, double outerWidth, double outerHeight) => this with
+    {
+        Radii = ImageLayout.ContentRadii(style, left, top, Width, Height, outerWidth, outerHeight),
+        Opacity = style.Effects.Opacity
+    };
+
     internal int CommandCount => Vector?.CommandCount ?? (Image is null ? 0 : 1);
 }
 /// <summary>

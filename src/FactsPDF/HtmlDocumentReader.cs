@@ -1333,6 +1333,10 @@ internal static class HtmlDocumentReader
             // display:none (or a hidden ancestor without a box) removes the replaced box; its resource and
             // CSS were validated already.
             if (suppressed > 0 || node.BoxStyle.DisplayNone) return;
+            // The picture takes the opacity as its constant alpha. Paint under it, or shapes on one another, would need a group.
+            if (node.BoxStyle.Effects.Opacity < 1 && (node.Vector is not null || node.BoxStyle.HasPaint))
+                throw new FactsPdfException("FPDF1201",
+                    "opacity is supported on a JPEG or PNG image without a background, border, outline or shadow of its own; put it on a div around the image.", offset);
             // A flex or grid item is blockified (CSS Display 3), so a replaced child of a flex or
             // grid container is a block box whatever its display.
             if (node.BoxStyle.DisplayBlock

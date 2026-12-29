@@ -830,12 +830,10 @@ internal static partial class FlexLayout
             {
                 var itemX = item.X + item.MarginLeft;
                 var imageTop = top + item.MarginTop;
-                images.Add(new(imageNode.Image, itemX + item.Image.Left, imageTop + item.Image.Top,
+                images.Add(new PlacedImage(imageNode.Image, itemX + item.Image.Left, imageTop + item.Image.Top,
                     item.ImageWidth, item.ImageHeight, imageNode.Vector, Placement: imageNode.Placement)
-                {
-                    Radii = ImageLayout.ContentRadii(imageNode.BoxStyle, item.Image.Left, item.Image.Top, item.ImageWidth, item.ImageHeight,
-                        item.ImageWidth + item.Edges, item.ImageHeight + item.Image.OuterHeight - item.Image.Height)
-                });
+                    .In(imageNode.BoxStyle, item.Image.Left, item.Image.Top,
+                        item.ImageWidth + item.Edges, item.ImageHeight + item.Image.OuterHeight - item.Image.Height));
             }
             else if (item.Output is { } output)
             {

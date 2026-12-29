@@ -226,10 +226,7 @@ internal static class TextLines
                     images.Add(new PlacedImage(hasContent ? node.Image : null, outerLeft + geometry.Left, outerTop + geometry.Top,
                         geometry.Width, geometry.Height, hasContent ? node.Vector : null, placed.LinkUri, node.SourceOffset, decoration,
                         hasContent ? node.Placement : null)
-                    {
-                        Radii = ImageLayout.ContentRadii(node.BoxStyle, geometry.Left, geometry.Top,
-                            geometry.Width, geometry.Height, geometry.OuterWidth, geometry.OuterHeight)
-                    });
+                        .In(node.BoxStyle, geometry.Left, geometry.Top, geometry.OuterWidth, geometry.OuterHeight));
                 // A form control's text lines (label, value, placeholder) are ordinary text runs on top of its vector box.
                 if (node.Texts is { } controlTexts)
                     foreach (var controlText in controlTexts)

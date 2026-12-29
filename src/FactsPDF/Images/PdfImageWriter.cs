@@ -208,6 +208,7 @@ internal sealed class PdfImageWriter
             if (placed.Image is null) continue;
             var (imageX, imageTop, imageWidth, imageHeight) = (placed.X, placed.Top, placed.Width, placed.Height);
             content.Append("q ");
+            if (placed.Opacity < 1) alpha.Select(content, new Rgb(0, 0, 0, placed.Opacity));
             // object-fit scales and positions the pixels inside the content box, which clips them, and so do rounded corners.
             if (placed.Placement is not null || placed.Radii.Any) AppendContentClip(content, placed, options.PageHeight, Number);
             if (placed.Placement is { } placement) (imageX, imageTop, imageWidth, imageHeight) = Fit(placed, placement);
