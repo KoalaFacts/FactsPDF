@@ -2115,9 +2115,9 @@ internal sealed class CssStylesheets
             }
             else if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
             {
-                if (declaration.Value is not ("block" or "inline" or "inline-block"))
+                if (declaration.Value is not ("block" or "inline" or "inline-block" or "table"))
                     throw new FactsPdfException("FPDF1201",
-                        "display on img and svg supports block, inline, inline-block and none.", declaration.Offset);
+                        "display on img and svg supports block, table, inline, inline-block and none.", declaration.Offset);
             }
             // The reader reads an element whose author display is inline-block, inline-flex or inline-grid
             // as an atomic inline box (or, as a flex or grid item, as the blockified box): it is accepted
@@ -2776,7 +2776,7 @@ internal sealed class CssStylesheets
             }
             if (declaration.Property == CssProperty.Display && subject is "img" or "svg")
             {
-                Own().DisplayBlock = declaration.Value == "block";
+                Own().DisplayBlock = declaration.Value is "block" or "table";
                 box.DisplayNone = declaration.Value == "none";
             }
             else if (declaration.Property == CssProperty.Display && FooterDisplay(subject, declaration))
@@ -3688,7 +3688,9 @@ internal sealed class CssStylesheets
             // of shrink-to-fit inline tables remain visible in validation.
             or ("table", "inline-table")
             // An img or svg is an inline replaced box already, and inline-block lays it out the same.
-            or ("img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button" or "select" or "textarea", "inline" or "inline-block"))
+            or ("img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button" or "select" or "textarea", "inline" or "inline-block")
+            // A replaced box has no inside to lay out, so display:table only makes it block-level.
+            or ("img" or "svg", "table"))
             return null;
         return UnsupportedDisplay;
     }

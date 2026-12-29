@@ -2761,3 +2761,9 @@ and `BlockInInlineTests`. Still failing: clipping (`overflow`) and effects insid
 block inside a paragraph, heading or `pre`, inside a flex item that is an inline element, or inside a
 relatively positioned inline element. Details: [inline-block](css-stylesheets.md#inline-block-inline-flex-and-inline-grid),
 [blocks inside inline elements](css-stylesheets.md#blocks-inside-inline-elements).
+
+## Prefixed flexbox declarations and stray attributes
+
+Style sheets run through a prefixer (Bootstrap 4's utilities) write `display: -webkit-box; display: -ms-flexbox; display: flex` and pair each flex property with a `-webkit-box-*` one. `-webkit-flex` and `-webkit-inline-flex` are read as `flex` and `inline-flex`. `display: -webkit-box` (the 2009 box model, which is not laid out) is skipped when a later `display` declaration of the same block, not less important, replaces it, and fails `FPDF1202` otherwise. The `-webkit-box-align`, `-direction`, `-flex`, `-flex-group`, `-lines`, `-ordinal-group`, `-orient` and `-pack` properties only place the children of such a box and are skipped. The `-ms-` and `-moz-` spellings are unknown to Chrome and are treated as any invalid declaration is.
+
+A `size` attribute means something on `input`, `select`, `hr` and `font` only; on any other element it is kept for attribute selectors and changes nothing (`<div class="page" size="A4">`).
