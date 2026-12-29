@@ -2187,7 +2187,9 @@ internal sealed class CssStylesheets
                         "Percentage heights are not supported on images.", declaration.Offset);
                 var blockHeight = (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))
                     && subject is not ("form" or "details" or "summary" or "fieldset")
-                    && !AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot");
+                    && (!AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
+                        // An atomic inline box is laid out on its own, in a table cell too.
+                        || inlineLevel && !percent);
                 var cellHeight = declaration.Property == CssProperty.Height && subject is "td" or "th" or "tr" or "table";
                 if (cellHeight && percent)
                     throw new FactsPdfException("FPDF1202",
@@ -3670,7 +3672,8 @@ internal sealed class CssStylesheets
         if (element is not null) return Host(element) ? null : error;
         if (selectors is null) return null;
         foreach (var selector in selectors)
-            if (selector.Rightmost.Type is { } type && !Host(type)) return error;
+            if (selector.PseudoElement is not (CssPseudoElement.Before or CssPseudoElement.After)
+                && selector.Rightmost.Type is { } type && !Host(type)) return error;
         return null;
     }
 

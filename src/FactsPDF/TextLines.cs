@@ -1735,7 +1735,7 @@ internal static class TextLines
         private int queuedScalar = -1;
         private TextRun? queuedRun;
         private TextStyle? queuedStyle;
-        // An inline image read right after a pending collapsed space.
+        // An inline image or the edge of an inline box read right after a pending collapsed space.
         private Glyph? queuedAtom;
 
         internal Glyph Current { get; private set; }
@@ -1790,7 +1790,8 @@ internal static class TextLines
             if (queuedAtom is { } atom)
             {
                 Current = atom;
-                afterText = true;
+                // White space collapses across the edge of an inline box, so none follows the space before it.
+                afterText = atom.Kind == GlyphKind.Atom;
                 queuedAtom = null;
                 return true;
             }

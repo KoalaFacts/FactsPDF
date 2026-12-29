@@ -3772,8 +3772,9 @@ box:
 - By default the string is **inline text** at the start (`::before`) or end
   (`::after`) of its element's content, on report blocks, list items,
   paragraphs, inline text and table cells. It inherits from its element and
-  takes its own declarations (`font-weight`, `color`, …) like a `span`; box
-  properties on inline generated text fail `FPDF1201`.
+  takes its own declarations (`font-weight`, `color`, …) like a `span`, with padding, borders, margins,
+  a background, rounded corners and `vertical-align`. `display:inline-block` gives it a width and height too, as for
+  a bullet, a badge or a label column. `position`, `float` and `opacity` on it fail (`FPDF1201`, `FPDF1202`).
 - In a `display:flex` container, or with `display:block` or `display:flex`
   on the pseudo-element, it is a **block box** — a flex item in a flex
   container — with the declarations of a `div`: `width`, `height`, `padding`,
@@ -3793,8 +3794,8 @@ The centred divider of business templates works as written:
 
 `content` takes strings, `counter()`, `counters()`, `attr()` and the quote keywords
 (see the counters row of the property table). **Not supported:** `url()` in `content`,
-and `display` other than `inline`, `block`, `flex` and `none`
-(`FPDF1202`); pseudo-classes
+and `display` other than `inline`, `inline-block`, `block`, `flex` and `none`
+(`FPDF1201`); pseudo-classes
 (including `:not(:empty)`) and selectors that continue after a pseudo-element
 (`FPDF1203`); generated content on `hr`, `html`, `q` and table structure
 (`FPDF1201`). `::first-letter`, `::first-line` and `::details-content` style only

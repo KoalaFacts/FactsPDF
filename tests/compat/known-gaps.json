@@ -776,12 +776,7 @@
   "selector.pseudo-element/before-grid": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "::before and ::after support only display inline, block, flex or none."
-  },
-  "selector.pseudo-element/before-padding": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Padding, borders, margins, a background or vertical-align on an inline ::before or ::after box are not supported."
+    "reason": "::before and ::after support only display inline, inline-block, block, flex or none, and table for a clearfix."
   },
   "selector.pseudo-element/before-table": {
     "outcome": "refused",
