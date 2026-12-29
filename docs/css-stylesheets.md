@@ -2441,7 +2441,7 @@ Renderer initial values are the writer's base font size (`WithFonts(f => f.Size(
 | break-before, break-after; page-break-before/after aliases | Explicit p/pre/headings and ordinary div/section/article/blockquote report panels outside lists/tables; auto/page. Legacy aliases accept auto/always; heading-only break-after:avoid remains a bounded keep hint. Real page boundaries, not general CSS Fragmentation. [Precise print-section scope](#current-source-print-section-page-boundaries) and [heading pagination](heading-pagination.md) |
 | break-inside; page-break-inside alias | `auto` / `avoid` on panels, paragraphs, headings, lists, list items, tables and table rows (`tr`, `thead`): a box that does not fit the rest of the page moves whole to the next page, a box taller than a page moves and then breaks normally, a box that starts a page or whose first break is forced stays. Flex/grid containers, inline elements, other table parts and anything inside a table cell fail `FPDF1201`; other values `FPDF1202`. [Exact scope](#break-inside-avoid) |
 | orphans, widows | Positive integers, inherited, on any block (`html`, `body`, report panels, `p`/`pre`/headings, lists and list items, tables and cells), initial value 2 everywhere: the minimum number of a paragraph's lines kept at the bottom of a page before a break and at the top of the next page, placed as Chrome places them, including cell paragraphs of split table rows. Inline text, `br`, `img`, `hr` and `col` drop it. `0`, negative, non-integer and other values fail `FPDF1202`. [Exact contract](#orphans-and-widows) |
-| background-clip; background-repeat, background-position, background-size | `background-clip` `border-box` (initial), `padding-box` or `content-box` on a report panel, paragraph, heading or inline box (`span`, `a`, ...) outside lists and tables (the first value of a list; the `background` shorthand resets it to `border-box`): the background colour is painted to that edge, with the corner radii of a rounded box shrinking by the border (and padding) and the top/bottom or continued inline fragment insets omitted where split. Elsewhere (list items, tables, cells) only `border-box` is accepted, on columns any value is dropped, `text` and `border-area` fail `FPDF1202`, and `content-box` with a percentage padding fails `FPDF1201`. `background-repeat`, `-position` and `-size` accept every valid value (a grammar a superset of Chrome's, so an invalid value fails `FPDF1202` and is dropped in non-strict mode) on any element. They only matter under a [gradient](#linear-gradient-backgrounds), which must fill its box. Pinned by `BackgroundLayerPropertyTests` and `InlineBoxModelTests` |
+| background-clip; background-repeat, background-position, background-size | `background-clip` `border-box` (initial), `padding-box` or `content-box` on a report panel, paragraph, heading or inline box (`span`, `a`, ...) outside lists and tables (the first value of a list; the `background` shorthand resets it to `border-box`): the background colour is painted to that edge, with the corner radii of a rounded box shrinking by the border (and padding) and the top/bottom or continued inline fragment insets omitted where split. Elsewhere (list items, tables, cells) only `border-box` is accepted, on columns any value is dropped, `text` and `border-area` fail `FPDF1202`, and `content-box` with a percentage padding fails `FPDF1201`. `background-repeat`, `-position` and `-size` accept every valid value (a grammar a superset of Chrome's, so an invalid value fails `FPDF1202` and is dropped in non-strict mode) on any element. They place a [background image](#background-images); a [gradient](#linear-gradient-backgrounds) must fill its box. Pinned by `BackgroundLayerPropertyTests` and `InlineBoxModelTests` |
 | object-fit, object-position | On an `img`: `fill` (initial), `contain`, `cover`, `none`, `scale-down` and one to four position terms (`left`, `right`, `top`, `bottom`, `center`, a length or a percentage; `right 10pt bottom 5pt`, `left 10% top 20%`, negative lengths), applied to the content box inside padding and border with the image scaled at 0.75pt per pixel (or stretched to the content box for `fill` and translated by any non-zero offset) and clipped to the content box; the same boxes in lines, table cells and flex items. Every element records them (so `inherit` works) but only an `img` has pixels to place; an inline `svg` ignores them as Chrome does. A position term may be a `calc()` of lengths and a percentage (`calc(10pt + 5%)`); `anchor()` and custom lengths fail `FPDF1202`. Pinned by `ObjectFitTests` |
 | table-layout | `auto` (initial) or `fixed` on a `table`. With a table width other than `auto`, `fixed` takes the column widths from the table width, the `col` widths and the cells of the first row only (a content-box cell width plus its padding and borders, divided over the columns a spanning cell covers; percentages of the table width, plus the padding of a content-box cell, scaled down together past 100%); columns without a width share what is left equally, widths short of the table width grow in proportion, and columns wider than the table grow it, as Chrome sizes them (`border-collapse` tables included). With `width:auto` the table uses automatic layout, as Chrome does. A column left with no width and a cell that has content fails `FPDF1302` where Chrome lets the text overflow. Pinned by `TableFixedLayoutTests` |
 | hyphens | `manual` (initial) breaks a word at a soft hyphen (U+00AD, `&shy;`) and prints a hyphen where the line ends (U+2010 when the first font has it, else the hyphen-minus); an unbroken soft hyphen is invisible and has no width, and a word is breakable when the text between soft hyphens, with its hyphen, fits a line. `none` ignores soft hyphens. Inherited, on any element, also in table cells and list items. `auto` fails `FPDF1202`: Chrome hyphenates with locale dictionaries that headless Chrome does not load. Pinned by `HyphensTests` |
@@ -2685,7 +2685,7 @@ accept arbitrary browser stylesheet content.
 ## Current-source background shorthand
 
 The `background` shorthand takes one supported colour, `none`, or a colour together with a
-[linear gradient](#linear-gradient-backgrounds) and its placement, in any order. For example,
+[linear gradient](#linear-gradient-backgrounds) or an [image](#background-images) and its placement, in any order. For example,
 `<div style="background:#cee8fb">Summary</div>` is byte-for-byte equivalent
 to the same element with `background-color:#cee8fb`. It accepts the same
 `#rgb` / `#rrggbb`, documented colour names, `transparent` and
@@ -2694,7 +2694,7 @@ fill like `transparent` (`background-color: none` still fails). Normal selector 
 `!important`, non-inheritance, element applicability and existing background
 painting/fragmentation apply identically.
 
-`url()` images and several layers still fail `FPDF1202`. A malformed or unsupported declaration
+Several layers still fail `FPDF1202`. A malformed or unsupported declaration
 leaves existing output files intact.
 
 ## Linear gradient backgrounds
@@ -2721,6 +2721,26 @@ gradient on `html`, `body`, rows, row groups, columns and pseudo-elements, and o
 inherited by `background-image:inherit`. A gradient that is not horizontal on a box that continues on
 another page fails `FPDF1302`, because its line depends on the height of the whole box. Pinned by
 `LinearGradientTests`.
+
+## Background images
+
+`background-image` and `background` accept one `url()` on the same boxes as a gradient. It names a PNG or
+JPEG image supplied by the caller (`--image`, `WithImage`), or is a `data:` URL; nothing is downloaded. The
+image is placed as Chrome prints it:
+
+- `background-size` takes `auto`, `cover`, `contain`, lengths and percentages; `background-position` takes
+  keywords, lengths and percentages, also from the right and bottom; `background-repeat` takes every keyword,
+  one for both axes or one each, with `space` and `round`.
+- The image is placed by the padding box and cut at `background-clip`, along `border-radius` too; its tiles
+  run under the border.
+- A single image is painted between whole pixels: its visible part is stretched to the nearest ones. Tiles
+  that repeat keep their fractional size.
+
+An image that was not supplied fails `FPDF1604` when a matching element uses it. Refused with `FPDF1202`:
+an SVG image, a path or web address, several layers, `fixed`, and `inherit` for the size, position or
+repetition. Refused with `FPDF1201`: an image on `html`, `body`, rows, row groups, columns and
+pseudo-elements, and one inherited by `background-image:inherit`. A box that continues on another page or
+line fails `FPDF1302`; more than 10,000 tiles in one box fail `FPDF1401`. Pinned by `BackgroundImageTests`.
 
 ## Current-source opaque RGB colours for reports
 

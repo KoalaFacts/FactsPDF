@@ -516,8 +516,15 @@ it clears an earlier fill exactly like `background: transparent`.
 `background: linear-gradient(135deg, #1e3a8a, #3b82f6)` and `background-image` paint one linear gradient
 on panels, paragraphs, lists, tables, cells and inline boxes, as a vector shading with Chrome's
 gradient line, stop rules and premultiplied fades to `transparent`. Radial, conic and repeating
-gradients, `url()` images, several layers and gradients that do not fill their box still fail. See
+gradients, several layers and gradients that do not fill their box still fail. See
 [the contract](css-stylesheets.md#linear-gradient-backgrounds) (`LinearGradientTests.cs`).
+
+### Background images
+
+`background: url(logo.png) no-repeat right top / 120px` paints a supplied PNG or JPEG image, or a `data:`
+URL, with every `background-size`, `background-position` and `background-repeat` value placed as Chrome
+places it. SVG backgrounds and boxes that continue on another page still fail. See
+[the contract](css-stylesheets.md#background-images) (`BackgroundImageTests.cs`).
 
 
 ### Report-panel outline paint (source-only)

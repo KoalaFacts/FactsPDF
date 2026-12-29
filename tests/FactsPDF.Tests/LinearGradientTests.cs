@@ -119,7 +119,6 @@ public sealed class LinearGradientTests
     [TestCase("background:linear-gradient(left,red,blue)")]
     [TestCase("background:linear-gradient(red,blue),#fff")]
     [TestCase("background:linear-gradient(red,blue) fixed")]
-    [TestCase("background-image:url(a.png)")]
     [TestCase("background:linear-gradient(red,blue) 0 0 / 10pt 10pt")]
     [TestCase("background-image:linear-gradient(red,blue);background-size:50%")]
     [TestCase("background-image:linear-gradient(red,blue);background-position:5pt 0")]
