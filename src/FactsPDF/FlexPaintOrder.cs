@@ -86,10 +86,11 @@ internal static partial class FlexLayout
     /// by one. A unit whose content reaches below it onto the paint of the next one gets a region, and so does the
     /// next one, so that they are painted in turn.
     /// </summary>
-    internal static void OrderUnits(List<MeasuredFlex> units, double gap, int sourceOffset)
+    internal static void OrderUnits(List<MeasuredFlex> units, double gap, int sourceOffset, CancellationToken cancellation)
     {
         for (var u = 0; u + 1 < units.Count; u++)
         {
+            cancellation.ThrowIfCancellationRequested();
             var (unit, next) = (units[u], units[u + 1]);
             var below = unit.Height + gap;
             if (!Reaches()) continue;
@@ -98,13 +99,18 @@ internal static partial class FlexLayout
 
             bool Reaches()
             {
-                List<InkRect>? content = null;
+                if (next.PaintBoxes.Count == 0) return false;
+                var content = ContentInk(unit, new(0, unit.Runs.Count, 0, unit.Discs.Count, 0, unit.Images.Count, 0, 0, 0, unit.Clips?.Count ?? 0),
+                    cancellation);
+                var bounds = InkRect.Empty;
+                foreach (var rect in content) bounds = bounds.Union(rect);
+                if (bounds.IsEmpty) return false;
                 foreach (var box in next.PaintBoxes)
                 {
                     var area = Area(next, box);
-                    if (area.IsEmpty) continue;
                     area = area with { Top = area.Top + below, Bottom = area.Bottom + below };
-                    content ??= ContentInk(unit, new(0, unit.Runs.Count, 0, unit.Discs.Count, 0, unit.Images.Count, 0, 0, 0, unit.Clips?.Count ?? 0));
+                    if (!bounds.Meets(area)) continue;
+                    cancellation.ThrowIfCancellationRequested();
                     foreach (var rect in content) if (rect.Meets(area)) return true;
                 }
                 return false;
@@ -164,7 +170,7 @@ internal static partial class FlexLayout
         var boxBounds = new InkRect[items.Count];
         for (var i = 0; i < items.Count; i++)
         {
-            content[i] = ContentInk(unit, extents[i]);
+            content[i] = ContentInk(unit, extents[i], cancellation);
             contentBounds[i] = boxBounds[i] = InkRect.Empty;
             foreach (var rect in content[i]) contentBounds[i] = contentBounds[i].Union(rect);
             for (var b = extents[i].BoxStart; b < extents[i].BoxEnd; b++)
@@ -224,7 +230,7 @@ internal static partial class FlexLayout
 
     // What an item draws after its boxes: the rectangles of its text, markers and images, cut by its own clips.
     // A run's glyphs reach from 0.8em above to 0.25em below its baseline, as the positioned-box check takes them.
-    private static List<InkRect> ContentInk(MeasuredFlex unit, Extent extent)
+    private static List<InkRect> ContentInk(MeasuredFlex unit, Extent extent, CancellationToken cancellation)
     {
         var rects = new List<InkRect>();
         for (var r = extent.RunStart; r < extent.RunEnd; r++)
@@ -248,6 +254,7 @@ internal static partial class FlexLayout
         // kind: 0 run, 1 marker, 2 image.
         void Add(InkRect rect, int kind, int index)
         {
+            if ((index & 255) == 0) cancellation.ThrowIfCancellationRequested();
             for (var c = extent.ClipStart; c < extent.ClipEnd; c++)
             {
                 var clip = unit.Clips![c];

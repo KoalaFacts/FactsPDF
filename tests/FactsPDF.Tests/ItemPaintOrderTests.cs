@@ -126,6 +126,18 @@ public sealed partial class ItemPaintOrderTests
     public void AnOverlappingItemThatHoldsAPositionedBoxIsRefused(string inner)
         => Refused($"<div class='f'><div class='a'>{inner}</div><div class='b'>B</div></div>", "holds a positioned box");
 
+    // Each line of the grid is a unit of its own beside every other one, so the checks between them must not multiply.
+    [Test, CancelAfter(60_000)]
+    public void ThousandsOfOverlappingItemsConvertInTime(CancellationToken cancellation)
+    {
+        var items = string.Concat(Enumerable.Repeat("<div class='n'>W</div>", 6_000));
+        using var output = new MemoryStream();
+        PdfConverter.Convert("<style>.n{width:3pt;white-space:nowrap;background:#eee}body{margin:0;font-size:5pt;line-height:9pt}</style>" +
+            $"<div style='display:grid;grid-template-columns:repeat(40,3pt);grid-auto-rows:5pt'>{items}</div>", output,
+            Page with { PageHeight = 2000 }, cancellation);
+        Assert.That(output.Length, Is.GreaterThan(0));
+    }
+
     [Test]
     public void LaterTextOnOverlappingItemsIsRefused()
         => Refused($"<div class='f' style='height:10pt'>{Items}</div><div>LATER LATER</div>", "later content of the page");

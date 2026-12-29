@@ -79,7 +79,7 @@ internal static class TextLayout
             var pages = LayoutCore(BlockLayout.Steps(document, o, cancellation,
                 ListLayout.Prepare(document, o, cancellation), resolved), o, cancellation, resolved,
                 targets: document.LinkTargets, avoidBreaks: document.HasBreakAvoid);
-            foreach (var page in pages) CheckItemsLast(page, o);
+            foreach (var page in pages) CheckItemsLast(page, o, cancellation);
             if (document.Structure is { } structure)
                 foreach (var page in pages) page.Structure = structure;
             if (document.LinkTargets is { } targets)
@@ -1340,7 +1340,7 @@ internal static class TextLayout
                 // Flex lines (or column items) are placed unit by unit; the gap between two units
                 // also stands for any empty unit between them.
                 var units = FlexLayout.Measure(flex, o, resolved, budget, cancellation, out var unitGap);
-                FlexLayout.OrderUnits(units, unitGap, flex.Container.SourceOffset);
+                FlexLayout.OrderUnits(units, unitGap, flex.Container.SourceOffset, cancellation);
                 var lead = 0d;
                 for (var i = 0; i < units.Count; i++)
                 {
@@ -1361,7 +1361,7 @@ internal static class TextLayout
             if (step is LayoutGrid grid)
             {
                 var rows = FlexLayout.MeasureGrid(grid, o, resolved, budget, cancellation, out var rowGap);
-                FlexLayout.OrderUnits(rows, rowGap, grid.Container.SourceOffset);
+                FlexLayout.OrderUnits(rows, rowGap, grid.Container.SourceOffset, cancellation);
                 var lead = 0d;
                 for (var i = 0; i < rows.Count; i++)
                 {
@@ -2385,7 +2385,7 @@ internal static class TextLayout
     // The items of a container that overlap are written after the rest of the page's content (EffectRegion);
     // Chrome paints them where they stand in it. Both agree unless something later overlaps them, or
     // something with an effect, which Chrome paints after them: that fails.
-    private static void CheckItemsLast(LayoutPage page, PdfOptions o)
+    private static void CheckItemsLast(LayoutPage page, PdfOptions o, CancellationToken cancellation)
     {
         var effects = page.Effects;
         for (var e = 0; e < effects.Count; e++)
@@ -2410,19 +2410,32 @@ internal static class TextLayout
 
             void Check(int start, int end, int first, int last, Func<EffectRegion, (int Start, int End)> range, Func<int, Ink> inkOf, bool box)
             {
+                // What lies in another region beside this one, read once an overlap is found: 1 an effect, 2 items painted later.
+                byte[]? beside = null;
                 for (var i = first; i < last; i++)
                 {
                     if (i >= start && i < end) continue;
+                    if ((i & 255) == 0) cancellation.ThrowIfCancellationRequested();
                     var ink = inkOf(i);
                     // Text on text shows the same in either order.
                     if (!(boxBounds.Overlaps(ink) && boxes.Exists(other => other.Overlaps(ink))
                         || box && contentBounds.Overlaps(ink) && content.Exists(other => other.Overlaps(ink)))) continue;
+                    cancellation.ThrowIfCancellationRequested();
+                    if (beside is null)
+                    {
+                        beside = new byte[last - first];
+                        foreach (var other in effects)
+                        {
+                            if (other.Parent != region.Parent || !other.IsEffect && !(other.HoldsItems && other.Order > region.Order)) continue;
+                            var (from, to) = range(other);
+                            if (to > from) beside.AsSpan(from - first, to - from).Fill(other.IsEffect ? (byte)1 : (byte)2);
+                        }
+                    }
                     // A box around the container is recorded after it when it closes, and painted below it.
                     if (i < start || box && page.PaintBoxes[i].Order < region.Order)
-                        if (!effects.Exists(r => r.IsEffect && r.Parent == region.Parent && range(r) is var (from, to) && i >= from && i < to)) continue;
+                        if (beside[i - first] != 1) continue;
                     // The items of a later container (the next line of a wrapping one) follow in order.
-                    if (!effects.Exists(r => r.HoldsItems && r.Order > region.Order && r.Parent == region.Parent
-                        && range(r) is var (from, to) && i >= from && i < to))
+                    if (beside[i - first] != 2)
                         throw new FactsPdfException("FPDF1201",
                             "Flex items, grid items or floats that overlap one another and also later content of the page are not supported. Give the content room, or clip it with overflow:hidden.",
                             region.SourceOffset);
