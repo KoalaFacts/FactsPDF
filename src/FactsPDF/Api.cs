@@ -24,7 +24,9 @@ internal sealed record PdfOptions
     /// Where the whole CSS pixels that paint snaps to are counted from: the paper's corner, or the page area's
     /// when the page is shrunk, which leaves its margins at a fraction of the larger layout page.
     /// </summary>
-    internal (double X, double Top) PixelOrigin => PrintShrink == 1 ? (0, 0) : (MarginLeft, MarginTop);
+    internal (double X, double Top) PixelOrigin => PrintShrink != 1 ? (MarginLeft, MarginTop) : (RightToLeft ? MarginLeft : 0, 0);
+    /// <summary>The root element is right-to-left: the page area is measured from its right edge (see CssPageRules.SnapContentArea).</summary>
+    internal bool RightToLeft { get; init; }
     /// <summary>Whether what a page paints moves to whole CSS pixels as in Chrome (LineSnapping, BoxSnapping). Tests that
     /// check paint geometry in points turn it off to see layout positions.</summary>
     internal bool SnapToPixels { get; init; } = true;

@@ -552,7 +552,9 @@ internal static class CssSelectorParser
                 case "lang":
                     return new(CssPseudoKind.Lang, Text: SingleIdent(arguments, function));
                 case "dir":
-                    return new(Keyword(SingleIdent(arguments, function), "ltr") ? CssPseudoKind.Always : CssPseudoKind.Never);
+                    var direction = SingleIdent(arguments, function);
+                    return Keyword(direction, "ltr") ? new(CssPseudoKind.Direction, Text: "ltr")
+                        : Keyword(direction, "rtl") ? new(CssPseudoKind.Direction, Text: "rtl") : new(CssPseudoKind.Never);
                 case "state":
                     SingleIdent(arguments, function);
                     return new(CssPseudoKind.Never);

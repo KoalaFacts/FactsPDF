@@ -322,6 +322,31 @@ internal static class HtmlDocumentReader
     // the user-agent stylesheet in CssStylesheets.Compute, below every author declaration. Returns the
     // parent itself when nothing needs resetting, and otherwise a copy shared with earlier siblings;
     // a shared style is copied before any declaration (see TextStyle).
+    // What right-to-left content is not laid out with yet. Blocks, paragraphs, tables and images are.
+    private static void CheckRightToLeft(string name, TextStyle style, TextStyle parent, BoxStyle box, bool directed,
+        bool atomic, CssStylesheets sheets, int offset)
+    {
+        var refused = InlineTag(name) && !atomic && (directed || name is "bdi" or "bdo" || style.RightToLeft != parent.RightToLeft)
+                ? "direction on inline text"
+            : box.HasItems || box.Flex.IsMultiColumn ? "a flex, grid or multi-column container"
+            : box.Float != BoxFloat.None ? "a float"
+            : atomic || box.Flex.InlineTable ? "an inline-block or inline-table"
+            : box.AbsolutePosition || box.RelativePosition && (box.InsetLeft is not null || box.InsetRight is not null)
+                ? "a positioned box with a horizontal offset"
+            : !style.RightToLeft ? null
+            : ListTag(name) || name is "li" or "dl" or "dt" or "dd" ? "a list"
+            : FormControls.Tag(name) || name is "details" or "summary" or "fieldset" or "legend" or "svg" ? $"'{name}'"
+            : style.PreserveSpaces || style.BreakSpaces ? "preserved white space"
+            : box.TextOverflowEllipsis && box.ClipsX ? "text-overflow:ellipsis"
+            : style.LastLineAlignment is TextAlignment.Left or TextAlignment.Right ? "text-align-last with a side"
+            : style.TextJustify == TextJustifyKind.InterCharacter ? "text-justify between characters"
+            : null;
+        if (refused is not null) throw new FactsPdfException("FPDF1201",
+            $"{char.ToUpperInvariant(refused[0])}{refused[1..]} in right-to-left content is not supported.", offset);
+        if (style.RightToLeft && sheets.LastLeftToRightSide() is >= 0 and var side) throw new FactsPdfException("FPDF1201",
+            "An inline-start or inline-end side in right-to-left content is not supported; use left or right.", side);
+    }
+
     private static TextStyle ElementDefaults(TextStyle parent, SharedDefaults shared)
     {
         if (parent.MarginBefore == 0 && parent.MarginAfter == 0 &&
@@ -865,6 +890,8 @@ internal static class HtmlDocumentReader
                 paragraph: false, block: block, offset, default, pseudo: pseudo, pseudoName: block ? "div" : "span");
             if (!(generatedStyle.FontSize is > 0 and <= InlineCss.MaxFontSize))
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
+            if (generatedStyle.RightToLeft != style.RightToLeft || generatedStyle.RightToLeft && (block || generatedBox.HasItems) && !clearfix)
+                throw new FactsPdfException("FPDF1201", "A block ::before or ::after box in right-to-left content, or one with a direction of its own, is not supported.", offset);
             if (clearfix)
             {
                 if (generatedBox.MarginTop.Value != 0 || generatedBox.MarginBottom.Value != 0
@@ -1662,12 +1689,16 @@ internal static class HtmlDocumentReader
             if (name is "th" or "caption" && parentAlignStart && style.Alignment != TextAlignment.Center)
             {
                 // A shared default stays shared: sibling cells reuse one centred copy of it.
-                if (styleOwned) style.Alignment = TextAlignment.Center;
+                if (styleOwned)
+                {
+                    style.Alignment = TextAlignment.Center;
+                    style.Direction |= TextDirection.PhysicalAlign;
+                }
                 else if (ReferenceEquals(centredSource, style)) style = centredStyle!;
                 else
                 {
                     centredSource = style;
-                    style = style with { Alignment = TextAlignment.Center };
+                    style = style with { Alignment = TextAlignment.Center, Direction = (byte)(style.Direction | TextDirection.PhysicalAlign) };
                     centredStyle = style;
                 }
             }
@@ -1689,6 +1720,7 @@ internal static class HtmlDocumentReader
             ListMarkerKind? listTypeHint = null;
             CssDeclaration? widthHint = null, heightHint = null, spacingHint = null;
             List<CssDeclaration>? extraHints = null;
+            var directed = false;
             foreach (var (attribute, value) in token.Attributes!)
             {
                 if (attribute == "style")
@@ -1818,9 +1850,15 @@ internal static class HtmlDocumentReader
                 else if (name == "svg" && SvgReader.RootAttribute(attribute)) { }
                 else if (name == "time" && attribute == "datetime" || name == "data" && attribute == "value"
                     || name == "q" && attribute == "cite") { }
-                // Every run is laid out left to right, so the left-to-right direction is already in
-                // effect; any other direction (rtl, auto) still fails below.
-                else if (attribute == "dir" && value.Equals("ltr", StringComparison.OrdinalIgnoreCase)) { }
+                // The user-agent rule [dir]{direction}: a presentational hint below every author declaration. On
+                // inline text it would also isolate the text (CheckRightToLeft); auto still fails below.
+                else if (attribute == "dir" && (value.Equals("ltr", StringComparison.OrdinalIgnoreCase)
+                    || value.Equals("rtl", StringComparison.OrdinalIgnoreCase)))
+                {
+                    directed = true;
+                    if (value.Length == 3 && (value[0] is 'r' or 'R' || parent.RightToLeft))
+                        (extraHints ??= []).Add(CssDeclaration.Create(CssProperty.Direction, "direction", value.ToLowerInvariant(), false, 0, token.Offset));
+                }
                 // The user-agent rule [hidden]{display:none}: accepted wherever display:none is (every
                 // block, list, list item, inline element, replaced element, rule and table, in lists and
                 // table cells too); until-found would need find-in-page.
@@ -1932,6 +1970,12 @@ internal static class HtmlDocumentReader
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
                     pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : name == "hr" && noshade ? "hr-noshade" : null,
                     inlineLevel: atomic || blockified, spacingHint: spacingHint, extraHints: extraHints);
+            if (name is not ("head" or "title"))
+            {
+                style = TextDirection.Resolve(style, parent);
+                if ((style.RightToLeft || parent.RightToLeft) && !boxStyle.DisplayNone && suppressed == 0 && !sheets.InHiddenSubtree)
+                    CheckRightToLeft(name, style, parent, boxStyle, directed, atomic || blockified, sheets, token.Offset);
+            }
             if (name is "table" or "td" or "th")
                 boxStyle = HtmlPresentationalHints.TableBorderInk(boxStyle, style.Color,
                     name != "table" && table is { CellBorderHint: true } ? table.BorderColourSources : null);

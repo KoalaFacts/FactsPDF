@@ -20,9 +20,9 @@ internal readonly struct PdfPageClip
 
     private PdfPageClip(PdfOptions options)
     {
-        left = options.MarginLeft;
+        left = options.MarginLeft + (options.RightToLeft ? options.AreaRounding.Width : 0);
         top = options.MarginTop;
-        right = left + options.ContentWidth - options.AreaRounding.Width;
+        right = options.MarginLeft + options.ContentWidth - (options.RightToLeft ? 0 : options.AreaRounding.Width);
         bottom = top + options.ContentHeight - options.AreaRounding.Height;
         pageHeight = options.PageHeight;
     }

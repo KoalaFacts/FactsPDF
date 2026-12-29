@@ -165,6 +165,9 @@ internal sealed record TextStyle
     internal bool AllowsSyntheticItalic => (FontSynthesis & 2) == 0;
     // Shaping switches (TextShaping): bit 1 font-kerning:none, bit 2 text-rendering:optimizeSpeed.
     public byte Shaping { get; set; }
+    /// <summary>direction and what text-align:start and end resolve to (see <see cref="TextDirection"/>); inherited.</summary>
+    internal byte Direction { get; set; }
+    internal bool RightToLeft => (Direction & TextDirection.RightToLeft) != 0;
     /// <summary>Whether the weight selects the bold default chain (above 500); setting it writes 700 or 400.</summary>
     public bool Bold { get => Weight > 500; set => Weight = value ? 700 : 400; }
     /// <summary>Whether the style is italic or oblique; setting it writes italic or normal.</summary>

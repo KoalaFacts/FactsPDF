@@ -340,6 +340,7 @@ internal static class CssSelectorMatcher
             case CssPseudoKind.Is or CssPseudoKind.Where: return MatchesAny(pseudo.Selectors!, element, node, tree);
             case CssPseudoKind.Has: return MatchesHas(pseudo, node, tree);
             case CssPseudoKind.Lang: return CssElementState.Language(pseudo.Text!, node, tree);
+            case CssPseudoKind.Direction: return CssElementState.RightToLeft(node, tree) == (pseudo.Text == "rtl");
             case CssPseudoKind.Link: return CssElementState.Link(element, node, tree);
             case CssPseudoKind.ReadOnly: return !IsSvg(element, node, tree) && !CssElementState.ReadWrite(element, node, tree);
             case CssPseudoKind.ReadWrite: return !IsSvg(element, node, tree) && CssElementState.ReadWrite(element, node, tree);

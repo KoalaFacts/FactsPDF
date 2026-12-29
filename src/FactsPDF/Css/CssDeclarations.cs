@@ -27,6 +27,8 @@ internal enum CssProperty
     FontKerning, TextRendering, WebkitTextStrokeWidth, WebkitTextStrokeColor, TextEmphasisStyle, TextEmphasisColor,
     // The inherited table properties, packed into TextStyle.TableBits (see TableSpacing).
     BorderSpacing, CaptionSide, EmptyCells,
+    // direction: a bit of TextStyle.Direction (see TextDirection).
+    Direction,
     // quotes (inherited): the marks q elements and open-quote/close-quote content insert.
     Quotes,
     // The background image and what places it (CssBackgrounds).
@@ -84,6 +86,11 @@ internal abstract class CssDeclaration
         private protected override Compiled Source => this;
     }
 
+    /// <summary>Whether the declaration was lowered from an inline-start or inline-end side, taken as left or right.</summary>
+    internal bool LeftToRightSide => Payload is LeftToRight;
+    /// <summary>The <see cref="Payload"/> of such a declaration.</summary>
+    internal sealed class LeftToRight { internal static readonly LeftToRight Mark = new(); }
+
     // A custom property or var() declaration; a separate type so ordinary declarations stay as small.
     private sealed class Deferred(CssProperty property, string name, string value, bool important, int order, int offset, object payload)
         : Compiled(property, name, value, important, order, offset)
@@ -131,6 +138,12 @@ internal static class CssDeclarations
             {
                 style.TableBits = (style.TableBits & ~TableSpacing.SpacingMask)
                     | TableSpacing.Parse(declaration.Value, declaration.Offset, rootFontSize, style.FontSize);
+                return style;
+            }
+            if (property == CssProperty.Direction)
+            {
+                style.Direction = (byte)(style.Direction & ~TextDirection.RightToLeft
+                    | (declaration.Value == "rtl" ? TextDirection.RightToLeft : 0));
                 return style;
             }
             if (property == CssProperty.CaptionSide)
@@ -366,7 +379,7 @@ internal static class CssDeclarations
             return style;
         }
         var inherited = property is CssProperty.FontSize or CssProperty.FontWeight or CssProperty.FontStyle or CssProperty.FontStretch or CssProperty.FontFamily or CssProperty.FontSynthesisWeight or CssProperty.FontSynthesisStyle or CssProperty.FontVariantCaps or CssProperty.FontKerning or CssProperty.TextRendering or CssProperty.WebkitTextStrokeWidth or CssProperty.WebkitTextStrokeColor or CssProperty.TextEmphasisStyle or CssProperty.TextEmphasisColor or CssProperty.Color or CssProperty.LineHeight or CssProperty.TextAlign or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.Visibility or CssProperty.Hyphens or CssProperty.TextIndent or CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.Color or CssProperty.TextFillColor or CssProperty.TextShadow or CssProperty.TextTransform or CssProperty.TextUnderlineOffset or CssProperty.TextAlignLast or CssProperty.TextJustify or CssProperty.BorderCollapse
-            or CssProperty.Orphans or CssProperty.Widows or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells;
+            or CssProperty.Orphans or CssProperty.Widows or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells or CssProperty.Direction;
         var source = declaration.Value == "inherit" || declaration.Value == "unset" && inherited ? parent : initial;
         switch (property)
         {
@@ -400,7 +413,13 @@ internal static class CssDeclarations
             case CssProperty.TextFillColor: style.TextFillColor = source.TextFillColor; break;
             case CssProperty.TextShadow: style.TextShadows = source.TextShadows; break;
             case CssProperty.LineHeight: style.LineHeight = source.LineHeight; style.AbsoluteLineHeight = source.AbsoluteLineHeight; break;
-            case CssProperty.TextAlign: style.Alignment = source.Alignment; break;
+            case CssProperty.TextAlign:
+                style.Alignment = source.Alignment;
+                style.Direction = (byte)(style.Direction & ~TextDirection.AlignMask | source.Direction & TextDirection.AlignMask);
+                break;
+            case CssProperty.Direction:
+                style.Direction = (byte)(style.Direction & ~TextDirection.RightToLeft | source.Direction & TextDirection.RightToLeft);
+                break;
             case CssProperty.TextAlignLast: style.LastLineAlignment = source.LastLineAlignment; break;
             case CssProperty.TextJustify: style.TextJustify = source.TextJustify; break;
             case CssProperty.BorderCollapse: style.CollapseBorders = source.CollapseBorders; break;

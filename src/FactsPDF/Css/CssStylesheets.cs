@@ -78,6 +78,32 @@ internal sealed class CssStylesheets
 
     /// <summary>The value of the text-align declaration that won the cascade for the element the
     /// last <see cref="Compute"/> call computed, or null when none applied to it.</summary>
+    /// <summary>The offset of a declaration that won on the last computed element with an inline-start or
+    /// inline-end side, which the compiler took as left or right; -1 without one.</summary>
+    internal int LastLeftToRightSide()
+    {
+        foreach (var winner in winners)
+            if (winner is { Declaration.LeftToRightSide: true } side) return side.Declaration.Offset;
+        // One that lost its left-to-right side may still win the side it names in right-to-left text.
+        if (lostSides is not null)
+            foreach (var lost in lostSides)
+                if (winners[(int)Opposite(lost.Declaration.Property)] is not { UserAgent: false } other || lost.Beats(other)) return lost.Declaration.Offset;
+        return -1;
+
+        static CssProperty Opposite(CssProperty side) => side switch
+        {
+            CssProperty.MarginLeft => CssProperty.MarginRight, CssProperty.MarginRight => CssProperty.MarginLeft,
+            CssProperty.PaddingLeft => CssProperty.PaddingRight, CssProperty.PaddingRight => CssProperty.PaddingLeft,
+            CssProperty.BorderLeftWidth => CssProperty.BorderRightWidth, CssProperty.BorderRightWidth => CssProperty.BorderLeftWidth,
+            CssProperty.BorderLeftStyle => CssProperty.BorderRightStyle, CssProperty.BorderRightStyle => CssProperty.BorderLeftStyle,
+            CssProperty.BorderLeftColor => CssProperty.BorderRightColor, CssProperty.BorderRightColor => CssProperty.BorderLeftColor,
+            CssProperty.BorderTopLeftRadius => CssProperty.BorderTopRightRadius, CssProperty.BorderTopRightRadius => CssProperty.BorderTopLeftRadius,
+            CssProperty.BorderBottomLeftRadius => CssProperty.BorderBottomRightRadius, CssProperty.BorderBottomRightRadius => CssProperty.BorderBottomLeftRadius,
+            _ => side,
+        };
+    }
+    // The inline-start and inline-end sides of this element that a declaration of the physical side beat.
+    private List<Winner>? lostSides;
     internal string? LastTextAlign => winners[(int)CssProperty.TextAlign]?.Declaration.Value;
     // Boxes computed earlier in this conversion, keyed by everything their box declarations read
     // (see Compute). Bounded so a page of distinct styles keeps no more than a small table.
@@ -1814,7 +1840,7 @@ internal sealed class CssStylesheets
         string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true,
         bool inlineLevel = false, CssDeclaration? spacingHint = null, IReadOnlyList<CssDeclaration>? extraHints = null)
     {
-        Array.Clear(winners); Array.Clear(userAgentWinners); if (extras is not null) { Array.Clear(extras.Animation); Array.Clear(extras.Unplaced); } var element = path[^1];
+        Array.Clear(winners); Array.Clear(userAgentWinners); lostSides?.Clear(); if (extras is not null) { Array.Clear(extras.Animation); Array.Clear(extras.Unplaced); } var element = path[^1];
         // A variable on a table can become border-spacing:revert-layer during substitution.
         var trackSpacing = element.Name == "table" && budget.UsesVariables;
         if (budget.UsesRevertLayer || trackSpacing) offered.Clear();
@@ -2459,7 +2485,9 @@ internal sealed class CssStylesheets
                     $"visibility:{declaration.Value} is not supported on table parts; hide the whole table or its content instead.", declaration.Offset);
             var candidate = new Winner(declaration, isInline, specificity, layer); var old = winners[(int)declaration.Property];
             if (budget.UsesRevertLayer || (trackSpacing && declaration.Property == CssProperty.BorderSpacing)) offered.Add(candidate);
-            if (!old.HasValue || candidate.Beats(old.Value)) winners[(int)declaration.Property] = candidate;
+            var beats = !old.HasValue || candidate.Beats(old.Value);
+            if (beats) winners[(int)declaration.Property] = candidate;
+            if (beats ? old is { Declaration.LeftToRightSide: true } : declaration.LeftToRightSide) (lostSides ??= []).Add(beats ? old!.Value : candidate);
         }
         FactsPdfException? matchedRefusal = null;
         void Match(List<Rule> rules)
@@ -3136,7 +3164,7 @@ internal sealed class CssStylesheets
                 or CssProperty.WordSpacing or CssProperty.Hyphens or CssProperty.Visibility
                 or CssProperty.FontKerning or CssProperty.TextRendering
                 // The inherited table properties change nothing on inline text; they only pass on.
-                or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells:
+                or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells or CssProperty.Direction:
                 return false;
             case CssProperty.TextAlign or CssProperty.TextAlignLast or CssProperty.TextIndent or CssProperty.WhiteSpaceCollapse
                 or CssProperty.TextWrapMode or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.Orphans or CssProperty.Widows

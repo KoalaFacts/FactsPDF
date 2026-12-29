@@ -80,11 +80,14 @@ internal static class TableBorderCollapse
         int H(int line, int column) => line * columns + column;
         int V(int row, int line) => row * (columns + 1) + line;
 
-        // Cells first, in source order: a tie keeps the earlier (further up or left) border.
+        // Cells first, in source order: a tie keeps the earlier (further up, or nearer the start) border.
         for (var r = 0; r < rowCount; r++)
         {
-            foreach (var cell in rows[r].Cells)
+            var rowCells = rows[r].Cells;
+            for (var i = 0; i < rowCells.Count; i++)
             {
+                // The cells of a right-to-left table stand mirrored (TableMarkup.Mirror): its first one is the last.
+                var cell = rowCells[table.Style.RightToLeft ? rowCells.Count - 1 - i : i];
                 int column = cell.Column;
                 var end = r + cell.RowSpan;
                 var box = cell.BoxStyle;

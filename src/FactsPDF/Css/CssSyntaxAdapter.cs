@@ -589,8 +589,11 @@ internal static class CssSyntaxAdapter
                     for (var i = 0; i < corners.Length; i++)
                     {
                         var (cornerProperty, cornerName) = corners.Length == 1 ? (property, name) : CornerProperties[i];
-                        output.Add(CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important,
-                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), FirstComponentOffset(node)));
+                        var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                        var logical = originalName.StartsWith("border-start", StringComparison.Ordinal) || originalName.StartsWith("border-end", StringComparison.Ordinal);
+                        output.Add(logical
+                            ? CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important, order, FirstComponentOffset(node), CssDeclaration.LeftToRight.Mark)
+                            : CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important, order, FirstComponentOffset(node)));
                     }
                     continue;
                 }
@@ -668,11 +671,23 @@ internal static class CssSyntaxAdapter
                     var sourceOffset = offset < 0 ? node.Span.Start : offset;
                     var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(sourceOffset);
                     if (value == "revert-layer") budget.UsesRevertLayer = true;
-                    output.Add(CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
+                    // An inline-start or inline-end side is lowered to left or right, which holds in left-to-right text only.
+                    output.Add(name.Contains("inline", StringComparison.Ordinal) && !name.StartsWith("contain", StringComparison.Ordinal)
+                            && (terms.Count > 1 || name.Contains("inline-start", StringComparison.Ordinal) || name.Contains("inline-end", StringComparison.Ordinal))
+                            || target is CssProperty.Float or CssProperty.Clear && value is "inline-start" or "inline-end"
+                        ? CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset, CssDeclaration.LeftToRight.Mark)
+                        : CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
                 }
                 // The inherited table properties. border-spacing takes one or two non-negative lengths,
                 // kept normalised and resolved per element (em and rem need its font sizes); caption-side
                 // takes top or bottom (Chrome's two values) and empty-cells show or hide.
+                if (name == "direction")
+                {
+                    if (terms.Count != 1 || terms[0] is not ("ltr" or "rtl") && !Wide(terms[0]))
+                        throw new FactsPdfException("FPDF1202", "direction supports ltr and rtl.", node.Span.Start);
+                    Emit(property, terms[0], node.Span.Start);
+                    continue;
+                }
                 if (name is "border-spacing" or "caption-side" or "empty-cells")
                 {
                     if (valueTokens.Length == 1 && Wide(terms[0]))
@@ -1500,8 +1515,8 @@ internal static class CssSyntaxAdapter
             or "-webkit-animation-iteration-count" or "-webkit-animation-direction"
             or "-webkit-animation-fill-mode" or "-webkit-animation-play-state" => name[8..],
         // Logical sizing, corner radii and overflow map directly to their physical longhands
-        // under FactsPDF's horizontal left-to-right writing mode (non-horizontal writing-mode
-        // and non-ltr direction are rejected with FPDF1202).
+        // under FactsPDF's horizontal writing mode (another writing-mode fails FPDF1202). A corner radius
+        // is marked as a left-to-right side (CssDeclaration.LeftToRight), which right-to-left content refuses.
         "inline-size" => "width",
         "block-size" => "height",
         "min-inline-size" => "min-width",
@@ -1654,11 +1669,9 @@ internal static class CssSyntaxAdapter
         "font-language-override" or "font-variant-emoji" or "font-palette" => "normal",
         "font-optical-sizing" => "auto",
         "font-size-adjust" => "none",
-        // Writing-direction resets at their initial value: the renderer lays out only
-        // left-to-right horizontal text (characters that need bidi fail FPDF1305), never
-        // reorders, rotates or combines glyphs, so ltr, normal, horizontal-tb, mixed and none
-        // ask for exactly that; rtl, isolate, vertical-rl and the rest still fail FPDF1202.
-        "direction" => "ltr",
+        // Writing-mode resets at their initial value: text is laid out in horizontal lines and never
+        // isolated, overridden, rotated or combined, so normal, horizontal-tb, mixed and none ask
+        // for exactly that; isolate, vertical-rl and the rest fail FPDF1202.
         "unicode-bidi" => "normal",
         "writing-mode" => "horizontal-tb",
         "text-orientation" => "mixed",
@@ -2717,7 +2730,7 @@ internal static class CssSyntaxAdapter
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
         "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify, "text-shadow" => CssProperty.TextShadow, "clip-path" => CssProperty.ClipPath,
         "border-collapse" => CssProperty.BorderCollapse,
-        "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "empty-cells" => CssProperty.EmptyCells,
+        "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "direction" => CssProperty.Direction, "empty-cells" => CssProperty.EmptyCells,
         "orphans" => CssProperty.Orphans, "widows" => CssProperty.Widows,
         "vertical-align" => CssProperty.VerticalAlign,
         "white-space" => CssProperty.WhiteSpaceCollapse, "white-space-collapse" => CssProperty.WhiteSpaceCollapse,

@@ -2,9 +2,9 @@ using NUnit.Framework;
 
 namespace FactsPDF.Tests;
 
-// dir="ltr" names the only direction FactsPDF lays out, so it is accepted on any element and
+// dir="ltr" names the initial direction, so outside right-to-left content it is accepted on any element and
 // changes nothing (R5ci). Email and document builders put it on html, body, tables and
-// paragraphs. Before, it failed FPDF1103; rtl and auto still do.
+// paragraphs. auto, which reads the text, fails FPDF1103. For rtl see RightToLeftLayoutTests.
 [TestFixture]
 public sealed class DirLtrAttributeTests
 {
@@ -30,11 +30,10 @@ public sealed class DirLtrAttributeTests
     public void LeftToRightRendersAsIfAbsent(string html, string without)
         => Assert.That(Pdf(html), Is.EqualTo(Pdf(without)));
 
-    [TestCase("<p dir=rtl>A</p>")]
     [TestCase("<p dir=auto>A</p>")]
     [TestCase("<p dir>A</p>")]
-    [TestCase("<html dir=rtl><p>A</p></html>")]
-    [TestCase("<style dir=rtl>p{}</style><p>A</p>")]
+    [TestCase("<html dir=auto><p>A</p></html>")]
+    [TestCase("<style dir=auto>p{}</style><p>A</p>")]
     public void OtherDirectionsStillFail(string html)
     {
         using var output = new MemoryStream();

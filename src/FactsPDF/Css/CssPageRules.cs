@@ -519,7 +519,9 @@ internal sealed class CssPageRules
         var (left, right) = (page.MarginLeft, page.MarginRight);
         var (top, bottom) = (page.MarginTop, page.MarginBottom);
         var (extraWidth, extraHeight) = page.AreaRounding;
-        if (horizontal) (left, right, extraWidth) = SnapPageAxis(page.PageWidth, left, right);
+        // A right-to-left root starts at the right: that margin is the whole one, and the area grows to the left.
+        if (horizontal && page.RightToLeft) (right, left, extraWidth) = SnapPageAxis(page.PageWidth, right, left);
+        else if (horizontal) (left, right, extraWidth) = SnapPageAxis(page.PageWidth, left, right);
         if (vertical) (top, bottom, extraHeight) = SnapPageAxis(page.PageHeight, top, bottom);
         page = page with { AreaRounding = (extraWidth, extraHeight) };
         if ((left, right, top, bottom) == (page.MarginLeft, page.MarginRight, page.MarginTop, page.MarginBottom)) return page;

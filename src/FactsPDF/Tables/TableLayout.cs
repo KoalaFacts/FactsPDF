@@ -105,10 +105,10 @@ internal static class TableLayout
     // A table's horizontal margins (CSS 2.1 section 10.3.3 with the table's used width as its width):
     // the fixed ones narrow the room the table lays out in, and an auto margin takes the room the used
     // width leaves, all of it on one side or half on each. Percentages resolve against the containing width.
-    internal static (double Left, double Right, double AutoLeftShare) HorizontalMargins(TableNode table, double containingWidth)
+    internal static (double Left, double Right, double AutoLeftShare) HorizontalMargins(TableNode table, double containingWidth, bool rightToLeft)
     {
         var box = table.BoxStyle;
-        if (!box.MarginLeftAuto && !box.MarginRightAuto && box.MarginLeft.Value == 0 && box.MarginRight.Value == 0) return default;
+        if (!box.MarginLeftAuto && !box.MarginRightAuto && box.MarginLeft.Value == 0 && box.MarginRight.Value == 0) return (0, 0, rightToLeft ? 1 : 0);
         if (box.Flex is { InlineTable: true })
             throw new FactsPdfException("FPDF1201", "Horizontal margins on an inline-table are not supported.", table.SourceOffset);
         var left = box.MarginLeftAuto ? 0 : Checked(box.MarginLeft.Resolve(containingWidth), table.SourceOffset);
@@ -116,7 +116,8 @@ internal static class TableLayout
         if (left + right >= containingWidth && (left != 0 || right != 0))
             throw Geometry("Table horizontal margins leave the table no width.", table.SourceOffset);
         // An over-constrained right auto margin alone leaves the table at the left, as without it.
-        return (left, right, box.MarginLeftAuto ? box.MarginRightAuto ? 0.5 : 1 : 0);
+        // In a right-to-left block the room the width leaves lies on the left.
+        return (left, right, box.MarginLeftAuto ? box.MarginRightAuto ? 0.5 : 1 : rightToLeft && !box.MarginRightAuto ? 1 : 0);
     }
 
     internal static MeasuredTable Measure(LayoutTable item, PdfOptions options,
@@ -619,14 +620,7 @@ internal static class TableLayout
                             // Match ordinary paragraph placement: the first logical line
                             // consumes the inset before alignment, including inherited
                             // text-indent from a report container outside the table.
-                            var lineWidth = paragraphWidth - line.FirstLineIndent;
-                            var alignedX = x + cellEdges.Left + padLeft + line.FirstLineIndent +
-                                ((line.AlignmentOverride ?? paragraph.Style.Alignment) switch
-                                {
-                                    TextAlignment.Center => Math.Max(0, lineWidth - line.Width) / 2,
-                                    TextAlignment.Right => Math.Max(0, lineWidth - line.Width),
-                                    _ => 0
-                                });
+                            var alignedX = x + cellEdges.Left + padLeft + LineStart(line, paragraph, paragraphWidth);
                             var lineStart = runs.Count;
                             var lineImageStart = images.Count;
                             AppendLine(line, alignedX, -top - height - line.Ascent,
@@ -934,13 +928,7 @@ internal static class TableLayout
                 foreach (var line in Wrap(paragraph, contentWidth, options, resolved, cancellation))
                 {
                     cancellation.ThrowIfCancellationRequested();
-                    var lineWidth = contentWidth - line.FirstLineIndent;
-                    var x = edges.Left + line.FirstLineIndent + ((line.AlignmentOverride ?? paragraph.Style.Alignment) switch
-                    {
-                        TextAlignment.Center => Math.Max(0, lineWidth - line.Width) / 2,
-                        TextAlignment.Right => Math.Max(0, lineWidth - line.Width),
-                        _ => 0
-                    });
+                    var x = edges.Left + LineStart(line, paragraph, contentWidth);
                     AppendLine(line, x, -height - line.Ascent, runs, charge, cancellation, offset);
                     height += line.Height;
                 }

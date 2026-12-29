@@ -293,6 +293,7 @@ internal static class InlineCss
                 };
                 break;
             case "text-align" when !inline:
+                style.Direction = (byte)(style.Direction & ~TextDirection.AlignMask | TextDirection.Align(value));
                 style.Alignment = value switch
                 {
                     "left" or "start" => TextAlignment.Left, "center" => TextAlignment.Center, "right" or "end" => TextAlignment.Right,

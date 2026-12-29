@@ -84,7 +84,7 @@ public sealed class CustomAndInlineElementTests
 
     [Test]
     public void BdoWithARightToLeftDirectionFails()
-        => Assert.That(Fails("<p>A <bdo dir='rtl'>B</bdo></p>").Code, Is.EqualTo("FPDF1103"));
+        => Assert.That(Fails("<p>A <bdo dir='rtl'>B</bdo></p>").Code, Is.EqualTo("FPDF1201"));
 
     // A source without a srcset candidate is skipped, as Chrome skips it; the img draws its own image.
     [Test]
@@ -150,7 +150,7 @@ public sealed class CustomAndInlineElementTests
     public void FormsNestedPastATableCellAndUnknownFormAttributesFail()
     {
         Assert.That(Fails("<form><table><tr><td></form><form>A</form></td></tr></table></form>").Code, Is.EqualTo("FPDF1101"));
-        Assert.That(Fails("<form dir=rtl>A</form>").Code, Is.EqualTo("FPDF1103"));
+        Assert.That(Fails("<form dir=auto>A</form>").Code, Is.EqualTo("FPDF1103"));
     }
 
     [Test]

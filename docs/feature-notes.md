@@ -802,9 +802,10 @@ are supported with the user-agent sheet's styles. Source-only: the layout is cov
 inline box are ignored; `outline` and flex-item children with these properties
 still fail `FPDF1201`.
 
-The HTML `dir="ltr"` attribute (any ASCII case) is accepted on every element and changes nothing:
-it names the only direction FactsPDF lays out, so the PDF is byte-identical to the page without it.
-Email and document builders put it on `html`, `body`, tables and paragraphs. `dir="rtl"`,
+The HTML `dir="ltr"` attribute (any ASCII case) is accepted on every element and, outside right-to-left content,
+changes nothing: the PDF is byte-identical to the page without it.
+Email and document builders put it on `html`, `body`, tables and paragraphs. For `dir="rtl"` see
+[Right-to-left paragraphs, blocks and tables](#right-to-left-paragraphs-blocks-and-tables);
 `dir="auto"` and an empty `dir` still fail `FPDF1103`, and `[dir]` attribute selectors still fail
 `FPDF1203` (`DirLtrAttributeTests.cs`).
 
@@ -945,8 +946,8 @@ script or a player would change fails explicitly instead of printing something e
   fails (`FPDF1101`). A name without a hyphen is an
   unknown element and still fails `FPDF1102` (`CustomAndInlineElementTests.cs`).
 - **`label`, `output`, `map`, `picture` and `bdo`** are inline like `span` (`for`, `form`, `name` change
-  nothing); `bdo` takes `dir="ltr"` only, since every run is laid out left to right (`dir="rtl"` needs the
-  bidi algorithm and fails `FPDF1103`). `picture` draws the `img` inside it: FactsPDF has no `srcset`,
+  nothing); `bdo` takes `dir="ltr"` only, outside right-to-left content (an override is not
+  implemented: `dir="rtl"` fails `FPDF1201`). `picture` draws the `img` inside it: FactsPDF has no `srcset`,
   `type` or `media` selection, so `source` (`src`, `srcset`, `sizes`, `type`, `width`, `height`) is accepted
   and ignored and the fallback `img`, bound like any `img`, is the picture; a `source` `media` condition
   fails `FPDF1103`. `source`, `track` and `area` are `display:none` and draw nothing; an author
@@ -2616,7 +2617,7 @@ print inside left-to-right paragraphs as Chrome prints them. Before, any such le
   HarfBuzz's stages. Colours, links and underlines may change between words. U+200C parts letters.
 - **PDF output:** a right-to-left run is written from its last glyph, as Chrome writes it; each glyph's ToUnicode entry
   is the letters it shows, a ligature's in reading order.
-- **Refusals (`FPDF1305`):** `dir="rtl"` and `direction:rtl` still fail as before. Also refused: vowel marks and other
+- **Refusals (`FPDF1305`):** vowel marks and other
   combining marks, and a letter the font itself classes as a mark (U+0674 in Arial, Times New Roman and Tahoma); U+200D beside an Arabic letter; a style, font or box edge that changes inside a joined word; an inline box with an edge between
   right-to-left words, and an inline image or inline-block between them; `letter-spacing`, `text-emphasis`,
   `text-overflow:ellipsis` and soft hyphens on such text; a line break inside a joined word; mirrored characters other than ( ) [ ] { } < > « » ‹ › ≤ ≥;
@@ -2626,6 +2627,30 @@ print inside left-to-right paragraphs as Chrome prints them. Before, any such le
 Evidence: `RightToLeftTextTests.cs`; every letter alone, first, in the middle and last in its word, numbers, dates,
 brackets, wrapped and justified lines compared with Chrome 159 in DejaVu Sans, Arial, Times New Roman and Tahoma. Segoe UI
 positions some letters with a lookup FactsPDF does not implement, so text with them fails.
+
+## Right-to-left paragraphs, blocks and tables
+
+`dir="rtl"` on `html`, `body`, blocks and tables, and `direction:rtl` in CSS, lay content out from the right as Chrome
+does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, `Text/Bidi.cs`, `BlockLayout.cs`,
+`TextLines.LineStart` and `TableMarkup.Mirror`.
+
+- **Text:** the paragraph level is right-to-left (UAX #9), so a full stop ends at the left and words, numbers and
+  brackets follow Chrome's order. `text-align:start` (the initial value) is the right, `end` the left, and `text-indent`
+  and the last justified line start at the right. `dir` is a presentational hint below every author declaration.
+- **Blocks and images** stand at the right of a right-to-left block, whose left margin gives way.
+- **Tables** put their first column at the right, with spans, separate and collapsed borders, captions and column
+  widths; the table's own direction orders its columns, the one around it places it. The tag tree keeps the source order.
+- **Page area:** with a right-to-left `html`, Chrome rounds the right page margin to whole pixels and lets the area
+  grow to the left, up to 1.3px from where a left-to-right page starts.
+- **`:dir()`** matches by the nearest `dir` attribute.
+- **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** flex, grid and multi-column containers, floats, lists,
+  form controls, `details`, `fieldset`, inline SVG, inline-blocks, horizontal offsets of positioned boxes, inline-start
+  and inline-end sides, `justify-self`, preserved white space, `text-overflow:ellipsis`, inline boxes with an edge,
+  a direction on inline text (`bdi`, `bdo`), and a line, image or table wider than its block. With a right-to-left
+  `html` also content wider than the page and `@page` margin boxes; with the direction on `body` those work.
+  `dir="auto"` still fails `FPDF1103`.
+
+Evidence: `RightToLeftLayoutTests.cs`; about 60 authored cases rasterised beside Chrome 159 in Arial.
 
 ## Kerning and default ligatures
 

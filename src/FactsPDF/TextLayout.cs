@@ -140,6 +140,20 @@ internal static class TextLayout
         return right;
     }
 
+    /// <summary>The left-most x the pages paint anything at.</summary>
+    internal static double OverflowLeft(List<LayoutPage> pages)
+    {
+        var left = double.PositiveInfinity;
+        foreach (var page in pages)
+        {
+            foreach (var run in page.Runs) left = Math.Min(left, run.X);
+            foreach (var box in page.PaintBoxes) if (box.Width > 0 && box.Height > 0) left = Math.Min(left, box.X);
+            foreach (var image in page.Images) left = Math.Min(left, image.X);
+            foreach (var disc in page.Discs) left = Math.Min(left, disc.X - disc.Radius);
+        }
+        return left;
+    }
+
     // Forced row breaks of a measured table: whether one falls between two body rows, and whether
     // the first body row breaks before itself or the last row after itself.
     private static (bool Inner, bool First, bool Last) RowBreaks(MeasuredTable table)
@@ -1380,6 +1394,8 @@ internal static class TextLayout
                 // Auto horizontal margins take the room the table's used width leaves in its containing block.
                 if (table.AutoLeftShare > 0 && table.AvailableWidth - measured.Width is > 0.000001 and var free)
                     table = table with { X = table.X + free * table.AutoLeftShare };
+                if (table.RightToLeft && measured.Width > table.AvailableWidth + 0.01) throw new FactsPdfException("FPDF1201",
+                    "A table wider than the right-to-left block around it overflows to the left, which is not supported.", table.Node.SourceOffset);
                 // Chrome's print shrink-to-fit sees every laid-out table border box, painted or not.
                 RecordLayoutRight(table.X + measured.Width);
                 // The room of a hidden table is kept, but its cells' backgrounds and borders would still be painted.
@@ -1973,10 +1989,7 @@ internal static class TextLayout
                     lineFragmentStart = lineIndex;
                     lineFragmentEnd = LineBreakControl.FragmentEnd(heights, lineIndex, y, bottom, control);
                 }
-                var lineWidth = item.ContentWidth - line.FirstLineIndent;
-                var x = item.ContentX + line.FirstLineIndent + ((line.AlignmentOverride ?? paragraph.Style.Alignment) switch
-                { TextAlignment.Center => Math.Max(0, lineWidth - line.Width) / 2,
-                  TextAlignment.Right => Math.Max(0, lineWidth - line.Width), _ => 0 });
+                var x = item.ContentX + LineStart(line, paragraph, item.ContentWidth);
                 var baseline = o.PageHeight - y - line.Ascent;
                 RecordLineBaseline(y + line.Ascent);
                 // Inside markers consume first-line inline advance and end where its text starts; an
