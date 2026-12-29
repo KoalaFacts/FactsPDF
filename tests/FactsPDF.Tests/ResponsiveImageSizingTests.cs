@@ -8,7 +8,7 @@ public sealed class ResponsiveImageSizingTests
 {
     private static PdfOptions Options() => new()
     {
-        Images = new Dictionary<string, PdfImage>
+        SnapToPixels = false, Images = new Dictionary<string, PdfImage>
         {
             ["chart"] = PdfImage.FromBytes(JpegResourceTests.Bytes("rgb-420"))
         }

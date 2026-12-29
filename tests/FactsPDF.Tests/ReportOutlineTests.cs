@@ -122,7 +122,7 @@ public sealed class ReportOutlineTests
         // Chrome paints the outline partly outside the sheet (C10 reference pack, outline-page-edge: a 10px
         // outline at offset 10px around a box at the corner starts at -15px) and the page cuts it off;
         // the page is not shrunk.
-        var narrow = Page with { Margin = 10 };
+        var narrow = Page with { Margin = 10, SnapToPixels = false };
         const string html = "<style>body{margin:0}</style><div style='padding-top:125pt;outline:6pt solid red;" +
             "outline-offset:12pt'></div>";
         var painted = Layout(html, narrow).Single().PaintBoxes.Single();

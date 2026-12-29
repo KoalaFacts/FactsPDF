@@ -7,7 +7,7 @@ namespace FactsPDF.Tests;
 public sealed class ImageLayoutTests
 {
     private static PdfOptions Options(string file = "rgb-420") => new()
-    { Images = new Dictionary<string, PdfImage> { ["chart"] = PdfImage.FromBytes(JpegResourceTests.Bytes(file)) } };
+    { SnapToPixels = false, Images = new Dictionary<string, PdfImage> { ["chart"] = PdfImage.FromBytes(JpegResourceTests.Bytes(file)) } };
     // Positions and page counts below are measured from the page margin, so the 8px user-agent body margin is reset.
     private const string NoBodyMargin = "<style>html,body{margin:0}</style>";
     private static (byte[] Bytes, string Text, int Pages) Render(string html, PdfOptions? options = null)

@@ -148,6 +148,8 @@ internal sealed class SvgGraphic
     internal (double X, double Y, double Width, double Height)? ViewBox { get; init; }
     internal SvgAspectAlign Align { get; init; } = SvgAspectAlign.XMidYMid;
     internal bool Slice { get; init; }
+    /// <summary>Whether the graphic is the content of an img, whose painted box is whole pixels, unlike an inline svg's.</summary>
+    internal bool IsImage { get; set; }
     internal required SvgShape[] Shapes { get; init; }
     // Display commands painting the graphic costs: one per path segment and one per painted
     // shape, clip paths included. Final once clip references are resolved.

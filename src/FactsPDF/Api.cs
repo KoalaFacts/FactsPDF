@@ -25,6 +25,9 @@ internal sealed record PdfOptions
     /// when the page is shrunk, which leaves its margins at a fraction of the larger layout page.
     /// </summary>
     internal (double X, double Top) PixelOrigin => PrintShrink == 1 ? (0, 0) : (MarginLeft, MarginTop);
+    /// <summary>Whether what a page paints moves to whole CSS pixels as in Chrome (LineSnapping, BoxSnapping). Tests that
+    /// check paint geometry in points turn it off to see layout positions.</summary>
+    internal bool SnapToPixels { get; init; } = true;
     /// <summary>The writer set the paper size or orientation explicitly (<see cref="PdfPageSetup"/>), so a CSS <c>@page</c> size must agree.</summary>
     internal bool PageSizeExplicit { get; init; }
     /// <summary>The writer set the margin explicitly (<see cref="PdfPageSetup.Margin"/>), so CSS <c>@page</c> margins must agree.</summary>

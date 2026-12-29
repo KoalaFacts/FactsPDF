@@ -80,6 +80,11 @@ def snapped(top):
     return math.floor(top * PX + .5 + 1e-4) / PX
 
 
+def edges(start, length):
+    """Chrome paints a box from whole pixels: each edge rounds on its own. Returns the painted start and length."""
+    return snapped(start), snapped(start+length)-snapped(start)
+
+
 def is_han(char):
     return 0x2E80 <= ord(char) <= 0x9FFF or 0xF900 <= ord(char) <= 0xFAFF or ord(char) >= 0x20000
 
@@ -175,12 +180,14 @@ class Sources:
     def disc_geometry(self, item_left, baseline, size=11):
         """Blink's disc: from the marker font's ascent in whole pixels (a), a square of (a*2/3 + 1) / 2 px whose
         top is 3 * (a - a*2/3) / 2 px below the ascent line (integer division), set a*2/3 + 7 px left of the
-        item's border box; the disc is its inscribed circle. Returns centre x, centre y and radius in points."""
+        item's border box; the disc is its inscribed circle. The square is painted from a whole pixel. Returns
+        centre x, centre y and radius in points."""
         ascent = math.floor(self.ascent_ratio('normal') * size * PX + .5)
         two_thirds = ascent * 2 // 3
         side = (two_thirds + 1) // 2; top = 3 * (ascent - two_thirds) // 2
         radius = side / PX / 2
-        return item_left - (two_thirds + 7) / PX + radius, baseline + (ascent - top) / PX - radius, radius
+        left, upper = snapped(item_left - (two_thirds + 7) / PX), snapped(H - baseline - (ascent - top) / PX)
+        return left + radius, H - upper - radius, radius
 
     def line(self, role, size):
         font = self.fonts[self.by_path[self.manifest['roles'][role][0]]]
@@ -245,6 +252,7 @@ def authored(count, sources, furniture=True, keep=True):
 
     def box(page, x, top, width, height, fill=None):
         def rect(x, y, w, h, color): rectangles[page].append((x, H-y-h, w, h, color))
+        (x, width), (top, height) = edges(x, width), edges(top, height)
         if fill is not None: rect(x, top, width, height, fill)
         rect(x, top, width, 0.75, BORDER); rect(x, top+height-0.75, width, 0.75, BORDER)
         rect(x, top+0.75, 0.75, height-1.5, BORDER); rect(x+width-0.75, top+0.75, 0.75, height-1.5, BORDER)
@@ -394,7 +402,7 @@ def inspect(pdf,count,sources,jpeg,furniture=True,keep=True,raster=True):
             assert max(abs(a-b) for a,b in zip(color,INK))<.00051, 'disc color'
         assert len(images)==(1 if index==0 else 0), 'authored image count'
         for matrix,image in images:
-            assert matrix[:5]==[240,0,0,120,40.75] and abs(matrix[5]-(H-below(204.25+2*LIST_MARGIN,5)-120))<.002, 'authored image geometry'
+            assert max(abs(a-b) for a,b in zip(matrix,[240,0,0,120,snapped(40.75),H-snapped(below(204.25+2*LIST_MARGIN,5))-120]))<.002, 'authored image geometry'
             assert image['/Subtype']=='/Image' and image['/Filter']=='/DCTDecode' and image['/Width']==320 and image['/Height']==160, 'image format'
             assert image._data==jpeg.read_bytes(), 'original JPEG bytes'
             all_images.append(matrix)
@@ -432,8 +440,9 @@ def mutation_checks(pdf,count,sources,jpeg,out):
         'text-ctm':'text graphics transform','occluded-records':'painting after text','restored-text-color':'authored text color'}
     results=[]
     # First-page header cell fill, below the inline chart image's line gap.
-    header_height=31.5-LINE_LOST
-    header_cell=[36,H-below(397+sources.image_line_gap()+2*LIST_MARGIN,7)-header_height,80,header_height]
+    header_top,header_height=edges(below(397+sources.image_line_gap()+2*LIST_MARGIN,7),31.5-LINE_LOST)
+    header_left,header_width=edges(36,80)
+    header_cell=[header_left,H-header_top-header_height,header_width,header_height]
     def is_header_cell(values,op):
         return op==b're' and all(abs(float(a)-b)<.002 for a,b in zip(values,header_cell))
     for mode in ['rewrite-control',*reasons]:

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 
 namespace FactsPDF;
@@ -628,8 +627,6 @@ internal static class PdfPaintSerializer
         var y2 = horizontal ? y1 : pageHeight - top - height;
         if (!double.IsFinite(x1 + x2 + y1 + y2 + stroke))
             throw new InvalidOperationException("Invalid patterned border geometry.");
-        if (SamePdfNumber(x1, x2) && SamePdfNumber(y1, y2))
-            throw new FactsPdfException("FPDF1302", "Patterned border edge is too short to paint.", sourceOffset);
         alpha.BeginPaint(output, color).AppendInvariant(color.R, Number).Append(' ').AppendInvariant(color.G, Number).Append(' ')
             .AppendInvariant(color.B, Number).Append(" RG ").AppendInvariant(stroke, Number).Append(" w ");
         if (edge.Pattern == BorderPattern.Dashed)
@@ -810,16 +807,4 @@ internal static class PdfPaintSerializer
     }
 
     private const string Number = "0.###";
-
-    // True when both values serialize to the same PDF number, compared without allocating
-    // the two strings (falls back to them only for values longer than 64 characters).
-    private static bool SamePdfNumber(double a, double b)
-    {
-        Span<char> left = stackalloc char[64];
-        Span<char> right = stackalloc char[64];
-        return a.TryFormat(left, out var leftLength, Number, CultureInfo.InvariantCulture)
-            && b.TryFormat(right, out var rightLength, Number, CultureInfo.InvariantCulture)
-            ? left[..leftLength].SequenceEqual(right[..rightLength])
-            : a.ToString(Number, CultureInfo.InvariantCulture) == b.ToString(Number, CultureInfo.InvariantCulture);
-    }
 }

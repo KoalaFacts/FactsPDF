@@ -220,5 +220,6 @@ budgets in `tests/FactsPDF.Tests/AllocationBudgetTests.cs` only go down.
 | R5gc | One `url()` background image: a supplied PNG or JPEG or a `data:` URL, with every `background-size`, `-position` and `-repeat` value | Letterheads, watermarks and logos are often backgrounds; it failed `FPDF1202` | done | `BackgroundImageTests.cs`; 36 authored cases rasterised beside Chrome 159 |
 | R5fu | Blurred `inset` layers of `box-shadow`, up to 60pt of blur, along rounded corners too | Bootstrap gives every field, well and progress bar a soft inner shadow; it failed `FPDF1202` | done | `PaintEffectTests.cs`; 21 authored cases rasterised beside Chrome 158, and the frame it blurs fitted to 21 blur radii |
 | R5fv | One SVG drop shadow (`feDropShadow`, or the filter chain Figma exports) under opaque fills, in SVG files and inline SVG | Logos and icons exported by drawing programs carry one; `filter` failed `FPDF1103` | done | `SvgImageTests.cs`; 18 authored cases rasterised beside Chrome 158 |
+| R5fz | Boxes, images, list markers and overflow clips paint from whole CSS pixels, each edge rounded on its own | Borders and backgrounds at fractional positions were antialiased where Chrome prints sharp edges | done | `BoxSnappingTests.cs`; a page of 23 kinds of box compared with the vectors Chrome 158 prints |
 
 Each PR body carries its dated run log.

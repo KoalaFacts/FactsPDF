@@ -154,6 +154,11 @@ internal static class PdfConverter
         }
         bool Overflows() => overflow > options.PageWidth - options.MarginRight + 0.01;
 
+        foreach (var page in options.SnapToPixels ? pages : [])
+        {
+            LineSnapping.Snap(page.Runs, options.PageHeight, options.PixelOrigin.Top);
+            BoxSnapping.Snap(page, options.PageHeight, options.PixelOrigin);
+        }
         // The root background is the canvas: Chrome prints it over the page content area, clipping
         // it at the page margins. Opaque white paints nothing visible on paper, so it adds no command.
         // On the dark scheme the canvas is #121212 unless the root paints its own (even white).
@@ -188,7 +193,6 @@ internal static class PdfConverter
         foreach (var page in pages)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            LineSnapping.Snap(page.Runs, options.PageHeight, options.PixelOrigin.Top);
             displayCommands += (long)page.Runs.Count + page.Runs.Sum(run => TextDecorationCommands.Count(run.Style.Decoration))
                 + page.Runs.Count(run => run.Style.LinkUri is not null)
                 + page.Discs.Count;
