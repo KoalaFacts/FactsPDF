@@ -195,6 +195,25 @@ internal static class CssSyntaxAdapter
                     ValidateInteractionOnly(name, node);
                     if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
                     if (name is "appearance" or "accent-color") NoteFormLook(name, node, budget, hostSelectors, hostElement);
+                    // Chrome does not know the -moz- spelling, which only Firefox read.
+                    if (name == "appearance" && !node.Name.StartsWith("-moz-", StringComparison.OrdinalIgnoreCase)
+                        && FirstIdent(node)?.ToLowerInvariant() is { } appearance and not "base"
+                        && ReachesControl(accent: false, hostSelectors, hostElement))
+                    {
+                        if (appearance == "revert-layer") budget.UsesRevertLayer = true;
+                        output.Add(CssDeclaration.Create(CssProperty.Appearance, name, appearance, node.Important,
+                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    }
+                    // resize shows only as a textarea's grip, so it cascades where it can reach one.
+                    if (name == "resize" && FirstIdent(node) is { } resize && (hostElement is not null
+                            ? hostElement.Equals("textarea", StringComparison.OrdinalIgnoreCase)
+                            : hostSelectors is not null && Array.Exists(hostSelectors, selector => selector.Rightmost.Type is null or "*"
+                                || selector.Rightmost.Type.Equals("textarea", StringComparison.OrdinalIgnoreCase))))
+                    {
+                        if (resize == "revert-layer") budget.UsesRevertLayer = true;
+                        output.Add(CssDeclaration.Create(CssProperty.Resize, name, resize, node.Important,
+                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+                    }
                     // quotes picks the marks q elements and open-quote/close-quote content insert: it cascades.
                     if (name == "quotes")
                     {
@@ -278,7 +297,7 @@ internal static class CssSyntaxAdapter
                 if (name is "background-image" or "background-size" or "background-position" or "background-repeat"
                     || name == "background" && CssBackgrounds.IsLayer(node))
                 {
-                    if (name is not ("background" or "background-image")) ValidateBackgroundLayer(node, name);
+                    ValidateBackgroundLayer(node, name);
                     var layerOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
                     foreach (var part in CssBackgrounds.Compile(name, node))
                     {
@@ -2232,13 +2251,14 @@ internal static class CssSyntaxAdapter
                 node.Span.Start);
     }
 
-    // appearance:none or base replaces a form control's native look with its CSS boxes, and accent-color recolours a
+    // appearance:base replaces a form control's native look with its CSS boxes, and accent-color recolours a
     // checked checkbox or radio button or a progress bar's value; neither changes any other box, so both are validated
     // and dropped, and the first declaration that could reach a control is noted for FormControls to fail on. appearance
     // is not inherited, so a rule counts only when its subject can be a drawn control (input, button, select, textarea,
     // meter, progress); accent-color is inherited, so
     // any rule counts. A rule whose subject never matches (a never-matching pseudo-class or pseudo-element such as
-    // ::-webkit-search-decoration) counts for neither. The other appearance keywords behave like auto.
+    // ::-webkit-search-decoration) counts for neither. The other appearance keywords cascade.
+    // (appearance:none paints the control's box, see StyledControls).
     private static void NoteFormLook(string name, CssDeclarationNode node, CssBudget budget, CssSelector[]? hostSelectors, string? hostElement)
     {
         var accent = name == "accent-color";
@@ -2253,17 +2273,21 @@ internal static class CssSyntaxAdapter
         }
         if (count == 1 && keyword is not null && (accent
                 ? keyword is "auto" or "inherit" or "initial" or "unset" or "revert" or "revert-layer"
-                : keyword is not ("none" or "base")))
+                : keyword is not "base"))
             return;
+        if (!ReachesControl(accent, hostSelectors, hostElement)) return;
+        if (accent) budget.AccentColorOffset = node.Span.Start;
+        else budget.AppearanceOffset = node.Span.Start;
+    }
+
+    private static bool ReachesControl(bool accent, CssSelector[]? hostSelectors, string? hostElement)
+    {
         bool Reaches(CssSelector selector) => (accent || selector.PseudoElement == CssPseudoElement.None)
             && !Array.Exists(selector.Rightmost.PseudoClasses, pseudo => pseudo.Kind == CssPseudoKind.Never)
             && (accent || selector.Rightmost.Type is not { } type || type == "*" || FormControls.Tag(type));
-        var reaches = hostElement is not null
+        return hostElement is not null
             ? accent || FormControls.Tag(hostElement.ToLowerInvariant())
             : hostSelectors is null || Array.Exists(hostSelectors, Reaches);
-        if (!reaches) return;
-        if (accent) budget.AccentColorOffset = node.Span.Start;
-        else budget.AppearanceOffset = node.Span.Start;
     }
 
     // color-scheme: normal, or one or more scheme names (light, dark or custom identifiers)

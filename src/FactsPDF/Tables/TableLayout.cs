@@ -496,6 +496,7 @@ internal static class TableLayout
                 // padding of the paragraph above it, which no margin collapses through.
                 var pending = 0d;
                 var committed = 0d;
+                var trailingQuirky = false;
                 CheckHeight(height + cellEdges.Bottom, cell.SourceOffset);
                 // A cell with block content is laid out whole as one block-flow fragment (TableCellBlocks).
                 if (TableCellBlocks.Has(cell))
@@ -531,6 +532,7 @@ internal static class TableLayout
                         var gap = committed + pending;
                         height += gap;
                         pending = committed = 0;
+                        trailingQuirky = false;
                         CheckHeight(height + geometry.OuterHeight + cellEdges.Bottom, image.SourceOffset);
                         var imageX = x + cellEdges.Left + (cell.Style.Alignment switch
                         {
@@ -562,7 +564,9 @@ internal static class TableLayout
                     if (padding is not null && paragraphWidth <= 0)
                         throw Geometry("Cell paragraph width must remain positive after padding.", paragraph.SourceOffset);
                     var offset = paragraph.SourceOffset;
-                    var before = paragraph.Style.MarginBefore;
+                    // Chrome's quirks mode drops the user-agent margin above the first block of a cell.
+                    var before = options.QuirksMode && paragraph.Style.QuirkyMarginBefore && units.Count == 0
+                        && height == cellEdges.Top && committed == 0 ? 0 : paragraph.Style.MarginBefore;
                     var after = paragraph.Style.MarginAfter;
                     // Empty paragraphs contribute their largest margin once,
                     // without wrapping, resolving fonts, or allocating lines.
@@ -591,6 +595,7 @@ internal static class TableLayout
                             pending = after;
                         }
                         else pending = Math.Max(pending, Math.Max(before, after));
+                        trailingQuirky = false;
                         CheckHeight(height + committed + pending + cellEdges.Bottom, offset);
                         if (units.Count == 0 && height + committed + pending > usableHeight + .000001)
                             throw Geometry("Initial cell spacing exceeds usable page height.", offset);
@@ -640,8 +645,11 @@ internal static class TableLayout
                     }
                     pending = after;
                     committed = padBottom;
+                    trailingQuirky = paragraph.Style.QuirkyMarginAfter && padBottom == 0;
                     CheckHeight(height + committed + pending + cellEdges.Bottom, offset);
                 }
+                // Chrome's quirks mode drops the user-agent margin below a paragraph that ends a cell.
+                if (options.QuirksMode && trailingQuirky) pending = 0;
                 pending += committed;
                 CheckHeight(height + pending + cellEdges.Bottom, cell.SourceOffset);
                 var naturalHeight = height + pending + cellEdges.Bottom;

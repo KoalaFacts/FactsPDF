@@ -126,7 +126,7 @@ internal sealed class CssStylesheets
     /// (stylesheet or style attribute) if declared, else the first valid meta color-scheme.</summary>
     internal bool Dark => budget.RootDark ?? metaDark;
 
-    /// <summary>Where an appearance:none or base declaration that could reach a form control was written, or -1.</summary>
+    /// <summary>Where an appearance:base or var() declaration that could reach a form control was written, or -1.</summary>
     internal int AppearanceOffset => budget.AppearanceOffset;
 
     /// <summary>Where an accent-color declaration other than auto was written, or -1.</summary>
@@ -1646,6 +1646,15 @@ internal sealed class CssStylesheets
     /// <summary>The display value that won the cascade of the element last computed, or null.</summary>
     internal string? LastDisplay => winners[(int)CssProperty.Display]?.Declaration.Value;
 
+    /// <summary>The resize value that won the cascade of the element last computed, or null.</summary>
+    internal string? LastResize => winners[(int)CssProperty.Resize]?.Declaration.Value;
+    /// <summary>The appearance keyword that won the cascade of the element last computed, or null.</summary>
+    internal string? LastAppearance => winners[(int)CssProperty.Appearance]?.Declaration.Value;
+
+    /// <summary>Whether an author declaration set the property on the element last computed.</summary>
+    internal bool AuthorSets(CssProperty property) =>
+        winners[(int)property] is { UserAgent: false, Declaration.Value: not ("revert" or "revert-layer") };
+
     /// <summary>
     /// The winning author <c>display</c> value of the element last on the path (rules and its style
     /// attribute), or null when no declaration sets it. Read before the element is computed, by an
@@ -1933,7 +1942,7 @@ internal sealed class CssStylesheets
             // object-fit and object-position fit an img's pixels into its content box. Every element
             // records them, since a child may inherit them, but only an img has replaced content to
             // place (an inline svg ignores them as well).
-            if (declaration.Property is CssProperty.ObjectFit or CssProperty.ObjectPosition or CssProperty.TableLayout
+            if (declaration.Property is CssProperty.ObjectFit or CssProperty.ObjectPosition or CssProperty.TableLayout or CssProperty.Resize or CssProperty.Appearance
                 or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes)
             {
                 var fitCandidate = new Winner(declaration, isInline, specificity); var fitOld = winners[(int)declaration.Property];
@@ -1967,7 +1976,7 @@ internal sealed class CssStylesheets
             // nothing and is dropped; inherit is dropped only when the parent's value is the initial one.
             if (declaration.Property is CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow
                 or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
-                && (pseudo != CssPseudoElement.None || !ClipHost(subject, path)))
+                && (pseudo != CssPseudoElement.None || !ClipHost(subject, path) && !(StyledControl(element.Name) && ClipHost("div", path))))
             {
                 if (EffectNoOp(declaration, parentBox)) return;
                 throw new FactsPdfException("FPDF1201",
@@ -2005,26 +2014,17 @@ internal sealed class CssStylesheets
             // and dropped. Inline text has no box here, so a zero margin or padding and a transparent
             // background (normalize.css a{background-color:transparent}, *{margin:0;padding:0}) are
             // dropped there too. Any value that would move or paint the content still fails below.
-            // A checkbox or radio button sits inside Chrome's user-agent margins (3px 3px 3px 4px), which the
-            // drawn control applies itself: an author margin, zero included (*{margin:0}), would move it.
-            if (element.Name == "input" && declaration.Property is CssProperty.MarginTop or CssProperty.MarginRight
-                    or CssProperty.MarginBottom or CssProperty.MarginLeft
-                && element.Attributes.GetValueOrDefault("type")?.ToLowerInvariant() is "checkbox" or "radio"
-                && declaration.Value is not ("revert" or "revert-layer"))
-                throw new FactsPdfException("FPDF1201",
-                    "A margin on a checkbox or radio button is not supported: Chrome draws it inside its own 3px 3px 3px 4px margins, which an author margin (even 0) replaces.",
-                    declaration.Offset);
-            // (Controls are validated as svg boxes, so the element's own name decides.) Every drawn control has Chrome's own padding (a textarea 2px, a text field 1px 2px, a button
-            // 1px 6px, a select 1px 4px): an author padding, zero included, would reshape it.
-            if (FormControls.Tag(element.Name) && declaration.Property is CssProperty.PaddingTop or CssProperty.PaddingRight
+            // (Controls are validated as svg boxes, so the element's own name decides.) A meter or progress bar is
+            // drawn at one size, which an author padding, zero included, would reshape.
+            if (element.Name is "meter" or "progress" && declaration.Property is CssProperty.PaddingTop or CssProperty.PaddingRight
                     or CssProperty.PaddingBottom or CssProperty.PaddingLeft
                 && declaration.Value is not ("revert" or "revert-layer"))
                 throw new FactsPdfException("FPDF1201",
-                    "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces.",
+                    "Padding on a meter or progress bar is not supported.",
                     declaration.Offset);
             if (inlineBox && InlineNoEffect(declaration.Property)) return;
             if (RootZeroInset(subject, declaration) || (!inlineBox && InlineZeroBox(subject, declaration))
-                || TablePartMargin(subject, declaration) || UnusedZeroInset(subject, declaration))
+                || TablePartMargin(subject, declaration) || !StyledControl(element.Name) && UnusedZeroInset(subject, declaration))
                 return;
             // orphans/widows count a block's line boxes. Inline text, br, img, hr and col hold no
             // line box of their own and no block can nest in them (FPDF1101), so a value there
@@ -2112,9 +2112,9 @@ internal sealed class CssStylesheets
             {
                 if (subject is "tr" or "thead" or "tbody" or "tfoot" or "col" or "colgroup") return;
                 if (!inlineBox && !HtmlDocumentReader.ParagraphTag(subject) && !ReportPanel(subject)
-                    && subject is not ("table" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li"))
+                    && subject is not ("table" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li") && !StyledControl(element.Name))
                     throw new FactsPdfException("FPDF1201",
-                        "border-radius is not supported on images, form controls, rules, html and body.", declaration.Offset);
+                        "border-radius is not supported on images, rules, html and body.", declaration.Offset);
             }
             // Block boxes (paragraphs, headings, pre, report panels, lists, list items, body) take height,
             // min-height and max-height, including percentages of a definite containing block height, which
@@ -2258,9 +2258,11 @@ internal sealed class CssStylesheets
                         && declaration.Property is (CssProperty.Width or CssProperty.MinWidth or CssProperty.MaxWidth)))
                 throw new FactsPdfException("FPDF1201",
                     "Relative em/rem box lengths are unsupported on table rows/groups and cell widths.", declaration.Offset);
+            // A control's text starts without decorations, and none leaves it so.
+            if (StyledControl(element.Name) && declaration.Property == CssProperty.TextDecoration && declaration.Value == "none") return;
             if (subject is "img" or "svg" && declaration.Property is (CssProperty.TextDecoration or CssProperty.TextDecorationColor or CssProperty.TextDecorationStyle or CssProperty.TextDecorationThickness or CssProperty.TextUnderlineOffset))
                 throw new FactsPdfException("FPDF1201", "Text decoration paint cannot be applied to standalone images.", declaration.Offset);
-            if (declaration.Property == CssProperty.TextTransform && subject is "img" or "svg")
+            if (declaration.Property == CssProperty.TextTransform && subject is "img" or "svg" && !StyledControl(element.Name))
                 throw new FactsPdfException("FPDF1201", "text-transform cannot be applied to standalone images.", declaration.Offset);
             // Direct, explicitly bound images now consume these constraints through
             // their measured outer box, including direct image items in cells.
@@ -2317,7 +2319,7 @@ internal sealed class CssStylesheets
             // TableLayout.HorizontalMargins); as a flex or grid item the container places it instead.
             var panelMargin = (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "body")
-                    || subject == "table"
+                    || subject == "table" || StyledControl(element.Name)
                     // An image or svg that is a flex or grid item is placed by a flex container, margins included.
                     || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
@@ -2667,7 +2669,7 @@ internal sealed class CssStylesheets
                     winners[(int)CssProperty.FontFamily], paragraph, elementOffset);
             if (winners[index] is not { } winner) continue;
             var declaration = winner.Declaration;
-            if (declaration.Property is CssProperty.Content or CssProperty.FontFamily || declaration.Property >= CssProperty.AnimationName) continue;
+            if (declaration.Property is CssProperty.Content or CssProperty.FontFamily || declaration.Property >= CssProperty.Resize) continue;
             if (userAgentTextStyle && !WritesBox(subject, declaration.Property)) continue;
             CssBoxValues.Metrics = metricUnits && declaration.Property != CssProperty.FontSize
                 ? FontMetricScales(style, initial, elementOffset,
@@ -2794,7 +2796,7 @@ internal sealed class CssStylesheets
             }
             else if (declaration.Property == CssProperty.BackgroundImage)
             {
-                if (BackgroundGradient(declaration, parentBox, subject, pseudo, inlineBox, rootFontSize, style) is { } gradient)
+                if (BackgroundGradient(declaration, parentBox, subject, pseudo, inlineBox, StyledControl(element.Name), rootFontSize, style) is { } gradient)
                     Own().Gradient = gradient;
             }
             else if (declaration.Property is CssProperty.BackgroundSize or CssProperty.BackgroundPosition or CssProperty.BackgroundRepeat) { }
@@ -2803,7 +2805,7 @@ internal sealed class CssStylesheets
                     style.Color, options.QuirksMode);
             else if ((subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "table" or "body")
-                    || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
+                    || StyledControl(element.Name) || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
                     rootFontSize, style.FontSize);
@@ -2890,6 +2892,21 @@ internal sealed class CssStylesheets
             box.AvoidBreakAfter = avoidAfter;
             box.HasColumnBreak = columnBreak;
         }
+        // Chrome's quirks mode drops the user-agent margin above a paragraph, heading, list, quote or
+        // preformatted block at the start of the body or a cell, and the one below a paragraph at the end.
+        var quirkyTop = options.QuirksMode && winners[(int)CssProperty.MarginTop] is { UserAgent: true }
+            && subject is "p" or "blockquote" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "dir"
+                or "dl" or "pre" or "listing" or "xmp" or "plaintext";
+        var quirkyBottom = options.QuirksMode && subject == "p" && winners[(int)CssProperty.MarginBottom] is { UserAgent: true };
+        var quirkContainer = options.QuirksMode && subject == "body";
+        if (box.QuirkyMarginTop != quirkyTop || box.QuirkContainer != quirkContainer)
+        {
+            box = box with { };
+            box.QuirkyMarginTop = quirkyTop;
+            box.QuirkContainer = quirkContainer;
+        }
+        if (style.QuirkyMarginBefore != quirkyTop || style.QuirkyMarginAfter != quirkyBottom)
+            style = style with { QuirkyMarginBefore = quirkyTop, QuirkyMarginAfter = quirkyBottom };
         // A paragraph's break-after:avoid also marks its text style (KeepWithNext), which only the
         // bounded heading keep reads (headings outside lists): elsewhere the box flag above is the avoid.
         if (style.KeepWithNext && paragraph
@@ -3521,7 +3538,7 @@ internal sealed class CssStylesheets
         {
             var host = type.ToLowerInvariant();
             return HtmlDocumentReader.InlineDisplayHost(host) || HtmlDocumentReader.PanelDisplayHost(host)
-                || value == "inline-block" && host is "img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button";
+                || value == "inline-block" && host is "img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button" or "select" or "textarea";
         }
         const string error = "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), and inline-block also on images and replaced elements; not on paragraphs, headings, lists, list items or table parts.";
         if (element is not null) return Host(element) ? null : error;
@@ -3541,7 +3558,7 @@ internal sealed class CssStylesheets
             // of shrink-to-fit inline tables remain visible in validation.
             or ("table", "inline-table")
             // An img or svg is an inline replaced box already, and inline-block lays it out the same.
-            or ("img" or "svg" or "canvas" or "video" or "iframe", "inline" or "inline-block"))
+            or ("img" or "svg" or "canvas" or "video" or "iframe" or "input" or "button" or "select" or "textarea", "inline" or "inline-block"))
             return null;
         return UnsupportedDisplay;
     }
@@ -3622,7 +3639,7 @@ internal sealed class CssStylesheets
             && property is (CssProperty.BreakBefore or CssProperty.BreakAfter)
         || CssDeclarations.IsBoxProperty(property)
         || element is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
-                or "ul" or "ol" or "menu" or "li" or "table" or "body")
+                or "ul" or "ol" or "menu" or "li" or "table" or "body" or "svg")
             && property is (CssProperty.MarginTop or CssProperty.MarginBottom);
 
     // Points per ex, ch, lh and rlh as Chrome computes them: the x-height (OS/2 sxHeight) and the advance of
@@ -3671,14 +3688,14 @@ internal sealed class CssStylesheets
     // The computed gradient of a winning background-image, or null for none. The image is as large as the padding
     // box and starts at its corner; the winning size, position and repetition must leave it so.
     private LinearGradient? BackgroundGradient(CssDeclaration declaration, BoxStyle parentBox, string subject,
-        CssPseudoElement pseudo, bool inlineBox, double rootFontSize, TextStyle style)
+        CssPseudoElement pseudo, bool inlineBox, bool control, double rootFontSize, TextStyle style)
     {
         if (declaration.Value == "inherit" && parentBox.Gradient is not null)
             throw new FactsPdfException("FPDF1201", "background-image:inherit of a gradient is not supported; declare the gradient on the element.", declaration.Offset);
         if (declaration.Payload is not CssLinearGradient source) return null;
-        if (pseudo != CssPseudoElement.None || !(inlineBox || GradientHost(subject)))
+        if (pseudo != CssPseudoElement.None || !(inlineBox || GradientHost(subject) || control))
             throw new FactsPdfException("FPDF1201",
-                "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells and inline text; not on the page (html and body), table rows, form controls or pseudo-elements.", declaration.Offset);
+                "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements.", declaration.Offset);
         // A first line has its own colour, which currentcolor in the inline boxes on it takes; it is not known here.
         if (inlineBox && HasFirstLineRules && source.UsesCurrentColor)
             throw new FactsPdfException("FPDF1202", "currentcolor in a linear-gradient background of inline text is not supported with ::first-line rules.", declaration.Offset);
@@ -3696,6 +3713,10 @@ internal sealed class CssStylesheets
                 winners[(int)CssProperty.BackgroundRepeat]!.Value.Declaration.Offset);
         return source.Resolve(rootFontSize, style.FontSize, style.Color, repeat != "no-repeat");
     }
+
+    // The controls whose boxes take author sizes, borders, backgrounds and effects (StyledControls); a checkbox or
+    // radio button accepts the declarations too, and Chrome paints it natively whatever they say.
+    private static bool StyledControl(string name) => name is "button" or "input" or "select" or "textarea";
 
     private static bool GradientHost(string subject) =>
         subject is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"

@@ -18,7 +18,7 @@ public sealed class LinkHrefFallbackTests
     private static (byte[] Pdf, PdfWarnings? Warnings) NonStrict(string html)
     {
         PdfWarnings? warnings = null;
-        var pdf = Writer.WithStrict(false).WithWarnings(report => warnings = report).ToBytes(html);
+        var pdf = Writer.WithStrict(false).WithWarnings(report => warnings = report).ToBytes("<!doctype html>" + html);
         return (pdf, warnings);
     }
 
@@ -37,9 +37,9 @@ public sealed class LinkHrefFallbackTests
     public void StrictModeFailsAndNonStrictModeDrawsTheTextWithoutAnAnnotation(string href)
     {
         var html = $"<p>See <a href=\"{href}\">the text</a> now</p>";
-        var error = Assert.Throws<FactsPdfException>(() => Writer.ToBytes(html))!;
+        var error = Assert.Throws<FactsPdfException>(() => Writer.ToBytes("<!doctype html>" + html))!;
         Assert.That(error.Code, Is.EqualTo("FPDF1103"));
-        Assert.That(Assert.Throws<FactsPdfException>(() => Writer.WithStrict(true).ToBytes(html))!.Code, Is.EqualTo("FPDF1103"));
+        Assert.That(Assert.Throws<FactsPdfException>(() => Writer.WithStrict(true).ToBytes("<!doctype html>" + html))!.Code, Is.EqualTo("FPDF1103"));
 
         var (pdf, warnings) = NonStrict(html);
         var text = Encoding.Latin1.GetString(pdf);
@@ -48,12 +48,12 @@ public sealed class LinkHrefFallbackTests
         Assert.That(text, Does.Not.Contain("/Subtype /Link"));
         Assert.That(text, Does.Not.Contain("/URI"));
         // The text looks exactly like an ordinary link: the bytes equal those of blue underlined text.
-        var plain = Writer.ToBytes("<p>See <span style=\"color:#0000ee;text-decoration:underline\">the text</span> now</p>");
+        var plain = Writer.ToBytes("<!doctype html>" + "<p>See <span style=\"color:#0000ee;text-decoration:underline\">the text</span> now</p>");
         Assert.That(pdf, Is.EqualTo(plain));
         Assert.That(warnings!.Items, Has.Count.EqualTo(1));
         var warning = warnings.Items[0];
         Assert.That(warning.Code, Is.EqualTo("FPDF1103"));
-        Assert.That(warning.SourceOffset, Is.EqualTo(html.IndexOf("<a ", StringComparison.Ordinal)));
+        Assert.That(warning.SourceOffset, Is.EqualTo("<!doctype html>".Length + html.IndexOf("<a ", StringComparison.Ordinal)));
         Assert.That(warning.Message, Is.EqualTo(error.Message[("FPDF1103: ".Length)..]));
     }
 
@@ -74,7 +74,7 @@ public sealed class LinkHrefFallbackTests
     {
         const string html = "<p><a href=\"https://example.com/two\">two</a></p>";
         var (pdf, warnings) = NonStrict(html);
-        Assert.That(pdf, Is.EqualTo(Writer.ToBytes(html)));
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes("<!doctype html>" + html)));
         Assert.That(warnings!.Items, Is.Empty);
     }
 
@@ -83,7 +83,7 @@ public sealed class LinkHrefFallbackTests
     public void AnAnchorWithoutHrefRendersPlainTextInNonStrictMode()
     {
         var (pdf, warnings) = NonStrict("<p><a>text</a></p>");
-        Assert.That(pdf, Is.EqualTo(Writer.ToBytes("<p>text</p>")));
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes("<!doctype html>" + "<p>text</p>")));
         Assert.That(warnings!.Items, Is.Empty);
     }
 

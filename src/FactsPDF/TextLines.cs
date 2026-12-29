@@ -513,6 +513,9 @@ internal static class TextLines
             if (handle == rental) Dispose();
         }
 
+        // The lines built so far, counted only for a form control's text (FieldTextRun).
+        private int fieldLines;
+
         internal static WrappedLines Rent(Paragraph paragraph, double available, PdfOptions options,
             Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
             ListMarker? firstMarker, double firstLineMarkerInset, CancellationToken cancellation)
@@ -522,6 +525,7 @@ internal static class TextLines
             wrapper.rented = true;
             wrapper.started = wrapper.done = wrapper.readerDone = false;
             wrapper.next = 0;
+            wrapper.fieldLines = 0;
             wrapper.openBoxes.Clear();
             wrapper.paragraph = paragraph;
             wrapper.available = available;
@@ -812,6 +816,9 @@ internal static class TextLines
                 if (!hangs) fit = total;
             }
             if (end < 0) { end = all.Count; next = all.Count; }
+            if (paragraph.Runs.Count == 1 && paragraph.Runs[0] is FieldTextRun field && (++fieldLines > field.MaxLines || fit > capacity + 0.001))
+                throw new FactsPdfException("FPDF1302",
+                    "A form control's text that does not fit its box is clipped or scrolled by a browser, which is not supported; make the control larger.", field.SourceOffset);
             // A break inside (or right before) a ligature reconsiders split positions after shaping
             // the prefix on its own, as Chrome's ShapingLineBreaker does.
             var unsafeEnd = soft && end < all.Count && ResolveLigatureBreak(start, ref end, ref next,
@@ -1025,6 +1032,7 @@ internal static class TextLines
         // The widths IntrinsicWidths reports: the glyphs as a table cell or flex item sees them.
         internal (double Min, double Max) Measure()
         {
+            if (paragraph.Runs.Count == 1 && paragraph.Runs[0] is FieldTextRun { Scrolls: true }) return (0, 0);
             Open(double.NaN);
             var indent = paragraph.Style.FirstLineIndent.Value;
             double min = 0, max = 0, line = 0, segment = 0, hanging = 0;

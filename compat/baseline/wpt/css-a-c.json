@@ -373,13 +373,13 @@
     },
     "wpt/css/css-align/baseline-rules/grid-item-input-type-number.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-align/baseline-rules/grid-item-input-type-text.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A form control as a flex or grid item is not supported yet."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-align/baseline-rules/inline-table-inline-block-baseline-vert-rl-export.tentative.html": {
       "outcome": "refused",
@@ -488,7 +488,7 @@
     "wpt/css/css-align/blocks/justify-self-widgets.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "justify-self:stretch on a form control is not supported."
     },
     "wpt/css/css-align/blocks/safe-justify-self-text-align-1.html": {
       "outcome": "refused",
@@ -4191,12 +4191,12 @@
     "wpt/css/css-borders/border-radius-009.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body."
+      "message": "border-radius is not supported on images, rules, html and body."
     },
     "wpt/css/css-borders/border-radius-010.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body."
+      "message": "border-radius is not supported on images, rules, html and body."
     },
     "wpt/css/css-borders/border-radius-011.xht": {
       "outcome": "refused",
@@ -4210,7 +4210,7 @@
     "wpt/css/css-borders/border-radius-013.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body."
+      "message": "border-radius is not supported on images, rules, html and body."
     },
     "wpt/css/css-borders/border-radius-applies-to-001.htm": {
       "outcome": "refused",
@@ -4314,7 +4314,7 @@
     "wpt/css/css-borders/border-radius-content-edge-001.htm": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body."
+      "message": "border-radius is not supported on images, rules, html and body."
     },
     "wpt/css/css-borders/border-radius-currentcolor.html": {
       "outcome": "same"
@@ -7747,9 +7747,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-break/form-control.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "outcome": "same"
     },
     "wpt/css/css-break/fragmented-autowidth-fc-root-beside-floats.html": {
       "outcome": "refused",
@@ -11236,9 +11234,7 @@
       "outcome": "differs"
     },
     "wpt/css/css-cascade/scope-ua-shadow-host.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "outcome": "same"
     },
     "wpt/css/css-cascade/unset-val-001.html": {
       "outcome": "refused",
@@ -12656,7 +12652,7 @@
       "outcome": "same"
     },
     "wpt/css/css-conditional/at-supports-selector-picker.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-conditional/at-supports-selector-placeholder.html": {
       "outcome": "same"

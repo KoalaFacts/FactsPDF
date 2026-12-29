@@ -77,7 +77,7 @@ internal static class TableCellBlocks
             // Charged once the cell is placed, by the table.
             MaxDisplayCommands = int.MaxValue,
         };
-        var end = new FragmentEnd();
+        var end = new FragmentEnd { QuirkContainer = options.QuirksMode };
         List<LayoutPage> pages;
         try
         {

@@ -3231,8 +3231,8 @@
     },
     "wpt/css/css-overflow/button-with-scrollable-descendant.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1101",
+      "message": "A button holds only text; elements inside a button are not supported yet."
     },
     "wpt/css/css-overflow/clip-001.html": {
       "outcome": "refused",
@@ -3269,8 +3269,8 @@
     },
     "wpt/css/css-overflow/fit-content-textarea-with-scrollbar.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "code": "FPDF1302",
+      "message": "A form control's text that does not fit its box is clipped or scrolled by a browser, which is not supported; make the control larger."
     },
     "wpt/css/css-overflow/flex-column-container-with-scrollable-descendant.html": {
       "outcome": "refused",
@@ -3329,8 +3329,8 @@
     },
     "wpt/css/css-overflow/input-scrollable-region-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "code": "FPDF1302",
+      "message": "Flex items cannot shrink below their content heights to fit the column flex container."
     },
     "wpt/css/css-overflow/line-clamp/block-ellipsis-001.html": {
       "outcome": "refused",
@@ -5016,13 +5016,13 @@
     },
     "wpt/css/css-overflow/max-content-nested-textarea-with-scrollbar.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "code": "FPDF1302",
+      "message": "A form control's text that does not fit its box is clipped or scrolled by a browser, which is not supported; make the control larger."
     },
     "wpt/css/css-overflow/max-content-textarea-with-scrollbar.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "code": "FPDF1302",
+      "message": "A form control's text that does not fit its box is clipped or scrolled by a browser, which is not supported; make the control larger."
     },
     "wpt/css/css-overflow/max-content-with-float-scrollable-descendant.html": {
       "outcome": "refused",
@@ -5047,8 +5047,8 @@
     },
     "wpt/css/css-overflow/min-content-textarea-with-scrollbar.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "code": "FPDF1302",
+      "message": "A form control's text that does not fit its box is clipped or scrolled by a browser, which is not supported; make the control larger."
     },
     "wpt/css/css-overflow/no-scrollable-overflow-vertical-rl-2.html": {
       "outcome": "refused",
@@ -5236,7 +5236,7 @@
     "wpt/css/css-overflow/overflow-img-border-radius.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true
     },
     "wpt/css/css-overflow/overflow-img-display-table.html": {
@@ -5467,7 +5467,7 @@
     "wpt/css/css-overflow/text-overflow-in-textarea.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "text-overflow:ellipsis on a form control is not supported."
     },
     "wpt/css/css-overflow/text-overflow-ruby.html": {
       "outcome": "refused",
@@ -7437,9 +7437,7 @@
       "message": "U+0915 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
     },
     "wpt/css/css-pseudo/first-letter-input-textarea.tentative.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "differs"
     },
     "wpt/css/css-pseudo/first-letter-opacity-001.html": {
       "outcome": "refused",
@@ -7498,9 +7496,7 @@
       "outcome": "same"
     },
     "wpt/css/css-pseudo/first-line-input-textarea.tentative.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "outcome": "differs"
     },
     "wpt/css/css-pseudo/first-line-line-height-001.html": {
       "outcome": "differs"
@@ -7771,7 +7767,7 @@
     "wpt/css/css-pseudo/placeholder-vertical-align.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "message": "CSS property 'baseline-source' is not supported."
     },
     "wpt/css/css-pseudo/relative-box-order-of-pseudo-elements.html": {
       "outcome": "refused",
@@ -7780,38 +7776,38 @@
     },
     "wpt/css/css-pseudo/slider/slider-fill-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-pseudo/slider/slider-fill-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:none on a meter or progress bar is not supported."
     },
     "wpt/css/css-pseudo/slider/slider-fill-003.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:none on a meter or progress bar is not supported."
     },
     "wpt/css/css-pseudo/slider/slider-thumb-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-pseudo/slider/slider-track-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-pseudo/slider/slider-track-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:none on a meter or progress bar is not supported."
     },
     "wpt/css/css-pseudo/slider/slider-track-003.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "message": "appearance:none on a meter or progress bar is not supported."
     },
     "wpt/css/css-pseudo/spelling-error-001.html": {
       "outcome": "same"
@@ -9303,9 +9299,7 @@
       "inert": true
     },
     "wpt/css/printing/select-combobox-print.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Padding on a form control is not supported: Chrome draws the control with its own padding, which an author padding (even 0) replaces."
+      "outcome": "same"
     },
     "wpt/css/printing/table-in-flex-overflow-print.html": {
       "outcome": "refused",

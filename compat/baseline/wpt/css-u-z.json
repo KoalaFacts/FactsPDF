@@ -1003,8 +1003,8 @@
     },
     "wpt/css/css-ui/appearance-auto-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-auto-details-list-item.html": {
       "outcome": "differs"
@@ -1017,48 +1017,48 @@
     },
     "wpt/css/css-ui/appearance-button-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-checkbox-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-listbox-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-menulist-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-menulist-button-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-menulist-button-002.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-meter-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-progress-bar-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-radio-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-revert-001.tentative.html": {
       "outcome": "refused",
@@ -1068,18 +1068,18 @@
     },
     "wpt/css/css-ui/appearance-searchfield-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-textarea-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/appearance-textfield-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/box-sizing-001.html": {
       "outcome": "refused",
@@ -1204,7 +1204,7 @@
     "wpt/css/css-ui/native-appearance-disabled-for-value-unset.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "Author sizing, spacing, borders, backgrounds and display on a meter or progress bar replace its native look, which is not supported yet; only vertical-align is."
     },
     "wpt/css/css-ui/negative-outline-offset.html": {
       "outcome": "refused",
@@ -1281,7 +1281,7 @@
     "wpt/css/css-ui/outline-021.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Author sizing, spacing, borders, backgrounds and display on a form control replace its native look, which is not supported yet; only vertical-align is."
+      "message": "An outline without a border or background on a form control is not supported."
     },
     "wpt/css/css-ui/outline-022.html": {
       "outcome": "same"
@@ -1422,8 +1422,8 @@
     },
     "wpt/css/css-ui/webkit-appearance-auto-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-auto-input-non-widget-001.html": {
       "outcome": "refused",
@@ -1433,63 +1433,63 @@
     },
     "wpt/css/css-ui/webkit-appearance-button-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-checkbox-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-listbox-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-menulist-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-menulist-button-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-menulist-button-002.tentative.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-meter-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-progress-bar-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-radio-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-searchfield-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-textarea-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/webkit-appearance-textfield-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'search' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-ui/widget-percentage-height-001.html": {
       "outcome": "refused",
@@ -6229,8 +6229,8 @@
     },
     "wpt/css/css-writing-modes/forms/button-appearance-none-horizontal.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "A button without a label is not supported yet."
     },
     "wpt/css/css-writing-modes/forms/button-appearance-none-vertical.optional.html": {
       "outcome": "refused",
@@ -6260,8 +6260,8 @@
     },
     "wpt/css/css-writing-modes/forms/color-input-appearance-none-horizontal.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'color' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-writing-modes/forms/color-input-appearance-none-vertical.optional.html": {
       "outcome": "refused",
@@ -6281,8 +6281,8 @@
     },
     "wpt/css/css-writing-modes/forms/date-input-appearance-none-horizontal.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'date' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-writing-modes/forms/date-input-appearance-none-vertical.optional.html": {
       "outcome": "refused",
@@ -6453,8 +6453,8 @@
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-none-horizontal.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "code": "FPDF1103",
+      "message": "input type 'range' is not supported yet; supported types are text, email, url, tel, password, checkbox, radio, submit, reset, button and hidden."
     },
     "wpt/css/css-writing-modes/forms/range-input-appearance-none-sideways-lr-rtl.optional.html": {
       "outcome": "refused",
@@ -6496,9 +6496,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/forms/select-appearance-none-horizontal.optional.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "outcome": "same"
     },
     "wpt/css/css-writing-modes/forms/select-appearance-none-vertical-lr.optional.html": {
       "outcome": "refused",
@@ -6528,8 +6526,8 @@
     },
     "wpt/css/css-writing-modes/forms/select-multiple-appearance-none-horizontal.optional.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto.",
+      "code": "FPDF1103",
+      "message": "A list box (a select with multiple or a size above 1) prints its rows beside a scrollbar whose arrows Chrome draws with a system font, which is not supported; only the closed drop-down select is.",
       "inert": true
     },
     "wpt/css/css-writing-modes/forms/select-multiple-appearance-none-vlr.optional.html": {
@@ -6557,9 +6555,7 @@
       "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/forms/textarea-appearance-none-horizontal.optional.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "appearance:none or base replaces a form control's native look with its CSS boxes, which is not supported; leave appearance at auto."
+      "outcome": "same"
     },
     "wpt/css/css-writing-modes/forms/textarea-appearance-none-vlr.optional.html": {
       "outcome": "refused",
