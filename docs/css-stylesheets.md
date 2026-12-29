@@ -3786,6 +3786,16 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
 §9 for every `flex-direction` (`row`, `row-reverse`, `column`,
 `column-reverse`) and `flex-wrap` (`nowrap`, `wrap`, `wrap-reverse`) value:
 
+- **Line breaks.** A wrapping container breaks its lines as Chrome does: Chrome holds a size in
+  units of 1/64 px and rounds a percentage down to one, so a half and three items of
+  `16.666667%` (a Bootstrap `col-6` and three `col-2`) fit one line although they add up to more
+  than 100%. NUnit: `FlexboxAlgorithmTests.PercentageItemsFitALineByChromesLayoutUnits`.
+- **Paint order.** Chrome paints a flex item, a grid item and a float whole, one after the
+  other, so the background or border of one covers what another lets overflow onto it. A page
+  here paints boxes before text and cannot show that. Text, a list marker or an image of one item
+  that lies on the background or border of another is refused (`FPDF1201`), and so is a background
+  or border of one item on one of another; overflow onto an item that paints nothing there, or
+  cut by `overflow:hidden`, is drawn. NUnit: `ItemPaintOrderTests.cs`.
 - **Items.** Every child block, image and paragraph element is a flex item.
   Each inline child (`span`, `strong`, `a`, …) and each run of text between
   them becomes its own item, so `<li><span>Label</span><span>Value</span></li>`
