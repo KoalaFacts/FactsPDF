@@ -18,7 +18,9 @@ internal sealed class PdfImageWriter
     // The soft masks of translucent gradients (PdfGradients), numbered after the shadows.
     private readonly List<GradientMask> gradients = [];
     private readonly Dictionary<GradientMask, int> gradientIndices = [];
-    internal int ObjectCount => images.Count + masks.Count + shadows.Count + gradients.Count;
+    // The colour profiles of the images, numbered last; images with the same one share it.
+    private readonly List<byte[]> profiles = [];
+    internal int ObjectCount => images.Count + masks.Count + shadows.Count + gradients.Count + profiles.Count;
     /// <summary>The object number of the first image, set before any page is written.</summary>
     internal int FirstObject { get; set; }
 
@@ -32,6 +34,7 @@ internal sealed class PdfImageWriter
                 {
                     images.Add((image, false));
                     if (image.HasAlpha) images.Add((image, true));
+                    if (image.Profile is { } profile && ProfileIndex(profile) < 0) profiles.Add(profile);
                 }
             }
         long samples = 0;
@@ -101,6 +104,8 @@ internal sealed class PdfImageWriter
         var index = shadowIndices[key];
         return (FormattableString.Invariant($"Bs{index + 1}"), masks[shadows[index].Mask]);
     }
+
+    private int ProfileIndex(byte[] profile) => profiles.FindIndex(known => known.AsSpan().SequenceEqual(profile));
 
     /// <summary>The object number of a gradient's mask registered from the pages.</summary>
     internal int GradientMask(GradientMask mask) => FirstObject + images.Count + masks.Count + shadows.Count + gradientIndices[mask];
@@ -215,6 +220,16 @@ internal sealed class PdfImageWriter
             Check(output.Position + text.Length, limit);
             output.Write(Encoding.ASCII.GetBytes(text));
         }
+        var firstProfile = images.Count + masks.Count + shadows.Count + gradients.Count;
+        if (index >= firstProfile)
+        {
+            var profile = profiles[index - firstProfile];
+            WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /N 3 /Alternate /DeviceRGB /Filter /FlateDecode /Length {profile.Length} >>\nstream\n"));
+            Check(output.Position + profile.Length, limit);
+            output.Write(profile);
+            WriteText("\nendstream\nendobj\n");
+            return;
+        }
         if (index >= images.Count + masks.Count + shadows.Count)
         {
             WriteText(FormattableString.Invariant($"{id} 0 obj\n{gradients[index - images.Count - masks.Count - shadows.Count].Form()}\nendobj\n"));
@@ -241,12 +256,14 @@ internal sealed class PdfImageWriter
         }
         var (image, mask) = images[index];
         var bytes = mask ? image.Alpha : image.Data;
+        var space = mask || image.Components == 1 ? "/DeviceGray"
+            : image.Profile is { } own ? FormattableString.Invariant($"[/ICCBased {id - index + firstProfile + ProfileIndex(own)} 0 R]") : "/DeviceRGB";
         if (!image.IsPng)
-            WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {image.PixelWidth} /Height {image.PixelHeight} /BitsPerComponent 8 /ColorSpace /Device{(image.Components == 1 ? "Gray" : "RGB")} /Filter /DCTDecode /DecodeParms << /ColorTransform {(image.Components == 1 ? 0 : 1)} >> /Length {image.ByteLength} >>\nstream\n"));
+            WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {image.PixelWidth} /Height {image.PixelHeight} /BitsPerComponent 8 /ColorSpace {space} /Filter /DCTDecode /DecodeParms << /ColorTransform {(image.Components == 1 ? 0 : 1)} >> /Length {image.ByteLength} >>\nstream\n"));
         else
         {
             var softMask = !mask && image.HasAlpha ? FormattableString.Invariant($" /SMask {id + 1} 0 R") : "";
-            WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {image.PixelWidth} /Height {image.PixelHeight} /BitsPerComponent 8 /ColorSpace /Device{(mask || image.Components == 1 ? "Gray" : "RGB")} /Filter /FlateDecode{softMask} /Length {bytes.Length} >>\nstream\n"));
+            WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {image.PixelWidth} /Height {image.PixelHeight} /BitsPerComponent 8 /ColorSpace {space} /Filter /FlateDecode{softMask} /Length {bytes.Length} >>\nstream\n"));
         }
         Check(output.Position + bytes.Length, limit);
         for (var offset = 0; offset < bytes.Length;)

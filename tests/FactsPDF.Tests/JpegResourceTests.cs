@@ -85,7 +85,6 @@ public sealed class JpegResourceTests
 
     [TestCase("474946383961")]
     [TestCase("524946460000000057454250")]
-    [TestCase("ffd8ffe000104a46494600010100000100010000ffc2000b080008000801011100")]
     [TestCase("ff4fff51")]
     [TestCase("6e6f7420616e20696d616765")]
     public void UnsupportedContentHasExplicitDiagnostic(string hex)

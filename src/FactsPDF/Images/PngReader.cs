@@ -4,7 +4,7 @@ using System.Text;
 
 namespace FactsPDF;
 
-internal sealed record PngInfo(int Width, int Height, int Components, byte[] Color, byte[]? Alpha);
+internal sealed record PngInfo(int Width, int Height, int Components, byte[] Color, byte[]? Alpha, byte[]? Profile);
 
 // Static noninterlaced PNG, expanded into unassociated eight-bit PDF color/mask planes.
 internal static class PngReader
@@ -17,7 +17,7 @@ internal static class PngReader
         cancellation.ThrowIfCancellationRequested();
         if (!bytes.AsSpan().StartsWith(Signature)) throw Invalid("Malformed PNG signature.");
         var width = 0; var height = 0; var depth = 0; var type = 0;
-        byte[]? palette = null; byte[]? transparency = null;
+        byte[]? palette = null; byte[]? transparency = null; byte[]? profile = null;
         var header = false; var data = false; var dataEnded = false; var end = false; var srgb = false;
         using var compressed = new MemoryStream();
         for (var at = 8; at < bytes.Length;)
@@ -89,8 +89,12 @@ internal static class PngReader
                     srgb = true; break;
                 case "acTL": case "fcTL": case "fdAT":
                     throw Unsupported("Animated PNG is not supported.");
-                case "iCCP": case "cICP": case "mDCV": case "cLLI":
-                    throw Unsupported("ICC and HDR PNG color transforms are not supported.");
+                case "iCCP":
+                    if (profile is not null || palette is not null || data) throw Invalid("Invalid PNG iCCP order.");
+                    if (type is 0 or 4) throw Unsupported("A color profile on a grayscale PNG is not supported.");
+                    profile = IccProfile.Compress(IccProfile.Inflate(payload, cancellation), cancellation); break;
+                case "cICP": case "mDCV": case "cLLI":
+                    throw Unsupported("HDR PNG color transforms are not supported.");
                 default:
                     if ((kind[0] & 32) == 0) throw Unsupported("Unknown critical PNG chunk.");
                     // Other ancillary metadata is ignored after framing/type/CRC validation.
@@ -99,7 +103,7 @@ internal static class PngReader
             at += length + 12;
         }
         if (!end) throw Invalid("Missing PNG IEND.");
-        return Decode(compressed.ToArray(), width, height, depth, type, palette, transparency, limits, cancellation);
+        return Decode(compressed.ToArray(), width, height, depth, type, palette, transparency, limits, cancellation) with { Profile = profile };
     }
 
     private static void CheckDecoded(int width, int height, int type, bool transparency, PdfImageLimits limits)
@@ -184,7 +188,7 @@ internal static class PngReader
         }
         // The input is in memory, so any IOException here comes from the inflater itself.
         catch (Exception ex) when (ex is InvalidDataException or IOException) { throw Invalid("Invalid, corrupt or truncated PNG zlib stream."); }
-        return new(width, height, components, Compress(color, cancellation), alpha is null ? null : Compress(alpha, cancellation));
+        return new(width, height, components, Compress(color, cancellation), alpha is null ? null : Compress(alpha, cancellation), null);
     }
 
     // BCL inflation can return EOF for incomplete input. Throwing at encoded EOF makes
@@ -204,7 +208,7 @@ internal static class PngReader
         }
         public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
     }
-    private static byte[] Compress(byte[] plane, CancellationToken cancellation)
+    internal static byte[] Compress(byte[] plane, CancellationToken cancellation)
     {
         using var output = new MemoryStream();
         using (var zlib = new ZLibStream(output, CompressionLevel.Optimal, true))

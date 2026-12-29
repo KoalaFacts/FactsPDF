@@ -119,10 +119,14 @@
     },
     {
       "file": "progressive.jpg",
-      "expected_load": "FPDF1602",
-      "reason": "Progressive SOF2 is outside D1",
+      "expected_load": "accept",
+      "reason": "Progressive SOF2 with successive approximation",
       "byte_length": 4899,
-      "sha256": "7b658d268dea5396aaedd4b078a5f9eff5954c411df082fcb4d701a9c554851c"
+      "sha256": "7b658d268dea5396aaedd4b078a5f9eff5954c411df082fcb4d701a9c554851c",
+      "width": 320,
+      "height": 160,
+      "mode": "RGB",
+      "independent_decoded_sha256": "c92eafd540c345d86d78fa7cb019ff930194c2aefa97a663c019338a8f05033b"
     },
     {
       "file": "cmyk.jpg",

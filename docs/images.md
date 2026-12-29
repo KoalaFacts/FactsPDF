@@ -396,7 +396,11 @@ remain distinct.
 
 JPEG requires 8-bit SOF0 (a JFIF APP0 segment is optional and may follow Exif; files that start with Exif or carry only an Adobe APP14 segment with the YCbCr transform, as image editors and cameras write them, are embedded as they are; other application segments are bounded metadata), one complete interleaved sequential scan, explicit nonredefined quantization/Huffman tables and an exact EOI/EOF. Grayscale is 1×1; YCbCr supports 4:4:4, 4:2:2 and 4:2:0 with standard component IDs/order. Restart intervals and legal marker fill are checked. Entropy validation visits every expected MCU/block, decodes Huffman symbols and checks coefficient runs, amplitude availability, stuffing, all-one padding and restart sequence. It does not perform IDCT or allocate a decoded pixel buffer.
 
-Progressive/multiscan, CMYK/RGB-coded JPEG, arithmetic/lossless, ICC/Adobe transforms, non-square density, thumbnails and unsupported markers fail explicitly. Exif may omit orientation or specify 1; rotations/flips fail. Only bounded TIFF IFD0 ranges and the orientation field are interpreted; child IFD semantics are not validated. COM and bounded supported metadata are retained in the original DCT stream. DeviceRGB/Gray output does not claim color management or full image sanitization.
+Progressive JPEG (SOF2) follows the same rules with several scans: spectral selection, successive approximation, end-of-band runs and tables redefined between scans. Every scan is read, and scans that are missing, repeated or out of sequence fail `FPDF1601`. The file is embedded as it is, as Chrome prints it.
+
+An RGB ICC profile in a JPEG (also split over several segments) or in a PNG `iCCP` chunk is embedded as the image's `ICCBased` colour space and the pixels stay unconverted, as Chrome prints them; images with the same profile share one copy. The profile must be version 2 or 4, with matrix or `A2B0` conversion tags, and at most 65,536 bytes. Other profiles (CMYK, gray, malformed) fail `FPDF1602`. A grayscale JPEG stays DeviceGray beside an RGB profile.
+
+Baseline files in several scans, CMYK/RGB-coded JPEG, arithmetic/lossless, other Adobe transforms, non-square density, thumbnails and unsupported markers fail explicitly. Exif may omit orientation or specify 1; rotations/flips fail. Only bounded TIFF IFD0 ranges and the orientation field are interpreted; child IFD semantics are not validated. COM and bounded supported metadata are retained in the original DCT stream. The engine names a colour space and never converts colours, and it does not claim full image sanitization.
 
 `img` is an inline replaced box by default (see [Inline images in line boxes](#inline-images-in-line-boxes)), and with `display:block` a void block at the root/body or inside ordinary supported containers, or a direct image item in a [table cell](tables.md#rich-and-spanning-cells). A block image's paragraph/inline/list ancestors, `</img>`, HTML width/height and CSS height are rejected; `srcset` follows [srcset, picture and image maps](#srcset-picture-and-image-maps). `alt` is never a fallback for a missing resource; the [tagged PDF](tagged-pdf.md) writes it as the figure's alternate text (`alt=""` marks a decorative image). Existing id/class/style selectors apply.
 
@@ -437,7 +441,8 @@ transparency, a completed zlib stream/checksum without a preset dictionary
 fails as `FPDF1601`.
 Unused bytes after the completed zlib stream in final IDAT are ignored as allowed
 by the PNG specification; data after IEND is rejected. Supported sRGB metadata
-is validated. ICC/HDR color-transform chunks are explicitly unsupported. Other
+is validated, and an `iCCP` profile is embedded as described above. HDR color-transform
+chunks are explicitly unsupported. Other
 ancillary metadata, including gamma/chromaticity, density, background, Exif and
 text, is ignored after framing/type/CRC validation; compressed metadata is not
 inflated. This does not implement color management or automatic Exif rotation.
