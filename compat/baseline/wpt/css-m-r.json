@@ -23,8 +23,8 @@
     },
     "wpt/css/css-masking/clip-path/clip-path-borderBox-1c.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "circle() radius keyword 'farthest-side' is not supported yet."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/css-masking/clip-path/clip-path-borderBox-1d.html": {
       "outcome": "same"
@@ -108,8 +108,8 @@
     },
     "wpt/css/css-masking/clip-path/clip-path-contentBox-1c.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "circle() radius keyword 'farthest-side' is not supported yet."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/css-masking/clip-path/clip-path-contentBox-1d.html": {
       "outcome": "refused",
@@ -188,8 +188,8 @@
     },
     "wpt/css/css-masking/clip-path/clip-path-fillBox-1a.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "circle() radius keyword 'farthest-side' is not supported yet."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/css-masking/clip-path/clip-path-fillBox-1b.html": {
       "outcome": "refused",
@@ -298,8 +298,8 @@
     },
     "wpt/css/css-masking/clip-path/clip-path-inline-010.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-masking/clip-path/clip-path-inset-round-percent.html": {
       "outcome": "refused",
@@ -358,8 +358,8 @@
     },
     "wpt/css/css-masking/clip-path/clip-path-paddingBox-1c.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "circle() radius keyword 'farthest-side' is not supported yet."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/css-masking/clip-path/clip-path-paddingBox-1d.html": {
       "outcome": "same"
@@ -581,8 +581,8 @@
     },
     "wpt/css/css-masking/clip-path/clip-path-strokeBox-1a.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "circle() radius keyword 'farthest-side' is not supported yet."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/css-masking/clip-path/clip-path-strokeBox-1b.html": {
       "outcome": "refused",
@@ -657,8 +657,8 @@
     },
     "wpt/css/css-masking/clip-path/clip-path-viewBox-1c.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "circle() radius keyword 'farthest-side' is not supported yet."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/css-masking/clip-path/clip-path-viewBox-1d.html": {
       "outcome": "refused",
@@ -845,7 +845,7 @@
     "wpt/css/css-masking/mask-image/backdrop-filter-good-and-bad-mask-image.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "backdrop-filter supports only none: the report renderer does not implement other values."
+      "message": "mask-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-masking/mask-image/bad-mask-image-svg-2.html": {
       "outcome": "refused",
@@ -1191,18 +1191,18 @@
     },
     "wpt/css/css-masking/mask-image/mask-position-1a.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'mask-position' is not supported."
+      "code": "FPDF1202",
+      "message": "mask-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-masking/mask-image/mask-position-1b.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'mask-position' is not supported."
+      "code": "FPDF1202",
+      "message": "mask-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-masking/mask-image/mask-position-1c.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'mask-position' is not supported."
+      "code": "FPDF1202",
+      "message": "mask-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-masking/mask-image/mask-position-2a.html": {
       "outcome": "refused",
@@ -1282,7 +1282,7 @@
     "wpt/css/css-masking/mask-image/mask-repeat-2.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "mask-repeat supports only repeat: the report renderer does not implement other values."
+      "message": "mask-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-masking/mask-image/mask-repeat-3-svg.html": {
       "outcome": "refused",
@@ -1292,7 +1292,7 @@
     "wpt/css/css-masking/mask-image/mask-repeat-3.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "mask-repeat supports only repeat: the report renderer does not implement other values."
+      "message": "mask-image supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-masking/mask-image/mask-size-auto-auto.html": {
       "outcome": "refused",
@@ -2084,8 +2084,8 @@
     },
     "wpt/css/css-multicol/multicol-fill-balance-030.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A multi-column container inside another multi-column container is not supported."
     },
     "wpt/css/css-multicol/multicol-fill-balance-031.html": {
       "outcome": "refused",
@@ -2446,8 +2446,8 @@
     },
     "wpt/css/css-multicol/multicol-overflow-clip-positioned.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported."
+      "code": "FPDF1302",
+      "message": "Multi-column content that overflows a fixed-height box and does not fit the balanced columns is not supported."
     },
     "wpt/css/css-multicol/multicol-overflow-clip.html": {
       "outcome": "differs"
@@ -2673,8 +2673,8 @@
     },
     "wpt/css/css-multicol/multicol-span-all-018.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "column-span:all is supported only on direct children of the multi-column container."
     },
     "wpt/css/css-multicol/multicol-span-all-019.html": {
       "outcome": "refused",
@@ -2932,18 +2932,18 @@
     },
     "wpt/css/css-multicol/nested-at-outer-boundary-as-fieldset.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/css-multicol/nested-at-outer-boundary-as-float.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-multicol/nested-at-outer-boundary-as-legend.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1102",
+      "message": "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet."
     },
     "wpt/css/css-multicol/nested-floated-multicol-with-monolithic-child.html": {
       "outcome": "refused",
@@ -3024,14 +3024,10 @@
       "message": "Box length is outside the bounded nonnegative range."
     },
     "wpt/css/css-multicol/relative-child-overflowing-column-gap.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported."
+      "outcome": "differs"
     },
     "wpt/css/css-multicol/relative-child-overflowing-container.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported."
+      "outcome": "differs"
     },
     "wpt/css/css-multicol/spanner-fragmentation-000.html": {
       "outcome": "refused",
@@ -4299,13 +4295,13 @@
     },
     "wpt/css/css-overflow/line-clamp/line-clamp-form-button-007.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "line-clamp supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "display on img and svg supports block, inline, inline-block and none."
     },
     "wpt/css/css-overflow/line-clamp/line-clamp-form-button-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "line-clamp supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "display on img and svg supports block, inline, inline-block and none."
     },
     "wpt/css/css-overflow/line-clamp/line-clamp-form-fieldset-001.tentative.html": {
       "outcome": "refused",
@@ -5096,7 +5092,7 @@
     "wpt/css/css-overflow/overflow-clip-margin-001.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported."
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-overflow/overflow-clip-margin-003.html": {
       "outcome": "refused",
@@ -5185,17 +5181,17 @@
     "wpt/css/css-overflow/overflow-clip-margin-mul-column-border-box.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported."
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-overflow/overflow-clip-margin-mul-column-content-box.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported."
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-overflow/overflow-clip-margin-mul-column-padding-box.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported."
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-overflow/overflow-clip-margin-svg.html": {
       "outcome": "differs"
@@ -5241,8 +5237,8 @@
     },
     "wpt/css/css-overflow/overflow-img-display-table.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "border-radius is not supported on images, rules, html and body."
     },
     "wpt/css/css-overflow/overflow-img-object-position.html": {
       "outcome": "refused",
@@ -6850,7 +6846,7 @@
     "wpt/css/css-position/position-absolute-center-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-position/position-absolute-center-007.html": {
       "outcome": "refused",
@@ -6985,13 +6981,13 @@
     },
     "wpt/css/css-position/position-fixed-root-element-flex.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "code": "FPDF1201",
+      "message": "A nonzero box offset on html would move the whole page, which is not supported."
     },
     "wpt/css/css-position/position-fixed-root-element-grid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "code": "FPDF1201",
+      "message": "display:grid is not supported on html."
     },
     "wpt/css/css-position/position-relative-001.html": {
       "outcome": "refused",

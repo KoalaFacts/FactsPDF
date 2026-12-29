@@ -1097,9 +1097,7 @@ internal static class HtmlDocumentReader
             // Padding, borders and a background are part of the inline box (TextLines.AppendLine);
             // margins would need margin-box line layout.
             var inlineBox = node.BoxStyle;
-            // Vertical margins on an inline replaced image do not move the line in this approximation;
-            // real filings set them on decorative inline images, so non-strict mode reads them as nothing.
-            if (options.Strict && (inlineBox.MarginTop.Value != 0 || inlineBox.MarginBottom.Value != 0) || inlineBox.MarginRight.Value != 0
+            if (inlineBox.MarginTop.Value != 0 || inlineBox.MarginRight.Value != 0 || inlineBox.MarginBottom.Value != 0
                 || inlineBox.MarginLeft.Value != 0 || inlineBox.MarginLeftAuto || inlineBox.MarginRightAuto
                 || inlineBox.HasRoundedCorners)
                 throw new FactsPdfException("FPDF1201",

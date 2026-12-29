@@ -1098,18 +1098,18 @@
     },
     "wpt/css/css-ui/box-sizing-007.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-ui/box-sizing-008.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-ui/box-sizing-009.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-ui/box-sizing-010.html": {
       "outcome": "refused",
@@ -1259,8 +1259,8 @@
     },
     "wpt/css/css-ui/outline-014.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/css-ui/outline-015.html": {
       "outcome": "refused",
@@ -1398,9 +1398,7 @@
       "message": "Nested svg elements are not supported."
     },
     "wpt/css/css-ui/outline-with-padding-001.html": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS box property 'padding-left' is only supported on block elements."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/pointer-events-no-scrollbars-001.html": {
       "outcome": "refused",
@@ -1770,7 +1768,9 @@
       "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-values/calc-rounding-002.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1201",
+      "message": "Clipped content (overflow other than visible) inside an inline-block, inline-flex or inline-grid box is not supported."
     },
     "wpt/css/css-values/calc-rounding-003.html": {
       "outcome": "same"
@@ -2146,8 +2146,8 @@
     },
     "wpt/css/css-values/tree-counting/sibling-count-rule-cache.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
+      "code": "FPDF1201",
+      "message": "display:block is supported only on paragraphs, headings, pre, report panels and rules."
     },
     "wpt/css/css-values/urls/integrity/url-font-integrity-same-origin-negative.html": {
       "outcome": "same"
@@ -5314,7 +5314,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-slr-062.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-slr-063.xht": {
       "outcome": "refused",
@@ -5374,7 +5374,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-srl-061.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-srl-064.xht": {
       "outcome": "refused",
@@ -5434,7 +5434,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-vlr-022.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-vlr-023.xht": {
       "outcome": "refused",
@@ -5489,7 +5489,7 @@
     "wpt/css/css-writing-modes/block-flow-direction-vrl-021.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "font-size:0 is not supported (text laid out with no size and no painted glyphs is not modelled)."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/block-flow-direction-vrl-024.xht": {
       "outcome": "refused",
@@ -5608,8 +5608,8 @@
     },
     "wpt/css/css-writing-modes/border-conflict-element-vlr-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/border-conflict-element-vrl-002.xht": {
       "outcome": "refused",
@@ -5638,8 +5638,8 @@
     },
     "wpt/css/css-writing-modes/border-conflict-element-vrl-012.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/border-slice-001.html": {
       "outcome": "refused",
@@ -5743,8 +5743,8 @@
     },
     "wpt/css/css-writing-modes/ch-units-vrl-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-writing-modes/ch-units-vrl-005.html": {
       "outcome": "refused",
@@ -5763,8 +5763,8 @@
     },
     "wpt/css/css-writing-modes/ch-units-vrl-008.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/css-writing-modes/clearance-calculations-vrl-002.xht": {
       "outcome": "refused",
@@ -5868,43 +5868,43 @@
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vlr-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vlr-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vlr-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vlr-009.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vrl-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vrl-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vrl-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/contiguous-floated-table-vrl-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/different-block-flow-dir-001.xht": {
       "outcome": "refused",
@@ -7420,63 +7420,63 @@
     },
     "wpt/css/css-writing-modes/row-progression-slr-023.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-slr-029.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-srl-022.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-srl-028.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-vlr-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-vlr-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-vlr-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-vlr-009.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-vrl-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-vrl-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-vrl-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/row-progression-vrl-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/sideways-inline-001.html": {
       "outcome": "refused",
@@ -8185,33 +8185,33 @@
     },
     "wpt/css/css-writing-modes/table-column-order-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/table-column-order-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/table-column-order-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/table-column-order-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/table-column-order-slr-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/table-column-order-srl-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/css-writing-modes/table-progression-htb-001.html": {
       "outcome": "refused",
@@ -8231,7 +8231,7 @@
     "wpt/css/css-writing-modes/table-progression-slr-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-progression-srl-001.html": {
       "outcome": "refused",
@@ -8241,7 +8241,7 @@
     "wpt/css/css-writing-modes/table-progression-srl-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-progression-vlr-001.html": {
       "outcome": "refused",
@@ -8271,7 +8271,7 @@
     "wpt/css/css-writing-modes/table-progression-vrl-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/table-progression-vrl-003.html": {
       "outcome": "refused",
@@ -8281,7 +8281,7 @@
     "wpt/css/css-writing-modes/table-progression-vrl-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/tcy-white-space-processing-001.html": {
       "outcome": "refused",

@@ -119,8 +119,8 @@
     },
     "wpt/css/css-gaps/flex/flex-gap-decorations-027.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-gaps/flex/flex-gap-decorations-028.html": {
       "outcome": "refused",
@@ -3982,8 +3982,8 @@
     },
     "wpt/css/css-grid/alignment/replaced-alignment-with-aspect-ratio-006.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-grid/alignment/replaced-alignment-with-aspect-ratio-007.html": {
       "outcome": "refused",
@@ -4008,12 +4008,12 @@
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-002-b.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-003.html": {
       "outcome": "refused",
@@ -4028,17 +4028,17 @@
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-changes-grid-area-size-001.html": {
       "outcome": "refused",
@@ -4103,107 +4103,107 @@
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-horiz-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-horiz-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-horiz-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-horiz-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-horiz-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-horiz-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-horiz-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-lr-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-lr-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-lr-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-lr-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-lr-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-lr-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-lr-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-rl-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-rl-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-rl-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-rl-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-rl-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-rl-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/alignment/self-baseline/grid-self-baseline-vertical-rl-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "justify-items supports normal, stretch, start, end, center, left and right."
     },
     "wpt/css/css-grid/anonymous-grid-items-001.html": {
       "outcome": "same",
@@ -4460,8 +4460,8 @@
     },
     "wpt/css/css-grid/grid-items/anonymous-grid-item-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS box property 'position' is only supported on block elements."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/css-grid/grid-items/aspect-ratio-001.html": {
       "outcome": "refused",
@@ -4770,8 +4770,8 @@
     },
     "wpt/css/css-grid/grid-items/grid-items-contribution-negative-margins.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-grid/grid-items/grid-items-em-paddings-001.html": {
       "outcome": "same"
@@ -6995,7 +6995,7 @@
     "wpt/css/css-grid/grid-lanes/item-placement/row-auto-placement-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/row-auto-placement-002.html": {
       "outcome": "refused",
@@ -7020,22 +7020,22 @@
     "wpt/css/css-grid/grid-lanes/item-placement/row-negative-margin-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/row-negative-margin-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/row-negative-margin-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "CSS box property 'padding-left' is only supported on block elements."
     },
     "wpt/css/css-grid/grid-lanes/item-placement/row-negative-margin-004.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/items/column-flex-and-intrinsic-sizes.html": {
       "outcome": "refused",
@@ -8753,17 +8753,17 @@
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/row-fill-reverse-definite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/row-fill-reverse-definite-size-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/row-fill-reverse-indefinite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/row-fill-reverse-orthogonal-container-001.html": {
       "outcome": "refused",
@@ -8788,12 +8788,12 @@
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/row-fill-reverse-track-reverse-definite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/row-fill-reverse-track-reverse-indefinite-size-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/css-grid/grid-lanes/tentative/item-placement/row-reverse-001.html": {
       "outcome": "refused",
@@ -9839,17 +9839,17 @@
     "wpt/css/css-grid/layout-algorithm/flex-sizing-rows-indefinite-height-002.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'grid-row-start' is only supported on block elements."
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-grid/layout-algorithm/flex-sizing-rows-indefinite-height-explicit-columns.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'grid-row-start' is only supported on block elements."
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-grid/layout-algorithm/flex-sizing-rows-indefinite-height-row-gap.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS box property 'grid-row-start' is only supported on block elements."
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/css-grid/layout-algorithm/flex-sizing-rows-indefinite-height.html": {
       "outcome": "refused",
@@ -9970,8 +9970,8 @@
     },
     "wpt/css/css-grid/layout-algorithm/grid-template-flexible-rerun-track-sizing.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS box property 'width' is only supported on block elements."
+      "code": "FPDF1202",
+      "message": "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it."
     },
     "wpt/css/css-grid/layout-algorithm/grid-track-ignores-max-size-001.html": {
       "outcome": "refused",
@@ -10445,8 +10445,8 @@
     },
     "wpt/css/css-grid/subgrid/subgrid-button.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "grid-template-columns: subgrid and masonry are not supported."
+      "code": "FPDF1201",
+      "message": "display on img and svg supports block, inline, inline-block and none."
     },
     "wpt/css/css-grid/subgrid/subgrid-item-block-size-001.html": {
       "outcome": "refused",
@@ -11757,7 +11757,7 @@
     "wpt/css/css-images/object-view-box-contain-intrinsic-size.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-view-box' is not supported."
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "wpt/css/css-images/object-view-box-empty-bounds.html": {
       "outcome": "refused",
@@ -11796,7 +11796,7 @@
     "wpt/css/css-images/object-view-box-size-containment.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'object-view-box' is not supported."
+      "message": "clip-path basic shapes are supported on report panels, paragraphs and headings outside lists and tables; elsewhere only none is accepted."
     },
     "wpt/css/css-images/object-view-box-svg-img-no-size.html": {
       "outcome": "refused",
@@ -11866,13 +11866,13 @@
     },
     "wpt/css/css-images/svg-images-are-ignored.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/css-images/svg-script-is-ignored.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/css-images/tiled-conic-gradients.html": {
       "outcome": "refused",
@@ -13295,8 +13295,8 @@
     },
     "wpt/css/css-lists/list-marker-paint-order.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/css-lists/list-marker-rtl-string-width.html": {
       "outcome": "refused",
