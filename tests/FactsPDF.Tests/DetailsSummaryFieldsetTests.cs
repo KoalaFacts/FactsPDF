@@ -5,8 +5,8 @@ namespace FactsPDF.Tests;
 
 // details is a block, its first summary is a list item whose inside marker is a disclosure triangle
 // (right-pointing while closed, down-pointing while open) and a closed details prints that summary
-// only; fieldset is a block with a 2px groove border, 2px side margins and em padding (its legend is
-// not supported). Before, each failed FPDF1102.
+// only; fieldset is a block with a 2px groove border, 2px side margins and em padding (its legend:
+// FieldsetLegendTests). Before, each failed FPDF1102.
 [TestFixture]
 public sealed class DetailsSummaryFieldsetTests
 {
@@ -212,11 +212,8 @@ public sealed class DetailsSummaryFieldsetTests
         => Assert.That(Content("<fieldset style='border-style:solid'><p>F</p></fieldset>"), Does.Contain("0.941 0.941 0.941 rg"));
 
     [Test]
-    public void FieldsetAttributesChangeNothingAndLegendIsNotSupported()
-    {
-        Assert.That(Pdf("<fieldset disabled form='f' name='n'><p>F</p></fieldset>"), Is.EqualTo(Pdf("<fieldset><p>F</p></fieldset>")));
-        Assert.That(Fails("<fieldset><legend>L</legend><p>F</p></fieldset>").Code, Is.EqualTo("FPDF1102"));
-    }
+    public void FieldsetAttributesChangeNothing()
+        => Assert.That(Pdf("<fieldset disabled form='f' name='n'><p>F</p></fieldset>"), Is.EqualTo(Pdf("<fieldset><p>F</p></fieldset>")));
 
     [Test]
     public void FieldsetsNestAndSplitAcrossPages()
