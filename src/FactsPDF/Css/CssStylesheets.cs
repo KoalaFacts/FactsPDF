@@ -2421,9 +2421,10 @@ internal sealed class CssStylesheets
                 && !ColumnContainer(subject))
                 return;
             // In the separated border model Chrome paints no border on a row or row group (only cells and the
-            // table have borders), so the declaration is validated and dropped, as it is there.
+            // table have borders), so the declaration is validated and dropped, as it is there. The colour
+            // is kept: the cells of a table with a border attribute inherit it.
             if (!parent.CollapseBorders && subject is "tr" or "thead" or "tbody" or "tfoot"
-                && declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor)
+                && declaration.Property is >= CssProperty.BorderTopWidth and < CssProperty.BorderTopColor)
                 return;
             // A row or row group background paints under its cells (TableMarkup gives it to
             // every cell without its own background); their other box properties still fail.
@@ -2443,6 +2444,7 @@ internal sealed class CssStylesheets
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")
+                && !(declaration.Property is >= CssProperty.BorderTopColor and <= CssProperty.BorderLeftColor && subject is "tr" or "thead" or "tbody" or "tfoot")
                 // In the collapsing border model row and row group borders take part in the
                 // border conflict resolution (TableBorderCollapse); the table's computed
                 // border-collapse reaches them through inheritance.

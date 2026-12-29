@@ -56,12 +56,16 @@ internal sealed class TableBorderGrid
 /// </remarks>
 internal static class TableBorderCollapse
 {
+    private const double OnePixel = 0.75;
+
     private struct Candidate
     {
         internal bool Present, Hidden, Transparent;
         internal double Width;
         internal BorderPattern Pattern;
         internal Rgb Color;
+        // The authored style, which ranks the border; Pattern is what is painted.
+        internal BorderPattern Ranked;
     }
 
     /// <summary>Resolves the table's borders, sets <see cref="TableNode.Collapsed"/> and gives every
@@ -216,6 +220,12 @@ internal static class TableBorderCollapse
         BorderPattern.Dashed => 2,
         BorderPattern.Dotted => 1,
         _ => 0
+    } * 8 + pattern switch
+    {
+        // In a collapsed table inset is ridge and outset is groove.
+        BorderPattern.Ridge or BorderPattern.Inset => 2,
+        BorderPattern.Outset or BorderPattern.Groove => 1,
+        _ => 0
     };
 
     private static void Offer(Candidate[] slots, int index, BorderEdge edge, Rgb owner, int tableOffset)
@@ -224,20 +234,23 @@ internal static class TableBorderCollapse
         if (edge.Hidden) next = new() { Present = true, Hidden = true };
         // none (and a zero width) has the lowest priority: it never replaces another border.
         else if (!edge.Solid || edge.Width <= 0) return;
-        // Chrome ranks double above solid and groove, ridge, inset and outset below dotted. Double is
-        // painted by the ordinary band painter centred on the grid line; the 3-D patterns still fail.
-        else if (edge.Banded && edge.Pattern != BorderPattern.Double)
+        // Chrome ranks double above solid, and below dotted first ridge and inset, then groove and
+        // outset. Double is painted by the ordinary band painter centred on the grid line. A 3-D
+        // pattern one pixel wide has no room for two tones and Chrome paints it solid in the border
+        // colour (a table with border="1"); a wider one still fails.
+        else if (edge.Banded && edge.Pattern != BorderPattern.Double && edge.Width > OnePixel + 1e-6)
             throw new FactsPdfException("FPDF1201",
-                "groove, ridge, inset and outset borders are not supported in a border-collapse:collapse table.", tableOffset);
+                "groove, ridge, inset and outset borders wider than 1px are not supported in a border-collapse:collapse table.", tableOffset);
         else next = new()
         {
-            Present = true, Width = edge.Width, Pattern = edge.Pattern,
+            Present = true, Width = edge.Width, Ranked = edge.Pattern,
+            Pattern = edge.Banded && edge.Pattern != BorderPattern.Double ? BorderPattern.Solid : edge.Pattern,
             Color = edge.Color ?? owner, Transparent = edge.Transparent
         };
         ref var current = ref slots[index];
         if (!current.Present || next.Hidden && !current.Hidden) { current = next; return; }
         if (current.Hidden) return;
-        if (next.Width > current.Width || next.Width == current.Width && Rank(next.Pattern) > Rank(current.Pattern))
+        if (next.Width > current.Width || next.Width == current.Width && Rank(next.Ranked) > Rank(current.Ranked))
             current = next;
     }
 }
