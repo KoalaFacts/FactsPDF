@@ -131,6 +131,21 @@ public sealed class CssTableTests
         => Assert.That(Code(html), Is.EqualTo(code));
 
     [Test]
+    public void TablesOfBothKindsNestToTheSameDepth()
+    {
+        static string Nest(int depth) => string.Concat(Enumerable.Repeat("<div class='t' style='height:40px'><div class='c'>", depth))
+            + "x" + string.Concat(Enumerable.Repeat("</div></div>", depth));
+        Assert.That(Pdf(Nest(HtmlDocumentReader.MaxTableNesting)), Is.Not.Empty);
+        Assert.That(Code(Nest(HtmlDocumentReader.MaxTableNesting + 1)), Is.EqualTo("FPDF1003"));
+        Assert.That(Code(Nest(40)), Is.EqualTo("FPDF1003"));
+        // A table element counts with the display:table boxes around and inside it.
+        Assert.That(Code("<div class='t'><div class='c'><div class='t'><div class='c'><table><tr><td><div><table><tr><td>x</td></tr></table></div></td></tr></table></div></div></div></div>"),
+            Is.EqualTo("FPDF1003"));
+        Assert.That(Code("<table><tr><td><div><table><tr><td><div><div class='t'><div class='c'><div class='t'><div class='c'>x</div></div></div></div></div></td></tr></table></div></td></tr></table>"),
+            Is.EqualTo("FPDF1003"));
+    }
+
+    [Test]
     public void TableElementsKeepTheirOwnDisplay()
         => Assert.That(Geometry("<style>.x{display:table-cell}.y{display:table}</style><table class='y'><tr><td class='x'>a</td></tr></table>"),
             Is.EqualTo(Geometry("<table><tr><td>a</td></tr></table>")));

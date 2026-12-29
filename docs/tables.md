@@ -74,8 +74,10 @@ says otherwise.
   padding, borders, a background, `border-spacing`, `border-collapse` and `table-layout`.
 - Not supported (`FPDF1201` unless noted): a row or cell outside a `display: table` box (a browser wraps it in
   anonymous table boxes), these values on any other element (`FPDF1202`), a float, offsets, `overflow` or columns on
-  the three boxes, width limits on a cell, such a table as an inline box or directly in a `td`, text beside cells in a row with more than one cell, and a `position: absolute` box inside
-  (`FPDF1202`).
+  the three boxes, width limits on a cell, such a table as an inline box or directly in a `td`, text beside cells
+  in a row with more than one cell, and a `position: absolute` box inside (`FPDF1202`).
+- These tables count toward the nesting limit of three with the table elements around and inside them
+  (`FPDF1003`).
 
 ## Table width constraints
 

@@ -884,6 +884,9 @@ internal static class HtmlDocumentReader
                         || !ReferenceEquals(children[^1], part))
                         throw new FactsPdfException("FPDF1201",
                             "display:table, table-row and table-cell are supported on report panels in block flow, not on a flex or grid item, an inline box, a positioned box or directly in a table cell (put it in a div).", part.SourceOffset);
+                    // The innermost table closes first, so a nesting past the limit is refused before any is built.
+                    if (part.BoxStyle.Flex.TablePart == TablePart.Table)
+                        CheckTableDepth(CssTableDepth(stack) + (table is null ? 0 : 1 + (outerTables?.Count ?? 0)), part.SourceOffset);
                     if (part.BoxStyle.Flex.TablePart == TablePart.Table) children[^1] = CssTable.Build(part, cancellation);
                     else if (parentPart != TablePart.Table && !(parentPart == TablePart.Row && part.BoxStyle.Flex.TablePart == TablePart.Cell))
                         throw new FactsPdfException("FPDF1201",
@@ -1736,6 +1739,8 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1101", "Non-void HTML tags cannot be XML-self-closed in this subset.", token.Offset);
             if (name == "table" && table is not null)
                 CheckNestedTable(table, outerTables?.Count ?? 0, cellBlocks, stack[^1].Name, token.Offset);
+            if (name == "table")
+                CheckTableDepth(CssTableDepth(stack) + 1 + (table is null ? 0 : 1 + (outerTables?.Count ?? 0)), token.Offset);
             if (TableMarkup.IsTag(name) && name != "table" && table is null)
                 throw new FactsPdfException("FPDF1101", "Table structural elements require their explicit table parents.", token.Offset);
             // pre, blockquote, figure, dl, dt, dd and every other flow block lay out with the ordinary block
@@ -2782,9 +2787,25 @@ internal static class HtmlDocumentReader
         if (outer.Cell is null || parent is not ("td" or "th") && cellBlocks == 0)
             throw new FactsPdfException("FPDF1101",
                 "A table can be nested only inside a td or th cell (directly or in block content of the cell), not in a caption, a row or an inline element of a cell.", offset);
-        if (outerCount + 2 > MaxTableNesting)
+        CheckTableDepth(outerCount + 2, offset);
+    }
+
+    // Each level lays its cells' content out again to size its columns, so the cost grows with the depth; table
+    // elements and display:table boxes count alike.
+    private static void CheckTableDepth(int depth, int offset)
+    {
+        if (depth > MaxTableNesting)
             throw new FactsPdfException("FPDF1003",
                 $"Tables nest at most {MaxTableNesting} levels deep (a table, one in its cell and one in that table's cell).", offset);
+    }
+
+    // The open display:table boxes, the closing one included.
+    private static int CssTableDepth(List<Frame> stack)
+    {
+        var depth = 0;
+        for (var i = 0; i < stack.Count; i++)
+            if (stack[i].BoxStyle.Flex.TablePart == TablePart.Table) depth++;
+        return depth;
     }
 
     // The runs a paragraph element opened just before `start` will hold: one per text token, one
