@@ -41,6 +41,8 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
     /// <summary>The share of the room the table's used width leaves that an auto left margin takes:
     /// 1 for margin-left:auto alone, 0.5 for both sides (the table is centred), otherwise 0.</summary>
     internal double AutoLeftShare { get; init; }
+    /// <summary>Whether the block around the table is right-to-left.</summary>
+    internal bool RightToLeft { get; init; }
 
     /// <summary>The content width of the containing block, which percentages resolve against; the available width
     /// is this less the table's own fixed margins.</summary>
@@ -67,7 +69,7 @@ internal static class BlockLayout
     private readonly record struct Frame(IReadOnlyList<BlockChild> Children, int Index, double X,
         double ContentWidth, double Bottom, bool IsRoot,
         double MarkerRightX = 0, int KeepUntil = 0, double MarginBottom = 0, bool IsDocumentBody = false,
-        double? ParagraphMarginBasis = null, bool Ellipsis = false, double? DefiniteHeight = null);
+        double? ParagraphMarginBasis = null, bool Ellipsis = false, double? DefiniteHeight = null, bool RightToLeft = false);
 
     // fragment: the root is a self-contained fragment (a flex item, a table cell's block content), whose
     // containing block height is not known here. resolved: the font cache intrinsic widths are measured with.
@@ -83,8 +85,10 @@ internal static class BlockLayout
         if (root.FlexRootOffset >= 0)
             FlexLayout.CheckRootFlexNoOp(root, options, cancellation);
         var bodyPresent = !fragment && root.Children.Count == 1 && root.Children[0] is BlockNode { Name: "body" };
+        // CSS Writing Modes 4, section 8: the body's direction is the one of the block around it as well.
+        var pageDirection = root.Children.Count == 1 && root.Children[0] is BlockNode { Name: "body" } pageBody ? pageBody.Style : root.RootStyle;
         frames.Push(new(root.Children, 0, options.MarginLeft, options.ContentWidth, 0, true,
-            DefiniteHeight: bodyPresent ? RootHeight(root, options) : null));
+            DefiniteHeight: bodyPresent ? RootHeight(root, options) : null, RightToLeft: pageDirection is { RightToLeft: true }));
         while (frames.Count > 0)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -112,12 +116,12 @@ internal static class BlockLayout
                     var inlineX = frame.X;
                     if (table.BoxStyle.Flex is { InlineTable: true, InlineTableIndent: { } indent } && frame.Index == 0)
                         inlineX += Checked(indent.Resolve(frame.ContentWidth), table.SourceOffset);
-                    var (marginLeft, marginRight, autoShare) = TableLayout.HorizontalMargins(table, frame.ContentWidth);
+                    var (marginLeft, marginRight, autoShare) = TableLayout.HorizontalMargins(table, frame.ContentWidth, frame.RightToLeft);
                     yield return new LayoutTable(table, inlineX + marginLeft, frame.ContentWidth - marginLeft - marginRight,
                         Checked(table.BoxStyle.MarginTop.Resolve(frame.ContentWidth), table.SourceOffset),
                         Checked(table.BoxStyle.MarginBottom.Resolve(frame.ContentWidth), table.SourceOffset))
                     {
-                        AutoLeftShare = autoShare, ContainingWidth = frame.ContentWidth,
+                        AutoLeftShare = autoShare, RightToLeft = frame.RightToLeft, ContainingWidth = frame.ContentWidth,
                         Room = Math.Max(frame.ContentWidth - marginLeft - marginRight,
                             options.MarginLeft + options.ContentWidth - inlineX - marginLeft)
                     };
@@ -131,7 +135,10 @@ internal static class BlockLayout
                     var marginLeft = box.MarginLeftAuto ? 0 : Checked(box.MarginLeft.Resolve(frame.ContentWidth), image.SourceOffset);
                     var marginRight = box.MarginRightAuto ? 0 : Checked(box.MarginRight.Resolve(frame.ContentWidth), image.SourceOffset);
                     var free = Math.Max(0, frame.ContentWidth - geometry.OuterWidth - marginLeft - marginRight);
+                    if (frame.RightToLeft && geometry.OuterWidth + marginLeft + marginRight > frame.ContentWidth + 0.000001)
+                        throw new FactsPdfException("FPDF1201", "An image wider than its right-to-left block is not supported.", image.SourceOffset);
                     if (box.MarginLeftAuto) marginLeft = box.MarginRightAuto ? free / 2 : free;
+                    else if (frame.RightToLeft && !box.MarginRightAuto) marginLeft += free;
                     var x = frame.X + marginLeft;
                     yield return new LayoutImage(image, x, x + geometry.Left, geometry.Top,
                         geometry.Width, geometry.Height, geometry.OuterWidth, geometry.OuterHeight,
@@ -191,6 +198,16 @@ internal static class BlockLayout
                         ? ContentSizes(node, options, resolved, cancellation, intrinsic ??= new(options)) : null;
                     var (marginLeft, marginRight, width) = ResolveMargins(style, containing, node.SourceOffset, contentSizes);
                     var box = ResolveBox(style, width, node.SourceOffset, containing, contentSizes);
+                    // CSS 2.1 section 10.3.3: a right-to-left containing block gives up the left margin, so the box
+                    // stands at the right and one that is too wide reaches out of the left.
+                    if (frame.RightToLeft && containing - marginLeft - marginRight - box.OuterWidth is var spare
+                        && (spare < -0.000001 || spare > 0.000001 && !style.MarginLeftAuto && !style.MarginRightAuto))
+                        marginLeft += spare;
+                    if (frame.RightToLeft && (options.RightToLeft && marginLeft < -0.000001 || style.Flex.JustifySelf is not null))
+                        throw new FactsPdfException("FPDF1201", style.Flex.JustifySelf is not null
+                            ? "justify-self in right-to-left content is not supported."
+                            : "A box that reaches out of the left of its block is not supported with a right-to-left root element; set the direction on the body.",
+                            node.SourceOffset);
                     // Chrome applies justify-self to a block-level box in normal flow: centre or end
                     // align its margin box in the containing block when the width leaves free space.
                     if (style.Flex.JustifySelf is { } justify && justify is FlexAlign.Center or FlexAlign.End or FlexAlign.FlexEnd or FlexAlign.SafeEnd or FlexAlign.SafeFlexEnd)
@@ -203,7 +220,8 @@ internal static class BlockLayout
                     if ((marginLeft < 0 || marginRight < 0)
                         && (x < options.MarginLeft - 0.01 || x + box.OuterWidth > options.MarginLeft + options.ContentWidth + 0.01))
                         throw new FactsPdfException("FPDF1201",
-                            "A negative margin that moves the box out of the area it is laid out in is not supported.", node.SourceOffset);
+                            frame.RightToLeft ? "A box that reaches out of the left of its right-to-left block and out of the page area is not supported."
+                                : "A negative margin that moves the box out of the area it is laid out in is not supported.", node.SourceOffset);
                     // An outside marker box ends where its item's border box starts (Chrome); the marker's
                     // own width and suffix space set how far left it is painted (see ListMarker).
                     var markerRight = node.Name == "li" ? x : frame.MarkerRightX;
@@ -346,7 +364,7 @@ internal static class BlockLayout
                             ? containing : null,
                         Ellipsis: style.TextOverflowEllipsis && style.ClipsX,
                         // The used content height is the percentage basis of the children when it is definite.
-                        DefiniteHeight: fixedContent));
+                        DefiniteHeight: fixedContent, RightToLeft: node.Style.RightToLeft));
                     break;
                 }
                 default:

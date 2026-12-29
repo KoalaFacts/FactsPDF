@@ -285,8 +285,22 @@ internal sealed class TableMarkup(TableNode node)
                 if (bodyRows + footerRows == 0)
                     for (var i = 0; i < Node.Rows.Count; i++) Node.Rows[i] = Node.Rows[i] with { IsHeader = false };
                 OrderGroups();
+                if (Node.Style.RightToLeft) Mirror();
                 if (Node.Style.CollapseBorders) TableBorderCollapse.Apply(Node);
                 break;
+        }
+    }
+
+    // The columns of a right-to-left table run from the right: from here on the grid is the mirrored one, and
+    // everything after it (column widths, spacing, borders, spans) works from the left as in any table.
+    private void Mirror()
+    {
+        Node.Columns.Reverse();
+        foreach (var row in Node.Rows)
+        {
+            row.Cells.Reverse();
+            for (var i = 0; i < row.Cells.Count; i++)
+                row.Cells[i] = row.Cells[i] with { Column = (short)(Node.Columns.Count - row.Cells[i].Column - row.Cells[i].ColumnSpan) };
         }
     }
 

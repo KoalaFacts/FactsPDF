@@ -7,7 +7,7 @@ namespace FactsPDF;
 internal enum JoiningType : byte { None, Right, Dual }
 
 /// <summary>
-/// Right-to-left words inside left-to-right paragraphs: the embedding levels of the Unicode Bidirectional
+/// Right-to-left text: the embedding levels of the Unicode Bidirectional
 /// Algorithm (UAX #9) for text without explicit direction controls (they are refused), the mirrored characters
 /// and the joining types of Arabic letters.
 /// </summary>
@@ -73,11 +73,12 @@ internal static class Bidi
     [ThreadStatic] private static List<(int Glyph, BidiClass Class)>? pooled;
 
     /// <summary>
-    /// Gives every glyph of a left-to-right paragraph its embedding level: 0 for left-to-right text, 1 for
-    /// right-to-left text and 2 for numbers inside it. Forced breaks separate paragraphs, inline images are
+    /// Gives every glyph its embedding level. In a left-to-right paragraph that is 0 for left-to-right text, 1
+    /// for right-to-left text and 2 for numbers inside it; in a right-to-left one, 1 for right-to-left text and
+    /// 2 for left-to-right text and numbers. Forced breaks separate paragraphs, inline images are
     /// neutral, and default-ignorable characters take the level of the text before them.
     /// </summary>
-    internal static void ResolveLevels(List<TextLines.Glyph> glyphs, CancellationToken cancellation)
+    internal static void ResolveLevels(List<TextLines.Glyph> glyphs, CancellationToken cancellation, bool rightToLeft = false)
     {
         var items = pooled ??= [];
         items.Clear();
@@ -85,14 +86,22 @@ internal static class Bidi
         {
             if ((i & 1023) == 0) cancellation.ThrowIfCancellationRequested();
             var glyph = glyphs[i];
+            if (glyph.IsBoxEdge && rightToLeft) throw new FactsPdfException("FPDF1305",
+                "An inline element with a background, border, padding, margin or vertical-align in a right-to-left paragraph is not supported.", glyph.SourceOffset);
             if (glyph.IsBoxEdge || glyph.Kind == TextLines.GlyphKind.Text && TextLines.IsInvisible(glyph.Scalar)) continue;
-            if (glyph.Kind == TextLines.GlyphKind.Text && glyph.Scalar == 10) { Apply(glyphs, items); items.Clear(); continue; }
+            if (glyph.Kind == TextLines.GlyphKind.Text && glyph.Scalar == 10)
+            {
+                Apply(glyphs, items, rightToLeft);
+                items.Clear();
+                if (rightToLeft) glyphs[i] = glyph.AtLevel(1);
+                continue;
+            }
             items.Add((i, glyph.Kind != TextLines.GlyphKind.Text ? BidiClass.ON : glyph.Scalar == 9 ? BidiClass.S : BidiData.Of(glyph.Scalar)));
         }
-        Apply(glyphs, items);
+        Apply(glyphs, items, rightToLeft);
         items.Clear();
         if (items.Capacity > 8192) pooled = null;
-        byte level = 0;
+        var level = (byte)(rightToLeft ? 1 : 0);
         for (var i = 0; i < glyphs.Count; i++)
         {
             var glyph = glyphs[i];
@@ -102,13 +111,14 @@ internal static class Bidi
         }
     }
 
-    // One paragraph: rules W2 to W7, N0 to N2, I1 and the separator part of L1, for embedding level 0.
-    private static void Apply(List<TextLines.Glyph> glyphs, List<(int Glyph, BidiClass Class)> items)
+    // One paragraph: rules W2 to W7, N0 to N2, I1 and the separator part of L1, for embedding level 0 or 1.
+    private static void Apply(List<TextLines.Glyph> glyphs, List<(int Glyph, BidiClass Class)> items, bool rightToLeft)
     {
-        if (items.TrueForAll(item => item.Class is not (BidiClass.R or BidiClass.AL or BidiClass.AN))) return;
+        var paragraph = rightToLeft ? BidiClass.R : BidiClass.L;
+        if (!rightToLeft && items.TrueForAll(item => item.Class is not (BidiClass.R or BidiClass.AL or BidiClass.AN))) return;
         var classes = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(items);
         // W2 and W3: a number after an Arabic letter is an Arabic number.
-        var strong = BidiClass.L;
+        var strong = paragraph;
         for (var i = 0; i < classes.Length; i++)
         {
             ref var type = ref classes[i].Class;
@@ -139,28 +149,31 @@ internal static class Bidi
             i = end - 1;
         }
         // W7: a European number after left-to-right text is part of it.
-        strong = BidiClass.L;
+        strong = paragraph;
         foreach (ref var item in classes)
         {
             if (item.Class is BidiClass.L or BidiClass.R) strong = item.Class;
             else if (item.Class == BidiClass.EN && strong == BidiClass.L) item.Class = BidiClass.L;
         }
-        Brackets(glyphs, classes);
+        Brackets(glyphs, classes, paragraph);
         // N1 and N2: neutrals between two pieces of right-to-left text (numbers count as such) join them.
-        var previous = BidiClass.L;
+        var previous = paragraph;
         for (var i = 0; i < classes.Length;)
         {
             if (Direction(classes[i].Class) is var own and not BidiClass.ON) { previous = own; i++; continue; }
             var end = i;
             while (end < classes.Length && Direction(classes[end].Class) == BidiClass.ON) end++;
-            var following = end < classes.Length ? Direction(classes[end].Class) : BidiClass.L;
+            var following = end < classes.Length ? Direction(classes[end].Class) : paragraph;
             for (var k = i; k < end; k++)
-                if (classes[k].Class != BidiClass.S) classes[k].Class = previous == following ? following : BidiClass.L;
+                if (classes[k].Class != BidiClass.S) classes[k].Class = previous == following ? following : paragraph;
             i = end;
         }
         for (var i = 0; i < classes.Length; i++)
         {
-            byte level = classes[i].Class switch { BidiClass.R => 1, BidiClass.EN or BidiClass.AN => 2, _ => 0 };
+            byte level = classes[i].Class switch
+            {
+                BidiClass.R => 1, BidiClass.EN or BidiClass.AN => 2, BidiClass.L when rightToLeft => 2, _ => (byte)(rightToLeft ? 1 : 0)
+            };
             if (level == 0) continue;
             // L1: white space before a tab keeps the paragraph's direction.
             var glyph = glyphs[classes[i].Glyph];
@@ -168,12 +181,17 @@ internal static class Bidi
             {
                 var next = i + 1;
                 while (next < classes.Length && glyphs[classes[next].Glyph] is { Kind: TextLines.GlyphKind.Text, Scalar: 32 }) next++;
-                if (next < classes.Length && classes[next].Class == BidiClass.S) { i = next; continue; }
+                if (next < classes.Length && classes[next].Class == BidiClass.S)
+                {
+                    if (rightToLeft) for (var k = i; k <= next; k++) glyphs[classes[k].Glyph] = glyphs[classes[k].Glyph].AtLevel(1);
+                    i = next;
+                    continue;
+                }
                 for (var k = i; k < next; k++) glyphs[classes[k].Glyph] = glyphs[classes[k].Glyph].AtLevel(level);
                 i = next - 1;
                 continue;
             }
-            Check(glyph, level);
+            Check(glyph, level, rightToLeft);
             glyphs[classes[i].Glyph] = glyph.AtLevel(level);
         }
     }
@@ -186,9 +204,9 @@ internal static class Bidi
         _ => BidiClass.ON,
     };
 
-    // N0: a bracket pair takes the paragraph's direction when it holds any left-to-right text; when it holds only
-    // right-to-left text it takes that direction if right-to-left text also comes before it.
-    private static void Brackets(List<TextLines.Glyph> glyphs, Span<(int Glyph, BidiClass Class)> classes)
+    // N0: a bracket pair takes the paragraph's direction when it holds any text of it; when it holds only text of
+    // the other direction it takes that one if such text also comes before it.
+    private static void Brackets(List<TextLines.Glyph> glyphs, Span<(int Glyph, BidiClass Class)> classes, BidiClass paragraph)
     {
         Span<(int At, char Closing)> open = stackalloc (int, char)[MaxOpenBrackets];
         var depth = 0;
@@ -219,14 +237,14 @@ internal static class Bidi
         foreach (var (first, last) in pairs)
         {
             var found = BidiClass.ON;
-            for (var k = first + 1; k < last && found != BidiClass.L; k++)
+            for (var k = first + 1; k < last && found != paragraph; k++)
                 if (Direction(classes[k].Class) is var direction and not BidiClass.ON) found = direction;
             if (found == BidiClass.ON) continue;
-            if (found == BidiClass.R)
+            if (found != paragraph)
             {
                 var before = first - 1;
                 while (before >= 0 && Direction(classes[before].Class) == BidiClass.ON) before--;
-                if (before < 0 || Direction(classes[before].Class) == BidiClass.L) found = BidiClass.L;
+                if (before < 0 || Direction(classes[before].Class) == paragraph) found = paragraph;
             }
             classes[first] = (classes[first].Glyph, found);
             classes[last] = (classes[last].Glyph, found);
@@ -234,13 +252,15 @@ internal static class Bidi
     }
 
     // What right-to-left text cannot be drawn with yet.
-    private static void Check(in TextLines.Glyph glyph, byte level)
+    private static void Check(in TextLines.Glyph glyph, byte level, bool rightToLeft)
     {
+        // An image stands in a right-to-left line like a letter, and left-to-right words are drawn as anywhere.
+        if (rightToLeft && (level == 2 || glyph.Kind != TextLines.GlyphKind.Text)) return;
         if (glyph.Kind != TextLines.GlyphKind.Text) throw new FactsPdfException("FPDF1305",
             "An inline image or inline-block between right-to-left words is not supported.", glyph.SourceOffset);
         if (glyph.Style.LetterSpacing != 0) throw Refused(glyph, "is right-to-left text with letter-spacing, which FactsPDF does not implement");
         if (glyph.Style.Emphasis?.Mark is not null) throw Refused(glyph, "is right-to-left text with text-emphasis, which FactsPDF does not implement");
-        if (glyph.Font?.Layout is null) throw Refused(glyph, "is right-to-left text and its font has no OpenType layout tables, which its shaping needs");
+        if (glyph.Font?.Layout is null && IsRightToLeft(glyph.Scalar)) throw Refused(glyph, "is right-to-left text and its font has no OpenType layout tables, which its shaping needs");
         if (level != 1 || Mirror(glyph.Scalar) != glyph.Scalar) return;
         // A mirrored character outside the table above: refused rather than drawn facing the wrong way.
         if (CharUnicodeInfo.GetUnicodeCategory(glyph.Scalar) switch

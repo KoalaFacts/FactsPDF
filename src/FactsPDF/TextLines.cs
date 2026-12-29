@@ -346,7 +346,7 @@ internal static class TextLines
             {
                 var start = i++;
                 var first = glyphs[start];
-                if (first.Scalar is not (WordBreakOpportunity or ZeroWidthNonJoiner))
+                if (first.Kind == GlyphKind.Text && first.Scalar is not (WordBreakOpportunity or ZeroWidthNonJoiner))
                     while (i < glyphs.Count && SharesRun(first, glyphs[i], structure)) i++;
                 runs.Add((start, i, first.Level));
             }
@@ -364,14 +364,55 @@ internal static class TextLines
                 a = b;
             }
             for (var r = runs.Count - 1; r >= 0; r--)
-                for (var g = runs[r].Start; g < runs[r].End; g++) ordered.Add(glyphs[g]);
+                for (var g = runs[r].Start; g < runs[r].End; g++)
+                    // Turned around, two runs that alike glyphs would join stay two.
+                    ordered.Add(g == runs[r].Start && r + 1 < runs.Count && runs[r + 1].Level == runs[r].Level && !glyphs[g].IsAtom
+                        ? glyphs[g] with { Shaping = (byte)(glyphs[g].Shaping | Glyph.ScriptMark) } : glyphs[g]);
         }
-        return line with { Glyphs = ordered };
+        return line with { Glyphs = ordered, Atoms = VisualAtoms(line.Atoms, glyphs, ordered) };
+    }
+
+    // The line's inline images in painting order: the painter takes the next one at each image's glyph. Glyphs
+    // have no identity, so the order is replayed on their source positions, which are the images' own.
+    private static List<InlineAtom>? VisualAtoms(List<InlineAtom>? atoms, List<Glyph> glyphs, List<Glyph> ordered)
+    {
+        if (atoms is not { Count: > 1 }) return atoms;
+        var places = new Dictionary<int, Queue<InlineAtom>>(atoms.Count);
+        var next = 0;
+        foreach (var glyph in glyphs)
+        {
+            if (!glyph.IsAtom) continue;
+            if (!places.TryGetValue(glyph.SourceOffset, out var queue)) places[glyph.SourceOffset] = queue = new();
+            queue.Enqueue(atoms[next++]);
+        }
+        var visual = new List<InlineAtom>(atoms.Count);
+        foreach (var glyph in ordered) if (glyph.IsAtom) visual.Add(places[glyph.SourceOffset].Dequeue());
+        return visual;
     }
 
     [ThreadStatic] private static List<(int Fragment, double Left, int ImageIndex)>? OpenFragments;
 
     internal const int ZeroWidthNonJoiner = 0x200C;
+
+    /// <summary>
+    /// Where a line starts, from the left edge of its paragraph's content box: its text-indent and alignment. The
+    /// indent of a right-to-left paragraph lies on the right.
+    /// </summary>
+    internal static double LineStart(in Line line, Paragraph paragraph, double contentWidth)
+    {
+        var room = contentWidth - line.FirstLineIndent - line.Width;
+        var alignment = line.AlignmentOverride ?? paragraph.Style.Alignment;
+        if (!paragraph.Style.RightToLeft)
+            return line.FirstLineIndent + alignment switch
+            {
+                TextAlignment.Center => Math.Max(0, room) / 2,
+                TextAlignment.Right => Math.Max(0, room),
+                _ => 0
+            };
+        if (room < -0.01) throw new FactsPdfException("FPDF1201",
+            "A line of right-to-left text wider than its block overflows to the left, which is not supported.", paragraph.SourceOffset);
+        return alignment switch { TextAlignment.Left => 0, TextAlignment.Center => Math.Max(0, room) / 2, _ => Math.Max(0, room) };
+    }
 
     // The PDF writer shapes each run's text on its own (TextShaping.ShapeRun), so the run must shape alone exactly as
     // it did in the paragraph: the same glyphs, ligatures and kerning between its glyphs (the last glyph's kerning
@@ -690,7 +731,7 @@ internal static class TextLines
             chunker = default;
             lineStartSafe = true;
             reader = new GlyphReader(paragraph, options, resolved, containingWidth, cancellation);
-            hasRightToLeft = false;
+            hasRightToLeft = paragraph.Style.RightToLeft;
             for (var r = 0; r < paragraph.Runs.Count && !hasRightToLeft; r++) hasRightToLeft = Bidi.MayHoldRightToLeft(paragraph.Runs[r].Text);
             var style = paragraph.Style;
             analyzer.Reset(style.LineBreak,
@@ -726,7 +767,7 @@ internal static class TextLines
             if (hasRightToLeft)
             {
                 if (!readerDone) return;
-                Bidi.ResolveLevels(all, cancellation);
+                Bidi.ResolveLevels(all, cancellation, paragraph.Style.RightToLeft);
             }
             chunker.Advance(all, readerDone);
         }

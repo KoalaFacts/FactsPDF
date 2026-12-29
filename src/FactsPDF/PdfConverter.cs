@@ -90,6 +90,12 @@ internal static class PdfConverter
                     ? "An img or svg has no alt text, so its Figure has no description (use alt=\"\" for decoration); the PDF is not PDF/UA."
                     : $"{structure.FiguresWithoutAlt} img or svg elements have no alt text, so their Figures have no description (use alt=\"\" for decoration); the PDF is not PDF/UA.", -1);
         }
+        if (document.RootStyle is { RightToLeft: true })
+        {
+            options = options with { RightToLeft = true };
+            if (document.PageRules?.HasMarginBoxes == true)
+                throw new FactsPdfException("FPDF1201", "@page margin boxes on a page with a right-to-left root element are not supported; set the direction on the body.");
+        }
         // CSS @page sets the page geometry and margin boxes before any layout reads them.
         if (document.PageRules is { } pageRules)
         {
@@ -120,6 +126,9 @@ internal static class PdfConverter
         // page scaled down. Chrome lays the document out again on a page as much wider as the overflow (at
         // most 1.5 times), and prints that page at the original size.
         var overflow = TextLayout.OverflowRight(pages);
+        // A right-to-left root scales by what spills to the left instead, which is not modelled.
+        if (options.RightToLeft && (Overflows() || TextLayout.OverflowLeft(pages) < options.MarginLeft - 0.01))
+            throw new FactsPdfException("FPDF1201", "Content wider than the page with a right-to-left root element is not supported; set the direction on the body.");
         if (Overflows())
         {
             // Chrome shrinks against its print area, which is in whole CSS pixels: 698px instead of 697.71px on A4
@@ -167,7 +176,8 @@ internal static class PdfConverter
         {
             var sheet = BoxStyle.Initial with { BackgroundColor = canvas };
             foreach (var page in pages)
-                page.InsertBackdrop(new PaintedBox(options.MarginLeft, options.MarginTop, CanvasSpan(options.ContentWidth, options.AreaRounding.Width),
+                page.InsertBackdrop(new PaintedBox(options.MarginLeft + (options.RightToLeft
+                        ? options.ContentWidth - CanvasSpan(options.ContentWidth, options.AreaRounding.Width) : 0), options.MarginTop, CanvasSpan(options.ContentWidth, options.AreaRounding.Width),
                     CanvasSpan(options.ContentHeight, options.AreaRounding.Height), sheet, canvas, int.MinValue));
         }
         if (options.PageBackground is { IsInvisible: false } pageInk)

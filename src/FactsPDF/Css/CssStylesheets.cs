@@ -78,6 +78,14 @@ internal sealed class CssStylesheets
 
     /// <summary>The value of the text-align declaration that won the cascade for the element the
     /// last <see cref="Compute"/> call computed, or null when none applied to it.</summary>
+    /// <summary>The offset of a declaration that won on the last computed element with an inline-start or
+    /// inline-end side, which the compiler took as left or right; -1 without one.</summary>
+    internal int LastLeftToRightSide()
+    {
+        foreach (var winner in winners)
+            if (winner is { Declaration.LeftToRightSide: true } side) return side.Declaration.Offset;
+        return -1;
+    }
     internal string? LastTextAlign => winners[(int)CssProperty.TextAlign]?.Declaration.Value;
     // Boxes computed earlier in this conversion, keyed by everything their box declarations read
     // (see Compute). Bounded so a page of distinct styles keeps no more than a small table.
@@ -3134,7 +3142,7 @@ internal sealed class CssStylesheets
                 or CssProperty.WordSpacing or CssProperty.Hyphens or CssProperty.Visibility
                 or CssProperty.FontKerning or CssProperty.TextRendering
                 // The inherited table properties change nothing on inline text; they only pass on.
-                or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells:
+                or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells or CssProperty.Direction:
                 return false;
             case CssProperty.TextAlign or CssProperty.TextAlignLast or CssProperty.TextIndent or CssProperty.WhiteSpaceCollapse
                 or CssProperty.TextWrapMode or CssProperty.TabSize or CssProperty.LineBreak or CssProperty.OverflowWrap or CssProperty.WordBreak or CssProperty.Orphans or CssProperty.Widows

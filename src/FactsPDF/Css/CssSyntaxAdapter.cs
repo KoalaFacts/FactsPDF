@@ -668,11 +668,23 @@ internal static class CssSyntaxAdapter
                     var sourceOffset = offset < 0 ? node.Span.Start : offset;
                     var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(sourceOffset);
                     if (value == "revert-layer") budget.UsesRevertLayer = true;
-                    output.Add(CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
+                    // An inline-start or inline-end side is lowered to left or right, which holds in left-to-right text only.
+                    output.Add(name.Contains("inline", StringComparison.Ordinal) && !name.StartsWith("contain", StringComparison.Ordinal)
+                            && (terms.Count > 1 || name.Contains("inline-start", StringComparison.Ordinal) || name.Contains("inline-end", StringComparison.Ordinal))
+                            || target is CssProperty.Float or CssProperty.Clear && value is "inline-start" or "inline-end"
+                        ? CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset, CssDeclaration.LeftToRight.Mark)
+                        : CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
                 }
                 // The inherited table properties. border-spacing takes one or two non-negative lengths,
                 // kept normalised and resolved per element (em and rem need its font sizes); caption-side
                 // takes top or bottom (Chrome's two values) and empty-cells show or hide.
+                if (name == "direction")
+                {
+                    if (terms.Count != 1 || terms[0] is not ("ltr" or "rtl") && !Wide(terms[0]))
+                        throw new FactsPdfException("FPDF1202", "direction supports ltr and rtl.", node.Span.Start);
+                    Emit(property, terms[0], node.Span.Start);
+                    continue;
+                }
                 if (name is "border-spacing" or "caption-side" or "empty-cells")
                 {
                     if (valueTokens.Length == 1 && Wide(terms[0]))
@@ -1652,7 +1664,6 @@ internal static class CssSyntaxAdapter
         // left-to-right horizontal text (characters that need bidi fail FPDF1305), never
         // reorders, rotates or combines glyphs, so ltr, normal, horizontal-tb, mixed and none
         // ask for exactly that; rtl, isolate, vertical-rl and the rest still fail FPDF1202.
-        "direction" => "ltr",
         "unicode-bidi" => "normal",
         "writing-mode" => "horizontal-tb",
         "text-orientation" => "mixed",
@@ -2711,7 +2722,7 @@ internal static class CssSyntaxAdapter
         "line-height" => CssProperty.LineHeight, "text-align" => CssProperty.TextAlign,
         "text-align-last" => CssProperty.TextAlignLast, "text-justify" => CssProperty.TextJustify, "text-shadow" => CssProperty.TextShadow, "clip-path" => CssProperty.ClipPath,
         "border-collapse" => CssProperty.BorderCollapse,
-        "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "empty-cells" => CssProperty.EmptyCells,
+        "border-spacing" => CssProperty.BorderSpacing, "caption-side" => CssProperty.CaptionSide, "direction" => CssProperty.Direction, "empty-cells" => CssProperty.EmptyCells,
         "orphans" => CssProperty.Orphans, "widows" => CssProperty.Widows,
         "vertical-align" => CssProperty.VerticalAlign,
         "white-space" => CssProperty.WhiteSpaceCollapse, "white-space-collapse" => CssProperty.WhiteSpaceCollapse,
