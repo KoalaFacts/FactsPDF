@@ -28798,7 +28798,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/tables/table-height-algorithm-008.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/table-height-algorithm-008a.xht": {
       "outcome": "refused",

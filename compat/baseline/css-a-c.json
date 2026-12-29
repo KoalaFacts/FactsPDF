@@ -6340,133 +6340,80 @@
       "outcome": "same"
     },
     "css.background-image/block__bg-image__none": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/block__bg-image__url-sample.png": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "css.background-image/block__bg-image__url-sample.png-url-sample.png": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "background-image supports only none and one linear-gradient()."
+      "message": "background-image supports only none, one url() and one linear-gradient()."
     },
     "css.background-image/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'background-image: url(\"sample.png\")' after var() substitution: url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "css.background-image/flex-item__bg-image": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "css.background-image/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/grid-item__bg-image": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "css.background-image/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/inherited__bg-image": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "css.background-image/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/inline__bg-image": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "css.background-image/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/list-item__bg-image": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "css.background-image/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/overridden__bg-image": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-image/overridden__generic": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "code": "FPDF1201",
+      "message": "background-image:inherit of an image is not supported; declare the image on the element."
     },
     "css.background-image/page-break__bg-image": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "code": "FPDF1302",
+      "message": "A background image on a box that spans pages or lines is not supported; keep the box in one piece (break-inside:avoid)."
     },
     "css.background-image/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "differs",
+      "blocked": "FPDF1302"
     },
     "css.background-image/page__bg-image": {
       "outcome": "refused",
@@ -6481,25 +6428,18 @@
     },
     "css.background-image/replaced__bg-image": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "code": "FPDF1201",
+      "message": "A background image is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements."
     },
     "css.background-image/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "differs",
+      "blocked": "FPDF1201"
     },
     "css.background-image/table-cell__bg-image": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "css.background-image/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient().",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background-origin/block__generic__inherit": {
       "outcome": "refused",
@@ -8402,7 +8342,7 @@
     "css.background/block__bg-layer-final-bg-layer__url-sample.png-url-sample.png": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "message": "Only one background layer is supported."
     },
     "css.background/block__generic__inherit": {
       "outcome": "same"

@@ -10433,7 +10433,7 @@
       "outcome": "same"
     },
     "css.letter-spacing/inline__length-percentage__2in": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.letter-spacing/inline__length-percentage__2lh": {
       "outcome": "same"
