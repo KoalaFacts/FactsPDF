@@ -124,6 +124,7 @@ internal static class UnicodePdfSerializer
             return;
         }
         var shaped = TextShaping.ShapeRun(run.Font!, run.Style, run.Text);
+        if (Bidi.IsRightToLeft(run.Text)) { AppendRightToLeft(content, run, use, shaped); return; }
         var spacing = run.Style.WordSpacing != 0 ? -run.Style.WordSpacing * 1000 / run.Style.FontSize : 0;
         var adjusted = false;
         for (var k = 0; k < shaped.Count - 1 && !adjusted; k++)
@@ -146,6 +147,30 @@ internal static class UnicodePdfSerializer
         }
         content.Append(adjusted ? ">] TJ ET\n" : "> Tj ET\n");
     }
+
+    // Shows a right-to-left run from the left, so its last cluster comes first. Each glyph's kerning and word
+    // spacing still follow that glyph's own advance.
+    private static void AppendRightToLeft(StringBuilder content, PlacedText run, FontUse use, List<TextLines.Glyph> shaped)
+    {
+        var spacing = run.Style.WordSpacing != 0 ? -run.Style.WordSpacing * 1000 / run.Style.FontSize : 0;
+        content.Append("[<");
+        var end = run.Text.Length;
+        for (var k = shaped.Count - 1; k >= 0; k--)
+        {
+            var offset = end;
+            var tail = false;
+            for (; shaped[k].LigatureTail; k--) { offset -= shaped[k].Scalar > 0xFFFF ? 2 : 1; tail = true; }
+            var glyph = shaped[k];
+            offset -= glyph.Scalar > 0xFFFF ? 2 : 1;
+            content.AppendHex(!tail && glyph.GlyphId == use.Font.GlyphFor(glyph.Scalar)
+                ? use.Codes[glyph.Scalar] : use.ClusterCode(glyph.GlyphId, run.Text.AsSpan(offset, end - offset)), 4);
+            var adjustment = -glyph.Kern1000 + (glyph.Scalar == 32 ? spacing : 0);
+            if (adjustment != 0 && k > 0) content.Append("> ").AppendInvariant(adjustment, Number).Append(" <");
+            end = offset;
+        }
+        content.Append(">] TJ ET\n");
+    }
+
     private static void AppendEmphasis(StringBuilder content, PlacedText run, FontUse? use, ref PdfAlphaStates alpha)
     {
         if (use is null || run.Font is null || run.Style.Emphasis?.Mark is not { Length: > 0 } markText) return;

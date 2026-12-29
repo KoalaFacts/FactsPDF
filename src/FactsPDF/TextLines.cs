@@ -22,11 +22,15 @@ internal static class TextLines
     // LigatureTail, a character joined into the ligature glyph before it) and Kern1000 with the kerning
     // Chrome adds after it (HarfBuzz puts a pair's adjustment on the first glyph's advance). ShapeBreak
     // marks a glyph inserted after shaping (a soft hyphen's hyphen, an ellipsis), shaped on its own. The
-    // kerning is a float and the two marks share a byte, so a glyph stays 40 bytes.
+    // kerning is a float and the two marks share a byte with the bidi level, so a glyph stays 40 bytes.
     internal readonly record struct Glyph(int Scalar, TextStyle Style, PdfFont? Font, double Width1000, int SourceOffset = -1,
         GlyphKind Kind = GlyphKind.Text, ushort GlyphId = 0, float Kern1000 = 0, byte Shaping = 0)
     {
-        internal const byte TailMark = 1, BreakMark = 2;
+        internal const byte TailMark = 1, BreakMark = 2, LevelMask = 12;
+        private const int LevelShift = 2;
+        /// <summary>The bidi embedding level (Bidi.ResolveLevels): odd for right-to-left text.</summary>
+        internal byte Level => (byte)((Shaping & LevelMask) >> LevelShift);
+        internal Glyph AtLevel(byte level) => this with { Shaping = (byte)(Shaping & ~LevelMask | level << LevelShift) };
         internal bool LigatureTail => (Shaping & TailMark) != 0;
         internal bool ShapeBreak => (Shaping & BreakMark) != 0;
         internal bool IsAtom => Kind == GlyphKind.Atom;
@@ -114,6 +118,7 @@ internal static class TextLines
         // Tagged PDF: a run ends where the structural owner of its glyphs changes, so every run belongs to
         // one structure element. Without a structure runs coalesce by style and font alone.
         var structure = DocumentStructure.Active;
+        line = VisualOrder(line, structure);
         var atom = 0;
         var nextFragment = 0;
         // The boxes open at this point, innermost last: the fragment, where its box began and where its
@@ -240,14 +245,7 @@ internal static class TextLines
             {
                 utf16Length = 1; width = first.Width; end = start + 1;
             }
-            while (first.Scalar != 9 && end < line.Glyphs.Count && line.Glyphs[end].Kind == GlyphKind.Text && TextStyle.PaintsAlike(line.Glyphs[end].Style, first.Style)
-                && ReferenceEquals(line.Glyphs[end].Font, first.Font) && line.Glyphs[end].Scalar != 9
-                && line.Glyphs[end].Scalar != WordBreakOpportunity && line.Glyphs[end].Scalar != ZeroWidthNonJoiner
-                // A glyph inserted after shaping (a soft hyphen's hyphen, an ellipsis) starts a run of its own, so no
-                // kerning or ligature forms across it; a font without layout tables needs no boundary (same bytes as
-                // before shaping existed), and the run's own first glyph may start one.
-                && (end == start || !line.Glyphs[end].ShapeBreak || first.Font?.Layout is null)
-                && (structure is null || structure.HolderAt(line.Glyphs[end].SourceOffset) == structure.HolderAt(first.SourceOffset)))
+            while (first.Scalar != 9 && end < line.Glyphs.Count && (end == start || SharesRun(first, line.Glyphs[end], structure)))
             {
                 if ((end & 255) == 0) cancellation.ThrowIfCancellationRequested();
                 var glyph = line.Glyphs[end++];
@@ -268,6 +266,8 @@ internal static class TextLines
             // Only default-ignorable characters: nothing to paint, just their (zero) advance.
             if (text.Length == 0) { x += width; start = end; continue; }
             if (first.Scalar != 9 && first.Font?.Layout is not null) CheckShapedRun(line.Glyphs, start, end, text, first, sourceOffset);
+            // A run shows its direction by its letters; one without any is written as it is painted, from the left.
+            if ((first.Level & 1) != 0 && !Bidi.IsRightToLeft(text)) text = Bidi.Visual(text);
             // Page furniture is appended after layout, when no structure is active, and is an artifact all the same.
             var runBaseline = baseline + shift;
             var owner = kind == RunKind.Artifact ? RunOwner.Artifact : structure is null ? RunOwner.Unowned : kind switch
@@ -304,6 +304,69 @@ internal static class TextLines
         while (open is { Count: > 0 }) Close(true, x);
     }
 
+    // Whether a glyph continues the run `first` begins: one style, font, direction and structure element.
+    private static bool SharesRun(in Glyph first, in Glyph glyph, DocumentStructure? structure) =>
+        glyph.Kind == GlyphKind.Text && TextStyle.PaintsAlike(glyph.Style, first.Style)
+        && ReferenceEquals(glyph.Font, first.Font) && glyph.Level == first.Level && glyph.Scalar != 9
+        && glyph.Scalar != WordBreakOpportunity && glyph.Scalar != ZeroWidthNonJoiner
+        // A glyph inserted after shaping (a soft hyphen's hyphen, an ellipsis) starts a run of its own, so no
+        // kerning or ligature forms across it; a font without layout tables needs no boundary (same bytes as
+        // before shaping existed), and the run's own first glyph may start one.
+        && (!glyph.ShapeBreak || first.Font?.Layout is null)
+        && (structure is null || structure.HolderAt(glyph.SourceOffset) == structure.HolderAt(first.SourceOffset));
+
+    /// <summary>
+    /// The line with its runs in painting order (rule L2 of UAX #9 for a left-to-right paragraph): each stretch of
+    /// right-to-left text and the numbers in it turns around run by run. The glyphs of a run stay in reading order,
+    /// which is how its text is shaped; the PDF writer shows a right-to-left run from its last glyph.
+    /// </summary>
+    private static Line VisualOrder(Line line, DocumentStructure? structure)
+    {
+        var source = line.Glyphs;
+        var from = 0;
+        while (from < source.Count && (source[from].IsBoxEdge || source[from].Level == 0)) from++;
+        if (from == source.Count) return line;
+        var glyphs = new List<Glyph>(source);
+        // L1: white space that ends the line keeps the paragraph's direction.
+        for (var i = glyphs.Count - 1; i >= from; i--)
+        {
+            if (glyphs[i].IsBoxEdge) continue;
+            if (glyphs[i].Kind != GlyphKind.Text || glyphs[i].Scalar != 32 && !IsInvisible(glyphs[i].Scalar)) break;
+            glyphs[i] = glyphs[i].AtLevel(0);
+        }
+        var runs = new List<(int Start, int End, byte Level)>();
+        var ordered = new List<Glyph>(glyphs.Count);
+        for (var i = 0; i < glyphs.Count;)
+        {
+            if (glyphs[i].IsBoxEdge || glyphs[i].Level == 0) { ordered.Add(glyphs[i++]); continue; }
+            runs.Clear();
+            while (i < glyphs.Count && !glyphs[i].IsBoxEdge && glyphs[i].Level > 0)
+            {
+                var start = i++;
+                var first = glyphs[start];
+                if (first.Scalar is not (WordBreakOpportunity or ZeroWidthNonJoiner))
+                    while (i < glyphs.Count && SharesRun(first, glyphs[i], structure)) i++;
+                runs.Add((start, i, first.Level));
+            }
+            var next = i;
+            while (next < glyphs.Count && glyphs[next].IsBoxEdge) next++;
+            if (next > i && next < glyphs.Count && glyphs[next].Level > 0) throw new FactsPdfException("FPDF1305",
+                "An inline element with a background, border, padding or margin that starts or ends between right-to-left words is not supported.", glyphs[next].SourceOffset);
+            // Numbers read left to right, so their runs turn around twice.
+            for (var a = 0; a < runs.Count; a++)
+            {
+                if (runs[a].Level != 2) continue;
+                var b = a;
+                while (b < runs.Count && runs[b].Level == 2) b++;
+                runs.Reverse(a, b - a);
+                a = b;
+            }
+            for (var r = runs.Count - 1; r >= 0; r--)
+                for (var g = runs[r].Start; g < runs[r].End; g++) ordered.Add(glyphs[g]);
+        }
+        return line with { Glyphs = ordered };
+    }
+
     [ThreadStatic] private static List<(int Fragment, double Left, int ImageIndex)>? OpenFragments;
 
     internal const int ZeroWidthNonJoiner = 0x200C;
@@ -315,7 +378,11 @@ internal static class TextLines
     // colours or links: Chrome draws the joined glyph in the first element's style, which a run cannot express.
     private static void CheckShapedRun(List<Glyph> glyphs, int start, int end, string text, Glyph first, int sourceOffset)
     {
-        var alone = TextShaping.ShapeRun(first.Font!, first.Style, text);
+        // A right-to-left run without letters is written in painting order (Bidi.Visual), so it is compared from its end.
+        var rightToLeft = (first.Level & 1) != 0;
+        var reversed = rightToLeft && !Bidi.IsRightToLeft(text);
+        var alone = TextShaping.ShapeRun(first.Font!, first.Style, reversed ? Bidi.Visual(text) : text);
+        if (reversed) alone.Reverse();
         var k = 0;
         var previous = -1;
         var matches = true;
@@ -337,6 +404,13 @@ internal static class TextLines
             matches = !(glyphs[i].Kind == GlyphKind.Text && glyphs[i].LigatureTail);
             break;
         }
+        // The kerning after a right-to-left run's last glyph lies inside the run, not after it, and painting order
+        // pairs each glyph with its other neighbour, so neither may kern.
+        if (rightToLeft)
+        {
+            matches &= previous < 0 || glyphs[previous].Kern1000 == 0;
+            if (reversed) foreach (var glyph in alone) matches &= glyph.Kern1000 == 0;
+        }
         if (matches) return;
         throw new FactsPdfException("FPDF1305",
             $"Chrome shapes \"{text}\" together with the text next to it across an element boundary that paints differently (a ligature such as \"fi\" whose letters have different styles or links, or kerning that differs alone); FactsPDF cannot draw that glyph in two styles. Put U+200C ZERO WIDTH NON-JOINER (&zwnj;) between the letters, or give both sides the same style.",
@@ -352,6 +426,8 @@ internal static class TextLines
     {
         var glyphs = line.Glyphs;
         if (glyphs.Count == 0) return line;
+        foreach (var glyph in glyphs)
+            if (!glyph.IsBoxEdge && glyph.Level > 0) throw new FactsPdfException("FPDF1305", "text-overflow:ellipsis on a line with right-to-left text is not supported.", sourceOffset);
         var style = glyphs[^1].Style;
         Glyph[] ellipsis;
         // Chrome shapes the ellipsis on its own, after the text it ends.
@@ -505,6 +581,8 @@ internal static class TextLines
         // Kerning and ligatures (TextShaping), and whether the current line began at a safe break (one that
         // split no kerned pair or ligature), which decides whether Chrome may move an overflowing break back.
         private ShapingChunker chunker;
+        // The paragraph has right-to-left letters: the order of its text depends on all of it, so it is read whole.
+        private bool hasRightToLeft;
         private bool lineStartSafe;
 
         private Line Current { get; set; }
@@ -610,6 +688,8 @@ internal static class TextLines
             chunker = default;
             lineStartSafe = true;
             reader = new GlyphReader(paragraph, options, resolved, containingWidth, cancellation);
+            hasRightToLeft = false;
+            foreach (var run in paragraph.Runs) hasRightToLeft |= Bidi.MayHoldRightToLeft(run.Text);
             var style = paragraph.Style;
             analyzer.Reset(style.LineBreak,
                 style.KeepAll ? WordBreakMode.KeepAll : style.BreakAll ? WordBreakMode.BreakAll : WordBreakMode.Normal);
@@ -641,6 +721,11 @@ internal static class TextLines
                 else readerDone = true;
             }
             analyzer.Append(chunk[..added], styles[..added], readerDone, cancellation);
+            if (hasRightToLeft)
+            {
+                if (!readerDone) return;
+                Bidi.ResolveLevels(all, cancellation);
+            }
             chunker.Advance(all, readerDone);
         }
 
@@ -860,6 +945,7 @@ internal static class TextLines
             var hyphenAt = soft && end > start ? PrevText(end) : -1;
             if (hyphenAt >= start && all[hyphenAt].Scalar == 0xAD)
             {
+                if (all[hyphenAt].Level > 0) throw new FactsPdfException("FPDF1305", "Hyphenating right-to-left text is not supported.", all[hyphenAt].SourceOffset);
                 var hyphen = HyphenGlyph(all[hyphenAt]);
                 current.Insert(hyphenAt - start + 1, hyphen);
                 width += hyphen.Width;
@@ -1527,6 +1613,7 @@ internal static class TextLines
     {
         var glyphs = new List<Glyph>(text.Length);
         foreach (var rune in text.EnumerateRunes()) glyphs.Add(Resolve(rune.Value, style, sourceOffset, options, resolved));
+        if (Bidi.MayHoldRightToLeft(text)) Bidi.ResolveLevels(glyphs, default);
         // Chrome kerns and ligates a control's text like any other.
         ShapingChunker.ShapeRange(glyphs, 0, glyphs.Count);
         return glyphs;
@@ -1847,6 +1934,8 @@ internal static class TextLines
             or >= 0x2e80 and <= 0x2fdf or >= 0x2ff0 and <= 0x2fff
             or >= 0x3000 and <= 0x33ff or >= 0x3400 and <= 0x9fff or >= 0xa000 and <= 0xa4cf or >= 0xac00 and <= 0xd7a3
             or >= 0xf900 and <= 0xfaff or >= 0xfe30 and <= 0xfe6f or >= 0xff00 and <= 0xffef
+            or >= 0x05d0 and <= 0x05ea or >= 0x05f0 and <= 0x05f4 or 0x05be or 0x05c0 or 0x05c3
+            or >= 0x0606 and <= 0x06ff or >= 0xfb50 and <= 0xfdff or >= 0xfe70 and <= 0xfefc
             or >= 0x1b000 and <= 0x1b2ff or >= 0x1f200 and <= 0x1f2ff or >= 0x20000 and <= 0x3347f;
         if (!simpleRange || category is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
             or UnicodeCategory.EnclosingMark or UnicodeCategory.Format or UnicodeCategory.Control

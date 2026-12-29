@@ -1,14 +1,14 @@
 namespace FactsPDF;
 
 /// <summary>The Unicode scripts FactsPDF's simple text subset holds, as OpenType shaping selects lookups by them.</summary>
-internal enum ShapingScript : byte { Common, Latin, Greek, Cyrillic, Han, Kana, Hangul, Bopomofo, Yi }
+internal enum ShapingScript : byte { Common, Latin, Greek, Cyrillic, Han, Kana, Hangul, Bopomofo, Yi, Arabic, Hebrew }
 
 internal static class ShapingScripts
 {
-    internal const int Count = 9;
+    internal const int Count = 11;
     private static readonly uint[] Tags =
     [
-        Tag("DFLT"), Tag("latn"), Tag("grek"), Tag("cyrl"), Tag("hani"), Tag("kana"), Tag("hang"), Tag("bopo"), Tag("yi  "),
+        Tag("DFLT"), Tag("latn"), Tag("grek"), Tag("cyrl"), Tag("hani"), Tag("kana"), Tag("hang"), Tag("bopo"), Tag("yi  "), Tag("arab"), Tag("hebr"),
     ];
 
     private static uint Tag(string tag) => (uint)(tag[0] << 24 | tag[1] << 16 | tag[2] << 8 | tag[3]);
@@ -35,6 +35,10 @@ internal static class ShapingScripts
         <= 0x484 => ShapingScript.Cyrillic,
         0x485 or 0x486 => ShapingScript.Common,
         <= 0x52F => ShapingScript.Cyrillic,
+        >= 0x590 and <= 0x5FF => ShapingScript.Hebrew,
+        // The Arabic comma, semicolon, question mark, tatweel and Arabic-Indic digits are shared with other scripts.
+        0x60C or 0x61B or 0x61F or 0x640 or >= 0x660 and <= 0x669 => ShapingScript.Common,
+        >= 0x600 and <= 0x6FF or >= 0xFB50 and <= 0xFD3D or >= 0xFD50 and <= 0xFDFF or >= 0xFE70 and <= 0xFEFC => ShapingScript.Arabic,
         >= 0x1C80 and <= 0x1C8F => ShapingScript.Cyrillic,
         >= 0x1D00 and <= 0x1D25 => ShapingScript.Latin,
         >= 0x1D26 and <= 0x1D2A => ShapingScript.Greek,
@@ -91,32 +95,32 @@ internal static class TextShaping
     {
         if (font?.Layout is not { } layout) return 0;
         var features = layout.Plan(script).Features;
-        const byte small = FontLayout.SmallCaps, allSmall = FontLayout.SmallCaps | FontLayout.CapitalsToSmallCaps,
+        const ushort small = FontLayout.SmallCaps, allSmall = FontLayout.SmallCaps | FontLayout.CapitalsToSmallCaps,
             petite = FontLayout.PetiteCaps, allPetite = FontLayout.PetiteCaps | FontLayout.CapitalsToPetiteCaps;
-        byte Pick(byte wanted) => (features & wanted) == wanted ? wanted : (byte)0;
+        ushort Pick(ushort wanted) => (features & wanted) == wanted ? wanted : (ushort)0;
         var chosen = caps switch
         {
             FontVariantCaps.SmallCaps => Pick(small),
             FontVariantCaps.AllSmallCaps => Pick(allSmall),
             FontVariantCaps.PetiteCaps => Pick(petite) is var own and not 0 ? own : Pick(small),
             FontVariantCaps.AllPetiteCaps => Pick(allPetite) is var own and not 0 ? own : Pick(allSmall),
-            _ => (byte)0,
+            _ => (ushort)0,
         };
         return (byte)(chosen >> CapsShift);
     }
 
     /// <summary>Whether the font's own capitals draw this letter as several glyphs, as ß as two small capitals S.</summary>
     internal static bool CapsSplit(PdfFont font, byte nativeCaps, ShapingScript script, int scalar) =>
-        font.Layout is { } layout && layout.Splits(layout.Plan(script), (byte)(nativeCaps << CapsShift), font.GlyphFor(scalar));
+        font.Layout is { } layout && layout.Splits(layout.Plan(script), (ushort)(nativeCaps << CapsShift), font.GlyphFor(scalar));
 
     /// <summary>
     /// The feature groups Chrome (Blink's FontFeatures) applies for a style: kerning unless font-kerning is none
     /// (auto and normal both kern in print); liga, clig and calt unless letter-spacing is not zero or
     /// text-rendering is optimizeSpeed.
     /// </summary>
-    internal static byte Features(TextStyle style)
+    internal static ushort Features(TextStyle style)
     {
-        var features = (byte)(FontLayout.Required | (style.Shaping & ~(NoKerning | OptimizeSpeed | FromLowercase)) << CapsShift);
+        var features = (ushort)(FontLayout.Required | (style.Shaping & ~(NoKerning | OptimizeSpeed | FromLowercase)) << CapsShift);
         if ((style.Shaping & NoKerning) == 0) features |= FontLayout.Kerning;
         if (style.LetterSpacing == 0 && (style.Shaping & OptimizeSpeed) == 0) features |= FontLayout.CommonLigatures | FontLayout.Contextual;
         return features;
@@ -139,7 +143,7 @@ internal static class TextShaping
 
     /// <summary>
     /// Shapes the text of one placed run (one font and style) on its own, exactly as the line wrapper shaped it,
-    /// into a reused per-thread list (one glyph per scalar; read it before the next call).
+    /// into a reused per-thread list (one glyph per scalar, in reading order; read it before the next call).
     /// </summary>
     internal static List<TextLines.Glyph> ShapeRun(PdfFont font, TextStyle style, string text)
     {
@@ -150,6 +154,8 @@ internal static class TextShaping
             var glyph = font.GlyphFor(rune.Value);
             glyphs.Add(new TextLines.Glyph(rune.Value, style, font, glyph == 0 ? 0 : font.Width1000(glyph)));
         }
+        if (Bidi.IsRightToLeft(text))
+            for (var i = 0; i < glyphs.Count; i++) glyphs[i] = glyphs[i].AtLevel(1);
         var chunker = default(ShapingChunker);
         chunker.Advance(glyphs, complete: true);
         return glyphs;
@@ -171,7 +177,7 @@ internal static class TextShaping
 
 /// <summary>
 /// Shapes a growing list of glyphs as they are read, in closed ranges: a range ends where Blink stops shaping
-/// text together (another font, size, spacing or feature set, another script, a tab, a line break, an inline
+/// text together (another font, size, spacing or feature set, another script or bidi level, a tab, a line break, an inline
 /// image, an inline box edge that takes room) or after a space no lookup of the font can see, which gives what
 /// shaping the whole text would. Default-ignorable characters and zero-width box edges are stepped over.
 /// Glyphs before <see cref="Shaped"/> are final. No allocation per glyph: one per-thread slot array is reused.
@@ -236,6 +242,12 @@ internal struct ShapingChunker
                 Flush(glyphs, i);
                 shaped = i; scriptKnown = false;
             }
+            if (hasKey && key.Level != glyph.Level)
+            {
+                // Another direction: the script carries over, and text before any letter takes the next one's.
+                Flush(glyphs, i);
+                shaped = i;
+            }
             key = glyph; hasKey = true;
             var glyphScript = ShapingScripts.Of(glyph.Scalar);
             if (glyphScript != ShapingScript.Common)
@@ -274,6 +286,9 @@ internal struct ShapingChunker
         var buffer = slots;
         if (buffer is null || buffer.Length < length) slots = buffer = new ShapeSlot[Math.Max(length, Math.Max(64, (buffer?.Length ?? 0) * 2))];
         var span = buffer.AsSpan(0, length);
+        var used = scriptKnown ? script : end < glyphs.Count && !glyphs[end].IsBoxEdge && glyphs[end].Level != glyphs[first].Level ? FollowingScript(glyphs, end) : ShapingScript.Common;
+        var plan = layout.Plan(used);
+        var rightToLeft = (glyphs[first].Level & 1) != 0;
         for (var k = 0; k < length; k++)
         {
             var glyph = glyphs[shaped + k];
@@ -283,7 +298,10 @@ internal struct ShapingChunker
             slot.Scalar = glyph.Scalar;
             if (RoleOf(glyph) == Role.Shapable)
             {
-                slot.Glyph = font.GlyphFor(glyph.Scalar);
+                slot.Glyph = font.GlyphFor(rightToLeft ? Bidi.Mirror(glyph.Scalar) : glyph.Scalar);
+                if (slot.Glyph == 0 && glyph.Font!.GlyphFor(glyph.Scalar) != 0)
+                    throw new FactsPdfException("FPDF1504", $"Font {font.PostScriptName} has no glyph for U+{Bidi.Mirror(glyph.Scalar):X4}, the mirror image of U+{glyph.Scalar:X4} that right-to-left text draws.", glyph.SourceOffset);
+                if (Bidi.Joining(glyph.Scalar) != JoiningType.None) slot.Form = FormOf(glyphs, shaped + k, shaped, end, plan);
                 slot.Advance1000 = slot.Glyph == 0 ? 0 : font.Width1000(slot.Glyph);
             }
             else
@@ -292,7 +310,7 @@ internal struct ShapingChunker
                 slot.Flags = glyph.Kind == TextLines.GlyphKind.Text && glyph.Scalar == 0x200C ? ShapeSlot.NonJoiner : ShapeSlot.Skip;
             }
         }
-        layout.Shape(layout.Plan(scriptKnown ? script : ShapingScript.Common), TextShaping.Features(glyphs[first].Style), span);
+        layout.Shape(plan, (ushort)(TextShaping.Features(glyphs[first].Style) | (rightToLeft ? FontLayout.RightToLeft : FontLayout.LeftToRight)), span);
         foreach (ref readonly var slot in span)
         {
             if ((slot.Flags & (ShapeSlot.Skip | ShapeSlot.NonJoiner)) != 0) continue;
@@ -302,8 +320,47 @@ internal struct ShapingChunker
                 GlyphId = slot.Glyph,
                 Width1000 = slot.Advance1000,
                 Kern1000 = (float)slot.Kern1000,
-                Shaping = (byte)((glyph.Shaping & TextLines.Glyph.BreakMark) | ((slot.Flags & ShapeSlot.Tail) != 0 ? TextLines.Glyph.TailMark : 0)),
+                Shaping = (byte)((glyph.Shaping & (TextLines.Glyph.BreakMark | TextLines.Glyph.LevelMask)) | ((slot.Flags & ShapeSlot.Tail) != 0 ? TextLines.Glyph.TailMark : 0)),
             };
         }
+    }
+
+    // The first letter's script after a range that has none, up to where shaping stops.
+    private static ShapingScript FollowingScript(List<TextLines.Glyph> glyphs, int from)
+    {
+        for (var i = from; i < glyphs.Count && RoleOf(glyphs[i]) != Role.Boundary; i++)
+            if (RoleOf(glyphs[i]) == Role.Shapable && ShapingScripts.Of(glyphs[i].Scalar) is var script and not ShapingScript.Common) return script;
+        return ShapingScript.Common;
+    }
+
+    // The positional form of an Arabic letter, from the letters it joins. Chrome joins letters across a change of
+    // font or an inline box edge that takes room, where the two are shaped apart: that fails here.
+    private static ushort FormOf(List<TextLines.Glyph> glyphs, int at, int start, int end, ShapingPlan plan)
+    {
+        var before = JoinedNeighbour(glyphs, at, -1);
+        var after = Bidi.Joining(glyphs[at].Scalar) == JoiningType.Dual ? JoinedNeighbour(glyphs, at, 1) : -1;
+        if (before >= 0 && before < start || after >= end) throw new FactsPdfException("FPDF1305",
+            $"U+{glyphs[at].Scalar:X4} joins an Arabic letter in another font or style, or across the edge of an inline box, which FactsPDF does not implement. Give the whole word one style.", glyphs[at].SourceOffset);
+        // Without these features HarfBuzz composes the forms from the presentation form characters.
+        if ((plan.Features & FontLayout.Final) == 0) throw new FactsPdfException("FPDF1305",
+            $"U+{glyphs[at].Scalar:X4} needs the Arabic joining features (init, medi, fina), which font {glyphs[at].Font!.PostScriptName} does not have. Supply a font with OpenType Arabic shaping.", glyphs[at].SourceOffset);
+        return before >= 0 ? after >= 0 ? FontLayout.Medial : FontLayout.Final : after >= 0 ? FontLayout.Initial : FontLayout.Isolated;
+    }
+
+    // The letter a letter joins on one side, or -1. Default-ignorable characters and box edges lie between
+    // joined letters, except the zero width non-joiner, which parts them.
+    private static int JoinedNeighbour(List<TextLines.Glyph> glyphs, int at, int step)
+    {
+        for (var i = at + step; i >= 0 && i < glyphs.Count; i += step)
+        {
+            var glyph = glyphs[i];
+            if (glyph.IsBoxEdge) continue;
+            if (glyph.Kind != TextLines.GlyphKind.Text || glyph.Scalar == TextLines.ZeroWidthNonJoiner) return -1;
+            if (glyph.Scalar == 0x200D) throw new FactsPdfException("FPDF1305", "U+200D ZERO WIDTH JOINER beside an Arabic letter is not supported.", glyph.SourceOffset);
+            if (TextLines.IsInvisible(glyph.Scalar)) continue;
+            var joining = Bidi.Joining(glyph.Scalar);
+            return joining == JoiningType.Dual || step > 0 && joining == JoiningType.Right ? i : -1;
+        }
+        return -1;
     }
 }

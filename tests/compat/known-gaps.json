@@ -793,11 +793,6 @@
     "code": "FPDF1202",
     "reason": "Report display supports only block, flex, grid and none."
   },
-  "text.font-shaping/arabic": {
-    "outcome": "refused",
-    "code": "FPDF1305",
-    "reason": "U+0645 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
-  },
   "text.font-shaping/features": {
     "outcome": "refused",
     "code": "FPDF1202",
