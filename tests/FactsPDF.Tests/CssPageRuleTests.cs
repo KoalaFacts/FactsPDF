@@ -159,7 +159,7 @@ public sealed class CssPageRuleTests
     }
 
     [Test]
-    public void MarginBoxesRenderLikeTheEquivalentStructuredFurniture()
+    public void MarginBoxesHoldTheTextOfTheEquivalentStructuredFurniture()
     {
         const string css = "<style>@media print{@page{size:letter portrait;margin:30pt;" +
             "@bottom-center{content:counter(page) ' / ' counter(pages);font-size:0.8em}" +
@@ -174,9 +174,7 @@ public sealed class CssPageRuleTests
                 FooterCenter = new() { Template = "{page} / {pages}", FontSize = 12 * 0.8 },
             }
         };
-        var expected = Pdf(Body, new PdfOptions { PageWidth = 612, PageHeight = 792, Margin = 30, PageFurniture = furniture });
-        Assert.That(Pdf(css + Body), Is.EqualTo(expected));
-        Assert.That(Effective(css + Body).PageFurniture!.Default, Is.EqualTo(furniture.Default));
+        Assert.That(WithoutStyle(Effective(css + Body).PageFurniture!.Default), Is.EqualTo(furniture.Default));
     }
 
     [Test]
@@ -311,7 +309,8 @@ public sealed class CssPageRuleTests
     [TestCase("@page{margin:var(--m)}", "FPDF1202")]
     [TestCase("@page{margin-top:var(--m)}", "FPDF1202")]
     [TestCase("@page{size:var(--s)}", "FPDF1202")]
-    [TestCase("@page{@bottom-center{content:'x';color:var(--c)}}", "FPDF1202")]
+    [TestCase("html{text-transform:uppercase}@page{@bottom-center{content:'x'}}", "FPDF1201")]
+    [TestCase("html{text-shadow:1px 1px red}@page{@bottom-center{content:'x'}}", "FPDF1201")]
     public void UnsupportedPageRuleFormsFailExplicitly(string css, string code)
         => Fails("<style>" + css + "</style><p>x</p>", code);
 
@@ -330,8 +329,77 @@ public sealed class CssPageRuleTests
             FirstPage = new() { HeaderRight = new() { Template = "R", FontSize = 12 } },
             LeftPages = new() { HeaderCenter = new() { Template = "T{page}", FontSize = 12 }, HeaderLeft = new() { Template = "L", FontSize = 12 } },
         };
-        Assert.That(Effective(css + body).PageFurniture, Is.EqualTo(furniture));
-        Assert.That(Pdf(css + body), Is.EqualTo(Pdf(body, new PdfOptions { PageFurniture = furniture })));
+        var actual = Effective(css + body).PageFurniture!;
+        Assert.That(new PdfPageFurniture
+        {
+            Default = WithoutStyle(actual.Default)!, FirstPage = WithoutStyle(actual.FirstPage), LeftPages = WithoutStyle(actual.LeftPages)
+        }, Is.EqualTo(furniture));
+    }
+
+    // The regions without the computed CSS style, to compare them with writer furniture.
+    private static PdfPageFurnitureRegions? WithoutStyle(PdfPageFurnitureRegions? regions)
+    {
+        return regions is null ? null : regions with
+        {
+            HeaderLeft = Plain(regions.HeaderLeft), HeaderCenter = Plain(regions.HeaderCenter), HeaderRight = Plain(regions.HeaderRight),
+            FooterLeft = Plain(regions.FooterLeft), FooterCenter = Plain(regions.FooterCenter), FooterRight = Plain(regions.FooterRight),
+        };
+        static PdfPageText? Plain(PdfPageText? text) => text is null ? null : text with { Style = null };
+    }
+
+    [Test]
+    public void PageTextPropertiesPassToTheMarginBoxes()
+    {
+        var regions = Effective("<html><head><style>html{font-size:10pt;color:#00c}@page{font-size:20pt;color:#c00;font-weight:bold;"
+            + "@top-left{content:'A'}@top-right{content:'B';font-size:.5em;color:inherit;font-weight:normal}}</style></head><body><p>x</p></body></html>")
+            .PageFurniture!.Default;
+        Assert.That((regions.HeaderLeft!.FontSize, regions.HeaderLeft.Color, regions.HeaderLeft.Bold),
+            Is.EqualTo((20d, new PdfRgbColor(0xcc, 0, 0), true)));
+        Assert.That((regions.HeaderRight!.FontSize, regions.HeaderRight.Color, regions.HeaderRight.Bold),
+            Is.EqualTo((10d, new PdfRgbColor(0xcc, 0, 0), false)), "em refers to the page, not to the html element");
+    }
+
+    [Test]
+    public void PageTextPropertiesCascadeBySelectorAlsoWithoutAMarginBoxInThatRule()
+    {
+        var furniture = Effective("<style>@page :first{font-size:9pt}@page :right{font-size:20pt}@page{font-size:14pt;@top-left{content:'A'}}</style><p>x</p>")
+            .PageFurniture!;
+        Assert.That(furniture.FirstPage!.HeaderLeft!.FontSize, Is.EqualTo(9));
+        Assert.That(furniture.Default.HeaderLeft!.FontSize, Is.EqualTo(20));
+        Assert.That(furniture.LeftPages!.HeaderLeft!.FontSize, Is.EqualTo(14));
+    }
+
+    // Chrome: an undefined var() without a fallback leaves the inherited value.
+    [Test]
+    public void MarginBoxVariablesReadTheCustomPropertiesOfTheHtmlElement()
+    {
+        var regions = Effective("<style>:root{--c:#1ee494;--s:9pt}body{--c:#c00}@page{@top-left{content:'A';color:var(--c)}"
+            + "@top-center{content:'B';color:var(--none)}@top-right{content:'C';font-size:var(--none,var(--s))}}</style><p>x</p>").PageFurniture!.Default;
+        Assert.That(regions.HeaderLeft!.Color, Is.EqualTo(new PdfRgbColor(0x1e, 0xe4, 0x94)));
+        Assert.That(regions.HeaderCenter!.Color, Is.EqualTo(new PdfRgbColor(0, 0, 0)));
+        Assert.That(regions.HeaderRight!.FontSize, Is.EqualTo(9));
+    }
+
+    // Chrome cuts the margin boxes along the authored margins (53pt is 70.67px), not along the page area, which starts
+    // at a whole pixel (71px), and prints each baseline on a whole pixel. The box sizes come from the font.
+    [Test]
+    public void EachMarginBoxIsCentredInItsMarginByItself()
+    {
+        const string css = "<style>@page{size:500pt 200pt;margin:53pt 50pt 41pt 77pt;@top-left{content:'A';font-size:30px}"
+            + "@top-right{content:'B';font-size:9px}@bottom-left{content:'C'}}</style><p>x</p>";
+        var document = HtmlDocumentReader.ReadTree(css, new PdfOptions(), default);
+        var options = document.PageRules!.SnapContentArea(document.PageRules.Apply(new PdfOptions(), document.RootStyle));
+        var pages = TextLayout.Layout(document, options, default);
+        PageFurnitureLayout.Append(pages, options, 0, default);
+        var runs = pages[0].Runs.ToDictionary(r => r.Text);
+        Assert.That(runs["A"].X, Is.EqualTo(77).Within(0.02));
+        Assert.That(runs["x"].X, Is.EqualTo(77.25).Within(0.001));
+        Assert.That(runs["A"].Baseline, Is.LessThan(runs["B"].Baseline), "a shared baseline would put both at one height");
+        foreach (var name in new[] { "A", "B", "C" })
+        {
+            var pixels = (200 - runs[name].Baseline) / 0.75;
+            Assert.That(pixels, Is.EqualTo(Math.Round(pixels)).Within(1e-6), name);
+        }
     }
 
     [Test]

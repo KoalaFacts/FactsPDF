@@ -2315,9 +2315,10 @@ letter, legal, ledger) with or without `portrait`/`landscape`, an orientation
 alone, or one or two physical lengths. `margin` and its four longhands set
 each side, so margins can differ per side; the body moves, wraps and paginates
 inside them. All 16 top, bottom, left, right and corner margin boxes take strings,
-`counter(page)`, `counter(pages)` or `none`, with `color`, `font-size`,
-`font-weight` and `font-style` inherited from the html element as in Chrome,
-and render through the structured page furniture; a later
+`counter(page)`, `counter(pages)` or `none`. `color`, `line-height` and the font properties
+(`font`, `font-family`, `font-size`, `font-weight`, `font-style`) work in a margin box and in `@page`
+itself, with registered and `@font-face` families and `var()`, and inherit from the html element to the
+page to the box as in Chrome. Each box is placed in its margin as Chrome places it; a later
 `@page { @bottom-center { content: none } }` removes an earlier footer.
 
 An explicit writer or CLI page size or margin must agree with `@page`, and

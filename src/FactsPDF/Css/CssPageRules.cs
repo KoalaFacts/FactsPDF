@@ -14,9 +14,6 @@ namespace FactsPDF;
 /// </summary>
 internal sealed class CssPageRules
 {
-    /// <summary>The conversion's font-family resolver, to tell which margin-box families have fonts.</summary>
-    internal Func<FontFamilyResolver>? Fonts { get; init; }
-
     private const double Tolerance = 0.000001;
     private static readonly double Millimetre = 72d / 25.4d;
     private static readonly string[] BoxNames =
@@ -49,6 +46,17 @@ internal sealed class CssPageRules
         [new MarginBox?[BoxNames.Length], new MarginBox?[BoxNames.Length], new MarginBox?[BoxNames.Length], new MarginBox?[BoxNames.Length]];
     private const int Base = 0, First = 1, Left = 2, Right = 3;
     private static readonly int[] Specificity = [0, 2, 1, 1];
+    // The text properties each selector sets on the page itself, which its margin boxes inherit.
+    private readonly List<CssDeclaration>?[] contexts = new List<CssDeclaration>?[4];
+
+    /// <summary>What a declaration with var() compiles to with the custom properties of the html element, given the font sizes of the parent, the box itself and the html element.</summary>
+    internal required Func<CssDeclaration, double, double, double, CssDeclaration[]> Substitute { get; init; }
+
+    /// <summary>The style with the fonts of a winning font-family declaration, or of the parent style without one.</summary>
+    internal required Func<TextStyle, TextStyle, TextStyle, CssDeclaration?, TextStyle> ResolveFamily { get; init; }
+
+    private static bool TextProperty(string name) =>
+        name is "color" or "font" or "font-size" or "font-weight" or "font-style" or "font-family" or "line-height";
 
     /// <summary>Whether any page-margin box was declared.</summary>
     internal bool HasMarginBoxes => Array.Exists(boxes, set => Array.Exists(set, box => box is not null));
@@ -150,9 +158,14 @@ internal sealed class CssPageRules
                         if (background is not { } current || Wins(colour.Important, order, current.Important, current.Order))
                             background = colour;
                     }
+                    else if (TextProperty(name))
+                    {
+                        var compiled = CssSyntaxAdapter.CompileKnownDeclarations([declaration], budget);
+                        if (selector >= 0) (contexts[selector] ??= []).AddRange(compiled);
+                    }
                     else
                         throw new FactsPdfException("FPDF1201",
-                            $"CSS property '{declaration.Name}' is not supported in @page; only size, margins, paddings and background-color are.",
+                            $"CSS property '{declaration.Name}' is not supported in @page; only size, margins, paddings, background-color, color, line-height and the font properties are.",
                             declaration.Span.Start);
                     break;
                 case CssAtRuleNode box:
@@ -246,15 +259,10 @@ internal sealed class CssPageRules
                 if (target.Content is not { } current || Wins(declaration.Important, order, current.Important, current.Order))
                     target.Content = new(template, declaration.Important, order, declaration.Span.Start);
             }
-            else if (property is "color" or "font-size" or "font-weight" or "font-style" or "font-family")
-            {
-                if (CssVariables.ContainsVar(declaration.Values))
-                    throw new FactsPdfException("FPDF1202", "CSS var() is not supported in @page margin-box declarations.", declaration.Span.Start);
-                styles.Add(declaration);
-            }
+            else if (TextProperty(property)) styles.Add(declaration);
             else
                 throw new FactsPdfException("FPDF1201",
-                    $"CSS property '{declaration.Name}' is not supported in a page-margin box; only content, color, font-size, font-weight, font-style and font-family are.",
+                    $"CSS property '{declaration.Name}' is not supported in a page-margin box; only content, color, line-height and the font properties are.",
                     declaration.Span.Start);
         }
         target.Styles.AddRange(CssSyntaxAdapter.CompileKnownDeclarations(styles, budget));
@@ -396,10 +404,12 @@ internal sealed class CssPageRules
     /// A CSS value the writer also set explicitly must agree with it (FPDF1206), and margin boxes
     /// cannot be combined with writer page furniture, page numbers or header/footer text.
     /// </summary>
-    internal PdfOptions Apply(PdfOptions options, TextStyle? rootStyle, BoxStyle? rootBox = null)
+    internal PdfOptions Apply(PdfOptions options, TextStyle? rootStyle, BoxStyle? rootBox = null, bool geometryOnly = false)
     {
         var initial = new TextStyle(options.FontSize, 1.2, new Rgb(0, 0, 0), TextAlignment.Left);
-        var context = rootStyle ?? initial;
+        var root = rootStyle ?? initial;
+        // Lengths in em refer to the page's own font size, once the html element is known.
+        var context = geometryOnly ? root : PageContext([Base], root, initial);
 
         var (width, height) = (options.PageWidth, options.PageHeight);
         if (size is { Value.Auto: false } declared)
@@ -485,12 +495,13 @@ internal sealed class CssPageRules
             PageOutlineAuto = pageOutlineAuto,
         };
 
+        if (geometryOnly) return options;
         // Page 1 is a right page (left-to-right progression), so it takes @page, :right and :first;
         // later pages alternate left and right.
         var firstBoxOffset = -1;
-        var rightPages = Regions([Base, Right], context, initial, ref firstBoxOffset);
-        var leftPages = HasSelector(Left) || HasSelector(Right) ? Regions([Base, Left], context, initial, ref firstBoxOffset) : null;
-        var firstPage = HasSelector(First) ? Regions([Base, Right, First], context, initial, ref firstBoxOffset) : null;
+        var rightPages = Regions([Base, Right], root, initial, ref firstBoxOffset);
+        var leftPages = HasSelector(Left) || HasSelector(Right) ? Regions([Base, Left], root, initial, ref firstBoxOffset) : null;
+        var firstPage = HasSelector(First) ? Regions([Base, Right, First], root, initial, ref firstBoxOffset) : null;
         if (firstBoxOffset < 0) return options;
         if (options.PageFurniture is not null || options.PageNumbers || options.HeaderText is not null || options.FooterText is not null)
             throw new FactsPdfException("FPDF1206",
@@ -523,7 +534,11 @@ internal sealed class CssPageRules
         if (horizontal && page.RightToLeft) (right, left, extraWidth) = SnapPageAxis(page.PageWidth, right, left);
         else if (horizontal) (left, right, extraWidth) = SnapPageAxis(page.PageWidth, left, right);
         if (vertical) (top, bottom, extraHeight) = SnapPageAxis(page.PageHeight, top, bottom);
-        page = page with { AreaRounding = (extraWidth, extraHeight) };
+        page = page with
+        {
+            AreaRounding = (extraWidth, extraHeight),
+            AreaShift = (page.AreaShift.Left + Math.Max(0, left - page.MarginLeft), page.AreaShift.Top + Math.Max(0, top - page.MarginTop))
+        };
         if ((left, right, top, bottom) == (page.MarginLeft, page.MarginRight, page.MarginTop, page.MarginBottom)) return page;
         return left == right && right == top && top == bottom
             ? page with { Margin = left, SideMargins = null }
@@ -551,11 +566,12 @@ internal sealed class CssPageRules
         => candidate.Important != current.Important ? candidate.Important
             : specificity != currentSpecificity ? specificity > currentSpecificity : candidate.Order >= current.Order;
 
-    private bool HasSelector(int selector) => Array.Exists(boxes[selector], box => box is not null);
+    private bool HasSelector(int selector) => contexts[selector] is not null || Array.Exists(boxes[selector], box => box is not null);
 
     // The six boxes of a page the given selectors match, each cascaded over those selectors.
-    private PdfPageFurnitureRegions Regions(int[] selectors, TextStyle context, TextStyle initial, ref int firstBoxOffset)
+    private PdfPageFurnitureRegions Regions(int[] selectors, TextStyle root, TextStyle initial, ref int firstBoxOffset)
     {
+        var context = PageContext(selectors, root, initial);
         var texts = new PdfPageText?[BoxNames.Length];
         for (var i = 0; i < texts.Length; i++)
         {
@@ -574,7 +590,7 @@ internal sealed class CssPageRules
             }
             if (content is not { Value: { } template } winner) continue;
             if (firstBoxOffset < 0) firstBoxOffset = winner.Offset;
-            texts[i] = Text(i, template, winner.Offset, styles, context, initial);
+            texts[i] = Text(i, template, winner.Offset, styles, context, initial, root.FontSize);
         }
         return new()
         {
@@ -588,31 +604,19 @@ internal sealed class CssPageRules
     }
 
     private PdfPageText Text(int index, string template, int offset, List<(CssDeclaration Declaration, int Specificity)>? styles,
-        TextStyle context, TextStyle initial)
+        TextStyle context, TextStyle initial, double rootFontSize)
     {
         if (template.Length > 1024)
             throw new FactsPdfException("FPDF1001", $"@{BoxNames[index]} content exceeds 1024 UTF-16 units.", offset);
-        List<CssDeclaration> ordered = styles is null ? [] : styles.OrderBy(d => d.Declaration.Important).ThenBy(d => d.Specificity)
-            .ThenBy(d => d.Declaration.Order).Select(d => d.Declaration).ToList();
-        var style = context with { };
-        foreach (var declaration in ordered)
-            // Every page-margin box property is inherited, so revert (rolling the author origin
-            // back) takes the page context's value, like inherit.
-            style = CssDeclarations.Apply(style, context, initial, declaration.Value is "revert" or "revert-layer"
-                ? CssDeclaration.Create(declaration.Property, declaration.Name, "inherit", declaration.Important, declaration.Order, declaration.Offset)
-                : declaration, paragraph: false, context.FontSize);
+        var style = styles is null ? context : Cascade(styles, context, initial, rootFontSize);
         if (!(style.FontSize is > 0 and <= InlineCss.MaxFontSize))
             throw new FactsPdfException("FPDF1202", "Page-margin font-size must be a positive size.", offset);
-        // Margin-box text is drawn from the default font chains only. A family that resolves to
-        // registered or @font-face fonts (its own, or the root element's it inherits) would
-        // print in that face in Chrome, so it fails rather than printing the default face.
-        var family = ordered.LastOrDefault(d => d.Property == CssProperty.FontFamily);
-        var families = family is null || family.Value is "inherit" or "initial" or "unset" or "revert" or "revert-layer"
-            ? style.Families : Fonts?.Invoke().List(family.Value);
-        if (families is { IsEmpty: false })
+        // A margin box inherits these from the html element, and drawing the text without them would look different.
+        if (style.Transform != TextTransform.None || style.FontVariantCaps != FontVariantCaps.Normal || style.TextShadows is { Length: > 0 }
+            || style.TextStrokeWidth > 0 || style.Emphasis is not null || style.Visibility != TextVisibility.Visible)
             throw new FactsPdfException("FPDF1201",
-                $"Page-margin box text uses only the default font chains, but its font-family resolves to {families.Names}; set font-family on the margin box to a family with no registered fonts, or use page furniture.",
-                family?.Offset ?? offset);
+                "Page-margin boxes inherit text-transform, font-variant-caps, text-shadow, text-stroke, text-emphasis and visibility from the html element, which they do not support; set these on the body.",
+                offset);
         return new PdfPageText
         {
             Template = template,
@@ -620,7 +624,46 @@ internal sealed class CssPageRules
             Color = new(Channel(style.Color.R), Channel(style.Color.G), Channel(style.Color.B)),
             Bold = style.Bold,
             Italic = style.Italic,
+            Style = new TextStyle(style.FontSize, style.LineHeight, style.Color, TextAlignment.Left)
+            {
+                AbsoluteLineHeight = style.AbsoluteLineHeight, Weight = style.Weight, Slant = style.Slant, Stretch = style.Stretch,
+                Families = style.Families, FontSynthesis = style.FontSynthesis, Shaping = style.Shaping,
+                LetterSpacing = style.LetterSpacing, WordSpacing = style.WordSpacing, TextFillColor = style.TextFillColor,
+            },
         };
+    }
+
+    // The text style of a page these selectors match: the html element's, with what the @page rules set on the page.
+    private TextStyle PageContext(int[] selectors, TextStyle root, TextStyle initial)
+    {
+        List<(CssDeclaration Declaration, int Specificity)>? styles = null;
+        foreach (var selector in selectors)
+            foreach (var declaration in contexts[selector] ?? []) (styles ??= []).Add((declaration, Specificity[selector]));
+        return styles is null ? root : Cascade(styles, root, initial, root.FontSize);
+    }
+
+    private TextStyle Cascade(List<(CssDeclaration Declaration, int Specificity)> styles, TextStyle parent, TextStyle initial, double rootFontSize)
+    {
+        var ordered = styles.OrderBy(d => d.Declaration.Important).ThenBy(d => d.Specificity).ThenBy(d => d.Declaration.Order).Select(d => d.Declaration).ToList();
+        // The font size first: em in the other properties refers to it, em in the size itself to the parent's.
+        var size = parent with { };
+        foreach (var declaration in Compiled(parent.FontSize))
+            if (declaration.Property == CssProperty.FontSize) size = Applied(size, declaration);
+        var style = size;
+        CssDeclaration? family = null;
+        foreach (var declaration in Compiled(size.FontSize))
+            if (declaration.Property == CssProperty.FontFamily) family = Inherited(declaration);
+            else if (declaration.Property != CssProperty.FontSize) style = Applied(style, declaration);
+        return ResolveFamily(style, parent, initial, family);
+
+        IEnumerable<CssDeclaration> Compiled(double fontSize) => ordered.SelectMany(declaration => declaration.Property == CssProperty.Pending
+            ? Substitute(declaration, parent.FontSize, fontSize, rootFontSize) : [declaration]);
+        TextStyle Applied(TextStyle current, CssDeclaration declaration) =>
+            CssDeclarations.Apply(current, parent, initial, Inherited(declaration), paragraph: false, rootFontSize);
+        // Every one of these properties is inherited, so revert (rolling the author origin back) takes the parent's value, like inherit.
+        static CssDeclaration Inherited(CssDeclaration declaration) => declaration.Value is "revert" or "revert-layer"
+            ? CssDeclaration.Create(declaration.Property, declaration.Name, "inherit", declaration.Important, declaration.Order, declaration.Offset)
+            : declaration;
     }
 
     private static byte Channel(double value) => (byte)Math.Clamp(Math.Round(value * 255), 0, 255);

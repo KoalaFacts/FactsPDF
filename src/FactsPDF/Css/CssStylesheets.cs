@@ -386,7 +386,7 @@ internal sealed class CssStylesheets
         // on the queries that read it, which fails.
         if (sheet.pageAreaMediaOffset >= 0)
         {
-            var area = sheet.PageRules is { ChangesPageArea: true } rules ? PageArea(rules.Apply(options, null)) : PageArea(options);
+            var area = sheet.PageRules is { ChangesPageArea: true } rules ? PageArea(rules.Apply(options, null, geometryOnly: true)) : PageArea(options);
             if (mediaArea is null && sheet.PageRules is { ChangesPageArea: true })
             {
                 ReturnPooled();
@@ -917,7 +917,7 @@ internal sealed class CssStylesheets
         // Paged-media page context: size, margins and the six top/bottom margin boxes.
         if (at.Name.Equals("page", StringComparison.OrdinalIgnoreCase) && !nested)
         {
-            (PageRules ??= new() { Fonts = () => Fonts }).Add(at, budget);
+            (PageRules ??= new() { Substitute = PageSubstitute, ResolveFamily = PageFamily }).Add(at, budget);
             return;
         }
         if (at.Name.Equals("layer", StringComparison.OrdinalIgnoreCase))
@@ -2570,6 +2570,7 @@ internal sealed class CssStylesheets
             if (environments.Count > depth) environments.RemoveRange(depth, environments.Count - depth);
             while (environments.Count < depth) environments.Add(CssCustomEnvironment.Empty);
             environments.Add(environment);
+            if (depth == 0 && pseudo == CssPseudoElement.None && element.Name == "html") rootEnvironment = environment;
             var used = 0;
             // font-size first: em and a percentage in its math refer to the parent's size, and every other
             // math value refers to this element's final font-size, known once its font-size declaration won.
@@ -3057,6 +3058,21 @@ internal sealed class CssStylesheets
         subject is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search"
             or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd";
 
+    // The custom properties of the html element, which @page and its margin boxes inherit.
+    private CssCustomEnvironment rootEnvironment = CssCustomEnvironment.Empty;
+
+    private CssDeclaration[] PageSubstitute(CssDeclaration declaration, double parentFontSize, double fontSize, double rootFontSize)
+    {
+        (X.MathParentFontSize, X.MathElementFontSize, X.MathRootFontSize) = (parentFontSize, fontSize, rootFontSize);
+        return Substitute(new Deferral(declaration, declaration.Order, declaration.Offset, false, default), rootEnvironment, "html");
+    }
+
+    private TextStyle PageFamily(TextStyle style, TextStyle parent, TextStyle initial, CssDeclaration? family)
+    {
+        var owned = false;
+        return ResolveFontFamily(style, ref owned, parent, initial, family is null ? null : new Winner(family, false, default, 0), paragraph: false, family?.Offset ?? -1);
+    }
+
     /// <summary>
     /// Applies the element's font-family winner (resolved against the registered families, generic
     /// mappings and @font-face rules), then Chrome's monospace font size rule. Blink keeps a 13px
@@ -3414,7 +3430,7 @@ internal sealed class CssStylesheets
     {
         if (X.Viewport is { } known) return known;
         var page = PageRules is { } rules
-            ? rules.Apply(options, new TextStyle(X.MathRootFontSize, 1.2, new Rgb(0, 0, 0), TextAlignment.Left))
+            ? rules.Apply(options, new TextStyle(X.MathRootFontSize, 1.2, new Rgb(0, 0, 0), TextAlignment.Left), geometryOnly: true)
             : options;
         var sides = page.SideMargins ?? new PageMargins(page.Margin, page.Margin, page.Margin, page.Margin);
         return (X.Viewport = (page.PageWidth - sides.Left - sides.Right, page.PageHeight - sides.Top - sides.Bottom)).Value;

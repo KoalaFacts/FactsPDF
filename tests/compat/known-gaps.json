@@ -748,11 +748,6 @@
     "code": "FPDF1202",
     "reason": "Page-margin content supports none, normal, strings, counter(page) and counter(pages)."
   },
-  "rule.page/page-color": {
-    "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "CSS property 'color' is not supported in @page; only size, margin and margin-top/right/bottom/left are."
-  },
   "rule.page/page-first-margin": {
     "outcome": "refused",
     "code": "FPDF1204",

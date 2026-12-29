@@ -13,6 +13,8 @@ public sealed record PdfPageText
     public bool Bold { get; init; }
     /// <summary>Use the italic font chain (<see cref="PdfFontSetup.Italic"/>, or <see cref="PdfFontSetup.BoldItalic"/> with <see cref="Bold"/>).</summary>
     public bool Italic { get; init; }
+    /// <summary>The computed style of a CSS page-margin box, which places the text as Chrome does; null for writer text.</summary>
+    internal TextStyle? Style { get; init; }
 }
 
 /// <summary>Opaque RGB color; each channel is 0–255.</summary>

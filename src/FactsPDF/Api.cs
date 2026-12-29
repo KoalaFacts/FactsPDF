@@ -46,6 +46,8 @@ internal sealed record PdfOptions
     /// CSS pixels, and paint is cut at the unrounded one (see CssPageRules.SnapContentArea).
     /// </summary>
     internal (double Width, double Height) AreaRounding { get; init; }
+    /// <summary>How far the page area starts past the authored left and top margins, which CSS margin boxes are placed by (see CssPageRules.SnapContentArea).</summary>
+    internal (double Left, double Top) AreaShift { get; init; }
     /// <summary>The left edge that centres <paramref name="width"/> on the page area, as CSS centre margin boxes are.</summary>
     internal double CenterX(double width) => SideMargins is { } sides ? sides.Left + (ContentWidth - width) / 2 : (PageWidth - width) / 2;
     /// <summary>Write Tagged PDF: a structure tree, marked content and the document language and title (default). Off reproduces the untagged output.</summary>
