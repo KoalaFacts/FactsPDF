@@ -4,16 +4,17 @@ using NUnit.Framework;
 namespace FactsPDF.Tests;
 
 /// <summary>
-/// font-size takes any positive size, as Chrome does: there is no 144pt ceiling, an absolute size may be
+/// font-size takes zero and any positive size, as Chrome does: there is no 144pt ceiling, an absolute size may be
 /// below 1pt, and the computed size is clamped to Chrome's maximum of 10000px (7500pt). A line taller than
-/// the page fails FPDF1302 like any other oversized line; zero and relative sizes below 1pt still fail
-/// FPDF1202 (not modelled).
+/// the page fails FPDF1302 like any other oversized line. Text of size zero is laid out and paints nothing.
 /// </summary>
 [TestFixture]
 public sealed class FontSizeRangeTests
 {
     private static readonly PdfOptions Page = new() { PageWidth = 1000, PageHeight = 1000, Margin = 20, Tagged = false };
     private static readonly PdfOptions Huge = new() { PageWidth = 14_400, PageHeight = 14_400, Margin = 0, Tagged = false };
+
+    private const string Plain = "<style>*{margin:0}</style>";
 
     private static string Render(string html, PdfOptions? options = null)
     {
@@ -71,9 +72,49 @@ public sealed class FontSizeRangeTests
     public void ALineTallerThanThePageFailsAsOverflowNotAsAnInvalidValue()
         => Assert.That(Code("<p style='font-size:999pt'>A</p>"), Is.EqualTo("FPDF1302"));
 
-    [TestCase("<p style='font-size:0'>A</p>")]
-    [TestCase("<p style='font-size:0pt'>A</p>")]
+    [TestCase("0")]
+    [TestCase("0pt")]
+    [TestCase("0%")]
+    [TestCase("0em")]
+    [TestCase("0rem")]
+    public void TextOfNoSizePaintsNothingAndTakesNoRoom(string size)
+    {
+        Assert.That(Render(Plain + $"<p style='font-size:{size}'>Gone</p><p>After</p>"), Is.EqualTo(Render(Plain + "<p>After</p>")));
+        Assert.That(Render(Plain + $"<p>A <span style='font-size:{size}'>gone </span>B</p>"), Does.Contain(" 34.4 ").And.Not.Contain("676F6E65").IgnoreCase);
+        // An absolute or root size comes back from it; a multiple of nothing does not.
+        Assert.That(Render(Plain + $"<div style='font-size:{size}'><p style='font-size:1rem'>Back</p><p style='font-size:2em'>gone</p></div>"),
+            Is.EqualTo(Render(Plain + "<p style='font-size:1rem'>Back</p>")));
+    }
+
+    [Test]
+    public void ALineHeightKeepsTheRoomOfTextOfNoSize()
+        => Assert.That(Render(Plain + "<p style='font-size:0;line-height:30pt'>Gone</p><p>After</p>"),
+            Is.EqualTo(Render(Plain + "<p style='padding-top:30pt'>After</p>")));
+
+    // The usual way to close the gaps between inline blocks, and its two columns of half the width stay on one line.
+    [Test]
+    public void SpacesOfNoSizeCloseTheGapsBetweenInlineBlocks()
+    {
+        const string Column = "<div style='display:inline-block;width:50%;font-size:12pt'>C</div>";
+        Assert.That(Render(Plain + $"<div style='font-size:0'>{Column} {Column}</div>"), Is.EqualTo(Render(Plain + $"<div style='font-size:0'>{Column}{Column}</div>")));
+    }
+
+    [TestCase("<ul style='font-size:0'><li>gone</li></ul>")]
+    [TestCase("<ol style='font-size:0'><li>gone</li></ol>")]
+    [TestCase("<ul style='font-size:0;list-style:square'><li>gone</li></ul>")]
+    [TestCase("<pre style='font-size:0'>a\tb</pre>")]
+    [TestCase("<p style='font-size:0;text-shadow:1pt 1pt red;text-decoration:underline'><a href='https://example.com'>gone</a></p>")]
+    public void NothingOfAnElementOfNoSizeIsPainted(string html)
+    {
+        var pdf = Render(Plain + html + "<p>After</p>");
+        Assert.That(pdf, Does.Not.Contain("NaN").And.Not.Contain("/URI"));
+        Assert.That(pdf.Split(" Tj").Length + pdf.Split(" TJ").Length, Is.EqualTo(3));
+        Assert.That(pdf, Is.EqualTo(Render(Plain + "<p>After</p>")));
+    }
+
     [TestCase("<p style='font-size:-1pt'>A</p>")]
-    public void ZeroAndNegativeSizesFailExplicitly(string html)
+    [TestCase("<p style='font-size:-1em'>A</p>")]
+    [TestCase("<pre style='font-size:0;tab-size:20pt'>A\tB</pre>")]
+    public void NegativeSizesAndTabsOfALengthInNoSizeFailExplicitly(string html)
         => Assert.That(Code(html), Is.EqualTo("FPDF1202"));
 }

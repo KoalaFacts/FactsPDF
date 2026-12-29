@@ -187,12 +187,12 @@ internal static class TextLines
                 x += first.Width; start++;
                 continue;
             }
-            if (!first.IsAtom && first.Style.Visibility != TextVisibility.Visible)
+            if (!first.IsAtom && PaintsNothing(first.Style))
             {
-                // visibility:hidden keeps the text's room and paints nothing.
+                // visibility:hidden keeps the text's room and paints nothing, and so does font-size:0.
                 var hidden = 0d;
                 var stop = start;
-                while (stop < line.Glyphs.Count && line.Glyphs[stop].Kind == GlyphKind.Text && line.Glyphs[stop].Style.Visibility != TextVisibility.Visible)
+                while (stop < line.Glyphs.Count && line.Glyphs[stop].Kind == GlyphKind.Text && PaintsNothing(line.Glyphs[stop].Style))
                     hidden += line.Glyphs[stop++].Width;
                 x += hidden; start = stop;
                 continue;
@@ -307,6 +307,8 @@ internal static class TextLines
         // Boxes still open end with the line and continue on the next one.
         while (open is { Count: > 0 }) Close(true, x);
     }
+
+    private static bool PaintsNothing(TextStyle style) => style.Visibility != TextVisibility.Visible || style.FontSize == 0;
 
     // Whether a glyph continues the run `first` begins: one style, font, direction and structure element.
     private static bool SharesRun(in Glyph first, in Glyph glyph, DocumentStructure? structure) =>
@@ -967,7 +969,11 @@ internal static class TextLines
                 if (glyph.Scalar == 9)
                 {
                     var advance = Advance(glyph, offset + width);
-                    glyph = glyph with { Width1000 = (advance - glyph.Style.LetterSpacing) * 1000 / glyph.Style.FontSize };
+                    var beyond = advance - glyph.Style.LetterSpacing;
+                    if (glyph.Style.FontSize == 0 && beyond != 0)
+                        throw new FactsPdfException("FPDF1202",
+                            "A tab in text of font-size:0 with a tab-size length or spacing is not supported.", glyph.SourceOffset);
+                    glyph = glyph with { Width1000 = beyond == 0 ? 0 : beyond * 1000 / glyph.Style.FontSize };
                 }
                 current.Add(glyph);
                 width += glyph.Width;

@@ -2113,9 +2113,9 @@ internal static class TextLayout
                 {
                     var markerRightX = marker.Inside ? x : double.IsNaN(marker.RightX) ? item.MarkerRightX : marker.RightX;
                     var markerX = markerRightX - marker.Lead;
-                    if (marker.Style.Visibility != TextVisibility.Visible || marker.Text is { Length: 0 })
+                    if (marker.Style.Visibility != TextVisibility.Visible || marker.Style.FontSize == 0 || marker.Text is { Length: 0 })
                     {
-                        // visibility:hidden (and a marker of spaces only) keeps the marker's room and paints nothing.
+                        // visibility:hidden (and font-size:0, and a marker of spaces only) keeps the marker's room and paints nothing.
                     }
                     else if (marker.Text is not null)
                     {

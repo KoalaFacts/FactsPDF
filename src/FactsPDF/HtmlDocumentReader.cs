@@ -1030,7 +1030,7 @@ internal static class HtmlDocumentReader
             var (generatedStyle, generatedBox) = sheets.Compute(defaults, false, style, root, rootFontSize, box, path,
                 paragraph: false, block: block || atomic, offset, default, pseudo: pseudo, pseudoName: block || atomic ? "div" : "span",
                 inlineLevel: atomic || block && display == "inline-block");
-            if (!(generatedStyle.FontSize is > 0 and <= InlineCss.MaxFontSize))
+            if (!(generatedStyle.FontSize is >= 0 and <= InlineCss.MaxFontSize))
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
             if (generatedStyle.RightToLeft != style.RightToLeft || generatedStyle.RightToLeft && generatedBox.HasItems)
                 throw new FactsPdfException("FPDF1201", "A flex ::before or ::after box in right-to-left content, or a ::before or ::after box with a direction of its own, is not supported.", offset);
@@ -1053,7 +1053,7 @@ internal static class HtmlDocumentReader
             var (_, content) = sheets.PseudoKeys(path, CssPseudoElement.Marker);
             var (computed, _) = sheets.Compute(ElementDefaults(style, sharedDefaults), false, style, root, rootFontSize, box, path,
                 paragraph: false, block: false, offset, default, pseudo: CssPseudoElement.Marker, pseudoName: "span");
-            if (!(computed.FontSize is > 0 and <= InlineCss.MaxFontSize))
+            if (!(computed.FontSize is >= 0 and <= InlineCss.MaxFontSize))
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
             string? text = null;
             if (content is not null && content[0] == '"') text = content[1..];
@@ -2160,7 +2160,7 @@ internal static class HtmlDocumentReader
                     : sheets.LastDisplay is "block" or "flex" or "grid"))
                 throw new FactsPdfException("FPDF1201",
                     $"The display of this {source} element depends on var(), all or cascade layers, which decide between an inline and a block box only after it is read; declare display directly.", token.Offset);
-            if (!(style.FontSize is > 0 and <= InlineCss.MaxFontSize)) throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
+            if (!(style.FontSize is >= 0 and <= InlineCss.MaxFontSize)) throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
             if (name is not ("head" or "title")) ApplyCounters(name, boxStyle, listStart, listValue, listReversed, token.Offset);
             if (name == "slot")
             {
@@ -2443,7 +2443,7 @@ internal static class HtmlDocumentReader
                     var (placeholderStyle, placeholderBox) = sheets.Compute(ElementDefaults(placeholderParent, sharedDefaults), false,
                         placeholderParent, root, rootFontSize, boxStyle, path, paragraph: false, block: false, token.Offset, default,
                         pseudo: CssPseudoElement.Placeholder, pseudoName: "span");
-                    if (!(placeholderStyle.FontSize is > 0 and <= InlineCss.MaxFontSize))
+                    if (!(placeholderStyle.FontSize is >= 0 and <= InlineCss.MaxFontSize))
                         throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
                     placeholderLook = new FormControls.PlaceholderLook(placeholderStyle, placeholderBox);
                 }

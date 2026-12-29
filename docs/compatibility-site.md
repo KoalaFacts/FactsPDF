@@ -554,8 +554,7 @@ No status is lowered and no proposal was refused. Where a proposal shortened tex
 audit had (the Tagged PDF structure notes of the flow-content rows, the heading keep and
 bookmark notes, the blockquote corner details, a table as a flex item), the earlier text is kept.
 The rows follow the integration findings checked against Chrome rather than the proposals where
-they differ: a relative font size below 1pt paints at its computed size (`font-size:0` still
-fails `FPDF1202`); `hsl()` saturation above 100% is not clamped (`hsl(15 150% 50%)` prints
+they differ: a relative font size below 1pt paints at its computed size; `hsl()` saturation above 100% is not clamped (`hsl(15 150% 50%)` prints
 `#ff2000`), lightness and negative saturation clamp and `hwb()` normalises whiteness and blackness
 over 100%; `calc()` works in every colour function channel and `rgb()` percentages and numbers
 clamp; text whose family is exactly `monospace` takes Chrome's 13px size whether or not

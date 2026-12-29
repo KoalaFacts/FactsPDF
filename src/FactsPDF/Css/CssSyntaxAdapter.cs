@@ -3854,7 +3854,7 @@ internal static class CssSyntaxAdapter
             // to the winning declaration, as for relative font-size.
             if (CssBoxValues.UsesFontMetricUnit(token))
                 _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
-            else if (!InlineCss.RootRelativeScale(token, offset, double.MaxValue, allowZero: true).HasValue
+            else if (!InlineCss.RootRelativeScale(token, offset, double.MaxValue).HasValue
                 && !InlineCss.RelativeLineHeightScale(token, offset).HasValue)
                 _ = InlineCss.Apply(ValidationStyle with { }, name, token,
                     paragraph: true, inline: false, offset);
