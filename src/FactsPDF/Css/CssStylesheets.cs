@@ -438,7 +438,7 @@ internal sealed class CssStylesheets
             for (var i = 0; i < declarations.Length; i++)
             {
                 budget.Token.ThrowIfCancellationRequested();
-                if (TablePartDisplay(declarations[i]) && TablePartDisplayError(declarations[i].Value, element) is { } displayError)
+                if (TablePartDisplay(declarations[i]) && TablePartDisplayError(declarations[i].Value, null, element) is { } displayError)
                     throw new FactsPdfException("FPDF1202", displayError, declarations[i].Offset + shift);
                 var order = budget.Declaration(declarations[i].Offset + shift);
                 if (i == 0) firstOrder = order;
@@ -2035,7 +2035,15 @@ internal sealed class CssStylesheets
             if (TablePartNoOp(subject, declaration.Property)) return;
             // A tfoot's row-group display decides whether its rows repeat per page fragment, so it
             // takes part in the cascade (TableNode.FooterRowGroup); every other table-part value is dropped.
-            if (TablePartDisplay(declaration) && subject is not ("img" or "svg")
+            var panelTable = pseudo == CssPseudoElement.None && declaration.Property == CssProperty.Display
+                && declaration.Value is "table" or "table-row" or "table-cell" && HtmlDocumentReader.PanelDisplayHost(element.Name);
+            // A rule without a type selector can bring table, table-row or table-cell to any element: it
+            // makes a table of report panels (CssTable) and restates a table part's own display.
+            if (pseudo == CssPseudoElement.None && !panelTable && declaration.Property == CssProperty.Display
+                && declaration.Value is "table" or "table-row" or "table-cell" && !(declaration.Value == "table" && element.Name == "table")
+                && TablePartDisplayError(declaration.Value, element.Name) is { } partError)
+                throw new FactsPdfException("FPDF1202", partError, declaration.Offset);
+            if (!panelTable && TablePartDisplay(declaration) && subject is not ("img" or "svg")
                 && !(subject == "table" && declaration.Value == "inline-table")
                 && !FooterDisplay(subject, declaration)) return;
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
@@ -2045,7 +2053,8 @@ internal sealed class CssStylesheets
             // row or row group it inherits from. An img or svg keeps it, since it can win over another
             // alignment of the image.
             if (declaration.Property == CssProperty.VerticalAlign && declaration.Value == "baseline"
-                && !CellAlignmentSource(subject) && subject is not ("img" or "svg") && !inlineBox)
+                && !CellAlignmentSource(subject) && subject is not ("img" or "svg") && !inlineBox
+                && !(pseudo == CssPseudoElement.None && !inlineLevel && HtmlDocumentReader.PanelDisplayHost(element.Name)))
                 return;
             // A br has no width, height or children, so box-sizing (validated when parsed) changes
             // nothing there and *{box-sizing:border-box} does not fail on a line break.
@@ -2240,11 +2249,14 @@ internal sealed class CssStylesheets
             // heading, panel, list, table or rule) any valid value changes nothing, as in a browser. An
             // inline-block, inline-flex or inline-grid box (inlineLevel) is inline-level and keeps it. A row
             // or row group keeps it too: the user-agent sheet makes its cells inherit it.
-            if (declaration.Property == CssProperty.VerticalAlign && !inlineLevel
+            // On a report panel top, middle and bottom are kept for where the panel is a display:table-cell.
+            var panelAlign = declaration.Property == CssProperty.VerticalAlign && !inlineLevel && pseudo == CssPseudoElement.None
+                && HtmlDocumentReader.PanelDisplayHost(element.Name) && declaration.Value is "top" or "middle" or "bottom" or "baseline";
+            if (declaration.Property == CssProperty.VerticalAlign && !inlineLevel && !panelAlign
                 && (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject) || subject is "table" or "hr" or "caption" or "colgroup" or "col"))
                 return;
             if (declaration.Property == CssProperty.VerticalAlign && subject is not ("img" or "svg")
-                && !inlineBox && !inlineLevel)
+                && !inlineBox && !inlineLevel && !panelAlign)
             {
                 if (!CellAlignmentSource(subject))
                     throw new FactsPdfException("FPDF1201",
@@ -2775,6 +2787,9 @@ internal sealed class CssStylesheets
                     "grid" or "inline-grid" => BoxDisplay.Grid,
                     _ => BoxDisplay.Block
                 };
+                var part = pseudo != CssPseudoElement.None || !HtmlDocumentReader.PanelDisplayHost(element.Name) ? TablePart.None
+                    : declaration.Value switch { "table" => TablePart.Table, "table-row" => TablePart.Row, "table-cell" => TablePart.Cell, _ => TablePart.None };
+                if (box.Flex.TablePart != part) box.Flex = box.Flex with { TablePart = part };
                 var inlineTable = subject == "table" && declaration.Value == "inline-table";
                 CssLength? inlineIndent = inlineTable ? parent.FirstLineIndent : null;
                 var inlineAlign = inlineTable ? parent.Alignment : TextAlignment.Left;
@@ -2812,14 +2827,18 @@ internal sealed class CssStylesheets
                         ? inlineAlign
                         : throw new InvalidOperationException("Unvalidated inline vertical alignment.");
             else if (declaration.Property == CssProperty.VerticalAlign)
+            {
                 Own().VerticalAlign = declaration.Value switch
                 {
                     "inherit" => parentBox.VerticalAlign,
-                    "initial" or "unset" or "top" => CellVerticalAlign.Top,
+                    "initial" or "unset" or "top" or "baseline" => CellVerticalAlign.Top,
                     "middle" => winner.UserAgent ? CellVerticalAlign.DefaultMiddle : CellVerticalAlign.Middle,
                     "bottom" => CellVerticalAlign.Bottom,
                     _ => throw new InvalidOperationException("Unvalidated table-cell vertical alignment.")
                 };
+                // baseline is how cells are aligned without the declaration.
+                if (HtmlDocumentReader.PanelDisplayHost(element.Name)) box.VerticalAlignSet = declaration.Value is "top" or "middle" or "bottom";
+            }
             else if ((BreakBox(subject) || subject is "tr" or "hr")
                 && declaration.Property is (CssProperty.BreakBefore or CssProperty.BreakAfter))
             {
@@ -3605,6 +3624,16 @@ internal sealed class CssStylesheets
     // fragment) and table-row-group (the rows are placed once after the body rows).
     internal static string? TablePartDisplayError(string value, CssSelector[]? selectors, string? element)
     {
+        // table, table-row and table-cell also make a table of report panels (CssTable). A rule that reaches
+        // elements only through classes, ids or attributes is checked per element by the cascade.
+        if (value is "table" or "table-row" or "table-cell")
+        {
+            if (element is not null && HtmlDocumentReader.PanelDisplayHost(element.ToLowerInvariant())) return null;
+            if (element is null && selectors is { Length: > 0 } && Array.TrueForAll(selectors, static s =>
+                    s.PseudoElement == CssPseudoElement.None
+                    && (s.Rightmost.Type is not { } type || HtmlDocumentReader.PanelDisplayHost(type.ToLowerInvariant()))))
+                return null;
+        }
         if (element is not null) return TablePartDisplayError(value, element);
         if (selectors is not { Length: > 0 }) return UnsupportedDisplay;
         // A clearfix: display:table on ::before and ::after only. The reader takes the blank box it

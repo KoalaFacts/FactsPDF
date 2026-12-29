@@ -690,6 +690,7 @@ internal static class HtmlDocumentReader
                         || holder.BoxStyle.Float != BoxFloat.None || holder.Outer is not null
                         || holder.BoxStyle.OverflowX is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
                         || holder.BoxStyle.OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
+                        || holder.BoxStyle.Flex.TablePart != TablePart.None
                         || stack.Count > 1 && stack[^2].Box is { BoxStyle.HasItems: true };
                     if (!contained)
                         throw new FactsPdfException("FPDF1201",
@@ -791,6 +792,7 @@ internal static class HtmlDocumentReader
             if (name is "html" or "body") refused = "on html or body";
             else if (box.ZIndex < 0) refused = "with a negative z-index, which paints below the page's content,";
             else if (table is not null && !(box.FixedPosition && host == 0)) refused = "inside a table";
+            else if (AnyFrame(stack, f => f.BoxStyle.Flex.TablePart != TablePart.None) && !(box.FixedPosition && host == 0)) refused = "inside a display:table box";
             else if (host == 0 && sheets.IgnoredRelative && !box.FixedPosition) refused = "beside position:relative on html or in a table";
             else if (host > 0 && !InPageFlow(host)) refused = "whose containing block is an inline element, or is or lies in a flex or grid item, a float, an inline-block, columns or another absolutely positioned box,";
             else if (style.RightToLeft || (host > 0 ? stack[host].Style : stack[^1].Style).RightToLeft) refused = "in right-to-left content";
@@ -874,6 +876,20 @@ internal static class HtmlDocumentReader
                     closing = closing with { Box = (BlockNode)children[closing.ChildStart - 1] };
                 }
                 else closing.Box?.TakeChildren(children, closing.ChildStart);
+                // A display:table panel becomes a table of its row and cell children (CssTable).
+                if (closing.Box is { BoxStyle.Flex.TablePart: not TablePart.None } part)
+                {
+                    var parentPart = stack.Count > 1 && stack[^2].Box is { } holder ? holder.BoxStyle.Flex.TablePart : TablePart.None;
+                    if (closing.Outer is not null || closing.FlexItem || table?.Cell is not null && cellBlocks == 1
+                        || !ReferenceEquals(children[^1], part))
+                        throw new FactsPdfException("FPDF1201",
+                            "display:table, table-row and table-cell are supported on report panels in block flow, not on a flex or grid item, an inline box, a positioned box or directly in a table cell (put it in a div).", part.SourceOffset);
+                    if (part.BoxStyle.Flex.TablePart == TablePart.Table) children[^1] = CssTable.Build(part, cancellation);
+                    else if (parentPart != TablePart.Table && !(parentPart == TablePart.Row && part.BoxStyle.Flex.TablePart == TablePart.Cell))
+                        throw new FactsPdfException("FPDF1201",
+                            "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported.", part.SourceOffset);
+                    if (part.BoxStyle.Flex.TablePart == TablePart.Table) closing = closing with { Box = null };
+                }
                 // The outermost block (a list, panel, heading ...) of a cell becomes one content of the cell instead of a child of
                 // the block that holds the table. An atomic inline box is in its paragraph instead.
                 if (closing.Box is not null && closing.Outer is null && table?.Cell is { } listCell && cellBlocks == 1)

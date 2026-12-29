@@ -711,6 +711,8 @@ internal sealed record BoxStyle
     public bool DisplayBlock { get; set; }
     // Only td/th cells consume this property; rows needing fragmentation reject middle/bottom.
     public CellVerticalAlign VerticalAlign { get; set; } = CellVerticalAlign.Top;
+    // vertical-align is top, middle or bottom on a report panel, where it counts once the panel is a display:table-cell.
+    public bool VerticalAlignSet { get; set; }
     // vertical-align of an inline img or svg within its line box.
     public InlineVerticalAlign InlineAlign { get; set; }
     // Unlike painted box sides, list-style-type is inherited through li and
@@ -867,6 +869,8 @@ internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Righ
 }
 
 internal enum BoxDisplay { Block, Flex, Grid }
+// display:table, table-row and table-cell on a report panel (CssTable).
+internal enum TablePart : byte { None, Table, Row, Cell }
 internal enum BoxFloat : byte { None, Left, Right }
 internal enum BoxClear : byte { None, Left, Right, Both }
 // Row: the anonymous box around a run of floated siblings, laid out by FlexLayout as floats.
@@ -905,6 +909,7 @@ internal sealed record FlexStyle
     public FlexFlowDirection Direction { get; set; }
     /// <summary>The column the reader makes of a fieldset with a legend: its legend, then its body (FieldsetLegend).</summary>
     public bool LegendFirst { get; set; }
+    public TablePart TablePart { get; set; }
     public FlexWrapMode Wrap { get; set; }
     public FlexLineAlign AlignContent { get; set; }
     public FlexJustify JustifyContent { get; set; }

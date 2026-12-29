@@ -1,0 +1,137 @@
+using NUnit.Framework;
+
+namespace FactsPDF.Tests;
+
+/// <summary>
+/// display:table, table-row and table-cell on report panels (CssTable), compared with Chrome sample by sample
+/// (28 pages). A table made of panels is the table the same markup with table, tr and td makes once the
+/// user-agent rules of those elements are taken away, so most cases compare the two byte for byte.
+/// </summary>
+[TestFixture]
+public sealed class CssTableTests
+{
+    private const string Css = "<style>html,body{margin:0}body{font-size:16px;line-height:20px}div,p{margin:0}"
+        + ".t{display:table}.r{display:table-row}.c{display:table-cell;vertical-align:top}.b{border:1px solid #333}.p{padding:6px 10px}"
+        // What the user-agent sheet adds to a table element and its cells, undone.
+        + "table{border-spacing:0;box-sizing:content-box}td{padding:0;vertical-align:top}</style>";
+    private static readonly PdfOptions Page = new() { PageWidth = 400, PageHeight = 500, Margin = 15 };
+
+    private static byte[] Pdf(string html)
+    {
+        using var output = new MemoryStream();
+        PdfConverter.Convert(Css + html, output, Page);
+        return output.ToArray();
+    }
+
+    private static LayoutPage Layout(string html)
+        => TextLayout.Layout(HtmlDocumentReader.ReadTree(Css + html, Page, default), Page, default)[0];
+
+    private static PlacedText Run(LayoutPage page, string text) => page.Runs.First(run => run.Text.Contains(text, StringComparison.Ordinal));
+
+    // Where every run and painted box lies.
+    private static string Geometry(string html)
+    {
+        var page = Layout(html);
+        return string.Join('|', page.Runs.Select(run => FormattableString.Invariant($"{run.Text}@{run.X:F2},{run.Baseline:F2}"))
+            .Concat(page.PaintBoxes.OrderBy(box => (box.Top, box.X, box.Width, box.Height))
+                .Select(box => FormattableString.Invariant($"[{box.X:F2},{box.Top:F2},{box.Width:F2},{box.Height:F2},{box.Style.BackgroundColor}]"))));
+    }
+
+    private static string Code(string html) => Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code;
+
+    [Test]
+    public void RowsAndCellsLayOutLikeATableElements()
+        => Assert.That(Geometry("<div class='t' style='width:100%'><div class='r'><div class='c b p'>a</div><div class='c b p'>bb</div></div>"
+                + "<div class='r'><div class='c b p'>ccc ccc</div><div class='c b p'>d</div></div></div><p>after</p>"),
+            Is.EqualTo(Geometry("<table style='width:100%'><tr><td class='b p'>a</td><td class='b p'>bb</td></tr>"
+                + "<tr><td class='b p'>ccc ccc</td><td class='b p'>d</td></tr></table><p>after</p>")));
+
+    [Test]
+    public void CellsWithoutARowShareOne()
+        => Assert.That(Geometry("<div class='t' style='width:100%'><div class='c b p' style='width:33.33%'>one</div><div class='c b p'>two</div></div>"),
+            Is.EqualTo(Geometry("<table style='width:100%'><tr><td class='b p' style='width:33.33%'>one</td><td class='b p'>two</td></tr></table>")));
+
+    [Test]
+    public void ThereIsNoCellPaddingOrSpacingUnlessTheAuthorSetsIt()
+    {
+        var page = Layout("<div class='t'><div class='c'>one</div><div class='c'>two</div></div>");
+        Assert.That(Run(page, "one").X, Is.EqualTo(15).Within(0.001));
+        Assert.That(Run(page, "two").X, Is.EqualTo(15 + Run(page, "one").Width).Within(0.001));
+        var spaced = Layout("<div class='t' style='border-spacing:10px'><div class='c'>one</div><div class='c'>two</div></div>");
+        Assert.That(Run(spaced, "one").X, Is.EqualTo(15 + 7.5).Within(0.001));
+    }
+
+    [Test]
+    public void OrdinaryContentIsOneCellAsWideAsItsContent()
+    {
+        var page = Layout("<div class='t b p'>plain content</div>");
+        var box = page.PaintBoxes.OrderBy(painted => painted.Order).First();
+        Assert.That(box.Width, Is.EqualTo(Run(page, "plain").Width + 0.75 * 22).Within(0.01));
+        Assert.That(Run(page, "plain").X, Is.EqualTo(15 + 0.75 * 11).Within(0.001));
+    }
+
+    [Test]
+    public void AShortRowIsFilledWithEmptyCells()
+        => Assert.That(Geometry("<div class='t' style='width:100%'><div class='r'><div class='c b p'>a</div></div>"
+                + "<div class='r'><div class='c b p'>b</div><div class='c b p'>c</div></div></div>"),
+            Is.EqualTo(Geometry("<table style='width:100%'><colgroup><col><col></colgroup><tr><td class='b p'>a</td></tr>"
+                + "<tr><td class='b p'>b</td><td class='b p'>c</td></tr></table>")));
+
+    [Test]
+    public void MiddleAndBottomPlaceACellsContentInItsRow()
+    {
+        var page = Layout("<div class='t' style='width:100%'><div class='c' style='vertical-align:middle'>mid</div>"
+            + "<div class='c'>tall<br>tall<br>tall</div><div class='c' style='vertical-align:bottom'>low</div></div>");
+        var top = Run(page, "tall").Baseline;
+        Assert.That(top - Run(page, "mid").Baseline, Is.EqualTo(15).Within(0.001));
+        Assert.That(top - Run(page, "low").Baseline, Is.EqualTo(30).Within(0.001));
+    }
+
+    [Test]
+    public void NegativeSideMarginsWidenTheTable()
+    {
+        var page = Layout("<div style='padding:0 30px'><div class='t' style='margin-left:-15px;margin-right:-15px;width:100%'>"
+            + "<div class='c b'>a</div><div class='c b'>bb</div></div></div>");
+        var box = page.PaintBoxes.OrderBy(painted => painted.Order).First();
+        // The content box is 370pt less 60px; the table starts 15px left of it.
+        Assert.That(box.X, Is.EqualTo(15 + 22.5 - 11.25).Within(0.001));
+    }
+
+    [Test]
+    public void ACellContainsItsFloatsAndIgnoresMarginsAndMinHeight()
+    {
+        Assert.That(Pdf("<div class='t' style='width:100%'><div class='c' style='margin:20px;min-height:90px;position:relative'>cell</div>"
+                + "<div class='c'>x</div></div><p>after</p>"),
+            Is.EqualTo(Pdf("<div class='t' style='width:100%'><div class='c'>cell</div><div class='c'>x</div></div><p>after</p>")));
+        var page = Layout("<div class='t' style='width:100%'><div class='c'><div style='float:left;width:40%'>float<br>two</div></div>"
+            + "<div class='c'>x</div></div><p>after</p>");
+        Assert.That(Run(page, "float").Baseline - Run(page, "after").Baseline, Is.EqualTo(30).Within(0.001));
+    }
+
+    [Test]
+    public void ARowsBackgroundShowsThroughItsCells()
+        => Assert.That(Geometry("<div class='t'><div class='r' style='background:#ffd'><div class='c p'>a</div><div class='c p' style='background:#dff'>b</div></div></div>"),
+            Is.EqualTo(Geometry("<table><tr style='background:#ffd'><td class='p'>a</td><td class='p' style='background:#dff'>b</td></tr></table>")));
+
+    [Test]
+    public void BaselineIsWhatALaterDeclarationRestores()
+        => Assert.That(Code("<div class='t'><div class='c'>a</div><div class='c' style='vertical-align:baseline'>b</div></div>"), Is.EqualTo("FPDF1201"));
+
+    [TestCase("<div class='t'><div style='display:table-cell'>a</div><div style='display:table-cell'>b</div></div>", "FPDF1201")]
+    [TestCase("<div><div class='c'>a cell without a table</div></div>", "FPDF1201")]
+    [TestCase("<div class='t'><div class='c'>a</div>text<div class='c'>b</div></div>", "FPDF1201")]
+    [TestCase("<span class='c'>a</span>", "FPDF1202")]
+    [TestCase("<p class='t'>a</p>", "FPDF1202")]
+    [TestCase("<div class='t' style='float:left'><div class='c'>a</div></div>", "FPDF1201")]
+    [TestCase("<div class='t'><div class='c' style='max-width:50px'>a</div></div>", "FPDF1201")]
+    [TestCase("<div class='t'><div class='c' style='position:relative;top:5px'>a</div></div>", "FPDF1201")]
+    [TestCase("<table><tr><td><div class='t'><div class='c'>a</div></div></td></tr></table>", "FPDF1201")]
+    [TestCase("<div style='position:relative'><div class='t'><div class='c'><div style='position:absolute;top:0'>a</div></div></div></div>", "FPDF1202")]
+    public void WhatIsNotLaidOutLikeChromeIsRefused(string html, string code)
+        => Assert.That(Code(html), Is.EqualTo(code));
+
+    [Test]
+    public void TableElementsKeepTheirOwnDisplay()
+        => Assert.That(Geometry("<style>.x{display:table-cell}.y{display:table}</style><table class='y'><tr><td class='x'>a</td></tr></table>"),
+            Is.EqualTo(Geometry("<table><tr><td>a</td></tr></table>")));
+}
