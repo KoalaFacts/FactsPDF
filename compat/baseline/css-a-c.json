@@ -8384,27 +8384,19 @@
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__center": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__repeat-x": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__scroll": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__url-sample.png": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/block__bg-layer-final-bg-layer__url-sample.png-url-sample.png": {
@@ -8413,124 +8405,71 @@
       "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "css.background/block__generic__inherit": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/block__generic__initial": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/block__generic__revert": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/block__generic__revert-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/block__generic__unset": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/block__generic__var---compat-v": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "'background: , url(\"sample.png\")' after var() substitution: Only one background layer is supported."
+      "outcome": "same"
     },
     "css.background/flex-item__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/flex-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/grid-item__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/grid-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/inherited__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/inherited__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/inline__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/inline__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/list-item__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/list-item__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/overridden__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "inert": true,
-      "blocked": "FPDF1202"
+      "outcome": "same",
+      "inert": true
     },
     "css.background/overridden__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/page-break__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/page-break__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/page__bg-layer-final-bg-layer": {
       "outcome": "refused",
@@ -8546,28 +8485,18 @@
       "blocked": "FPDF1201"
     },
     "css.background/replaced__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.background/table-cell__bg-layer-final-bg-layer": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.background/table-cell__generic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Only one background layer is supported.",
-      "blocked": "FPDF1202"
+      "outcome": "same"
     },
     "css.baseline-shift/flex-item__bottom": {
       "outcome": "refused",
@@ -15516,13 +15445,13 @@
     "css.border-bottom-left-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-bottom-left-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -15794,13 +15723,13 @@
     "css.border-bottom-right-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-bottom-right-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -17004,13 +16933,13 @@
     "css.border-end-end-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-end-end-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -17136,13 +17065,13 @@
     "css.border-end-start-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-end-start-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -22526,14 +22455,14 @@
     "css.border-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.border-radius/replaced__length-percentage-0-1-4-length-percentage-0-1-4": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-radius/table-cell__generic": {
@@ -24118,13 +24047,13 @@
     "css.border-start-end-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-start-end-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -24250,13 +24179,13 @@
     "css.border-start-start-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-start-start-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -25010,13 +24939,13 @@
     "css.border-top-left-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-top-left-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -25288,13 +25217,13 @@
     "css.border-top-right-radius/replaced__border-radius": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "blocked": "FPDF1201"
     },
     "css.border-top-right-radius/replaced__generic": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "border-radius is not supported on images, form controls, rules, html and body.",
+      "message": "border-radius is not supported on images, rules, html and body.",
       "inert": true,
       "blocked": "FPDF1201"
     },
