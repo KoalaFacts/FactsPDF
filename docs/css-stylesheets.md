@@ -3594,7 +3594,7 @@ Still refused with `FPDF1201`: a negative horizontal margin on text (`p`, headin
 
 ## Margins on block images
 
-An `img` or `svg` with `display:block` is placed like a block of its own width. `margin-left` and `margin-right` take lengths, percentages and `auto`: one auto side takes the room the image leaves in its containing block, two share it, so `img{display:block;margin:0 auto}` centres a logo. `margin-top` and `margin-bottom` collapse with the margins beside the image as a panel's do. An inline image is placed on its line by its margin box ([inline images](images.md#inline-images-in-line-boxes)). A block image directly in a flat table cell takes no margin: wrap it in a `div`. NUnit: `BlockImageMarginTests.cs`.
+An `img` or `svg` with `display:block` is placed like a block of its own width; `display:table` on one does the same, as a replaced box has no inside to lay out as a table. `margin-left` and `margin-right` take lengths, percentages and `auto`: one auto side takes the room the image leaves in its containing block, two share it, so `img{display:block;margin:0 auto}` centres a logo. `margin-top` and `margin-bottom` collapse with the margins beside the image as a panel's do. An inline image is placed on its line by its margin box ([inline images](images.md#inline-images-in-line-boxes)). A block image directly in a flat table cell takes no margin: wrap it in a `div`. NUnit: `BlockImageMarginTests.cs`.
 
 In non-strict mode a math function that has the wrong type only after `var()` substitution (`margin-top:calc(-1 * var(--gutter))` with `--gutter:0`, a number where a length is needed) unsets the declaration and is reported as a warning, as a browser treats a value that is invalid at computed-value time.
 

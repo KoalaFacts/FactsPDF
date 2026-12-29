@@ -102,6 +102,11 @@ internal static class CssSyntaxAdapter
                 // slots; page/auto retain the same actual layout semantics.
                 var legacyPageBreak = originalName is "page-break-before" or "page-break-after";
                 var name = CanonicalName(originalName);
+                // The -webkit-box-* properties place the children of a display:-webkit-box box only, which is
+                // never laid out here (that display value fails unless a later one replaces it).
+                if (name is "-webkit-box-align" or "-webkit-box-direction" or "-webkit-box-flex" or "-webkit-box-flex-group"
+                    or "-webkit-box-lines" or "-webkit-box-ordinal-group" or "-webkit-box-orient" or "-webkit-box-pack")
+                    continue;
                 // all: a CSS-wide keyword for every property FactsPDF models, at the position of the
                 // declaration in the cascade (everything else is at its initial value already, and
                 // direction and unicode-bidi are not reset by all).
@@ -1346,6 +1351,13 @@ internal static class CssSyntaxAdapter
                     valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident) token = "transparent";
                 if (property == CssProperty.Display)
                 {
+                    // What a prefixer writes before the standard value: -webkit-flex and -webkit-inline-flex are
+                    // Chrome's names for flex and inline-flex, and -webkit-box (the 2009 box model) only counts
+                    // when no later display declaration of the block replaces it. The -ms- and -moz- values are
+                    // unknown to Chrome and fail or are dropped as any invalid value is.
+                    if (token is "-webkit-box" or "-webkit-inline-box" && LaterDisplay(nodes, n)) continue;
+                    if (token == "-webkit-flex") token = "flex";
+                    else if (token == "-webkit-inline-flex") token = "inline-flex";
                     // The report renderer supports suppression, not CSS display
                     // formatting contexts. CSS-wide initial/unset compute to
                     // inline and are deliberately rejected rather than faked.
@@ -3824,6 +3836,26 @@ internal static class CssSyntaxAdapter
     /// paged media. The column values act only inside a multi-column container, which a report never
     /// has (column-count and column-width accept only auto), so they break and avoid nothing.
     /// </summary>
+    // Whether a later display declaration of the same block wins over the one at index: one that is not less
+    // important and whose value Chrome knows (a prefixed -ms- or -moz- value is no declaration to it).
+    private static bool LaterDisplay(IReadOnlyList<CssDeclarationNode> nodes, int index)
+    {
+        for (var i = index + 1; i < nodes.Count; i++)
+        {
+            if (!nodes[i].Name.Equals("display", StringComparison.OrdinalIgnoreCase) || nodes[index].Important && !nodes[i].Important) continue;
+            string? value = null;
+            var single = true;
+            foreach (var component in nodes[i].Values)
+                if (component is not CssTokenComponent { Token: var part }) single = false;
+                else if (part.Kind == CssSyntaxTokenKind.Whitespace) continue;
+                else if (part.Kind != CssSyntaxTokenKind.Ident || value is not null) single = false;
+                else value = part.Value.ToLowerInvariant();
+            if (single && value is not null && !value.StartsWith("-ms-", StringComparison.Ordinal) && !value.StartsWith("-moz-", StringComparison.Ordinal))
+                return true;
+        }
+        return false;
+    }
+
     internal static string BreakValue(string name, string token) => name switch
     {
         "break-before" or "break-after" => token switch
