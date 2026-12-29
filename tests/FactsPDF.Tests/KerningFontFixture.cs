@@ -7,7 +7,7 @@ namespace FactsPDF.Tests;
 // font must land on Chrome's measured positions. No font file is distributed.
 internal static class KerningFontFixture
 {
-    internal enum Kerning { GposClasses, GposPairs, LegacyKernTable, None }
+    internal enum Kerning { GposClasses, GposPairs, LegacyKernTable, LegacyKernTableBesideGpos, None }
 
     // Glyph id, character and advance; glyph 0 is .notdef.
     private static readonly (int Scalar, int Advance)[] Glyphs =
@@ -124,7 +124,9 @@ internal static class KerningFontFixture
         if (gdef is not null) tables["GDEF"] = gdef;
         if (kerning is Kerning.GposClasses or Kerning.GposPairs)
             tables["GPOS"] = Layout("kern", kerning == Kerning.GposClasses ? ClassPairLookup() : GlyphPairLookup());
-        if (kerning == Kerning.LegacyKernTable) tables["kern"] = KernTable();
+        // Like Tahoma: the font has a GPOS table, and it does not kern Latin.
+        if (kerning == Kerning.LegacyKernTableBesideGpos) tables["GPOS"] = Layout("test", ClassPairLookup());
+        if (kerning is Kerning.LegacyKernTable or Kerning.LegacyKernTableBesideGpos) tables["kern"] = KernTable();
         return Assemble(tables);
     }
 
