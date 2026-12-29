@@ -1367,6 +1367,12 @@ internal static class CssSyntaxAdapter
                             node.Important, output[^1].Order, tokenOffset));
             }
             catch (FactsPdfException error) when (warnings is not null && error.Code is "FPDF1201" or "FPDF1202"
+                && CssChromeSupport.Unread(node.Name, node.Values))
+            {
+                output.RemoveRange(mark, output.Count - mark);
+                warnings.Add(new(error.Code, $"{CssChromeSupport.Note}: {error.Message[(error.Code.Length + 2)..]}", error.SourceOffset));
+            }
+            catch (FactsPdfException error) when (warnings is not null && error.Code is "FPDF1201" or "FPDF1202"
                 && CssSpecValidity.InvalidDeclaration(node.Name, CanonicalName(node.Name.ToLowerInvariant()), node.Values))
             {
                 output.RemoveRange(mark, output.Count - mark);
