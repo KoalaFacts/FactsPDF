@@ -457,6 +457,9 @@ internal sealed record PlacedImage(PdfImage? Image, double X, double Top, double
     SvgGraphic? Vector = null, string? LinkUri = null, int SourceOffset = -1, PaintedBox? Decoration = null,
     ObjectPlacement? Placement = null)
 {
+    /// <summary>The rounded corners of the content box, which cut the picture (CSS Backgrounds 3, section 4.3).</summary>
+    internal CornerRadii Radii { get; init; }
+
     internal int CommandCount => Vector?.CommandCount ?? (Image is null ? 0 : 1);
 }
 /// <summary>

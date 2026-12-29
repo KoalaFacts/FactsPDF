@@ -19,9 +19,8 @@ internal static class SvgPainter
         var offset = graphic.Shapes.Length > 0 ? graphic.Shapes[0].SourceOffset : -1;
         // object-fit scales and moves the drawing inside the content box, which clips it.
         var (x, top, drawnWidth, drawnHeight) = Drawn(placed);
-        content.Append("q ").AppendInvariant(placed.X, Matrix).Append(' ')
-            .AppendInvariant(options.PageHeight - placed.Top - placed.Height, Matrix).Append(' ')
-            .AppendInvariant(placed.Width, Matrix).Append(' ').AppendInvariant(placed.Height, Matrix).Append(" re W n ");
+        content.Append("q ");
+        PdfImageWriter.AppendContentClip(content, placed, options.PageHeight, Matrix);
         AppendMatrix(content, graphic.Placement(x, top, drawnWidth, drawnHeight, options.PageHeight));
         content.Append(" cm\n");
         // The svg's used size in user units (CSS px), which a percentage without a viewBox refers to.

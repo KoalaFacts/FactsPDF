@@ -12,6 +12,14 @@ internal static class ImageLayout
         internal double MarginHeight => OuterHeight + Margin.Top + Margin.Bottom;
     }
 
+    /// <summary>The corners of an image's content box: its border-radius less the border and padding around it.</summary>
+    internal static CornerRadii ContentRadii(BoxStyle style, double left, double top, double width, double height,
+        double outerWidth, double outerHeight) =>
+        style.Corners is { } corners
+            ? corners.Resolve(outerWidth, outerHeight).Fit(outerWidth, outerHeight)
+                .Inset(left, top, outerWidth - left - width, outerHeight - top - height)
+            : default;
+
     /// <summary>The geometry of an inline image with its margins; automatic ones are zero (CSS 2.1 section 10.3.2).</summary>
     internal static Geometry ResolveInline(ImageNode image, double containingWidth)
     {

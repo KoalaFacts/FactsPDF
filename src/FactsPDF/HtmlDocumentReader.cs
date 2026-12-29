@@ -1342,7 +1342,7 @@ internal static class HtmlDocumentReader
             var inlineBox = node.BoxStyle;
             if (name is not ("img" or "svg") && (inlineBox.MarginTop.Value != 0 || inlineBox.MarginRight.Value != 0 || inlineBox.MarginBottom.Value != 0
                 || inlineBox.MarginLeft.Value != 0 || inlineBox.MarginLeftAuto || inlineBox.MarginRightAuto
-                || inlineBox.HasRoundedCorners) || inlineBox.HasRoundedCorners)
+                || inlineBox.HasRoundedCorners))
                 throw new FactsPdfException("FPDF1201",
                     $"Margins, rounded corners and outlines on an inline {name} are not supported; use display:block.", offset);
             var parentStyle = stack[^1].Style;

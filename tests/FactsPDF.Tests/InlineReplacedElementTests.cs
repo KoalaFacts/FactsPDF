@@ -58,6 +58,71 @@ public sealed class InlineReplacedElementTests
         Assert.That(image.Runs.Single().Baseline, Is.EqualTo(PageHeight - 36 - 27.6 - 10.8).Within(1e-9));
     }
 
+    // A line lays an image out by its margin box, and paints the border box inside it.
+    [TestCase("margin-left:4pt;margin-right:6pt", 40, 36, 15, 25)]
+    [TestCase("margin-top:5pt;margin-bottom:7pt", 36, 41, 27, 15)]
+    [TestCase("margin:5pt 1%", 41.2328, 41, 25, 25.4656)]
+    [TestCase("margin:3pt auto", 36, 39, 21, 15)]
+    [TestCase("margin:2pt;padding:1pt;border:3pt solid red", 42, 42, 27, 27)]
+    public void InlineImagesTakeTheirMarginsOnTheLine(string style, double x, double top, double ascent, double advance)
+    {
+        var page = Page($"<p style='margin:0'><svg width='20' height='20' style='{style}'></svg>B</p>");
+        var image = page.Images.Single();
+        Assert.That((image.X, image.Top, image.Width, image.Height), Is.EqualTo((x, top, 15d, 15d))
+            .Using<(double A, double B, double C, double D)>((a, b) => Math.Abs(a.A - b.A) + Math.Abs(a.B - b.B)
+                + Math.Abs(a.C - b.C) + Math.Abs(a.D - b.D) < 1e-6));
+        Assert.That(page.Runs.Single().X, Is.EqualTo(36 + advance).Within(1e-6));
+        Assert.That(page.Runs.Single().Baseline, Is.EqualTo(PageHeight - 36 - ascent).Within(1e-6));
+    }
+
+    [Test]
+    public void MarginsOfInlineImagesCountWhenLinesWrapAndBoxesShrink()
+    {
+        // Two 15pt images fit a 40pt line, but not with 6pt margins on each side.
+        string Pair(string style) => "<div style='width:40pt'>" + string.Concat(Enumerable.Repeat(
+            $"<svg width='20' height='20' style='{style}'></svg>", 2)) + "</div>";
+        Assert.That(Page(Pair("")).Images.Select(i => i.Top).Distinct().Count(), Is.EqualTo(1));
+        Assert.That(Page(Pair("margin:0 6pt")).Images.Select(i => i.X), Is.All.EqualTo(42).Within(1e-9));
+        // An automatic column is as wide as the image with its margins.
+        var cells = Page("<table style='border-spacing:0'><tr><td style='padding:0'><svg width='20' height='20' style='margin:0 6pt'></svg>"
+            + "<td style='padding:0'>B</table>");
+        Assert.That(cells.Runs.Single().X, Is.EqualTo(36 + 27).Within(0.01));
+    }
+
+    [Test]
+    public void NegativeMarginsOfInlineImagesAreRefused()
+        => Reject("<p><img src='gray' style='margin-left:-3pt'></p>", "FPDF1201");
+
+    // border-radius ------------------------------------------------------------------------------
+
+    [TestCase("<div>{0}</div>")]
+    [TestCase("<div style='display:flex'>{0}</div>")]
+    [TestCase("<table><tr><td>{0}</table>")]
+    [TestCase("<div style='display:grid'>{0}</div>")]
+    public void RoundedCornersCutTheImageInsideItsBorderAndPadding(string holder)
+    {
+        foreach (var display in new[] { "", ";display:block" })
+        {
+            var html = string.Format(CultureInfo.InvariantCulture, holder,
+                "<img src='gray' style='width:40pt;height:40pt;border-radius:50%;padding:1pt;border:2pt solid red" + display + "'>");
+            // The border is 1.5pt wide (whole pixels), so the border box is 45pt, its radius 22.5pt and the content's 2.5pt less.
+            Assert.That(Page(html).Images.Single(i => i.Image is not null).Radii, Is.EqualTo(CornerRadii.Uniform(20)));
+            Assert.That(Text(html), Does.Match(@"c h W n [\d. -]+ cm /Im1 Do"));
+        }
+    }
+
+    [Test]
+    public void RoundedCornersCutVectorsAndObjectFitToo()
+    {
+        Assert.That(Text("<svg width='20' height='20' style='border-radius:4pt'><rect width='20' height='20'/></svg>"), Does.Contain("c h W n "));
+        var fitted = Text("<img src='gray' style='width:40pt;height:40pt;object-fit:cover;border-radius:4pt'>");
+        Assert.That(fitted, Does.Contain("c h W n "));
+        Assert.That(fitted, Does.Not.Contain(" re W n "));
+        Assert.That(Text("<img src='gray' style='border-radius:0'>"), Is.EqualTo(Text("<img src='gray'>")));
+        // A radius no larger than the border leaves the picture square.
+        Assert.That(Text("<img src='gray' style='border-radius:3pt;border:3pt solid red'>"), Does.Not.Contain("W n "));
+    }
+
     [Test]
     public void InlineImagesSitOnTheBaselineBetweenTextRuns()
     {

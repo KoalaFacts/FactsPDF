@@ -229,5 +229,6 @@ budgets in `tests/FactsPDF.Tests/AllocationBudgetTests.cs` only go down.
 | R5gh | `position:absolute` and `position:fixed` on blocks, paragraphs, lists and tables | Templates pin totals, stamps and address blocks to a panel or the page, and every one of them was refused | done | `AbsolutePositionTests.cs`; 46 authored cases rasterised beside Chrome 159 |
 | R5gi | Font properties, `color`, `line-height` and `var()` in `@page` and its margin boxes, and the margin boxes placed one by one as in Chrome | A page with a brand font on `html` and a running footer was refused, and headers sat up to 6pt off | done | `CssPageRuleTests.cs`, `FontFamilyMatchingTests.cs`; 19 authored pages rasterised beside Chrome 159 |
 | R5gj | Floats and block `::before`/`::after` boxes in right-to-left content | Persian and Arabic invoice templates place their header and totals with floats and a clearfix | done | `RightToLeftLayoutTests.cs`; 24 authored cases rasterised beside Chrome 159 |
+| R5gk | Margins of inline images, and rounded corners of images | Letterheads and signatures space a logo from the text beside it and show round portraits | done | `InlineReplacedElementTests.cs`; about 45 authored cases rasterised beside Chrome 159 |
 
 Each PR body carries its dated run log.
