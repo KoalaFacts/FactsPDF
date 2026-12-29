@@ -96,8 +96,12 @@ internal sealed class PdfImageWriter
         foreach (var box in page.PaintBoxes)
             foreach (var key in Of(box)) yield return key;
         foreach (var placed in page.Images)
+        {
             if (placed.Decoration is { } decoration)
                 foreach (var key in Of(decoration)) yield return key;
+            if (placed.Vector is { } vector)
+                foreach (var key in SvgPainter.ShadowKeys(vector, placed)) yield return key;
+        }
     }
 
     /// <summary>The resource name and geometry of a blurred shadow registered from the pages.</summary>
@@ -172,7 +176,7 @@ internal sealed class PdfImageWriter
             }
             if (placed.Vector is { } vector)
             {
-                SvgPainter.Append(content, vector, placed, options, ref alpha);
+                SvgPainter.Append(content, vector, placed, options, ref alpha, this);
                 continue;
             }
             // An inline box's paint travels as a decoration with no image of its own.

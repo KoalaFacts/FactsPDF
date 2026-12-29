@@ -4,9 +4,9 @@ namespace FactsPDF;
 
 /// <summary>The size, blur radius, colour and corner radii of one blurred box-shadow, in points. Shadows that
 /// agree on all of them share one PDF image; shadows that differ only in colour share its soft mask. The shape of an
-/// inset shadow is its hole, placed in the box it falls into.</summary>
+/// inset shadow is its hole, placed in the box it falls into; an SVG shadow has the outline of its shapes.</summary>
 internal sealed record ShadowBlurKey(double Width, double Height, double Blur, Rgb Color, CornerRadii Radii = default,
-    InsetHole? Hole = null)
+    InsetHole? Hole = null, ShadowOutline? Outline = null)
 {
     internal ShadowBlurKey Shape => this with { Color = default };
 }
@@ -69,7 +69,7 @@ internal sealed class PdfShadowBlur
         var width = key.Hole?.BoxWidth ?? key.Width + 2 * reach;
         var height = key.Hole?.BoxHeight ?? key.Height + 2 * reach;
         // The columns of a rounded shadow are filtered on the mask's own pixels.
-        step = Math.Max(key.Radii.Any ? 1 / MaskScale : FinestStep, Math.Sqrt(width * height / MaxSamples));
+        step = Math.Max(key.Radii.Any || key.Outline is not null ? 1 / MaskScale : FinestStep, Math.Sqrt(width * height / MaxSamples));
         Columns = Math.Max(1, (int)Math.Ceiling(width / step));
         Rows = Math.Max(1, (int)Math.Ceiling(height / step));
         pad = key.Hole is not null && key.Radii.Any ? (int)Math.Ceiling(reach / step) : 0;
@@ -88,6 +88,11 @@ internal sealed class PdfShadowBlur
         {
             frameAcross = Profile(Columns, -frame, hole.BoxWidth + frame, kernel);
             frameDown = Profile(Rows, -frame, hole.BoxHeight + frame, kernel);
+        }
+        if (key.Outline is { } outline)
+        {
+            BuildOutline(outline, kernel, cancellation);
+            return;
         }
         if (key.Radii.Any)
         {
@@ -226,6 +231,33 @@ internal sealed class PdfShadowBlur
         return sums[whole] + (at - whole) * kernel[whole];
     }
 
+    // The blur of any outline: what it covers, blurred along the rows and then down the columns.
+    private void BuildOutline(ShadowOutline outline, double[] kernel, CancellationToken cancellation)
+    {
+        var covered = outline.Coverage(Columns, Rows, key.Width / outline.Width / step, ShapeX / step, cancellation);
+        var row = new double[Columns];
+        var column = new double[Rows];
+        var work = new double[Math.Max(Columns, Rows) + 1];
+        for (var y = 0; y < Rows; y++)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            for (var x = 0; x < Columns; x++) row[x] = covered[y * Columns + x];
+            BlurColumn(row, work, kernel);
+            for (var x = 0; x < Columns; x++) covered[y * Columns + x] = (float)row[x];
+        }
+        var samples = new byte[covered.Length];
+        for (var x = 0; x < Columns; x++)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            for (var y = 0; y < Rows; y++) column[y] = covered[y * Columns + x];
+            BlurColumn(column, work, kernel);
+            for (var y = 0; y < Rows; y++) samples[y * Columns + x] = (byte)Math.Round(255 * Math.Clamp(column[y], 0, 1));
+        }
+        using var compressed = new MemoryStream();
+        using (var zlib = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true)) zlib.Write(samples);
+        Mask = compressed.ToArray();
+    }
+
     // Rows of a corner are measured this many times across their height.
     private const int RowSlices = 4;
 
@@ -293,7 +325,7 @@ internal sealed class PdfShadowBlur
         }
     }
 
-    // The kernel applied to a column of samples in place.
+    // The kernel applied to a line of samples in place.
     private void BlurColumn(double[] column, double[] work, double[] kernel)
     {
         var perSample = step * MaskScale;

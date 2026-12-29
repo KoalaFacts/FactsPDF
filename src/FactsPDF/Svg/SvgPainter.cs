@@ -14,11 +14,11 @@ internal static class SvgPainter
     private const string Coordinate = "0.####";
 
     internal static void Append(StringBuilder content, SvgGraphic graphic, PlacedImage placed, PdfOptions options,
-        ref PdfAlphaStates alpha)
+        ref PdfAlphaStates alpha, PdfImageWriter images)
     {
         var offset = graphic.Shapes.Length > 0 ? graphic.Shapes[0].SourceOffset : -1;
         // object-fit scales and moves the drawing inside the content box, which clips it.
-        var (x, top, drawnWidth, drawnHeight) = placed.Placement is { } fit ? PdfImageWriter.Fit(placed, fit) : (placed.X, placed.Top, placed.Width, placed.Height);
+        var (x, top, drawnWidth, drawnHeight) = Drawn(placed);
         content.Append("q ").AppendInvariant(placed.X, Matrix).Append(' ')
             .AppendInvariant(options.PageHeight - placed.Top - placed.Height, Matrix).Append(' ')
             .AppendInvariant(placed.Width, Matrix).Append(' ').AppendInvariant(placed.Height, Matrix).Append(" re W n ");
@@ -29,6 +29,7 @@ internal static class SvgPainter
         foreach (var shape in graphic.Shapes)
         {
             if (!shape.Visible) continue;
+            if (shape.Shadow is { } shadow) AppendShadow(content, shape, shadow, Scale(graphic, placed), ref alpha, images);
             if (shape.SplitPaint)
             {
                 AppendShape(content, shape, shape.Fill, null, ref alpha, width, height);
@@ -41,6 +42,44 @@ internal static class SvgPainter
         content.Append("Q\n");
         if (content.Length > options.MaxOutputBytes)
             throw new FactsPdfException("FPDF1401", "PDF svg content exceeds MaxOutputBytes.", offset);
+    }
+
+    private static (double X, double Top, double Width, double Height) Drawn(PlacedImage placed) =>
+        placed.Placement is { } fit ? PdfImageWriter.Fit(placed, fit) : (placed.X, placed.Top, placed.Width, placed.Height);
+
+    // Points per user unit along a row of the placed drawing.
+    private static double Scale(SvgGraphic graphic, PlacedImage placed)
+    {
+        var (x, top, width, height) = Drawn(placed);
+        return graphic.Placement(x, top, width, height, 0).A;
+    }
+
+    /// <summary>The blurred shadows a placed drawing paints.</summary>
+    internal static IEnumerable<ShadowBlurKey> ShadowKeys(SvgGraphic graphic, PlacedImage placed)
+    {
+        foreach (var shape in graphic.Shapes)
+            if (shape is { Visible: true, Shadow: { } shadow }) yield return shadow.Key(Scale(graphic, placed));
+    }
+
+    // The blurred image under the shape, cut by the filter region and the clips around the filtered element.
+    private static void AppendShadow(StringBuilder content, SvgShape shape, SvgShapeShadow shadow, double scale,
+        ref PdfAlphaStates alpha, PdfImageWriter images)
+    {
+        var (name, blur) = images.Shadow(shadow.Key(scale));
+        alpha.BeginPaint(content, shadow.Color);
+        foreach (var (clip, toRoot) in shape.ResolvedClips)
+        {
+            AppendPath(content, clip.Path, toRoot);
+            content.Append(clip.Rule == SvgFillRule.EvenOdd ? " W* n " : " W n ");
+        }
+        var (x, y, width, height) = shadow.Region;
+        content.AppendInvariant(x, Coordinate).Append(' ').AppendInvariant(y, Coordinate).Append(' ')
+            .AppendInvariant(width, Coordinate).Append(' ').AppendInvariant(height, Coordinate).Append(" re W n ");
+        // User space has y down, so the unit square of the image is turned over.
+        var (imageWidth, imageHeight) = (blur.ImageWidth / scale, blur.ImageHeight / scale);
+        AppendMatrix(content, new(imageWidth, 0, 0, -imageHeight, shadow.Outline.X + shadow.Dx - blur.ShapeX / scale,
+            shadow.Outline.Y + shadow.Dy - blur.ShapeY / scale + imageHeight));
+        content.Append(" cm /").Append(name).Append(" Do Q\n");
     }
 
     // One paint of a shape inside its own q/Q: clips, transform, the constant-alpha state of a
