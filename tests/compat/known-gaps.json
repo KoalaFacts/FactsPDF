@@ -55,7 +55,7 @@
   "css.column-gap/ctx-in-list-in-td": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
   },
   "css.column-gap/ctx-in-td": {
     "outcome": "refused",
@@ -209,7 +209,7 @@
   "css.gap/ctx-in-list-in-td": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
   },
   "css.gap/ctx-in-td": {
     "outcome": "refused",
@@ -288,7 +288,7 @@
   "css.height/td-pct-height": {
     "outcome": "refused",
     "code": "FPDF1202",
-    "reason": "Percentage heights on table cells and rows are not supported; use a length."
+    "reason": "Percentage heights on tables, table cells and rows are not supported; use a length."
   },
   "css.justify-content/space-around-over": {
     "outcome": "refused",
@@ -343,12 +343,12 @@
   "css.min-height/table-max-height": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
   },
   "css.min-height/table-min-height": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
   },
   "css.outline/outline-em": {
     "outcome": "refused",
@@ -373,12 +373,12 @@
   "css.overflow/div-in-td": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
   },
   "css.overflow/div-in-td-in-flex": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
   },
   "css.overflow/inline-block": {
     "outcome": "refused",
@@ -431,7 +431,7 @@
   "css.row-gap/ctx-in-list-in-td": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
   },
   "css.row-gap/ctx-in-td": {
     "outcome": "refused",
@@ -546,7 +546,7 @@
   "html.caption/caption-height": {
     "outcome": "refused",
     "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
   },
   "html.caption/caption-margin": {
     "outcome": "refused",
@@ -715,8 +715,8 @@
   },
   "html.table/table-pct-height": {
     "outcome": "refused",
-    "code": "FPDF1201",
-    "reason": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
+    "code": "FPDF1202",
+    "reason": "Percentage heights on tables, table cells and rows are not supported; use a length."
   },
   "html.td/td-em-width": {
     "outcome": "refused",
@@ -741,7 +741,7 @@
   "html.tr/tr-pct-height": {
     "outcome": "refused",
     "code": "FPDF1202",
-    "reason": "Percentage heights on table cells and rows are not supported; use a length."
+    "reason": "Percentage heights on tables, table cells and rows are not supported; use a length."
   },
   "rule.page/page-attr": {
     "outcome": "refused",

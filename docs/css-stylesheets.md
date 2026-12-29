@@ -1016,7 +1016,7 @@ and minimum-height panel sections below where they disagree.
   root's containing block is the page area, so `html,body{height:100%}` makes `height:50%` half the page
   content height. `calc()` mixing a percentage and a length resolves the same way. Percentages on flex
   and grid containers and items, inside a flex item or table cell without a definite ancestor height,
-  on images and on table cells and rows fail (`FPDF1201`/`FPDF1202`).
+  on images and on tables, table cells and rows fail (`FPDF1201`/`FPDF1202`).
 - **max-height everywhere and `min-height:auto`.** `max-height` caps every block box (panels, paragraphs,
   headings, lists, list items, `body`): content taller than the cap overflows it (or is clipped by
   `overflow:hidden`/`clip`, adding no page) and what follows starts below the cap; `min-height` wins over

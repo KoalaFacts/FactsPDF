@@ -138,7 +138,7 @@ internal static class TableRowSpans
         }
     }
 
-    private static bool HasSpecifiedHeight(TableRow row)
+    internal static bool HasSpecifiedHeight(TableRow row)
     {
         if (row.Box.Height is { IsPercent: false }) return true;
         foreach (var cell in row.Cells)

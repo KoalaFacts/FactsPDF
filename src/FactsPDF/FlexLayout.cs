@@ -1022,7 +1022,8 @@ internal static partial class FlexLayout
 
     private static bool CanStretch(Item item) =>
         item.Child is ImageNode image ? image.BoxStyle.Height is null
-        : item.Child is TableNode || item.Child is BlockNode node && node.BoxStyle.Height is null;
+        : item.Child is TableNode table ? table.BoxStyle.Height is null
+        : item.Child is BlockNode node && node.BoxStyle.Height is null;
 
     // Lays the item out at its LayoutWidth (and, when stretched, at a definite outer height
     // without margins) and records its outer height, first and last baselines and output. With

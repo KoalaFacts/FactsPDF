@@ -177,9 +177,9 @@ public sealed class ReportPanelFixedHeightTests
     }
 
     [Test]
-    public void TableAndRowGroupHeightsStillFailExplicitly()
+    public void TableLimitsAndRowGroupHeightsStillFailExplicitly()
     {
-        Reject("<table style='height:90pt'><tr><td>A</td></tr></table>", "FPDF1201");
+        Reject("<table style='max-height:90pt'><tr><td>A</td></tr></table>", "FPDF1201");
         Reject("<table><tbody style='height:90pt'><tr><td>A</td></tr></tbody></table>", "FPDF1201");
     }
 }
