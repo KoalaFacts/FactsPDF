@@ -701,7 +701,10 @@ internal static class TextLayout
                 for (var p = 0; p < (absolute.Fixed ? pages.Count : 1); p++)
                 {
                     cancellation.ThrowIfCancellationRequested();
-                    if (p > 0) ChargeDisplayCommands(box.Unit.Charged, absolute.SourceOffset);
+                    // Every page keeps a copy of the box, with the parts that paint nothing.
+                    var unit = box.Unit;
+                    if (p > 0) ChargeDisplayCommands(Math.Max(unit.Charged, 1 + unit.Runs.Count + unit.PaintBoxes.Count + unit.Images.Count
+                        + unit.Discs.Count + (unit.Clips?.Count ?? 0) + (unit.Regions?.Count ?? 0)), absolute.SourceOffset);
                     PlaceAbsolute(absolute, box, p, o.MarginLeft, o.MarginTop, clips: false);
                 }
             }
@@ -2451,9 +2454,11 @@ internal static class TextLayout
         if (absolutes is not null)
         {
             PlacePageAbsolutes(absolutes);
-            CheckAbsolutes(pages, absolutes, layers, o);
+            foreach (var page in pages)
+                if (page.Effects.Count > 0) page.AbsoluteRegions = [.. page.Effects.Where(region => region.Absolute is not null)];
+            CheckAbsolutes(pages, absolutes, layers, o, cancellation);
         }
-        if (regions is not null) CheckPositioned(pages, regions, fragments!, o);
+        if (regions is not null) CheckPositioned(pages, regions, fragments!, o, cancellation);
         return pages;
     }
 
@@ -2594,22 +2599,27 @@ internal static class TextLayout
     // Whether an item of the page (kind: 0 box, 1 marker, 2 image, 3 run) belongs to an absolutely positioned box.
     private static bool InAbsolute(LayoutPage page, int kind, int index)
     {
-        foreach (var region in page.Effects)
+        // Each region holds what was placed after the one before it, so the first that ends past the item decides.
+        var regions = page.AbsoluteRegions ?? [];
+        var (low, high) = (0, regions.Length);
+        while (low < high)
         {
-            if (region.Absolute is null) continue;
-            var (start, end) = kind switch
-            {
-                0 => (region.BoxStart, region.BoxEnd), 1 => (region.DiscStart, region.DiscEnd),
-                2 => (region.ImageStart, region.ImageEnd), _ => (region.RunStart, region.RunEnd)
-            };
-            if (index >= start && index < end) return true;
+            var middle = (low + high) / 2;
+            if (Range(regions[middle]).End > index) high = middle; else low = middle + 1;
         }
-        return false;
+        return low < regions.Length && Range(regions[low]).Start <= index;
+
+        (int Start, int End) Range(in EffectRegion region) => kind switch
+        {
+            0 => (region.BoxStart, region.BoxEnd), 1 => (region.DiscStart, region.DiscEnd),
+            2 => (region.ImageStart, region.ImageEnd), _ => (region.RunStart, region.RunEnd)
+        };
     }
 
     // An absolutely positioned box is painted above the whole page. In Chrome a positioned, translucent or transformed
     // element with a higher z-index, or the same one later in the document, covers it: that fails where they overlap.
-    private static void CheckAbsolutes(List<LayoutPage> pages, AbsoluteBoxes absolutes, List<LayerFragment>? layers, PdfOptions o)
+    private static void CheckAbsolutes(List<LayoutPage> pages, AbsoluteBoxes absolutes, List<LayerFragment>? layers, PdfOptions o,
+        CancellationToken cancellation)
     {
         const string message = "An absolutely positioned box that a later positioned, translucent or transformed element covers is not supported.";
         for (var p = 0; p < pages.Count; p++)
@@ -2619,6 +2629,7 @@ internal static class TextLayout
             foreach (var region in page.Effects)
             {
                 if (region.Absolute is not { } absolute) continue;
+                cancellation.ThrowIfCancellationRequested();
                 var ink = new List<Ink>();
                 Collect(ink, region.RunStart, region.RunEnd, region.DiscStart, region.DiscEnd, region.ImageStart, region.ImageEnd, region.BoxStart, region.BoxEnd, -1, false);
                 if (region.Transform is { } matrix)
@@ -2632,14 +2643,19 @@ internal static class TextLayout
             if (placed is null) continue;
             if (absolutes.Layers is { } all && all.TryGetValue(-1, out var unknown))
                 foreach (var (absolute, _) in placed)
+                {
+                    cancellation.ThrowIfCancellationRequested();
                     foreach (var layer in unknown)
                         if (!absolute.IsInside(layer.Offset) && layer.Stack.CompareTo(absolute.Stack) > 0)
                             throw new FactsPdfException("FPDF1201", message, absolute.SourceOffset);
+                }
             foreach (var fragment in layers ?? [])
             {
                 if (fragment.Page != p) continue;
                 List<Ink>? ink = null;
                 foreach (var (absolute, own) in placed)
+                {
+                    cancellation.ThrowIfCancellationRequested();
                     foreach (var layer in fragment.Layers)
                     {
                         if (absolute.IsInside(layer.Offset) || layer.Stack.CompareTo(absolute.Stack) < 0) continue;
@@ -2648,6 +2664,7 @@ internal static class TextLayout
                                 fragment.BoxStart, fragment.BoxEnd, layer.Offset == fragment.Block ? -1 : fragment.Block, true);
                         if (Meet(own, ink)) throw new FactsPdfException("FPDF1201", message, absolute.SourceOffset);
                     }
+                }
             }
 
             void Collect(List<Ink> ink, int runStart, int runEnd, int discStart, int discEnd, int imageStart, int imageEnd,
@@ -2673,7 +2690,23 @@ internal static class TextLayout
             }
             return result;
         }
-        static bool Meet(List<Ink> mine, List<Ink> theirs) => mine.Exists(ink => theirs.Exists(ink.Overlaps));
+        bool Meet(List<Ink> mine, List<Ink> theirs)
+        {
+            var (left, right) = (Bounds(mine), Bounds(theirs));
+            if (!left.Overlaps(right)) return false;
+            foreach (var ink in mine)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                if (ink.Overlaps(right) && theirs.Exists(ink.Overlaps)) return true;
+            }
+            return false;
+        }
+        static Ink Bounds(List<Ink> inks)
+        {
+            var bounds = Ink.Empty;
+            foreach (var ink in inks) bounds = bounds.Union(ink);
+            return bounds;
+        }
     }
 
     // Chrome paints a relatively positioned box (z-index auto or not negative) after the in-flow content of
@@ -2683,10 +2716,11 @@ internal static class TextLayout
     // overlap already puts the positioned box on top (it paints later). Any other overlap fails; so does
     // an offset that moves the box's ink out of the page area, which Chrome would clip at the page edge.
     private static void CheckPositioned(List<LayoutPage> pages, List<PositionedRegion> regions, List<RegionFragment> fragments,
-        PdfOptions o)
+        PdfOptions o, CancellationToken cancellation)
     {
         foreach (var fragment in fragments)
         {
+            cancellation.ThrowIfCancellationRequested();
             var region = regions[fragment.Region];
             var page = pages[fragment.Page];
             var ink = Ink.Empty;
@@ -2721,6 +2755,7 @@ internal static class TextLayout
             // box it belongs to.
             void Check(Ink other, int layer, int sequence, int owner)
             {
+                cancellation.ThrowIfCancellationRequested();
                 // Content of the stacking context outside every positioned box, or of a positioned box this
                 // one lies in, is below this box in Chrome. Content of an unrelated positioned box or below
                 // a negative z-index is ordered in a way the single layer cannot follow: any overlap fails.

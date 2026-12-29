@@ -496,6 +496,8 @@ internal sealed class LayoutPage
     private static readonly List<EffectRegion> NoEffects = [];
     public List<EffectRegion> Effects => effects ?? NoEffects;
     internal List<EffectRegion> WritableEffects => effects ??= [];
+    /// <summary>The regions of absolutely positioned boxes, in the order they were placed; set once the page is complete.</summary>
+    internal EffectRegion[]? AbsoluteRegions { get; set; }
 
     /// <summary>Puts a box under everything else on the page (the canvas), keeping the effect regions' box ranges.</summary>
     internal void InsertBackdrop(PaintedBox box)

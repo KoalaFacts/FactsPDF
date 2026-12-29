@@ -109,6 +109,41 @@ public sealed class AbsolutePositionTests
         Assert.That((region.Transform!.Value.E, region.Transform.Value.F), Is.EqualTo((-10d, 5d)));
     }
 
+    [Test]
+    public void HiddenContentIsNeverPlaced([Values] bool strict, [Values(
+        "<div style='display:none'>{0}</div>",
+        "<div style='display:none;position:relative;height:50pt'>A{0}</div>",
+        "<div class=p><div style='display:none'>{0}</div></div>",
+        "<div class=p><span style='display:none'>{0}</span></div>",
+        "<div hidden><table class=a style='top:0'><tr><td>HID</table></div>",
+        "<table><tr style='display:none'><td><div class=a style='top:0;position:fixed'>HID</div></table>",
+        "<details><summary>S</summary>{0}</details>",
+        "<details>{0}<summary>S</summary></details>",
+        "<details>{0}</details>",
+        "<details><summary>S</summary><details open><summary>T</summary>{0}</details></details>")] string body)
+    {
+        var pages = TableLayoutTests.Layout("<!doctype html>" + Sheet
+            + string.Format(System.Globalization.CultureInfo.InvariantCulture, body, "<div class=a style='top:0'>HID</div>") + "<p>B</p>", Page with { Strict = strict });
+        Assert.That(string.Concat(pages.SelectMany(page => page.Runs).Select(run => run.Text)), Does.Contain("B").And.Not.Contain("HID"));
+        Assert.That(pages.SelectMany(page => page.Effects), Is.Empty);
+    }
+
+    [TestCase("<details open><summary>S</summary>{0}</details>")]
+    [TestCase("<details><summary>S{0}</summary>B</details>")]
+    public void WhatDetailsShowIsPlaced(string body) =>
+        Assert.That(Layout(string.Format(System.Globalization.CultureInfo.InvariantCulture, body, "<div class=a style='top:0'>HID</div>"))
+            .Single().Runs.Select(run => run.Text), Does.Contain("HID"));
+
+    // Its empty border boxes paint nothing, but every page keeps them.
+    [Test]
+    public void ARepeatedBoxCountsAgainstTheDisplayCommandLimitOnEveryPage()
+    {
+        var body = "<div class=a style='position:fixed;top:0'>" + string.Concat(Enumerable.Repeat("<div style='border-top:1pt solid transparent'></div>", 50)) + "</div>"
+            + string.Concat(Enumerable.Repeat("<p style='break-after:page'>A</p>", 20));
+        Assert.DoesNotThrow(() => Layout(body));
+        Assert.That(Assert.Throws<FactsPdfException>(() => TableLayoutTests.Layout(Sheet + body, Page with { MaxDisplayCommands = 400 }))!.Code, Is.EqualTo("FPDF1401"));
+    }
+
     // Chrome paints the later positioned box above the absolute one, which this page order cannot show.
     [TestCase("position:relative", 120, true)]
     [TestCase("opacity:.5", 120, true)]

@@ -766,7 +766,7 @@ internal static class HtmlDocumentReader
             {
                 if (!stack[i].BoxStyle.AbsolutePosition || stack[i].Outer is null && !stack[i].Detached) continue;
                 // Painted inside that box, unless its z-index reaches past one that has none.
-                if (box.ZIndex is not (null or 0) && result.Absolutes!.All.Find(absolute => absolute.SourceOffset == stack[i].SourceOffset) is { } holder
+                if (box.ZIndex is not (null or 0) && result.Absolutes!.All.FindLast(absolute => absolute.SourceOffset == stack[i].SourceOffset) is { } holder
                     && stack[i].BoxStyle.ZIndex is null) holder.HoldsLevels = true;
                 return;
             }
@@ -1120,6 +1120,17 @@ internal static class HtmlDocumentReader
         {
             for (var i = stack.Count - 1; i > 0; i--)
                 if (stack[i].BoxStyle.DisplayNone) return true;
+            return false;
+        }
+        // A closed details shows only its first summary. What is hidden stays in the flow, which drops it.
+        bool InClosedDetails(bool firstSummary)
+        {
+            for (var i = 0; i < detailsStates.Count; i++)
+            {
+                var state = detailsStates[i];
+                if (!state.Open && (state.SummaryDepth < 0 || stack.Count < state.SummaryDepth)
+                    && !(firstSummary && i == detailsStates.Count - 1)) return true;
+            }
             return false;
         }
         // Applies an element's own counter properties and the user-agent list counters (ol and ul reset
@@ -2173,7 +2184,8 @@ internal static class HtmlDocumentReader
             }
             if (name == "br") { path.RemoveAt(path.Count - 1); if (!boxStyle.DisplayNone) Add("", parent, true); continue; }
             if (stack.Count - impliedOpen > options.MaxDepth) throw new FactsPdfException("FPDF1003", "Nesting limit exceeded.", token.Offset);
-            if (token.Kind == HtmlTokenKind.Start && !implied && boxStyle.AbsolutePosition && !boxStyle.DisplayNone && suppressed == 0)
+            if (token.Kind == HtmlTokenKind.Start && !implied && boxStyle.AbsolutePosition && !boxStyle.DisplayNone && suppressed == 0
+                && !InHiddenSubtree() && !InClosedDetails(firstSummary))
             {
                 var absoluteEnd = EndOfElement(tokens, t, name, null);
                 if (AbsentAbsoluteBox(boxStyle, sheets, tokens, t, absoluteEnd))
@@ -2506,7 +2518,7 @@ internal static class HtmlDocumentReader
                     && MarkerOf(style, boxStyle, listValue, token.Offset) is { } marker)
                     (result.MarkerStyles ??= new(ReferenceEqualityComparer.Instance))[box] = marker;
             }
-            if (!frameSuppressed && !outOfFlow && !sheets.InHiddenSubtree
+            if (!frameSuppressed && !outOfFlow && !sheets.InHiddenSubtree && !InHiddenSubtree() && !InClosedDetails(firstSummary)
                 && (boxStyle.RelativePosition || boxStyle.Effects.CreatesStackingContext
                     || boxStyle.ZIndex is not null && stack[^1].Box is { BoxStyle.HasItems: true }))
                 RecordLayer(boxStyle, boxed && !atomic ? token.Offset : -1, token.Offset);
