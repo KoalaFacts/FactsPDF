@@ -864,7 +864,7 @@ other input types (`FPDF1103`), elements inside a button (`FPDF1101`), a disable
 a disabled select or textarea and two checked radio buttons with one name (`FPDF1103`), an empty button label,
 author styling on a disabled control, a percentage height or vertical padding, `appearance:base` that can reach a control, `accent-color` with a checked checkbox or radio button, and any control on a dark `color-scheme` page (`FPDF1201`),
 a value wider than the field (`FPDF1302`), no supplied font for a control with text (`FPDF1301`), and a meter or progress bar as a flex or grid item (`FPDF1201`).
-`selectedcontent`, `legend`, `option`/`optgroup` outside a `select` or `datalist` and `ruby`/`rt`/`rp` still fail
+`selectedcontent`, `option`/`optgroup` outside a `select` or `datalist` and `ruby`/`rt`/`rp` still fail
 `FPDF1102`, each with a message naming what Chrome paints (`FormControlTests.cs`).
 
 **Author styling.** A button, text field, select or textarea that author CSS sizes, spaces, borders or paints, or that is a
@@ -990,9 +990,20 @@ script or a player would change fails explicitly instead of printing something e
   (other box properties fail `FPDF1201`).
 - **`fieldset`** (margins, padding and border colour come from the user-agent sheet, `UserAgentStyleSheet.cs`; the groove bands are drawn by the paint code) is a block with a 2px `groove` border in `ThreeDFace` (#f0f0f0, outer band darker),
   2px side margins and `0.35em 0.75em 0.625em` padding of the fieldset's own font size; author borders
-  and padding replace them. A `legend` inside a `fieldset` is still not supported (`FPDF1102`): a legend is drawn
-  over the top border, which needs layout this engine does not have. A standalone `legend` prints as a block with
-  Chrome's 2px left and right padding.
+  and padding replace them. The first `legend` child of a `fieldset` is drawn across the top border as Chrome
+  draws it (`FieldsetLegend.cs`, `FieldsetLegendTests.cs`): it is as wide as its content (or its own `width`), stands
+  at the start of the fieldset's content box (auto side margins centre it or push it to the end; without them a computed
+  `text-align` of `center` or `right`, also inherited, centres its border box in the content box or puts it at the right
+  edge, while `start`, `end`, `justify` and the `-webkit-` keywords leave it at the start), the fieldset's border
+  box starts at the legend's middle so that the top border is centred on it, the border is not painted behind the
+  legend's border box, and the content starts below the legend, its bottom margin and the fieldset's top padding. The
+  legend's top margin does nothing, a legend that is not the first child is still drawn first, and a second legend is
+  ordinary content. Such a fieldset is laid out as one unit: where it does not fit the rest of the page it fails
+  (`FPDF1302`), and a list item with a marker cannot start with it (`FPDF1201`, as for a flex or grid container, whose
+  lines the marker cannot reach). It takes margins, lengths of padding, borders and a
+  background; a width, a float, `position`, `overflow`, columns, percentage padding, a flex or grid display, a dashed
+  or dotted top border, and on the legend a height, a float, `position` or a negative bottom margin fail (`FPDF1201`).
+  A `legend` outside a `fieldset` prints as a block with Chrome's 2px left and right padding.
 - **`canvas`, `video` and `iframe`** are replaced boxes with nothing to draw: a `canvas` is as large as its
   `width` and `height` attributes (300 by 150 CSS px by default) and keeps that ratio when CSS gives one
   dimension; `video` and `iframe` take `width` and `height` (px or percent) as CSS hints, each

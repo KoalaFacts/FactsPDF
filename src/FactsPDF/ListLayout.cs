@@ -272,6 +272,12 @@ internal sealed class ListLayout
                     {
                         if (descendant is BlockNode { Name: "ol" or "ul" or "menu" }) nested = true;
                         if (descendant is TableNode leading) throw StartsWithTable(leading);
+                        // The lines of a flex or grid container (and of a fieldset with a legend, which is laid
+                        // out as one) are laid out apart from the item, so its marker would be lost.
+                        if (descendant is BlockNode { BoxStyle.HasItems: true } items)
+                            throw new FactsPdfException("FPDF1201",
+                                "A list item with a marker cannot start with a flex or grid container or a fieldset with a legend: a browser sets its marker beside a line inside it. Put text before it or use list-style:none.",
+                                items.SourceOffset);
                         if (descendant is Paragraph leaf) { paragraph = leaf; break; }
                         if (descendant is BlockNode { Name: "hr" }) rule = true;
                     }

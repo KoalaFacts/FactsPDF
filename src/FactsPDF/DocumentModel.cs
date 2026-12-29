@@ -900,6 +900,8 @@ internal sealed record FlexStyle
     public CssLength? InlineTableIndent { get; set; }
     public TextAlignment InlineTableAlign { get; set; }
     public FlexFlowDirection Direction { get; set; }
+    /// <summary>The column the reader makes of a fieldset with a legend: its legend, then its body (FieldsetLegend).</summary>
+    public bool LegendFirst { get; set; }
     public FlexWrapMode Wrap { get; set; }
     public FlexLineAlign AlignContent { get; set; }
     public FlexJustify JustifyContent { get; set; }

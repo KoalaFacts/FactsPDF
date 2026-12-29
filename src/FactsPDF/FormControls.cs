@@ -116,7 +116,6 @@ internal static class FormControls
     {
         "selectedcontent" => "selectedcontent is not supported yet: it mirrors the selected option of a customizable select (appearance:base-select), which is not supported.",
         "option" or "optgroup" => $"{name} is supported only inside a select (option) or a datalist (not rendered); on its own Chrome paints it as a padded or bold block, which is not supported yet.",
-        "legend" => "legend is not supported yet: Chrome places a fieldset's first legend across the top border (the border moves down to the legend's middle and is cut behind the legend's border box), which needs fieldset layout FactsPDF does not have yet.",
         "ruby" or "rt" or "rp" or "rb" or "rtc" => $"{name} is not supported yet: ruby annotations are laid out above their base text at half size, and rp is hidden inside ruby.",
         _ => null
     };

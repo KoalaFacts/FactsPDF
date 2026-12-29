@@ -130,7 +130,7 @@ internal static class HtmlDocumentReader
     // validated as it is for a div; canvas, video and iframe like an svg.
     private static string? SubjectAlias(string name) => name switch
     {
-        "form" or "details" or "summary" or "fieldset" or "datalist" or "dialog" or "audio" => "div",
+        "form" or "details" or "summary" or "fieldset" or "legend" or "datalist" or "dialog" or "audio" => "div",
         "canvas" or "video" or "iframe" or "input" or "button" or "select" or "textarea" or "meter" or "progress" => "svg",
         _ => null
     };
@@ -865,7 +865,16 @@ internal static class HtmlDocumentReader
             else
             {
                 if (floats && closing.Box is not null) GatherFloats(closing.ChildStart, closing);
-                closing.Box?.TakeChildren(children, closing.ChildStart);
+                // A fieldset with a legend becomes the column of its legend and its body.
+                if (closing.Name == "fieldset" && closing.Box is { } fieldset && closing.Outer is null
+                    && ReferenceEquals(children[closing.ChildStart - 1], fieldset)
+                    && FieldsetLegend.Split(fieldset, children, closing.ChildStart))
+                {
+                    if (table?.Cell is not null && cellBlocks == 1)
+                        throw new FactsPdfException("FPDF1201", "A fieldset with a legend directly in a table cell is not supported; put it in a div.", fieldset.SourceOffset);
+                    closing = closing with { Box = (BlockNode)children[closing.ChildStart - 1] };
+                }
+                else closing.Box?.TakeChildren(children, closing.ChildStart);
                 // The outermost block (a list, panel, heading ...) of a cell becomes one content of the cell instead of a child of
                 // the block that holds the table. An atomic inline box is in its paragraph instead.
                 if (closing.Box is not null && closing.Outer is null && table?.Cell is { } listCell && cellBlocks == 1)
@@ -1650,8 +1659,6 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason(name)
                     ?? $"Element '{name}' is not supported in this development slice.", token.Offset);
             }
-            if (token.Kind == HtmlTokenKind.Start && name == "legend" && AnyFrame(stack, frame => frame.Name == "fieldset"))
-                throw new FactsPdfException("FPDF1102", FormControls.UnsupportedReason("legend")!, token.Offset);
             if (token.Kind == HtmlTokenKind.End)
             {
                 if (stack.Count == 1 || stack[^1].Name != name)
