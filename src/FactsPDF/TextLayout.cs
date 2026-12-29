@@ -194,7 +194,7 @@ internal static class TextLayout
         // An inline image taller than every line-height is the element to change.
         if (line.Atoms is { } atoms)
             foreach (var atom in atoms)
-                if (atom.Geometry.OuterHeight > tallest) { tallest = atom.Geometry.OuterHeight; offset = atom.SourceOffset; }
+                if (atom.Geometry.MarginHeight > tallest) { tallest = atom.Geometry.MarginHeight; offset = atom.SourceOffset; }
         return offset;
     }
 
