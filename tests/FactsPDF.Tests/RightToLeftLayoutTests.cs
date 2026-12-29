@@ -130,13 +130,35 @@ public sealed class RightToLeftLayoutTests
     public void ALogicalSideThatALaterDeclarationReplacesChangesNothing()
         => Assert.That(Line("<div dir=rtl><p style='padding-inline-start:40px;padding:0'>a</p></div>").Right, Is.EqualTo(Right).Within(1e-6));
 
+    // left and right name sides of the page, whatever the direction; only the text inside starts at the right.
+    [TestCase("<div style='clear:both'></div>")]
+    [TestCase("", "display:block")]
+    [TestCase("", "display:table")]
+    public void FloatsKeepTheirSides(string clearing, string? after = null)
+    {
+        var css = after is null ? "" : $"<style>.c::after{{content:'';clear:both;{after}}}</style>";
+        var page = Page($"{css}<div dir=rtl class=c><div style='float:left;width:100pt;height:10pt;background:#abc'>a</div>"
+            + $"<div style='float:right;width:60pt;height:10pt;background:#abc'>b</div>{clearing}</div>");
+        Assert.That(page.PaintBoxes.Select(box => (box.X, box.Width)).Order(), Is.EqualTo(new[] { (Left, 100d), (Right - 60, 60d) }));
+        Assert.That(page.Runs.Select(run => run.X + run.Width).Order(), Is.EqualTo(new[] { Left + 100, Right }).Within(1e-6));
+    }
+
+    [Test]
+    public void ABlockBeforeOrAfterBoxStandsAtTheRight()
+    {
+        var page = Page("<style>div::before{content:'a';display:block}div::after{content:'';display:block;width:50pt;height:5pt;background:#abc}</style><div dir=rtl>b</div>");
+        Assert.That(page.Runs.Select(run => run.X + run.Width), Is.EqualTo(new[] { Right, Right }).Within(1e-6));
+        Assert.That(page.PaintBoxes.Single().X, Is.EqualTo(Right - 50).Within(1e-6));
+    }
+
     // What Chrome draws and FactsPDF cannot yet fails, never silently.
     [TestCase("<p>a <span dir=rtl>b</span></p>")]
     [TestCase("<p dir=rtl>a <bdi>b</bdi></p>")]
     [TestCase("<p dir=rtl>a <span style='padding:2px'>b</span></p>")]
     [TestCase("<ul dir=rtl><li>a</ul>")]
     [TestCase("<div dir=rtl style='display:flex'><p>a</p></div>")]
-    [TestCase("<div dir=rtl><div style='float:left'>a</div>b</div>")]
+    [TestCase("<div dir=rtl><div style='float:left'>a</div>b</div>", TestName = "text beside a float, as in left-to-right content")]
+    [TestCase("<style>div::after{content:'a';display:block;direction:ltr}</style><div dir=rtl>a</div>")]
     [TestCase("<div dir=rtl><p style='margin-inline-start:5px'>a</p></div>")]
     [TestCase("<div dir=rtl><p style='border-start-start-radius:5px'>a</p></div>")]
     [TestCase("<div dir=rtl><p style='margin-inline-start:5px;margin-left:3px'>a</p></div>", TestName = "a logical side that names the other side in right-to-left text")]
