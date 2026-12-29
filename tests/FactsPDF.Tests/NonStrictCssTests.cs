@@ -137,6 +137,40 @@ public sealed class NonStrictCssTests
         AssertWarningIsTheStrictError(warnings.Items[0], strict);
     }
 
+    // Declarations a specification defines and Chrome does not read (CSS.supports is false in the
+    // reference Chrome): Chrome drops them, so non-strict mode does, and strict mode still refuses.
+    [TestCase("p::before{content:leader(dotted)}", "FPDF1202")]
+    [TestCase("p::after{content:'a' leader('.') 'b'}", "FPDF1202")]
+    [TestCase("p::before{content:string(title)}", "FPDF1202")]
+    [TestCase("p::before{content:element(header)}", "FPDF1202")]
+    [TestCase("h1{string-set:title content()}", "FPDF1201")]
+    [TestCase("h1{bookmark-level:1}", "FPDF1201")]
+    [TestCase("p{footnote-display:inline}", "FPDF1201")]
+    [TestCase("p{float:footnote}", "FPDF1202")]
+    [TestCase("p{position:running(header)}", "FPDF1202")]
+    [TestCase("p{text-spacing:none}", "FPDF1201")]
+    public void DeclarationsChromeDoesNotReadAreDroppedInNonStrictModeOnly(string css, string code)
+    {
+        var strict = Strict(Document(css));
+        Assert.That(strict.Code, Is.EqualTo(code));
+        var (pdf, warnings) = NonStrict(Document(css));
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document(""))));
+        Assert.That(warnings.TotalCount, Is.EqualTo(1));
+        Assert.That(warnings.Items[0].Code, Is.EqualTo(code));
+        Assert.That(warnings.Items[0].Message, Does.Contain("Chrome does not read this declaration"));
+    }
+
+    // Values Chrome reads stay refused in both modes, on the same properties.
+    [TestCase("p::before{content:url(x.png)}")]
+    [TestCase("p{position:absolute}")]
+    [TestCase("p{float:left}", "<p>A</p>text")]
+    public void WhatChromeReadsIsNotDropped(string css, string? body = null)
+    {
+        var html = body is null ? Document(css) : Document(css, body);
+        var strict = Strict(html);
+        Assert.That(Assert.Throws<FactsPdfException>(() => NonStrict(html))!.Message, Is.EqualTo(strict.Message));
+    }
+
     // Class B: valid CSS the renderer does not implement fails in both modes with the same error,
     // because dropping it would render something different from a browser.
     [TestCase("p{position:fixed}")]

@@ -1379,6 +1379,12 @@ internal static class CssSyntaxAdapter
                             node.Important, output[^1].Order, tokenOffset));
             }
             catch (FactsPdfException error) when (warnings is not null && error.Code is "FPDF1201" or "FPDF1202"
+                && CssChromeSupport.Unread(node.Name, node.Values))
+            {
+                output.RemoveRange(mark, output.Count - mark);
+                warnings.Add(new(error.Code, $"{CssChromeSupport.Note}: {error.Message[(error.Code.Length + 2)..]}", error.SourceOffset));
+            }
+            catch (FactsPdfException error) when (warnings is not null && error.Code is "FPDF1201" or "FPDF1202"
                 && CssSpecValidity.InvalidDeclaration(node.Name, CanonicalName(node.Name.ToLowerInvariant()), node.Values))
             {
                 output.RemoveRange(mark, output.Count - mark);
@@ -1660,10 +1666,9 @@ internal static class CssSyntaxAdapter
         "font-language-override" or "font-variant-emoji" or "font-palette" => "normal",
         "font-optical-sizing" => "auto",
         "font-size-adjust" => "none",
-        // Writing-direction resets at their initial value: the renderer lays out only
-        // left-to-right horizontal text (characters that need bidi fail FPDF1305), never
-        // reorders, rotates or combines glyphs, so ltr, normal, horizontal-tb, mixed and none
-        // ask for exactly that; rtl, isolate, vertical-rl and the rest still fail FPDF1202.
+        // Writing-mode resets at their initial value: text is laid out in horizontal lines and never
+        // isolated, overridden, rotated or combined, so normal, horizontal-tb, mixed and none ask
+        // for exactly that; isolate, vertical-rl and the rest fail FPDF1202.
         "unicode-bidi" => "normal",
         "writing-mode" => "horizontal-tb",
         "text-orientation" => "mixed",

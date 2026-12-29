@@ -42,6 +42,10 @@ internal sealed class TableMarkup(TableNode node)
     internal TableCell? Cell { get; private set; }
     // The HTML cellpadding attribute on the table, as a CSS length presentational hint for td/th padding.
     internal string? CellPaddingHint { get; set; }
+    // The table has a border attribute that is not zero: each of its cells has a 1px inset border.
+    internal bool CellBorderHint { get; set; }
+    // The boxes a cell of the open row inherits a border colour from, nearest first.
+    internal BoxStyle[] BorderColourSources => [rowBox ?? BoxStyle.Initial, groupBox, Node.BoxStyle];
     // Foster parenting for an unknown element outside a cell: it is inserted before the table in its
     // host list (as Chrome's HTML parser does), inheriting from the table's parent, and an empty table
     // left behind is dropped.
