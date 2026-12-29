@@ -47,6 +47,14 @@ test('the largest line move covers starts, ends and baselines', () => {
   assert.equal(largestLineOffset([page(10, 50, 700), page(12, 50, 700)], [page(10, 50, 700), page(10, 50, 700)])?.page, 2);
 });
 
+test('a right edge that is a trailing space is not compared', () => {
+  // Chrome ends "inner " with the space before the next table cell; FactsPDF ends the run at the last letter.
+  const page = (right: number, rightIsSpace: boolean): PdfPageInspection =>
+    ({ width: 595, height: 842, text: 'a', lines: ['a'], lineGeometry: [{ text: 'a', slanted: '', x: 10, right, rightIsSpace, baseline: 700, itemCount: 1 }] });
+  assert.equal(largestLineOffset([page(50, false)], [page(55, true)])?.offset, 0);
+  assert.equal(largestLineOffset([page(50, false)], [page(55, false)])?.offset, 5);
+});
+
 test('page comparison ignores a 1pt move and reports moved, missing and recoloured rules', () => {
   const page = (y: number | null, colour: [number, number, number] = [20, 30, 40]) => {
     const raster = makeRaster(120, 80);
