@@ -43,19 +43,25 @@ def ceil64(points):
     return math.ceil(points * PX * 64 - 1e-6) / 64 / PX
 
 
+def line_units(size, ratio=2):
+    """A line height in Chrome's layout units of 1/64 px: the font size is held to the nearest unit, and its
+    product with the authored number is cut to one."""
+    return math.floor(math.floor(size * PX * 64 + .5) * ratio + 1e-6)
+
+
 def line_split(ascent, descent, size, ratio=2):
     """Chrome's line box for a specified line-height, in points above and below the baseline: the font's ascent
     and descent are whole pixels, the line height whole 1/64 px layout units, and half the leading gives its
     whole pixels to the ascent (Blink's FontHeight::AddLeading)."""
     a, d = (math.floor(v * size * PX + .5) for v in (ascent, descent))
-    height = math.floor(size * ratio * PX * 64 + 1e-6)
+    height = line_units(size, ratio)
     above = a + math.trunc((height - (a + d) * 64) / 2) // 64
     return above / PX, (height / 64 - above) / PX
 
 
 def lost(size, ratio=2):
-    """The part of an authored line height below Chrome's 1/64 px layout unit, in points."""
-    return size * ratio - math.floor(size * ratio * PX * 64 + 1e-6) / 64 / PX
+    """What layout units take off an authored line height, in points; negative where they add to it."""
+    return size * ratio - line_units(size, ratio) / 64 / PX
 
 
 # What the 16pt title line and each 11pt line before a position take off its authored distance from the
