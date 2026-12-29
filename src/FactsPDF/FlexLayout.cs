@@ -413,11 +413,16 @@ internal static partial class FlexLayout
         var mainGap = BlockGap(flex.RowGap, definite, offset);
         var crossGap = Checked(flex.ColumnGap?.Resolve(width) ?? 0, offset);
 
+        // The column of a fieldset with a legend (FieldsetLegend) is padded to the fieldset's content box,
+        // which holds the legend; the body is the fieldset's border box, so it lies over that padding.
+        var legendFirst = flex.LegendFirst && ordered.Count == 2;
+        var bodyInset = legendFirst ? containerBox.PaddingLeft.Value : 0;
         foreach (var item in ordered)
         {
             cancellation.ThrowIfCancellationRequested();
             item.Align = item.Box.Flex.AlignSelf ?? flex.AlignItems;
-            SizeColumnItem(item, width, definite, multiLine, options, resolved, usableHeight, cancellation);
+            SizeColumnItem(item, legendFirst && item == ordered[1] ? width + bodyInset + containerBox.PaddingRight.Value : width,
+                definite, multiLine, options, resolved, usableHeight, cancellation);
         }
 
         // Lines break only at a definite height; an automatic height holds every item in one line.
@@ -482,9 +487,23 @@ internal static partial class FlexLayout
             foreach (var item in lines[l]) item.X = lineLeft + ColumnCrossOffset(item, cross[l], wrapReverse);
         }
 
+        if (legendFirst)
+        {
+            var legend = ordered[0];
+            ordered[1].X = line.X - bodyInset;
+            // Without auto margins the legend's text-align places its box: Chrome centres the border box in
+            // the fieldset's content box, or puts the margin box at its right edge.
+            if (!legend.AutoLeft && !legend.AutoRight && legend.Child is BlockNode { Style.Alignment: var alignment })
+            {
+                var box = legend.LayoutWidth + legend.Edges;
+                if (alignment == TextAlignment.Center) legend.X = line.X + (width - box) / 2 - legend.MarginLeft;
+                else if (alignment == TextAlignment.Right) legend.X = line.X + width - legend.MarginRight - box - legend.MarginLeft;
+            }
+            innerMain = PlaceLegend(legend, ordered[1], mainGap);
+        }
         var result = new List<MeasuredFlex>(ordered.Count);
         // The items of an automatic-height column in document order are page units of their own.
-        if (!multiLine && !moved && !reverse && definite is null && !anyFree)
+        if (!multiLine && !moved && !reverse && definite is null && !anyFree && !legendFirst)
         {
             var one = new List<Item>(1);
             foreach (var item in ordered)
@@ -508,6 +527,56 @@ internal static partial class FlexLayout
         result.Add(Assemble(all, innerMain, options, budget, cancellation, all.Count > 1 ? false : null, baseline: BaselineItem(lines, wrapReverse, row: false)));
         unitGap = 0;
         return result;
+    }
+
+    // A fieldset's legend and body (FieldsetLegend), laid out one below the other: moves the body up so that
+    // its top border is centred on the legend, with its content still below the legend and the legend's
+    // bottom margin, and cuts the top border behind the legend. Returns the height of the two.
+    private static double PlaceLegend(Item legend, Item body, double marginBottom)
+    {
+        var border = body.Box.BorderTop.EffectiveWidth;
+        var height = legend.OuterMain;
+        // Chrome reserves the taller of the legend and the border, and centres the other on it.
+        var boxTop = Math.Max(0, (height - border) / 2);
+        legend.LineTop = Math.Max(0, (border - height) / 2);
+        body.LineTop = Math.Max(height, border) + marginBottom - border;
+        // The legend is painted over the body.
+        legend.PaintRank = 1;
+        var rise = body.LineTop - boxTop;
+        if (body.Output is { Page: var page })
+        {
+            var at = -1;
+            for (var i = 0; i < page.PaintBoxes.Count; i++)
+                if (page.PaintBoxes[i].SourceOffset == body.SourceOffset && (at < 0 || page.PaintBoxes[i].Order < page.PaintBoxes[at].Order)) at = i;
+            if (at >= 0)
+            {
+                var box = page.PaintBoxes[at];
+                box = box with { Top = box.Top - rise, Height = box.Height + rise };
+                var gapLeft = legend.X + legend.MarginLeft - body.X;
+                var gapRight = gapLeft + legend.LayoutWidth + legend.Edges;
+                if (border > 0 && !box.Style.BorderTop.Transparent && gapRight > gapLeft + Epsilon)
+                {
+                    // The border is painted on both sides of the legend: the box keeps its background and its
+                    // other borders, and two copies without a background are clipped to the band of the top
+                    // border on either side. The copies keep every border, so the top one is drawn as it is
+                    // in the whole box (its dashes, and its corners with the side borders).
+                    var top = box.Style.BorderTop;
+                    var clips = page.WritableClips;
+                    var only = box.Style with
+                    {
+                        BackgroundColor = null, Gradient = null, BackgroundImage = null, Outline = BorderEdge.Initial,
+                        Effects = BoxStyle.Initial.Effects, ControlMark = BoxStyle.Initial.ControlMark,
+                    };
+                    page.PaintBoxes[at] = box with { Style = box.Style with { BorderTop = top with { Transparent = true } } };
+                    clips.Add(new ClipRegion(box.X - 1, box.Top - 1, gapLeft - box.X + 1, border + 2, true, true, 0, 0, 0, 0, 0, 0));
+                    page.PaintBoxes.Add(box with { Style = only, Clip = clips.Count });
+                    clips.Add(new ClipRegion(gapRight, box.Top - 1, box.X + box.Width + 1 - gapRight, border + 2, true, true, 0, 0, 0, 0, 0, 0));
+                    page.PaintBoxes.Add(box with { Style = only, Clip = clips.Count });
+                }
+                else page.PaintBoxes[at] = box;
+            }
+        }
+        return body.LineTop + body.OuterMain;
     }
 
     // The horizontal offset of a column item's margin box in its line: cross auto margins take the
