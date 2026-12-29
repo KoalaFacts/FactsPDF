@@ -42,6 +42,17 @@ public sealed class StyledControlTests
         Assert.That(Box("<textarea style='border:0;padding:0;width:100px' rows=3></textarea>").Height, Is.EqualTo(60d));
     }
 
+    // Without a doctype Chrome sizes text fields by their border box as well; box-sizing still decides.
+    [TestCase("<input style='border:1px solid #000;width:100px;height:40px' value=A>", 100, 40)]
+    [TestCase("<input type=number style='border:1px solid #000;width:100px;height:40px'>", 100, 40)]
+    [TestCase("<textarea style='border:1px solid #000;width:100px;height:60px'></textarea>", 100, 60)]
+    [TestCase("<input style='border:1px solid #000;width:100px;height:40px;box-sizing:content-box' value=A>", 106, 44)]
+    public void InQuirksModeAFieldIsSizedByItsBorderBox(string control, double width, double height)
+    {
+        var box = TableLayoutTests.Layout(Reset + "<style>input,textarea{display:block}</style>" + control, Page with { Strict = false, QuirksMode = true }).Single().PaintBoxes.Single();
+        Assert.That((Px(box.Width), Px(box.Height)), Is.EqualTo((width, height)));
+    }
+
     [Test]
     public void TheArrowBoxOfASelectComesOnTopOfTheAuthorPadding()
     {
