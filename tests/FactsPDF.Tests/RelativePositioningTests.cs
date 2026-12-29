@@ -238,9 +238,8 @@ public sealed class RelativePositioningTests
     public void APercentageTopOrBottomFails(string body)
         => Assert.That(Fails(body, "FPDF1201").Message, Does.Contain("percentage top or bottom"));
 
-    [TestCase("fixed", "position:fixed repeats the box on every printed page")]
     [TestCase("sticky", "position:sticky is not supported")]
-    public void FixedAndStickyFail(string value, string message)
+    public void StickyFails(string value, string message)
     {
         Assert.That(Fails($"<div style='position:{value}'>AAA</div>", "FPDF1202").Message, Does.Contain(message));
         // An unmatched rule is checked as strictly.
@@ -254,7 +253,7 @@ public sealed class RelativePositioningTests
         Assert.That(Pdf("<div style='height:20pt;position:relative'><div style='bottom:0;position:absolute'><div><br></div></div></div><p>After</p>"),
             Is.EqualTo(Pdf("<div style='height:20pt;position:relative'></div><p>After</p>")));
         Assert.That(Fails("<div style='position:absolute'>AAA</div>", "FPDF1202").Message,
-            Does.Contain("position:absolute takes the box out of the flow"));
+            Does.Contain("without top or bottom"));
         // A stylesheet may paint what the empty box holds.
         Fails("<style>span{background:green}</style><div style='position:absolute'><span></span></div>", "FPDF1202");
         Fails("<style>div::before{content:'A'}</style><div style='position:absolute'></div>", "FPDF1202");

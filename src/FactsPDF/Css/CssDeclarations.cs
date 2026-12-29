@@ -606,20 +606,15 @@ internal static class CssDeclarations
         }
         if (property == CssProperty.Position)
         {
-            // fixed and sticky fail when parsed. Absolute is carried to the reader, which drops an empty
-            // non-painting out-of-flow box and rejects any absolute box that would paint or take space.
+            // sticky fails when parsed. The reader takes absolute and fixed boxes out of the flow (AbsoluteBox).
             current.AbsolutePosition = value switch
             {
-                "absolute" => true, "relative" or "static" => false,
+                "absolute" or "fixed" => true, "relative" or "static" => false,
                 _ when wide => from.AbsolutePosition,
-                _ => throw new FactsPdfException("FPDF1202", "position supports static, relative and absolute.", declaration.Offset)
+                _ => throw new FactsPdfException("FPDF1202", "position supports static, relative, absolute and fixed.", declaration.Offset)
             };
-            if (value != "absolute") current.RelativePosition = value switch
-            {
-                "relative" => true, "static" => false,
-                _ when wide => from.RelativePosition,
-                _ => false
-            };
+            current.FixedPosition = value == "fixed" || wide && from.FixedPosition;
+            current.RelativePosition = value == "relative" || wide && from.RelativePosition;
             return current;
         }
         if (property is CssProperty.InsetTop or CssProperty.InsetRight or CssProperty.InsetBottom or CssProperty.InsetLeft)

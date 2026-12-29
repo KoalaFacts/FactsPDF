@@ -482,6 +482,8 @@ internal static class HtmlDocumentReader
         var suppressed = 0;
         // Whether any box floats: only then are the children of a closing box searched for runs of floats.
         var floats = false;
+        // Elements painted in layers of their own (see AbsoluteBoxes.Layers).
+        Dictionary<int, List<(StackPlace Stack, int Offset)>>? layers = null;
         // The last anonymous flat cell paragraph flushed into a cell, which a removed block box after it
         // resumes (text around a display:none block joins as if the block were absent).
         TableCellText? lastCellText = null;
@@ -729,6 +731,95 @@ internal static class HtmlDocumentReader
                 children.RemoveRange(i, end - i);
                 children.Insert(i, row);
             }
+        }
+        // The stacking contexts around the element about to open, and its own place in them.
+        StackPlace PlaceInStack(BoxStyle box, int offset)
+        {
+            var contexts = new List<(int, int)>();
+            for (var i = 1; i < stack.Count; i++)
+            {
+                var (around, item) = (stack[i].BoxStyle, stack[i - 1].Box is { BoxStyle.HasItems: true });
+                var ordered = around.ZIndex is not null && (around.RelativePosition || around.AbsolutePosition || item);
+                if (ordered || around.FixedPosition || around.Effects.CreatesStackingContext)
+                    contexts.Add((ordered ? around.ZIndex!.Value : 0, stack[i].SourceOffset));
+            }
+            contexts.Add((box.ZIndex ?? 0, offset));
+            return new([.. contexts]);
+        }
+        // Whether the frame is a block the page's flow lays out directly: not in or as an item, a float, an inline-block,
+        // a table, columns or an absolutely positioned box, which are laid out on their own.
+        bool InPageFlow(int index)
+        {
+            if (stack[index].Box is null || stack[index].Outer is not null) return false;
+            for (var i = 1; i <= index; i++)
+            {
+                var frame = stack[i];
+                if (frame.Box is null && frame.Name is not ("html" or "body") || frame.Outer is not null || frame.BoxStyle.Float != BoxFloat.None
+                    || i < index && (frame.BoxStyle.HasItems || frame.BoxStyle.Flex.IsMultiColumn)) return false;
+            }
+            return true;
+        }
+        // An element Chrome paints in a layer of its own. own is its block's source offset, or -1 when it has none.
+        void RecordLayer(BoxStyle box, int own, int offset)
+        {
+            for (var i = stack.Count - 1; i > 0; i--)
+            {
+                if (!stack[i].BoxStyle.AbsolutePosition || stack[i].Outer is null && !stack[i].Detached) continue;
+                // Painted inside that box, unless its z-index reaches past one that has none.
+                if (box.ZIndex is not (null or 0) && result.Absolutes!.All.Find(absolute => absolute.SourceOffset == stack[i].SourceOffset) is { } holder
+                    && stack[i].BoxStyle.ZIndex is null) holder.HoldsLevels = true;
+                return;
+            }
+            var block = -1;
+            for (var i = 1; i < stack.Count && (stack[i].Box is null && stack[i].Name is "html" or "body" || InPageFlow(i)); i++)
+                if (stack[i].Box is not null) block = i;
+            var key = own >= 0 && (stack.Count == 1 || block == stack.Count - 1 && stack[^1].Box is { BoxStyle: { HasItems: false, Flex.IsMultiColumn: false } }
+                    || block < 0 && stack[^1].Name is "html" or "body") ? own
+                : block >= 0 ? stack[block].SourceOffset : -1;
+            layers ??= [];
+            if (!layers.TryGetValue(key, out var held)) layers.Add(key, held = []);
+            held.Add((PlaceInStack(box, offset), offset));
+        }
+        // Hands a box with position:absolute or fixed to its containing block (CSS 2.1 section 10.1): the nearest
+        // positioned or transformed ancestor, or the page area; a fixed one takes only a transformed ancestor.
+        void PlaceOutOfFlow(string name, BlockChild node, TextStyle style, BoxStyle box, int offset)
+        {
+            var host = 0;
+            for (var i = stack.Count - 1; i > 0 && host == 0; i--)
+                if (stack[i].BoxStyle.Effects.HasTransform
+                    || !box.FixedPosition && (stack[i].BoxStyle.RelativePosition || stack[i].BoxStyle.AbsolutePosition)) host = i;
+            string? refused = null;
+            if (name is "html" or "body") refused = "on html or body";
+            else if (box.ZIndex < 0) refused = "with a negative z-index, which paints below the page's content,";
+            else if (table is not null && !(box.FixedPosition && host == 0)) refused = "inside a table";
+            else if (host == 0 && sheets.IgnoredRelative && !box.FixedPosition) refused = "beside position:relative on html or in a table";
+            else if (host > 0 && !InPageFlow(host)) refused = "whose containing block is an inline element, or is or lies in a flex or grid item, a float, an inline-block, columns or another absolutely positioned box,";
+            else if (style.RightToLeft || (host > 0 ? stack[host].Style : stack[^1].Style).RightToLeft) refused = "in right-to-left content";
+            for (var i = host + 1; i < stack.Count && refused is null; i++)
+                if (stack[i].BoxStyle.Effects.CreatesStackingContext) refused = "inside a translucent box that is not its containing block";
+                else if (stack[i].Inline is not null || stack[i].Box is null && InlineTag(stack[i].Name)) refused = "inside an inline element";
+            if (refused is not null)
+                throw new FactsPdfException("FPDF1202", $"position:{(box.FixedPosition ? "fixed" : "absolute")} {refused} is not supported.".Replace(", is", " is", StringComparison.Ordinal), offset);
+            // Where the box would stand in the flow: known as long as only blocks lie between it and its containing block.
+            List<BoxStyle>? between = [];
+            for (var i = Math.Max(host, 1); i < stack.Count && between is not null; i++)
+            {
+                var frame = stack[i];
+                if (frame.Box is null && frame.Name is "html" or "body") continue;
+                if (frame.Box is null || ListTag(frame.Name) || frame.Name == "li" || frame.BoxStyle.HasItems || frame.BoxStyle.Flex.IsMultiColumn
+                    || frame.BoxStyle.Float != BoxFloat.None || i > host && frame.BoxStyle.AbsolutePosition
+                    || i > host && frame.BoxStyle.RelativePosition || TextDirection.BlockShare(frame.Style) is not null) between = null;
+                else if (i > host) between.Add(frame.BoxStyle);
+            }
+            var ancestors = new int[stack.Count];
+            for (var i = 0; i < ancestors.Length; i++) ancestors[i] = stack[i].SourceOffset;
+            var absolute = new AbsoluteBox(node, between?.ToArray(), box.FixedPosition && host == 0,
+                sheets.LastMarginAuto(CssProperty.MarginTop), sheets.LastMarginAuto(CssProperty.MarginBottom),
+                PlaceInStack(box, offset), ancestors, offset);
+            var boxes = result.Absolutes ??= new();
+            boxes.All.Add(absolute);
+            if (host == 0) boxes.OnPage.Add(absolute);
+            else (((ContainingBlock)stack[host].Box!).Absolutes ??= []).Add(absolute);
         }
         void Pop()
         {
@@ -1479,6 +1570,8 @@ internal static class HtmlDocumentReader
             // agrees (var(), all and cascade layers can change it).
             var atomic = false;
             var displayRead = false;
+            // An absolutely positioned box, read into a node of its own that its containing block places (AbsoluteBox).
+            var outOfFlow = false;
             // The element as selectors see it, when the display was read ahead: built once for both reads.
             CssElement? preRead = null;
             var blockified = false;
@@ -1980,6 +2073,18 @@ internal static class HtmlDocumentReader
                 if ((style.RightToLeft || parent.RightToLeft) && !boxStyle.DisplayNone && suppressed == 0 && !sheets.InHiddenSubtree)
                     CheckRightToLeft(name, style, parent, boxStyle, directed, atomic || blockified, sheets, token.Offset);
             }
+            if (name == "table" && boxStyle is { AbsolutePosition: false } && (boxStyle.MarginLeft.Value < 0 || boxStyle.MarginRight.Value < 0))
+                throw new FactsPdfException("FPDF1201",
+                    $"A negative margin-{(boxStyle.MarginLeft.Value < 0 ? "left" : "right")} is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item.", token.Offset);
+            // On a list or table only position:absolute counts; in the flow its offsets and z-index change nothing.
+            if (boxStyle is { AbsolutePosition: false } && name is "table" or "ul" or "ol" or "menu" && boxStyle.Offsets != BoxOffsets.Initial)
+            {
+                if (boxStyle.RelativePosition && !boxStyle.DisplayNone)
+                    throw new FactsPdfException("FPDF1201",
+                        "position:relative is supported on paragraphs, headings, report panels and body outside lists, tables and flex or grid items (and on html without offsets); this box stays static.",
+                        token.Offset);
+                boxStyle = boxStyle with { Offsets = BoxOffsets.Initial };
+            }
             if (name is "table" or "td" or "th")
                 boxStyle = HtmlPresentationalHints.TableBorderInk(boxStyle, style.Color,
                     name != "table" && table is { CellBorderHint: true } ? table.BorderColourSources : null);
@@ -2111,8 +2216,16 @@ internal static class HtmlDocumentReader
                         AbsolutePosition = false, InsetTop = null, InsetBottom = null, InsetLeft = null, InsetRight = null
                     };
                 }
-                else throw new FactsPdfException("FPDF1202",
-                    "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel.", token.Offset);
+                else
+                {
+                    if (name != "table" && !ListTag(name) && !ParagraphTag(name) && !Container(name))
+                        throw new FactsPdfException("FPDF1202",
+                            $"position:{(boxStyle.FixedPosition ? "fixed" : "absolute")} is supported on blocks, paragraphs, lists and tables, not on {source}; wrap it in a div.", token.Offset);
+                    outOfFlow = true;
+                    atomic = false;
+                    boxStyle = boxStyle with { Float = BoxFloat.None };
+                    paintedBodyBox = boxStyle;
+                }
             }
             object? before = null, after = null;
             if (sheets.HasPseudoRules && name is not ("head" or "title"))
@@ -2124,7 +2237,7 @@ internal static class HtmlDocumentReader
             {
                 // A display:none table (or one inside a hidden inline element) is read and validated into a
                 // node that is never placed, and the paragraph open around it continues after it.
-                var detached = boxStyle.DisplayNone || suppressed > 0;
+                var detached = boxStyle.DisplayNone || suppressed > 0 || outOfFlow;
                 Paragraph? resume = null;
                 if (detached)
                 {
@@ -2135,6 +2248,7 @@ internal static class HtmlDocumentReader
                 }
                 else Flush();
                 var node = new TableNode(style, boxStyle, token.Offset);
+                if (outOfFlow) PlaceOutOfFlow(name, node, style, boxStyle, token.Offset);
                 if (table is not null)
                 {
                     // A table directly in a cell is block content of that cell, laid out like a list in one:
@@ -2366,29 +2480,40 @@ internal static class HtmlDocumentReader
                         firstLine = PseudoFor(CssPseudoElement.FirstLine, false, style, boxStyle, token.Offset);
                 }
             }
-            if ((ParagraphTag(name) || Container(name)) && !frameSuppressed && !atomic) Flush();
+            if ((ParagraphTag(name) || Container(name)) && !frameSuppressed && !atomic && !outOfFlow) Flush();
             // `html`, head/title metadata and spans remain structural
             // inheritance/style contexts, never painted block boxes.
             BlockNode? box = null;
             if (boxed)
             {
-                box = new BlockNode(name is "form" or "details" or "summary" or "fieldset" || paragraphColumns ? "div" : name, style, paintedBodyBox, token.Offset)
-                {
-                    ListStart = listStart, ListValue = listValue, ListReversed = listReversed
-                };
+                var boxName = name is "form" or "details" or "summary" or "fieldset" || paragraphColumns ? "div" : name;
+                box = boxStyle.RelativePosition || boxStyle.AbsolutePosition || boxStyle.Effects.HasTransform
+                    ? new ContainingBlock(boxName, style, paintedBodyBox, token.Offset)
+                    {
+                        ListStart = listStart, ListValue = listValue, ListReversed = listReversed
+                    }
+                    : new BlockNode(boxName, style, paintedBodyBox, token.Offset)
+                    {
+                        ListStart = listStart, ListValue = listValue, ListReversed = listReversed
+                    };
                 if (paintedBodyBox.AvoidBreakBefore || paintedBodyBox.AvoidBreakAfter) result.HasBreakAvoid = true;
                 // A paragraph element holds at most its own paragraph (block children are rejected
                 // or close it first), which the child list keeps in its first slot without an array.
                 // An atomic inline box goes into the paragraph around it instead.
-                if (!atomic) children.Add(box);
+                if (outOfFlow) PlaceOutOfFlow(name, box, style, boxStyle, token.Offset);
+                else if (!atomic) children.Add(box);
                 if (name == "li" && sheets.HasMarkerRules && ListTag(stack[^1].Name) && !boxStyle.DisplayNone
                     && MarkerOf(style, boxStyle, listValue, token.Offset) is { } marker)
                     (result.MarkerStyles ??= new(ReferenceEqualityComparer.Instance))[box] = marker;
             }
+            if (!frameSuppressed && !outOfFlow && !sheets.InHiddenSubtree
+                && (boxStyle.RelativePosition || boxStyle.Effects.CreatesStackingContext
+                    || boxStyle.ZIndex is not null && stack[^1].Box is { BoxStyle.HasItems: true }))
+                RecordLayer(boxStyle, boxed && !atomic ? token.Offset : -1, token.Offset);
             OuterParagraph? outer = null;
-            if (atomic)
+            if (atomic || outOfFlow && box is not null)
             {
-                AddInlineBlock(box!, token.Offset);
+                if (atomic) AddInlineBlock(box!, token.Offset);
                 outer = new OuterParagraph(current, anonymous, currentPadding, trimLeading, lastCellText);
                 current = null;
                 anonymous = false;
@@ -2472,6 +2597,11 @@ internal static class HtmlDocumentReader
         svg?.Resolve(tokens);
         if (floats) GatherFloats(0, null);
         result.Children.TakeChildren(children, 0);
+        if (result.Absolutes is { } absolutes)
+        {
+            absolutes.Layers = layers;
+            absolutes.Rank();
+        }
         if (options.Tagged)
         {
             result.Structure = DocumentStructure.Build(tokens, cancellation);

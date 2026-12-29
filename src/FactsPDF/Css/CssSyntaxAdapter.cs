@@ -1236,19 +1236,15 @@ internal static class CssSyntaxAdapter
                     Emit(CssProperty.ListStylePosition, position, node.Span.Start, "list-style-position");
                     continue;
                 }
-                // position (CSS Positioned Layout 3): static and relative are laid out; absolute, fixed
-                // and sticky take the box out of the flow or pin it to the page and fail here.
+                // position (CSS Positioned Layout 3): sticky pins a box to a scrolling page and fails here.
                 if (name == "position")
                 {
                     var keyword = terms.Count == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident ? terms[0] : null;
-                    if (keyword is "fixed" or "sticky")
-                        throw new FactsPdfException("FPDF1202", keyword switch
-                        {
-                            "fixed" => "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative.",
-                            _ => "position:sticky is not supported; position supports static and relative."
-                        }, valueTokens[0].Token.Span.Start);
-                    if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative" or "absolute"))
-                        throw new FactsPdfException("FPDF1202", "position supports static and relative.", valueTokens[0].Token.Span.Start);
+                    if (keyword is "sticky")
+                        throw new FactsPdfException("FPDF1202",
+                            "position:sticky is not supported; position supports static, relative, absolute and fixed.", valueTokens[0].Token.Span.Start);
+                    if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative" or "absolute" or "fixed"))
+                        throw new FactsPdfException("FPDF1202", "position supports static, relative, absolute and fixed.", valueTokens[0].Token.Span.Start);
                     Emit(CssProperty.Position, keyword, valueTokens[0].Token.Span.Start);
                     continue;
                 }

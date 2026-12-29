@@ -119,7 +119,7 @@ internal static class PdfConverter
         // such a document is written untagged, with a warning, rather than with a broken structure tree.
         if (options.Tagged && document.Structure is not null && pages.Exists(page => page.Effects.Count > 0))
         {
-            options.CssWarnings?.Add("FPDF1106", "Opacity, a transform or flex items that overlap are written untagged: Tagged PDF with paint effects is not supported yet.", -1);
+            options.CssWarnings?.Add("FPDF1106", "Opacity, a transform, an absolutely positioned box or flex items that overlap are written untagged: Tagged PDF with paint effects is not supported yet.", -1);
             options = options with { Tagged = false };
         }
         // Content that spills past the right edge of the page area is not clipped by a browser: it prints the

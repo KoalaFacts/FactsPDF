@@ -226,5 +226,6 @@ budgets in `tests/FactsPDF.Tests/AllocationBudgetTests.cs` only go down.
 | R5ge | Flex items, grid items and floats that overlap are painted whole, one after the other, in Chrome's order for every direction, `wrap`, `order` and `z-index` | A long word or a wide box that runs into the next column of an invoice failed `FPDF1201` | done | `ItemPaintOrderTests.cs`; 48 authored cases rasterised beside Chrome 159 |
 | R5gf | Right-to-left paragraphs, blocks and tables: `dir="rtl"`, `direction:rtl` and `:dir()` | Arabic and Hebrew invoices set the direction on the page or on tables, and that failed the whole document | done | `RightToLeftLayoutTests.cs`; about 60 authored cases rasterised beside Chrome 159 |
 | R5gg | `center` and the `align` attribute place blocks and tables, not only text; `align` on rows, row groups, `hr` and `table align=center` | Older invoice templates centre their tables this way, and the tables printed at the left without a warning | done | `LegacyAlignTests.cs`; 16 authored cases rasterised beside Chrome 159 |
+| R5gh | `position:absolute` and `position:fixed` on blocks, paragraphs, lists and tables | Templates pin totals, stamps and address blocks to a panel or the page, and every one of them was refused | done | `AbsolutePositionTests.cs`; 46 authored cases rasterised beside Chrome 159 |
 
 Each PR body carries its dated run log.

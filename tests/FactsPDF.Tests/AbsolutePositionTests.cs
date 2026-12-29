@@ -1,0 +1,137 @@
+using NUnit.Framework;
+
+namespace FactsPDF.Tests;
+
+/// <summary>
+/// position:absolute and position:fixed (CSS 2.1 sections 10.3.7 and 10.6.4), with positions read from Chrome. The page
+/// area starts at 20pt and is 199.5pt by 259.5pt for these boxes (whole CSS pixels); the panel is 100pt by 60pt with 6pt borders and 10pt padding, at 20pt.
+/// </summary>
+[TestFixture]
+public sealed class AbsolutePositionTests
+{
+    private const string Sheet = "<style>body{margin:0}.p{position:relative;width:100pt;height:60pt;padding:10pt;border:6pt solid #333}"
+        + ".a{position:absolute;background:#abc}</style>";
+    // Strict mode refuses vertical auto margins on every block.
+    private static readonly PdfOptions Page = new() { Tagged = false, PageWidth = 240, PageHeight = 300, Margin = 20, Strict = false };
+
+    private static List<LayoutPage> Layout(string body) => TableLayoutTests.Layout(Sheet + body, Page);
+
+    // The painted box of the one absolutely positioned element on a page.
+    private static PaintedBox Box(LayoutPage page)
+    {
+        var region = page.Effects.Single(effect => effect.Absolute is not null);
+        return page.PaintBoxes[region.BoxEnd - 1];
+    }
+
+    private static void Refused(string body, string message, string code = "FPDF1202") =>
+        Assert.That(Assert.Throws<FactsPdfException>(() => Layout(body))!, Has.Property("Code").EqualTo(code).And.Message.Contains(message));
+
+    // The padding box of the panel starts at (26, 26) and is 120pt by 80pt.
+    [TestCase("top:5pt;left:7pt;width:20pt;height:10pt", 33, 31, 20, 10)]
+    [TestCase("bottom:5pt;right:7pt;width:20pt;height:10pt", 119, 91, 20, 10)]
+    [TestCase("top:0;bottom:10pt;left:0;right:20pt", 26, 26, 100, 70, TestName = "opposite offsets stretch the box")]
+    [TestCase("top:50%;left:25%;width:50%;height:25%", 56, 66, 60, 20, TestName = "percentages refer to the padding box")]
+    [TestCase("top:0;bottom:0;left:0;right:0;width:20pt;height:10pt;margin:auto", 76, 61, 20, 10, TestName = "auto margins centre it")]
+    [TestCase("top:0;bottom:0;left:0;height:10pt;width:20pt;margin-top:auto", 26, 96, 20, 10, TestName = "one auto margin takes the free height")]
+    [TestCase("top:0;left:0;right:0;width:150pt;margin:0 auto;height:10pt", 26, 26, 150, 10, TestName = "a box without room keeps its left edge")]
+    [TestCase("top:-10pt;left:-15pt;width:20pt;height:10pt", 11, 16, 20, 10)]
+    [TestCase("top:5pt;width:20pt;height:10pt", 36, 31, 20, 10, TestName = "without left and right it starts where the content does")]
+    [TestCase("top:5pt;left:0;width:20pt;height:10pt;padding:2pt;border:1.5pt solid", 26, 31, 27, 17)]
+    [TestCase("top:5pt;left:0;width:20pt;height:10pt;padding:2pt;border:1.5pt solid;box-sizing:border-box", 26, 31, 20, 10)]
+    [TestCase("top:5pt;left:0;width:20pt;max-width:15pt;height:10pt;min-height:12pt", 26, 31, 15, 12)]
+    public void ABoxIsPlacedInThePaddingBoxOfItsContainingBlock(string style, double x, double top, double width, double height)
+    {
+        var box = Box(Layout($"<div class=p><div class=a style='{style}'></div></div>").Single());
+        Assert.That(new[] { box.X, box.Top, box.Width, box.Height }, Is.EqualTo(new[] { x, top, width, height }).Within(0.001));
+    }
+
+    [Test]
+    public void AnAutomaticWidthShrinksToTheContent()
+    {
+        var page = Layout("<div class=p><div class=a style='top:0;right:0'>A</div></div>").Single();
+        var (box, run) = (Box(page), page.Runs.Single());
+        Assert.That(box.Width, Is.EqualTo(run.Width).Within(0.02));
+        Assert.That(box.X + box.Width, Is.EqualTo(146).Within(0.001));
+    }
+
+    [Test]
+    public void TheFlowIsAsIfTheBoxWereAbsent()
+    {
+        var with = Layout("<p>A</p><div class=p>A<div class=a style='top:0;left:50pt'>C</div> B</div><p>D</p>").Single();
+        var without = Layout("<p>A</p><div class=p>A B</div><p>D</p>").Single();
+        Assert.That(with.Runs.Where(run => run.Text != "C").Select(run => (run.Text, run.X, run.Baseline)),
+            Is.EqualTo(without.Runs.Select(run => (run.Text, run.X, run.Baseline))));
+    }
+
+    [TestCase("<table class=a style='bottom:0;right:0;width:40pt;height:20pt'><tr><td></table>", 179.5, 259.5)]
+    [TestCase("<ul class=a style='bottom:0;right:0;width:40pt;height:20pt;padding:0;margin:0'></ul>", 179.5, 259.5)]
+    [TestCase("<div style='margin:0 30pt'><table class=a style='top:0;width:180pt;height:20pt;margin:0 -20pt'><tr><td></table></div>", 30, 20)]
+    [TestCase("<div style='width:50pt;transform:rotate(0)'><p>A</p></div><div class=a style='bottom:0;right:0;width:40pt;height:20pt'></div>", 179.5, 259.5)]
+    public void WithoutAPositionedAncestorThePageAreaPlacesIt(string body, double x, double top)
+    {
+        var box = Box(Layout(body).Single());
+        Assert.That((box.X, box.Top), Is.EqualTo((x, top)));
+    }
+
+    [Test]
+    public void AnAbsoluteBoxIsOnTheFirstPageAndAFixedOneOnEvery()
+    {
+        const string flow = "<p style='height:200pt'>A</p><p style='height:200pt'>B</p>";
+        var absolute = Layout("<p style='height:200pt'>A</p><p style='height:200pt'>B</p><div class=a style='bottom:0;left:0;width:9pt;height:9pt'></div>");
+        Assert.That(absolute.Select(page => page.PaintBoxes.Count), Is.EqualTo(new[] { 1, 0 }));
+        var pinned = Layout("<div class=a style='position:fixed;bottom:0;left:0;width:9pt;height:9pt'></div>" + flow);
+        Assert.That(pinned.Select(page => Box(page).Top), Is.EqualTo(new[] { 270.5, 270.5 }));
+    }
+
+    [Test]
+    public void BoxesArePaintedByZIndexAndThenInDocumentOrder()
+    {
+        var page = Layout("<div class=p>" + string.Concat(new[] { "2", "0", "auto", "1" }.Select((z, i) =>
+            $"<div class=a style='top:0;left:0;width:{i + 1}pt;height:9pt;z-index:{z}'></div>")) + "</div>").Single();
+        Assert.That(page.Effects.OrderBy(effect => effect.Order).Select(effect => page.PaintBoxes[effect.BoxStart].Width),
+            Is.EqualTo(new[] { 2d, 3d, 4d, 1d }));
+    }
+
+    [Test]
+    public void AClippingContainingBlockClipsItAndAClippingBoxBetweenDoesNot()
+    {
+        const string box = "<div class=a style='top:0;left:0;width:9pt;height:9pt'></div>";
+        Assert.That(Box(Layout($"<div class=p style='overflow:hidden'>{box}</div>").Single()).Clip, Is.GreaterThan(0));
+        Assert.That(Box(Layout($"<div class=p><div style='overflow:hidden;height:20pt'>A{box}</div></div>").Single()).Clip, Is.Zero);
+    }
+
+    [Test]
+    public void ItsOwnOpacityAndTransformApplyToTheWholeBox()
+    {
+        var region = Layout("<div class=p><div class=a style='top:50%;left:50%;width:20pt;height:10pt;opacity:.5;transform:translate(-50%,-50%)'>A</div></div>")
+            .Single().Effects.Single();
+        Assert.That(region.Alpha, Is.EqualTo(128));
+        Assert.That((region.Transform!.Value.E, region.Transform.Value.F), Is.EqualTo((-10d, 5d)));
+    }
+
+    // Chrome paints the later positioned box above the absolute one, which this page order cannot show.
+    [TestCase("position:relative", 120, true)]
+    [TestCase("opacity:.5", 120, true)]
+    [TestCase("transform:rotate(0)", 120, true)]
+    [TestCase("position:static", 120, false)]
+    [TestCase("position:relative", 75, false)]
+    public void ALaterLayerMustNotCoverIt(string later, double height, bool refused)
+    {
+        var body = $"<div class=p><div class=a style='top:0;left:0;width:90pt;height:{height}pt'></div></div><div style='{later};height:50pt;background:#eee'>B</div>";
+        if (refused) Refused(body, "covers", "FPDF1201");
+        else Assert.DoesNotThrow(() => Layout(body));
+    }
+
+    [TestCase("<div class=a>A</div>", "without top or bottom")]
+    [TestCase("<div class=a style='top:0;z-index:-1'>A</div>", "negative z-index")]
+    [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "not on span")]
+    [TestCase("<table><tr><td><div class=a style='top:0'>B</div></table>", "position:absolute")]
+    [TestCase("<p>A <span style='position:relative'>B</span></p><span style='position:relative'><div class=a style='top:0'>B</div></span>", "", "FPDF1201")]
+    [TestCase("<div style='display:flex'><div class=p><div class=a style='top:0'>B</div></div></div>", "flex or grid item")]
+    [TestCase("<div class=p><div style='opacity:.5'><div class=a style='top:0'>B</div></div></div>", "translucent")]
+    [TestCase("<div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div>", "right or bottom edge", "FPDF1302")]
+    [TestCase("<div class=a style='top:255pt;left:0;width:20pt;height:9pt'></div>", "right or bottom edge", "FPDF1302")]
+    [TestCase("<div style='position:relative'><div class=a style='top:0;left:0'>B</div></div><p>A</p>", "empty containing block")]
+    [TestCase("<div style='position:relative'><p style='height:200pt'>A</p><p style='height:200pt'>B</p><div class=a style='top:0;left:0'>B</div></div>", "spans pages")]
+    public void WhatCannotBePlacedLikeChromeFails(string body, string message, string code = "FPDF1202") => Refused(body, message, code);
+}
