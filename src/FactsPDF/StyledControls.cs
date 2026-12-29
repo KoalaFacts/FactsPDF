@@ -87,7 +87,7 @@ internal static class StyledControls
             return false;
         }
         var background = sheets.AuthorSets(CssProperty.BackgroundColor);
-        var painted = bare || background || box.Gradient is not null
+        var painted = bare || background || box.HasBackgroundImage
             || Any(CssProperty.BorderTopWidth, CssProperty.BorderLeftColor)
             || Any(CssProperty.BorderTopLeftRadius, CssProperty.BorderBottomLeftRadius);
         var aligned = sheets.AuthorSets(CssProperty.TextAlign);

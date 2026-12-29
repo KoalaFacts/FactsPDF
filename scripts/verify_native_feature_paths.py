@@ -1920,7 +1920,7 @@ def verify_native_current_colour(executable, output, work):
     assert 'COMPLETE' in [w[0] for w in words], 'Final report text was lost'
     invalid = work / 'current-colour-invalid.html'
     saved = output / 'current-colour-preserved.pdf'
-    for css in ('background:currentcolor url(secret.png)',
+    for css in ('background:currentcolor radial-gradient(red,blue)',
                 'color:accentcolor', 'background:rgba(1,2,3,5px)'):
         invalid.write_text('<style>.unmatched{' + css + '}</style><p>Safe</p>', encoding='utf-8')
         saved.write_bytes(b'previous customer PDF')

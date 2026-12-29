@@ -242,7 +242,7 @@ internal static class PdfPaintSerializer
             if (s.HasRoundedCorners)
             {
                 PdfRoundedBox.Background(output, box, ClipInsets(box), pageHeight, maxOutputBytes, ref alpha);
-                if (s.Gradient is not null) Gradient(output, box, pageHeight, maxOutputBytes, ref alpha, images);
+                if (s.HasBackgroundImage) Image(output, box, pageHeight, maxOutputBytes, ref alpha, images);
                 if (shadows is not null) Shadows(output, box, shadows, inset: true, pageHeight, maxOutputBytes, ref alpha);
                 PdfRoundedBox.Border(output, box, pageHeight, maxOutputBytes, ref alpha);
                 Mark(output, box, pageHeight, ref alpha);
@@ -258,7 +258,7 @@ internal static class PdfPaintSerializer
                     Rect(output, s.BackgroundColor.Value, x + fillLeft, y + fillTop, fillWidth, fillHeight, pageHeight,
                         maxOutputBytes, box.SourceOffset, ref alpha);
             }
-            if (s.Gradient is not null) Gradient(output, box, pageHeight, maxOutputBytes, ref alpha, images);
+            if (s.HasBackgroundImage) Image(output, box, pageHeight, maxOutputBytes, ref alpha, images);
             if (shadows is not null) Shadows(output, box, shadows, inset: true, pageHeight, maxOutputBytes, ref alpha);
 
             if (BorderBands.Applies(s))
@@ -354,18 +354,20 @@ internal static class PdfPaintSerializer
         }
     }
 
-    private static void Gradient(StringBuilder output, PaintedBox box, double pageHeight, int maxOutputBytes,
+    private static void Image(StringBuilder output, PaintedBox box, double pageHeight, int maxOutputBytes,
         ref PdfAlphaStates alpha, PdfImageWriter? images)
     {
         var clip = ClipInsets(box);
         var width = box.Width - clip.Left - clip.Right;
         var height = box.Height - clip.Top - clip.Bottom;
         if (width <= 0 || height <= 0) return;
-        PdfGradients.Append(output, box, path =>
+        void Path(StringBuilder path)
         {
             if (box.Style.HasRoundedCorners) PdfRoundedBox.BackgroundPath(path, box, clip, pageHeight);
             else AppendRect(path, box.X + clip.Left, pageHeight - box.Top - clip.Top - height, width, height);
-        }, pageHeight, maxOutputBytes, ref alpha, images);
+        }
+        PdfGradients.Append(output, box, Path, pageHeight, maxOutputBytes, ref alpha, images);
+        PdfBackgroundImages.Append(output, box, (box.X + clip.Left, box.Top + clip.Top, width, height), Path, pageHeight, maxOutputBytes, images);
     }
 
     private const double Unbounded = 1_000_000;

@@ -5,17 +5,14 @@ namespace FactsPDF;
 
 /// <summary>
 /// The background shorthand with an image or several values, background-image, and the properties that place the
-/// image (CSS Backgrounds 3). One image is painted: a linear gradient as large as the box.
+/// image (CSS Backgrounds 3). One image is painted: a linear gradient as large as the box, or a url().
 /// </summary>
 internal static class CssBackgrounds
 {
     private const string Unsupported = "FPDF1202";
 
-    /// <summary>The compiled background-size or background-position that leaves a gradient over the whole box.</summary>
-    internal const string WholeBox = "whole";
-    private const string Placed = "placed";
-
-    internal readonly record struct Part(CssProperty Property, string Name, string Value, int Offset, CssLinearGradient? Gradient = null);
+    /// <summary>One longhand: its value as normalised text and, for an image, the compiled image.</summary>
+    internal readonly record struct Part(CssProperty Property, string Name, string Value, int Offset, object? Image = null);
 
     /// <summary>The longhands the background shorthand resets besides the colour.</summary>
     internal static readonly (CssProperty Property, string Name)[] Resets =
@@ -32,7 +29,7 @@ internal static class CssBackgrounds
         for (var i = 0; i < node.Values.Count; i++)
         {
             if (IsSpace(node.Values[i])) continue;
-            if (++count > 1 || node.Values[i] is CssFunctionComponent function && IsImage(function)) return true;
+            if (++count > 1 || IsImage(node.Values[i])) return true;
         }
         return false;
     }
@@ -53,22 +50,21 @@ internal static class CssBackgrounds
         if (property == CssProperty.BackgroundImage)
         {
             if (values.Count == 1 && Ident(values[0]) == "none") return [new(property, name, "none", offset)];
-            if (values.Count == 1 && values[0] is CssFunctionComponent function)
-                return [new(property, name, CssVariables.Text(node.Values), offset, CssLinearGradient.Compile(function))];
-            throw new FactsPdfException(Unsupported, "background-image supports only none and one linear-gradient().", offset);
+            if (values.Count == 1 && IsImage(values[0]))
+                return [new(property, name, CssVariables.Text(node.Values), offset, Image(values[0]))];
+            throw new FactsPdfException(Unsupported, "background-image supports only none, one url() and one linear-gradient().", offset);
         }
         // Only the first image exists, so only the first item of a list applies.
         var end = values.FindIndex(v => v is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Comma });
         var first = end < 0 ? values : values.GetRange(0, end);
-        return [new(property, name, property == CssProperty.BackgroundSize ? Size(first)
-            : property == CssProperty.BackgroundPosition ? Position(first) : Repeat(first), offset)];
+        return [new(property, name, Terms(first), offset)];
     }
 
     private static List<Part> Shorthand(List<CssSyntaxComponent> values, CssDeclarationNode node)
     {
         string? color = null, image = null;
         var colorOffset = node.Span.Start;
-        CssLinearGradient? gradient = null;
+        object? compiled = null;
         List<CssSyntaxComponent> position = [], size = [], repeat = [];
         var afterSlash = false;
         foreach (var value in values)
@@ -80,10 +76,10 @@ internal static class CssBackgrounds
             if (afterSlash && size.Count == 0) throw Invalid(offset);
             if (value is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Delim, Value: "/" } } && position.Count > 0 && !afterSlash)
                 afterSlash = true;
-            else if (value is CssFunctionComponent function && IsImage(function) && image is null)
+            else if (IsImage(value) && image is null)
             {
                 image = CssVariables.Text(node.Values);
-                gradient = CssLinearGradient.Compile(function);
+                compiled = Image(value);
             }
             else if (word == "none" && image is null) image = word;
             else if (word is "repeat" or "no-repeat" or "repeat-x" or "repeat-y" or "space" or "round" && repeat.Count < 2) repeat.Add(value);
@@ -111,10 +107,10 @@ internal static class CssBackgrounds
         [
             new(CssProperty.BackgroundColor, "background", color ?? "transparent", colorOffset),
             new(CssProperty.BackgroundClip, "background-clip", "initial", at),
-            new(CssProperty.BackgroundImage, "background-image", gradient is null ? "none" : image!, at, gradient),
-            new(CssProperty.BackgroundSize, "background-size", size.Count == 0 ? "initial" : Size(size), at),
-            new(CssProperty.BackgroundPosition, "background-position", position.Count == 0 ? "initial" : Position(position), at),
-            new(CssProperty.BackgroundRepeat, "background-repeat", repeat.Count == 0 ? "initial" : Repeat(repeat), at),
+            new(CssProperty.BackgroundImage, "background-image", compiled is null ? "none" : image!, at, compiled),
+            new(CssProperty.BackgroundSize, "background-size", size.Count == 0 ? "initial" : Terms(size), at),
+            new(CssProperty.BackgroundPosition, "background-position", position.Count == 0 ? "initial" : Terms(position), at),
+            new(CssProperty.BackgroundRepeat, "background-repeat", repeat.Count == 0 ? "initial" : Terms(repeat), at),
         ];
     }
 
@@ -128,19 +124,68 @@ internal static class CssBackgrounds
         return term;
     }
 
-    // An image as large as the box: every keyword, and 100%, gives an image without a size of its own the whole box.
-    private static string Size(List<CssSyntaxComponent> values) =>
-        values.TrueForAll(v => Ident(v) is "auto" or "cover" or "contain"
-            || v is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Percentage } token } && Number(token) == 100) ? WholeBox : Placed;
+    // The terms as written, in lower case; a function (calc() that did not reduce) keeps its text.
+    private static string Terms(List<CssSyntaxComponent> values) => string.Join(' ', values.ConvertAll(value => value switch
+    {
+        CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Percentage } token } => token.Value + "%",
+        CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Dimension } token } => (token.Value + token.Unit).ToLowerInvariant(),
+        CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Number } token } => CssBackgrounds.Number(token) == 0 ? "0" : token.Value,
+        CssTokenComponent { Token: var token } => token.Value.ToLowerInvariant(),
+        _ => CssVariables.Text([value]).Replace(" ", "").ToLowerInvariant()
+    }));
 
-    // A percentage or keyword places an image by the space it leaves, and one as large as the box leaves none.
-    private static string Position(List<CssSyntaxComponent> values) =>
-        values.TrueForAll(v => Ident(v) is not null || v is CssTokenComponent { Token: var token }
-            && (token.Kind == CssSyntaxTokenKind.Percentage || Number(token) == 0)) ? WholeBox : Placed;
+    /// <summary>
+    /// Whether a compiled background-size leaves an image without a size of its own as large as the box: every
+    /// keyword does, and 100%.
+    /// </summary>
+    internal static bool SizeFillsBox(string value) =>
+        Array.TrueForAll(value.Split(' '), term => term is "auto" or "cover" or "contain" || term[^1] == '%' && Leading(term) == 100);
 
-    private static string Repeat(List<CssSyntaxComponent> values) =>
-        values.TrueForAll(v => Ident(v) is "repeat" or "round") ? "repeat"
-            : values.TrueForAll(v => Ident(v) == "no-repeat") ? "no-repeat" : Placed;
+    /// <summary>
+    /// Whether a compiled background-position leaves an image as large as the box in place: a percentage or
+    /// keyword divides the space it leaves, which is none.
+    /// </summary>
+    internal static bool PositionKeepsBox(string value) =>
+        Array.TrueForAll(value.Split(' '), term => term is "left" or "right" or "top" or "bottom" or "center" || term[^1] == '%' || Leading(term) == 0);
+
+    private static double Leading(string term)
+    {
+        var end = 0;
+        while (end < term.Length && (char.IsAsciiDigit(term[end]) || term[end] is '+' or '-' or '.')) end++;
+        return double.TryParse(term.AsSpan(0, end), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : double.NaN;
+    }
+
+    /// <summary>The tiling of each axis of a compiled background-repeat.</summary>
+    internal static (BackgroundTiling X, BackgroundTiling Y) Tiling(string value)
+    {
+        if (value == "repeat-x") return (BackgroundTiling.Repeat, BackgroundTiling.None);
+        if (value == "repeat-y") return (BackgroundTiling.None, BackgroundTiling.Repeat);
+        static BackgroundTiling One(string term) => term switch
+        {
+            "no-repeat" => BackgroundTiling.None, "space" => BackgroundTiling.Space, "round" => BackgroundTiling.Round, _ => BackgroundTiling.Repeat
+        };
+        var terms = value.Split(' ');
+        return (One(terms[0]), One(terms[^1]));
+    }
+
+    /// <summary>The computed background image of a url(), with the winning size, position and repetition (null when initial).</summary>
+    internal static BackgroundImage Place(PdfImage image, string? size, string? position, string? repeat, int offset,
+        double rootFontSize, double elementFontSize)
+    {
+        var fit = size switch { "cover" => BackgroundFit.Cover, "contain" => BackgroundFit.Contain, _ => BackgroundFit.Lengths };
+        CssLength? Length(string term) => term == "auto" ? null
+            : CssBoxValues.Length(term, offset, rootFontSize, allowRem: true, elementFontSize, allowEm: true);
+        CssLength? width = null, height = null;
+        if (fit == BackgroundFit.Lengths && size is not null)
+        {
+            var terms = size.Split(' ');
+            width = Length(terms[0]);
+            if (terms.Length > 1) height = Length(terms[1]);
+        }
+        var (x, y) = CssObjectValues.Position(position ?? "0 0", offset, rootFontSize, elementFontSize);
+        var (tilingX, tilingY) = Tiling(repeat ?? "repeat");
+        return new(image, fit, width, height, x, y, tilingX, tilingY);
+    }
 
     internal static bool IsLength(CssSyntaxComponent value) => value is CssTokenComponent
     { Token.Kind: CssSyntaxTokenKind.Dimension or CssSyntaxTokenKind.Percentage or CssSyntaxTokenKind.Number };
@@ -153,13 +198,31 @@ internal static class CssBackgrounds
 
     internal static bool IsSpace(CssSyntaxComponent value) => value is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace };
 
+    private static object Image(CssSyntaxComponent value)
+    {
+        var url = value switch
+        {
+            CssTokenComponent { Token: var token } => token.Value,
+            CssFunctionComponent { Values: var values } function when function.Name.Equals("url", StringComparison.OrdinalIgnoreCase) =>
+                values.Where(v => !IsSpace(v)).ToList() is [CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.String } text }] ? text.Value : throw Invalid(value.Span.Start),
+            _ => null
+        };
+        return url is null ? CssLinearGradient.Compile((CssFunctionComponent)value) : new CssImageUrl(url);
+    }
+
+    private static bool IsImage(CssSyntaxComponent value) =>
+        value is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Url } || value is CssFunctionComponent function && IsImage(function);
+
     private static bool IsImage(CssFunctionComponent function) =>
         function.Name.EndsWith("gradient", StringComparison.OrdinalIgnoreCase)
         || function.Name.ToLowerInvariant() is "url" or "src" or "image-set" or "-webkit-image-set" or "cross-fade" or "-webkit-cross-fade" or "element" or "paint" or "image";
 
     private static FactsPdfException Invalid(int offset) => new(Unsupported,
-        "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll.", offset);
+        "background takes one colour, none, one url() or one linear-gradient(), a position and size, repeat keywords and scroll.", offset);
 }
+
+/// <summary>The address in a url() background image: the name of a supplied image or a data URL.</summary>
+internal sealed record CssImageUrl(string Source);
 
 /// <summary>A linear-gradient() as written: lengths and currentcolor are resolved for each element.</summary>
 internal sealed class CssLinearGradient
@@ -180,7 +243,7 @@ internal sealed class CssLinearGradient
         // The prefixed form starts at a side and turns anticlockwise from the right.
         var prefixed = name == "-webkit-linear-gradient";
         if (name != "linear-gradient" && !prefixed)
-            throw Fail($"{name}() is not supported as a background image; use linear-gradient().", function.Span.Start);
+            throw Fail($"{name}() is not supported as a background image; use url() or linear-gradient().", function.Span.Start);
         var gradient = new CssLinearGradient();
         var item = new List<CssSyntaxComponent>();
         var index = 0;

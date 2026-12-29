@@ -134,7 +134,7 @@ public sealed class InitialValueNoOpTests
     [TestCase("box-shadow:inset 0 0 2pt #000")]
     [TestCase("transform:perspective(-1px)")]
     [TestCase("filter:grayscale(1)")]
-    [TestCase("background-image:url(a.png)")]
+    [TestCase("background-image:radial-gradient(red,blue)")]
     [TestCase("background-image:none none")]
     [TestCase("position:'static'")]
     [TestCase("float:none none")]
@@ -286,7 +286,7 @@ public sealed class InitialValueNoOpTests
         Assert.That(error.SourceOffset, Is.EqualTo(html.IndexOf("left", StringComparison.Ordinal)));
     }
 
-    [TestCase("<style>.unused{background-image:url(a.png)}</style><p>A</p>", "background-image supports only none", "url")]
+    [TestCase("<style>.unused{background-image:element(#a)}</style><p>A</p>", "use url() or linear-gradient()", "element")]
     [TestCase("<p style='offset-rotate:reverse'>A</p>", "offset-rotate supports only auto", "reverse")]
     [TestCase("<p style='initial-letter:2'>A</p>", "initial-letter supports only normal", "2")]
     public void FunctionValuesNameTheOnlySupportedValue(string html, string message, string at)

@@ -2796,8 +2796,11 @@ internal sealed class CssStylesheets
             }
             else if (declaration.Property == CssProperty.BackgroundImage)
             {
-                if (BackgroundGradient(declaration, parentBox, subject, pseudo, inlineBox, StyledControl(element.Name), rootFontSize, style) is { } gradient)
-                    Own().Gradient = gradient;
+                switch (BackgroundImageOf(declaration, parentBox, subject, pseudo, inlineBox, StyledControl(element.Name), rootFontSize, style))
+                {
+                    case LinearGradient gradient: Own().Gradient = gradient; break;
+                    case BackgroundImage image: Own().BackgroundImage = image; break;
+                }
             }
             else if (declaration.Property is CssProperty.BackgroundSize or CssProperty.BackgroundPosition or CssProperty.BackgroundRepeat) { }
             else if (CssDeclarations.IsBoxProperty(declaration.Property))
@@ -3685,33 +3688,60 @@ internal sealed class CssStylesheets
         return hash.ToHashCode();
     }
 
-    // The computed gradient of a winning background-image, or null for none. The image is as large as the padding
-    // box and starts at its corner; the winning size, position and repetition must leave it so.
-    private LinearGradient? BackgroundGradient(CssDeclaration declaration, BoxStyle parentBox, string subject,
+    // The computed LinearGradient or BackgroundImage of a winning background-image with the winning size, position
+    // and repetition, or null for none. A gradient is as large as the padding box and starts at its corner; the
+    // other values must leave it so.
+    private object? BackgroundImageOf(CssDeclaration declaration, BoxStyle parentBox, string subject,
         CssPseudoElement pseudo, bool inlineBox, bool control, double rootFontSize, TextStyle style)
     {
-        if (declaration.Value == "inherit" && parentBox.Gradient is not null)
-            throw new FactsPdfException("FPDF1201", "background-image:inherit of a gradient is not supported; declare the gradient on the element.", declaration.Offset);
-        if (declaration.Payload is not CssLinearGradient source) return null;
+        if (declaration.Value == "inherit" && parentBox.HasBackgroundImage)
+            throw new FactsPdfException("FPDF1201", "background-image:inherit of an image is not supported; declare the image on the element.", declaration.Offset);
+        if (declaration.Payload is not { } image) return null;
         if (pseudo != CssPseudoElement.None || !(inlineBox || GradientHost(subject) || control))
             throw new FactsPdfException("FPDF1201",
-                "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements.", declaration.Offset);
+                "A background image is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements.", declaration.Offset);
+        string? Placement(CssProperty property) =>
+            winners[(int)property]?.Declaration is { Value: not ("initial" or "unset") } placed ? placed.Value : null;
+        var (size, position, repeat) = (Placement(CssProperty.BackgroundSize), Placement(CssProperty.BackgroundPosition), Placement(CssProperty.BackgroundRepeat));
+        if (image is CssImageUrl url)
+        {
+            if (size == "inherit" || position == "inherit" || repeat == "inherit")
+                throw new FactsPdfException("FPDF1202", "inherit in background-size, background-position and background-repeat is not supported with a background image.", declaration.Offset);
+            return CssBackgrounds.Place(BackgroundResource(url.Source, declaration.Offset), size, position, repeat,
+                declaration.Offset, rootFontSize, style.FontSize);
+        }
+        var source = (CssLinearGradient)image;
         // A first line has its own colour, which currentcolor in the inline boxes on it takes; it is not known here.
         if (inlineBox && HasFirstLineRules && source.UsesCurrentColor)
             throw new FactsPdfException("FPDF1202", "currentcolor in a linear-gradient background of inline text is not supported with ::first-line rules.", declaration.Offset);
-        string? Placement(CssProperty property) =>
-            winners[(int)property]?.Declaration is { Value: not ("initial" or "unset") } placed ? placed.Value : null;
-        if (Placement(CssProperty.BackgroundSize) is not (null or CssBackgrounds.WholeBox))
+        if (size is not null && !CssBackgrounds.SizeFillsBox(size))
             throw new FactsPdfException("FPDF1202", "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it.",
                 winners[(int)CssProperty.BackgroundSize]!.Value.Declaration.Offset);
-        if (Placement(CssProperty.BackgroundPosition) is not (null or CssBackgrounds.WholeBox))
+        if (position is not null && !CssBackgrounds.PositionKeepsBox(position))
             throw new FactsPdfException("FPDF1202", "background-position with a length is not supported with a linear-gradient background.",
                 winners[(int)CssProperty.BackgroundPosition]!.Value.Declaration.Offset);
-        var repeat = Placement(CssProperty.BackgroundRepeat);
-        if (repeat is not (null or "repeat" or "no-repeat"))
+        var (tilingX, tilingY) = CssBackgrounds.Tiling(repeat ?? "repeat");
+        var single = tilingX == BackgroundTiling.None && tilingY == BackgroundTiling.None;
+        if (repeat == "inherit" || !single && !(tilingX is BackgroundTiling.Repeat or BackgroundTiling.Round && tilingY is BackgroundTiling.Repeat or BackgroundTiling.Round))
             throw new FactsPdfException("FPDF1202", "A linear-gradient background supports background-repeat:repeat, round and no-repeat.",
                 winners[(int)CssProperty.BackgroundRepeat]!.Value.Declaration.Offset);
-        return source.Resolve(rootFontSize, style.FontSize, style.Color, repeat != "no-repeat");
+        return source.Resolve(rootFontSize, style.FontSize, style.Color, !single);
+    }
+
+    /// <summary>The data URL images of the document, from img elements and style rules alike.</summary>
+    internal DataUriImages DataImages => dataImages ??= new(options, syntaxLimits.Cancellation);
+    private DataUriImages? dataImages;
+
+    private PdfImage BackgroundResource(string source, int offset)
+    {
+        PdfImage? image;
+        if (DataUriImages.IsDataUri(source)) image = DataImages.Load(source, offset);
+        else if (!ImageResources.ValidName(source))
+            throw new FactsPdfException("FPDF1202", "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported.", offset);
+        else if (!options.Images.TryGetValue(source, out image))
+            throw new FactsPdfException("FPDF1604", $"Image resource '{source}' was not supplied.", offset);
+        return image.Svg is null ? image
+            : throw new FactsPdfException("FPDF1202", "An SVG background image is not supported; use a PNG or JPEG image, or an img element.", offset);
     }
 
     // The controls whose boxes take author sizes, borders, backgrounds and effects (StyledControls); a checkbox or

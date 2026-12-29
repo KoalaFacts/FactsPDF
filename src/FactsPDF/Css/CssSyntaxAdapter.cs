@@ -302,9 +302,9 @@ internal static class CssSyntaxAdapter
                     foreach (var part in CssBackgrounds.Compile(name, node))
                     {
                         if (part.Value == "revert-layer") budget.UsesRevertLayer = true;
-                        output.Add(part.Gradient is null
+                        output.Add(part.Image is null
                             ? CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset)
-                            : CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset, part.Gradient));
+                            : CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset, part.Image));
                     }
                     continue;
                 }

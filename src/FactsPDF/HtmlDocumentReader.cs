@@ -477,7 +477,6 @@ internal static class HtmlDocumentReader
         // after them picks its image among them (ImageSource).
         List<(int Picture, HtmlToken Source)>? pictureSources = null;
         // Images written inline as data: URLs, decoded on first use.
-        DataUriImages? dataImages = null;
         SvgImages? svgImages = null;
         SvgDocument? svg = null;
         var controlGlyphs = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
@@ -2096,7 +2095,7 @@ internal static class HtmlDocumentReader
                 if (ImageSource(token, sources) is not { } resourceName)
                     throw new FactsPdfException("FPDF1103", "img requires an explicit resource name in src or srcset; paths and URLs are unsupported.", token.Offset);
                 PdfImage? image;
-                if (DataUriImages.IsDataUri(resourceName)) image = (dataImages ??= new(options, cancellation)).Load(resourceName, token.Offset);
+                if (DataUriImages.IsDataUri(resourceName)) image = sheets.DataImages.Load(resourceName, token.Offset);
                 else if (!ImageResources.ValidName(resourceName))
                     throw new FactsPdfException("FPDF1103", "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported.", token.Offset);
                 else if (!options.Images.TryGetValue(resourceName, out image))

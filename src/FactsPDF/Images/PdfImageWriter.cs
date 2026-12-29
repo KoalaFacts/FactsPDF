@@ -27,10 +27,10 @@ internal sealed class PdfImageWriter
     internal PdfImageWriter(List<LayoutPage> pages, int maxOutputBytes, CancellationToken cancellation)
     {
         foreach (var page in pages)
-            foreach (var placed in page.Images)
+            foreach (var image in Rasters(page))
             {
                 cancellation.ThrowIfCancellationRequested();
-                if (placed.Image is { Svg: null } image && indices.TryAdd(image, images.Count))
+                if (indices.TryAdd(image, images.Count))
                 {
                     images.Add((image, false));
                     if (image.HasAlpha) images.Add((image, true));
@@ -82,6 +82,33 @@ internal sealed class PdfImageWriter
         }
     }
 
+    // The raster images a page paints: its placed images, then the backgrounds of its boxes and of the inline
+    // boxes that travel with its images. An svg is painted in the content stream itself and needs no XObject.
+    private static IEnumerable<PdfImage> Rasters(LayoutPage page) => HasRasters(page) ? EachRaster(page) : [];
+
+    // Most pages have none, and answering that allocates nothing.
+    private static bool HasRasters(LayoutPage page)
+    {
+        foreach (var box in page.PaintBoxes)
+            if (box.Style.BackgroundImage is not null) return true;
+        foreach (var placed in page.Images)
+            if (placed.Image is { Svg: null } || placed.Decoration?.Style.BackgroundImage is not null) return true;
+        return false;
+    }
+
+    private static IEnumerable<PdfImage> EachRaster(LayoutPage page)
+    {
+        foreach (var placed in page.Images)
+            if (placed.Image is { Svg: null } image) yield return image;
+        foreach (var box in page.PaintBoxes)
+            if (box.Style.BackgroundImage is { } background) yield return background.Image;
+        foreach (var placed in page.Images)
+            if (placed.Decoration?.Style.BackgroundImage is { } background) yield return background.Image;
+    }
+
+    /// <summary>The resource name of an image registered from the pages.</summary>
+    internal string Name(PdfImage image) => FormattableString.Invariant($"Im{indices[image] + 1}");
+
     // The blurred shadows a page paints, on its boxes and on the inline boxes that travel with its images.
     private static IEnumerable<ShadowBlurKey> ShadowKeys(LayoutPage page)
     {
@@ -118,8 +145,7 @@ internal sealed class PdfImageWriter
         List<int>? forms = null)
     {
         var pageShadows = shadows.Count == 0 ? null : ShadowKeys(page).Select(key => shadowIndices[key]).Distinct().Order().ToList();
-        // An svg is painted in the content stream itself and needs no XObject.
-        if (pageShadows is not { Count: > 0 } && !page.Images.Exists(placed => placed.Image is { Svg: null }))
+        if (pageShadows is not { Count: > 0 } && !HasRasters(page))
         {
             // The transparency groups of opacity below 1 (PdfEffects) are XObjects too.
             if (forms is not { Count: > 0 }) return;
@@ -132,11 +158,10 @@ internal sealed class PdfImageWriter
         output.Append(" /XObject <<"); var seen = new HashSet<int>();
         foreach (var index in pageShadows ?? [])
             output.Append(" /Bs").Append(index + 1).Append(' ').Append(firstObject + images.Count + masks.Count + index).Append(" 0 R");
-        foreach (var placed in page.Images)
+        foreach (var image in Rasters(page))
         {
             cancellation.ThrowIfCancellationRequested();
-            if (placed.Image is not { Svg: null }) continue;
-            var index = indices[placed.Image];
+            var index = indices[image];
             if (seen.Add(index)) output.Append(" /Im").Append(index + 1).Append(' ').Append(firstObject + index).Append(" 0 R");
             Check(output.Length - start, limit);
         }

@@ -553,12 +553,12 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
     {
         if (style.HasRoundedCorners)
             return width > 0 && height > 0
-                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.Effects.Shadows?.Length ?? 0) + (int)style.ControlMark
+                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.BackgroundImage is null ? 0 : 1) + (style.Effects.Shadows?.Length ?? 0) + (int)style.ControlMark
                   + BorderBands.CountRoundedCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge)
                 : 0;
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
         var outline = BorderBands.OutlineCommandCount(style, width, height, isFirstFragment, isLastFragment)
-            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) + (int)style.ControlMark : 0);
+            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) + (style.BackgroundImage is null ? 0 : 1) + (int)style.ControlMark : 0);
         // A box with a double, groove, ridge, inset, outset or dashed side, or sides of different colours,
         // paints every side as a mitred polygon.
         if (BorderBands.Applies(style))
@@ -740,7 +740,7 @@ internal sealed record BoxStyle
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
-        bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
+        bool ColumnBreak = false, LinearGradient? Gradient = null, BackgroundImage? Image = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
         bool QuirkContainer = false)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
@@ -771,6 +771,9 @@ internal sealed record BoxStyle
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     // The background-image: a linear gradient over the background colour, or null; not inherited.
     public LinearGradient? Gradient { get => (rare ?? Rare.Default).Gradient; set { if (value != Gradient) rare = (rare ?? Rare.Default) with { Gradient = value }; } }
+    // The background-image of a url(), placed and repeated over the background colour, or null; not inherited.
+    public BackgroundImage? BackgroundImage { get => (rare ?? Rare.Default).Image; set { if (value != BackgroundImage) rare = (rare ?? Rare.Default) with { Image = value }; } }
+    internal bool HasBackgroundImage => rare is { } own && (own.Gradient is not null || own.Image is not null);
     // What Chrome draws on a styled select or textarea besides its CSS boxes (StyledControls); no property sets it.
     public ControlMark ControlMark { get => (rare ?? Rare.Default).Mark; set { if (value != ControlMark) rare = (rare ?? Rare.Default) with { Mark = value }; } }
     private Rare? rare;
@@ -820,7 +823,7 @@ internal sealed record BoxStyle
     public bool IsGridContainer => Flex.Display == BoxDisplay.Grid;
     // A flex or grid container: its children (inline ones and text runs too) are items.
     public bool HasItems => Flex.Display != BoxDisplay.Block;
-    public bool HasLayoutPaint => BackgroundColor.HasValue || Gradient is not null ||
+    public bool HasLayoutPaint => BackgroundColor.HasValue || HasBackgroundImage ||
         BorderTop.EffectiveWidth > 0 || BorderRight.EffectiveWidth > 0 ||
         BorderBottom.EffectiveWidth > 0 || BorderLeft.EffectiveWidth > 0;
     // A box shadow is ink like an outline: it never anchors layout.
