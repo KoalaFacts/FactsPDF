@@ -589,8 +589,11 @@ internal static class CssSyntaxAdapter
                     for (var i = 0; i < corners.Length; i++)
                     {
                         var (cornerProperty, cornerName) = corners.Length == 1 ? (property, name) : CornerProperties[i];
-                        output.Add(CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important,
-                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), FirstComponentOffset(node)));
+                        var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                        var logical = originalName.StartsWith("border-start", StringComparison.Ordinal) || originalName.StartsWith("border-end", StringComparison.Ordinal);
+                        output.Add(logical
+                            ? CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important, order, FirstComponentOffset(node), CssDeclaration.LeftToRight.Mark)
+                            : CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important, order, FirstComponentOffset(node)));
                     }
                     continue;
                 }
@@ -671,7 +674,6 @@ internal static class CssSyntaxAdapter
                     // An inline-start or inline-end side is lowered to left or right, which holds in left-to-right text only.
                     output.Add(name.Contains("inline", StringComparison.Ordinal) && !name.StartsWith("contain", StringComparison.Ordinal)
                             && (terms.Count > 1 || name.Contains("inline-start", StringComparison.Ordinal) || name.Contains("inline-end", StringComparison.Ordinal))
-                            || originalName is "border-start-start-radius" or "border-start-end-radius" or "border-end-start-radius" or "border-end-end-radius"
                             || target is CssProperty.Float or CssProperty.Clear && value is "inline-start" or "inline-end"
                         ? CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset, CssDeclaration.LeftToRight.Mark)
                         : CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
@@ -1514,7 +1516,7 @@ internal static class CssSyntaxAdapter
             or "-webkit-animation-fill-mode" or "-webkit-animation-play-state" => name[8..],
         // Logical sizing, corner radii and overflow map directly to their physical longhands
         // under FactsPDF's horizontal writing mode (another writing-mode fails FPDF1202). A corner radius
-        // is marked as a left-to-right side (Emit), which right-to-left content refuses.
+        // is marked as a left-to-right side (CssDeclaration.LeftToRight), which right-to-left content refuses.
         "inline-size" => "width",
         "block-size" => "height",
         "min-inline-size" => "min-width",
