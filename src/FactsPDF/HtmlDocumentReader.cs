@@ -38,7 +38,10 @@ internal static class HtmlDocumentReader
     }
 
     // The text and computed style of an inline ::before or ::after box.
-    private sealed record GeneratedText(string Text, TextStyle Style);
+    // Inline: the box around the text, when it has padding, a border, margins, a background or a line height of its own.
+    private sealed record GeneratedText(string Text, TextStyle Style, InlineBox? Inline);
+    // An inline ::before or ::after box laid out as an atomic inline box (display:inline-block).
+    private sealed record GeneratedAtom(BlockNode Node);
 
     // Computed ::first-letter, ::first-line or ::details-content style. Consumed marks the first line ending
     // (or the single first character) so the pseudo style applies once per block.
@@ -52,8 +55,11 @@ internal static class HtmlDocumentReader
     // A ::before or ::after box whose style is computed but whose content is not yet known: its counters
     // are read when the box is placed (::before after its element opens, ::after when it closes), after
     // the counters its element and children changed. Result caches the realised box.
-    private sealed class PendingPseudo(bool block, string content, TextStyle style, BoxStyle box, int offset, HtmlAttributes attributes)
+    private sealed class PendingPseudo(bool block, string content, TextStyle style, BoxStyle box, int offset, HtmlAttributes attributes,
+        TextStyle parent, bool atomic = false)
     {
+        internal readonly TextStyle Parent = parent;
+        internal readonly bool Atomic = atomic;
         internal readonly HtmlAttributes Attributes = attributes;
         internal readonly bool Block = block;
         internal readonly string Content = content;
@@ -924,7 +930,17 @@ internal static class HtmlDocumentReader
             counterScopes?.Close(stack.Count - 1);
         }
         // The open element's ::after: inline text joins its content, a block box is its last child.
-        void AfterText() { if (Realize(stack[^1].After) is GeneratedText text) Add(text.Text, text.Style); }
+        void AfterText() => AddGenerated(Realize(stack[^1].After));
+        void AddGenerated(object? generated)
+        {
+            if (generated is GeneratedAtom atom && suppressed == 0) AddInlineBlock(atom.Node, atom.Node.SourceOffset);
+            else if (generated is GeneratedText text)
+            {
+                if (text.Inline is not null) AddInlineBoxEdge(text.Inline, true);
+                Add(text.Text, text.Style);
+                if (text.Inline is not null) AddInlineBoxEdge(text.Inline, false);
+            }
+        }
         void AfterBox() { if (Realize(stack[^1].After) is BlockNode box && !stack[^1].Suppressed) children.Add(box); }
         // A suppressed element added nothing and opened no paragraph, so the one around it stays open.
         void Close() { AfterText(); if (!stack[^1].Suppressed) Flush(); AfterBox(); Pop(); }
@@ -993,9 +1009,12 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1201",
                     "display:table on ::before or ::after is supported only as the blank box of a clearfix (content \"\" or spaces) in a report panel outside tables, lists and flex or grid containers.", offset);
             var block = box.HasItems || display is "block" or "flex" || clearfix;
-            if (display is not (null or "block" or "flex" or "inline" or "table"))
+            if (display is not (null or "block" or "flex" or "inline" or "inline-block" or "table"))
                 throw new FactsPdfException("FPDF1201",
-                    "::before and ::after support only display inline, block, flex or none, and table for a clearfix.", offset);
+                    "::before and ::after support only display inline, inline-block, block, flex or none, and table for a clearfix.", offset);
+            var atomic = !block && display == "inline-block";
+            if (atomic && style.RightToLeft)
+                throw new FactsPdfException("FPDF1201", "An inline-block ::before or ::after box in right-to-left content is not supported.", offset);
             if (!(Container(name) || ParagraphTag(name) || InlineTag(name) || name is "td" or "th")
                 || name is "html" or "q" || ListTag(name))
                 throw new FactsPdfException("FPDF1201",
@@ -1004,8 +1023,13 @@ internal static class HtmlDocumentReader
                 throw new FactsPdfException("FPDF1201",
                     "A block ::before or ::after box is supported only in report panels, list items and body outside tables.", offset);
             var defaults = ElementDefaults(style, sharedDefaults);
+            // Text decorations do not propagate into an atomic inline box (CSS Text Decoration 3).
+            if (atomic && defaults.Decoration != TextDecoration.None)
+                defaults = defaults with { Decoration = TextDecoration.None, DecorationColor = null, DecorationThickness = null,
+                    DecorationPattern = TextDecorationPattern.Solid };
             var (generatedStyle, generatedBox) = sheets.Compute(defaults, false, style, root, rootFontSize, box, path,
-                paragraph: false, block: block, offset, default, pseudo: pseudo, pseudoName: block ? "div" : "span");
+                paragraph: false, block: block || atomic, offset, default, pseudo: pseudo, pseudoName: block || atomic ? "div" : "span",
+                inlineLevel: atomic || block && display == "inline-block");
             if (!(generatedStyle.FontSize is > 0 and <= InlineCss.MaxFontSize))
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
             if (generatedStyle.RightToLeft != style.RightToLeft || generatedStyle.RightToLeft && generatedBox.HasItems)
@@ -1018,9 +1042,9 @@ internal static class HtmlDocumentReader
                     || generatedBox.Float != BoxFloat.None || generatedBox.HasItems)
                     throw new FactsPdfException("FPDF1201",
                         "The display:table box of a clearfix supports no margins, padding, borders, background, height or float.", offset);
-                return new PendingPseudo(true, "\"", generatedStyle, generatedBox with { Floats = FloatRole.Barrier }, offset, path[^1].Attributes);
+                return new PendingPseudo(true, "\"", generatedStyle, generatedBox with { Floats = FloatRole.Barrier }, offset, path[^1].Attributes, style);
             }
-            return new PendingPseudo(block, content, generatedStyle, generatedBox, offset, path[^1].Attributes);
+            return new PendingPseudo(block, content, generatedStyle, generatedBox, offset, path[^1].Attributes, style, atomic);
         }
         // The ::marker of the open element (the last entry of path): its text style, the item's with the
         // marker's own color, font and spacing, and its content, or null when no ::marker rule changes either.
@@ -1120,10 +1144,9 @@ internal static class HtmlDocumentReader
                 }
                 text = pseudo.Content[1..];
             }
-            if (!pseudo.Block && InlineBox.HasBoxFeatures(pseudo.Box))
-                throw new FactsPdfException("FPDF1201",
-                    "Padding, borders, margins, a background or vertical-align on an inline ::before or ::after box are not supported.", pseudo.Offset);
-            if (!pseudo.Block) return pseudo.Result = new GeneratedText(text, pseudo.Style);
+            if (!pseudo.Block && !pseudo.Atomic)
+                return pseudo.Result = new GeneratedText(text, pseudo.Style, InlineBox.Needed(pseudo.Box, pseudo.Style, pseudo.Parent)
+                    ? new InlineBox(pseudo.Box, pseudo.Style, pseudo.Parent, pseudo.Offset) : null);
             var node = new BlockNode("div", pseudo.Style, pseudo.Box, pseudo.Offset);
             if (text.Length > 0)
             {
@@ -1131,7 +1154,7 @@ internal static class HtmlDocumentReader
                 paragraph.Runs.Add(new(text, pseudo.Style, false, pseudo.Offset));
                 node.Add(paragraph);
             }
-            return pseudo.Result = node;
+            return pseudo.Result = pseudo.Atomic ? new GeneratedAtom(node) : node;
         }
         // The quote context set to the quotes and font of the box that inserts the next mark. quotes:auto
         // picks the marks of the element's language (lang); FactsPDF has the English ones only, so auto in
@@ -2340,7 +2363,7 @@ internal static class HtmlDocumentReader
                 table!.Start(name, style, boxStyle, token.Offset, columnSpan, rowSpan);
                 if (name == "col") { path.RemoveAt(path.Count - 1); continue; }
                 stack.Add(new(name, style, boxStyle, null, token.Offset, 0, alignStart, After: after));
-                if (Realize(before) is GeneratedText cellText) Add(cellText.Text, cellText.Style);
+                AddGenerated(Realize(before));
                 continue;
             }
             if (name == "marquee")
@@ -2620,7 +2643,7 @@ internal static class HtmlDocumentReader
             }
             var realizedBefore = Realize(before);
             if (realizedBefore is BlockNode beforeBox && !frameSuppressed) children.Add(beforeBox);
-            else if (realizedBefore is GeneratedText beforeText) Add(beforeText.Text, beforeText.Style);
+            else AddGenerated(realizedBefore);
             if (name == "details")
             {
                 // The ::before box precedes the summary slot; the content starts after it.

@@ -2219,7 +2219,8 @@ overflow their line, placed by `justify-content` and `align-items` as in Chrome
 Label prefixes and divider lines written with generated content now render:
 `.note::before{content:"Note: ";font-weight:bold}` puts bold text before a
 paragraph, and `.divider::before,.divider::after{content:"";flex-grow:1;height:1px;border-top:1px solid #edeff3}`
-draws growing lines either side of a centred flex title. Strings (joined,
+draws growing lines either side of a centred flex title. Badges, bullets and separators written as inline text
+with padding, borders, margins or a background, or with `display:inline-block`, are laid out as a `span` is. Strings (joined,
 escapes decoded) become inline text, or a block box in a flex container or
 with `display:block`; `counter()`, `attr()`, `url()` and quotes fail
 `FPDF1202`. Against Chrome print output the divider lines differ by at most

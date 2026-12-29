@@ -117,6 +117,48 @@ public sealed class GeneratedContentTests
     public void ContentOnAnElementChangesNothing()
         => Assert.That(Pdf("<style>p{content:\"x\"}</style><p>A</p>"), Is.EqualTo(Pdf("<p>A</p>")));
 
+    // An inline box of generated text is the box a span with the same declarations makes.
+    [TestCase("padding:2pt 6pt;background:#ffff00")]
+    [TestCase("border:1pt solid #cc0000;margin:0 5pt")]
+    [TestCase("vertical-align:super;font-size:8pt")]
+    [TestCase("font-size:24pt")]
+    [TestCase("display:inline-block;width:40pt;padding:3pt;background:#ffff00;border-radius:4pt")]
+    public void InlineGeneratedBoxesMatchASpan(string style)
+    {
+        foreach (var holder in new[] { "<p>A <span class='x'>{0}</span> C</p>", "<ul><li class='x'>{0}</ul>", "<table><tr><td class='x'>{0}</table>" })
+        {
+            string Html(string rule, string content) => $"<style>{rule}{{{style}}}</style>" + holder.Replace("{0}", content, StringComparison.Ordinal);
+            Assert.That(Pdf(Html(".x::before{content:'N'}.x::before", "mid")), Is.EqualTo(Pdf(Html(".k", "<span class='k'>N</span>mid"))));
+            Assert.That(Pdf(Html(".x::after{content:'N'}.x::after", "mid")), Is.EqualTo(Pdf(Html(".k", "mid<span class='k'>N</span>"))));
+        }
+    }
+
+    [Test]
+    public void AnEmptyInlineBlockIsASquareOnTheBaseline()
+    {
+        var page = Layout("<style>.dot::before{content:'';display:inline-block;width:8pt;height:8pt;background:#cc0000;margin-right:4pt}</style>"
+            + "<p class='dot'>A</p>")[0];
+        var square = page.Images.Single(image => image.Decoration is not null);
+        Assert.That((square.X, square.Width, square.Height), Is.EqualTo((20d, 8d, 8d)));
+        Assert.That(500 - square.Top - square.Height, Is.EqualTo(page.Runs.Single().Baseline).Within(1e-9));
+        Assert.That(page.Runs.Single().X, Is.EqualTo(32).Within(1e-9));
+    }
+
+    // White space collapses across the edges of inline boxes, whatever they paint.
+    [TestCase("<p>A <span style='{0}'> B</span> C</p>", "<p>A <span style='{0}'>B</span> C</p>")]
+    [TestCase("<p>A<span style='{0}'> B </span> C</p>", "<p>A<span style='{0}'> B </span>C</p>")]
+    [TestCase("<p>A <span style='{0}'> <span style='{0}'> B </span> </span> C</p>", "<p>A <span style='{0}'><span style='{0}'>B </span></span>C</p>")]
+    [TestCase("<p><span style='{0}'> B</span></p>", "<p><span style='{0}'>B</span></p>")]
+    public void WhiteSpaceCollapsesAcrossInlineBoxes(string authored, string collapsed)
+    {
+        foreach (var style in new[] { "background:#ffff00", "padding:0 3pt", "border:1pt solid #cc0000" })
+        {
+            string[] Runs(string html) => [.. Layout(html.Replace("{0}", style, StringComparison.Ordinal))[0].Runs
+                .Select(run => FormattableString.Invariant($"{run.Text.Trim()}@{run.X:0.###}"))];
+            Assert.That(Runs(authored).Last(), Is.EqualTo(Runs(collapsed).Last()));
+        }
+    }
+
     [Test]
     public void AHiddenElementTakesItsPseudoElementsWithIt()
         => Assert.That(Pdf("<style>.d::before{content:\"X\"}</style><p>A</p><div class='d' style='display:none'>B</div>"),
@@ -127,11 +169,12 @@ public sealed class GeneratedContentTests
     [TestCase("<style>p::before{content:url(a.png)}</style><p>A</p>", "FPDF1202")]
     [TestCase("<style>p::before{content:attr(title, 'x')}</style><p>A</p>", "FPDF1202")]
     [TestCase("<style>.unused::after{content:\"a\" counters(x)}</style><p>A</p>", "FPDF1202")]
-    [TestCase("<style>p::before{content:\"x\";display:inline-block}</style><p>A</p>", "FPDF1202")]
+    [TestCase("<style>p::before{content:\"x\";display:inline-flex}</style><p>A</p>", "FPDF1201")]
     [TestCase("<style>p::before::after{content:\"x\"}</style><p>A</p>", "FPDF1203")]
     [TestCase("<style>p::before span{color:red}</style><p>A</p>", "FPDF1203")]
     [TestCase("<style>p::before{content:\"x\";display:block}</style><p>A</p>", "FPDF1201")]
-    [TestCase("<style>p::before{content:\"x\";padding:2pt}</style><p>A</p>", "FPDF1201")]
+    [TestCase("<style>p::before{content:\"x\";position:relative;top:2pt}</style><p>A</p>", "FPDF1201")]
+    [TestCase("<style>p::before{content:\"x\";display:inline-block;position:relative;top:2pt}</style><p>A</p>", "FPDF1201")]
     [TestCase("<style>hr::before{content:\"x\"}</style><hr>", "FPDF1201")]
     public void UnsupportedGeneratedContentFailsWithoutOutput(string html, string code) => Fails(html, code);
 }
