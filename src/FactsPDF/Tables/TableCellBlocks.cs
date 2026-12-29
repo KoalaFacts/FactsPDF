@@ -89,6 +89,9 @@ internal static class TableCellBlocks
                 "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages.",
                 cell.SourceOffset);
         }
+        if (pages[0].Effects.Exists(region => region.HoldsItems))
+            throw new FactsPdfException("FPDF1201",
+                "Flex items, grid items or floats that overlap one another inside a table cell are not supported. Give the content room, or clip it with overflow:hidden.", cell.SourceOffset);
         return new(pages[0], usableHeight, Math.Max(0, end.RootBlockEnd));
     }
 

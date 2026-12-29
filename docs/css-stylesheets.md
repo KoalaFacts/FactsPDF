@@ -3791,11 +3791,14 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
   `16.666667%` (a Bootstrap `col-6` and three `col-2`) fit one line although they add up to more
   than 100%. NUnit: `FlexboxAlgorithmTests.PercentageItemsFitALineByChromesLayoutUnits`.
 - **Paint order.** Chrome paints a flex item, a grid item and a float whole, one after the
-  other, so the background or border of one covers what another lets overflow onto it. A page
-  here paints boxes before text and cannot show that. Text, a list marker or an image of one item
-  that lies on the background or border of another is refused (`FPDF1201`), and so is a background
-  or border of one item on one of another; overflow onto an item that paints nothing there, or
-  cut by `overflow:hidden`, is drawn. NUnit: `ItemPaintOrderTests.cs`.
+  other, so one covers what another lets overflow onto it. Where items overlap, the page paints
+  them in the same order: from the main start of the page to its end (a reversed row, column or
+  wrap paints its last item or line first), then the items with `position:relative` or a
+  `z-index`, by `z-index`. Such a document is written untagged with the warning `FPDF1106`.
+  Refused (`FPDF1201`): an overlapping item that holds a positioned box, which Chrome paints above
+  all the items; overlapping items that later content of the page also lies on; and overlapping
+  items inside an inline block or a multi-column container. Overflow from one flex container onto
+  another one is not checked. NUnit: `ItemPaintOrderTests.cs`.
 - **Items.** Every child block, image and paragraph element is a flex item.
   Each inline child (`span`, `strong`, `a`, …) and each run of text between
   them becomes its own item, so `<li><span>Label</span><span>Value</span></li>`

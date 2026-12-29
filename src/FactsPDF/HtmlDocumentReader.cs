@@ -2346,6 +2346,8 @@ internal static class HtmlDocumentReader
                     || Moves(boxStyle.InsetLeft) || boxStyle.InsetLeft is null && Moves(boxStyle.InsetRight)))
                 throw new FactsPdfException("FPDF1201",
                     "An inline element supports only a relative top length offset; bottom, horizontal or percentage offsets are not supported.", token.Offset);
+            if (boxStyle.RelativePosition && !frameSuppressed && InlineTag(name)
+                && stack.FindLast(static frame => frame.Box is not null).Box is { } holder) holder.HoldsPositionedInline = true;
             var inlineTarget = inlineTargetNames is not null && token.Attributes is { } targetAttributes
                 && targetAttributes.TryGetValue("id", out var targetId) && inlineTargetNames.Contains(targetId);
             var elementBox = !frameSuppressed && InlineTag(name) && !flexItem

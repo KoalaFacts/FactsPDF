@@ -79,9 +79,12 @@ internal static partial class FlexLayout
             Dictionary<int, int>? clipBases = null;
             var clipCount = 0;
             var commands = 0;
+            var extents = new Extent[items.Count];
+            List<EffectRegion>?[]? inner = null;
             for (var i = 0; i < items.Count; i++)
             {
                 var item = items[i];
+                extents[i] = new(0, 0, 0, 0, 0, 0, boxes.Count, boxes.Count, 0, 0);
                 var pages = laid[i].Pages;
                 var stretched = item.Align == FlexAlign.Stretch && CanStretch(item);
                 var bottom = heights[s] - (final ? item.MarginBottom : 0);
@@ -96,13 +99,11 @@ internal static partial class FlexLayout
                         };
                         commands += continued.CommandCount;
                         if (continued.CommandCount > 0) boxes.Add(continued);
+                        extents[i] = extents[i] with { BoxEnd = boxes.Count };
                     }
                     continue;
                 }
                 var page = pages[s];
-                if (page.Effects.Count > 0)
-                    throw new FactsPdfException("FPDF1201",
-                        "opacity below 1 and transforms are not supported inside flex and grid items.", page.Effects[0].SourceOffset);
                 var clipBase = 0;
                 if (page.Clips.Count > 0)
                 {
@@ -129,6 +130,7 @@ internal static partial class FlexLayout
                     commands += placed.CommandCount;
                     boxes.Add(placed);
                 }
+                extents[i] = extents[i] with { BoxEnd = boxes.Count };
             }
             List<ClipRegion>? clips = null;
             if (clipCount > 0)
@@ -146,6 +148,7 @@ internal static partial class FlexLayout
                 var runBase = runs.Count;
                 var discBase = discs.Count;
                 var imageBase = images.Count;
+                var extent = extents[index] with { RunStart = runBase, DiscStart = discBase, ImageStart = imageBase };
                 foreach (var run in page.Runs)
                 {
                     commands += 1 + TextDecorationCommands.Count(run.Style.Decoration) + (run.Style.LinkUri is null ? 0 : 1);
@@ -167,10 +170,14 @@ internal static partial class FlexLayout
                     for (var c = 0; c < page.Clips.Count; c++)
                         clips![clipBase + c] = ShiftClip(page.Clips[c], dx, -shift, clampTop: true,
                             runBase, discBase, imageBase, clipBase);
+                    extent = extent with { ClipStart = clipBase, ClipEnd = clipBase + page.Clips.Count };
                 }
+                if (InnerRegions(page, extent) is { } own) (inner ??= new List<EffectRegion>?[items.Count])[index] = own;
+                extents[index] = extent with { RunEnd = runs.Count, DiscEnd = discs.Count, ImageEnd = images.Count };
             }
             budget.Charge(commands, items[0].SourceOffset, options);
-            slices.Add(new(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips));
+            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips);
+            slices.Add(PaintLayers(items, extents, slice, inner, cancellation) is { } regions ? slice with { Regions = regions } : slice);
         }
         return slices;
     }

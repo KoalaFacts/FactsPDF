@@ -185,7 +185,7 @@ internal sealed class PdfEffects
 
     // A clip made before the region (by a box inside it) and starting inside it.
     private static bool Inside(ClipRegion clip, int index, EffectRegion region) =>
-        index < region.ClipCount && clip.RunStart >= region.RunStart && clip.DiscStart >= region.DiscStart
+        index >= region.ClipStart && index < region.ClipCount && clip.RunStart >= region.RunStart && clip.DiscStart >= region.DiscStart
         && clip.ImageStart >= region.ImageStart && clip.RunEnd <= region.RunEnd && clip.DiscEnd <= region.DiscEnd
         && clip.ImageEnd <= region.ImageEnd;
 
@@ -267,15 +267,20 @@ internal sealed class PdfEffects
         foreach (var index in regions)
         {
             var region = page.Effects[index];
-            var clipCount = 0;
-            for (var c = 0; c < region.ClipCount && c < clips.Count; c++) if (keepClips[c]) clipCount++;
+            int clipStart = 0, clipCount = 0;
+            for (var c = 0; c < region.ClipCount && c < clips.Count; c++)
+            {
+                if (!keepClips[c]) continue;
+                clipCount++;
+                if (c < region.ClipStart) clipStart++;
+            }
             var copy = region with
             {
                 RunStart = runPrefix[region.RunStart], RunEnd = runPrefix[region.RunEnd],
                 DiscStart = discPrefix[region.DiscStart], DiscEnd = discPrefix[region.DiscEnd],
                 ImageStart = imagePrefix[region.ImageStart], ImageEnd = imagePrefix[region.ImageEnd],
                 BoxStart = boxPrefix[region.BoxStart], BoxEnd = boxPrefix[region.BoxEnd],
-                ClipCount = clipCount,
+                ClipStart = clipStart, ClipCount = clipCount,
             };
             copy.Parent = region.Parent != 0 && regions.IndexOf(region.Parent - 1) is var at and >= 0 ? at + 1 : 0;
             view.WritableEffects.Add(copy);

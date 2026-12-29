@@ -203,6 +203,9 @@ internal static class InlineBlocks
         if (page.Clips.Count > 0)
             throw new FactsPdfException("FPDF1201",
                 "Clipped content (overflow other than visible) inside an inline-block, inline-flex or inline-grid box is not supported.", offset);
+        if (page.Effects.Exists(region => region.HoldsItems))
+            throw new FactsPdfException("FPDF1201",
+                "Flex items, grid items or floats that overlap one another inside an inline-block, inline-flex or inline-grid box are not supported. Give the content room, or clip it with overflow:hidden.", page.Effects[0].SourceOffset);
         if (page.Effects.Count > 0)
             throw new FactsPdfException("FPDF1201",
                 "opacity below 1, transforms and relative positioning inside an inline-block, inline-flex or inline-grid box are not supported.",

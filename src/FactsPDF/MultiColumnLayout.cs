@@ -379,6 +379,9 @@ internal static partial class FlexLayout
         {
             var index = first + k;
             var page = pages[index];
+            if (page.Effects.Exists(region => region.HoldsItems))
+                throw new FactsPdfException("FPDF1201",
+                    "Flex items, grid items or floats that overlap one another inside a multi-column container are not supported. Give the content room, or clip it with overflow:hidden.", page.Effects[0].SourceOffset);
             if (page.Effects.Count > 0)
                 throw new FactsPdfException("FPDF1201",
                     "opacity below 1 and transforms are not supported inside multi-column containers.", page.Effects[0].SourceOffset);
