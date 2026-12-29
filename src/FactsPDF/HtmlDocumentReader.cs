@@ -1679,6 +1679,7 @@ internal static class HtmlDocumentReader
             var baseHrefOrTarget = false;
             string? widthAttribute = null, heightAttribute = null, srcdoc = null;
             string? cellPaddingHint = null;
+            var cellBorderHint = false;
             var borderless = false;
             var noshade = false;
             var detailsOpen = false;
@@ -1799,6 +1800,16 @@ internal static class HtmlDocumentReader
                     widthHint = HtmlPresentationalHints.Declaration(CssProperty.Width, attribute, value, token.Offset);
                 else if (attribute == "height" && HtmlPresentationalHints.Height(name))
                     heightHint = HtmlPresentationalHints.Declaration(CssProperty.Height, attribute, value, token.Offset);
+                // border on a table: an outset border of that many pixels on the table and a 1px inset
+                // border on each of its cells, as presentational hints; 0 asks for none.
+                else if (attribute == "border" && name == "table")
+                {
+                    var tableBorder = HtmlPresentationalHints.TableBorder(value);
+                    cellBorderHint = tableBorder > 0;
+                    if (cellBorderHint)
+                        (extraHints ??= []).AddRange(HtmlPresentationalHints.Borders(
+                            tableBorder.ToString(System.Globalization.CultureInfo.InvariantCulture) + "px", "outset", token.Offset));
+                }
                 else if (attribute == "cellspacing" && name == "table")
                     spacingHint = HtmlPresentationalHints.CellSpacing(value, token.Offset);
                 else if (attribute == "cellpadding" && name == "table")
@@ -1911,6 +1922,8 @@ internal static class HtmlDocumentReader
             if (name is "td" or "th" && table?.CellPaddingHint is { } cellPadding
                 && HtmlPresentationalHints.CellPadding(cellPadding, token.Offset) is { } paddingHints)
                 (extraHints ??= []).AddRange(paddingHints);
+            if (name is "td" or "th" && table is { CellBorderHint: true })
+                (extraHints ??= []).AddRange(HtmlPresentationalHints.Borders("1px", "inset", token.Offset));
             path.Add(preRead ?? CssElement.From(token, t));
             if (name is not ("head" or "title"))
                 (style, boxStyle) = sheets.Compute(style, styleOwned, parent, root, rootFontSize, parentBox, path,
@@ -1919,6 +1932,9 @@ internal static class HtmlDocumentReader
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
                     pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : name == "hr" && noshade ? "hr-noshade" : null,
                     inlineLevel: atomic || blockified, spacingHint: spacingHint, extraHints: extraHints);
+            if (name is "table" or "td" or "th")
+                boxStyle = HtmlPresentationalHints.TableBorderInk(boxStyle, style.Color,
+                    name != "table" && table is { CellBorderHint: true } ? table.BorderColourSources : null);
             // The display read ahead must be the one the cascade computes, unless display:none on an
             // ancestor removes the element, where no box is made of either.
             if (displayRead && !sheets.InHiddenSubtree && !(atomic || blockified
@@ -2091,6 +2107,7 @@ internal static class HtmlDocumentReader
                 table = new(node)
                 {
                     CellPaddingHint = cellPaddingHint,
+                    CellBorderHint = cellBorderHint,
                     HiddenRows = hiddenRows,
                     FosterHost = outerTables is null && !detached ? children : null,
                     FosterIndex = outerTables is null && !detached ? children.Count - 1 : 0,

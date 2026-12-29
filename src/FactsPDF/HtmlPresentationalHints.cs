@@ -133,20 +133,59 @@ internal static class HtmlPresentationalHints
     {
         if (Dimension(value, absoluteOnly: true) is not { } css) return null;
         var width = css.EndsWith("px", StringComparison.Ordinal) ? css : css + "px";
+        return Borders(width, "solid", offset);
+    }
+
+    /// <summary>The border attribute on table, as Chrome reads it: the digits it starts with are the
+    /// width in pixels, and a value without any (empty, a word, a negative number) is 1.</summary>
+    internal static int TableBorder(string value)
+    {
+        var text = value.AsSpan().Trim();
+        var digits = 0;
+        while (digits < text.Length && digits < 9 && char.IsAsciiDigit(text[digits])) digits++;
+        return digits == 0 ? 1 : int.Parse(text[..digits], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Borders of one width and style in the current text colour on all four sides, below author CSS.</summary>
+    internal static CssDeclaration[] Borders(string width, string style, int offset)
+    {
         return
         [
             CssDeclaration.Create(CssProperty.BorderTopWidth, "border-top-width", width, false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderRightWidth, "border-right-width", width, false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderBottomWidth, "border-bottom-width", width, false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderLeftWidth, "border-left-width", width, false, 0, offset),
-            CssDeclaration.Create(CssProperty.BorderTopStyle, "border-top-style", "solid", false, 0, offset),
-            CssDeclaration.Create(CssProperty.BorderRightStyle, "border-right-style", "solid", false, 0, offset),
-            CssDeclaration.Create(CssProperty.BorderBottomStyle, "border-bottom-style", "solid", false, 0, offset),
-            CssDeclaration.Create(CssProperty.BorderLeftStyle, "border-left-style", "solid", false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderTopStyle, "border-top-style", style, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderRightStyle, "border-right-style", style, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderBottomStyle, "border-bottom-style", style, false, 0, offset),
+            CssDeclaration.Create(CssProperty.BorderLeftStyle, "border-left-style", style, false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderTopColor, "border-top-color", "currentcolor", false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderRightColor, "border-right-color", "currentcolor", false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderBottomColor, "border-bottom-color", "currentcolor", false, 0, offset),
             CssDeclaration.Create(CssProperty.BorderLeftColor, "border-left-color", "currentcolor", false, 0, offset),
         ];
+    }
+
+    /// <summary>
+    /// The border colours of a table or cell as Chrome paints them. A cell of a table with a border
+    /// attribute inherits its border colour (from its row, its row group or the table), and a colour left at
+    /// currentcolor on a groove, ridge, inset or outset side is the text colour: the light grey Chrome
+    /// shades such a side with on other boxes is not used on tables and cells.
+    /// </summary>
+    internal static BoxStyle TableBorderInk(BoxStyle box, Rgb textColor, BoxStyle[]? inherited)
+    {
+        BorderEdge Ink(BorderEdge edge, Func<BoxStyle, BorderEdge> side)
+        {
+            if (edge.Color is not null || edge.Transparent) return edge;
+            if (inherited is not null)
+                foreach (var source in inherited)
+                    if (side(source).Color is { } colour) return edge with { Color = colour };
+            return edge.Pattern is BorderPattern.Groove or BorderPattern.Ridge or BorderPattern.Inset or BorderPattern.Outset
+                ? edge with { Color = textColor } : edge;
+        }
+        BorderEdge top = Ink(box.BorderTop, b => b.BorderTop), right = Ink(box.BorderRight, b => b.BorderRight),
+            bottom = Ink(box.BorderBottom, b => b.BorderBottom), left = Ink(box.BorderLeft, b => b.BorderLeft);
+        return top == box.BorderTop && right == box.BorderRight && bottom == box.BorderBottom && left == box.BorderLeft
+            ? box : box with { BorderTop = top, BorderRight = right, BorderBottom = bottom, BorderLeft = left };
     }
 }
