@@ -57,7 +57,7 @@ public sealed class ImageEntryTests
         Assert.That(Cli(["-", "-", "--image"]).Exit, Is.EqualTo(2));
     }
 
-    [TestCase("progressive", "FPDF1602")][TestCase("missing-eoi", "FPDF1601")]
+    [TestCase("cmyk", "FPDF1602")][TestCase("missing-eoi", "FPDF1601")]
     public void BadImagesPreserveOldOrAbsentTargetsAndStdout(string fixture, string code)
     {
         var path = FilePath("bad.jpg"); File.WriteAllBytes(path, JpegResourceTests.Bytes(fixture));

@@ -380,8 +380,11 @@ an inline image:
   width. `width`, `min-width`, `max-width`, `height`, `box-sizing`, padding, borders and all four
   margins apply; vertical margins grow the line box.
 - An inline-block's baseline is its last line box's; without one (an empty box) its bottom margin
-  edge stands on the baseline. An inline-flex or inline-grid box takes its first item's or row's
-  baseline. `vertical-align` takes every value it takes on an image, and `sub`/`super` shift the
+  edge stands on the baseline. An inline-grid box takes its first row's baseline. An inline-flex
+  box takes the baseline of the first item that is baseline aligned (`align-self: baseline`, or
+  `align-items: baseline` on the box) on the line at its cross start, else of that line's first
+  item: the first line, or the last one under `wrap-reverse`. An item whose text is hidden with
+  `visibility` keeps its baseline, and one without text gives the bottom of its border box. `vertical-align` takes every value it takes on an image, and `sub`/`super` shift the
   box as they shift text.
 - The box breaks lines like one character: the text around it wraps before or after it, and a box
   wider than the line stands on a line of its own and overflows.
@@ -2174,7 +2177,7 @@ existing body; attributes on a repeated `html` or `head` start tag still fail
 
 A `tr` directly in a `table` (or after its `colgroup`, `caption` or `thead`) is put in a `tbody` the parser implies (the HTML "in table" insertion mode), closed by the next `thead`, `tbody` or `tfoot` or the table's end tag; it takes part in selectors like an explicit `tbody`.
 
-`background-color` on `html`, or on `body` when `html` has none, is the page canvas: as Chrome prints it, it covers the page content area under every other paint and is clipped at the page margins. Opaque white and transparent paint nothing; other box properties on `html` still fail `FPDF1201`. With `html{display:flex}` the `body` is a flex item, so a `body` wider than the page content box shrinks to it (`flex-shrink` 1, never below its min-content width) and lays out like an auto-width body; a `body` that cannot shrink (`flex-shrink:0`, a `min-width`, or min-content wider than the page) fails `FPDF1201`.
+`background-color` on `html`, or on `body` when `html` has none, is the page canvas: as Chrome prints it, it covers the page content area, to the nearest CSS pixel, under every other paint and is clipped at the page margins. Boxes, borders, outlines, shadows and images are also cut at the page area; text, list markers and the contents of a transformed box are not. Opaque white and transparent paint nothing; other box properties on `html` still fail `FPDF1201`. With `html{display:flex}` the `body` is a flex item, so a `body` wider than the page content box shrinks to it (`flex-shrink` 1, never below its min-content width) and lays out like an auto-width body; a `body` that cannot shrink (`flex-shrink:0`, a `min-width`, or min-content wider than the page) fails `FPDF1201`.
 
 ### HTML tree construction
 
@@ -2772,8 +2775,8 @@ None is inherited.
   300 dpi by a Gaussian below two pixels of deviation and by three box filters above. It is one
   one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
   size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
-  border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, where
-  Chrome stops printing. The shadow of a box with `border-radius` has the box's corners grown by the
+  border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, as is all
+  other paint except text. The shadow of a box with `border-radius` has the box's corners grown by the
   spread; a radius smaller than the spread grows by less, and a square corner stays square. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
   against the child's own colour.
 
@@ -3907,9 +3910,9 @@ and `word-break:break-word` break a word only when no earlier opportunity fits.
 
 **Overflow.** A word, line, box or image wider than its box overflows it instead of failing `FPDF1302`; a line always holds at
 least one unbreakable unit. Content that spills past the right edge of the page area prints scaled down, as in Chrome: the
-document is laid out again on a page as much wider as the overflow (at most 1.5 times) and printed at the original size
+document is laid out again on a page as much wider as the overflow (at most 1.5 times) and printed at the original size; the page area is measured in whole CSS pixels, rounded up
 (`PdfOptions.PrintShrink`). The overflow is Chrome's layout overflow, so the border box of every block counts whether it
-paints or not (an unpainted `div` 350pt wide on a 260pt page area prints at 260/350, like a painted one); a margin does not
+paints or not (an unpainted `div` 350pt wide on a 260pt page area, 347 whole pixels, prints at 260.25/350, like a painted one); a margin does not
 (`width:240pt;margin-right:60pt` fits), and nothing inside a box that clips (`overflow:hidden`) or transforms counts beyond
 that box (measured on the Chrome 158 C15 reference pack, `shrink-*` cases). Overflow beyond that is cut off by the page. Page headers, footers and numbers cannot be combined
 with a scaled page (`FPDF1302`). Zero-width spaces, joiners, the word joiner and variation selectors advance nothing and paint

@@ -386,7 +386,7 @@ public static class CliApplication
                 "FPDF1505" => "Check the font licence and OS/2 fsType. Supply a different trusted TrueType font allowing installable/editable embedding; never alter permission bits or bypass the restriction.",
                 "FPDF1507" => "Supply a regular font with --font (bold and italic are synthesized from it like Chrome) or the requested style with --font-bold, --font-italic or --font-bold-italic; the built-in font has no styles.",
                 "FPDF1508" => "Bind the exact url() text of the @font-face src with --font-resource url=path. Fonts are never downloaded.",
-                "FPDF1604" => "Bind the exact case-sensitive HTML src name with --image name=path to a supported PNG, baseline JPEG or SVG. HTML does not load files or URLs automatically.",
+                "FPDF1604" => "Bind the exact case-sensitive HTML src name with --image name=path to a supported PNG, JPEG or SVG. HTML does not load files or URLs automatically.",
                 _ => null
             };
             if (hint is not null) error.WriteLine("Hint: " + hint + " See https://github.com/KoalaFacts/FactsPDF/blob/main/docs/first-use-troubleshooting.md.");

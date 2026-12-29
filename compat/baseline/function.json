@@ -94,9 +94,7 @@
       "outcome": "same"
     },
     "function.filter/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "filter() is not supported as a background image; use linear-gradient().",
+      "outcome": "same",
       "inert": true
     },
     "function.fit-content/basic": {

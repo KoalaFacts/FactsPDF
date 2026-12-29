@@ -2892,6 +2892,21 @@ internal sealed class CssStylesheets
             box.AvoidBreakAfter = avoidAfter;
             box.HasColumnBreak = columnBreak;
         }
+        // Chrome's quirks mode drops the user-agent margin above a paragraph, heading, list, quote or
+        // preformatted block at the start of the body or a cell, and the one below a paragraph at the end.
+        var quirkyTop = options.QuirksMode && winners[(int)CssProperty.MarginTop] is { UserAgent: true }
+            && subject is "p" or "blockquote" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "dir"
+                or "dl" or "pre" or "listing" or "xmp" or "plaintext";
+        var quirkyBottom = options.QuirksMode && subject == "p" && winners[(int)CssProperty.MarginBottom] is { UserAgent: true };
+        var quirkContainer = options.QuirksMode && subject == "body";
+        if (box.QuirkyMarginTop != quirkyTop || box.QuirkContainer != quirkContainer)
+        {
+            box = box with { };
+            box.QuirkyMarginTop = quirkyTop;
+            box.QuirkContainer = quirkContainer;
+        }
+        if (style.QuirkyMarginBefore != quirkyTop || style.QuirkyMarginAfter != quirkyBottom)
+            style = style with { QuirkyMarginBefore = quirkyTop, QuirkyMarginAfter = quirkyBottom };
         // A paragraph's break-after:avoid also marks its text style (KeepWithNext), which only the
         // bounded heading keep reads (headings outside lists): elsewhere the box flag above is the avoid.
         if (style.KeepWithNext && paragraph

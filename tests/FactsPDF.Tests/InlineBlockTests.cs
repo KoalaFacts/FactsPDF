@@ -293,6 +293,39 @@ public sealed class InlineBlockTests
     }
 
     [Test]
+    public void InlineFlexTakesTheBaselineOfItsFirstBaselineAlignedItem()
+    {
+        const string open = "<div>A <div style='display:inline-flex;height:40pt'>";
+        // The second item is baseline aligned and the first is not: the box stands on the second's baseline.
+        var aligned = Runs(Layout(open + "<div style='align-self:flex-end'>B</div><div style='align-self:baseline;font-size:20pt'>W</div></div></div>")[0]);
+        Assert.That(aligned.First(r => r.Text == "W").Baseline, Is.EqualTo(aligned.First(r => r.Text.Trim() == "A").Baseline).Within(1e-9));
+        // No item is baseline aligned: the first item's baseline, although the second item's text is higher.
+        var first = Runs(Layout(open + "<div style='align-self:flex-end'>B</div><div style='align-self:flex-start'>W</div></div></div>")[0]);
+        Assert.That(first.First(r => r.Text == "B").Baseline, Is.EqualTo(first.First(r => r.Text.Trim() == "A").Baseline).Within(1e-9));
+        Assert.That(first.First(r => r.Text == "W").Baseline, Is.GreaterThan(first.First(r => r.Text == "B").Baseline));
+        // A first item without text gives the bottom of its border box, 15pt below the top of the box;
+        // the text of the second item starts at that top, one ascent below it.
+        var empty = Runs(Layout(open + "<div style='align-self:flex-start;width:5pt;height:15pt'></div><div style='align-self:flex-start'>B</div></div></div>")[0]);
+        Assert.That(empty.First(r => r.Text == "B").Baseline - empty.First(r => r.Text.Trim() == "A").Baseline, Is.EqualTo(15 - Ascent).Within(1e-9));
+    }
+
+    [Test]
+    public void InlineFlexCountsHiddenTextAndTheLineAtTheCrossStart()
+    {
+        // A first item whose text is hidden still gives the baseline (its text leaves no run).
+        const string open = "<div>A <div style='display:inline-flex;flex-direction:column'>";
+        var hidden = Runs(Layout(open + "<div style='visibility:hidden'>W</div><div>B</div></div></div>")[0]);
+        var shown = Runs(Layout(open + "<div>W</div><div>B</div></div></div>")[0]);
+        Assert.That(hidden.First(r => r.Text == "B").Baseline, Is.EqualTo(shown.First(r => r.Text == "B").Baseline).Within(1e-9));
+        Assert.That(hidden.First(r => r.Text.Trim() == "A").Baseline, Is.EqualTo(shown.First(r => r.Text.Trim() == "A").Baseline).Within(1e-9));
+        // wrap-reverse puts the last line at the cross start, and that line gives the baseline: the
+        // second item, alone on the top line, stands on the baseline of the text around the box.
+        var reversed = Runs(Layout("<div>A <div style='display:inline-flex;flex-wrap:wrap-reverse;width:10pt'>" +
+            "<div style='width:10pt'>B</div><div style='width:10pt;font-size:20pt'>W</div></div></div>")[0]);
+        Assert.That(reversed.First(r => r.Text == "W").Baseline, Is.EqualTo(reversed.First(r => r.Text.Trim() == "A").Baseline).Within(1e-9));
+    }
+
+    [Test]
     public void InlineGridTakesItsFirstRowsBaseline()
     {
         var runs = Runs(Layout("<p>A <span style='display:inline-grid;grid-template-columns:20pt 20pt'><span>B</span><span>B</span><span>W</span><span>W</span></span></p>")[0]);

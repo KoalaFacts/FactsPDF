@@ -123,7 +123,7 @@ public sealed class FontFaceRuleTests
     [TestCase("@font-face{font-family:W;src:fonts/web.woff2}")]
     public void InvalidRulesFailStrictAndAreDroppedNonStrict(string rule)
     {
-        var html = $"<style>{rule}</style><p>A</p>";
+        var html = $"<!doctype html><style>{rule}</style><p>A</p>";
         Fails(Writer(), html, "FPDF1204");
         PdfWarnings? warnings = null;
         Assert.That(Writer().WithStrict(false).WithWarnings(w => warnings = w).ToBytes(html), Is.EqualTo(Writer().ToBytes("<p>A</p>")));

@@ -206,13 +206,13 @@ public sealed class PagedMediaBreakTests
     [Test]
     public void UnpaintedBoxesWiderThanThePageShrinkItLikePaintedOnes()
     {
-        // 350pt on a 260pt page area prints at 260 / 350.
-        Assert.That(Content(Div("width:350pt", P("W", 1))), Does.Contain("q 0.7428571 0 0 0.7428571 0 0 cm"));
-        Assert.That(Content(Div("width:350pt;background:#ddf", P("W", 1))), Does.Contain("q 0.7428571 0 0 0.7428571 0 0 cm"));
-        Assert.That(Content(Div("width:350pt;height:10pt", "") + P("E", 1)), Does.Contain("q 0.7428571 0 0 0.7428571 0 0 cm"));
+        // 350pt on a 260pt page area, which Chrome rounds up to 347px, prints at 260.25 / 350.
+        Assert.That(Content(Div("width:350pt", P("W", 1))), Does.Contain("q 0.7435714 0 0 0.7435714 0 0 cm"));
+        Assert.That(Content(Div("width:350pt;background:#ddf", P("W", 1))), Does.Contain("q 0.7435714 0 0 0.7435714 0 0 cm"));
+        Assert.That(Content(Div("width:350pt;height:10pt", "") + P("E", 1)), Does.Contain("q 0.7435714 0 0 0.7435714 0 0 cm"));
         // A left margin moves the border box out: 60 + 240 = 300pt of 260pt.
-        Assert.That(Content(Div("width:240pt;margin-left:60pt", P("S", 1))), Does.Contain("q 0.8666667 0 0 0.8666667 0 0 cm"));
-        Assert.That(Content(Div("padding-left:40pt", Div("width:260pt", P("N", 1)))), Does.Contain("q 0.8666667 0 0 0.8666667 0 0 cm"));
+        Assert.That(Content(Div("width:240pt;margin-left:60pt", P("S", 1))), Does.Contain("q 0.8675 0 0 0.8675 0 0 cm"));
+        Assert.That(Content(Div("padding-left:40pt", Div("width:260pt", P("N", 1)))), Does.Contain("q 0.8675 0 0 0.8675 0 0 cm"));
     }
 
     [Test]

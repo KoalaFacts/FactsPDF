@@ -257,12 +257,13 @@ Four changes for the same family of invoice and packing-slip templates, each com
 
 A template saved as a bare fragment, with no doctype and no `html` element, is read by a browser in quirks mode, exactly like a full document without a doctype. Non-strict mode now lays both out by the quirks line rules (strict mode keeps the standards rules for every input). One of those rules is new: a line that holds only images is as tall as the images, with no room for descenders under them, so a logo alone in a `div` no longer pushes the rest of the page down by the descent of the block's font. Text beside the image brings the usual line height back.
 
-Two more quirks-mode rules apply to tables in such a template, as in Chrome:
+Three more quirks-mode rules apply to such a template, as in Chrome:
 
 - A `table` does not take its text style from outside. Its font size starts over at `medium`, and its font weight, font style, font variant, line height, white space and text alignment start over at their initial values, so `body{font-size:10pt}` alone leaves the cells at 16px. A rule on the table or its cells still applies. The text colour is inherited from the table's parent (Chrome takes it from the `body`, which differs only when an element between the two sets a colour).
 - A `height` on a `td` or `th` is the height of the cell's border box, whatever `box-sizing` says, so the padding and borders are not added to it.
+- The default margin above a paragraph, heading, list, `blockquote`, `dl` or `pre` that opens the `body` or a cell is dropped, also through plain `div`s around it, and so is the default margin below a paragraph that ends a cell. `<td><p>Text</p></td>` is therefore as tall as `<td>Text</td>`. A margin the stylesheet sets, a margin behind padding or a border, and a margin after other content all stay.
 
-The default margin at the start of a paragraph, heading or list that opens the `body` or a cell is dropped by Chrome in quirks mode; FactsPDF still keeps it.
+A doctype is found behind comments and an XML declaration, as a browser finds it. A document written as XML, which starts with an XML declaration or has the XHTML namespace on its `html` element, has no quirks mode and is laid out by the standards rules even without a doctype.
 
 ### Legacy doctypes read in no-quirks mode
 

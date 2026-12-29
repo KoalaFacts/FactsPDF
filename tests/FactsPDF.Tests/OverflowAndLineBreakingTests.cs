@@ -212,7 +212,7 @@ public sealed class OverflowAndLineBreakingTests
     {
         var content = Content("<div style='white-space:nowrap'>" + new string('x', 52) + "</div><p>after</p>");
         // 52 characters of 7.2pt are 374.4pt on 260pt of page: scaled by 260/374.4.
-        Assert.That(content, Does.Contain("q 0.6944"), "the page is printed at 260 / 374.4");
+        Assert.That(content, Does.Contain("q 0.6951"), "the page is printed at 260.25 / 374.4: 347 whole pixels");
         Assert.That(content, Does.Contain("/MediaBox [0 0 300 400]"));
         Assert.That(Content("<div style='white-space:nowrap'>" + new string('x', 20) + "</div>"), Does.Not.Contain(" cm\n"), "fitting content is not scaled");
     }
@@ -223,6 +223,18 @@ public sealed class OverflowAndLineBreakingTests
         var content = Content("<div style='white-space:nowrap'>" + new string('x', 100) + "</div>");
         Assert.That(content, Does.Contain("q 0.6666"), "Chrome never shrinks more than 1.5 times");
     }
+
+    // Chrome 159 prints 1008px at 698/1008 on A4 with 36pt margins, though 697.71px are free, whoever set the margins.
+    [TestCase("", "q 0.6924603 0 0 0.6924603 0 0 cm\n")]
+    [TestCase("<style>@page{margin:36pt}</style>", "q 0.6924603 0 0 0.6924603 0 0 cm\n")]
+    [TestCase("<style>@page{size:A4}</style>", "q 0.6924603 0 0 0.6924603 0 0 cm\n")]
+    public void ThePageShrinksAgainstWholePixels(string page, string expected)
+        => Assert.That(Content("<!doctype html>" + page + "<div style='width:1008px'>x</div>", new PdfOptions()), Does.Contain(expected));
+
+    // 698px are printed at full size: they fit the area Chrome prints in, if not the 697.71px between the margins.
+    [Test]
+    public void ContentThatFitsTheWholePixelsDoesNotShrink()
+        => Assert.That(Content("<div style='width:698px'>x</div>", new PdfOptions()), Does.Not.Contain(" 0 0 cm\n"));
 
     [Test]
     public void ABoxWiderThanItsContainerOverflowsInsteadOfFailing()

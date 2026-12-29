@@ -4,7 +4,8 @@ namespace FactsPDF.Tests;
 
 // The cascade and stylesheet validation apply one declaration at a time through
 // InlineCss.Apply(style, name, value, ...). It must behave exactly like the joined
-// "name:value" form it replaces, including the error code, message and offset.
+// "name:value" form it replaces, including the error code, message and offset, except that
+// it keeps outer spaces of the value: in a parsed value they are escaped and part of a word.
 [TestFixture]
 public sealed class InlineCssDeclarationTests
 {
@@ -15,14 +16,13 @@ public sealed class InlineCssDeclarationTests
         new object[] { "font-weight", "bold", true, false },
         new object[] { "font-weight", "450", true, false },
         new object[] { "font-style", "ITALIC", true, false },
-        new object[] { " font-size ", " 14pt ", true, false },
+        new object[] { " font-size ", "14pt", true, false },
         new object[] { "font-size", "larger", true, false },
         new object[] { "font-size", "200pt", true, false },
         new object[] { "color", "#ABC", true, false },
         new object[] { "color", "RebeccaPurple", false, true },
         new object[] { "color", "red !important", true, false },
         new object[] { "color", "", true, false },
-        new object[] { "color", "   ", true, false },
         new object[] { "color", "red;font-weight:bold", true, false },
         new object[] { "color", "red;", true, false },
         new object[] { "color", "red;oops", true, false },

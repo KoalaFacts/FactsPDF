@@ -52,6 +52,7 @@ internal sealed class PdfEffects
         {
             PdfClipping.MoveBoxClip(output, outer.Clips, chain, group.Clip, o.PageHeight);
             var region = group.Region;
+            group.Inner.IsTransformed = page.IsTransformed || region.Transform is not null;
             // A transform that flattens the box to a line or a point (scale(0), rotateY(90deg)) paints nothing.
             if (region.Transform is { IsSingular: true }) continue;
             output.Append("q ");

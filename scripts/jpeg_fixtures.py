@@ -119,8 +119,8 @@ def generate():
         "Equal JFIF densities do not change 96dpi layout convention", (320, 160), "RGB")
     add("comment", metadata(segment(0xFE, b"FactsPDF synthetic D1 fixture")),
         "accept", "Bounded comment is opaque metadata", (320, 160), "RGB")
-    add("progressive", encode(chart, subsampling=2, progressive=True), "FPDF1602",
-        "Progressive SOF2 is outside D1")
+    add("progressive", encode(chart, subsampling=2, progressive=True), "accept",
+        "Progressive SOF2 with successive approximation", (320, 160), "RGB")
     add("cmyk", encode(chart.convert("CMYK")), "FPDF1602", "Four components are outside D1")
     exif[274] = 6
     add("exif-rotated", encode(chart, subsampling=2, exif=exif), "FPDF1602",

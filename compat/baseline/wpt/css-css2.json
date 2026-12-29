@@ -947,9 +947,7 @@
       "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/backgrounds/background-image-005.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background-image supports only none and one linear-gradient()."
+      "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-image-applies-to-001.xht": {
       "outcome": "refused",
@@ -24664,9 +24662,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/syntax/core-syntax-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
+      "outcome": "same"
     },
     "wpt/css/CSS2/syntax/core-syntax-007.xht": {
       "outcome": "same",
@@ -24816,9 +24812,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/syntax/escapes-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "outcome": "same"
     },
     "wpt/css/CSS2/syntax/escapes-003.xht": {
       "outcome": "same"
@@ -24854,15 +24848,13 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/syntax/escapes-014.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
+      "outcome": "same"
     },
     "wpt/css/CSS2/syntax/escapes-015.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/syntax/escapes-016.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/syntax/ident-000.xht": {
       "outcome": "same"
@@ -24968,9 +24960,7 @@
       "inert": true
     },
     "wpt/css/CSS2/syntax/keywords-000.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Unsupported CSS value token."
+      "outcome": "same"
     },
     "wpt/css/CSS2/syntax/keywords-001.xht": {
       "outcome": "same"
@@ -31361,7 +31351,7 @@
       "outcome": "differs"
     },
     "wpt/css/CSS2/ui/outline-003.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-004.xht": {
       "outcome": "differs"
@@ -31451,7 +31441,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-applies-to-009.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-applies-to-010.xht": {
       "outcome": "refused",
@@ -31459,7 +31449,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-applies-to-012.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-applies-to-013.xht": {
       "outcome": "refused",
@@ -31545,7 +31535,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-009.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-010.xht": {
       "outcome": "refused",
@@ -31553,7 +31543,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-012.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-013.xht": {
       "outcome": "refused",
@@ -31583,13 +31573,13 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-001.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-002.xht": {
       "outcome": "differs"
     },
     "wpt/css/CSS2/ui/outline-layout-003.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-004.xht": {
       "outcome": "differs"
@@ -32010,7 +32000,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-009.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-010.xht": {
       "outcome": "refused",
@@ -32018,7 +32008,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-012.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-013.xht": {
       "outcome": "refused",
