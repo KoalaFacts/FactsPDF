@@ -748,6 +748,8 @@ internal static class HtmlDocumentReader
             // nor does a text field, but a checkbox or radio button does.
             if (name == "img" || ReplacedTag(name) || name == "input"
                 && path[^1].Attributes?.GetValueOrDefault("type")?.ToLowerInvariant() is not ("checkbox" or "radio")) return null;
+            // Nor does an element that display:none removes, itself or through an ancestor.
+            if (!options.Strict && (box.DisplayNone || suppressed > 0 || InHiddenSubtree())) return null;
             var (display, content) = sheets.PseudoKeys(path, pseudo);
             if (content is null || content[0] is not ('"' or CounterContent.Marker) || display == "none") return null;
             var block = box.HasItems || display is "block" or "flex";
@@ -1080,7 +1082,14 @@ internal static class HtmlDocumentReader
                 // Inside inline elements the block splits them (CSS 2.1 section 9.2.1.1).
                 SplitInlines(offset);
                 Flush();
-                if (FlatCell() && table!.Cell is { } cell) cell.Contents.Add(new TableCellImage(node));
+                if (FlatCell() && table!.Cell is { } cell)
+                {
+                    var box = node.BoxStyle;
+                    if (box.MarginTop.Value != 0 || box.MarginRight.Value != 0 || box.MarginBottom.Value != 0 || box.MarginLeft.Value != 0
+                        || box.MarginLeftAuto || box.MarginRightAuto)
+                        throw new FactsPdfException("FPDF1201", $"Margins on a block {name} directly in a table cell are not supported; wrap it in a div.", offset);
+                    cell.Contents.Add(new TableCellImage(node));
+                }
                 else children.Add(node);
                 return;
             }
@@ -1268,6 +1277,7 @@ internal static class HtmlDocumentReader
         {
             var token = tokens[t];
             cancellation.ThrowIfCancellationRequested();
+            if (token.Kind == HtmlTokenKind.Start) sheets.InHiddenSubtree = !options.Strict && (suppressed > 0 || InHiddenSubtree());
             if (fosterTag is not null)
             {
                 if (token.Kind == HtmlTokenKind.Text)
@@ -1338,7 +1348,11 @@ internal static class HtmlDocumentReader
             // The element as selectors see it, when the display was read ahead: built once for both reads.
             CssElement? preRead = null;
             var blockified = false;
-            if (token.Kind == HtmlTokenKind.Start && !token.SelfClosing && (IsCustomElement(name)
+            // A span that is a child of a flex or grid container is blockified: it is laid out as the
+            // block item it becomes, with its width, padding, borders and margins.
+            var spanItem = name == "span" && token.Kind == HtmlTokenKind.Start && suppressed == 0
+                && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
+            if (token.Kind == HtmlTokenKind.Start && !token.SelfClosing && (IsCustomElement(name) || spanItem
                 || (InlineDisplayHost(name) || PanelDisplayHost(name))
                     && (sheets.HasDisplayRules || CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))))
             {
@@ -1353,7 +1367,8 @@ internal static class HtmlDocumentReader
                     continue;
                 }
                 var itemParent = (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
-                if (authorDisplay is "block" or "flex" or "grid" && !PanelDisplayHost(name))
+                if (spanItem && authorDisplay is null or "inline") name = "div";
+                else if (authorDisplay is "block" or "flex" or "grid" && !PanelDisplayHost(name))
                 {
                     name = "div";
                     displayRead = true;
@@ -1797,8 +1812,9 @@ internal static class HtmlDocumentReader
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
                     pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : name == "hr" && noshade ? "hr-noshade" : null,
                     inlineLevel: atomic || blockified, spacingHint: spacingHint, extraHints: extraHints);
-            // The display read ahead must be the one the cascade computes.
-            if (displayRead && !(atomic || blockified
+            // The display read ahead must be the one the cascade computes, unless display:none on an
+            // ancestor removes the element, where no box is made of either.
+            if (displayRead && !sheets.InHiddenSubtree && !(atomic || blockified
                     ? sheets.LastDisplay is "inline-block" or "inline-flex" or "inline-grid"
                     : sheets.LastDisplay is "block" or "flex" or "grid"))
                 throw new FactsPdfException("FPDF1201",
@@ -2063,8 +2079,9 @@ internal static class HtmlDocumentReader
                 else if (name == "select") selectOptions = ReadSelectOptions(ref t);
                 // The children of a meter or progress are fallback content Chrome does not render.
                 else if (name is "meter" or "progress") t = EndOfElement(tokens, t, name, null);
-                // A display:none control (or one in a hidden inline element) has no box to build.
-                if (boxStyle.DisplayNone || suppressed > 0) { path.RemoveAt(path.Count - 1); continue; }
+                // A display:none control (or one in a hidden inline element, or in non-strict mode inside any
+                // display:none element) has no box to build.
+                if (boxStyle.DisplayNone || suppressed > 0 || sheets.InHiddenSubtree) { path.RemoveAt(path.Count - 1); continue; }
                 svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
                 forms ??= new FormContext(path, sheets);
                 FormControls.PlaceholderLook? placeholderLook = null;

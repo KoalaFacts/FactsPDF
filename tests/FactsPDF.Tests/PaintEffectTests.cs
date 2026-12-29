@@ -406,6 +406,41 @@ public sealed class PaintEffectTests
     }
 
     [Test]
+    public void ABlurredInsetShadowFadesInwardsFromTheEdgeOfThePaddingBox()
+    {
+        var pdf = Pdf($"<div style='{Panel};border:3pt solid #00f;box-shadow:inset 0 0 15pt #000'></div>");
+        // The image is the padding box itself, under a clip to it.
+        Assert.That(Encoding.Latin1.GetString(pdf), Does.Contain("q 23 357 100 20 re W n 100 0 0 20 23 357 cm /Bs1 Do Q\n"));
+        var (samples, columns, rows) = ShadowMask(Pdf("<div style='width:100pt;height:60pt;box-shadow:inset 0 0 15pt #000'></div>"));
+        double At(double x) => samples[rows / 2 * columns + (int)(x / 0.25)] / 255d;
+        // Chrome blurs the outer edge of the shadow as well, so it is lighter than half at the edge of the box.
+        Assert.That(At(0.4), Is.EqualTo(0.30).Within(0.03));
+        Assert.That(At(50), Is.Zero);
+        Assert.That(At(99.6), Is.EqualTo(At(0.4)).Within(0.01), "the same on both sides");
+        Assert.That(At(5), Is.LessThan(At(2)).And.GreaterThan(At(9)));
+    }
+
+    [Test]
+    public void ABlurredInsetShadowFollowsItsOffsetsAndCorners()
+    {
+        (byte[] Samples, int Columns, int Rows) Mask(string css) => ShadowMask(Pdf($"<div style='width:100pt;height:60pt;{css}'></div>"));
+        byte Of((byte[] Samples, int Columns, int Rows) mask, double x, double y) =>
+            mask.Samples[(int)(y * mask.Rows / 60) * mask.Columns + (int)(x * mask.Columns / 100)];
+        var moved = Mask("box-shadow:inset 20pt 0 6pt #000");
+        Assert.That(Of(moved, 10, 30), Is.EqualTo(255));
+        Assert.That(Of(moved, 20, 30), Is.InRange(120, 136));
+        Assert.That(Of(moved, 30, 30), Is.Zero);
+        Assert.That(Of(moved, 99, 30), Is.Zero, "the hole goes on past the right edge");
+        var square = Mask("box-shadow:inset 0 0 6pt #000");
+        var round = Mask("border-radius:20pt;box-shadow:inset 0 0 6pt #000");
+        Assert.That(Of(round, 50, 1), Is.EqualTo(Of(square, 50, 1)).Within(4));
+        Assert.That(Of(round, 5, 5), Is.GreaterThan(Of(square, 5, 5) + 60));
+        // A hole larger than the frame leaves no shadow, and a hole of no size leaves nothing else.
+        Assert.That(Mask("box-shadow:inset 0 0 6pt -8pt #000").Samples.Max(), Is.Zero);
+        Assert.That(Text("<div style='width:100pt;height:60pt;box-shadow:inset 0 0 6pt 30pt #000'></div>"), Does.Contain("f* Q").And.Not.Contain("/Bs1"));
+    }
+
+    [Test]
     public void ARoundedShadowIsNotCutOutUnderAnOpaqueBackground()
     {
         // A cut and a background antialiased along the same curve would leave a light seam.
@@ -439,7 +474,7 @@ public sealed class PaintEffectTests
         Assert.That(Fails(Cards(5), big).Code, Is.EqualTo("FPDF1401"));
     }
 
-    [TestCase("box-shadow:inset 0 0 2pt #000", "FPDF1202")]
+    [TestCase("box-shadow:inset 0 0 61pt #000", "FPDF1202")]
     [TestCase("box-shadow:1pt 1pt -1pt #000", "FPDF1202")]
     [TestCase("box-shadow:1pt #000", "FPDF1202")]
     [TestCase("box-shadow:1pt 1pt 0 0 0 #000", "FPDF1202")]

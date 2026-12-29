@@ -155,4 +155,73 @@ public sealed class SvgImageTests
     [TestCase("data:image/svg+xml,")]
     public void OtherSvgDataUrlsFail(string url)
         => Assert.That(Fails(() => TableLayoutTests.Pdf($"<img src=\"{url}\">")), Is.EqualTo("FPDF1103"));
+
+    private const string Chain = "<feFlood flood-opacity='0' result='B'/><feColorMatrix in='SourceAlpha' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0'/>"
+        + "<feOffset dx='5' dy='2'/><feGaussianBlur stdDeviation='4'/><feColorMatrix type='matrix' values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .9 0 0 0 .33 0'/>"
+        + "<feBlend mode='normal' in2='B' result='E'/><feBlend mode='normal' in='SourceGraphic' in2='E' result='shape'/>";
+    private const string Region = "id='f' x='10' y='0' width='90' height='95' filterUnits='userSpaceOnUse' color-interpolation-filters='sRGB'";
+
+    private static string Filtered(string primitives, string shape = "<g filter='url(#f)'><circle cx='50' cy='45' r='30' fill='#290E94'/></g>", string region = Region)
+        => $"{Root} width='120' height='100' viewBox='0 0 120 100'>{shape}<defs><filter {region}>{primitives}</filter></defs></svg>";
+
+    [Test]
+    public void AnExportedDropShadowIsABlurredImageUnderTheShapeCutByTheFilterRegion()
+    {
+        var pdf = Pdf(Filtered(Chain));
+        var image = pdf.IndexOf("/Bs1 Do", StringComparison.Ordinal);
+        Assert.That(pdf, Does.Contain("10 0 90 95 re W n "));
+        Assert.That(image, Is.GreaterThan(0).And.LessThan(pdf.IndexOf(" 0.1608 0.0549 0.5804 rg", StringComparison.Ordinal)));
+        // The circle is 45pt wide, and blurred by twice 4px.
+        var placed = TableLayoutTests.Layout("<style>body{margin:0}</style><img src=logo>", With(Filtered(Chain))).Single().Images.Single();
+        var key = SvgPainter.ShadowKeys(placed.Vector!, placed).Single();
+        Assert.That((key.Width, key.Height, key.Blur), Is.EqualTo((45d, 45d, 6d)));
+        // The same drawing inline.
+        Assert.That(Encoding.Latin1.GetString(TableLayoutTests.Pdf(Filtered(Chain))), Does.Contain("/Bs1 Do"));
+    }
+
+    // A rectangle with a hole, two overlapping halves and a turned square cover what they paint, and nothing else.
+    [TestCase("<path fill-rule='evenodd' d='M20 20h40v40h-40zM30 30h20v20h-20z'/>", 0.75)]
+    [TestCase("<path d='M20 20h40v40h-40zM30 30h20v20h-20z'/>", 1)]
+    [TestCase("<path d='M20 20h40v40h-40zM30 30v20h20v-20z'/>", 0.75)]
+    [TestCase("<rect x='20' y='20' width='30' height='40'/><rect x='30' y='20' width='30' height='40'/>", 1)]
+    [TestCase("<rect x='30' y='30' width='20' height='20' transform='rotate(45 40 40)'/>", 0.5)]
+    [TestCase("<path d='M5 5M20 20h40v40z'/>", 0.5)]
+    public void TheShadowHasTheOutlineOfEveryFill(string shapes, double share)
+    {
+        var placed = TableLayoutTests.Layout("<style>body{margin:0}</style><img src=logo>", With(Filtered(Chain, $"<g filter='url(#f)'>{shapes}</g>"))).Single().Images.Single();
+        var outline = SvgPainter.ShadowKeys(placed.Vector!, placed).Single().Outline!;
+        var covered = outline.Coverage(120, 120, 100 / outline.Width, 10, CancellationToken.None);
+        Assert.That(covered.Sum(v => (double)v) / 10_000, Is.EqualTo(share).Within(0.002));
+    }
+
+    [Test]
+    public void ShadowsOfManyFullSizeFillsAreLimited()
+    {
+        var fills = string.Concat(Enumerable.Repeat("<rect x='20' y='10' width='70' height='75'/>", 40));
+        Assert.That(Fails(() => Pdf(Filtered(Chain, $"<g filter='url(#f)'>{fills}</g>"))), Is.EqualTo("FPDF1401"));
+    }
+
+    [Test]
+    public void DropShadowPrimitiveTakesItsDefaultsAndABoundingBoxRegion()
+    {
+        const string Rect = "<rect x='20' y='10' width='60' height='40' rx='8' fill='#fff' filter='url(#f)'/>";
+        // 2 user units right and down with a deviation of 2, black, in a region a tenth larger on every side.
+        Assert.That(Pdf(Filtered("<feDropShadow/>", Rect, "id='f'")), Does.Contain("14 6 72 48 re W n ").And.Contain("/Bs1 Do"));
+        Assert.That(Fails(() => Pdf(Filtered("<feDropShadow flood-color='#336699'/>", Rect, "id='f'"))), Is.EqualTo("FPDF1103"), "linearRGB");
+    }
+
+    [TestCase("<feGaussianBlur stdDeviation='4'/>", null)]
+    [TestCase("<feDropShadow stdDeviation='0'/>", null)]
+    [TestCase(Chain, "<circle cx='50' cy='45' r='30' fill-opacity='.5' filter='url(#f)'/>")]
+    [TestCase(Chain, "<circle cx='50' cy='45' r='30' stroke='red' filter='url(#f)'/>")]
+    [TestCase(Chain, "<circle cx='50' cy='45' r='30' opacity='.5' filter='url(#f)'/>")]
+    [TestCase(Chain, "<g transform='rotate(5)' filter='url(#f)'><circle cx='50' cy='45' r='30'/></g>")]
+    [TestCase(Chain, "<circle cx='5' cy='45' r='30' filter='url(#f)'/>")] // starts left of the region
+    [TestCase(Chain, "<circle cx='50' cy='45' r='30' filter='url(#missing)'/>")]
+    public void OtherFiltersAndShapesFail(string primitives, string? shape)
+        => Assert.That(Fails(() => Pdf(shape is null ? Filtered(primitives) : Filtered(primitives, shape))), Is.EqualTo("FPDF1103"));
+
+    [Test]
+    public void AFilterNothingUsesChangesNothing()
+        => Assert.That(Pdf(Filtered("<feTurbulence/>", "<circle cx='50' cy='45' r='30'/>")), Does.Not.Contain("/Bs1"));
 }

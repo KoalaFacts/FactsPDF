@@ -745,7 +745,7 @@ internal static class CssDeclarations
         {
             var auto = !wide && value == "auto";
             var length = wide || auto ? default : CssBoxValues.Length(value, declaration.Offset,
-                rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
+                rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true, allowNegative: true);
             if (property == CssProperty.MarginLeft)
             {
                 current.MarginLeft = wide ? from.MarginLeft : length;

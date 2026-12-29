@@ -1135,7 +1135,7 @@ def main():
         for html, code in (
             ("<section style='margin-block:0 auto'>A</section>", b'FPDF1202'),
             ("<section style='padding-inline:env(x)'>A</section>", b'FPDF1202'),
-            ("<section style='margin-inline:-1pt'>A</section>", b'FPDF1202'),
+            ("<section style='margin-block:-1pt'>A</section>", b'FPDF1202'),
             ("<html style='margin-inline:4pt'>A</html>", b'FPDF1201')
         ):
             bad.write_text(html, encoding='utf-8')

@@ -419,7 +419,7 @@ A part before or after the block that holds nothing makes a line box only when i
 (a left or right margin, border or padding), as in Chrome; otherwise it adds no line, and the
 block's vertical margins collapse through it with the margins around the inline element.
 
-Still failing: a block inside a paragraph, heading or `pre` (`FPDF1101`), inside an inline child of a
+Still failing: a block inside a paragraph, heading or `pre` (`FPDF1101`), inside an inline child other than a `span` of a
 flex or grid container (`FPDF1101`) and inside a relatively positioned inline element (`FPDF1201`).
 Link annotations cover the linked text runs; Chrome also adds the block's border box.
 
@@ -1549,6 +1549,14 @@ offsets against that control, unique references, equal line baselines,
 pagination and preserved output across failed-then-successful conversion.
 Source SHA of the implementation remains distinct from published binaries.
 
+## Aligned lines wider than their box
+
+`text-align: right`, `center` and `end` move a line only within the room its box has (CSS Text 3
+section 6.1). A line that is wider than the box, such as a word that cannot break in a narrow table
+cell or flex column, starts at the start edge and overflows the end edge, as it does with
+`text-align: left`; it never moves out past the start edge. Compared with Chrome on a paragraph, a
+`div`, a fixed-layout table cell and flex items; pinned by `AlignedOverflowTests`.
+
 ## Current-source LTR text-align start/end
 
 The engine renders `text-align:start` and `text-align:end` on the same
@@ -1862,7 +1870,13 @@ prints them, on paragraphs (`p`, `pre`, `h1`-`h6`), report panels (`div`, `secti
 - On a static box (any element not listed above, or a listed one without `position:relative`)
   the offsets and `z-index` change nothing, as in Chrome: the PDF is byte-identical to the page
   without them. A flex or grid item's negative `z-index` would paint it below its container and
-  fails `FPDF1201`. `html` accepts `position:relative`, any `z-index` and zero or `auto` offsets
+  fails `FPDF1201`.
+- A flex or grid item, and a box inside one, accepts `position:relative` with `z-index: auto` or a
+  non-negative integer while every offset is zero or `auto` (the columns and alerts of Bootstrap):
+  the box stays where it is, and the PDF is byte-identical to the page without the declaration. The
+  overlap rule above is checked against the rest of the same item only. Content of another item
+  that overflows onto the box is not checked: Chrome would paint the positioned box above it. A
+  nonzero offset or a negative `z-index` there fails `FPDF1201`. `html` accepts `position:relative`, any `z-index` and zero or `auto` offsets
   (the root element is the root stacking context); a nonzero offset there fails `FPDF1201`.
 - `clear` (`none`, `left`, `right`, `both`, `inline-start`, `inline-end`) and the `br` element's
   `clear` attribute lay out exactly as without them: `float` accepts only `none`, so no float
@@ -1870,8 +1884,8 @@ prints them, on paragraphs (`p`, `pre`, `h1`-`h6`), report panels (`div`, `secti
 - Tagged PDF keeps a positioned box in document order in the structure tree.
 
 Still failing: `position:absolute`, `fixed` and `sticky` (`FPDF1202`); `position:relative` on
-inline text, list items, tables and table parts, images, inside flex or grid items and on
-pseudo-elements; a percentage `top` or `bottom` (it refers to the containing block's height); a
+inline text, list items, tables and table parts, images and pseudo-elements; a nonzero offset or
+a negative `z-index` on or inside a flex or grid item; a percentage `top` or `bottom` (it refers to the containing block's height); a
 nonzero offset on a box that spans pages (Chrome offsets each page fragment); an offset that moves
 the box's ink out of the page area; and the paint-order overlaps above (all `FPDF1201`). Pinned by
 `RelativePositioningTests`.
@@ -2327,7 +2341,9 @@ The table below is the contract (class A: invalid, dropped as a browser drops it
 
 **`@charset`.** A style element's text is already decoded and a browser's parser drops `@charset "…";` wherever it stands, so both modes accept it and it changes nothing.
 
-**Class B declarations in a style rule that selects no element.** A stylesheet written for browsers, and a CSS framework above all, is mostly rules for elements the page does not have: grid columns that float, rows with negative margins, hover states, components the document never uses. Such a rule cannot change what is printed. Strict mode validates every declaration of every rule, selected or not. Non-strict mode keeps a class B `FPDF1201` or `FPDF1202` declaration of a style rule apart from the declarations it applies, and fails with that error (the first such declaration of the rule, at its own location) only when a selector of the rule matches an element whose style is computed, including an element inside `display:none` and a `::before`, `::after`, `::marker`, `::first-line`, `::first-letter` or `::placeholder` the element has rules for. A rule that matches no element is accepted without a warning, and so is a rule whose selector names a state no printed element is in (`:hover`, `:focus`, `:active`) or a pseudo-element that is never printed (`::selection`). The check is on the rule, not on the computed value: `.lead{float:left}` fails on an element of class `lead` even when a later `float:none` wins the cascade. Declarations in a `style` attribute always apply, so they fail as before; so do class B selectors, at-rules and `@page` declarations, which are not tied to an element.
+**Class B declarations in a style rule that selects no element.** A stylesheet written for browsers, and a CSS framework above all, is mostly rules for elements the page does not have: grid columns that float, rows with negative margins, hover states, components the document never uses. Such a rule cannot change what is printed. Strict mode validates every declaration of every rule, selected or not. Non-strict mode keeps a class B `FPDF1201` or `FPDF1202` declaration of a style rule apart from the declarations it applies, and fails with that error (the first such declaration of the rule, at its own location) only when a selector of the rule matches an element that is drawn, including a `::before`, `::after`, `::marker`, `::first-line`, `::first-letter` or `::placeholder` the element has rules for. A rule that matches no element is accepted without a warning, and so is a rule whose selector names a state no printed element is in (`:hover`, `:focus`, `:active`) or a pseudo-element that is never printed (`::selection`). The check is on the rule, not on the computed value: `.lead{float:left}` fails on an element of class `lead` even when a later `float:none` wins the cascade. Declarations in a `style` attribute always apply, so they fail as before; so do class B selectors, at-rules and `@page` declarations, which are not tied to an element.
+
+**Elements that `display:none` removes.** In non-strict mode an element whose computed `display` is `none`, and everything inside it, takes no part in that check: nothing of it is drawn, so its rules may hold class B declarations, and the declarations of the elements inside it are neither applied nor checked. A page written for the screen often carries a toolbar with `position:sticky` that its print styles hide with `display:none !important`; it prints as the page without the toolbar. A property that the hidden element itself cannot take at all (a `width` on a hidden `b`) still fails, and strict mode checks everything as before. A form control inside such an element makes no box either, so its author styling and its fonts are not asked for. The `accept` attribute of a file input is read and changes nothing.
 
 **Declarations directly inside `@media` (decision: they keep failing).** CSS Syntax's current error recovery parses `@media print { color: red; p { … } }` as a dropped declaration followed by a valid rule, and FactsPDF's parser builds that tree, but Chrome 158 (whose `@media` block still uses the older rule-list parsing) drops `color: red; p { … }` together as one invalid rule, so the following rule never applies. Dropping only the declaration would render that rule where Chrome does not, and dropping both would contradict the specification and every other browser that follows it; the input fails `FPDF1204` in both modes instead.
 
@@ -2796,15 +2812,17 @@ None is inherited.
   one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
   size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
   border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, as is all
-  other paint except text. The shadow of a box with `border-radius` has the box's corners grown by the
+  other paint except text. A blurred inset shadow is drawn the same way: Chrome blurs a frame that ends
+  a little under half the blur radius outside the padding box, so the shadow is lighter at the edge
+  of the box than halfway. The shadow of a box with `border-radius` has the box's corners grown by the
   spread; a radius smaller than the spread grows by less, and a square corner stays square. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
   against the child's own colour.
 
 These fail explicitly: any of the four on inline text, list items, table parts, images,
 `::before`/`::after` or inside lists and tables, except the initial value (or `inherit` of an
 initial parent value, or any `transform-origin`), which is dropped (`FPDF1201`; inline boxes need
-the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); a
-blurred inset shadow (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
+the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); an
+inset shadow blurred by more than 60pt (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
 radius above 1000pt, or blurred shadows whose masks together pass 32 million samples (a mask has
 16 samples per square point, at most 8 million; `FPDF1401`); a shadow on a box that spans pages (`FPDF1302`); a perspective acting on a 3D rotation, whose
 projection is not affine (`FPDF1202`); a 3D transform that turns the back face to the viewer
@@ -3218,7 +3236,7 @@ engine spellings older themes still write: `-webkit-`/`-moz-border-radius`,
 `-webkit-`/`-moz-box-shadow`, `-webkit-`/`-moz-`/`-ms-`/`-o-transform`,
 `-webkit-filter`, `-webkit-clip-path` and `-webkit-backdrop-filter` behave
 exactly like the standard name, so `-webkit-transform:none` is dropped while
-`-webkit-box-shadow:inset 0 1px 2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
+`-webkit-box-shadow:inset 0 1px -2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
 `-webkit-text-decoration` and `-webkit-text-decoration-line`/`-color`/`-style`
 are aliases of the text-decoration shorthand and longhands in the same way, and
 `-webkit-border-top-left-radius`/`-top-right-radius`/`-bottom-right-radius`/`-bottom-left-radius`,
@@ -3485,6 +3503,18 @@ native `verify_stylesheets.py` acceptance block. Exact final-head CI,
 independent review, human reference approval, private software and
 commercial distribution rights are **separate**.
 
+## Negative horizontal margins on blocks
+
+A negative `margin-left` or `margin-right` on a block box in block flow (a `div`, `section` or other panel, including one that is a flex or grid container) moves that edge of the box out of its containing block, as in a browser: the row of a gutter grid (`.row{margin:0 -15px}` inside `.container{padding:0 15px}`) fills the padding of its container. Lengths, percentages, `calc()` and `var()` are read as for positive margins.
+
+Still refused with `FPDF1201`: a negative horizontal margin on text (`p`, headings), a table, an inline or inline-block box, a pseudo-element and a flex or grid item, and one that moves the box out of the area it is laid out in (Chrome cuts the box at the page area; nothing is cut here). Negative vertical margins fail with `FPDF1202`. NUnit: `NegativeMarginTests.cs`.
+
+## Margins on block images
+
+An `img` or `svg` with `display:block` is placed like a block of its own width. `margin-left` and `margin-right` take lengths, percentages and `auto`: one auto side takes the room the image leaves in its containing block, two share it, so `img{display:block;margin:0 auto}` centres a logo. `margin-top` and `margin-bottom` collapse with the margins beside the image as a panel's do. An inline image still takes no margin (`FPDF1201`), and a block image directly in a flat table cell takes none either: wrap it in a `div`. NUnit: `BlockImageMarginTests.cs`.
+
+In non-strict mode a math function that has the wrong type only after `var()` substitution (`margin-top:calc(-1 * var(--gutter))` with `--gutter:0`, a number where a length is needed) unsets the declaration and is reported as a warning, as a browser treats a value that is invalid at computed-value time.
+
 ## Current-source block margin collapsing and list and table margins
 
 Vertical margins on block boxes are laid out the way Chrome prints them. This
@@ -3701,7 +3731,11 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
 - **Items.** Every child block, image and paragraph element is a flex item.
   Each inline child (`span`, `strong`, `a`, …) and each run of text between
   them becomes its own item, so `<li><span>Label</span><span>Value</span></li>`
-  is a two-item row; whitespace-only text between items is dropped. A flex
+  is a two-item row; whitespace-only text between items is dropped. A `span`
+  item is the block it becomes in Chrome: it takes `width`, padding, borders,
+  margins and a background, and may hold blocks (`.label{width:4cm}` on the
+  first `span` of a label and value row). The other inline elements are items
+  of their text only. A flex
   `li` is no longer a list item: it has no marker and is not numbered. A table
   is a flex item of its own in a row container, sized by its width and content
   ([tables as flex and grid items](tables.md#tables-as-flex-and-grid-items)).

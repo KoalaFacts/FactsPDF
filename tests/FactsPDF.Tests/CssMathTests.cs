@@ -293,7 +293,6 @@ public sealed class CssMathTests
     [TestCase("width:mod(10px, 0px)")]
     [TestCase("width:rem(10px, 0px)")]
     [TestCase("width:abs(calc(50% - 10px))")]
-    [TestCase("margin-left:calc(-5pt)")]
     [TestCase("font-size-adjust:calc(1 + 2)")]
     [TestCase("zoom:max(2, 3)")]
     public void ValidExpressionsThatCannotBeComputedFailExplicitlyInBothModes(string declaration)

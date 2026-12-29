@@ -24,7 +24,7 @@ internal static class SvgReader
     private readonly record struct State(Paint Fill, SvgFillRule FillRule, Paint Stroke, double StrokeWidth,
         byte LineCap, byte LineJoin, double MiterLimit, Rgb Color, bool CssColor, bool Visible,
         SvgFillRule ClipRule, bool Render, SvgMatrix Transform, SvgClipReference? Clips,
-        double FillOpacity = 1, double StrokeOpacity = 1, double Opacity = 1, SvgOpacityGroup? Group = null);
+        double FillOpacity = 1, double StrokeOpacity = 1, double Opacity = 1, SvgOpacityGroup? Group = null, SvgFilterUse? Filter = null);
 
     private sealed record Frame(string Name, State State, int TokenIndex, int Offset, List<SvgClip>? ClipShapes);
 
@@ -156,6 +156,12 @@ internal static class SvgReader
                 if (!token.SelfClosing) { frames.Add(new(name, top.State, t, token.Offset, null)); metadata++; }
                 continue;
             }
+            if (name == "filter" && top.ClipShapes is null && !Shape(top.Name))
+            {
+                var start = t;
+                document.Filters[start] = SvgDropShadow.Read(tokens, ref t, document, sheets);
+                continue;
+            }
             if (Shape(top.Name))
                 throw new FactsPdfException("FPDF1102", "SVG shapes may contain only title and desc.", token.Offset);
             var inClip = top.ClipShapes is not null;
@@ -221,6 +227,12 @@ internal static class SvgReader
                         if (shape.SplitPaint) document.Limits.Command(token.Offset, 1 + shape.Path.Length);
                         shapes.Add(shape);
                         for (var group = element.Group; group is not null; group = group.Outer) group.Add(shape);
+                        if (element.Filter is { } filter)
+                        {
+                            if (element.Group is not null)
+                                throw new FactsPdfException("FPDF1103", "An SVG filter together with an opacity below 1 is not supported.", token.Offset);
+                            filter.Shapes.Add(shape);
+                        }
                     }
                 }
             }
@@ -270,7 +282,7 @@ internal static class SvgReader
             state = state with { Transform = SvgMatrix.Identity, Clips = null };
         else if (name == "clippath")
             state = state with { Transform = SvgMatrix.Identity, Render = false };
-        string? clipPath = null;
+        string? clipPath = null, filter = null;
         foreach (var (attribute, value) in token.Attributes!)
         {
             if (attribute is "id" or "class" or "style" or "lang" or "xml:space" || attribute.StartsWith("data-", StringComparison.Ordinal)
@@ -298,6 +310,12 @@ internal static class SvgReader
                 clipPath = value;
                 continue;
             }
+            if (attribute == "filter")
+            {
+                if (inClip || name is "clippath" or "defs") throw Unsupported(attribute, name, offset);
+                filter = value;
+                continue;
+            }
             if (attribute == "display")
             {
                 var keyword = Keyword(value);
@@ -312,7 +330,14 @@ internal static class SvgReader
             state = Apply(state, attribute, value, offset, document, sheets);
         }
         if (clipPath is not null && Keyword(clipPath) != "none")
-            state = state with { Clips = new(ClipId(clipPath, offset), state.Transform, state.Clips) };
+            state = state with { Clips = new(ClipId(clipPath, offset, "clip-path"), state.Transform, state.Clips) };
+        if (filter is not null && Keyword(filter) != "none")
+        {
+            if (state.Filter is not null) throw new FactsPdfException("FPDF1103", "An SVG filter inside another is not supported.", offset);
+            // A clip or an opacity of the same element applies to the filtered result.
+            state = state with { Filter = new(ClipId(filter, offset, "filter"), state.Transform, state.Clips, offset) };
+            document.FilterUses.Add(state.Filter);
+        }
         return inClip ? state with { Opacity = 1 } : Grouped(state, offset, document);
     }
 
@@ -452,7 +477,7 @@ internal static class SvgReader
         return Math.Clamp(percent ? number / 100 : number, 0, 1);
     }
 
-    private static string ClipId(string value, int offset)
+    private static string ClipId(string value, int offset, string attribute)
     {
         var text = value.AsSpan().Trim();
         if (text.StartsWith("url(", StringComparison.Ordinal) && text.EndsWith(")"))
@@ -462,7 +487,7 @@ internal static class SvgReader
             if (inner.Length > 1 && inner[0] == '#')
                 return inner[1..].ToString();
         }
-        throw new FactsPdfException("FPDF1103", "clip-path must be none or url(#id) naming an element of this document.", offset);
+        throw new FactsPdfException("FPDF1103", $"{attribute} must be none or url(#id) naming an element of this document.", offset);
     }
 
     private static string Keyword(string value) => value.Trim().ToLowerInvariant();
@@ -509,7 +534,7 @@ internal static class SvgReader
         return number * scale;
     }
 
-    private static double Number(string value, int offset, string attribute)
+    internal static double Number(string value, int offset, string attribute)
     {
         var text = value.AsSpan().Trim();
         var position = 0;
@@ -526,7 +551,7 @@ internal static class SvgReader
     }
 
     // A whitespace- and/or comma-separated list of numbers, as in viewBox and points.
-    private static List<double> Numbers(string value, int offset, string attribute)
+    internal static List<double> Numbers(string value, int offset, string attribute)
     {
         var text = value.AsSpan();
         var numbers = new List<double>();
@@ -772,6 +797,9 @@ internal sealed class SvgDocument(int maxCommands, CancellationToken cancellatio
     private readonly Dictionary<string, Rgb> colors = new(StringComparer.Ordinal);
     internal SvgLimits Limits { get; } = new(maxCommands, cancellation);
     internal Dictionary<int, SvgClip> Clips { get; } = [];
+    /// <summary>The filters read so far, keyed like <see cref="Clips"/>, and the references to them.</summary>
+    internal Dictionary<int, SvgDropShadow> Filters { get; } = [];
+    internal List<SvgFilterUse> FilterUses { get; } = [];
     // The opacity groups of the svg being read, checked when it closes.
     internal List<SvgOpacityGroup> Groups { get; } = [];
 
@@ -804,6 +832,13 @@ internal sealed class SvgDocument(int maxCommands, CancellationToken cancellatio
     internal void Resolve(List<HtmlToken> tokens)
     {
         Dictionary<string, int>? first = null;
+        foreach (var use in FilterUses)
+        {
+            first ??= FirstIds(tokens);
+            if (!first.TryGetValue(use.Id, out var index) || !Filters.TryGetValue(index, out var filter))
+                throw new FactsPdfException("FPDF1103", "An SVG filter reference must name a filter element of this document.", use.Offset);
+            if (filter.Under(use, Limits) is { } shadow) use.Shapes[0].Shadow = shadow;
+        }
         foreach (var graphic in graphics)
         {
             var commands = 0L;
@@ -828,6 +863,7 @@ internal sealed class SvgDocument(int maxCommands, CancellationToken cancellatio
                 foreach (var (clip, _) in shape.ResolvedClips) shapeCommands += clip.Path.Length;
                 // A fill and a stroke of different alpha are painted as two shapes.
                 commands += shape.SplitPaint ? 2 * shapeCommands : shapeCommands;
+                if (shape.Shadow is not null) commands += 1 + shapeCommands - shape.Path.Length;
             }
             graphic.CommandCount = (int)Math.Min(int.MaxValue, Math.Max(1, commands));
         }
