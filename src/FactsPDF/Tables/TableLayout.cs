@@ -559,12 +559,9 @@ internal static class TableLayout
                             _ => 0
                         });
                         charge(image.CommandCount, image.SourceOffset);
-                        images.Add(new(image.Image, imageX + geometry.Left, top + height + geometry.Top,
+                        images.Add(new PlacedImage(image.Image, imageX + geometry.Left, top + height + geometry.Top,
                             geometry.Width, geometry.Height, image.Vector, Placement: image.Placement)
-                        {
-                            Radii = ImageLayout.ContentRadii(image.BoxStyle, geometry.Left, geometry.Top,
-                                geometry.Width, geometry.Height, geometry.OuterWidth, geometry.OuterHeight)
-                        });
+                            .In(image.BoxStyle, geometry.Left, geometry.Top, geometry.OuterWidth, geometry.OuterHeight));
                         var imageIndex = images.Count - 1;
                         var decorationStart = imageBoxes.Count;
                         var imageBox = new PaintedBox(imageX, top + height, geometry.OuterWidth,

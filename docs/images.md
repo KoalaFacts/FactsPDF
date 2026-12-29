@@ -245,7 +245,10 @@ a paragraph, `span`, link or list item between words, or fill a table cell.
   the picture along the inner curve of the border and padding, for `img` and
   `svg`, inline and block, in table cells and as flex and grid items, with
   `object-fit` too. `border-radius:50%` makes a round portrait. Together with an
-  `outline` it fails `FPDF1201`, and `box-shadow` and `opacity` on an image do too.
+  `outline` it fails `FPDF1201`.
+- **Shadow and opacity.** `box-shadow` on an `img` or `svg` paints as on a panel, outside or `inset`, wherever the
+  image stands. `opacity` applies to a JPEG or PNG image without a background, border, outline or shadow of its own;
+  with one, and on an SVG, it fails `FPDF1201`: put it on a `div` around the image.
 - **Links.** An image inside `<a href>` gets a link annotation covering its box
   (a URI action, or a named destination for an in-document `#name` link).
 - **Pagination.** A line with a tall image moves to the next page as a unit; a

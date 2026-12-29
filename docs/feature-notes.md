@@ -1748,10 +1748,10 @@ A logo header (`<header><svg …></svg></header>`) was about 4px shorter than in
 A margin on an inline `img` or `svg` failed the document, and so did `border-radius` on any image. A line now places
 the image by its margin box, so side margins move the text, a bottom margin raises the image, `vertical-align` aligns
 the margin edges, and wrapping and content-sized boxes count the margins. `border-radius` cuts the picture along the
-inner curve of its border and padding, with `object-fit` too. Negative margins, `box-shadow` and `opacity` on an image,
-and an `outline` around rounded corners still fail. Details: [images.md](images.md#inline-images-in-line-boxes).
+inner curve of its border and padding, with `object-fit` too. `box-shadow` paints on any image, and `opacity` on a JPEG
+or PNG image without other paint. Negative margins and an `outline` around rounded corners still fail. Details: [images.md](images.md#inline-images-in-line-boxes).
 
-Evidence: `InlineReplacedElementTests.cs`; about 45 authored cases rasterised beside Chrome 159.
+Evidence: `InlineReplacedElementTests.cs`; about 60 authored cases rasterised beside Chrome 159.
 
 ### Transparency in inline SVG
 

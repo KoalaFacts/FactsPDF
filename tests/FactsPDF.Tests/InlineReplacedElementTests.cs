@@ -123,6 +123,28 @@ public sealed class InlineReplacedElementTests
         Assert.That(Text("<img src='gray' style='border-radius:3pt;border:3pt solid red'>"), Does.Not.Contain("W n "));
     }
 
+    // Shadow and opacity -------------------------------------------------------------------------
+
+    [TestCase("<p>{0}</p>", "")]
+    [TestCase("<div>{0}</div>", "display:block")]
+    [TestCase("<div style='display:flex'>{0}</div>", "")]
+    [TestCase("<table><tr><td>{0}</table>", "")]
+    [TestCase("<table><tr><td>{0}</table>", "display:block")]
+    [TestCase("<ul><li>{0}</ul>", "")]
+    public void ImagesCastTheirShadowAndTakeTheirOpacityWhereverTheyStand(string holder, string style)
+    {
+        string Html(string more) => string.Format(CultureInfo.InvariantCulture, holder, $"<img src='gray' style='{style};{more}'>");
+        // 102 / 255 is 40%.
+        Assert.That(Text(Html("opacity:.4")), Does.Match(@"q /A66 gs [\d. -]+ cm /Im1 Do Q"));
+        Assert.That(Text(Html("opacity:1")), Is.EqualTo(Text(Html(""))));
+        var shadow = Text(Html("box-shadow:3pt 3pt 0 #00f"));
+        Assert.That(shadow.IndexOf("0 0 1 rg", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(shadow.IndexOf("/Im1 Do", StringComparison.Ordinal)));
+    }
+
+    [TestCase("<img src='gray' style='opacity:.5;border:1pt solid red'>")]
+    [TestCase("<img src='gray' style='opacity:.5;display:block;background:red'>")]
+    public void OpacityOfAnImageWithPaintOfItsOwnIsRefused(string html) => Reject(html, "FPDF1201");
+
     [Test]
     public void InlineImagesSitOnTheBaselineBetweenTextRuns()
     {
