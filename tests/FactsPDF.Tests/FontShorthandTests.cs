@@ -265,11 +265,11 @@ public sealed class FontShorthandTests
     }
 
     [Test]
-    public void FontStaysUnsupportedInAPageMarginBox()
+    public void FontSetsTheTextOfAPageMarginBox()
     {
-        var html = "<!doctype html><style>@page{@bottom-center{content:'A';font:12pt F}}</style><p>B</p>";
-        using var output = new MemoryStream();
-        var error = Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, output, new PdfOptions()))!;
-        Assert.That(error.Code, Is.EqualTo("FPDF1201"));
+        var options = new PdfOptions();
+        var document = HtmlDocumentReader.ReadTree("<!doctype html><style>@page{@bottom-center{content:'A';font:italic 14pt/2 F}}</style><p>B</p>", options, default);
+        var text = document.PageRules!.Apply(options, document.RootStyle).PageFurniture!.Default.FooterCenter!;
+        Assert.That((text.FontSize, text.Italic, text.Style!.LineHeight), Is.EqualTo((14d, true, 2d)));
     }
 }

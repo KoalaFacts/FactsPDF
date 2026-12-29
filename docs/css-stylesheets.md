@@ -597,10 +597,10 @@ rules, and count toward the CSS declaration budget.
 | Declaration | Accepted values |
 | --- | --- |
 | `size` | `auto`; a page-size keyword `A5`, `A4`, `A3`, `B5`, `B4`, `JIS-B5`, `JIS-B4`, `letter`, `legal`, `ledger` (ASCII case-insensitive), with or without `portrait`/`landscape` in either order; `portrait` or `landscape` alone, which turns the writer's paper; one length (square) or two lengths (width height) in `pt`, `px`, `mm`, `cm`, `in`, `pc` or `q`, each side 72–14400pt |
-| `margin`, `margin-top`, `margin-right`, `margin-bottom`, `margin-left` | A nonnegative length in `pt`, `px`, `mm`, `cm`, `in`, `pc`, `q`, `em` or `rem` (both relative to the html element's font size); `initial`, `unset`, `inherit` or `revert` keep the writer's margin on that side |
+| `margin`, `margin-top`, `margin-right`, `margin-bottom`, `margin-left` | A nonnegative length in `pt`, `px`, `mm`, `cm`, `in`, `pc`, `q`, `em` or `rem` (both relative to the page's own font size, which is the html element's unless `@page` sets one); `initial`, `unset`, `inherit` or `revert` keep the writer's margin on that side |
 | `@top-left`, `@top-center`, `@top-right`, `@bottom-left`, `@bottom-center`, `@bottom-right` | Page-margin boxes holding only declarations |
 | `content` (in a margin box) | `none` or `normal` (no box); otherwise a sequence of strings, `counter(page)` and `counter(pages)` (optionally `, decimal`). `element()` (a running element) is not implemented by Chrome: non-strict mode drops the declaration with a warning, as Chrome does, and strict mode fails `FPDF1202` |
-| `color`, `font-size`, `font-weight`, `font-style`, `font-family` (in a margin box) | The values and errors the body accepts. Margin-box text uses the default font chains only, so a `font-family` that resolves to registered or `@font-face` fonts (the box's own, or the one it inherits from the root element) fails `FPDF1201`; any other family list is validated and dropped |
+| `color`, `font`, `font-size`, `font-weight`, `font-style`, `font-family`, `line-height` (in `@page`, also with a page selector, or in a margin box) | The values and errors the body accepts, `var()` included. On the page they set what its margin boxes inherit and draw nothing themselves |
 
 `A4` and `letter` are exactly the writer's `A4()` (595.28 × 841.89pt) and
 `Letter()` (612 × 792pt); the other keywords are their exact millimetre or inch
@@ -612,16 +612,20 @@ and paginates in that area. Media queries and viewport-unit resolution use the
 authored dimensions. When the writer supplies all margins, the page area uses
 those point values.
 
-Margin boxes are the [structured page furniture](page-furniture-cli.md) under
-another name: `@top-left`/`center`/`right` are `HeaderLeft`/`Center`/`Right`
-and the bottom boxes the footer regions, with the same single-line, glyph,
-clearance and collision rules (`FPDF1302`, `FPDF1305`). As in
-Chrome, the page context inherits from the `html` element: a margin box takes
-the html element's computed font size, colour, weight and style, and `em`, `%`
-and `larger`/`smaller` font sizes are relative to it. Left boxes start at the
-left margin, right boxes end at the right margin and centre boxes centre on the
-page area between the side margins; each band is centred vertically in its
-margin. Strings keep `{` and `}` literally; spaces collapse like normal white
+Margin boxes fill the regions of the [structured page furniture](page-furniture-cli.md):
+`@top-left`/`center`/`right` are `HeaderLeft`/`Center`/`Right`
+and the bottom boxes the footer regions, with the same single-line, glyph
+and collision rules (`FPDF1302`, `FPDF1305`). As in
+Chrome, the page context inherits from the `html` element and a margin box from
+the page context: font family, size, weight and style, colour, line height, letter and word spacing.
+`em`, `%` and `larger`/`smaller` font sizes are relative to the page context. `var()` reads the custom
+properties of the html element. A box that would inherit `text-transform`, `font-variant-caps`,
+`text-shadow`, a text stroke, `text-emphasis` or `visibility:hidden` from the html element fails
+`FPDF1201`; set these on the body. Left boxes start at the
+left margin, right boxes end at the right margin and centre boxes centre between
+them. Each box is centred vertically in its margin by itself, on its own line height, with its baseline on
+a whole CSS pixel, so boxes of different sizes in one margin have different baselines. The
+authored left and top margins bound the boxes, not the whole pixel the page area starts at. Strings keep `{` and `}` literally; spaces collapse like normal white
 space. A box whose content is longer than 1024 UTF-16 units fails `FPDF1001`.
 
 Writer options never lose silently to `@page`, and `@page` never overrides
@@ -650,7 +654,7 @@ section 4.2), then source order, so `@page :first{@top-center{content:none}}` re
 header from the first page only. Chrome 158 prints no blank page for a `left`, `right`,
 `recto` or `verso` break (they break like `page`), so a `:blank` rule never matches a
 printed page: it is validated and ignored. A page selector rule may hold only margin
-boxes: `size`, a margin or padding in `:first`, `:left` or `:right` would give pages different
+boxes and the text properties they inherit: `size`, a margin or padding in `:first`, `:left` or `:right` would give pages different
 geometries and fails `FPDF1204`; `background-color` there also fails `FPDF1204`. A counter other than `page` and `pages` in a margin box
 prints `0`, as in Chrome (the page context has no element counters).
 
@@ -660,8 +664,8 @@ and an `@page` size or margin together with media features that read the page ar
 `vertical-align`, `width`, borders) fail `FPDF1201`. Other `size` forms,
 percentage or `auto` margins, margins that leave no page area, `counter()` in
 another style than decimal, `counters()`, `attr()`, `string()` and other
-content values fail `FPDF1202`. `CssPageRuleTests.cs` pins byte equality with
-the equivalent writer options and furniture, cascade, inheritance, geometry,
+content values fail `FPDF1202`. `CssPageRuleTests.cs` pins the
+equivalent writer options and furniture, cascade, inheritance, geometry,
 precedence and every failure.
 
 Measured against Chrome 156 printing the same synthetic pages through
@@ -670,15 +674,10 @@ to 1/300 inch, so its A4 is 594.96 × 841.92pt (FactsPDF 595.28 × 841.89), its
 A5 landscape 594.96 × 420pt (595.276 × 419.528) and 150mm × 100mm 425.04 ×
 282.96pt (425.197 × 283.465). Body and margin-box edges sit within 0.35pt of
 Chrome (Chrome snaps them to whole CSS pixels: a 1cm left margin starts text at
-28.50pt, FactsPDF 28.35pt). With Arial supplied to FactsPDF and named on the
-html element for Chrome, a 9.6pt `@bottom-center` in a 1cm margin has its
-baseline 10.74pt above the page edge (Chrome 10.92pt); 12pt top boxes in a
-20mm margin sit 32.42pt below the top edge (Chrome 32.25pt), a 9pt bottom box
-in a 25mm margin 32.22pt above the bottom edge (Chrome 33.00pt) and a 15pt bold
-top box in a 1cm margin 19.27pt below the top (Chrome 18.75pt): FactsPDF
-centres line height 1.2 and the font's declared glyph box, Chrome its
-line-height-normal box. Chrome draws margin boxes in the html element's
-`font-family` (Times when none is set); FactsPDF uses the writer's font chains.
+28.50pt, FactsPDF 28.35pt). Beside Chrome 159, with Arial and Georgia, 19 pages with margin boxes of
+different fonts, sizes, line heights, colours and variables, some repeated with other margins, have every
+margin-box baseline equal and every left edge within 0.05pt.
+Without a `font-family` Chrome uses Times; FactsPDF uses the writer's font chains.
 Without an `@page` margin Chrome uses the print call's margins (Playwright's
 default 0, which also leaves margin boxes no room); FactsPDF uses the writer's
 margin.
