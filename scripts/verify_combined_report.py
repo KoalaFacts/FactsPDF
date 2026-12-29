@@ -43,6 +43,43 @@ def ceil64(points):
     return math.ceil(points * PX * 64 - 1e-6) / 64 / PX
 
 
+def line_units(size, ratio=2):
+    """A line height in Chrome's layout units of 1/64 px: the font size is held to the nearest unit, and its
+    product with the authored number is cut to one."""
+    return math.floor(math.floor(size * PX * 64 + .5) * ratio + 1e-6)
+
+
+def line_split(ascent, descent, size, ratio=2):
+    """Chrome's line box for a specified line-height, in points above and below the baseline: the font's ascent
+    and descent are whole pixels, the line height whole 1/64 px layout units, and half the leading gives its
+    whole pixels to the ascent (Blink's FontHeight::AddLeading)."""
+    a, d = (math.floor(v * size * PX + .5) for v in (ascent, descent))
+    height = line_units(size, ratio)
+    above = a + math.trunc((height - (a + d) * 64) / 2) // 64
+    return above / PX, (height / 64 - above) / PX
+
+
+def lost(size, ratio=2):
+    """What layout units take off an authored line height, in points; negative where they add to it."""
+    return size * ratio - line_units(size, ratio) / 64 / PX
+
+
+# What the 16pt title line and each 11pt line before a position take off its authored distance from the
+# page's top. The 12pt headings' 24pt lines are whole pixels.
+TITLE_LOST = lost(16)
+LINE_LOST = lost(11)
+
+
+def below(top, lines):
+    """An authored first-page position below the title and that many 11pt lines."""
+    return top - TITLE_LOST - lines * LINE_LOST
+
+
+def snapped(top):
+    """Chrome paints the text of a line from the line's top rounded to a whole pixel."""
+    return math.floor(top * PX + .5 + 1e-4) / PX
+
+
 def is_han(char):
     return 0x2E80 <= ord(char) <= 0x9FFF or 0xF900 <= ord(char) <= 0xFAFF or ord(char) >= 0x20000
 
@@ -145,17 +182,20 @@ class Sources:
         radius = side / PX / 2
         return item_left - (two_thirds + 7) / PX + radius, baseline + (ascent - top) / PX - radius, radius
 
-    def ascent(self, role, size):
+    def line(self, role, size):
         font = self.fonts[self.by_path[self.manifest['roles'][role][0]]]
         os2 = font['OS/2']; metric = os2 if os2.version >= 4 and os2.fsSelection & 128 else font['hhea']
         a, d = (metric.sTypoAscender, metric.sTypoDescender) if metric is os2 else (metric.ascent, metric.descent)
-        return size + (a + d) * size / (2 * font['head'].unitsPerEm)  # line-height:2
+        return line_split(a / font['head'].unitsPerEm, -d / font['head'].unitsPerEm, size)  # line-height:2
+
+    def ascent(self, role, size):
+        return self.line(role, size)[0]
 
     def image_line_gap(self):
         # The chart <img> is inline: it sits on the baseline of the body's 11pt,
         # line-height:2 strut, so its line box extends below the image by the
         # strut's descent plus half-leading.
-        return 22 - self.ascent('normal', 11)
+        return self.line('normal', 11)[1]
 
     def check_embedded(self, resource):
         name = re.sub(r'^[A-Z]{6}\+', '', str(resource['/BaseFont']).lstrip('/'))
@@ -192,7 +232,7 @@ def authored(count, sources, furniture=True, keep=True):
 
     def line(page, top, x, text, size=11, role='normal', segments=None, baseline=None, color=INK):
         segments = segments or [(text, role)]
-        y = baseline if baseline is not None else H-top-max(sources.ascent(r, size) for r in {role, *[r for _, r in segments]})
+        y = baseline if baseline is not None else H-snapped(top)-max(sources.ascent(r, size) for r in {role, *[r for _, r in segments]})
         page_text[page].append(''.join(t for t, _ in segments))
         for text, selected_role in segments:
             previous = None
@@ -210,24 +250,24 @@ def authored(count, sources, furniture=True, keep=True):
         rect(x, top+0.75, 0.75, height-1.5, BORDER); rect(x+width-0.75, top+0.75, 0.75, height-1.5, BORDER)
 
     line(0, 40, 36, '质量复核 / Quality review', 16, 'bold')
-    line(0, 72, 36, f'REPORT-{count:03} 合成记录 / Synthetic records')
-    line(0, 102.75, 44.75, '', segments=[('状态 ', 'normal'), ('通过', 'bold'), (' / ', 'normal'),
+    line(0, below(72, 0), 36, f'REPORT-{count:03} 合成记录 / Synthetic records')
+    line(0, below(102.75, 1), 44.75, '', segments=[('状态 ', 'normal'), ('通过', 'bold'), (' / ', 'normal'),
         ('Reviewed', 'italic'), (' / ', 'normal'), ('Priority', 'boldItalic')])
-    box(0, 36, 94, 523.28, 39.5, (238/255,244/255,250/255))
-    for text, top, x in [('核对记录 / Check records',133.5+LIST_MARGIN,LIST_INDENT),('保留证据 / Retain evidence',155.5+LIST_MARGIN,(LIST_INDENT+30)),('签署结论 / Sign decision',177.5+LIST_MARGIN,LIST_INDENT)]:
+    box(0, 36, below(94, 1), 523.28, 39.5-LINE_LOST, (238/255,244/255,250/255))
+    for text, top, x in [('核对记录 / Check records',below(133.5+LIST_MARGIN,2),LIST_INDENT),('保留证据 / Retain evidence',below(155.5+LIST_MARGIN,3),(LIST_INDENT+30)),('签署结论 / Sign decision',below(177.5+LIST_MARGIN,4),LIST_INDENT)]:
         if x == LIST_INDENT:
-            marker = '1.' if top == 133.5+LIST_MARGIN else '2.'
+            marker = '1.' if text.startswith('核对') else '2.'
             line(0, top, x-ceil64(sources.advance(marker+' ', 'normal', 11)), marker)
         line(0, top, x, text)
-    line(0, 329+gap, 36, 'CHART-01 合成示意 / Synthetic chart')
-    line(0, 351+gap, 36, '记录明细 / Record details', 12, 'bold')
-    line(0, 375+gap, 36, '逐行核对 / Review every row')
+    line(0, below(329+gap, 5), 36, 'CHART-01 合成示意 / Synthetic chart')
+    line(0, below(351+gap, 6), 36, '记录明细 / Record details', 12, 'bold')
+    line(0, below(375+gap, 6), 36, '逐行核对 / Review every row')
     groups = row_groups(count, gap); final_top = 0; page_ends = []
     for page, rows in enumerate(groups):
-        top = 397+gap if page == 0 else 36
+        top = below(397+gap, 7) if page == 0 else 36
         if rows:
-            for index, cells, height in [(0, ['ID','状态 / Status','说明 / Description'],31.5)] + [
-                (n, [f'R{n:03}', '通过 / Pass', f'检查 {n:03} / Check {n:03}'], row_height(n)) for n in rows]:
+            for index, cells, height in [(0, ['ID','状态 / Status','说明 / Description'],31.5-LINE_LOST)] + [
+                (n, [f'R{n:03}', '通过 / Pass', f'检查 {n:03} / Check {n:03}'], row_height(n)-(2 if n % 10 == 0 else 1)*LINE_LOST) for n in rows]:
                 x = 36
                 for column, (width, text) in enumerate(zip((80,160,280),cells)):
                     box(page,x,top,width,height,(220/255,233/255,242/255) if index == 0 else (1,1,1))
@@ -236,13 +276,13 @@ def authored(count, sources, furniture=True, keep=True):
                     indent = (width-9.5-sources.advance(text,role,11))/2 if index == 0 else 0
                     line(page,top+4.75,x+4.75+indent,text,role=role)
                     if index and index % 10 == 0 and column == 2:
-                        line(page,top+26.75,x+4.75,f'NOTE-{index:03} 已复核 / reviewed')
+                        line(page,top+26.75-LINE_LOST,x+4.75,f'NOTE-{index:03} 已复核 / reviewed')
                     x += width
                 top += height
         final_top = top; page_ends.append(top)
     # The inline chart image paints its border with the line content, after every
     # block background and border of its page (CSS painting order, as in Chrome).
-    box(0, 36, 199.5 + 2 * LIST_MARGIN, 249.5, 129.5)
+    box(0, 36, below(199.5 + 2 * LIST_MARGIN, 5), 249.5, 129.5)
     final = len(pages)-1
     # The closing heading is kept with its two-line paragraph (break-after:avoid): they follow
     # the last row, or open a page of their own when they do not fit under it (row_groups).
@@ -257,14 +297,14 @@ def authored(count, sources, furniture=True, keep=True):
         line(final-1, page_ends[final-1], 36, '复核结论 / Review decision', 12, 'bold')
         paragraph_top = 36
     line(final,paragraph_top,36,'记录完整 / Records complete')
-    line(final,paragraph_top+22,36,f'END-{count:03} 已核准 / Accepted')
+    line(final,paragraph_top+22-LINE_LOST,36,f'END-{count:03} 已核准 / Accepted')
     if furniture:
         for page in range(len(pages)):
             for text, top in [(HEADER,True),(f'{FOOTER} | {page+1}',False)]:
                 width = sources.advance(text,'normal',10)
                 line(page,0,(595.28-width)/2,text,10,baseline=expected_baseline(text,sources.metrics,H,top),color=(0,0,0))
     # The nested item's disc hangs on its first line, from the item's border box at LIST_INDENT + 30.
-    disc_baseline = H-155.5-LIST_MARGIN-sources.ascent('normal',11)
+    disc_baseline = H-below(155.5+LIST_MARGIN,3)-sources.ascent('normal',11)
     return pages, rectangles, page_text, sources.disc_geometry(LIST_INDENT+30, disc_baseline)
 
 
@@ -330,9 +370,6 @@ def actual_chars(page, reader, cache, sources):
     return result
 
 
-def rounded(rect): return tuple(round(v,3) for v in rect[:4])+tuple(round(v,3) for v in rect[4])
-
-
 def inspect(pdf,count,sources,jpeg,furniture=True,keep=True,raster=True):
     run(tool('qpdf'),'--check',pdf)
     reader=PdfReader(pdf);expected,boxes,texts,disc=authored(count,sources,furniture,keep)
@@ -346,7 +383,8 @@ def inspect(pdf,count,sources,jpeg,furniture=True,keep=True,raster=True):
         assert all(abs(a[3]-b[3])<.002 and abs(a[4]-b[4])<.002 for a,b in zip(chars,expected[index])), 'authored text baseline/position'
         assert all(max(abs(x-y) for x,y in zip(a[5],b[5]))<.00051 for a,b in zip(chars,expected[index])), 'authored text color'
         rectangles,discs,images=painted(page,reader)
-        assert list(map(rounded,rectangles))==list(map(rounded,boxes[index])), 'authored filled rectangles/colors'
+        assert len(rectangles)==len(boxes[index]) and all(max(abs(x-y) for x,y in zip(a[:4],b[:4]))<.002
+            and max(abs(x-y) for x,y in zip(a[4],b[4]))<.00051 for a,b in zip(rectangles,boxes[index])), 'authored filled rectangles/colors'
         assert len(discs)==(1 if index==0 else 0), 'authored disc count'
         if discs:
             (path,color),=discs; x,y,r=disc;k=r*.5522847498307936
@@ -356,7 +394,7 @@ def inspect(pdf,count,sources,jpeg,furniture=True,keep=True,raster=True):
             assert max(abs(a-b) for a,b in zip(color,INK))<.00051, 'disc color'
         assert len(images)==(1 if index==0 else 0), 'authored image count'
         for matrix,image in images:
-            assert matrix==[240,0,0,120,40.75,round(517.64-2*LIST_MARGIN,2)], 'authored image geometry'
+            assert matrix[:5]==[240,0,0,120,40.75] and abs(matrix[5]-(H-below(204.25+2*LIST_MARGIN,5)-120))<.002, 'authored image geometry'
             assert image['/Subtype']=='/Image' and image['/Filter']=='/DCTDecode' and image['/Width']==320 and image['/Height']==160, 'image format'
             assert image._data==jpeg.read_bytes(), 'original JPEG bytes'
             all_images.append(matrix)
@@ -394,7 +432,8 @@ def mutation_checks(pdf,count,sources,jpeg,out):
         'text-ctm':'text graphics transform','occluded-records':'painting after text','restored-text-color':'authored text color'}
     results=[]
     # First-page header cell fill, below the inline chart image's line gap.
-    header_cell=[36,H-397-sources.image_line_gap()-2*LIST_MARGIN-31.5,80,31.5]
+    header_height=31.5-LINE_LOST
+    header_cell=[36,H-below(397+sources.image_line_gap()+2*LIST_MARGIN,7)-header_height,80,header_height]
     def is_header_cell(values,op):
         return op==b're' and all(abs(float(a)-b)<.002 for a,b in zip(values,header_cell))
     for mode in ['rewrite-control',*reasons]:

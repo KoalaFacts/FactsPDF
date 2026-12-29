@@ -11503,7 +11503,7 @@
       "outcome": "same"
     },
     "css.font-size/block__absolute-size__x-large": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__absolute-size__x-small": {
       "outcome": "same"
@@ -11570,7 +11570,7 @@
       "message": "This length requires pt, px, mm, cm, in, pc, or q units."
     },
     "css.font-size/block__length-percentage__2cm": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__length-percentage__2em": {
       "outcome": "same"
@@ -11589,7 +11589,7 @@
       "message": "This length requires pt, px, mm, cm, in, pc, or q units."
     },
     "css.font-size/block__length-percentage__2mm": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.font-size/block__length-percentage__2pc": {
       "outcome": "same"
@@ -11630,7 +11630,7 @@
       "inert": true
     },
     "css.font-size/block__relative-size__larger": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/block__relative-size__smaller": {
       "outcome": "same"
@@ -11693,7 +11693,7 @@
       "inert": true
     },
     "css.font-size/inherited__relative-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/inline__absolute-size": {
       "outcome": "same"
@@ -11713,7 +11713,7 @@
       "inert": true
     },
     "css.font-size/inline__relative-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-size/list-item__absolute-size": {
       "outcome": "same"
@@ -11851,7 +11851,7 @@
       "inert": true
     },
     "css.font-size/table-cell__relative-size": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.font-stretch/block__condensed__condensed": {
       "outcome": "same"

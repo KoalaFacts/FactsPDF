@@ -195,6 +195,7 @@ public sealed class TextDecorationPaintTests
         var options = Page with { PageWidth = 170, PageHeight = 128, Margin = 10, Fonts = [font] };
         const string html = "<p style='font-size:10pt;color:blue;text-decoration-line:KIND;text-decoration-color:red'>AB</p>";
         var run = Layout(html.Replace("KIND", kind), options).Single().Runs.Single();
+        LineSnapping.Snap([run], options.PageHeight); // the writer paints the snapped baseline
         var pdf = Encoding.Latin1.GetString(Pdf(html.Replace("KIND", kind), options));
         var y = run.Baseline + expectedCentre - expectedThickness / 2;
         var rect = run.X.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " "

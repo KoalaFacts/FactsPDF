@@ -275,6 +275,8 @@ internal static class TextLines
                 RunKind.Marker => RunOwner.Marker(first.SourceOffset),
                 _ => first.SourceOffset,
             };
+            // The built-in font does not snap, so its runs carry nothing.
+            var fraction = first.Font is null ? 0 : LineSnapping.Fraction(line.Ascent - shift);
             if (first.Style.TextShadows is { Length: > 0 } textShadows)
             {
                 // Shadows paint behind the glyphs at their offset; CSS y grows downward while PDF baselines grow upward.
@@ -287,13 +289,15 @@ internal static class TextLines
                         Color = shadow.Color, TextFillColor = null, Decoration = TextDecoration.None,
                         DecorationColor = null, LinkUri = null, TextShadows = null, TextBackground = null
                     };
-                    target.Add(new PlacedText(text, x + shadow.X, runBaseline - shadow.Y, shadowStyle, first.Font, width));
+                    // The shadow follows its text to the whole pixel.
+                    target.Add(new OwnedText(text, x + shadow.X, runBaseline - shadow.Y, shadowStyle, first.Font, width,
+                        RunOwner.Unowned, LineSnapping.Fraction(line.Ascent - shift + shadow.Y)));
                 }
             }
             target.Add(sourceOffset >= 0 && (first.Style.Decoration != TextDecoration.None || first.Style.LinkUri is not null)
-                ? new LocatedText(text, x, runBaseline, first.Style, first.Font, width, sourceOffset, owner)
-                : owner == RunOwner.Unowned ? new PlacedText(text, x, runBaseline, first.Style, first.Font, width)
-                : new OwnedText(text, x, runBaseline, first.Style, first.Font, width, owner));
+                ? new LocatedText(text, x, runBaseline, first.Style, first.Font, width, sourceOffset, owner, fraction)
+                : owner == RunOwner.Unowned && fraction == 0 ? new PlacedText(text, x, runBaseline, first.Style, first.Font, width)
+                : new OwnedText(text, x, runBaseline, first.Style, first.Font, width, owner, fraction));
             x += width; start = end;
         }
         // Boxes still open end with the line and continue on the next one.
@@ -1100,9 +1104,23 @@ internal static class TextLines
             var size = style.FontSize;
             if (style.AbsoluteLineHeight is null && style.HasNormalLineHeight && fonts.Count > 0)
                 return NormalMetrics(fonts[0], size);
+            if (fonts.Count > 0) return SpecifiedMetrics(fonts[0], size, LineHeight(style, fonts));
             var (ascent, descent) = FontBox(style, sourceOffset);
             var leading = (LineHeight(style, fonts) - ascent - descent) / 2;
             return (ascent + leading, descent + leading);
+        }
+
+        // The line box's ascent and descent for a specified line-height (Blink's FontHeight::AddLeading): the font's
+        // ascent and descent are whole pixels, the line height is whole layout units (1/64 pixel), and the ascent
+        // takes the whole pixels of half the leading. Halving a layout unit truncates, so a line height a hair
+        // below the font's height keeps the font's ascent.
+        private (double Ascent, double Descent) SpecifiedMetrics(PdfFont font, double fontSize, double lineHeight)
+        {
+            var (ascent, descent, _) = PixelMetrics(font, fontSize, options.ChromePlatform);
+            var height = Units(lineHeight);
+            var half = Math.Truncate((height - (ascent + descent) * UnitsPerPixel) / 2);
+            var above = ascent + Math.Floor(half / UnitsPerPixel);
+            return (above / PixelsPerPoint, (height / UnitsPerPixel - above) / PixelsPerPoint);
         }
 
         // The height of one line of text in this style: the specified line-height, or for normal the
@@ -1110,11 +1128,20 @@ internal static class TextLines
         // each rounded to whole CSS pixels. The built-in font has no metrics to read and keeps 1.2.
         private double LineHeight(TextStyle style, IReadOnlyList<PdfFont> fonts)
         {
-            if (style.AbsoluteLineHeight is { } absolute) return absolute;
-            if (!style.HasNormalLineHeight) return style.FontSize * style.LineHeight;
+            // Chrome holds a length to the nearest layout unit. A number multiplies the font size held that way, and
+            // the product is cut to a unit; the tolerance keeps one that floating point leaves a hair short.
+            if (style.AbsoluteLineHeight is { } absolute)
+                return fonts.Count == 0 ? absolute : Units(absolute) / UnitsPerPixel / PixelsPerPoint;
+            if (!style.HasNormalLineHeight)
+                return fonts.Count == 0 ? style.FontSize * style.LineHeight
+                    : Math.Floor(Units(style.FontSize) * style.LineHeight + 1e-6) / UnitsPerPixel / PixelsPerPoint;
             if (fonts.Count == 0) return style.FontSize * 1.2;
             return NormalLineHeight(fonts[0], style.FontSize, options.ChromePlatform);
         }
+
+        private const double UnitsPerPixel = 64;
+
+        private static double Units(double points) => Math.Round(points * PixelsPerPoint * UnitsPerPixel, MidpointRounding.AwayFromZero);
 
         // Blink's whole-pixel ascent, descent and line gap of a font at a size.
         private static FontVerticalMetrics PixelMetrics(PdfFont font, double fontSize, ChromePlatform platform) =>

@@ -57,7 +57,7 @@
     "function.conic-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "conic-gradient() is not supported as a background image; use linear-gradient()."
+      "message": "conic-gradient() is not supported as a background image; use url() or linear-gradient()."
     },
     "function.contrast/basic": {
       "outcome": "refused",
@@ -128,7 +128,7 @@
     "function.image-set/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "image-set() is not supported as a background image; use linear-gradient()."
+      "message": "image-set() is not supported as a background image; use url() or linear-gradient()."
     },
     "function.inset/basic": {
       "outcome": "same"
@@ -205,7 +205,7 @@
     "function.radial-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "radial-gradient() is not supported as a background image; use linear-gradient()."
+      "message": "radial-gradient() is not supported as a background image; use url() or linear-gradient()."
     },
     "function.rem/basic": {
       "outcome": "same"
@@ -219,17 +219,17 @@
     "function.repeating-conic-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "repeating-conic-gradient() is not supported as a background image; use linear-gradient()."
+      "message": "repeating-conic-gradient() is not supported as a background image; use url() or linear-gradient()."
     },
     "function.repeating-linear-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "repeating-linear-gradient() is not supported as a background image; use linear-gradient()."
+      "message": "repeating-linear-gradient() is not supported as a background image; use url() or linear-gradient()."
     },
     "function.repeating-radial-gradient/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "repeating-radial-gradient() is not supported as a background image; use linear-gradient()."
+      "message": "repeating-radial-gradient() is not supported as a background image; use url() or linear-gradient()."
     },
     "function.rgb/basic": {
       "outcome": "same"
@@ -337,9 +337,7 @@
       "message": "A transform whose perspective acts on a 3D rotation is not supported; Chrome prints it as a projection that PDF cannot express exactly."
     },
     "function.url/basic": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "outcome": "same"
     },
     "function.var/basic": {
       "outcome": "same"
@@ -347,7 +345,7 @@
     "function.webkit-image-set/basic": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "-webkit-image-set() is not supported as a background image; use linear-gradient()."
+      "message": "-webkit-image-set() is not supported as a background image; use url() or linear-gradient()."
     },
     "function.xywh/basic": {
       "outcome": "same"

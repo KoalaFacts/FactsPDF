@@ -101,6 +101,7 @@ public sealed class CombinedTextDecorationReportTests
             "<tbody><tr><td><p style='margin:0;font-size:10pt;" +
             "text-decoration:underline overline line-through solid red 1pt'>AB</p></td></tr></tbody></table>";
         var run = Layout(html, options).SelectMany(p => p.Runs).Single();
+        LineSnapping.Snap([run], options.PageHeight); // the writer paints the snapped baseline
         Assert.That(ReferenceEquals(run.Font, font), Is.True);
         Assert.That(run.Style.DecorationThickness, Is.EqualTo(1));
         var pdf = Encoding.Latin1.GetString(Pdf(html, options));

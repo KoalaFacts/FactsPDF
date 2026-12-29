@@ -50,7 +50,7 @@
       "inert": true
     },
     "selector.enabled/match": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "selector.file-selector-button/match": {
       "outcome": "refused",
@@ -143,7 +143,7 @@
       "outcome": "same"
     },
     "selector.optional/match": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "selector.out-of-range/match": {
       "outcome": "same"
@@ -158,7 +158,7 @@
       "outcome": "same"
     },
     "selector.read-write/match": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "selector.required/match": {
       "outcome": "same"

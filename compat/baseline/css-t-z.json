@@ -16174,7 +16174,7 @@
       "outcome": "same"
     },
     "css.text-decoration-line/inline__spelling-error": {
-      "outcome": "same"
+      "outcome": "differs"
     },
     "css.text-decoration-line/inline__underline-overline-line-through-blink": {
       "outcome": "same"
@@ -30501,7 +30501,7 @@
       "outcome": "same"
     },
     "css.vertical-align/inline__first-last-alignment-baseline-baseline-shift__text-top": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.vertical-align/inline__generic__calc-8px-4px": {
       "outcome": "same"

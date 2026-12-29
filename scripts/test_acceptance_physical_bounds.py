@@ -22,11 +22,20 @@ class PhysicalBoundsTests(unittest.TestCase):
         self.assertIsNotNone(observation)
 
     def test_inward_content_margin_observation_is_still_reported(self):
-        pages, observation = classify_page_bounds(self.xml(40, 35.322919, 70, 47), 36, True)
+        pages, observation = classify_page_bounds(self.xml(40, 35.2, 70, 47), 36, True)
         self.assertEqual(len(pages), 1)
-        self.assertIn('35.322919', observation)
+        self.assertIn('35.2', observation)
         with self.assertRaises(ValueError):
-            classify_page_bounds(self.xml(40, 35.322919, 70, 47), 36, False)
+            classify_page_bounds(self.xml(40, 35.2, 70, 47), 36, False)
+
+    def test_a_line_on_whole_pixels_may_pass_the_top_and_bottom_margin_only(self):
+        # Chrome's own output starts at 35.322919; the sides keep half a point.
+        for box in [(40, 35.322919, 70, 47), (40, 790, 70, 806.6)]:
+            with self.subTest(box=box):
+                self.assertIsNone(classify_page_bounds(self.xml(*box), 36, False)[1])
+        for box in [(35.4, 40, 70, 52), (500, 40, 559.9, 52), (40, 790, 70, 806.7)]:
+            with self.subTest(box=box), self.assertRaises(ValueError):
+                classify_page_bounds(self.xml(*box), 36, False)
 
 
 if __name__ == '__main__':
