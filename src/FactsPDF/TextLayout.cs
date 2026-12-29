@@ -79,6 +79,7 @@ internal static class TextLayout
             var pages = LayoutCore(BlockLayout.Steps(document, o, cancellation,
                 ListLayout.Prepare(document, o, cancellation), resolved), o, cancellation, resolved,
                 targets: document.LinkTargets, avoidBreaks: document.HasBreakAvoid);
+            foreach (var page in pages) CheckItemsLast(page, o);
             if (document.Structure is { } structure)
                 foreach (var page in pages) page.Structure = structure;
             if (document.LinkTargets is { } targets)
@@ -519,6 +520,20 @@ internal static class TextLayout
             var discBase = page.Discs.Count;
             var imageBase = page.Images.Count;
             var clipBase = page.Clips.Count;
+            if (measured.Regions is { } itemRegions)
+            {
+                var effectBase = page.Effects.Count;
+                foreach (var region in itemRegions)
+                    page.WritableEffects.Add(region with
+                    {
+                        Order = region.Parent == 0 ? paintOrder++ : region.Order, Parent = region.Parent == 0 ? 0 : region.Parent + effectBase,
+                        RunStart = region.RunStart + runBase, RunEnd = region.RunEnd + runBase,
+                        DiscStart = region.DiscStart + discBase, DiscEnd = region.DiscEnd + discBase,
+                        ImageStart = region.ImageStart + imageBase, ImageEnd = region.ImageEnd + imageBase,
+                        BoxStart = region.BoxStart + page.PaintBoxes.Count, BoxEnd = region.BoxEnd + page.PaintBoxes.Count,
+                        ClipStart = region.ClipStart + clipBase, ClipCount = region.ClipCount + clipBase,
+                    });
+            }
             foreach (var run in measured.Runs)
             {
                 cancellation.ThrowIfCancellationRequested();
@@ -740,7 +755,7 @@ internal static class TextLayout
                 }
                 var region = new EffectRegion(effects.Alpha, matrix, scope.Order, scope.SourceOffset,
                     runStart, page.Runs.Count, discStart, page.Discs.Count, imageStart, page.Images.Count,
-                    boxStart, page.PaintBoxes.Count, page.Clips.Count);
+                    boxStart, page.PaintBoxes.Count, page.Clips.Count) { ClipStart = first ? scope.ClipStart : 0 };
                 var id = page.Effects.Count + 1;
                 foreach (var inner in page.Effects)
                     if (inner.Parent == 0 && inner.RunStart >= runStart && inner.DiscStart >= discStart
@@ -1325,6 +1340,7 @@ internal static class TextLayout
                 // Flex lines (or column items) are placed unit by unit; the gap between two units
                 // also stands for any empty unit between them.
                 var units = FlexLayout.Measure(flex, o, resolved, budget, cancellation, out var unitGap);
+                FlexLayout.OrderUnits(units, unitGap, flex.Container.SourceOffset);
                 var lead = 0d;
                 for (var i = 0; i < units.Count; i++)
                 {
@@ -1345,6 +1361,7 @@ internal static class TextLayout
             if (step is LayoutGrid grid)
             {
                 var rows = FlexLayout.MeasureGrid(grid, o, resolved, budget, cancellation, out var rowGap);
+                FlexLayout.OrderUnits(rows, rowGap, grid.Container.SourceOffset);
                 var lead = 0d;
                 for (var i = 0; i < rows.Count; i++)
                 {
@@ -2363,6 +2380,68 @@ internal static class TextLayout
         if (box.CommandCount == 0) return Ink.Empty;
         var outline = box.Style.Outline.EffectiveWidth > 0 ? Math.Max(0, box.Style.OutlineOffset + box.Style.Outline.EffectiveWidth) : 0;
         return new(box.X - outline, box.Top - outline, box.X + box.Width + outline, box.Top + box.Height + outline);
+    }
+
+    // The items of a container that overlap are written after the rest of the page's content (EffectRegion);
+    // Chrome paints them where they stand in it. Both agree unless something later overlaps them, or
+    // something with an effect, which Chrome paints after them: that fails.
+    private static void CheckItemsLast(LayoutPage page, PdfOptions o)
+    {
+        var effects = page.Effects;
+        for (var e = 0; e < effects.Count; e++)
+        {
+            var region = effects[e];
+            if (!region.HoldsItems) continue;
+            var boxes = Inks(region.BoxStart, region.BoxEnd, i => BoxInk(page.PaintBoxes[i]));
+            var content = Inks(region.RunStart, region.RunEnd, i => RunInk(page.Runs[i], o.PageHeight));
+            content.AddRange(Inks(region.DiscStart, region.DiscEnd, i => DiscInk(page.Discs[i], o.PageHeight)));
+            content.AddRange(Inks(region.ImageStart, region.ImageEnd, i => ImageInk(page.Images[i])));
+            var (boxBounds, contentBounds) = (Bounds(boxes), Bounds(content));
+            // What lies outside the item the container is in is painted before or after that whole item.
+            var around = region.Parent == 0 ? null : effects[region.Parent - 1];
+            Check(region.RunStart, region.RunEnd, around?.RunStart ?? 0, around?.RunEnd ?? page.Runs.Count, r => (r.RunStart, r.RunEnd),
+                i => RunInk(page.Runs[i], o.PageHeight), box: false);
+            Check(region.DiscStart, region.DiscEnd, around?.DiscStart ?? 0, around?.DiscEnd ?? page.Discs.Count, r => (r.DiscStart, r.DiscEnd),
+                i => DiscInk(page.Discs[i], o.PageHeight), box: false);
+            Check(region.ImageStart, region.ImageEnd, around?.ImageStart ?? 0, around?.ImageEnd ?? page.Images.Count, r => (r.ImageStart, r.ImageEnd),
+                i => ImageInk(page.Images[i]), box: false);
+            Check(region.BoxStart, region.BoxEnd, around?.BoxStart ?? 0, around?.BoxEnd ?? page.PaintBoxes.Count, r => (r.BoxStart, r.BoxEnd),
+                i => BoxInk(page.PaintBoxes[i]), box: true);
+
+            void Check(int start, int end, int first, int last, Func<EffectRegion, (int Start, int End)> range, Func<int, Ink> inkOf, bool box)
+            {
+                for (var i = first; i < last; i++)
+                {
+                    if (i >= start && i < end) continue;
+                    var ink = inkOf(i);
+                    // Text on text shows the same in either order.
+                    if (!(boxBounds.Overlaps(ink) && boxes.Exists(other => other.Overlaps(ink))
+                        || box && contentBounds.Overlaps(ink) && content.Exists(other => other.Overlaps(ink)))) continue;
+                    // A box around the container is recorded after it when it closes, and painted below it.
+                    if (i < start || box && page.PaintBoxes[i].Order < region.Order)
+                        if (!effects.Exists(r => r.IsEffect && r.Parent == region.Parent && range(r) is var (from, to) && i >= from && i < to)) continue;
+                    // The items of a later container (the next line of a wrapping one) follow in order.
+                    if (!effects.Exists(r => r.HoldsItems && r.Order > region.Order && r.Parent == region.Parent
+                        && range(r) is var (from, to) && i >= from && i < to))
+                        throw new FactsPdfException("FPDF1201",
+                            "Flex items, grid items or floats that overlap one another and also later content of the page are not supported. Give the content room, or clip it with overflow:hidden.",
+                            region.SourceOffset);
+                }
+            }
+        }
+
+        static List<Ink> Inks(int start, int end, Func<int, Ink> inkOf)
+        {
+            var inks = new List<Ink>(end - start);
+            for (var i = start; i < end; i++) if (inkOf(i) is { IsEmpty: false } ink) inks.Add(ink);
+            return inks;
+        }
+        static Ink Bounds(List<Ink> inks)
+        {
+            var bounds = Ink.Empty;
+            foreach (var ink in inks) bounds = bounds.Union(ink);
+            return bounds;
+        }
     }
 
     // Chrome paints a relatively positioned box (z-index auto or not negative) after the in-flow content of

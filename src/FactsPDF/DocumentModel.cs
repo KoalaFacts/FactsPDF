@@ -512,13 +512,20 @@ internal sealed class LayoutPage
 /// context with z-index:auto (CSS 2 Appendix E, step 8) it paints after all the in-flow content around it,
 /// in tree order (Order is the box's paint order). Parent is the enclosing region's number plus one, or 0;
 /// ClipCount is how many clip regions the page held when the region was made, which tells the clips inside
-/// it (made before it) from the ones around it (made after it).
+/// it (made before it) from the ones around it (made after it); the clips before ClipStart belong to earlier content.
+/// A region without an effect only puts content in order: the items of a flex container, a grid or a row of
+/// floats that overlap (FlexLayout.PaintLayers).
 /// </summary>
 internal sealed record EffectRegion(byte Alpha, PdfMatrix? Transform, int Order, int SourceOffset,
     int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, int BoxStart, int BoxEnd,
     int ClipCount)
 {
     public int Parent { get; set; }
+    internal int ClipStart { get; init; }
+    /// <summary>All the items of one container. In Chrome they are painted where they stand in the page's
+    /// content, not after all of it, so nothing later may overlap them (TextLayout.CheckItemsLast).</summary>
+    internal bool HoldsItems { get; init; }
+    internal bool IsEffect => Alpha < 255 || Transform is not null;
 
     internal EffectRegion ShiftBoxes(int by) => this with { BoxStart = BoxStart + by, BoxEnd = BoxEnd + by, Parent = Parent };
 }
@@ -967,22 +974,27 @@ internal record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int S
     // Packed into one int, so a block node is 56 bytes instead of 64: the reader sets a start
     // only on an ol and a value only on an li, ordinals are within +-ListMarkerTypes.MaxOrdinal
     // (stored shifted by MaxOrdinal, below 2^21), and the reversed flag is one more bit.
-    private readonly int list;
-    private const int OrdinalMask = (1 << 21) - 1, StartFlag = 1 << 21, ValueFlag = 1 << 22, ReversedFlag = 1 << 23;
+    private int list;
+    private const int OrdinalMask = (1 << 21) - 1, StartFlag = 1 << 21, ValueFlag = 1 << 22, ReversedFlag = 1 << 23,
+        PositionedInlineFlag = 1 << 24;
     public int? ListStart { get => Ordinal(StartFlag); init => list = WithOrdinal(StartFlag, value); }
     public int? ListValue { get => Ordinal(ValueFlag); init => list = WithOrdinal(ValueFlag, value); }
     public bool ListReversed { get => (list & ReversedFlag) != 0; init => list = value ? list | ReversedFlag : list & ~ReversedFlag; }
+
+    /// <summary>Whether a relatively positioned inline element lies in this block and in no block inside it. Layout
+    /// moves such text without a box for it, but Chrome paints it above the items of a flex container.</summary>
+    internal bool HoldsPositionedInline { get => (list & PositionedInlineFlag) != 0; set => list = value ? list | PositionedInlineFlag : list & ~PositionedInlineFlag; }
 
     private int? Ordinal(int flag) => (list & flag) != 0 ? (list & OrdinalMask) - ListMarkerTypes.MaxOrdinal : null;
 
     private int WithOrdinal(int flag, int? ordinal)
     {
-        if (ordinal is null) return (list & flag) != 0 ? list & ReversedFlag : list;
+        if (ordinal is null) return (list & flag) != 0 ? list & (ReversedFlag | PositionedInlineFlag) : list;
         if (ordinal is < -ListMarkerTypes.MaxOrdinal or > ListMarkerTypes.MaxOrdinal)
             throw new ArgumentOutOfRangeException(nameof(ordinal));
         if ((list & (StartFlag | ValueFlag) & ~flag) != 0)
             throw new InvalidOperationException("A block node holds either a list start or a list item value, not both.");
-        return (list & ReversedFlag) | flag | (ordinal.Value + ListMarkerTypes.MaxOrdinal);
+        return (list & (ReversedFlag | PositionedInlineFlag)) | flag | (ordinal.Value + ListMarkerTypes.MaxOrdinal);
     }
 }
 

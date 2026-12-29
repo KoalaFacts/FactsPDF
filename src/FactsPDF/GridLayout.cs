@@ -833,6 +833,7 @@ internal static partial class FlexLayout
             var area = AreaSize(columnStarts, columnSize, cell.Column, cell.ColumnSpan);
             var item = PlaceGridItem(cell.Child, areaX, area, style, options, resolved, cancellation);
             item.DomIndex = cell.Index;
+            item.BesidePositioned = container.HoldsPositionedInline;
             LayoutItem(item, options, resolved, usableHeight, stretchedHeight: null, cancellation);
             cell.Laid = item;
         }
