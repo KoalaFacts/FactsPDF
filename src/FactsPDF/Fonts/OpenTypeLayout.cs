@@ -37,7 +37,7 @@ internal sealed class ShapingPlan(PlannedLookup[] substitutions, PlannedLookup[]
 {
     internal PlannedLookup[] Substitutions { get; } = substitutions;
     internal PlannedLookup[] Positionings { get; } = positionings;
-    /// <summary>The font has no GPOS table, so kerning reads its legacy kern table (as HarfBuzz does).</summary>
+    /// <summary>GPOS has no kern feature for the script, so kerning reads the font's legacy kern table (as HarfBuzz does).</summary>
     internal bool LegacyKern { get; } = legacyKern;
     /// <summary>No lookup can see the space glyph, so text may be shaped a word at a time without changing the result.</summary>
     internal bool SpaceInert { get; set; }
@@ -98,8 +98,7 @@ internal sealed class FontLayout
     {
         var gsub = sfnt.Range("GSUB"); var gpos = sfnt.Range("GPOS"); var kern = sfnt.Range("kern");
         if (gsub.Length == 0 && gpos.Length == 0 && kern.Length == 0) return null;
-        // HarfBuzz reads the legacy kern table only when the font has no GPOS table at all.
-        return new FontLayout(font, data, gsub, gpos, sfnt.Range("GDEF"), gpos.Length > 0 ? (0, 0) : kern, scale);
+        return new FontLayout(font, data, gsub, gpos, sfnt.Range("GDEF"), kern, scale);
     }
 
     private ReadOnlySpan<byte> Gsub => data.AsSpan(gsub.Offset, gsub.Length);
@@ -117,7 +116,7 @@ internal sealed class FontLayout
         var positionings = gpos.Length > 0 ? Planned(Gpos, false, script) : Array.Empty<PlannedLookup>();
         ushort features = 0;
         foreach (var planned in substitutions) features |= planned.Features;
-        plan = new ShapingPlan(substitutions, positionings, kern.Length > 0) { Features = features };
+        plan = new ShapingPlan(substitutions, positionings, kern.Length > 0 && !HasKernFeature(script)) { Features = features };
         var space = font.GlyphFor(' ');
         plan.SpaceInert = space == 0 || !References(plan, space);
         return Interlocked.CompareExchange(ref plans[index], plan, null) ?? plan;
@@ -230,6 +229,26 @@ internal sealed class FontLayout
         for (var i = 0; i < groups.Length; i++)
             if (groups[i] != 0) planned.Add(new(LookupAt(substitution, i % lookupCount), groups[i]));
         return [.. planned];
+    }
+
+    // Whether GPOS kerns the script itself. Tahoma's kerns only Arabic there, and Latin in its kern table.
+    private bool HasKernFeature(ShapingScript script)
+    {
+        if (gpos.Length == 0) return false;
+        var table = Gpos;
+        var scriptTable = FindScript(table, U16(table, 4), ShapingScripts.Tag(script));
+        int langSys = scriptTable < 0 ? 0 : U16(table, scriptTable);
+        if (langSys == 0) return false;
+        langSys += scriptTable;
+        var featureList = (int)U16(table, 6);
+        var count = U16(table, langSys + 4);
+        for (var k = -1; k < count; k++)
+        {
+            var index = U16(table, k < 0 ? langSys + 2 : langSys + 6 + 2 * k);
+            // Planned has checked the indexes.
+            if (index != 0xFFFF && U32(table, featureList + 2 + 6 * index) == KernTag) return true;
+        }
+        return false;
     }
 
     // The script record HarfBuzz picks: the script's own tag, else DFLT, dflt, then latn.

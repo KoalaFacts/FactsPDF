@@ -2637,7 +2637,7 @@ about 2 % on DejaVu Sans ("Facilities" at 12pt: 51.43pt in Chrome, 52.53pt befor
 - **What is applied:** the script's default language system (the script's own tag, else `DFLT`, `dflt`, `latn`, as
   HarfBuzz picks it); single, alternate (the first one), ligature and contextual or chaining contextual substitutions under `ccmp`, `locl`,
   `rlig`, `rclt`, `ltra`, `ltrm`, `liga`, `clig` and `calt`, and under `smcp`, `c2sc`, `pcap` and `c2pc` for `font-variant-caps`; pair positioning (formats 1 and 2) under `kern`; the legacy
-  `kern` table (format 0) only when the font has no GPOS table. Lookups run in lookup order, substitutions before
+  `kern` table (format 0) when GPOS has no `kern` feature for the script (Latin in Tahoma and Segoe UI Italic). Lookups run in lookup order, substitutions before
   positioning; a pair's kerning goes on the first glyph's advance.
 - **Where text shapes together:** across element boundaries while the font (face and synthetic style), size, letter-
   and word-spacing and features stay the same (`A<span style="color:red">V</span>` kerns), stepping over soft hyphens,
@@ -2662,7 +2662,8 @@ about 2 % on DejaVu Sans ("Facilities" at 12pt: 51.43pt in Chrome, 52.53pt befor
   `FPDF1305`: insert `&zwnj;` or give both sides the same style. Multiple, alternate and reverse chaining
   substitutions, single, cursive and contextual positioning, glyph placements and nested contextual lookups fail
   `FPDF1305` where they would act; an Apple or format 2 `kern` table fails `FPDF1502`.
-- **Known differences:** language systems other than the default are not applied (Chrome applies one that matches
+- **Known differences:** as a web font, Segoe UI Bold Italic is not kerned in Chrome, whose font check drops its `kern`
+  table; FactsPDF kerns it as Chrome kerns the installed font. Language systems other than the default are not applied (Chrome applies one that matches
   the element's `lang`); device tables are ignored (Chrome prints unhinted); Chrome snaps the end of each inline
   fragment to 1/64 px, FactsPDF does not (under 0.012pt).
 

@@ -38,13 +38,15 @@ public sealed class KerningTests
     [TestCase("gpos-classes")]
     [TestCase("gpos-pairs")]
     [TestCase("kern-table")]
+    [TestCase("kern-table-beside-gpos")]
     public void KernedWordsAreAsWideAsInChrome(string table)
     {
         var font = Font(table switch
         {
             "gpos-classes" => KerningFontFixture.Kerning.GposClasses,
             "gpos-pairs" => KerningFontFixture.Kerning.GposPairs,
-            _ => KerningFontFixture.Kerning.LegacyKernTable,
+            "kern-table" => KerningFontFixture.Kerning.LegacyKernTable,
+            _ => KerningFontFixture.Kerning.LegacyKernTableBesideGpos,
         });
         Assert.That(Runs("<p>AVAVAVAVAV</p>", font).Single().Width, Is.EqualTo(95.431637 - 20.249999).Within(1e-5));
         Assert.That(Runs("<p>Facilities</p>", font).Single().Width, Is.EqualTo(71.677731 - 20.249999).Within(1e-5));
