@@ -78,9 +78,7 @@ public sealed class HtmlDimensionAttributeTests
         => Assert.That(Pdf("<style>td{width:30pt}</style><table><tr><td width='150'>a</td><td>b</td></tr></table>"),
             Is.EqualTo(Pdf("<style>td{width:30pt}</style><table><tr><td>a</td><td>b</td></tr></table>")));
 
-    [TestCase("<table height='80'><tr><td>a</td></tr></table>")]
-    [TestCase("<table><tr height='20'><td>a</td></tr></table>")]
-    [TestCase("<table><tr><td height='20'>a</td></tr></table>")]
+    [TestCase("<table><tbody height='80'><tr><td>a</td></tr></tbody></table>")]
     [TestCase("<p height='20'>a</p>")]
     [TestCase("<div width='100'>a</div>")]
     public void SizeAttributesWithoutACssEquivalentFailExplicitly(string html)

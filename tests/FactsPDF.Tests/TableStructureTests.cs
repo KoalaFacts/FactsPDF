@@ -92,7 +92,7 @@ public sealed class TableStructureTests
     public void ThousandFirstColumnFailsAtItsStart()
         => Fails("<table><colgroup>" + string.Concat(Enumerable.Repeat("<col style='width:1pt'>", 1001)) + "</colgroup></table>", "FPDF1101");
 
-    [TestCase("height='10'")]
+    [TestCase("background='x.png'")]
     public void CellAttributesDoNotSilentlyExpandTheSubset(string attribute)
         => Fails(One.Replace("<td>", "<td " + attribute + ">"), "FPDF1103");
 

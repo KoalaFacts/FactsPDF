@@ -2162,7 +2162,7 @@ internal sealed class CssStylesheets
             // min-height and max-height, including percentages of a definite containing block height, which
             // BlockLayout resolves; html takes them as the basis of its children's percentages; rules take
             // them; direct images take lengths; a table cell or row takes a length height (its minimum row
-            // height). Check every matching declaration, not only the cascade winner.
+            // height), and a table one (the minimum height of its box). Check every matching declaration, not only the cascade winner.
             if (declaration.Property is (CssProperty.MinHeight or CssProperty.Height or CssProperty.MaxHeight))
             {
                 var percent = declaration.Value is not ("auto" or "none" or "inherit" or "initial" or "unset")
@@ -2175,16 +2175,16 @@ internal sealed class CssStylesheets
                 var blockHeight = (HtmlDocumentReader.ParagraphTag(subject) || HtmlDocumentReader.Container(subject))
                     && subject is not ("form" or "details" or "summary" or "fieldset")
                     && !AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot");
-                var cellHeight = declaration.Property == CssProperty.Height && subject is "td" or "th" or "tr";
+                var cellHeight = declaration.Property == CssProperty.Height && subject is "td" or "th" or "tr" or "table";
                 if (cellHeight && percent)
                     throw new FactsPdfException("FPDF1202",
-                        "Percentage heights on table cells and rows are not supported; use a length.", declaration.Offset);
+                        "Percentage heights on tables, table cells and rows are not supported; use a length.", declaration.Offset);
                 // A rule has no content, so its heights only size its empty content box (Chrome's hr is
                 // overflow:hidden), wherever the rule stands.
                 var ruleHeight = subject == "hr";
                 if (!imageHeight && !blockHeight && !cellHeight && !ruleHeight)
                     throw new FactsPdfException("FPDF1201",
-                        "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows.", declaration.Offset);
+                        "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows.", declaration.Offset);
                 // A flex or grid item is sized by its container, which resolves only length heights and
                 // min-heights; its max-height is not part of the flex and grid sizing implemented here.
                 if (percent && parentBox.HasItems)

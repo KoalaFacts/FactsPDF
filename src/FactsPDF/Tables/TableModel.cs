@@ -12,7 +12,7 @@ internal sealed record TableNode(TextStyle Style, BoxStyle BoxStyle, int SourceO
     /// copy of the node carries it into the item's own layout, ignoring width, min-width and max-width.</summary>
     internal double? FixedOuterWidth { get; init; }
     /// <summary>The border-box height a flex or grid container stretches the table item to; its body
-    /// rows take the extra height in proportion to their own heights (see TableLayout).</summary>
+    /// rows take the extra height as they do for the table's own height (see TableLayout).</summary>
     internal double? StretchHeight { get; init; }
     /// <summary>The resolved borders of a border-collapse:collapse table (null when separated).</summary>
     internal TableBorderGrid? Collapsed { get; set; }
