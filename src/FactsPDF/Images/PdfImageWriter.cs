@@ -208,13 +208,9 @@ internal sealed class PdfImageWriter
             if (placed.Image is null) continue;
             var (imageX, imageTop, imageWidth, imageHeight) = (placed.X, placed.Top, placed.Width, placed.Height);
             content.Append("q ");
-            if (placed.Placement is { } placement)
-            {
-                // object-fit: the pixels are scaled and positioned inside the content box, which clips them.
-                content.AppendInvariant(placed.X, Number).Append(' ').AppendInvariant(options.PageHeight - placed.Top - placed.Height, Number)
-                    .Append(' ').AppendInvariant(placed.Width, Number).Append(' ').AppendInvariant(placed.Height, Number).Append(" re W n ");
-                (imageX, imageTop, imageWidth, imageHeight) = Fit(placed, placement);
-            }
+            // object-fit scales and positions the pixels inside the content box, which clips them, and so do rounded corners.
+            if (placed.Placement is not null || placed.Radii.Any) AppendContentClip(content, placed, options.PageHeight, Number);
+            if (placed.Placement is { } placement) (imageX, imageTop, imageWidth, imageHeight) = Fit(placed, placement);
             content.AppendInvariant(imageWidth, Number).Append(" 0 0 ").AppendInvariant(imageHeight, Number).Append(' ')
                 .AppendInvariant(imageX, Number).Append(' ').AppendInvariant(options.PageHeight - imageTop - imageHeight, Number)
                 .Append(" cm /Im").Append(indices[placed.Image!] + 1).Append(" Do Q\n");
@@ -222,6 +218,20 @@ internal sealed class PdfImageWriter
         }
         clipping?.Finish(content);
         if (pageClip is not null) PdfPageClip.Close(content);
+    }
+
+    /// <summary>Clips to the content box of an image with its rounded corners.</summary>
+    internal static void AppendContentClip(StringBuilder content, PlacedImage placed, double pageHeight, string format)
+    {
+        var lower = pageHeight - placed.Top - placed.Height;
+        if (placed.Radii.Any)
+        {
+            PdfRoundedBox.Path(content, placed.X, lower, placed.Width, placed.Height, placed.Radii);
+            content.Append("W n ");
+            return;
+        }
+        content.AppendInvariant(placed.X, format).Append(' ').AppendInvariant(lower, format).Append(' ')
+            .AppendInvariant(placed.Width, format).Append(' ').AppendInvariant(placed.Height, format).Append(" re W n ");
     }
 
     // The used rectangle of the image's pixels inside the content box for object-fit and object-position:

@@ -47,7 +47,7 @@ internal static class TextLines
         /// <summary>The kerning after this glyph in points.</summary>
         internal double Kern => Style.FontSize * Kern1000 / 1000;
     }
-    // An inline image placed on a line: its geometry and the height of its outer box's top above
+    // An inline image placed on a line: its geometry and the height of its margin box's top above
     // the line's baseline, in the line's glyph order.
     // An inline-block's atom has no image node: Block holds its laid-out content and Geometry its margin box.
     internal readonly record struct InlineAtom(ImageNode? Node, ImageLayout.Geometry Geometry, double Top, string? LinkUri,
@@ -100,9 +100,9 @@ internal static class TextLines
     /// </summary>
     internal static ImageLayout.Geometry AtomGeometry(ImageNode image, double containingWidth)
     {
-        if (!double.IsNaN(containingWidth)) return ImageLayout.Resolve(image, containingWidth);
-        // The max-content contribution; Measure takes the min-content one from ImageLayout.IntrinsicWidths.
-        var width = ImageLayout.IntrinsicWidths(image).Max;
+        if (!double.IsNaN(containingWidth)) return ImageLayout.ResolveInline(image, containingWidth);
+        // The max-content contribution; Measure takes the min-content one from ImageLayout.InlineIntrinsicWidths.
+        var width = ImageLayout.InlineIntrinsicWidths(image).Max;
         return new(0, 0, width, 0, width, 0);
     }
 
@@ -212,7 +212,8 @@ internal static class TextLines
                 if (node.Style.Visibility != TextVisibility.Visible) { x += first.Width; start++; continue; }
                 if (images is null) throw new InvalidOperationException("A line with inline images needs an image target.");
                 var geometry = placed.Geometry;
-                var outerTop = topOrigin - baseline - placed.Top;
+                var outerTop = topOrigin - baseline - placed.Top + geometry.Margin.Top;
+                var outerLeft = x + geometry.Margin.Left;
                 // The image's own padding, border and background travel with it and paint just
                 // before it, above the block backgrounds (inline content is above them).
                 var commands = PaintedBox.CountCommands(geometry.OuterWidth, geometry.OuterHeight, node.BoxStyle);
@@ -222,13 +223,17 @@ internal static class TextLines
                 var hasContent = geometry.Width > 0 && geometry.Height > 0;
                 charge((hasContent ? node.CommandCount : 0) + (placed.LinkUri is null ? 0 : 1), node.SourceOffset);
                 if (hasContent || decoration is not null)
-                    images.Add(new PlacedImage(hasContent ? node.Image : null, x + geometry.Left, outerTop + geometry.Top,
+                    images.Add(new PlacedImage(hasContent ? node.Image : null, outerLeft + geometry.Left, outerTop + geometry.Top,
                         geometry.Width, geometry.Height, hasContent ? node.Vector : null, placed.LinkUri, node.SourceOffset, decoration,
-                        hasContent ? node.Placement : null));
+                        hasContent ? node.Placement : null)
+                    {
+                        Radii = ImageLayout.ContentRadii(node.BoxStyle, geometry.Left, geometry.Top,
+                            geometry.Width, geometry.Height, geometry.OuterWidth, geometry.OuterHeight)
+                    });
                 // A form control's text lines (label, value, placeholder) are ordinary text runs on top of its vector box.
                 if (node.Texts is { } controlTexts)
                     foreach (var controlText in controlTexts)
-                        AppendLine(new Line(controlText.Glyphs, controlText.Width, 0, 0, 0), x + geometry.Left + controlText.X,
+                        AppendLine(new Line(controlText.Glyphs, controlText.Width, 0, 0, 0), outerLeft + geometry.Left + controlText.X,
                             topOrigin - (outerTop + geometry.Top + controlText.Baseline), target, charge, cancellation, node.SourceOffset);
                 x += first.Width;
                 start++;
@@ -1209,7 +1214,7 @@ internal static class TextLines
                 var minAdvance = !glyph.IsAtom ? advance : paragraph.Runs[glyph.AtomRun] switch
                 {
                     InlineBlockRun blockRun => InlineBlocks.MinOuterWidth(blockRun, options, resolved, cancellation),
-                    InlineImageRun imageRun => Math.Min(advance, ImageLayout.IntrinsicWidths(imageRun.Image).Min),
+                    InlineImageRun imageRun => Math.Min(advance, ImageLayout.InlineIntrinsicWidths(imageRun.Image).Min),
                     _ => advance,
                 };
                 segment += hanging + minAdvance; hanging = 0;
@@ -1584,7 +1589,7 @@ internal static class TextLines
                 var block = atomRun is InlineBlockRun blockRun ? InlineBlocks.Layout(blockRun, available, options, resolved, cancellation) : null;
                 var geometry = image is not null ? AtomGeometry(image, available)
                     : new ImageLayout.Geometry(0, 0, block!.OuterWidth, block.OuterHeight, block.OuterWidth, block.OuterHeight);
-                var height = geometry.OuterHeight;
+                var height = geometry.MarginHeight;
                 var align = image?.BoxStyle.InlineAlign ?? block!.Align;
                 var top = align.Kind switch
                 {
@@ -1617,7 +1622,7 @@ internal static class TextLines
             for (var i = 0; i < atoms.Count; i++)
             {
                 var kind = atoms[i].Align.Kind;
-                var height = atoms[i].Geometry.OuterHeight;
+                var height = atoms[i].Geometry.MarginHeight;
                 if (kind == InlineAlignKind.Top && height > ascent + descent) descent = height - ascent;
                 else if (kind == InlineAlignKind.Bottom && height > ascent + descent) ascent = height - descent;
             }
@@ -1625,7 +1630,7 @@ internal static class TextLines
             {
                 var kind = atoms[i].Align.Kind;
                 if (kind == InlineAlignKind.Top) atoms[i] = atoms[i] with { Top = ascent };
-                else if (kind == InlineAlignKind.Bottom) atoms[i] = atoms[i] with { Top = atoms[i].Geometry.OuterHeight - descent };
+                else if (kind == InlineAlignKind.Bottom) atoms[i] = atoms[i] with { Top = atoms[i].Geometry.MarginHeight - descent };
             }
             return (ascent, descent);
         }
@@ -1851,7 +1856,7 @@ internal static class TextLines
                         previousCarriageReturn = false;
                         words.Reset();
                         var outerWidth = run is InlineImageRun image
-                            ? AtomGeometry(image.Image, containingWidth).OuterWidth
+                            ? AtomGeometry(image.Image, containingWidth).MarginWidth
                             : InlineBlocks.OuterWidth((InlineBlockRun)run, containingWidth, options, resolved, cancellation);
                         var glyph = new Glyph(-(runIndex + 2), run.Style, null, outerWidth, run.SourceOffset, GlyphKind.Atom);
                         runIndex++;

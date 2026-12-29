@@ -1743,6 +1743,16 @@ A separate, strictly one-page fixed-`height` panel subset is documented above.
 
 A logo header (`<header><svg …></svg></header>`) was about 4px shorter than in Chrome: FactsPDF laid every `img` and `svg` out as a block, while Chrome puts a default (`display:inline`) image on a line box whose strut leaves the text's descender space below it. An `img` or `svg` is now an atomic inline in its paragraph's line boxes: its bottom sits on the baseline, the line keeps the strut, `vertical-align` (`baseline`, `middle`, `top`, `bottom`, `text-top`, `text-bottom`, lengths and percentages) moves it, it wraps as one unit with a wrap opportunity on each side, it can sit between words in a paragraph, `span`, link (whose annotation covers its box) or list item, and a line holding a tall image moves to the next page as a unit. Padding, borders and a background paint with it; margins fail `FPDF1201`. `display:block` (and `display:inline-block`, which is the same as inline for an image) is accepted on `img` and `svg`, and `display:block` keeps the old block layout byte for byte. Pages whose images were default-inline now have the gap below them, like Chrome ([inline images in line boxes](images.md#inline-images-in-line-boxes), `InlineReplacedElementTests.cs`).
 
+### Margins of inline images, and rounded images
+
+A margin on an inline `img` or `svg` failed the document, and so did `border-radius` on any image. A line now places
+the image by its margin box, so side margins move the text, a bottom margin raises the image, `vertical-align` aligns
+the margin edges, and wrapping and content-sized boxes count the margins. `border-radius` cuts the picture along the
+inner curve of its border and padding, with `object-fit` too. Negative margins, `box-shadow` and `opacity` on an image,
+and an `outline` around rounded corners still fail. Details: [images.md](images.md#inline-images-in-line-boxes).
+
+Evidence: `InlineReplacedElementTests.cs`; about 45 authored cases rasterised beside Chrome 159.
+
 ### Transparency in inline SVG
 
 `fill-opacity`, `stroke-opacity`, translucent colours and `opacity` in an inline `svg` used to fail (or, for a translucent colour after translucent colours reached CSS, paint opaque). They now paint with the same PDF constant-alpha states as the rest of FactsPDF; a fill and stroke of different alpha paint as two paths. Group `opacity` is painted by multiplying it into each paint's alpha, which is exact only when the group's paints do not overlap, so overlapping paints or a shape that both fills and strokes under `opacity` below 1 fail `FPDF1103` ([inline SVG transparency](images.md#inline-svg)).

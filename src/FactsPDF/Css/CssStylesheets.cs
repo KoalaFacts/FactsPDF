@@ -2149,15 +2149,15 @@ internal sealed class CssStylesheets
                 throw new FactsPdfException("FPDF1201",
                     "display:block is supported only on paragraphs, headings, pre, report panels and rules.", declaration.Offset);
             // A row, row group or column paints its background cell by cell, so a radius there does nothing, as
-            // in Chrome. Images, controls, rules and the page's own boxes do not round their corners here.
+            // in Chrome. Rules, embedded elements and the page's own boxes do not round their corners here.
             if (declaration.Property is CssProperty.BorderTopLeftRadius or CssProperty.BorderTopRightRadius
                 or CssProperty.BorderBottomRightRadius or CssProperty.BorderBottomLeftRadius)
             {
                 if (subject is "tr" or "thead" or "tbody" or "tfoot" or "col" or "colgroup") return;
                 if (!inlineBox && !HtmlDocumentReader.ParagraphTag(subject) && !ReportPanel(subject)
-                    && subject is not ("table" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li") && !StyledControl(element.Name))
+                    && subject is not ("table" or "td" or "th" or "caption" or "ul" or "ol" or "menu" or "li" or "img" or "svg") && !StyledControl(element.Name))
                     throw new FactsPdfException("FPDF1201",
-                        "border-radius is not supported on images, rules, html and body.", declaration.Offset);
+                        "border-radius is not supported on rules, html, body, canvas, iframe and media elements.", declaration.Offset);
             }
             // Block boxes (paragraphs, headings, pre, report panels, lists, list items, body) take height,
             // min-height and max-height, including percentages of a definite containing block height, which
@@ -2419,9 +2419,6 @@ internal sealed class CssStylesheets
                 && (BreakBox(subject) && !AnyElement(path, e => e.Name is "table" or "tr"
                         or "td" or "th" or "thead" or "tbody" or "tfoot" or "caption")
                     || subject is "tr" or "td" or "th" or "hr");
-            // Vertical margins on an inline replaced image do not move the line in this approximation;
-            // real filings set them on decorative inline images, so browser-recovery mode accepts the
-            // declaration as a no-op and strict mode refuses it below.
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)

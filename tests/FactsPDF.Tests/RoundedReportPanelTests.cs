@@ -138,7 +138,7 @@ public sealed class RoundedReportPanelTests
     [TestCase("<section style='border-radius:4pt -2pt'>Invalid</section>", "FPDF1202")]
     [TestCase("<section style='border-radius:3'>Invalid</section>", "FPDF1202")]
     [TestCase("<section style='border-radius:1e-999pt'>Invalid</section>", "FPDF1202")]
-    [TestCase("<img src=logo style='border-radius:5pt'>", "FPDF1201")]
+    [TestCase("<hr style='border-radius:5pt'>", "FPDF1201")]
     public void UnsupportedRadiusAndIncompatiblePaintFailBeforeWriting(string html, string error)
         => FailsProtected(html, error);
 

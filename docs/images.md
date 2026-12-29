@@ -234,8 +234,18 @@ a paragraph, `span`, link or list item between words, or fill a table cell.
   it stay, one on each side. `text-align` and `text-indent` place it like text.
 - **Box.** Width, height and their limits, padding, borders and a background
   work as for a block image; the padding, border and background paint with the
-  image, above the block backgrounds. Margins, rounded corners and outlines on
-  an inline image fail `FPDF1201`; use `display:block`.
+  image, above the block backgrounds. `outline` goes around the border box.
+- **Margins.** The line places the image by its margin box: a side margin moves
+  the text beside it, a bottom margin raises the image above the baseline, and
+  `vertical-align` aligns the margin edges. Percentages are of the containing
+  block's width, `auto` is zero, and a line wraps and a table column or flex item
+  sizes itself with the margins counted. Negative margins fail (`FPDF1201`,
+  `FPDF1202`).
+- **Rounded corners.** `border-radius` rounds the border and background and cuts
+  the picture along the inner curve of the border and padding, for `img` and
+  `svg`, inline and block, in table cells and as flex and grid items, with
+  `object-fit` too. `border-radius:50%` makes a round portrait. Together with an
+  `outline` it fails `FPDF1201`, and `box-shadow` and `opacity` on an image do too.
 - **Links.** An image inside `<a href>` gets a link annotation covering its box
   (a URI action, or a named destination for an in-document `#name` link).
 - **Pagination.** A line with a tall image moves to the next page as a unit; a

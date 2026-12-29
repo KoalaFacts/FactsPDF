@@ -39,12 +39,4 @@ public sealed class BlockImageMarginTests
             Is.EqualTo(Pdf($"<div><p style='margin:0 0 30pt'>Before</p>{Image("")}<p style='margin:20pt 0 0'>After</p></div>")));
         Assert.That(Pdf($"<div>{before}{Image("margin:5pt 0")}{after}</div>"), Is.EqualTo(Pdf($"<div>{before}{Image("")}{after}</div>")));
     }
-
-    [Test]
-    public void AnInlineImageStillTakesNoSideMargin()
-    {
-        var html = $"<p>A <img alt='' style='width:20pt;height:20pt;margin-left:5pt' src='{Pixel}'> B</p>";
-        Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html))!.Code, Is.EqualTo("FPDF1201"));
-        Assert.That(Assert.Throws<FactsPdfException>(() => Pdf(html, strict: false))!.Code, Is.EqualTo("FPDF1201"));
-    }
 }

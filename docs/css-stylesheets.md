@@ -1135,8 +1135,8 @@ preview, approve unseen reference pages or grant customer rights.
 
 `border-radius` and the four corner longhands (`border-top-left-radius`, `border-top-right-radius`,
 `border-bottom-right-radius`, `border-bottom-left-radius`, and the logical `border-start-start-radius`
-family) round report panels, paragraphs, headings, tables, `td`, `th`, captions, lists, list items and
-inline boxes. Each radius is any non-negative length (font-relative units and `calc()` included) or a
+family) round report panels, paragraphs, headings, tables, `td`, `th`, captions, lists, list items,
+inline boxes, and `img` and `svg`, whose picture is cut along the inner curve. Each radius is any non-negative length (font-relative units and `calc()` included) or a
 percentage: a horizontal one is of the border box's width, a vertical one of its height. The shorthand
 takes one to four values, and one to four vertical ones after `/`; a longhand takes one or two. As in
 Chrome, `-webkit-border-radius: a b` means `a / b`. Radii that overlap shrink together until they fit the
@@ -3591,7 +3591,7 @@ Still refused with `FPDF1201`: a negative horizontal margin on text (`p`, headin
 
 ## Margins on block images
 
-An `img` or `svg` with `display:block` is placed like a block of its own width. `margin-left` and `margin-right` take lengths, percentages and `auto`: one auto side takes the room the image leaves in its containing block, two share it, so `img{display:block;margin:0 auto}` centres a logo. `margin-top` and `margin-bottom` collapse with the margins beside the image as a panel's do. An inline image still takes no margin (`FPDF1201`), and a block image directly in a flat table cell takes none either: wrap it in a `div`. NUnit: `BlockImageMarginTests.cs`.
+An `img` or `svg` with `display:block` is placed like a block of its own width. `margin-left` and `margin-right` take lengths, percentages and `auto`: one auto side takes the room the image leaves in its containing block, two share it, so `img{display:block;margin:0 auto}` centres a logo. `margin-top` and `margin-bottom` collapse with the margins beside the image as a panel's do. An inline image is placed on its line by its margin box ([inline images](images.md#inline-images-in-line-boxes)). A block image directly in a flat table cell takes no margin: wrap it in a `div`. NUnit: `BlockImageMarginTests.cs`.
 
 In non-strict mode a math function that has the wrong type only after `var()` substitution (`margin-top:calc(-1 * var(--gutter))` with `--gutter:0`, a number where a length is needed) unsets the declaration and is reported as a warning, as a browser treats a value that is invalid at computed-value time.
 

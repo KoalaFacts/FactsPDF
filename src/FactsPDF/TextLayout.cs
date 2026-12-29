@@ -194,7 +194,7 @@ internal static class TextLayout
         // An inline image taller than every line-height is the element to change.
         if (line.Atoms is { } atoms)
             foreach (var atom in atoms)
-                if (atom.Geometry.OuterHeight > tallest) { tallest = atom.Geometry.OuterHeight; offset = atom.SourceOffset; }
+                if (atom.Geometry.MarginHeight > tallest) { tallest = atom.Geometry.MarginHeight; offset = atom.SourceOffset; }
         return offset;
     }
 
@@ -1428,7 +1428,11 @@ internal static class TextLayout
                     ChargeDisplayCommands(painted.CommandCount, image.Node.SourceOffset);
                     if (painted.CommandCount > 0) pages[^1].PaintBoxes.Add(painted);
                     if (image.Width > 0 && image.Height > 0)
-                        pages[^1].Images.Add(new(image.Node.Image, image.ContentX, y + image.ContentTop, image.Width, image.Height, image.Node.Vector, Placement: image.Node.Placement));
+                        pages[^1].Images.Add(new(image.Node.Image, image.ContentX, y + image.ContentTop, image.Width, image.Height, image.Node.Vector, Placement: image.Node.Placement)
+                        {
+                            Radii = ImageLayout.ContentRadii(image.Node.BoxStyle, image.ContentX - image.X, image.ContentTop,
+                                image.Width, image.Height, image.OuterWidth, image.OuterHeight)
+                        });
                 }
                 y += image.OuterHeight;
                 pendingTopPadding = pendingClosedPadding = 0;

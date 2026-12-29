@@ -4,7 +4,43 @@ namespace FactsPDF;
 internal static class ImageLayout
 {
     internal readonly record struct Geometry(double Left, double Top, double Width, double Height,
-        double OuterWidth, double OuterHeight);
+        double OuterWidth, double OuterHeight)
+    {
+        /// <summary>The margins of an inline image, which its line is laid out with; a block image's are its container's.</summary>
+        internal (double Left, double Top, double Right, double Bottom) Margin { get; init; }
+        internal double MarginWidth => OuterWidth + Margin.Left + Margin.Right;
+        internal double MarginHeight => OuterHeight + Margin.Top + Margin.Bottom;
+    }
+
+    /// <summary>The corners of an image's content box: its border-radius less the border and padding around it.</summary>
+    internal static CornerRadii ContentRadii(BoxStyle style, double left, double top, double width, double height,
+        double outerWidth, double outerHeight) =>
+        style.Corners is { } corners
+            ? corners.Resolve(outerWidth, outerHeight).Fit(outerWidth, outerHeight)
+                .Inset(left, top, outerWidth - left - width, outerHeight - top - height)
+            : default;
+
+    /// <summary>The geometry of an inline image with its margins; automatic ones are zero (CSS 2.1 section 10.3.2).</summary>
+    internal static Geometry ResolveInline(ImageNode image, double containingWidth)
+    {
+        var style = image.BoxStyle;
+        double Margin(CssLength length) => Checked(length.Resolve(containingWidth), image.SourceOffset);
+        return Resolve(image, containingWidth) with
+        {
+            Margin = (style.MarginLeftAuto ? 0 : Margin(style.MarginLeft), Margin(style.MarginTop),
+                style.MarginRightAuto ? 0 : Margin(style.MarginRight), Margin(style.MarginBottom))
+        };
+    }
+
+    /// <summary>What <see cref="IntrinsicWidths"/> gives with the margins of an inline image; a percentage margin counts as zero.</summary>
+    internal static (double Min, double Max) InlineIntrinsicWidths(ImageNode image)
+    {
+        var style = image.BoxStyle;
+        var margins = (style.MarginLeftAuto || style.MarginLeft.IsPercent ? 0 : style.MarginLeft.Value)
+            + (style.MarginRightAuto || style.MarginRight.IsPercent ? 0 : style.MarginRight.Value);
+        var (min, max) = IntrinsicWidths(image);
+        return (min + margins, max + margins);
+    }
 
     internal static Geometry Resolve(ImageNode image, double containingWidth)
     {
