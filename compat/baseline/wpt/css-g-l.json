@@ -3825,10 +3825,10 @@
       "outcome": "same"
     },
     "wpt/css/css-grid/alignment/grid-gutters-009.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-grid/alignment/grid-gutters-010.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-grid/alignment/grid-gutters-011.html": {
       "outcome": "same"
