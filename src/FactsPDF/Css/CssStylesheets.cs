@@ -2479,7 +2479,8 @@ internal sealed class CssStylesheets
                 // A row's height is its minimum height (TableLayout); html's heights are the basis of
                 // its children's percentage heights (DocumentRoot.RootBox).
                 && !(declaration.Property == CssProperty.Height && subject == "tr")
-                && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight && subject == "html")
+                // html's width is checked against the page area once that is known (BlockLayout.CheckRootWidth).
+                && !(declaration.Property is CssProperty.Height or CssProperty.MinHeight or CssProperty.MaxHeight or CssProperty.Width && subject == "html")
                 && !(declaration.Property == CssProperty.BoxSizing && BoxSizingNoOpHost(subject))
                 // aspect-ratio and page place nothing on an inline box; they are validated and dropped there.
                 && !(declaration.Property is CssProperty.AspectRatio or CssProperty.Page or CssProperty.ClipPath
