@@ -329,7 +329,6 @@ internal static class HtmlDocumentReader
         var refused = InlineTag(name) && !atomic && (directed || name is "bdi" or "bdo" || style.RightToLeft != parent.RightToLeft)
                 ? "direction on inline text"
             : box.HasItems || box.Flex.IsMultiColumn ? "a flex, grid or multi-column container"
-            : box.Float != BoxFloat.None ? "a float"
             : atomic || box.Flex.InlineTable ? "an inline-block or inline-table"
             : box.AbsolutePosition || box.RelativePosition && (box.InsetLeft is not null || box.InsetRight is not null)
                 ? "a positioned box with a horizontal offset"
@@ -990,8 +989,8 @@ internal static class HtmlDocumentReader
                 paragraph: false, block: block, offset, default, pseudo: pseudo, pseudoName: block ? "div" : "span");
             if (!(generatedStyle.FontSize is > 0 and <= InlineCss.MaxFontSize))
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
-            if (generatedStyle.RightToLeft != style.RightToLeft || generatedStyle.RightToLeft && (block || generatedBox.HasItems) && !clearfix)
-                throw new FactsPdfException("FPDF1201", "A block ::before or ::after box in right-to-left content, or one with a direction of its own, is not supported.", offset);
+            if (generatedStyle.RightToLeft != style.RightToLeft || generatedStyle.RightToLeft && generatedBox.HasItems)
+                throw new FactsPdfException("FPDF1201", "A flex ::before or ::after box in right-to-left content, or a ::before or ::after box with a direction of its own, is not supported.", offset);
             if (clearfix)
             {
                 if (generatedBox.MarginTop.Value != 0 || generatedBox.MarginBottom.Value != 0

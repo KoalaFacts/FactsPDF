@@ -2674,19 +2674,22 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
   brackets follow Chrome's order. `text-align:start` (the initial value) is the right, `end` the left, and `text-indent`
   and the last justified line start at the right. `dir` is a presentational hint below every author declaration.
 - **Blocks and images** stand at the right of a right-to-left block, whose left margin gives way.
+- **Floats** keep the side they name, and the text inside starts at the right. The limits of floats in
+  left-to-right content apply.
+- **`::before` and `::after`** boxes with `display:block`, such as a clearfix, stand like any other block.
 - **Tables** put their first column at the right, with spans, separate and collapsed borders, captions and column
   widths; the table's own direction orders its columns, the one around it places it. The tag tree keeps the source order.
 - **Page area:** with a right-to-left `html`, Chrome rounds the right page margin to whole pixels and lets the area
   grow to the left, up to 1.3px from where a left-to-right page starts.
 - **`:dir()`** matches by the nearest `dir` attribute.
-- **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** flex, grid and multi-column containers, floats, lists,
+- **Refusals (`FPDF1201`, `FPDF1305`) in right-to-left content:** flex, grid and multi-column containers, lists,
   form controls, `details`, `fieldset`, inline SVG, inline-blocks, horizontal offsets of positioned boxes, inline-start
   and inline-end sides, `justify-self`, preserved white space, `text-overflow:ellipsis`, inline boxes with an edge,
   a direction on inline text (`bdi`, `bdo`), and a line, image or table wider than its block. With a right-to-left
   `html` also content wider than the page and `@page` margin boxes; with the direction on `body` those work.
   `dir="auto"` still fails `FPDF1103`.
 
-Evidence: `RightToLeftLayoutTests.cs`; about 60 authored cases rasterised beside Chrome 159 in Arial.
+Evidence: `RightToLeftLayoutTests.cs`; about 85 authored cases rasterised beside Chrome 159 in Arial.
 
 ## Kerning and default ligatures
 
