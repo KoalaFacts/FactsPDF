@@ -68,7 +68,7 @@ public sealed class TablePartDisplayTests
     [TestCase("td{display:block}", "block", "FPDF1201")]
     [TestCase("tfoot{display:none}", "none", "FPDF1201")]
     [TestCase("h3{display:table-cell}", "table-cell", "FPDF1202")]
-    [TestCase(".row{display:table-row}", "table-row", "FPDF1202")]
+    [TestCase("h4.row{display:table-row}", "table-row", "FPDF1202")]
     [TestCase("*{display:table-cell}", "table-cell", "FPDF1202")]
     [TestCase("td,p{display:table-cell}", "table-cell", "FPDF1202")]
     [TestCase("p{display:table-cell}h2{display:table-row}", "table-cell", "FPDF1202")]

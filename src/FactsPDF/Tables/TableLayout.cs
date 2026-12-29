@@ -105,6 +105,8 @@ internal static class TableLayout
     // A table's horizontal margins (CSS 2.1 section 10.3.3 with the table's used width as its width):
     // the fixed ones narrow the room the table lays out in, and an auto margin takes the room the used
     // width leaves, all of it on one side or half on each. Percentages resolve against the containing width.
+    private static double Signed(double value, int offset) => value < 0 ? -Checked(-value, offset) : Checked(value, offset);
+
     internal static (double Left, double Right, double AutoLeftShare) HorizontalMargins(TableNode table, double containingWidth, bool rightToLeft, double? blockShare = null)
     {
         var box = table.BoxStyle;
@@ -112,8 +114,9 @@ internal static class TableLayout
         if (!box.MarginLeftAuto && !box.MarginRightAuto && box.MarginLeft.Value == 0 && box.MarginRight.Value == 0) return (0, 0, share);
         if (box.Flex is { InlineTable: true })
             throw new FactsPdfException("FPDF1201", "Horizontal margins on an inline-table are not supported.", table.SourceOffset);
-        var left = box.MarginLeftAuto ? 0 : Checked(box.MarginLeft.Resolve(containingWidth), table.SourceOffset);
-        var right = box.MarginRightAuto ? 0 : Checked(box.MarginRight.Resolve(containingWidth), table.SourceOffset);
+        // A negative margin (only a display:table box is read with one) widens the room and moves the table out.
+        var left = box.MarginLeftAuto ? 0 : Signed(box.MarginLeft.Resolve(containingWidth), table.SourceOffset);
+        var right = box.MarginRightAuto ? 0 : Signed(box.MarginRight.Resolve(containingWidth), table.SourceOffset);
         if (left + right >= containingWidth && (left != 0 || right != 0))
             throw Geometry("Table horizontal margins leave the table no width.", table.SourceOffset);
         // An over-constrained right auto margin alone leaves the table at the left, as without it.

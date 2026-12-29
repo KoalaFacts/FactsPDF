@@ -54,6 +54,29 @@ Tables nest at most three levels deep (a table, one in its cell and one in that 
 
 Chrome repeats a `thead` and a `tfoot` on every page of a table that continues; a `tfoot` is laid out once, after the body rows (an existing difference), so a table with a header or body rows and a `tfoot` matches Chrome page for page only when it fits one page; a table of only a `tfoot` matches, as Chrome repeats nothing there.
 
+## Tables made with `display`
+
+`display: table`, `table-row` and `table-cell` on a report panel (`div`, `section`, `article`, `header`, `footer`,
+`main`, `nav`, `aside`, `hgroup`, `search`, `blockquote`, `figure`, `figcaption`, `address`) make a table that is laid
+out like a `table` element's (`CssTable.cs`, `CssTableTests.cs`). As in CSS 2.1 section 17.2.1, children of the table
+box that are not rows share one anonymous row, and what is not a cell goes into an anonymous cell, so a
+`display: table` box with ordinary content is one cell: a box as wide as its content (or its `width`) that contains its
+floats. The rules of the user-agent sheet for `table`, `td` and `th` do not apply: there is no cell padding and no
+border spacing unless the author sets them, and `width` is that of the content box unless `box-sizing: border-box`
+says otherwise.
+
+- A cell takes a width, a height, padding, borders, a background and `vertical-align: top`, `middle` or `bottom`.
+  Cells that share a row are aligned on their baselines by default, which is not implemented: each needs one of the
+  three values, or the row fails `FPDF1201`. Margins do nothing on a cell, `min-height` and `max-height` size no
+  cell (as in Chrome), and `position: relative` without offsets changes nothing.
+- A row takes a background and a height. Rows shorter than the widest one are filled with empty cells.
+- The table box takes a width, a height, margins (negative side margins widen it, as Bootstrap 3's `.row` does),
+  padding, borders, a background, `border-spacing`, `border-collapse` and `table-layout`.
+- Not supported (`FPDF1201` unless noted): a row or cell outside a `display: table` box (a browser wraps it in
+  anonymous table boxes), these values on any other element (`FPDF1202`), a float, offsets, `overflow` or columns on
+  the three boxes, width limits on a cell, such a table as an inline box or directly in a `td`, text beside cells in a row with more than one cell, and a `position: absolute` box inside
+  (`FPDF1202`).
+
 ## Table width constraints
 
 `min-width` and `max-width` on a `table` limit its used width as Chrome does: the width the table would have (its `width`, or with `width:auto` its max-content width capped at the container) is limited by `max-width` and then raised by `min-width`, so `min-width` wins over `max-width` and over `width`. The columns' content minimums still floor it (a `max-width` below them leaves the table as narrow as its content allows). Like `width`, the limits describe the content box (the border box with `box-sizing:border-box`, and always including the outer half borders of a collapsed table), and percentages use the container's width. The extra width is shared as in [automatic layout](#automatic-column-widths). A table whose columns all have explicit widths grows past their sum by sharing the extra in proportion to the widths (the explicit columns become constrained columns); a `max-width` below the sum of those widths shrinks them toward their content minimums, as Chrome does, and a `min-width` wider than the container fails `FPDF1302` like any wide table. `min-width` and `max-width` on cells, rows, row groups and columns still fail `FPDF1201`. Chrome agrees within 0.02pt on the `g1`–`g7` fixtures of `tests/fixtures/tables-auto/`. Pinned by `TableMinMaxWidthTests`.
