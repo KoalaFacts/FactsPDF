@@ -457,6 +457,11 @@ internal static class CssSpecValidity
     private const string Margin = "<length-percentage> | auto";
     private const string Padding = "<length-percentage [0,]>";
     private const string Inset = "<length-percentage> | auto";
+    private const string Position = "[left | center | right | top | bottom | <length-percentage>]"
+        + " | [left | center | right | <length-percentage>] [top | center | bottom | <length-percentage>]"
+        + " | [center | [left | right] <length-percentage>?] && [center | [top | bottom] <length-percentage>?]";
+    private const string BackgroundSize = "cover | contain | [<length-percentage [0,]> | auto]{1,2}";
+    private const string BackgroundRepeat = "repeat-x | repeat-y | [repeat | space | round | no-repeat]{1,2}";
     private const string Breaks = "auto | avoid | always | all | avoid-page | page | left | right | recto | verso | avoid-column | column | avoid-region | region";
     private const string BlendModes = "normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn | hard-light"
         + " | soft-light | difference | exclusion | hue | saturation | color | luminosity | plus-darker | plus-lighter";
@@ -630,11 +635,15 @@ internal static class CssSpecValidity
         ["counter-increment"] = "none | [<custom-ident> <integer>?]+",
         ["counter-set"] = "none | [<custom-ident> <integer>?]+",
         ["object-fit"] = "fill | contain | cover | none | scale-down",
-        ["object-position"] = "[left | center | right | top | bottom | <length-percentage>] | [left | center | right | <length-percentage>] [top | center | bottom | <length-percentage>] | [center | [left | right] <length-percentage>?] && [center | [top | bottom] <length-percentage>?]",
+        ["object-position"] = Position,
         ["background-clip"] = "[border-box | padding-box | content-box | [text || border-area] | -webkit-text]#",
-        ["background-repeat"] = "[repeat-x | repeat-y | [repeat | space | round | no-repeat]{1,2}]#",
-        ["background-size"] = "[cover | contain | [<length-percentage [0,]> | auto]{1,2}]#",
-        ["background-position"] = "[[left | center | right | top | bottom | <length-percentage>] | [left | center | right | <length-percentage>] [top | center | bottom | <length-percentage>] | [center | [left | right] <length-percentage>?] && [center | [top | bottom] <length-percentage>?]]#",
+        ["background-repeat"] = $"[{BackgroundRepeat}]#",
+        ["background-size"] = $"[{BackgroundSize}]#",
+        ["background-position"] = $"[{Position}]#",
+        // Any function may be an image; a colour belongs to the last layer only, which is not checked.
+        ["background-image"] = "[none | <url>]#",
+        ["background"] = $"[[none | <url>] || [[{Position}] [/ [{BackgroundSize}]]?] || [{BackgroundRepeat}] || [scroll | fixed | local]"
+            + " || [border-box | padding-box | content-box] || [border-box | padding-box | content-box | text | -webkit-text | border-area] || <color>]#",
         ["top"] = Inset, ["right"] = Inset, ["bottom"] = Inset, ["left"] = Inset,
         ["inset-block-start"] = Inset, ["inset-block-end"] = Inset, ["inset-inline-start"] = Inset, ["inset-inline-end"] = Inset,
         ["inset"] = $"[{Inset}]{{1,4}}", ["inset-block"] = $"[{Inset}]{{1,2}}", ["inset-inline"] = $"[{Inset}]{{1,2}}",

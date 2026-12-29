@@ -297,7 +297,7 @@ internal static class CssSyntaxAdapter
                 if (name is "background-image" or "background-size" or "background-position" or "background-repeat"
                     || name == "background" && CssBackgrounds.IsLayer(node))
                 {
-                    if (name is not ("background" or "background-image")) ValidateBackgroundLayer(node, name);
+                    ValidateBackgroundLayer(node, name);
                     var layerOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
                     foreach (var part in CssBackgrounds.Compile(name, node))
                     {
