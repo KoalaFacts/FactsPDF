@@ -1251,8 +1251,8 @@
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select-listbox/customizable-select-listbox-appearance-grid.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "appearance supports only a single keyword: it does not change the PDF page, so the declaration is validated and dropped."
+      "code": "FPDF1201",
+      "message": "display on img and svg supports block, inline, inline-block and none."
     },
     "wpt/html/semantics/forms/the-select-element/customizable-select-listbox/customizable-select-listbox-appearance.html": {
       "outcome": "refused",

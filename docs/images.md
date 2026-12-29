@@ -133,7 +133,7 @@ element has the id, or it is not a `clipPath`, nothing is clipped: the logo
 above renders whole, as it does in Chrome.
 
 **What fails.** Every other element (`text`, `use`, `image`, gradients,
-patterns, `mask`, `filter`, `marker`, `symbol`, a nested `svg`, a `style`
+patterns, `mask`, `marker`, `symbol`, a nested `svg`, a `style`
 inside an svg) fails `FPDF1102`. `FPDF1103`: `opacity` over overlapping
 paints or over a shape that both fills and strokes (see Transparency),
 malformed opacity values, `stroke-dasharray`, `url()` paint, percentage or relative-unit (`em`, `ex`, viewport) lengths inside the svg,
@@ -184,6 +184,14 @@ size and no `viewBox` stretches to the box CSS gives it. `object-fit` and
 id selectors without combinators, and the properties inline SVG reads as
 attributes. Text, font and editor properties are ignored because no text is
 drawn. Page CSS never reaches the image, and `currentColor` is black.
+
+**Drop shadows.** `filter="url(#id)"` draws one drop shadow, here and in inline SVG: a lone `feDropShadow`,
+or the chain Figma and similar programs export (`feFlood`, `feColorMatrix`, `feOffset`, `feGaussianBlur`,
+an optional `feComposite`, `feColorMatrix`, two `feBlend`). The filtered element holds opaque fills without
+a stroke, clip or opacity, all inside the filter region, and is not rotated, skewed or stretched itself. The
+shadow is blurred like [box-shadow](feature-notes.md#paint-effects-opacity-transforms-and-box-shadows) and
+cut at the region as in Chrome; the shapes stay vectors. A colour with channels other than 0 and 1 needs
+`color-interpolation-filters="sRGB"`. Any other filter an element uses fails `FPDF1103`.
 
 **What fails.** Malformed XML, another root element or an entity reference fails
 `FPDF1601`; other selectors, at-rules, custom properties and properties that

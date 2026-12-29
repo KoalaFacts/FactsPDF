@@ -14,6 +14,13 @@ internal static class HtmlDocumentReader
     // anonymous paragraph that was open before it and continues after it.
     // Outer: set on an atomic inline box (inline-block, inline-flex, inline-grid), whose Box is placed in the
     // paragraph around it as an InlineBlockRun: the state of that paragraph, restored when the box closes.
+    // The anonymous box around a run of floats: FlexLayout places its children as floats.
+    private static readonly BoxStyle FloatRowBox = BoxStyle.Initial with
+    {
+        Flex = FlexStyle.Initial with { Display = BoxDisplay.Flex, Wrap = FlexWrapMode.Wrap, AlignItems = FlexAlign.FlexStart },
+        Floats = FloatRole.Row
+    };
+
     private readonly record struct Frame(string Name, TextStyle Style, BoxStyle BoxStyle, BlockNode? Box,
         int SourceOffset = -1, int ChildStart = 0, bool AlignStart = true, bool FlexItem = false, object? After = null,
         string? Source = null, InlineBox? Inline = null, bool Suppressed = false, bool Detached = false,
@@ -448,6 +455,8 @@ internal static class HtmlDocumentReader
         // Open display:none frames without a box (see Frame.Suppressed): while any is open, no text, image
         // or inline box edge is added.
         var suppressed = 0;
+        // Whether any box floats: only then are the children of a closing box searched for runs of floats.
+        var floats = false;
         // The last anonymous flat cell paragraph flushed into a cell, which a removed block box after it
         // resumes (text around a display:none block joins as if the block were absent).
         TableCellText? lastCellText = null;
@@ -477,7 +486,6 @@ internal static class HtmlDocumentReader
         // after them picks its image among them (ImageSource).
         List<(int Picture, HtmlToken Source)>? pictureSources = null;
         // Images written inline as data: URLs, decoded on first use.
-        DataUriImages? dataImages = null;
         SvgImages? svgImages = null;
         SvgDocument? svg = null;
         var controlGlyphs = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
@@ -617,6 +625,86 @@ internal static class HtmlDocumentReader
             currentPadding = null;
             anonymous = false;
         }
+        // Replaces every run of floated boxes among the children from start on with one anonymous row
+        // (FloatRole.Row), which FlexLayout lays out as floats. Nothing may flow beside a float: the
+        // box after a run clears it, or the run ends its parent and the parent contains its floats.
+        void GatherFloats(int start, Frame? parent)
+        {
+            static bool Floated(BlockChild child) => child is BlockNode { BoxStyle.Float: not BoxFloat.None };
+            // A box that holds nothing but the blank tables of a clearfix (or nothing at all): what those
+            // tables clear together, or null when the box has other content.
+            static BoxClear? ShellClear(BlockNode node)
+            {
+                var clear = BoxClear.None;
+                foreach (var child in node.Children)
+                {
+                    if (child is not BlockNode { BoxStyle: { Floats: FloatRole.Barrier } barrier }) return null;
+                    clear = barrier.Clear == BoxClear.None ? clear : clear == BoxClear.None || clear == barrier.Clear ? barrier.Clear : BoxClear.Both;
+                }
+                return clear;
+            }
+            for (var i = start; i < children.Count; i++)
+            {
+                if (!Floated(children[i])) continue;
+                var first = (BlockNode)children[i];
+                if (i > start && children[i - 1] is Paragraph)
+                    throw new FactsPdfException("FPDF1201",
+                        "A float after text or inline content of the same box stands beside that line, which is not supported.", first.SourceOffset);
+                var end = i + 1;
+                bool left = first.BoxStyle.Float == BoxFloat.Left, right = !left;
+                for (; end < children.Count && Floated(children[end]); end++)
+                {
+                    if (((BlockNode)children[end]).BoxStyle.Float == BoxFloat.Left) left = true;
+                    else right = true;
+                }
+                if (end == children.Count)
+                {
+                    // Chrome's html and a box that starts a block formatting context are as tall as their floats.
+                    var contained = parent is not { } holder || holder.Name == "body" && !holder.BoxStyle.HasLayoutPaint
+                        || holder.BoxStyle.Float != BoxFloat.None || holder.Outer is not null
+                        || holder.BoxStyle.OverflowX is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
+                        || holder.BoxStyle.OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
+                        || stack.Count > 1 && stack[^2].Box is { BoxStyle.HasItems: true };
+                    if (!contained)
+                        throw new FactsPdfException("FPDF1201",
+                            "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item).", first.SourceOffset);
+                }
+                else
+                {
+                    bool Covers(BoxClear value) => value == BoxClear.Both || value == BoxClear.Left && !right || value == BoxClear.Right && !left;
+                    var (clear, plainTop) = children[end] switch
+                    {
+                        // The blank table of a clearfix has no margins and nothing collapses through it.
+                        BlockNode { BoxStyle: { Floats: FloatRole.Barrier } barrier } => (barrier.Clear, true),
+                        BlockNode { Children: [Paragraph only] } heading when ParagraphTag(heading.Name)
+                            => (heading.BoxStyle.Clear, only.Style.MarginBefore == 0 && only.Style.PercentMarginBefore is null),
+                        // An empty box with a clearfix of its own (<div class="clearfix">) does not clear, but
+                        // its ::after table does: the box starts beside the floats and ends below them, so
+                        // what follows stands as after a clearing box. Only paint of its own would show that
+                        // it starts higher.
+                        BlockNode { BoxStyle: var shell } node when !Covers(shell.Clear) && ShellClear(node) is { } inner && Covers(inner)
+                            => (inner, shell.MarginTop.Value == 0 && shell.PaddingTop.Value == 0 && !shell.HasPaint
+                                && shell.Height is null && shell.MinHeight is null && !shell.HasItems),
+                        BlockNode { BoxStyle: var next } node => (next.Clear, next.MarginTop.Value == 0
+                            && (ShellClear(node) is not null || next.PaddingTop.Value != 0 || next.BorderTop.EffectiveWidth > 0 || next.HasItems)),
+                        TableNode nextTable => (nextTable.LayoutBox.Clear, nextTable.LayoutBox.MarginTop.Value == 0),
+                        _ => (BoxClear.None, false)
+                    };
+                    if (!Covers(clear))
+                        throw new FactsPdfException("FPDF1201",
+                            "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent).", first.SourceOffset);
+                    // With clearance the top margin (the box's own, or a first child's that collapses
+                    // through its top) shares the room of the floats, which is not laid out.
+                    if (!plainTop)
+                        throw new FactsPdfException("FPDF1201",
+                            "A box that clears floats is supported with no top margin of its own and none collapsing through its top (an empty box, or one with top padding or a top border).", first.SourceOffset);
+                }
+                var row = new BlockNode("div", parent?.Style ?? first.Style, FloatRowBox, first.SourceOffset);
+                for (var k = i; k < end; k++) row.Add(children[k]);
+                children.RemoveRange(i, end - i);
+                children.Insert(i, row);
+            }
+        }
         void Pop()
         {
             var closing = stack[^1];
@@ -660,6 +748,7 @@ internal static class HtmlDocumentReader
             }
             else
             {
+                if (floats && closing.Box is not null) GatherFloats(closing.ChildStart, closing);
                 closing.Box?.TakeChildren(children, closing.ChildStart);
                 // The outermost block (a list, panel, heading ...) of a cell becomes one content of the cell instead of a child of
                 // the block that holds the table. An atomic inline box is in its paragraph instead.
@@ -749,12 +838,21 @@ internal static class HtmlDocumentReader
             // nor does a text field, but a checkbox or radio button does.
             if (name == "img" || ReplacedTag(name) || name == "input"
                 && path[^1].Attributes?.GetValueOrDefault("type")?.ToLowerInvariant() is not ("checkbox" or "radio")) return null;
+            // Nor does an element that display:none removes, itself or through an ancestor.
+            if (!options.Strict && (box.DisplayNone || suppressed > 0 || InHiddenSubtree())) return null;
             var (display, content) = sheets.PseudoKeys(path, pseudo);
             if (content is null || content[0] is not ('"' or CounterContent.Marker) || display == "none") return null;
-            var block = box.HasItems || display is "block" or "flex";
-            if (display is not (null or "block" or "flex" or "inline"))
+            // A clearfix: a blank display:table box, which has no height and only keeps the margins on
+            // its two sides apart (and, with clear, stands below the floats before it).
+            var clearfix = display == "table";
+            if (clearfix && (box.HasItems || !Container(name) || ListTag(name) || name == "html" || table is not null
+                    || content[0] != '"' || !content.AsSpan(1).IsWhiteSpace() || content.Length > 1 && style.PreserveSpaces))
                 throw new FactsPdfException("FPDF1201",
-                    "::before and ::after support only display inline, block, flex or none.", offset);
+                    "display:table on ::before or ::after is supported only as the blank box of a clearfix (content \"\" or spaces) in a report panel outside tables, lists and flex or grid containers.", offset);
+            var block = box.HasItems || display is "block" or "flex" || clearfix;
+            if (display is not (null or "block" or "flex" or "inline" or "table"))
+                throw new FactsPdfException("FPDF1201",
+                    "::before and ::after support only display inline, block, flex or none, and table for a clearfix.", offset);
             if (!(Container(name) || ParagraphTag(name) || InlineTag(name) || name is "td" or "th")
                 || name is "html" or "q" || ListTag(name))
                 throw new FactsPdfException("FPDF1201",
@@ -767,6 +865,16 @@ internal static class HtmlDocumentReader
                 paragraph: false, block: block, offset, default, pseudo: pseudo, pseudoName: block ? "div" : "span");
             if (!(generatedStyle.FontSize is > 0 and <= InlineCss.MaxFontSize))
                 throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", offset);
+            if (clearfix)
+            {
+                if (generatedBox.MarginTop.Value != 0 || generatedBox.MarginBottom.Value != 0
+                    || generatedBox.PaddingTop.Value != 0 || generatedBox.PaddingBottom.Value != 0
+                    || generatedBox.Height is not null || generatedBox.MinHeight is not null || generatedBox.HasPaint
+                    || generatedBox.Float != BoxFloat.None || generatedBox.HasItems)
+                    throw new FactsPdfException("FPDF1201",
+                        "The display:table box of a clearfix supports no margins, padding, borders, background, height or float.", offset);
+                return new PendingPseudo(true, "\"", generatedStyle, generatedBox with { Floats = FloatRole.Barrier }, offset, path[^1].Attributes);
+            }
             return new PendingPseudo(block, content, generatedStyle, generatedBox, offset, path[^1].Attributes);
         }
         // The ::marker of the open element (the last entry of path): its text style, the item's with the
@@ -1081,7 +1189,14 @@ internal static class HtmlDocumentReader
                 // Inside inline elements the block splits them (CSS 2.1 section 9.2.1.1).
                 SplitInlines(offset);
                 Flush();
-                if (FlatCell() && table!.Cell is { } cell) cell.Contents.Add(new TableCellImage(node));
+                if (FlatCell() && table!.Cell is { } cell)
+                {
+                    var box = node.BoxStyle;
+                    if (box.MarginTop.Value != 0 || box.MarginRight.Value != 0 || box.MarginBottom.Value != 0 || box.MarginLeft.Value != 0
+                        || box.MarginLeftAuto || box.MarginRightAuto)
+                        throw new FactsPdfException("FPDF1201", $"Margins on a block {name} directly in a table cell are not supported; wrap it in a div.", offset);
+                    cell.Contents.Add(new TableCellImage(node));
+                }
                 else children.Add(node);
                 return;
             }
@@ -1269,6 +1384,7 @@ internal static class HtmlDocumentReader
         {
             var token = tokens[t];
             cancellation.ThrowIfCancellationRequested();
+            if (token.Kind == HtmlTokenKind.Start) sheets.InHiddenSubtree = !options.Strict && (suppressed > 0 || InHiddenSubtree());
             if (fosterTag is not null)
             {
                 if (token.Kind == HtmlTokenKind.Text)
@@ -1339,7 +1455,11 @@ internal static class HtmlDocumentReader
             // The element as selectors see it, when the display was read ahead: built once for both reads.
             CssElement? preRead = null;
             var blockified = false;
-            if (token.Kind == HtmlTokenKind.Start && !token.SelfClosing && (IsCustomElement(name)
+            // A span that is a child of a flex or grid container is blockified: it is laid out as the
+            // block item it becomes, with its width, padding, borders and margins.
+            var spanItem = name == "span" && token.Kind == HtmlTokenKind.Start && suppressed == 0
+                && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
+            if (token.Kind == HtmlTokenKind.Start && !token.SelfClosing && (IsCustomElement(name) || spanItem
                 || (InlineDisplayHost(name) || PanelDisplayHost(name))
                     && (sheets.HasDisplayRules || CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))))
             {
@@ -1354,7 +1474,8 @@ internal static class HtmlDocumentReader
                     continue;
                 }
                 var itemParent = (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
-                if (authorDisplay is "block" or "flex" or "grid" && !PanelDisplayHost(name))
+                if (spanItem && authorDisplay is null or "inline") name = "div";
+                else if (authorDisplay is "block" or "flex" or "grid" && !PanelDisplayHost(name))
                 {
                     name = "div";
                     displayRead = true;
@@ -1798,8 +1919,9 @@ internal static class HtmlDocumentReader
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
                     pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : name == "hr" && noshade ? "hr-noshade" : null,
                     inlineLevel: atomic || blockified, spacingHint: spacingHint, extraHints: extraHints);
-            // The display read ahead must be the one the cascade computes.
-            if (displayRead && !(atomic || blockified
+            // The display read ahead must be the one the cascade computes, unless display:none on an
+            // ancestor removes the element, where no box is made of either.
+            if (displayRead && !sheets.InHiddenSubtree && !(atomic || blockified
                     ? sheets.LastDisplay is "inline-block" or "inline-flex" or "inline-grid"
                     : sheets.LastDisplay is "block" or "flex" or "grid"))
                 throw new FactsPdfException("FPDF1201",
@@ -2064,8 +2186,9 @@ internal static class HtmlDocumentReader
                 else if (name == "select") selectOptions = ReadSelectOptions(ref t);
                 // The children of a meter or progress are fallback content Chrome does not render.
                 else if (name is "meter" or "progress") t = EndOfElement(tokens, t, name, null);
-                // A display:none control (or one in a hidden inline element) has no box to build.
-                if (boxStyle.DisplayNone || suppressed > 0) { path.RemoveAt(path.Count - 1); continue; }
+                // A display:none control (or one in a hidden inline element, or in non-strict mode inside any
+                // display:none element) has no box to build.
+                if (boxStyle.DisplayNone || suppressed > 0 || sheets.InHiddenSubtree) { path.RemoveAt(path.Count - 1); continue; }
                 svg ??= new SvgDocument(options.MaxDisplayCommands, cancellation);
                 forms ??= new FormContext(path, sheets);
                 FormControls.PlaceholderLook? placeholderLook = null;
@@ -2096,7 +2219,7 @@ internal static class HtmlDocumentReader
                 if (ImageSource(token, sources) is not { } resourceName)
                     throw new FactsPdfException("FPDF1103", "img requires an explicit resource name in src or srcset; paths and URLs are unsupported.", token.Offset);
                 PdfImage? image;
-                if (DataUriImages.IsDataUri(resourceName)) image = (dataImages ??= new(options, cancellation)).Load(resourceName, token.Offset);
+                if (DataUriImages.IsDataUri(resourceName)) image = sheets.DataImages.Load(resourceName, token.Offset);
                 else if (!ImageResources.ValidName(resourceName))
                     throw new FactsPdfException("FPDF1103", "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported.", token.Offset);
                 else if (!options.Images.TryGetValue(resourceName, out image))
@@ -2147,6 +2270,18 @@ internal static class HtmlDocumentReader
             if (suppressed > 0) boxed = false;
             // A hidden atomic inline box is removed like a hidden block (see Pop).
             if (atomic && (boxStyle.DisplayNone || !boxed)) atomic = false;
+            // float does nothing on a flex or grid item. Any other float is a block box that Pop gathers,
+            // with the floats beside it, into one row (GatherFloats).
+            if (boxStyle.Float != BoxFloat.None && !boxStyle.DisplayNone && suppressed == 0 && !sheets.InHiddenSubtree)
+            {
+                if (stack[^1].Box is { BoxStyle.HasItems: true })
+                    paintedBodyBox = boxStyle = paintedBodyBox with { Float = BoxFloat.None };
+                // The cascade has refused a float on any other kind of element.
+                else if (!boxed || atomic || table?.Cell is not null && cellBlocks == 0)
+                    throw new FactsPdfException("FPDF1201",
+                        "A float is supported among block boxes, not as an inline-block or directly in a table cell.", token.Offset);
+                else floats = true;
+            }
             // A display:none element without a box (inline text, a flat cell paragraph) is suppressed: it
             // adds nothing and does not end the paragraph around it.
             var frameSuppressed = !boxed && (boxStyle.DisplayNone || suppressed > 0);
@@ -2267,6 +2402,7 @@ internal static class HtmlDocumentReader
         if (stack.Count > 1) throw new FactsPdfException("FPDF1101", $"Unclosed element '{stack[^1].Name}'.", html.Length);
         Flush();
         svg?.Resolve(tokens);
+        if (floats) GatherFloats(0, null);
         result.Children.TakeChildren(children, 0);
         if (options.Tagged)
         {

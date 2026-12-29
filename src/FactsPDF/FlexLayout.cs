@@ -102,6 +102,11 @@ internal static partial class FlexLayout
             item.DomIndex = i;
             items.Add(item);
         }
+        if (container.BoxStyle.Floats == FloatRole.Row)
+        {
+            unitGap = 0;
+            return MeasureFloats(line, items, options, resolved, budget, cancellation);
+        }
         // order: a stable sort, so equal orders keep document order.
         var moved = false;
         for (var i = 1; i < items.Count && !moved; i++)

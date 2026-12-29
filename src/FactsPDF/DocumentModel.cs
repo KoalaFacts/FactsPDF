@@ -560,12 +560,12 @@ internal sealed record PaintedBox(double X, double Top, double Width, double Hei
     {
         if (style.HasRoundedCorners)
             return width > 0 && height > 0
-                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.Effects.Shadows?.Length ?? 0) + (int)style.ControlMark
+                ? (style.BackgroundColor.HasValue ? 1 : 0) + PdfGradients.Count(style) + (style.BackgroundImage is null ? 0 : 1) + (style.Effects.Shadows?.Length ?? 0) + (int)style.ControlMark
                   + BorderBands.CountRoundedCommands(width, height, style, isFirstFragment, isLastFragment, omitLeftEdge, omitRightEdge)
                 : 0;
         // Each box-shadow layer is one filled path (see PdfPaintSerializer.Shadows).
         var outline = BorderBands.OutlineCommandCount(style, width, height, isFirstFragment, isLastFragment)
-            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) + (int)style.ControlMark : 0);
+            + (width > 0 && height > 0 ? (style.Effects.Shadows?.Length ?? 0) + PdfGradients.Count(style) + (style.BackgroundImage is null ? 0 : 1) + (int)style.ControlMark : 0);
         // A box with a double, groove, ridge, inset, outset or dashed side, or sides of different colours,
         // paints every side as a mitred polygon.
         if (BorderBands.Applies(style))
@@ -747,8 +747,8 @@ internal sealed record BoxStyle
     private sealed record Rare(BackgroundClip Clip, ObjectPlacement Placement, bool FixedTable, CounterOps Counters,
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
-        bool ColumnBreak = false, LinearGradient? Gradient = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
-        bool QuirkContainer = false)
+        bool ColumnBreak = false, LinearGradient? Gradient = null, BackgroundImage? Image = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
+        bool QuirkContainer = false, BoxFloat Float = BoxFloat.None, BoxClear Clear = BoxClear.None, FloatRole Floats = FloatRole.None)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -778,12 +778,21 @@ internal sealed record BoxStyle
     public PaintEffects Effects { get => (rare ?? Rare.Default).Effects; set => rare = (rare ?? Rare.Default) with { Effects = value }; }
     // The background-image: a linear gradient over the background colour, or null; not inherited.
     public LinearGradient? Gradient { get => (rare ?? Rare.Default).Gradient; set { if (value != Gradient) rare = (rare ?? Rare.Default) with { Gradient = value }; } }
+    // The background-image of a url(), placed and repeated over the background colour, or null; not inherited.
+    public BackgroundImage? BackgroundImage { get => (rare ?? Rare.Default).Image; set { if (value != BackgroundImage) rare = (rare ?? Rare.Default) with { Image = value }; } }
+    internal bool HasBackgroundImage => rare is { } own && (own.Gradient is not null || own.Image is not null);
     // What Chrome draws on a styled select or textarea besides its CSS boxes (StyledControls); no property sets it.
     public ControlMark ControlMark { get => (rare ?? Rare.Default).Mark; set { if (value != ControlMark) rare = (rare ?? Rare.Default) with { Mark = value }; } }
     private Rare? rare;
     public BackgroundClip BackgroundClip { get => (rare ?? Rare.Default).Clip; set => rare = (rare ?? Rare.Default) with { Clip = value }; }
     // object-fit and object-position of an img; not inherited.
     public ObjectPlacement ObjectPlacement { get => (rare ?? Rare.Default).Placement; set => rare = (rare ?? Rare.Default) with { Placement = value }; }
+    // float and clear; neither is inherited. A float is laid out in a row of floats (FloatRole.Row).
+    public BoxFloat Float { get => (rare ?? Rare.Default).Float; set { if (value != Float) rare = (rare ?? Rare.Default) with { Float = value }; } }
+    public BoxClear Clear { get => (rare ?? Rare.Default).Clear; set { if (value != Clear) rare = (rare ?? Rare.Default) with { Clear = value }; } }
+    // What the reader made of this box for float layout: the anonymous row that holds a run of
+    // floats, or the empty table box of a clearfix, which only keeps margins apart.
+    public FloatRole Floats { get => (rare ?? Rare.Default).Floats; set { if (value != Floats) rare = (rare ?? Rare.Default) with { Floats = value }; } }
     // table-layout:fixed on a table: columns come from the table width, the col widths and the first row.
     public bool FixedTableLayout { get => (rare ?? Rare.Default).FixedTable; set => rare = (rare ?? Rare.Default) with { FixedTable = value }; }
     // display:table-row-group on a tfoot: its rows are laid out once instead of repeating per page fragment.
@@ -827,7 +836,7 @@ internal sealed record BoxStyle
     public bool IsGridContainer => Flex.Display == BoxDisplay.Grid;
     // A flex or grid container: its children (inline ones and text runs too) are items.
     public bool HasItems => Flex.Display != BoxDisplay.Block;
-    public bool HasLayoutPaint => BackgroundColor.HasValue || Gradient is not null ||
+    public bool HasLayoutPaint => BackgroundColor.HasValue || HasBackgroundImage ||
         BorderTop.EffectiveWidth > 0 || BorderRight.EffectiveWidth > 0 ||
         BorderBottom.EffectiveWidth > 0 || BorderLeft.EffectiveWidth > 0;
     // A box shadow is ink like an outline: it never anchors layout.
@@ -841,6 +850,11 @@ internal sealed record BoxOffsets(bool Relative, CssLength? Top, CssLength? Righ
 }
 
 internal enum BoxDisplay { Block, Flex, Grid }
+internal enum BoxFloat : byte { None, Left, Right }
+internal enum BoxClear : byte { None, Left, Right, Both }
+// Row: the anonymous box around a run of floated siblings, laid out by FlexLayout as floats.
+// Barrier: an empty box that is not collapsed through (the blank display:table box of a clearfix).
+internal enum FloatRole : byte { None, Row, Barrier }
 // Main-axis distribution of a flex line or of grid columns. Normal (also stretch) packs flex items
 // at the main start and stretches auto grid tracks. Start and End are the writing-mode start and end
 // (the left or top edge, whatever the flex direction), FlexStart and FlexEnd the main start and end

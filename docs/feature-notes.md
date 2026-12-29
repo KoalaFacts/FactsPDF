@@ -464,8 +464,9 @@ transparency group, so its text and background fade together; a rotated stamp or
 prints them) is one `cm` about its origin; a card shadow (`box-shadow:2pt 2pt #ccc`, `inset`,
 spread, several layers) is painted exactly, and the soft shadow of a card or invoice box
 (`box-shadow:0 0 10px rgba(0,0,0,.15)`) is blurred with the kernel Chrome's own PDF uses,
-along rounded corners too. Like Chrome, a translucent or transformed box
-is a stacking context that paints after the content around it. Blurred inset shadows, effects on inline
+along rounded corners too, and so is the inner shadow of a field or well
+(`box-shadow:inset 0 1px 1px rgba(0,0,0,.075)`). Like Chrome, a translucent or transformed box
+is a stacking context that paints after the content around it. Inset shadows blurred by more than 60pt, effects on inline
 text, list items and table parts, effects inside flex or grid items, perspective projections and
 transformed boxes that span pages or leave the page area fail explicitly. An animation that fades
 in (`@keyframes fade{from{opacity:0}}`) now prints its time-zero state, as Chrome does
@@ -515,8 +516,15 @@ it clears an earlier fill exactly like `background: transparent`.
 `background: linear-gradient(135deg, #1e3a8a, #3b82f6)` and `background-image` paint one linear gradient
 on panels, paragraphs, lists, tables, cells and inline boxes, as a vector shading with Chrome's
 gradient line, stop rules and premultiplied fades to `transparent`. Radial, conic and repeating
-gradients, `url()` images, several layers and gradients that do not fill their box still fail. See
+gradients, several layers and gradients that do not fill their box still fail. See
 [the contract](css-stylesheets.md#linear-gradient-backgrounds) (`LinearGradientTests.cs`).
+
+### Background images
+
+`background: url(logo.png) no-repeat right top / 120px` paints a supplied PNG or JPEG image, or a `data:`
+URL, with every `background-size`, `background-position` and `background-repeat` value placed as Chrome
+places it. SVG backgrounds and boxes that continue on another page still fail. See
+[the contract](css-stylesheets.md#background-images) (`BackgroundImageTests.cs`).
 
 
 ### Report-panel outline paint (source-only)

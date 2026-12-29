@@ -424,7 +424,7 @@ A part before or after the block that holds nothing makes a line box only when i
 (a left or right margin, border or padding), as in Chrome; otherwise it adds no line, and the
 block's vertical margins collapse through it with the margins around the inline element.
 
-Still failing: a block inside a paragraph, heading or `pre` (`FPDF1101`), inside an inline child of a
+Still failing: a block inside a paragraph, heading or `pre` (`FPDF1101`), inside an inline child other than a `span` of a
 flex or grid container (`FPDF1101`) and inside a relatively positioned inline element (`FPDF1201`).
 Link annotations cover the linked text runs; Chrome also adds the block's border box.
 
@@ -1554,6 +1554,14 @@ offsets against that control, unique references, equal line baselines,
 pagination and preserved output across failed-then-successful conversion.
 Source SHA of the implementation remains distinct from published binaries.
 
+## Aligned lines wider than their box
+
+`text-align: right`, `center` and `end` move a line only within the room its box has (CSS Text 3
+section 6.1). A line that is wider than the box, such as a word that cannot break in a narrow table
+cell or flex column, starts at the start edge and overflows the end edge, as it does with
+`text-align: left`; it never moves out past the start edge. Compared with Chrome on a paragraph, a
+`div`, a fixed-layout table cell and flex items; pinned by `AlignedOverflowTests`.
+
 ## Current-source LTR text-align start/end
 
 The engine renders `text-align:start` and `text-align:end` on the same
@@ -1804,7 +1812,9 @@ A flex or grid container with `break-inside:avoid` moves whole like a panel
 keeps the whole row, exactly like the same declaration on the `tr` (Chrome moves
 the row: `break-inside-td`). `avoid-page` is `avoid` on paged media;
 `avoid-column` keeps nothing, because a report never has a multi-column
-container (`break-inside-avoid-page`, `break-inside-avoid-column`).
+container (`break-inside-avoid-page`, `break-inside-avoid-column`). On an `img`
+or an inline `svg` it changes nothing: an image is never split between pages
+(print resets write `img { page-break-inside: avoid }`).
 
 **Not supported:** `break-inside:avoid` on inline elements, `tbody`, `tfoot`
 and anywhere inside a table cell, which break by cell lines (`FPDF1201`);
@@ -1840,6 +1850,48 @@ A `td` or `th` with `break-inside:avoid` keeps its row the same way. `tbody`,
 `avoid-page` (= `avoid`) and `avoid-column` (keeps nothing) fail `FPDF1202`
 (`TableRowBreakInsideTests.cs`, `PagedMediaBreakTests.cs`).
 
+## Floats and clear
+
+`float` (`none`, `left`, `right`, and `inline-start` and `inline-end`, which are left and right) is
+laid out on report panels (`div`, `section`, ...), paragraphs and headings, where nothing flows
+beside the float. This is how grid frameworks build rows of columns (Bootstrap 3: a `.row` with a
+clearfix and floated `.col-*` boxes) and how hand-written templates put two blocks side by side.
+
+- A run of floated sibling boxes is placed by the rules of CSS 2 section 9.5.1, as Chrome places
+  it: each float goes as high as the earlier ones allow and then as far to its side as it can; one
+  that does not fit beside the floats at that height moves down to where it does, which can be
+  beside a taller float. Left and right floats share a row. Only the top edge of a float is tested.
+- A float with a `width` has that width (percentages of its containing block, `box-sizing`,
+  `min-width` and `max-width` apply). Without one it shrinks to fit its content. Its `auto`
+  horizontal margins are zero, and its margins never collapse with any other margin.
+- Chrome lays out in units of 1/64 px and rounds widths down, so twelve columns of `8.33333333%`
+  or six of `16.66666667%` fit one row; the same tolerance is applied here.
+- What follows the run must stand below it. Either the next box clears the floats (`clear` on
+  their side or `both`): an empty box, the blank box of a clearfix, a table, or a box whose top no
+  margin reaches (no top margin of its own, and padding, a border or no content). An empty box
+  with a clearfix of its own (`<div class="clearfix"></div>`) counts too: its `::after` table
+  clears, so the box ends below the floats. Or the run ends
+  its parent and the parent is as tall as its floats: a box with `overflow` other than `visible`
+  or `clip`, a float, an inline-block, a flex or grid item, or `body`.
+- A clearfix is read as what it is: `display: table` on `::before` and `::after` with blank
+  `content` (`""` or spaces) makes a box without height that no margin collapses through, so the
+  margins of the first and last child stay inside the parent, as in Chrome. With `clear` the
+  `::after` box also stands below the floats. The box takes no margins, padding, borders,
+  background, height or float, and any other `display: table` pseudo-element fails `FPDF1201`.
+- A row of floats that all start at one height is split between pages like a flex line. Floats
+  that wrap beside a taller float are kept together.
+- `float` does nothing on a flex or grid item, as in CSS.
+- `clear` without floats before it changes nothing.
+
+These fail `FPDF1201`, since each would be laid out differently from Chrome: text or a box that
+does not clear flowing beside a float; a float after text of the same box (it would stand on that
+line); floats that end a box which neither contains nor clears them; a clearing box with a top
+margin, or one whose first child's margin collapses through its top (with clearance that margin
+shares the room of the floats); a float directly in a table cell or on an inline-block; and
+`float` on inline elements, images, form controls, tables and their parts, lists, list items,
+`body`, `html` and pseudo-elements. A `br` with a `clear` attribute after floats is text beside
+them and fails the same way.
+
 ## Relative positioning
 
 `position:relative` follows CSS 2.1 sections 9.3 and 9.4.3 and CSS Positioned Layout 3 as Chrome
@@ -1867,16 +1919,21 @@ prints them, on paragraphs (`p`, `pre`, `h1`-`h6`), report panels (`div`, `secti
 - On a static box (any element not listed above, or a listed one without `position:relative`)
   the offsets and `z-index` change nothing, as in Chrome: the PDF is byte-identical to the page
   without them. A flex or grid item's negative `z-index` would paint it below its container and
-  fails `FPDF1201`. `html` accepts `position:relative`, any `z-index` and zero or `auto` offsets
+  fails `FPDF1201`.
+- A flex or grid item, and a box inside one, accepts `position:relative` with `z-index: auto` or a
+  non-negative integer while every offset is zero or `auto` (the columns and alerts of Bootstrap):
+  the box stays where it is, and the PDF is byte-identical to the page without the declaration. The
+  overlap rule above is checked against the rest of the same item only. Content of another item
+  that overflows onto the box is not checked: Chrome would paint the positioned box above it. A
+  nonzero offset or a negative `z-index` there fails `FPDF1201`. `html` accepts `position:relative`, any `z-index` and zero or `auto` offsets
   (the root element is the root stacking context); a nonzero offset there fails `FPDF1201`.
-- `clear` (`none`, `left`, `right`, `both`, `inline-start`, `inline-end`) and the `br` element's
-  `clear` attribute lay out exactly as without them: `float` accepts only `none`, so no float
-  exists to clear.
+- `clear` and the `br` element's `clear` attribute are described under
+  [Floats and clear](#floats-and-clear).
 - Tagged PDF keeps a positioned box in document order in the structure tree.
 
 Still failing: `position:absolute`, `fixed` and `sticky` (`FPDF1202`); `position:relative` on
-inline text, list items, tables and table parts, images, inside flex or grid items and on
-pseudo-elements; a percentage `top` or `bottom` (it refers to the containing block's height); a
+inline text, list items, tables and table parts, images and pseudo-elements; a nonzero offset or
+a negative `z-index` on or inside a flex or grid item; a percentage `top` or `bottom` (it refers to the containing block's height); a
 nonzero offset on a box that spans pages (Chrome offsets each page fragment); an offset that moves
 the box's ink out of the page area; and the paint-order overlaps above (all `FPDF1201`). Pinned by
 `RelativePositioningTests`.
@@ -2332,7 +2389,9 @@ The table below is the contract (class A: invalid, dropped as a browser drops it
 
 **`@charset`.** A style element's text is already decoded and a browser's parser drops `@charset "…";` wherever it stands, so both modes accept it and it changes nothing.
 
-**Class B declarations in a style rule that selects no element.** A stylesheet written for browsers, and a CSS framework above all, is mostly rules for elements the page does not have: grid columns that float, rows with negative margins, hover states, components the document never uses. Such a rule cannot change what is printed. Strict mode validates every declaration of every rule, selected or not. Non-strict mode keeps a class B `FPDF1201` or `FPDF1202` declaration of a style rule apart from the declarations it applies, and fails with that error (the first such declaration of the rule, at its own location) only when a selector of the rule matches an element whose style is computed, including an element inside `display:none` and a `::before`, `::after`, `::marker`, `::first-line`, `::first-letter` or `::placeholder` the element has rules for. A rule that matches no element is accepted without a warning, and so is a rule whose selector names a state no printed element is in (`:hover`, `:focus`, `:active`) or a pseudo-element that is never printed (`::selection`). The check is on the rule, not on the computed value: `.lead{float:left}` fails on an element of class `lead` even when a later `float:none` wins the cascade. Declarations in a `style` attribute always apply, so they fail as before; so do class B selectors, at-rules and `@page` declarations, which are not tied to an element.
+**Class B declarations in a style rule that selects no element.** A stylesheet written for browsers, and a CSS framework above all, is mostly rules for elements the page does not have: grid columns that float, rows with negative margins, hover states, components the document never uses. Such a rule cannot change what is printed. Strict mode validates every declaration of every rule, selected or not. Non-strict mode keeps a class B `FPDF1201` or `FPDF1202` declaration of a style rule apart from the declarations it applies, and fails with that error (the first such declaration of the rule, at its own location) only when a selector of the rule matches an element that is drawn, including a `::before`, `::after`, `::marker`, `::first-line`, `::first-letter` or `::placeholder` the element has rules for. A rule that matches no element is accepted without a warning, and so is a rule whose selector names a state no printed element is in (`:hover`, `:focus`, `:active`) or a pseudo-element that is never printed (`::selection`). The check is on the rule, not on the computed value: `.lead{float:left}` fails on an element of class `lead` even when a later `float:none` wins the cascade. Declarations in a `style` attribute always apply, so they fail as before; so do class B selectors, at-rules and `@page` declarations, which are not tied to an element.
+
+**Elements that `display:none` removes.** In non-strict mode an element whose computed `display` is `none`, and everything inside it, takes no part in that check: nothing of it is drawn, so its rules may hold class B declarations, and the declarations of the elements inside it are neither applied nor checked. A page written for the screen often carries a toolbar with `position:sticky` that its print styles hide with `display:none !important`; it prints as the page without the toolbar. A property that the hidden element itself cannot take at all (a `width` on a hidden `b`) still fails, and strict mode checks everything as before. A form control inside such an element makes no box either, so its author styling and its fonts are not asked for. The `accept` attribute of a file input is read and changes nothing.
 
 **Declarations directly inside `@media` (decision: they keep failing).** CSS Syntax's current error recovery parses `@media print { color: red; p { … } }` as a dropped declaration followed by a valid rule, and FactsPDF's parser builds that tree, but Chrome 158 (whose `@media` block still uses the older rule-list parsing) drops `color: red; p { … }` together as one invalid rule, so the following rule never applies. Dropping only the declaration would render that rule where Chrome does not, and dropping both would contradict the specification and every other browser that follows it; the input fails `FPDF1204` in both modes instead.
 
@@ -2387,7 +2446,7 @@ Renderer initial values are the writer's base font size (`WithFonts(f => f.Size(
 | break-before, break-after; page-break-before/after aliases | Explicit p/pre/headings and ordinary div/section/article/blockquote report panels outside lists/tables; auto/page. Legacy aliases accept auto/always; heading-only break-after:avoid remains a bounded keep hint. Real page boundaries, not general CSS Fragmentation. [Precise print-section scope](#current-source-print-section-page-boundaries) and [heading pagination](heading-pagination.md) |
 | break-inside; page-break-inside alias | `auto` / `avoid` on panels, paragraphs, headings, lists, list items, tables and table rows (`tr`, `thead`): a box that does not fit the rest of the page moves whole to the next page, a box taller than a page moves and then breaks normally, a box that starts a page or whose first break is forced stays. Flex/grid containers, inline elements, other table parts and anything inside a table cell fail `FPDF1201`; other values `FPDF1202`. [Exact scope](#break-inside-avoid) |
 | orphans, widows | Positive integers, inherited, on any block (`html`, `body`, report panels, `p`/`pre`/headings, lists and list items, tables and cells), initial value 2 everywhere: the minimum number of a paragraph's lines kept at the bottom of a page before a break and at the top of the next page, placed as Chrome places them, including cell paragraphs of split table rows. Inline text, `br`, `img`, `hr` and `col` drop it. `0`, negative, non-integer and other values fail `FPDF1202`. [Exact contract](#orphans-and-widows) |
-| background-clip; background-repeat, background-position, background-size | `background-clip` `border-box` (initial), `padding-box` or `content-box` on a report panel, paragraph, heading or inline box (`span`, `a`, ...) outside lists and tables (the first value of a list; the `background` shorthand resets it to `border-box`): the background colour is painted to that edge, with the corner radii of a rounded box shrinking by the border (and padding) and the top/bottom or continued inline fragment insets omitted where split. Elsewhere (list items, tables, cells) only `border-box` is accepted, on columns any value is dropped, `text` and `border-area` fail `FPDF1202`, and `content-box` with a percentage padding fails `FPDF1201`. `background-repeat`, `-position` and `-size` accept every valid value (a grammar a superset of Chrome's, so an invalid value fails `FPDF1202` and is dropped in non-strict mode) on any element. They only matter under a [gradient](#linear-gradient-backgrounds), which must fill its box. Pinned by `BackgroundLayerPropertyTests` and `InlineBoxModelTests` |
+| background-clip; background-repeat, background-position, background-size | `background-clip` `border-box` (initial), `padding-box` or `content-box` on a report panel, paragraph, heading or inline box (`span`, `a`, ...) outside lists and tables (the first value of a list; the `background` shorthand resets it to `border-box`): the background colour is painted to that edge, with the corner radii of a rounded box shrinking by the border (and padding) and the top/bottom or continued inline fragment insets omitted where split. Elsewhere (list items, tables, cells) only `border-box` is accepted, on columns any value is dropped, `text` and `border-area` fail `FPDF1202`, and `content-box` with a percentage padding fails `FPDF1201`. `background-repeat`, `-position` and `-size` accept every valid value (a grammar a superset of Chrome's, so an invalid value fails `FPDF1202` and is dropped in non-strict mode) on any element. They place a [background image](#background-images); a [gradient](#linear-gradient-backgrounds) must fill its box. Pinned by `BackgroundLayerPropertyTests` and `InlineBoxModelTests` |
 | object-fit, object-position | On an `img`: `fill` (initial), `contain`, `cover`, `none`, `scale-down` and one to four position terms (`left`, `right`, `top`, `bottom`, `center`, a length or a percentage; `right 10pt bottom 5pt`, `left 10% top 20%`, negative lengths), applied to the content box inside padding and border with the image scaled at 0.75pt per pixel (or stretched to the content box for `fill` and translated by any non-zero offset) and clipped to the content box; the same boxes in lines, table cells and flex items. Every element records them (so `inherit` works) but only an `img` has pixels to place; an inline `svg` ignores them as Chrome does. A position term may be a `calc()` of lengths and a percentage (`calc(10pt + 5%)`); `anchor()` and custom lengths fail `FPDF1202`. Pinned by `ObjectFitTests` |
 | table-layout | `auto` (initial) or `fixed` on a `table`. With a table width other than `auto`, `fixed` takes the column widths from the table width, the `col` widths and the cells of the first row only (a content-box cell width plus its padding and borders, divided over the columns a spanning cell covers; percentages of the table width, plus the padding of a content-box cell, scaled down together past 100%); columns without a width share what is left equally, widths short of the table width grow in proportion, and columns wider than the table grow it, as Chrome sizes them (`border-collapse` tables included). With `width:auto` the table uses automatic layout, as Chrome does. A column left with no width and a cell that has content fails `FPDF1302` where Chrome lets the text overflow. Pinned by `TableFixedLayoutTests` |
 | hyphens | `manual` (initial) breaks a word at a soft hyphen (U+00AD, `&shy;`) and prints a hyphen where the line ends (U+2010 when the first font has it, else the hyphen-minus); an unbroken soft hyphen is invisible and has no width, and a word is breakable when the text between soft hyphens, with its hyphen, fits a line. `none` ignores soft hyphens. Inherited, on any element, also in table cells and list items. `auto` fails `FPDF1202`: Chrome hyphenates with locale dictionaries that headless Chrome does not load. Pinned by `HyphensTests` |
@@ -2631,7 +2690,7 @@ accept arbitrary browser stylesheet content.
 ## Current-source background shorthand
 
 The `background` shorthand takes one supported colour, `none`, or a colour together with a
-[linear gradient](#linear-gradient-backgrounds) and its placement, in any order. For example,
+[linear gradient](#linear-gradient-backgrounds) or an [image](#background-images) and its placement, in any order. For example,
 `<div style="background:#cee8fb">Summary</div>` is byte-for-byte equivalent
 to the same element with `background-color:#cee8fb`. It accepts the same
 `#rgb` / `#rrggbb`, documented colour names, `transparent` and
@@ -2640,7 +2699,7 @@ fill like `transparent` (`background-color: none` still fails). Normal selector 
 `!important`, non-inheritance, element applicability and existing background
 painting/fragmentation apply identically.
 
-`url()` images and several layers still fail `FPDF1202`. A malformed or unsupported declaration
+Several layers still fail `FPDF1202`. A malformed or unsupported declaration
 leaves existing output files intact.
 
 ## Linear gradient backgrounds
@@ -2667,6 +2726,26 @@ gradient on `html`, `body`, rows, row groups, columns and pseudo-elements, and o
 inherited by `background-image:inherit`. A gradient that is not horizontal on a box that continues on
 another page fails `FPDF1302`, because its line depends on the height of the whole box. Pinned by
 `LinearGradientTests`.
+
+## Background images
+
+`background-image` and `background` accept one `url()` on the same boxes as a gradient. It names a PNG or
+JPEG image supplied by the caller (`--image`, `WithImage`), or is a `data:` URL; nothing is downloaded. The
+image is placed as Chrome prints it:
+
+- `background-size` takes `auto`, `cover`, `contain`, lengths and percentages; `background-position` takes
+  keywords, lengths and percentages, also from the right and bottom; `background-repeat` takes every keyword,
+  one for both axes or one each, with `space` and `round`.
+- The image is placed by the padding box and cut at `background-clip`, along `border-radius` too; its tiles
+  run under the border.
+- A single image is painted between whole pixels: its visible part is stretched to the nearest ones. Tiles
+  that repeat keep their fractional size.
+
+An image that was not supplied fails `FPDF1604` when a matching element uses it. Refused with `FPDF1202`:
+an SVG image, a path or web address, several layers, `fixed`, and `inherit` for the size, position or
+repetition. Refused with `FPDF1201`: an image on `html`, `body`, rows, row groups, columns and
+pseudo-elements, and one inherited by `background-image:inherit`. A box that continues on another page or
+line fails `FPDF1302`; more than 10,000 tiles in one box fail `FPDF1401`. Pinned by `BackgroundImageTests`.
 
 ## Current-source opaque RGB colours for reports
 
@@ -2781,15 +2860,17 @@ None is inherited.
   one-pixel PDF image of the colour with a grey soft mask (`PdfShadowBlur`); shadows of the same
   size and blur share the mask. Under an opaque background the blurred shadow is not cut out at the
   border box, as in Chrome. A shadow that spills into the page margins is cut at the page area, as is all
-  other paint except text. The shadow of a box with `border-radius` has the box's corners grown by the
+  other paint except text. A blurred inset shadow is drawn the same way: Chrome blurs a frame that ends
+  a little under half the blur radius outside the padding box, so the shadow is lighter at the edge
+  of the box than halfway. The shadow of a box with `border-radius` has the box's corners grown by the
   spread; a radius smaller than the spread grows by less, and a square corner stays square. `box-shadow:inherit` takes the parent's layers with `currentColor` resolved
   against the child's own colour.
 
 These fail explicitly: any of the four on inline text, list items, table parts, images,
 `::before`/`::after` or inside lists and tables, except the initial value (or `inherit` of an
 initial parent value, or any `transform-origin`), which is dropped (`FPDF1201`; inline boxes need
-the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); a
-blurred inset shadow (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
+the inline box model); `opacity` below 1 or a transform inside a flex or grid item (`FPDF1201`); an
+inset shadow blurred by more than 60pt (`FPDF1202`), a negative blur or a percentage length (`FPDF1202`); a blur
 radius above 1000pt, or blurred shadows whose masks together pass 32 million samples (a mask has
 16 samples per square point, at most 8 million; `FPDF1401`); a shadow on a box that spans pages (`FPDF1302`); a perspective acting on a 3D rotation, whose
 projection is not affine (`FPDF1202`); a 3D transform that turns the back face to the viewer
@@ -3203,7 +3284,7 @@ engine spellings older themes still write: `-webkit-`/`-moz-border-radius`,
 `-webkit-`/`-moz-box-shadow`, `-webkit-`/`-moz-`/`-ms-`/`-o-transform`,
 `-webkit-filter`, `-webkit-clip-path` and `-webkit-backdrop-filter` behave
 exactly like the standard name, so `-webkit-transform:none` is dropped while
-`-webkit-box-shadow:inset 0 1px 2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
+`-webkit-box-shadow:inset 0 1px -2px #000` fails `FPDF1202` (`LegacyPrefixAliasTests`);
 `-webkit-text-decoration` and `-webkit-text-decoration-line`/`-color`/`-style`
 are aliases of the text-decoration shorthand and longhands in the same way, and
 `-webkit-border-top-left-radius`/`-top-right-radius`/`-bottom-right-radius`/`-bottom-left-radius`,
@@ -3470,6 +3551,18 @@ native `verify_stylesheets.py` acceptance block. Exact final-head CI,
 independent review, human reference approval, private software and
 commercial distribution rights are **separate**.
 
+## Negative horizontal margins on blocks
+
+A negative `margin-left` or `margin-right` on a block box in block flow (a `div`, `section` or other panel, including one that is a flex or grid container) moves that edge of the box out of its containing block, as in a browser: the row of a gutter grid (`.row{margin:0 -15px}` inside `.container{padding:0 15px}`) fills the padding of its container. Lengths, percentages, `calc()` and `var()` are read as for positive margins.
+
+Still refused with `FPDF1201`: a negative horizontal margin on text (`p`, headings), a table, an inline or inline-block box, a pseudo-element and a flex or grid item, and one that moves the box out of the area it is laid out in (Chrome cuts the box at the page area; nothing is cut here). Negative vertical margins fail with `FPDF1202`. NUnit: `NegativeMarginTests.cs`.
+
+## Margins on block images
+
+An `img` or `svg` with `display:block` is placed like a block of its own width. `margin-left` and `margin-right` take lengths, percentages and `auto`: one auto side takes the room the image leaves in its containing block, two share it, so `img{display:block;margin:0 auto}` centres a logo. `margin-top` and `margin-bottom` collapse with the margins beside the image as a panel's do. An inline image still takes no margin (`FPDF1201`), and a block image directly in a flat table cell takes none either: wrap it in a `div`. NUnit: `BlockImageMarginTests.cs`.
+
+In non-strict mode a math function that has the wrong type only after `var()` substitution (`margin-top:calc(-1 * var(--gutter))` with `--gutter:0`, a number where a length is needed) unsets the declaration and is reported as a warning, as a browser treats a value that is invalid at computed-value time.
+
 ## Current-source block margin collapsing and list and table margins
 
 Vertical margins on block boxes are laid out the way Chrome prints them. This
@@ -3686,7 +3779,11 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
 - **Items.** Every child block, image and paragraph element is a flex item.
   Each inline child (`span`, `strong`, `a`, …) and each run of text between
   them becomes its own item, so `<li><span>Label</span><span>Value</span></li>`
-  is a two-item row; whitespace-only text between items is dropped. A flex
+  is a two-item row; whitespace-only text between items is dropped. A `span`
+  item is the block it becomes in Chrome: it takes `width`, padding, borders,
+  margins and a background, and may hold blocks (`.label{width:4cm}` on the
+  first `span` of a label and value row). The other inline elements are items
+  of their text only. A flex
   `li` is no longer a list item: it has no marker and is not numbered. A table
   is a flex item of its own in a row container, sized by its width and content
   ([tables as flex and grid items](tables.md#tables-as-flex-and-grid-items)).

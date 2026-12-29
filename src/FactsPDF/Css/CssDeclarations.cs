@@ -18,7 +18,7 @@ internal enum CssProperty
     GridTemplateRows, GridTemplateAreas, GridAutoRows, GridAutoColumns, GridAutoFlow,
     GridRowStart, GridRowEnd, GridColumnStart, GridColumnEnd,
     ColumnCount, ColumnWidth, ColumnRuleWidth, ColumnRuleStyle, ColumnRuleColor, ColumnSpan, ColumnFill,
-    BackgroundClip, TableLayout, Hyphens, ObjectFit, ObjectPosition, CounterReset, CounterIncrement, CounterSet,
+    BackgroundClip, TableLayout, Float, Clear, Hyphens, ObjectFit, ObjectPosition, CounterReset, CounterIncrement, CounterSet,
     TabSize, LineBreak, Visibility, OverflowX, OverflowY, TextOverflow, OverflowClipMargin,
     Opacity, Transform, TransformOrigin, BoxShadow, Translate, Rotate, Scale,
     // The font matching inputs besides weight and style (inherited text properties, see FontRoles).
@@ -440,6 +440,7 @@ internal static class CssDeclarations
         or CssProperty.OverflowX or CssProperty.OverflowY or CssProperty.TextOverflow or CssProperty.OverflowClipMargin
         or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset
         or CssProperty.AspectRatio or CssProperty.ClipPath or CssProperty.Page or CssProperty.BackgroundClip or CssProperty.TableLayout or CssProperty.ObjectFit or CssProperty.ObjectPosition
+        or CssProperty.Float or CssProperty.Clear
         or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes
         or CssProperty.Opacity or CssProperty.Transform or CssProperty.TransformOrigin or CssProperty.BoxShadow or CssProperty.Translate or CssProperty.Rotate or CssProperty.Scale
         || property is >= CssProperty.BackgroundImage and <= CssProperty.BackgroundRepeat
@@ -745,7 +746,7 @@ internal static class CssDeclarations
         {
             var auto = !wide && value == "auto";
             var length = wide || auto ? default : CssBoxValues.Length(value, declaration.Offset,
-                rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true);
+                rootFontSize, allowRem: true, elementFontSize: elementFontSize, allowEm: true, allowNegative: true);
             if (property == CssProperty.MarginLeft)
             {
                 current.MarginLeft = wide ? from.MarginLeft : length;
@@ -780,6 +781,25 @@ internal static class CssDeclarations
                 "initial" or "auto" => null,
                 "none" => "",
                 _ => value[1..]
+            };
+            return current;
+        }
+        // float and clear, neither inherited. The logical sides are the physical ones: text runs left to right.
+        if (property == CssProperty.Float)
+        {
+            current.Float = value switch
+            {
+                "left" or "inline-start" => BoxFloat.Left, "right" or "inline-end" => BoxFloat.Right,
+                "inherit" => parent.Float, _ => BoxFloat.None
+            };
+            return current;
+        }
+        if (property == CssProperty.Clear)
+        {
+            current.Clear = value switch
+            {
+                "left" or "inline-start" => BoxClear.Left, "right" or "inline-end" => BoxClear.Right, "both" => BoxClear.Both,
+                "inherit" => parent.Clear, _ => BoxClear.None
             };
             return current;
         }

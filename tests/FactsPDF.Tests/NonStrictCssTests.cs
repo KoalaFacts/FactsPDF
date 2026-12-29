@@ -379,13 +379,13 @@ public sealed class NonStrictCssTests
 
     // Class B in a style rule that selects no element: the rule cannot change the page, so non-strict mode
     // accepts it without a warning (a CSS framework is mostly such rules); strict mode validates every rule.
-    [TestCase(".unused{float:left}", Description = "a class no element has")]
-    [TestCase(".row{margin-left:-15px;margin-right:-15px}.col{float:left;width:50%}", Description = "the rows and columns of a grid framework")]
-    [TestCase(".unused{color:red;float:right;font-size:30pt}", Description = "supported declarations next to it stay unapplied")]
-    [TestCase("h1.unused,section>p{box-shadow:inset 0 0 9pt #000}", Description = "no selector of the list matches")]
-    [TestCase("@media print{.unused{float:left}}", Description = "inside a media rule that applies")]
+    [TestCase(".unused{filter:blur(1px)}", Description = "a class no element has")]
+    [TestCase(".row{margin-left:-15px;margin-right:-15px}.col{filter:blur(1px);width:50%}", Description = "the rows and columns of a grid framework")]
+    [TestCase(".unused{color:red;filter:blur(1px);font-size:30pt}", Description = "supported declarations next to it stay unapplied")]
+    [TestCase("h1.unused,section>p{text-shadow:0 0 9pt #000}", Description = "no selector of the list matches")]
+    [TestCase("@media print{.unused{filter:blur(1px)}}", Description = "inside a media rule that applies")]
     [TestCase(".lead:hover{filter:blur(2px)}", Description = "a state no printed element is in")]
-    [TestCase(".lead::selection{float:left}", Description = "a pseudo-element that is never printed")]
+    [TestCase(".lead::selection{filter:blur(1px)}", Description = "a pseudo-element that is never printed")]
     public void UnsupportedCssInARuleThatSelectsNoElementIsAcceptedInNonStrictModeOnly(string css)
     {
         var strict = Strict(Document(css));
@@ -397,13 +397,13 @@ public sealed class NonStrictCssTests
 
     // The same CSS fails as soon as its rule selects an element, with the error strict mode throws. A later
     // declaration that would win the cascade does not rescue it: the rule is refused, not the computed value.
-    [TestCase("p{float:left}", Description = "a type selector")]
-    [TestCase(".unused,.lead{float:left}", Description = "one selector of the list matches")]
+    [TestCase("p{filter:blur(1px)}", Description = "a type selector")]
+    [TestCase(".unused,.lead{filter:blur(1px)}", Description = "one selector of the list matches")]
     [TestCase(".panel p{margin-left:-15px}", Description = "a descendant selector")]
     [TestCase(".lead{color:navy;position:absolute}", Description = "after a supported declaration")]
-    [TestCase(".lead{float:left}.lead{float:none}", Description = "overridden later in the cascade")]
-    [TestCase("p::before{content:\"x\";float:left}", Description = "a generated pseudo-element")]
-    [TestCase("body{float:left}", Description = "the body")]
+    [TestCase(".lead{filter:blur(1px)}.lead{filter:none}", Description = "overridden later in the cascade")]
+    [TestCase("p::before{content:\"x\";filter:blur(1px)}", Description = "a generated pseudo-element")]
+    [TestCase("body{filter:blur(1px)}", Description = "the body")]
     public void UnsupportedCssInARuleThatSelectsAnElementFailsInBothModes(string css)
     {
         var strict = Strict(Document(css));
@@ -411,6 +411,69 @@ public sealed class NonStrictCssTests
         Assert.That(nonStrict.Code, Is.EqualTo(strict.Code));
         Assert.That(nonStrict.Message, Is.EqualTo(strict.Message));
         Assert.That(nonStrict.SourceOffset, Is.EqualTo(strict.SourceOffset));
+    }
+
+    // The one exception: an element that display:none removes, and everything inside it, draws nothing, so such
+    // a rule may select it (a toolbar of the on-screen page that the print styles hide). The page is the page
+    // without that rule.
+    [TestCase(".panel{position:sticky}.panel{display:none}", Description = "the hidden element itself")]
+    [TestCase("@media print{.panel{display:none!important}}.panel{position:sticky;display:flex}", Description = "hidden for print only")]
+    [TestCase(".lead{filter:blur(1px)}.panel{display:none}", Description = "a block inside the hidden element")]
+    [TestCase(".lead::before{content:\"x\";filter:blur(1px)}.panel{display:none}", Description = "a pseudo-element inside it")]
+    [TestCase(".panel::before{content:\"x\";filter:blur(1px)}.panel{display:none}", Description = "a pseudo-element of the hidden element")]
+    public void UnsupportedCssOnAnElementThatDisplayNoneRemovesIsAcceptedInNonStrictModeOnly(string css)
+    {
+        Assert.That(Strict(Document(css)).Code, Is.AnyOf("FPDF1201", "FPDF1202"));
+        var (pdf, _) = NonStrict(Document(css));
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document(".panel{display:none}"))));
+    }
+
+    [TestCase("<p>a <span class='gone'>b <b class='bad'>c</b></span> d</p>", "<p>a <span class='gone'></span> d</p>", Description = "inline text")]
+    [TestCase("<table><tr class='gone'><td class='bad'>a</td></tr><tr><td>b</td></tr></table>", "<table><tr class='gone'><td>a</td></tr><tr><td>b</td></tr></table>",
+        Description = "a cell of a hidden row")]
+    [TestCase("<div class='gone'><span style='flex:1 1 auto;width:9pt'>a</span></div><p>b</p>", "<div class='gone'></div><p>b</p>",
+        Description = "a declaration its element cannot take")]
+    public void UnsupportedCssInsideAHiddenInlineOrTablePartIsAcceptedInNonStrictMode(string body, string same)
+    {
+        var (pdf, _) = NonStrict(Document(".gone{display:none}.bad{position:sticky}", body));
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document(".gone{display:none}", same))));
+    }
+
+    // The screen-only toolbar of an editable template: labels shown as inline-flex items and form
+    // controls with their native look replaced, all inside an element the print style removes.
+    [TestCase(".bar label{display:inline-flex}", "<label>Currency</label>", Description = "a label shown as inline-flex")]
+    [TestCase(".bar{display:flex}.bar label{display:inline-flex}", "<label>Currency</label>", Description = "the same as a flex item")]
+    [TestCase("select{appearance:none}", "<select><option>EUR</option></select>", Description = "a control without its native look")]
+    public void ElementsInsideAHiddenElementAreNotBuiltInNonStrictMode(string css, string inside)
+    {
+        const string hide = "@media print{.bar{display:none!important}}";
+        var (pdf, _) = NonStrict(Document(hide + css, $"<div class='bar'>{inside}</div><p>Thanks</p>"));
+        Assert.That(pdf, Is.EqualTo(Writer.ToBytes(Document(hide, "<div class='bar'></div><p>Thanks</p>"))));
+    }
+
+    [Test]
+    public void AuthorStylingOfAControlInsideAHiddenElementChangesNothing()
+    {
+        const string hide = "@media print{.bar{display:none!important}}";
+        const string body = "<div class='bar'><input type='number' value='0'></div><p>Thanks</p>";
+        var (pdf, _) = NonStrict(Document(hide + "input{padding:4px}", body));
+        Assert.That(pdf, Is.EqualTo(NonStrict(Document(hide, body)).Pdf));
+    }
+
+    [Test]
+    public void TheAcceptAttributeOfAFileInputChangesNothing()
+    {
+        const string body = "<p>Logo</p><input type='file' {0}hidden>";
+        Assert.That(Writer.ToBytes(Document("", body.Replace("{0}", "accept='image/*' "))), Is.EqualTo(Writer.ToBytes(Document("", body.Replace("{0}", "")))));
+    }
+
+    // Hiding one element does not excuse the rule on another, and a rule that shows the element again fails.
+    [TestCase(".panel{display:none}p{filter:blur(1px)}", Description = "a paragraph outside the hidden element")]
+    [TestCase(".panel{position:sticky;display:none}.panel{display:block}", Description = "display:none loses the cascade")]
+    public void UnsupportedCssOnAnElementThatIsStillDrawnFails(string css)
+    {
+        var strict = Strict(Document(css));
+        Assert.That(Assert.Throws<FactsPdfException>(() => NonStrict(Document(css)))!.Message, Is.EqualTo(strict.Message));
     }
 
     // Every kind of element the reader styles is checked against such a rule, not only block boxes.
@@ -439,8 +502,8 @@ public sealed class NonStrictCssTests
     [TestCase("input::placeholder", "<p><input placeholder=\"x\"></p>")]
     public void ARuleWithUnsupportedCssFailsOnEveryKindOfElementItSelects(string type, string body)
     {
-        var error = Assert.Throws<FactsPdfException>(() => NonStrict(Document(type + "{float:left}", body)))!;
-        Assert.That(error.Message, Does.Contain("float supports only none"));
+        var error = Assert.Throws<FactsPdfException>(() => NonStrict(Document(type + "{filter:blur(1px)}", body)))!;
+        Assert.That(error.Message, Does.Contain("filter supports only none"));
     }
 
     [TestCase("--strict=true")]
@@ -465,5 +528,19 @@ public sealed class NonStrictCssTests
         var (exit, lines, _) = Cli("<p>x</p>", option);
         Assert.That(exit, Is.EqualTo(2));
         Assert.That(lines, Has.Some.Contains("Usage:"));
+    }
+
+    // calc(-1 * var(--gutter)) with a unitless zero gutter is a number where a length is needed. The
+    // value is valid until the variable is read, so a browser unsets the declaration then.
+    [Test]
+    public void MathOfTheWrongTypeAfterSubstitutionUnsetsTheDeclarationInNonStrictModeOnly()
+    {
+        static string Page(string margin) => "<!doctype html><html><head><style>.row{--gutter:0;" + margin + "}</style></head><body><div class='row'><p>A</p></div></body></html>";
+        var html = Page("margin-top:calc(-1 * var(--gutter))");
+        Assert.That(Assert.Throws<FactsPdfException>(() => FactsPDF.Pdf.Write().ToBytes(html))!.Code, Is.EqualTo("FPDF1202"));
+        PdfWarnings? warnings = null;
+        var pdf = FactsPDF.Pdf.Write().WithStrict(false).WithWarnings(w => warnings = w).ToBytes(html);
+        Assert.That(pdf, Is.EqualTo(FactsPDF.Pdf.Write().ToBytes(Page(""))));
+        Assert.That(warnings!.Items.Single().Code, Is.EqualTo("FPDF1202"));
     }
 }

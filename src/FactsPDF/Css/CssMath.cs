@@ -208,6 +208,7 @@ internal static class CssMath
     }
 
     private const string InvalidCssKey = "css-invalid";
+    internal static bool IsInvalidCss(FactsPdfException error) => error.Data.Contains(InvalidCssKey);
     private const string ContextDependentKey = "css-context-dependent";
 
     /// <summary>Checks parse-time validity of a math-containing declaration while deferring runtime

@@ -86,7 +86,7 @@ def main():
         if 'Business report' not in run('pdftotext', '-raw', short_pdf, '-').decode('utf-8'):
             raise AssertionError('Native AOT shorthand report text was lost')
         bad = temp / 'bad.html'
-        bad.write_text("<div style='background:url(secret.png)'>Not rendered</div>", encoding='utf-8')
+        bad.write_text("<div style='background:radial-gradient(red,blue)'>Not rendered</div>", encoding='utf-8')
         short_pdf.write_bytes(b'keep-existing')
         rejected = subprocess.run([str(exe), str(bad), str(short_pdf), '--overwrite'],
                                   capture_output=True, timeout=120)
@@ -1135,7 +1135,7 @@ def main():
         for html, code in (
             ("<section style='margin-block:0 auto'>A</section>", b'FPDF1202'),
             ("<section style='padding-inline:env(x)'>A</section>", b'FPDF1202'),
-            ("<section style='margin-inline:-1pt'>A</section>", b'FPDF1202'),
+            ("<section style='margin-block:-1pt'>A</section>", b'FPDF1202'),
             ("<html style='margin-inline:4pt'>A</html>", b'FPDF1201')
         ):
             bad.write_text(html, encoding='utf-8')

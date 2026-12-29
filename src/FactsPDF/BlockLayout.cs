@@ -32,7 +32,7 @@ internal sealed record EndBlock(double PaddingBottom, double MarginBottom = 0) :
 internal sealed record LayoutParagraph(Paragraph Paragraph, double ContentX, double ContentWidth,
     ListMarker? Marker = null, double MarkerRightX = 0, bool Ellipsis = false) : BlockLayoutStep;
 internal sealed record LayoutImage(ImageNode Node, double X, double ContentX, double ContentTop,
-    double Width, double Height, double OuterWidth, double OuterHeight) : BlockLayoutStep;
+    double Width, double Height, double OuterWidth, double OuterHeight, double MarginTop = 0, double MarginBottom = 0) : BlockLayoutStep;
 internal sealed record LayoutHeadingGroup(IReadOnlyList<BlockChild> Children, int Start, int End,
     double ContentWidth) : BlockLayoutStep;
 internal sealed record LayoutTable(TableNode Node, double X, double AvailableWidth,
@@ -53,6 +53,8 @@ internal sealed record LayoutTable(TableNode Node, double X, double AvailableWid
 internal sealed record LayoutFlexLine(BlockNode Container, double X, double ContentWidth,
     double VerticalEdges) : BlockLayoutStep;
 internal sealed record LayoutGrid(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
+/// <summary>An empty box no margin collapses through: the blank display:table box of a clearfix.</summary>
+internal sealed record LayoutBarrier(int SourceOffset) : BlockLayoutStep;
 internal sealed record LayoutColumns(BlockNode Container, double X, double ContentWidth, double VerticalEdges) : BlockLayoutStep;
 
 /// <summary>
@@ -124,8 +126,17 @@ internal static class BlockLayout
                 case ImageNode image:
                 {
                     var geometry = ImageLayout.Resolve(image, frame.ContentWidth);
-                    yield return new LayoutImage(image, frame.X, frame.X + geometry.Left, geometry.Top,
-                        geometry.Width, geometry.Height, geometry.OuterWidth, geometry.OuterHeight);
+                    // A block image is placed like a block of its own width: auto margins share the room left.
+                    var box = image.BoxStyle;
+                    var marginLeft = box.MarginLeftAuto ? 0 : Checked(box.MarginLeft.Resolve(frame.ContentWidth), image.SourceOffset);
+                    var marginRight = box.MarginRightAuto ? 0 : Checked(box.MarginRight.Resolve(frame.ContentWidth), image.SourceOffset);
+                    var free = Math.Max(0, frame.ContentWidth - geometry.OuterWidth - marginLeft - marginRight);
+                    if (box.MarginLeftAuto) marginLeft = box.MarginRightAuto ? free / 2 : free;
+                    var x = frame.X + marginLeft;
+                    yield return new LayoutImage(image, x, x + geometry.Left, geometry.Top,
+                        geometry.Width, geometry.Height, geometry.OuterWidth, geometry.OuterHeight,
+                        Checked(box.MarginTop.Resolve(frame.ContentWidth), image.SourceOffset),
+                        Checked(box.MarginBottom.Resolve(frame.ContentWidth), image.SourceOffset));
                     break;
                 }
                 case FlexLine line:
@@ -142,6 +153,9 @@ internal static class BlockLayout
                         ResolveParagraphMargins(paragraph, frame.ParagraphMarginBasis ?? frame.ContentWidth, options),
                         frame.X, frame.ContentWidth,
                         lists?.Marker(paragraph), frame.MarkerRightX, frame.Ellipsis);
+                    break;
+                case BlockNode { BoxStyle.Floats: FloatRole.Barrier } barrier:
+                    yield return new LayoutBarrier(barrier.SourceOffset);
                     break;
                 case BlockNode node:
                 {
@@ -185,6 +199,11 @@ internal static class BlockLayout
                         if (free > 0) marginLeft += justify == FlexAlign.Center ? free / 2 : free;
                     }
                     var x = frame.X + marginLeft;
+                    // Chrome cuts what a negative margin moves out of the page area; nothing is cut here.
+                    if ((marginLeft < 0 || marginRight < 0)
+                        && (x < options.MarginLeft - 0.01 || x + box.OuterWidth > options.MarginLeft + options.ContentWidth + 0.01))
+                        throw new FactsPdfException("FPDF1201",
+                            "A negative margin that moves the box out of the area it is laid out in is not supported.", node.SourceOffset);
                     // An outside marker box ends where its item's border box starts (Chrome); the marker's
                     // own width and suffix space set how far left it is painted (see ListMarker).
                     var markerRight = node.Name == "li" ? x : frame.MarkerRightX;
@@ -475,8 +494,9 @@ internal static class BlockLayout
     internal static (double Left, double Right, double Available) ResolveMargins(
         BoxStyle style, double containingWidth, int offset, (double Min, double Max)? content = null)
     {
-        var left = style.MarginLeftAuto ? 0 : Checked(style.MarginLeft.Resolve(containingWidth), offset);
-        var right = style.MarginRightAuto ? 0 : Checked(style.MarginRight.Resolve(containingWidth), offset);
+        // A negative margin moves that edge of the box out of its containing block.
+        var left = style.MarginLeftAuto ? 0 : CheckedMargin(style.MarginLeft.Resolve(containingWidth), offset);
+        var right = style.MarginRightAuto ? 0 : CheckedMargin(style.MarginRight.Resolve(containingWidth), offset);
         // Margins wider than the containing block leave the box no width and overflow it, as in a browser.
         var available = Math.Max(0, containingWidth - left - right);
         if (!style.MarginLeftAuto && !style.MarginRightAuto)
@@ -605,6 +625,8 @@ internal static class BlockLayout
             throw new FactsPdfException("FPDF1302", "Resolved box height exceeds supported bounds.", offset);
         return new CssLength(Math.Max(0, resolved));
     }
+
+    private static double CheckedMargin(double value, int offset) => value < 0 ? -Checked(-value, offset) : Checked(value, offset);
 
     private static double Checked(double value, int offset)
     {

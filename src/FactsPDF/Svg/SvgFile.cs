@@ -100,10 +100,13 @@ internal sealed class SvgFile
     private static List<KeyValuePair<string, string>> Attributes(XmlReader xml)
     {
         var attributes = new List<KeyValuePair<string, string>>(xml.AttributeCount);
+        // SvgDropShadow reads every attribute of a filter; colour properties without effect elsewhere count there.
+        var filter = FilterElement(xml.LocalName);
         for (var more = xml.MoveToFirstAttribute(); more; more = xml.MoveToNextAttribute())
         {
             // Namespace declarations and the attributes of other vocabularies (xlink, xml, an editor's own).
             if (xml.NamespaceURI.Length > 0) continue;
+            if (filter) { attributes.Add(new(xml.LocalName.ToLowerInvariant(), xml.Value)); continue; }
             var name = xml.LocalName switch
             {
                 "viewBox" => "viewbox",
@@ -120,6 +123,8 @@ internal sealed class SvgFile
         return attributes;
     }
 
+    private static bool FilterElement(string name) => name == "filter" || name.StartsWith("fe", StringComparison.Ordinal);
+
     private static SvgFile Build(List<Node?> nodes, SvgFileStyles styles, CancellationToken cancellation)
     {
         var tokens = new List<HtmlToken>(nodes.Count);
@@ -133,9 +138,10 @@ internal sealed class SvgFile
                 tokens.Add(new(HtmlTokenKind.End, open.Pop(), false, 0));
                 continue;
             }
-            var attributes = styles.Apply(node.Name, node.Attributes);
+            var filter = FilterElement(node.Name);
+            var attributes = filter ? node.Attributes : styles.Apply(node.Name, node.Attributes);
             if (tokens.Count == 0) size = Root(attributes);
-            var name = node.Name == "clipPath" ? "clippath" : node.Name;
+            var name = node.Name == "clipPath" ? "clippath" : filter ? node.Name.ToLowerInvariant() : node.Name;
             tokens.Add(new AttributedHtmlToken(name, new HtmlAttributes([.. attributes]), node.Empty, 0));
             if (!node.Empty) open.Push(name);
         }

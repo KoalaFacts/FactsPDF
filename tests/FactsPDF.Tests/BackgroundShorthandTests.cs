@@ -112,7 +112,7 @@ public sealed class BackgroundShorthandTests
     public void PlacementWithoutAnImagePaintsTheColour(string value) =>
         Assert.That(Convert($"<div style='background:{value}'>A</div>"), Is.EqualTo(Convert("<div style='background:red'>A</div>")));
 
-    [TestCase("url(chart.png)")]
+    [TestCase("radial-gradient(red,blue)")]
     [TestCase("rgba(1,2,3,none)")]
     [TestCase("red blue")]
     public void UnsupportedBackgroundsFailBeforeOutput(string value)
@@ -130,7 +130,7 @@ public sealed class BackgroundShorthandTests
     {
         using var pdf = new MemoryStream();
         var error = Assert.Throws<FactsPdfException>(() =>
-            PdfConverter.Convert("<style>.unused{background:url(secret.png)}</style><p>Safe report</p>", pdf, Options));
+            PdfConverter.Convert("<style>.unused{background:radial-gradient(red,blue)}</style><p>Safe report</p>", pdf, Options));
         Assert.That(error!.Code, Is.EqualTo("FPDF1202"));
         Assert.That(pdf.Length, Is.Zero);
     }

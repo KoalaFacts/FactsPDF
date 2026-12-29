@@ -125,6 +125,8 @@ internal sealed class SvgShape
     // Set when the document's clip references are resolved: the clipPaths found, each with the
     // map from its coordinates to the outer svg's user space. A missing reference clips nothing.
     internal (SvgClip Clip, SvgMatrix ToRoot)[] ResolvedClips { get; set; } = [];
+    // The shadow a filter paints under the shape, set when the document's references are resolved.
+    internal SvgShapeShadow? Shadow { get; set; }
     // False when a resolved clipPath is empty, so nothing of the shape can show.
     internal bool Visible { get; set; } = true;
     // A fill and a stroke whose alpha bytes differ need separate constant-alpha states, so they

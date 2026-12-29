@@ -997,9 +997,11 @@ internal static class TextLayout
                 var closesEdges = begin.Style.HasItems || end is not null && opened.Count == 0;
                 // A flex or grid item is laid out on its own and copied into its row, which would lose
                 // the record of where its relatively positioned boxes paint.
-                if (begin.Relative is not null && end is not null)
+                // One that neither moves nor has a negative z-index stays where it is, and is checked
+                // against the rest of its own item only (CheckPositioned runs on the item's layout).
+                if (begin.Relative is { } inItem && end is not null && (inItem.Moves || inItem.NegativeZ))
                     throw new FactsPdfException("FPDF1201",
-                        "position:relative inside a flex or grid item is not supported.", begin.SourceOffset);
+                        "position:relative with an offset or a negative z-index inside a flex or grid item is not supported.", begin.SourceOffset);
                 var closesTop = begin.PaddingTop > 0 || closesEdges;
                 AddMargin(begin.Style.QuirkyMarginTop && AtQuirkStart() ? 0 : begin.MarginTop);
                 var start = y + pendingTopPadding + pendingClosedPadding + strut;
@@ -1266,6 +1268,7 @@ internal static class TextLayout
                     }
                 }
                 breakNext = false;
+                AddMargin(image.MarginTop);
                 var imageGap = Gap();
                 if (y + imageGap + image.OuterHeight > bottom + 0.000001 && CurrentPageOccupied())
                 {
@@ -1288,9 +1291,31 @@ internal static class TextLayout
                         pages[^1].Images.Add(new(image.Node.Image, image.ContentX, y + image.ContentTop, image.Width, image.Height, image.Node.Vector, Placement: image.Node.Placement));
                 }
                 y += image.OuterHeight;
-                pendingTopPadding = pendingClosedPadding = strut = 0;
+                pendingTopPadding = pendingClosedPadding = 0;
+                strut = plainStrut = image.MarginBottom;
                 contentEpoch++;
                 followsKeptHeading = false;
+                for (var i = 0; i < opened.Count; i++)
+                    opened[i] = opened[i] with { HasOccupiedDescendant = true };
+                return;
+            }
+            if (step is LayoutBarrier barrier)
+            {
+                // A box without height that is not collapsed through: the margins before it are placed
+                // and the ones after it start anew, and its parent is no longer empty.
+                var barrierGap = Gap();
+                if (y + barrierGap > bottom + 0.000001 && CurrentPageOccupied())
+                {
+                    NewPage(barrier.SourceOffset);
+                    MoveUnconsumedBlocksToNewPage();
+                    barrierGap = Gap();
+                }
+                ResolveOpenTops(y + barrierGap);
+                y += barrierGap;
+                breakTop = quirkStart = false;
+                pendingTopPadding = pendingClosedPadding = 0;
+                strut = plainStrut = 0;
+                contentEpoch++;
                 for (var i = 0; i < opened.Count; i++)
                     opened[i] = opened[i] with { HasOccupiedDescendant = true };
                 return;
@@ -1933,8 +1958,8 @@ internal static class TextLayout
                 }
                 var lineWidth = item.ContentWidth - line.FirstLineIndent;
                 var x = item.ContentX + line.FirstLineIndent + ((line.AlignmentOverride ?? paragraph.Style.Alignment) switch
-                { TextAlignment.Center => (lineWidth - line.Width) / 2,
-                  TextAlignment.Right => lineWidth - line.Width, _ => 0 });
+                { TextAlignment.Center => Math.Max(0, lineWidth - line.Width) / 2,
+                  TextAlignment.Right => Math.Max(0, lineWidth - line.Width), _ => 0 });
                 var baseline = o.PageHeight - y - line.Ascent;
                 RecordLineBaseline(y + line.Ascent);
                 // Inside markers consume first-line inline advance and end where its text starts; an

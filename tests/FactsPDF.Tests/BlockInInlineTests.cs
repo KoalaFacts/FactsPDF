@@ -196,7 +196,7 @@ public sealed class BlockInInlineTests
     [TestCase("<h2>A<div>B</div>A</h2>", "FPDF1101")]
     [TestCase("<pre style='font-size:10pt'>A<div>B</div>A</pre>", "FPDF1101")]
     [TestCase("<h3><span>A<div>B</div></span></h3>", "FPDF1101")]
-    [TestCase("<div style='display:flex'><span>A<div>B</div></span></div>", "FPDF1101")]
+    [TestCase("<div style='display:flex'><b>A<div>B</div></b></div>", "FPDF1101")]
     [TestCase("<div><span style='position:relative;left:2pt'>A<div>B</div></span></div>", "FPDF1201")]
     public void SplitsThatAreNotImplementedFailExplicitly(string html, string code) => Reject(html, code);
 }

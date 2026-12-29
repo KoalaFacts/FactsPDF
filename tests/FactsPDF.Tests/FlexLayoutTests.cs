@@ -142,6 +142,24 @@ public sealed class FlexLayoutTests
     }
 
     [Test]
+    public void ASpanItemIsTheBlockItemItBecomes()
+    {
+        // A flex or grid container blockifies its span children, so their width, padding, borders and
+        // block content lay out as a div's do.
+        static string Row(string tag) => $"<div style='display:flex'><{tag} style='width:90pt;padding:3pt;border:1pt solid #000'>K<div>L</div></{tag}><{tag}>V</{tag}></div>"
+            + $"<div style='display:grid;grid-template-columns:60pt 1fr'><{tag} style='padding:2pt'>G</{tag}><{tag}>H</{tag}></div>";
+        var spans = Layout(Row("span"));
+        var divs = Layout(Row("div"));
+        foreach (var text in new[] { "K", "L", "V", "G", "H" })
+        {
+            Assert.That(Run(spans, text).X, Is.EqualTo(Run(divs, text).X).Within(1e-9), text);
+            Assert.That(Run(spans, text).Baseline, Is.EqualTo(Run(divs, text).Baseline).Within(1e-9), text);
+        }
+        // The second item starts after the first one's width, padding and borders.
+        Assert.That(Run(spans, "V").X, Is.GreaterThan(20 + 90 + 6));
+    }
+
+    [Test]
     public void AFlexListItemIsALabelValueRowWithoutAMarker()
     {
         var page = Layout("<ul style='list-style:none'><li style='display:flex;justify-content:space-between'>" +

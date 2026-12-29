@@ -302,9 +302,9 @@ internal static class CssSyntaxAdapter
                     foreach (var part in CssBackgrounds.Compile(name, node))
                     {
                         if (part.Value == "revert-layer") budget.UsesRevertLayer = true;
-                        output.Add(part.Gradient is null
+                        output.Add(part.Image is null
                             ? CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset)
-                            : CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset, part.Gradient));
+                            : CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset, part.Image));
                     }
                     continue;
                 }
@@ -833,7 +833,7 @@ internal static class CssSyntaxAdapter
                         if (side % 2 == 0)
                             ValidateComponent("margin-top", sides[side], offset);
                         else if (sides[side] != "auto")
-                            _ = CssBoxValues.Length(sides[side], offset, allowRem: true, allowEm: true);
+                            _ = CssBoxValues.Length(sides[side], offset, allowRem: true, allowEm: true, allowNegative: true);
                     }
                     Emit(CssProperty.MarginTop, sides[0], valueTokens[0].Token.Span.Start, "margin-top");
                     var rightSource = parts.Length == 1 ? 0 : 1;
@@ -1625,9 +1625,7 @@ internal static class CssSyntaxAdapter
     // also compute to it, since nothing else can be declared.
     private static string? InitialOnlyValue(string name) => name switch
     {
-        // float places nothing beside the line boxes (W19 keeps it to none). position, the box
-        // offsets, z-index and clear are compiled below.
-        "float" => "none",
+        // position, the box offsets, z-index, float and clear are compiled below.
         "filter" => "none",
         // Compositing and clipping resets: nothing is blended, isolated or clipped.
         "backdrop-filter" => "none",
@@ -1834,7 +1832,7 @@ internal static class CssSyntaxAdapter
         "padding-left", "background-color", "background-clip", "background-image", "background-size", "background-position", "background-repeat", "border-top-width", "border-right-width",
         "border-bottom-width", "border-left-width", "border-top-style", "border-right-style",
         "border-bottom-style", "border-left-style", "border-top-color", "border-right-color",
-        "border-bottom-color", "border-left-color", "table-layout", "object-fit", "object-position",
+        "border-bottom-color", "border-left-color", "table-layout", "float", "clear", "object-fit", "object-position",
         "counter-reset", "counter-increment", "counter-set", "vertical-align",
         "opacity", "transform", "transform-origin", "box-shadow", "translate", "scale", "overflow-clip-margin"
     ];
@@ -1923,10 +1921,7 @@ internal static class CssSyntaxAdapter
         // dropped.
         || ScrollOffsetSides(name) > 0
         // Scroll snapping only steers where a scroll container comes to rest.
-        || name is "scroll-snap-type" or "scroll-snap-align" or "scroll-snap-stop"
-        // clear moves a block below the floats before it; float accepts only none, so no float
-        // exists to clear and every clear keyword lays the box out exactly as none does.
-        || name == "clear";
+        || name is "scroll-snap-type" or "scroll-snap-align" or "scroll-snap-stop";
 
     // The keyword values of each interaction-only property (CSS UI 4; pointer-events also
     // takes the SVG keywords). cursor images (url(...) with a fallback) are not accepted.
@@ -2006,7 +2001,6 @@ internal static class CssSyntaxAdapter
         "scroll-snap-type" => term is "none" or "x" or "y" or "block" or "inline" or "both",
         "scroll-snap-align" => term is "none" or "start" or "end" or "center",
         "scroll-snap-stop" => term is "normal" or "always",
-        "clear" => term is "none" or "left" or "right" or "both" or "inline-start" or "inline-end",
         _ => false
     };
 
@@ -2795,6 +2789,7 @@ internal static class CssSyntaxAdapter
         "transform-origin" => CssProperty.TransformOrigin, "box-shadow" => CssProperty.BoxShadow,
         "object-fit" => CssProperty.ObjectFit,
         "table-layout" => CssProperty.TableLayout,
+        "float" => CssProperty.Float, "clear" => CssProperty.Clear,
         "counter-reset" => CssProperty.CounterReset,
         "counter-increment" => CssProperty.CounterIncrement,
         "counter-set" => CssProperty.CounterSet,
@@ -3915,6 +3910,16 @@ internal static class CssSyntaxAdapter
                     "vertical-align supports baseline, middle, top, bottom, text-top, text-bottom, lengths and percentages (table cells: top, middle and bottom).", offset);
         }
         else if (name == "object-fit") _ = CssObjectValues.Fit(token, offset);
+        else if (name == "float")
+        {
+            if (token is not ("none" or "left" or "right" or "inline-start" or "inline-end"))
+                throw new FactsPdfException("FPDF1202", "float requires none, left, right, inline-start or inline-end.", offset);
+        }
+        else if (name == "clear")
+        {
+            if (token is not ("none" or "left" or "right" or "both" or "inline-start" or "inline-end"))
+                throw new FactsPdfException("FPDF1202", "clear requires none, left, right, both, inline-start or inline-end.", offset);
+        }
         else if (name == "table-layout")
         {
             if (token is not ("auto" or "fixed"))
@@ -3977,7 +3982,8 @@ internal static class CssSyntaxAdapter
         }
         else if (name is "margin-left" or "margin-right")
         {
-            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            // Negative on a block in block flow (CssStylesheets decides where the box is).
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true, allowNegative: true);
         }
         else if (name is "margin-top" or "margin-bottom")
         {

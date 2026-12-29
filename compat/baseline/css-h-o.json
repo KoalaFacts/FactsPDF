@@ -14518,9 +14518,7 @@
       "inert": true
     },
     "css.margin-inline-end/block__margin-top__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-inline-end/flex-item__generic": {
@@ -14576,16 +14574,11 @@
       "inert": true
     },
     "css.margin-inline-end/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-inline-end/replaced__margin-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
+      "outcome": "differs",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -14648,9 +14641,7 @@
       "outcome": "same"
     },
     "css.margin-inline-start/block__margin-top__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "css.margin-inline-start/flex-item__generic": {
       "outcome": "same",
@@ -14703,16 +14694,11 @@
       "outcome": "same"
     },
     "css.margin-inline-start/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-inline-start/replaced__margin-top": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels.",
+      "outcome": "differs",
       "blocked": "FPDF1201"
     },
     "css.margin-inline-start/table-cell__generic": {
@@ -14774,9 +14760,7 @@
       "outcome": "same"
     },
     "css.margin-inline/block__margin-top-1-2__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "css.margin-inline/flex-item__generic": {
       "outcome": "same",
@@ -14829,16 +14813,11 @@
       "outcome": "same"
     },
     "css.margin-inline/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-inline/replaced__margin-top-1-2": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels.",
+      "outcome": "differs",
       "blocked": "FPDF1201"
     },
     "css.margin-inline/table-cell__generic": {
@@ -14962,13 +14941,11 @@
     },
     "css.margin-left/block__length-percentage__4": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "css.margin-left/block__length-percentage__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "css.margin-left/block__length-percentage__50": {
       "outcome": "same"
@@ -15113,20 +15090,15 @@
     "css.margin-left/replaced__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels.",
+      "message": "Margins, rounded corners and outlines on an inline img are not supported; use display:block.",
       "blocked": "FPDF1201"
     },
     "css.margin-left/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-left/replaced__length-percentage": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels.",
+      "outcome": "differs",
       "blocked": "FPDF1201"
     },
     "css.margin-left/table-cell__anchor-size": {
@@ -15302,15 +15274,11 @@
       "inert": true
     },
     "css.margin-right/block__length-percentage__4": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-right/block__length-percentage__4px": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range.",
+      "outcome": "same",
       "inert": true
     },
     "css.margin-right/block__length-percentage__50": {
@@ -15462,21 +15430,16 @@
     "css.margin-right/replaced__auto": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
+      "message": "Margins, rounded corners and outlines on an inline img are not supported; use display:block.",
       "inert": true,
       "blocked": "FPDF1201"
     },
     "css.margin-right/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin-right/replaced__length-percentage": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
+      "outcome": "differs",
       "inert": true,
       "blocked": "FPDF1201"
     },
@@ -16267,16 +16230,11 @@
       "outcome": "same"
     },
     "css.margin/replaced__generic": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.margin/replaced__margin-top-1-4": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels.",
+      "outcome": "differs",
       "blocked": "FPDF1201"
     },
     "css.margin/table-cell__generic": {

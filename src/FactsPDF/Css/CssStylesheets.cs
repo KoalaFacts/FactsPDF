@@ -946,6 +946,10 @@ internal sealed class CssStylesheets
 
     // The innermost failure of an enclosing conditional block whose condition could not be decided.
     private FactsPdfException? undecidedScope;
+    /// <summary>Set by the reader, in non-strict mode, while the element it computes lies inside a display:none
+    /// element: nothing there is drawn, so its declarations are neither applied nor checked, and a rule with a
+    /// declaration the renderer does not implement may select it.</summary>
+    internal bool InHiddenSubtree { get; set; }
 
     private void ParseConditionalBlock(CssAtRuleNode at, CssSelector[]? parents, Layer? layer, bool nested)
     {
@@ -1663,6 +1667,8 @@ internal sealed class CssStylesheets
     internal string? AuthorDisplay(IReadOnlyList<CssElement> path, InlineStyle inlineDeclarations)
     {
         Winner? display = null;
+        // As in Compute, a refused rule fails only on an element that display:none does not remove.
+        FactsPdfException? matchedRefusal = null;
         var element = path[^1];
         void Scan(List<Rule> rules)
         {
@@ -1670,7 +1676,7 @@ internal sealed class CssStylesheets
             {
                 budget.Work(rule.Selector.Offset);
                 if (rule.Selector.PseudoElement != CssPseudoElement.None || !rule.Selector.Matches(path, budget, Positions)) continue;
-                if (rule.Refused is { } refusal) throw refusal;
+                if (rule.Refused is { } refusal && (matchedRefusal is null || refusal.SourceOffset < matchedRefusal.SourceOffset)) matchedRefusal = refusal;
                 foreach (var declaration in rule.Declarations)
                 {
                     if (declaration.Property != CssProperty.Display) continue;
@@ -1690,6 +1696,7 @@ internal sealed class CssStylesheets
                 var candidate = new Winner(declaration, true, default);
                 if (display is not { } old || candidate.Beats(old)) display = candidate;
             }
+        if (matchedRefusal is not null && !InHiddenSubtree && display?.Declaration.Value != "none") throw matchedRefusal;
         return display?.Declaration.Value;
     }
 
@@ -1832,6 +1839,8 @@ internal sealed class CssStylesheets
         void Offer(CssDeclaration declaration, bool isInline, CssSpecificity specificity, int layer)
         {
             budget.Work(declaration.Offset);
+            // Nothing inside a display:none element is drawn, so no declaration there is applied or checked.
+            if (InHiddenSubtree) return;
             if (declaration.Property is CssProperty.Custom or CssProperty.Pending)
             {
                 (declaration.Property == CssProperty.Custom ? customDeclarations : pendingDeclarations)
@@ -1942,7 +1951,14 @@ internal sealed class CssStylesheets
             // object-fit and object-position fit an img's pixels into its content box. Every element
             // records them, since a child may inherit them, but only an img has replaced content to
             // place (an inline svg ignores them as well).
+            // A float is laid out where the reader can gather it into a row of floats: a report panel,
+            // paragraph or heading. Anywhere else the box would silently stay in the flow.
+            if (declaration.Property == CssProperty.Float && declaration.Value is "left" or "right" or "inline-start" or "inline-end" or "inherit"
+                && (pseudo != CssPseudoElement.None || !(ReportPanel(subject) || HtmlDocumentReader.ParagraphTag(subject)) || subject is "dt" or "dd"))
+                throw new FactsPdfException("FPDF1201",
+                    "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements.", declaration.Offset);
             if (declaration.Property is CssProperty.ObjectFit or CssProperty.ObjectPosition or CssProperty.TableLayout or CssProperty.Resize or CssProperty.Appearance
+                or CssProperty.Float or CssProperty.Clear
                 or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes)
             {
                 var fitCandidate = new Winner(declaration, isInline, specificity); var fitOld = winners[(int)declaration.Property];
@@ -2171,6 +2187,9 @@ internal sealed class CssStylesheets
             // has break-inside:avoid moves whole to the next page, like tr).
             if (declaration.Property == CssProperty.BreakInside && subject is not ("tr" or "thead" or "td" or "th"))
             {
+                // An image is never split between pages, with or without avoid (print resets write
+                // img{page-break-inside:avoid}).
+                if (subject is "img" or "svg") return;
                 if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
                         or "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "li" or "table"))
                     throw new FactsPdfException("FPDF1201",
@@ -2211,6 +2230,12 @@ internal sealed class CssStylesheets
             // padding or borders), so *{box-sizing:border-box} is accepted on it.
             // A td/th width takes part in automatic table layout only; TableLayout rejects it
             // in a table whose columns all have explicit widths.
+            // A negative horizontal margin widens a block in block flow past its containing block
+            // (BlockLayout.ResolveMargins). Elsewhere the box is placed by rules that do not read it.
+            if (declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight) && declaration.Value.StartsWith('-') && declaration.Value.AsSpan().IndexOfAnyInRange('1', '9') >= 0
+                && !(ReportPanel(subject) && pseudoName is null && !parentBox.HasItems))
+                throw new FactsPdfException("FPDF1201",
+                    $"A negative {declaration.Name} is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item.", declaration.Offset);
             if (subject == "col" && declaration.Property is not (CssProperty.Width or CssProperty.BoxSizing))
                 throw new FactsPdfException("FPDF1201", $"CSS property '{declaration.Name}' is not supported on this table element.", declaration.Offset);
             // hr has physical box geometry but no text. Its local font-size
@@ -2320,8 +2345,9 @@ internal sealed class CssStylesheets
             var panelMargin = (subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "body")
                     || subject == "table" || StyledControl(element.Name)
-                    // An image or svg that is a flex or grid item is placed by a flex container, margins included.
-                    || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
+                    // An image or svg is a block box (display:block, or a flex or grid item) with margins, or an
+                    // inline one, where HtmlDocumentReader.AddReplaced decides what a margin may be.
+                    || subject is "img" or "svg")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                     or CssProperty.MarginLeft or CssProperty.MarginRight);
             if (subject == "table" && declaration.Property is (CssProperty.MarginLeft or CssProperty.MarginRight)
@@ -2367,7 +2393,6 @@ internal sealed class CssStylesheets
             // Vertical margins on an inline replaced image do not move the line in this approximation;
             // real filings set them on decorative inline images, so browser-recovery mode accepts the
             // declaration as a no-op and strict mode refuses it below.
-            if (!options.Strict && subject == "img" && parentBox.Flex.Display != BoxDisplay.Flex && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom)) return;
             if (!paragraph && !panelMargin && !panelPageBreak && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom
                 or CssProperty.MarginLeft or CssProperty.MarginRight or CssProperty.BreakBefore
                 or CssProperty.BreakAfter or CssProperty.TextIndent)
@@ -2434,6 +2459,7 @@ internal sealed class CssStylesheets
             if (budget.UsesRevertLayer || (trackSpacing && declaration.Property == CssProperty.BorderSpacing)) offered.Add(candidate);
             if (!old.HasValue || candidate.Beats(old.Value)) winners[(int)declaration.Property] = candidate;
         }
+        FactsPdfException? matchedRefusal = null;
         void Match(List<Rule> rules)
         {
             foreach (var rule in rules)
@@ -2442,10 +2468,17 @@ internal sealed class CssStylesheets
                 // A refused rule for a pseudo-element fails on its originating element: whether the reader goes
                 // on to style that pseudo-element depends on the element (a first letter is styled on paragraphs only).
                 if (rule.Refused is not null && pseudo == CssPseudoElement.None && rule.Selector.PseudoElement != CssPseudoElement.None
-                    && rule.Selector.Matches(path, budget, Positions))
-                    throw rule.Refused;
+                    && rule.Selector.Matches(path, budget, Positions)
+                    && (matchedRefusal is null || rule.Refused.SourceOffset < matchedRefusal.SourceOffset))
+                    matchedRefusal = rule.Refused;
                 if (rule.Selector.PseudoElement != pseudo || !rule.Selector.Matches(path, budget, Positions)) continue;
-                if (rule.Refused is { } refusal) throw refusal;
+                // The refusal waits for the cascade: an element that display:none removes draws nothing,
+                // whatever else its rules say.
+                if (rule.Refused is { } refusal)
+                {
+                    if (pseudo != CssPseudoElement.None && !InHiddenSubtree) throw refusal;
+                    if (matchedRefusal is null || refusal.SourceOffset < matchedRefusal.SourceOffset) matchedRefusal = refusal;
+                }
                 foreach (var declaration in rule.Declarations) Offer(declaration, false, rule.Selector.Specificity, LayerOrder(rule.Layer, declaration.Important));
             }
         }
@@ -2492,6 +2525,8 @@ internal sealed class CssStylesheets
                     Offer(inlineSlots[i].Retarget(d, inlineDeclarations.FirstOrder + i, d.Offset + inlineDeclarations.OffsetShift), true, default, LayerOrder(null, d.Important));
                 }
         }
+        if (matchedRefusal is not null && !InHiddenSubtree && !(winners[(int)CssProperty.Display] is { } hiding && hiding.Declaration.Value == "none"))
+            throw matchedRefusal;
         if (budget.UsesVariables)
         {
             // A pseudo-element is a child of its originating element: it inherits that element's
@@ -2796,8 +2831,11 @@ internal sealed class CssStylesheets
             }
             else if (declaration.Property == CssProperty.BackgroundImage)
             {
-                if (BackgroundGradient(declaration, parentBox, subject, pseudo, inlineBox, StyledControl(element.Name), rootFontSize, style) is { } gradient)
-                    Own().Gradient = gradient;
+                switch (BackgroundImageOf(declaration, parentBox, subject, pseudo, inlineBox, StyledControl(element.Name), rootFontSize, style))
+                {
+                    case LinearGradient gradient: Own().Gradient = gradient; break;
+                    case BackgroundImage image: Own().BackgroundImage = image; break;
+                }
             }
             else if (declaration.Property is CssProperty.BackgroundSize or CssProperty.BackgroundPosition or CssProperty.BackgroundRepeat) { }
             else if (CssDeclarations.IsBoxProperty(declaration.Property))
@@ -2805,7 +2843,7 @@ internal sealed class CssStylesheets
                     style.Color, options.QuirksMode);
             else if ((subject is ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd" or "hr"
                     or "ul" or "ol" or "menu" or "li" or "table" or "body")
-                    || StyledControl(element.Name) || subject is "img" or "svg" && parentBox.Flex.Display == BoxDisplay.Flex)
+                    || StyledControl(element.Name) || subject is "img" or "svg")
                 && declaration.Property is (CssProperty.MarginTop or CssProperty.MarginBottom))
                 CssDeclarations.ApplyPanelVerticalMargin(Own(), parentBox, declaration,
                     rootFontSize, style.FontSize);
@@ -3295,7 +3333,14 @@ internal sealed class CssStylesheets
         if (CssMath.Contains(values, canonicalName))
         {
             cacheable = false;
-            values = CssMath.Resolve(values, MathContext(canonicalName), canonicalName);
+            // An expression of the wrong type after substitution (calc(-1 * var(--gutter)) with a
+            // unitless zero gutter) is invalid at computed-value time: the declaration is unset.
+            try { values = CssMath.Resolve(values, MathContext(canonicalName), canonicalName); }
+            catch (FactsPdfException error) when (budget.Warnings is not null && CssMath.IsInvalidCss(error))
+            {
+                return Unset(pending, payload, element, key, new FactsPdfException(error.Code,
+                    $"'{name}: {CssVariables.Text(values)}' after var() substitution: {error.Message[(error.Code.Length + 2)..]}", pending.Offset));
+            }
         }
         // A substituted CSS-wide keyword applies as that keyword (Chrome 158), so it compiles like the
         // literal declaration below.
@@ -3517,6 +3562,10 @@ internal sealed class CssStylesheets
     {
         if (element is not null) return TablePartDisplayError(value, element);
         if (selectors is not { Length: > 0 }) return UnsupportedDisplay;
+        // A clearfix: display:table on ::before and ::after only. The reader takes the blank box it
+        // makes and refuses any other.
+        if (value == "table" && Array.TrueForAll(selectors, static s => s.PseudoElement is CssPseudoElement.Before or CssPseudoElement.After))
+            return null;
         foreach (var selector in selectors)
         {
             var error = selector.Rightmost.Type is { } type ? TablePartDisplayError(value, type) : UnsupportedDisplay;
@@ -3685,33 +3734,60 @@ internal sealed class CssStylesheets
         return hash.ToHashCode();
     }
 
-    // The computed gradient of a winning background-image, or null for none. The image is as large as the padding
-    // box and starts at its corner; the winning size, position and repetition must leave it so.
-    private LinearGradient? BackgroundGradient(CssDeclaration declaration, BoxStyle parentBox, string subject,
+    // The computed LinearGradient or BackgroundImage of a winning background-image with the winning size, position
+    // and repetition, or null for none. A gradient is as large as the padding box and starts at its corner; the
+    // other values must leave it so.
+    private object? BackgroundImageOf(CssDeclaration declaration, BoxStyle parentBox, string subject,
         CssPseudoElement pseudo, bool inlineBox, bool control, double rootFontSize, TextStyle style)
     {
-        if (declaration.Value == "inherit" && parentBox.Gradient is not null)
-            throw new FactsPdfException("FPDF1201", "background-image:inherit of a gradient is not supported; declare the gradient on the element.", declaration.Offset);
-        if (declaration.Payload is not CssLinearGradient source) return null;
+        if (declaration.Value == "inherit" && parentBox.HasBackgroundImage)
+            throw new FactsPdfException("FPDF1201", "background-image:inherit of an image is not supported; declare the image on the element.", declaration.Offset);
+        if (declaration.Payload is not { } image) return null;
         if (pseudo != CssPseudoElement.None || !(inlineBox || GradientHost(subject) || control))
             throw new FactsPdfException("FPDF1201",
-                "A linear-gradient background is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements.", declaration.Offset);
+                "A background image is painted on report panels, paragraphs, headings, lists, tables, cells, inline text, buttons and form fields; not on the page (html and body), table rows or pseudo-elements.", declaration.Offset);
+        string? Placement(CssProperty property) =>
+            winners[(int)property]?.Declaration is { Value: not ("initial" or "unset") } placed ? placed.Value : null;
+        var (size, position, repeat) = (Placement(CssProperty.BackgroundSize), Placement(CssProperty.BackgroundPosition), Placement(CssProperty.BackgroundRepeat));
+        if (image is CssImageUrl url)
+        {
+            if (size == "inherit" || position == "inherit" || repeat == "inherit")
+                throw new FactsPdfException("FPDF1202", "inherit in background-size, background-position and background-repeat is not supported with a background image.", declaration.Offset);
+            return CssBackgrounds.Place(BackgroundResource(url.Source, declaration.Offset), size, position, repeat,
+                declaration.Offset, rootFontSize, style.FontSize);
+        }
+        var source = (CssLinearGradient)image;
         // A first line has its own colour, which currentcolor in the inline boxes on it takes; it is not known here.
         if (inlineBox && HasFirstLineRules && source.UsesCurrentColor)
             throw new FactsPdfException("FPDF1202", "currentcolor in a linear-gradient background of inline text is not supported with ::first-line rules.", declaration.Offset);
-        string? Placement(CssProperty property) =>
-            winners[(int)property]?.Declaration is { Value: not ("initial" or "unset") } placed ? placed.Value : null;
-        if (Placement(CssProperty.BackgroundSize) is not (null or CssBackgrounds.WholeBox))
+        if (size is not null && !CssBackgrounds.SizeFillsBox(size))
             throw new FactsPdfException("FPDF1202", "A linear-gradient background fills the box; background-size supports auto, cover, contain and 100% with it.",
                 winners[(int)CssProperty.BackgroundSize]!.Value.Declaration.Offset);
-        if (Placement(CssProperty.BackgroundPosition) is not (null or CssBackgrounds.WholeBox))
+        if (position is not null && !CssBackgrounds.PositionKeepsBox(position))
             throw new FactsPdfException("FPDF1202", "background-position with a length is not supported with a linear-gradient background.",
                 winners[(int)CssProperty.BackgroundPosition]!.Value.Declaration.Offset);
-        var repeat = Placement(CssProperty.BackgroundRepeat);
-        if (repeat is not (null or "repeat" or "no-repeat"))
+        var (tilingX, tilingY) = CssBackgrounds.Tiling(repeat ?? "repeat");
+        var single = tilingX == BackgroundTiling.None && tilingY == BackgroundTiling.None;
+        if (repeat == "inherit" || !single && !(tilingX is BackgroundTiling.Repeat or BackgroundTiling.Round && tilingY is BackgroundTiling.Repeat or BackgroundTiling.Round))
             throw new FactsPdfException("FPDF1202", "A linear-gradient background supports background-repeat:repeat, round and no-repeat.",
                 winners[(int)CssProperty.BackgroundRepeat]!.Value.Declaration.Offset);
-        return source.Resolve(rootFontSize, style.FontSize, style.Color, repeat != "no-repeat");
+        return source.Resolve(rootFontSize, style.FontSize, style.Color, !single);
+    }
+
+    /// <summary>The data URL images of the document, from img elements and style rules alike.</summary>
+    internal DataUriImages DataImages => dataImages ??= new(options, syntaxLimits.Cancellation);
+    private DataUriImages? dataImages;
+
+    private PdfImage BackgroundResource(string source, int offset)
+    {
+        PdfImage? image;
+        if (DataUriImages.IsDataUri(source)) image = DataImages.Load(source, offset);
+        else if (!ImageResources.ValidName(source))
+            throw new FactsPdfException("FPDF1202", "url() in a background requires an explicit resource name or a data:image URL; paths and URLs are unsupported.", offset);
+        else if (!options.Images.TryGetValue(source, out image))
+            throw new FactsPdfException("FPDF1604", $"Image resource '{source}' was not supplied.", offset);
+        return image.Svg is null ? image
+            : throw new FactsPdfException("FPDF1202", "An SVG background image is not supported; use a PNG or JPEG image, or an img element.", offset);
     }
 
     // The controls whose boxes take author sizes, borders, backgrounds and effects (StyledControls); a checkbox or
