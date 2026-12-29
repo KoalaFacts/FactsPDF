@@ -31,6 +31,11 @@ internal sealed record PdfOptions
     // Uniform margins keep the original single-subtraction expressions, so their output bytes are unchanged.
     internal double ContentWidth => SideMargins is { } sides ? PageWidth - sides.Left - sides.Right : PageWidth - 2 * Margin;
     internal double ContentHeight => SideMargins is { } sides ? PageHeight - sides.Top - sides.Bottom : PageHeight - 2 * Margin;
+    /// <summary>
+    /// How far the layout area reaches past the area Chrome prints in: layout rounds the page area up to whole
+    /// CSS pixels, and paint is cut at the unrounded one (see CssPageRules.SnapContentArea).
+    /// </summary>
+    internal (double Width, double Height) AreaRounding { get; init; }
     /// <summary>The left edge that centres <paramref name="width"/> on the page area, as CSS centre margin boxes are.</summary>
     internal double CenterX(double width) => SideMargins is { } sides ? sides.Left + (ContentWidth - width) / 2 : (PageWidth - width) / 2;
     /// <summary>Write Tagged PDF: a structure tree, marked content and the document language and title (default). Off reproduces the untagged output.</summary>

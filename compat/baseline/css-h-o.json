@@ -14907,7 +14907,7 @@
       "outcome": "same"
     },
     "css.margin-left/block__length-percentage__100": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.margin-left/block__length-percentage__12px": {
       "outcome": "same"

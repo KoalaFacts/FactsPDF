@@ -1,1 +1,12 @@
-{}
+{
+  "wpt/css/css-flexbox/flexbox_flex-natural.html": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Chrome's page is 595.92pt wide in this suite and the engine's 595.28pt, so a page that is shrunk to fit cannot have the same scale. The new scale is nearer to Chrome's, and on pages of equal size the output is identical."
+  },
+  "wpt/css/css-flexbox/flexbox_margin-auto-overflow.html": {
+    "from": "same",
+    "to": "differs",
+    "reason": "Chrome's page is 595.92pt wide in this suite and the engine's 595.28pt, so a page that is shrunk to fit cannot have the same scale. The new scale is nearer to Chrome's, and on pages of equal size the output is identical."
+  }
+}

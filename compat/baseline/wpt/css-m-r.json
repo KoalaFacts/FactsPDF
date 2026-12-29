@@ -2200,7 +2200,7 @@
       "message": "A multi-column container inside another multi-column container is not supported."
     },
     "wpt/css/css-multicol/multicol-inherit-003.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-multicol/multicol-list-item-001.xht": {
       "outcome": "refused",
@@ -2593,7 +2593,7 @@
       "outcome": "same"
     },
     "wpt/css/css-multicol/multicol-rule-stacking-001.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-multicol/multicol-shorthand-001.xht": {
       "outcome": "same"

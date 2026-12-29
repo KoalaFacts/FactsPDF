@@ -1239,7 +1239,7 @@
       "message": "Use #rgb, #rgba, #rrggbb, #rrggbbaa or a standard CSS named color."
     },
     "wpt/css/css-ui/outline-009.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-ui/outline-010.html": {
       "outcome": "refused",

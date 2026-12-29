@@ -31351,7 +31351,7 @@
       "outcome": "differs"
     },
     "wpt/css/CSS2/ui/outline-003.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-004.xht": {
       "outcome": "differs"
@@ -31441,7 +31441,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-applies-to-009.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-applies-to-010.xht": {
       "outcome": "refused",
@@ -31449,7 +31449,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-applies-to-012.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-applies-to-013.xht": {
       "outcome": "refused",
@@ -31535,7 +31535,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-009.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-010.xht": {
       "outcome": "refused",
@@ -31543,7 +31543,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-012.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-color-applies-to-013.xht": {
       "outcome": "refused",
@@ -31573,13 +31573,13 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-001.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-002.xht": {
       "outcome": "differs"
     },
     "wpt/css/CSS2/ui/outline-layout-003.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-layout-004.xht": {
       "outcome": "differs"
@@ -32000,7 +32000,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-009.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-010.xht": {
       "outcome": "refused",
@@ -32008,7 +32008,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-012.xht": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/ui/outline-width-applies-to-013.xht": {
       "outcome": "refused",

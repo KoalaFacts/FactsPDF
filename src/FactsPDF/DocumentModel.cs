@@ -479,6 +479,8 @@ internal sealed class LayoutPage
     public List<PlacedImage> Images { get; } = [];
     /// <summary>The right-most border-box edge of the blocks laid out on the page, painted or not (print shrink).</summary>
     internal double LayoutRight { get; set; } = double.NegativeInfinity;
+    /// <summary>Set on the view of a transformed box, whose coordinates are not the page's.</summary>
+    internal bool IsTransformed { get; set; }
     // Created by the first box with opacity below 1 or a transform, so a page without one allocates no list.
     private List<EffectRegion>? effects;
     private static readonly List<EffectRegion> NoEffects = [];

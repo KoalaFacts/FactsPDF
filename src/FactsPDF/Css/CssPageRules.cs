@@ -507,27 +507,40 @@ internal sealed class CssPageRules
 
     // CSS resolution uses the authored geometry. The used print area snaps before layout.
     internal PdfOptions SnapContentArea(PdfOptions page)
+        => SnapContentArea(page, SetsMargin(3) || SetsMargin(1), SetsMargin(0) || SetsMargin(2));
+
+    /// <summary>Snaps the axes that <see cref="SnapContentArea(PdfOptions)"/> left alone: the margins no @page rule set.</summary>
+    internal static PdfOptions SnapRemainingArea(CssPageRules? rules, PdfOptions page)
+        => SnapContentArea(page, rules is null || !(rules.SetsMargin(3) || rules.SetsMargin(1)),
+            rules is null || !(rules.SetsMargin(0) || rules.SetsMargin(2)));
+
+    private static PdfOptions SnapContentArea(PdfOptions page, bool horizontal, bool vertical)
     {
         var (left, right) = (page.MarginLeft, page.MarginRight);
         var (top, bottom) = (page.MarginTop, page.MarginBottom);
-        if (SetsMargin(3) || SetsMargin(1)) (left, right) = SnapPageAxis(page.PageWidth, left, right);
-        if (SetsMargin(0) || SetsMargin(2)) (top, bottom) = SnapPageAxis(page.PageHeight, top, bottom);
+        var (extraWidth, extraHeight) = page.AreaRounding;
+        if (horizontal) (left, right, extraWidth) = SnapPageAxis(page.PageWidth, left, right);
+        if (vertical) (top, bottom, extraHeight) = SnapPageAxis(page.PageHeight, top, bottom);
+        page = page with { AreaRounding = (extraWidth, extraHeight) };
         if ((left, right, top, bottom) == (page.MarginLeft, page.MarginRight, page.MarginTop, page.MarginBottom)) return page;
         return left == right && right == top && top == bottom
             ? page with { Margin = left, SideMargins = null }
             : page with { SideMargins = new PageMargins(top, right, bottom, left) };
     }
 
-    private static (double Start, double End) SnapPageAxis(double paper, double start, double end)
+    private static (double Start, double End, double Rounding) SnapPageAxis(double paper, double start, double end)
     {
         // Chromium places the page area at the nearest whole CSS pixel and rounds its span up. The span is
         // the paper less the margins in whole 1/64 pixels: A4 less 12mm twice is 703.01px, not 702.99px.
         // Keep the physical PDF page at its requested size and clip the area at its trailing edge.
         const double PointsPerPixel = 0.75;
         var origin = Math.Round(start / PointsPerPixel, MidpointRounding.AwayFromZero) * PointsPerPixel;
-        if (origin >= paper) return (start, end);
-        var areaPixels = Math.Max(1, Math.Ceiling(paper / PointsPerPixel - LayoutUnits(start) - LayoutUnits(end) - Tolerance));
-        return (origin, Math.Max(0, paper - origin - areaPixels * PointsPerPixel));
+        if (origin >= paper) return (start, end, 0);
+        var span = paper / PointsPerPixel - LayoutUnits(start) - LayoutUnits(end);
+        var areaPixels = Math.Max(1, Math.Ceiling(span - Tolerance));
+        // An area that would reach past the paper ends at its edge, which can take up the rounding.
+        var trailing = Math.Max(0, paper - origin - areaPixels * PointsPerPixel);
+        return (origin, trailing, Math.Max(0, paper - origin - trailing - span * PointsPerPixel));
 
         static double LayoutUnits(double margin) => Math.Floor(margin / PointsPerPixel * 64 + Tolerance) / 64;
     }

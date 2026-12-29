@@ -148,6 +148,8 @@ internal sealed class PdfImageWriter
         ref PdfAlphaStates alpha, TagPlan? plan = null, MarkedContent? marks = null, int pageIndex = 0)
     {
         var clipping = page.Clips.Count == 0 ? null : new PdfClipping(page, PdfClipping.Kind.Images, options.PageHeight);
+        var pageClip = page.IsTransformed ? null : PdfPageClip.For(page.Images, options);
+        pageClip?.Open(content);
         for (var index = 0; index < page.Images.Count; index++)
         {
             var placed = page.Images[index];
@@ -188,6 +190,7 @@ internal sealed class PdfImageWriter
             Check(content.Length, options.MaxOutputBytes);
         }
         clipping?.Finish(content);
+        if (pageClip is not null) PdfPageClip.Close(content);
     }
 
     // The used rectangle of the image's pixels inside the content box for object-fit and object-position:
