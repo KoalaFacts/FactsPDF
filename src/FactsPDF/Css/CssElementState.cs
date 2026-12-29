@@ -29,6 +29,20 @@ internal static class CssElementState
         return false;
     }
 
+    /// <summary>:dir(): the direction the nearest dir attribute gives the element, left-to-right without one. The CSS
+    /// direction property does not count.</summary>
+    internal static bool RightToLeft(int node, in CssTree tree)
+    {
+        for (var current = node; current >= 0; current = tree.Parent(current))
+        {
+            tree.Budget.Work(tree.Offset);
+            if (!tree.Element(current).Attributes.TryGetValue("dir", out var direction)) continue;
+            if (direction.Equals("rtl", StringComparison.OrdinalIgnoreCase)) return true;
+            if (direction.Equals("ltr", StringComparison.OrdinalIgnoreCase)) return false;
+        }
+        return false;
+    }
+
     /// <summary>:link and :any-link: an a or area element with an href attribute, or an svg a with href or xlink:href.
     /// No page was visited, so :visited never matches.</summary>
     internal static bool Link(in CssElement element, int node, in CssTree tree)

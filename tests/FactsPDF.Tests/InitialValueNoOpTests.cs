@@ -158,7 +158,7 @@ public sealed class InitialValueNoOpTests
     [TestCase("font-variant-emoji:text")]
     [TestCase("font-palette:dark")]
     [TestCase("font-palette:--brand")]
-    [TestCase("direction:rtl")]
+    [TestCase("direction:auto")]
     [TestCase("unicode-bidi:isolate")]
     [TestCase("unicode-bidi:bidi-override")]
     [TestCase("unicode-bidi:plaintext")]

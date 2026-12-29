@@ -102,7 +102,7 @@ public sealed class AttributeNameTests
     }
 
     // Attributes that change what Chrome prints and that the renderer does not model.
-    [TestCase("dir=rtl")]
+    [TestCase("dir=auto")]
     [TestCase("data-a\"b=1")]
     public void OtherAttributesStillFailExplicitly(string attribute)
     {

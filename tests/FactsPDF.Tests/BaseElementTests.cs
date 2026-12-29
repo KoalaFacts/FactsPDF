@@ -48,7 +48,7 @@ public sealed class BaseElementTests
     [TestCase("<head><base id=b class=x></head><p>A</p>", "FPDF1103")]
     [TestCase("<head><base href=\"/\" media=print></head><p>A</p>", "FPDF1103")]
     [TestCase("<head><base href=\"/\" hidden></head><p>A</p>", "FPDF1103")]
-    [TestCase("<head><base href=\"/\" dir=rtl></head><p>A</p>", "FPDF1103")]
+    [TestCase("<head><base href=\"/\" dir=auto></head><p>A</p>", "FPDF1103")]
     [TestCase("<head><base target=\"\"></head><p>A</p>", "FPDF1103")]
     [TestCase("<head><base target=_new></head><p>A</p>", "FPDF1103")]
     public void UnsupportedBaseStillFails(string html, string code)
