@@ -181,7 +181,7 @@ public sealed class InlineBoxModelTests
         Assert.That(box.Width, Is.EqualTo(4 + 18).Within(0.001));
     }
 
-    [TestCase("<div style='display:flex'><span style='padding:2pt'>A</span></div>")]
+    [TestCase("<div style='display:flex'><b style='padding:2pt'>A</b></div>")]
     public void WhatIsNotLaidOutAsAnInlineBoxStillFails(string html)
     {
         using var output = new MemoryStream();

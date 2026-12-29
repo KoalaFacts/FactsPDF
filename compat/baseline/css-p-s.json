@@ -8642,9 +8642,7 @@
       "inert": true
     },
     "css.position/flex-item__relative": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.position/flex-item__running": {
@@ -8656,9 +8654,8 @@
       "inert": true
     },
     "css.position/flex-item__static": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.position/flex-item__sticky": {
       "outcome": "refused",
@@ -8681,9 +8678,7 @@
       "inert": true
     },
     "css.position/grid-item__relative": {
-      "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported.",
+      "outcome": "same",
       "inert": true
     },
     "css.position/grid-item__running": {
@@ -8695,9 +8690,8 @@
       "inert": true
     },
     "css.position/grid-item__static": {
-      "outcome": "differs",
-      "inert": true,
-      "blocked": "FPDF1201"
+      "outcome": "same",
+      "inert": true
     },
     "css.position/grid-item__sticky": {
       "outcome": "refused",
@@ -21869,8 +21863,8 @@
     },
     "css.scale/list-item__number-percentage": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Invalid or unsupported transform function scale() or arguments.",
+      "code": "FPDF1201",
+      "message": "scale is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
       "blocked": "FPDF1202"
     },
     "css.scale/overridden__generic": {
@@ -21928,8 +21922,8 @@
     },
     "css.scale/replaced__number-percentage": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Invalid or unsupported transform function scale() or arguments.",
+      "code": "FPDF1201",
+      "message": "scale is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
       "blocked": "FPDF1202"
     },
     "css.scale/table-cell__generic": {
@@ -21942,8 +21936,8 @@
     },
     "css.scale/table-cell__number-percentage": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Invalid or unsupported transform function scale() or arguments.",
+      "code": "FPDF1201",
+      "message": "scale is painted only on report panels, paragraphs and headings outside lists and tables (inline text needs the inline box model); elsewhere only its initial value is accepted.",
       "blocked": "FPDF1202"
     },
     "css.scroll-axis-lock/block__auto__auto": {

@@ -112,7 +112,7 @@ public sealed class TableHorizontalMarginTests
     [TestCase("<table style='width:90%;margin-left:20%'><tr><td>T</td></tr></table>", "FPDF1302")]
     [TestCase("<table style='display:inline-table;margin-left:20pt'><tr><td>T</td></tr></table>", "FPDF1201")]
     [TestCase("<div style='display:flex'><table style='margin-left:auto'><tr><td>T</td></tr></table></div>", "FPDF1201")]
-    [TestCase("<table style='margin-left:-5pt'><tr><td>T</td></tr></table>", "FPDF1202")]
+    [TestCase("<table style='margin-left:-5pt'><tr><td>T</td></tr></table>", "FPDF1201")]
     [TestCase("<table style='margin-left:300pt;margin-right:100pt'><tr><td>T</td></tr></table>", "FPDF1302")]
     public void UnsupportedTableMarginsFail(string html, string code)
         => Assert.That(Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(Css + html, new MemoryStream(), Page))!.Code, Is.EqualTo(code), html);

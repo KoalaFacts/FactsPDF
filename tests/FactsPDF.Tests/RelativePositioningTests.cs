@@ -296,14 +296,31 @@ public sealed class RelativePositioningTests
 
     [TestCase("<ul><li style='position:relative'>AAA</li></ul>")]
     [TestCase("<table><tr><td style='position:relative'>AAA</td></tr></table>")]
-    [TestCase("<div style='display:flex'><div style='position:relative'>AAA</div></div>")]
     [TestCase("<div style='display:flex'><div style='z-index:-1'>AAA</div></div>")]
+    [TestCase("<div style='display:flex'><div style='position:relative;top:2pt'>AAA</div></div>")]
+    [TestCase("<div style='display:flex'><div><div style='position:relative;left:2pt'>AAA</div></div></div>")]
+    [TestCase("<div style='display:flex'><div><div style='position:relative;z-index:-1'>AAA</div></div></div>")]
+    [TestCase("<div style='display:grid'><div><div style='position:relative;top:2pt'>AAA</div></div></div>")]
+    // Inside a flex item, text that overflows the positioned box onto the next box's text.
+    [TestCase("<div style='display:flex'><div><div style='position:relative;height:10pt;background:#eee'>AAA<br>CCC</div><p>BBB</p></div></div>")]
     [TestCase("<p>A <span style='position:relative;top:2pt;left:20px'>AAA</span></p>")]
     [TestCase("<p>A <span style='position:relative;right:5pt'>AAA</span></p>")]
     [TestCase("<ul><li><div style='position:relative;left:20px'>AAA</div></li></ul>")]
     [TestCase("<ul><li><div style='position:relative;z-index:-1'>AAA</div></li></ul>")]
     [TestCase("<table><tr><td><div style='top:3pt;position:relative'>AAA</div></td></tr></table>")]
     public void PositioningTheRendererCannotDrawFails(string body) => Fails(body, "FPDF1201");
+
+    [TestCase("<div style='display:flex'><div{0}>AAA</div><div>BBB</div></div>")]
+    [TestCase("<div style='display:flex'><div><div{0}>AAA</div><p>BBB</p></div></div>")]
+    [TestCase("<div style='display:flex'><div><div style='display:flex'><div{0}>AAA</div></div></div></div>")]
+    [TestCase("<div style='display:grid'><div><div{0}>AAA</div></div></div>")]
+    public void ABoxThatDoesNotMoveStaysInFlowInAFlexOrGridItem(string body)
+    {
+        // Bootstrap's columns and alerts: position:relative without an offset changes nothing.
+        var plain = Pdf(body.Replace("{0}", " style='background:#eee'"));
+        Assert.That(Pdf(body.Replace("{0}", " style='background:#eee;position:relative'")), Is.EqualTo(plain));
+        Assert.That(Pdf(body.Replace("{0}", " style='background:#eee;position:relative;z-index:2;top:0'")), Is.EqualTo(plain));
+    }
 
     [TestCase("z-index:1.5")]
     [TestCase("z-index:2px")]

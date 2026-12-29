@@ -833,7 +833,7 @@ internal static class CssSyntaxAdapter
                         if (side % 2 == 0)
                             ValidateComponent("margin-top", sides[side], offset);
                         else if (sides[side] != "auto")
-                            _ = CssBoxValues.Length(sides[side], offset, allowRem: true, allowEm: true);
+                            _ = CssBoxValues.Length(sides[side], offset, allowRem: true, allowEm: true, allowNegative: true);
                     }
                     Emit(CssProperty.MarginTop, sides[0], valueTokens[0].Token.Span.Start, "margin-top");
                     var rightSource = parts.Length == 1 ? 0 : 1;
@@ -3977,7 +3977,8 @@ internal static class CssSyntaxAdapter
         }
         else if (name is "margin-left" or "margin-right")
         {
-            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true);
+            // Negative on a block in block flow (CssStylesheets decides where the box is).
+            if (token != "auto" && !DeferUnitlessLength(token)) _ = CssBoxValues.Length(token, offset, allowRem: true, allowEm: true, allowNegative: true);
         }
         else if (name is "margin-top" or "margin-bottom")
         {

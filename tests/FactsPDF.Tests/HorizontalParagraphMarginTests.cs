@@ -126,7 +126,7 @@ public sealed class HorizontalParagraphMarginTests
         Assert.That(lines[1], Does.Contain("HEADING"));
     }
 
-    [TestCase("margin-left:-1pt", "FPDF1202")]
+    [TestCase("margin-left:-1pt", "FPDF1201")]
     [TestCase("margin-top:auto", "FPDF1202")]
     [TestCase("margin:-10% 0", "FPDF1202")]
     [TestCase("margin-left:env(x)", "FPDF1202")]

@@ -812,26 +812,26 @@
     },
     "wpt/css/CSS2/backgrounds/background-bg-pos-204.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
+      "code": "FPDF1201",
+      "message": "CSS box property 'border' is only supported on block elements."
     },
     "wpt/css/CSS2/backgrounds/background-bg-pos-206.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
+      "code": "FPDF1201",
+      "message": "CSS box property 'border' is only supported on block elements."
     },
     "wpt/css/CSS2/backgrounds/background-bg-pos-208.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
+      "code": "FPDF1201",
+      "message": "CSS box property 'border' is only supported on block elements."
     },
     "wpt/css/CSS2/backgrounds/background-body-001.xht": {
       "outcome": "same"
     },
     "wpt/css/CSS2/backgrounds/background-body-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/CSS2/backgrounds/background-body-003.xht": {
       "outcome": "refused",
@@ -1880,13 +1880,13 @@
     },
     "wpt/css/CSS2/backgrounds/background-root-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/CSS2/backgrounds/background-root-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/CSS2/backgrounds/background-root-004.xht": {
       "outcome": "refused",
@@ -1950,8 +1950,8 @@
     },
     "wpt/css/CSS2/backgrounds/background-root-016.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
+      "code": "FPDF1201",
+      "message": "CSS box property 'border' is only supported on block elements."
     },
     "wpt/css/CSS2/backgrounds/background-root-017.xht": {
       "outcome": "refused",
@@ -1975,8 +1975,8 @@
     },
     "wpt/css/CSS2/backgrounds/background-root-023.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "background takes one colour, none or one linear-gradient(), a position and size, repeat keywords and scroll."
+      "code": "FPDF1201",
+      "message": "CSS box property 'border' is only supported on block elements."
     },
     "wpt/css/CSS2/backgrounds/background-root-024.xht": {
       "outcome": "refused",
@@ -5679,7 +5679,7 @@
     "wpt/css/CSS2/box-display/containing-block-003.xht": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "position:relative inside a flex or grid item is not supported."
+      "message": "position:relative with an offset or a negative z-index inside a flex or grid item is not supported."
     },
     "wpt/css/CSS2/box-display/containing-block-004.xht": {
       "outcome": "same"
@@ -5887,14 +5887,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/box-display/display-none-002.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "position:fixed repeats the box on every printed page, which is not supported; position supports static and relative."
+      "outcome": "same"
     },
     "wpt/css/CSS2/box-display/display-none-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/CSS2/box-display/inline-block-after-block-in-inline-with-intervening-float.html": {
       "outcome": "refused",
@@ -5949,38 +5945,38 @@
     },
     "wpt/css/CSS2/box/negative-margin-end-inline-block-no-wrap.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/box/negative-margin-inline-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/box/negative-margin-inline-002.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/box/negative-margin-inline-003.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/box/negative-margin-inline-004.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/box/negative-margin-inline-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/box/negative-margin-inline-006.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/box/negative-margin-inline-007.html": {
       "outcome": "refused",
@@ -6710,13 +6706,13 @@
     },
     "wpt/css/CSS2/css1/c43-rpl-bbx-000.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/css1/c43-rpl-bbx-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-right' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/css1/c43-rpl-bbx-002.xht": {
       "outcome": "refused",
@@ -6976,13 +6972,13 @@
     },
     "wpt/css/CSS2/css1/c5502-imrgn-r-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/css1/c5502-imrgn-r-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/css1/c5502-mrgn-r-000.xht": {
       "outcome": "refused",
@@ -6994,8 +6990,8 @@
     },
     "wpt/css/CSS2/css1/c5502-mrgn-r-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/css1/c5503-imrgn-b-000.xht": {
       "outcome": "refused",
@@ -7032,13 +7028,13 @@
     },
     "wpt/css/CSS2/css1/c5504-imrgn-l-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/css1/c5504-imrgn-l-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/css1/c5504-mrgn-l-000.xht": {
       "outcome": "refused",
@@ -7050,8 +7046,8 @@
     },
     "wpt/css/CSS2/css1/c5504-mrgn-l-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/css1/c5505-imrgn-000.xht": {
       "outcome": "refused",
@@ -7549,8 +7545,8 @@
     },
     "wpt/css/CSS2/css21-errata/s-11-1-1b-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/CSS2/css21-errata/s-11-1-1b-006.html": {
       "outcome": "refused",
@@ -8120,7 +8116,7 @@
     "wpt/css/CSS2/floats-clear/floats-005.xht": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "message": "url() is not supported as a background image; use linear-gradient()."
     },
     "wpt/css/CSS2/floats-clear/floats-006.xht": {
       "outcome": "refused",
@@ -8154,8 +8150,8 @@
     },
     "wpt/css/CSS2/floats-clear/floats-016.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-left is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/floats-clear/floats-019.xht": {
       "outcome": "refused",
@@ -8482,7 +8478,7 @@
     "wpt/css/CSS2/floats-clear/floats-bfc-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/floats-clear/floats-clear-multicol-000.html": {
       "outcome": "refused",
@@ -10604,143 +10600,143 @@
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-003.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-005.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-009.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-010.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-011.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-012.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-014.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-015.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-016.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-017.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-018.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-019.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-020.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-021.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-022.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-023.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-024.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-025.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-026.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-027.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/i18n/visuren/direction-unicode-bidi-028.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/inline-svg-100-percent-in-body.html": {
       "outcome": "refused",
@@ -11710,8 +11706,8 @@
     },
     "wpt/css/CSS2/linebox/vertical-align-117a.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/linebox/vertical-align-118.xht": {
       "outcome": "refused",
@@ -11720,8 +11716,8 @@
     },
     "wpt/css/CSS2/linebox/vertical-align-118a.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/linebox/vertical-align-119.xht": {
       "outcome": "refused",
@@ -13149,9 +13145,7 @@
       "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported; position supports static and relative, except an empty non-painting absolute spacer or a bottom footer inside an empty fixed-height relative panel."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-auto-on-block-box.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "differs"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-backgrounds-001.xht": {
       "outcome": "same"
@@ -13478,8 +13472,8 @@
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-020.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "url() is not supported as a background image; use linear-gradient()."
+      "code": "FPDF1201",
+      "message": "CSS property 'margin-top' is only supported on paragraphs/headings or scoped report panels."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-collapse-021.xht": {
       "outcome": "refused",
@@ -13821,14 +13815,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-016.xht": {
       "outcome": "same"
@@ -13840,14 +13830,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-019.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-020.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-028.xht": {
       "outcome": "same"
@@ -13859,14 +13845,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-031.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-032.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-040.xht": {
       "outcome": "same"
@@ -13878,14 +13860,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-043.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-044.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-052.xht": {
       "outcome": "same"
@@ -13897,14 +13875,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-055.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-056.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-064.xht": {
       "outcome": "same"
@@ -13916,14 +13890,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-067.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-068.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-076.xht": {
       "outcome": "same"
@@ -13935,14 +13905,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-079.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-080.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-088.xht": {
       "outcome": "same"
@@ -13954,14 +13920,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-091.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-092.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-100.xht": {
       "outcome": "same"
@@ -13973,14 +13935,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-103.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-104.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/margin-left-109.xht": {
       "outcome": "same"
@@ -14327,8 +14285,8 @@
     },
     "wpt/css/CSS2/margin-padding-clear/margin-right-114.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/margin-padding-clear/margin-right-applies-to-001.xht": {
       "outcome": "refused",
@@ -15127,9 +15085,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-004.xht": {
       "outcome": "same"
@@ -15138,14 +15094,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-012.xht": {
       "outcome": "same"
@@ -15160,14 +15112,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-017.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-018.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-023.xht": {
       "outcome": "same"
@@ -15176,9 +15124,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-025.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-026.xht": {
       "outcome": "same"
@@ -15187,14 +15133,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-028.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-029.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-034.xht": {
       "outcome": "same"
@@ -15212,14 +15154,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-039.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-040.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-045.xht": {
       "outcome": "same"
@@ -15237,14 +15175,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-050.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-051.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-056.xht": {
       "outcome": "same"
@@ -15253,9 +15187,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-058.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-059.xht": {
       "outcome": "same"
@@ -15264,14 +15196,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-061.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-062.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-067.xht": {
       "outcome": "same"
@@ -15280,9 +15208,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-069.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-070.xht": {
       "outcome": "same"
@@ -15291,14 +15217,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-072.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-073.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-078.xht": {
       "outcome": "same"
@@ -15307,9 +15229,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-080.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-081.xht": {
       "outcome": "same"
@@ -15318,14 +15238,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-083.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-084.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-089.xht": {
       "outcome": "same"
@@ -15334,9 +15250,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-091.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-092.xht": {
       "outcome": "same"
@@ -15345,14 +15259,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-094.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-095.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-100.xht": {
       "outcome": "same"
@@ -15364,9 +15274,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-103.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-left-applies-to-001.xht": {
       "outcome": "refused",
@@ -15455,9 +15363,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-003.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-004.xht": {
       "outcome": "refused",
@@ -15470,14 +15376,10 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-006.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-007.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-012.xht": {
       "outcome": "refused",
@@ -15500,14 +15402,10 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-017.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-018.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-023.xht": {
       "outcome": "refused",
@@ -15520,9 +15418,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-025.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-026.xht": {
       "outcome": "refused",
@@ -15535,14 +15431,10 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-028.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-029.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-034.xht": {
       "outcome": "refused",
@@ -15568,14 +15460,10 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-039.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-040.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-045.xht": {
       "outcome": "refused",
@@ -15601,14 +15489,10 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-050.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-051.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-056.xht": {
       "outcome": "refused",
@@ -15621,9 +15505,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-058.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-059.xht": {
       "outcome": "refused",
@@ -15656,9 +15538,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-069.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-070.xht": {
       "outcome": "refused",
@@ -15671,9 +15551,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-072.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-073.xht": {
       "outcome": "refused",
@@ -15691,9 +15569,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-080.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-081.xht": {
       "outcome": "refused",
@@ -15706,14 +15582,10 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-083.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-084.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-089.xht": {
       "outcome": "same"
@@ -15722,9 +15594,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-091.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-092.xht": {
       "outcome": "same"
@@ -15733,14 +15603,10 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-094.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-095.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-100.xht": {
       "outcome": "refused",
@@ -15758,9 +15624,7 @@
       "message": "float supports only none: the report renderer does not implement other values."
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-103.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/margin-padding-clear/padding-right-applies-to-001.xht": {
       "outcome": "refused",
@@ -16413,9 +16277,7 @@
       "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/block-non-replaced-width-008.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "outcome": "same"
     },
     "wpt/css/CSS2/normal-flow/block-replaced-height-001.xht": {
       "outcome": "refused",
@@ -16439,8 +16301,8 @@
     },
     "wpt/css/CSS2/normal-flow/block-replaced-width-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/normal-flow/block-replaced-width-002.xht": {
       "outcome": "refused",
@@ -16459,8 +16321,8 @@
     },
     "wpt/css/CSS2/normal-flow/block-replaced-width-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/normal-flow/blocks-011.xht": {
       "outcome": "same"
@@ -16981,8 +16843,8 @@
     },
     "wpt/css/CSS2/normal-flow/inline-block-replaced-width-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/normal-flow/inline-block-replaced-width-002.xht": {
       "outcome": "refused",
@@ -17001,8 +16863,8 @@
     },
     "wpt/css/CSS2/normal-flow/inline-block-replaced-width-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/normal-flow/inline-block-replaced-width-007.xht": {
       "outcome": "refused",
@@ -17124,8 +16986,8 @@
     },
     "wpt/css/CSS2/normal-flow/inline-replaced-width-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/normal-flow/inline-replaced-width-002.xht": {
       "outcome": "refused",
@@ -17144,8 +17006,8 @@
     },
     "wpt/css/CSS2/normal-flow/inline-replaced-width-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1103",
+      "message": "img requires an explicit resource name or a data:image URL in src; paths and URLs are unsupported."
     },
     "wpt/css/CSS2/normal-flow/inline-replaced-width-008.xht": {
       "outcome": "refused",
@@ -17317,8 +17179,8 @@
     },
     "wpt/css/CSS2/normal-flow/intrinsic-size-with-negative-margins.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1302",
+      "message": "Percentage widths, margins and padding of an inline-block are not supported where the line is measured for its content size (automatic table layout, flex and grid content sizes); give the box a length."
     },
     "wpt/css/CSS2/normal-flow/margin-collapse-after-float-001.html": {
       "outcome": "refused",
@@ -19241,8 +19103,8 @@
     },
     "wpt/css/CSS2/page-box/page-container-004.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "float supports only none: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "CSS box property 'width' is only supported on block elements."
     },
     "wpt/css/CSS2/page-box/page-container-005.xht": {
       "outcome": "refused",
@@ -20195,8 +20057,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-001.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-002.xht": {
       "outcome": "refused",
@@ -20230,13 +20092,13 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-006.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-009.xht": {
       "outcome": "refused",
@@ -20255,8 +20117,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-013.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-015.xht": {
       "outcome": "refused",
@@ -20270,8 +20132,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-022.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-023.xht": {
       "outcome": "refused",
@@ -20290,8 +20152,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-027.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-029.xht": {
       "outcome": "refused",
@@ -20320,8 +20182,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-036.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-037.xht": {
       "outcome": "refused",
@@ -20340,8 +20202,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-041.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-043.xht": {
       "outcome": "refused",
@@ -20355,8 +20217,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-050.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-051.xht": {
       "outcome": "refused",
@@ -20375,8 +20237,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-055.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-057.xht": {
       "outcome": "refused",
@@ -20390,8 +20252,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-064.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-065.xht": {
       "outcome": "refused",
@@ -20410,8 +20272,8 @@
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-069.xht": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "CSS property 'margin-left' is only supported on paragraphs/headings or scoped report panels."
+      "code": "FPDF1202",
+      "message": "position:absolute takes the box out of the flow and places it in its containing block, which is not supported on this box."
     },
     "wpt/css/CSS2/positioning/absolute-replaced-width-071.xht": {
       "outcome": "refused",
@@ -20630,8 +20492,8 @@
     },
     "wpt/css/CSS2/positioning/abspos-negative-margin-001.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin-right is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item."
     },
     "wpt/css/CSS2/positioning/abspos-overflow-004.xht": {
       "outcome": "refused",
@@ -20980,13 +20842,13 @@
     },
     "wpt/css/CSS2/positioning/left-007.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-008.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-016.xht": {
       "outcome": "same"
@@ -20999,13 +20861,13 @@
     },
     "wpt/css/CSS2/positioning/left-019.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-020.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-028.xht": {
       "outcome": "same"
@@ -21018,13 +20880,13 @@
     },
     "wpt/css/CSS2/positioning/left-031.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-032.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-040.xht": {
       "outcome": "same"
@@ -21037,13 +20899,13 @@
     },
     "wpt/css/CSS2/positioning/left-043.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-044.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-052.xht": {
       "outcome": "same"
@@ -21056,13 +20918,13 @@
     },
     "wpt/css/CSS2/positioning/left-055.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-056.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-064.xht": {
       "outcome": "same"
@@ -21075,13 +20937,13 @@
     },
     "wpt/css/CSS2/positioning/left-067.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-068.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-076.xht": {
       "outcome": "same"
@@ -21094,13 +20956,13 @@
     },
     "wpt/css/CSS2/positioning/left-079.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-080.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-088.xht": {
       "outcome": "same"
@@ -21113,13 +20975,13 @@
     },
     "wpt/css/CSS2/positioning/left-091.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-092.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-100.xht": {
       "outcome": "same"
@@ -21132,13 +20994,13 @@
     },
     "wpt/css/CSS2/positioning/left-103.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-104.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-109.xht": {
       "outcome": "same"
@@ -21154,8 +21016,8 @@
     },
     "wpt/css/CSS2/positioning/left-113.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/positioning/left-applies-to-001.xht": {
       "outcome": "refused",
@@ -25343,8 +25205,8 @@
     },
     "wpt/css/CSS2/tables/border-conflict-element-002.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/CSS2/tables/border-conflict-element-003.xht": {
       "outcome": "refused",
@@ -25483,8 +25345,8 @@
     },
     "wpt/css/CSS2/tables/border-conflict-element-029.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/CSS2/tables/border-conflict-element-030.xht": {
       "outcome": "refused",
@@ -25528,8 +25390,8 @@
     },
     "wpt/css/CSS2/tables/border-conflict-element-038.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "direction supports only ltr: the report renderer does not implement other values."
+      "code": "FPDF1201",
+      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) table cells and rows."
     },
     "wpt/css/CSS2/tables/border-conflict-element-039.xht": {
       "outcome": "refused",
@@ -29221,9 +29083,7 @@
       "message": "Report display supports only block, flex, grid and none."
     },
     "wpt/css/CSS2/tables/table-layout-applies-to-016.xht": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "same"
     },
     "wpt/css/CSS2/tables/table-layout-applies-to-017.xht": {
       "outcome": "refused",
@@ -31042,13 +30902,13 @@
     },
     "wpt/css/CSS2/text/white-space-processing-040.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/text/white-space-processing-041.xht": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative margin that moves the box out of the area it is laid out in is not supported."
     },
     "wpt/css/CSS2/text/white-space-processing-042.xht": {
       "outcome": "same"
@@ -32233,8 +32093,8 @@
     },
     "wpt/css/CSS2/visudet/content-height-005.html": {
       "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Box length is outside the bounded nonnegative range."
+      "code": "FPDF1201",
+      "message": "A negative horizontal margin on an inline-block box is not supported."
     },
     "wpt/css/CSS2/visudet/height-applies-to-010a.xht": {
       "outcome": "refused",
