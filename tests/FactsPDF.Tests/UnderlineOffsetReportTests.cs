@@ -140,7 +140,7 @@ public sealed class UnderlineOffsetReportTests
     public void ComputedOutOfRangeOffsetAndStandaloneImageFailWithoutClobberingOutput()
     {
         Reject("<p style='font-size:144pt;text-decoration:underline;text-underline-offset:0.2em'>AB</p>", "FPDF1202");
-        Reject("<img src='brand' style='text-underline-offset:1pt'>", "FPDF1201");
+        Reject("<img src='brand' style='text-decoration:underline;text-underline-offset:1pt'>", "FPDF1201");
     }
 
     [Test]

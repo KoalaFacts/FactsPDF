@@ -96,7 +96,7 @@ public sealed class TableStructureTests
     public void CellAttributesDoNotSilentlyExpandTheSubset(string attribute)
         => Fails(One.Replace("<td>", "<td " + attribute + ">"), "FPDF1103");
 
-    [TestCase("col", "color:red")][TestCase("col", "padding:1pt")]
+    [TestCase("col", "font-size:9pt")][TestCase("col", "padding:1pt")]
     [TestCase("colgroup", "width:100pt")][TestCase("tbody", "padding:2pt")]
     [TestCase("td", "min-width:100pt")]
     [TestCase("td", "margin-top:1pt")]

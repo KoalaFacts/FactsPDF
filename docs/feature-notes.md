@@ -2770,3 +2770,7 @@ relatively positioned inline element. Details: [inline-block](css-stylesheets.md
 Style sheets run through a prefixer (Bootstrap 4's utilities) write `display: -webkit-box; display: -ms-flexbox; display: flex` and pair each flex property with a `-webkit-box-*` one. `-webkit-flex` and `-webkit-inline-flex` are read as `flex` and `inline-flex`. `display: -webkit-box` (the 2009 box model, which is not laid out) is skipped when a later `display` declaration of the same block, not less important, replaces it, and fails `FPDF1202` otherwise. The `-webkit-box-align`, `-direction`, `-flex`, `-flex-group`, `-lines`, `-ordinal-group`, `-orient` and `-pack` properties only place the children of such a box and are skipped. The `-ms-` and `-moz-` spellings are unknown to Chrome and are treated as any invalid declaration is.
 
 A `size` attribute means something on `input`, `select`, `hr` and `font` only; on any other element it is kept for attribute selectors and changes nothing (`<div class="page" size="A4">`).
+
+## Resets written for every element
+
+A reset on `*` that changes nothing no longer fails a document: Tailwind's `*{border-width:0;border-style:solid}`, custom properties that reach the content of an inline SVG, `min-width:0`, `text-decoration:none`, `text-indent:0`, `break-inside:auto` and similar are accepted on every element. A box with `overflow:hidden` or `auto` keeps its children's margins inside, as Chrome does, so its background covers them. Details: [resets for every element](css-stylesheets.md#resets-for-every-element).

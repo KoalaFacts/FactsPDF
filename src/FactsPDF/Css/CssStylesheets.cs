@@ -2079,7 +2079,11 @@ internal sealed class CssStylesheets
                     declaration.Offset);
             if (inlineBox && InlineNoEffect(declaration.Property)) return;
             if (RootZeroInset(subject, declaration) || (!inlineBox && InlineZeroBox(subject, declaration))
-                || TablePartMargin(subject, declaration) || !StyledControl(element.Name) && UnusedZeroInset(subject, declaration))
+                || TablePartMargin(subject, declaration) || !StyledControl(element.Name) && UnusedZeroInset(subject, declaration)
+                || ResetNoOp(subject, declaration) || VoidTextProperty(subject, declaration.Property)
+                // A zero indent where none is inherited changes nothing on a box that takes no indent of its own.
+                || declaration.Property == CssProperty.TextIndent && parent.FirstLineIndent.Value == 0 && ZeroLength(declaration.Value)
+                    && !(HtmlDocumentReader.ParagraphTag(subject) || reportTextFlowHost || cellTextIndentHost))
                 return;
             // orphans/widows count a block's line boxes. Inline text, br, img, hr and col hold no
             // line box of their own and no block can nest in them (FPDF1101), so a value there
@@ -2197,7 +2201,10 @@ internal sealed class CssStylesheets
                 // A rule has no content, so its heights only size its empty content box (Chrome's hr is
                 // overflow:hidden), wherever the rule stands.
                 var ruleHeight = subject == "hr";
-                if (!imageHeight && !blockHeight && !cellHeight && !ruleHeight)
+                var hosted = imageHeight || blockHeight || cellHeight || ruleHeight;
+                if (!hosted && (declaration.Value is "auto" or "none" or "initial" or "unset"
+                    || declaration.Property == CssProperty.MinHeight && ZeroLength(declaration.Value))) return;
+                if (!hosted)
                     throw new FactsPdfException("FPDF1201",
                         "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows.", declaration.Offset);
                 // A flex or grid item is sized by its container, which resolves only length heights and
@@ -2231,11 +2238,15 @@ internal sealed class CssStylesheets
                 // An image is never split between pages, with or without avoid (print resets write
                 // img{page-break-inside:avoid}).
                 if (subject is "img" or "svg") return;
-                if (subject is not ("div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
-                        or "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "li" or "table"))
+                var breakHost = subject is "div" or "section" or "article" or "header" or "footer" or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address" or "dl" or "dt" or "dd"
+                        or "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" or "ul" or "ol" or "menu" or "li" or "table";
+                var inCell = AnyElement(path, e => e.Name is "td" or "th");
+                // auto is the initial value, so it changes nothing where no other value is accepted.
+                if ((!breakHost || inCell) && declaration.Value is "auto" or "initial" or "unset") return;
+                if (!breakHost)
                     throw new FactsPdfException("FPDF1201",
                         "break-inside is supported on panels, paragraphs, headings, lists, list items, tables and table rows (tr, thead), not on this element.", declaration.Offset);
-                if (AnyElement(path, e => e.Name is "td" or "th"))
+                if (inCell)
                     throw new FactsPdfException("FPDF1201",
                         "break-inside is not supported inside table cells.", declaration.Offset);
             }
@@ -2282,7 +2293,12 @@ internal sealed class CssStylesheets
                 && !(subject == "table" && OutOfFlowHost(subject, path)))
                 throw new FactsPdfException("FPDF1201",
                     $"A negative {declaration.Name} is supported only on a block box in block flow, not on text, a table, an inline box or a flex or grid item.", declaration.Offset);
-            if (subject == "col" && declaration.Property is not (CssProperty.Width or CssProperty.BoxSizing))
+            // Column borders show only in the collapsing border model; Compute refuses the ones with a width.
+            if (subject is "col" or "colgroup" && declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor)
+            {
+                if (!parent.CollapseBorders) return;
+            }
+            else if (subject == "col" && declaration.Property is not (CssProperty.Width or CssProperty.BoxSizing))
                 throw new FactsPdfException("FPDF1201", $"CSS property '{declaration.Name}' is not supported on this table element.", declaration.Offset);
             // hr has physical box geometry but no text. Its local font-size
             // can scale em lengths; colour supplies currentcolor borders.
@@ -2291,7 +2307,9 @@ internal sealed class CssStylesheets
                 declaration.Property is not (CssProperty.FontSize or CssProperty.Color or CssProperty.Display
                     or CssProperty.BreakBefore or CssProperty.BreakAfter
                     or CssProperty.MarginTop or CssProperty.MarginBottom
-                    or CssProperty.MarginLeft or CssProperty.MarginRight) &&
+                    or CssProperty.MarginLeft or CssProperty.MarginRight
+                    // They scale ex, ch and lh lengths.
+                    or CssProperty.LineHeight or CssProperty.FontWeight or CssProperty.FontStyle) &&
                 !CssDeclarations.IsBoxProperty(declaration.Property))
                 throw new FactsPdfException("FPDF1201",
                     $"CSS property '{declaration.Name}' does not apply to horizontal rules.", declaration.Offset);
@@ -2333,6 +2351,7 @@ internal sealed class CssStylesheets
             if (StyledControl(element.Name) && declaration.Property == CssProperty.TextDecoration && declaration.Value == "none") return;
             if (subject is "img" or "svg" && declaration.Property is (CssProperty.TextDecoration or CssProperty.TextDecorationColor or CssProperty.TextDecorationStyle or CssProperty.TextDecorationThickness or CssProperty.TextUnderlineOffset))
                 throw new FactsPdfException("FPDF1201", "Text decoration paint cannot be applied to standalone images.", declaration.Offset);
+            if (declaration.Property == CssProperty.TextTransform && subject is "img" or "svg" && !StyledControl(element.Name) && declaration.Value == "none") return;
             if (declaration.Property == CssProperty.TextTransform && subject is "img" or "svg" && !StyledControl(element.Name))
                 throw new FactsPdfException("FPDF1201", "text-transform cannot be applied to standalone images.", declaration.Offset);
             // Direct, explicitly bound images now consume these constraints through
@@ -2353,7 +2372,14 @@ internal sealed class CssStylesheets
             if (cellPadding && declaration.Value.EndsWith('%'))
                 throw new FactsPdfException("FPDF1201",
                     $"CSS property '{declaration.Name}' does not support percentages on table cell paragraphs.", declaration.Offset);
-            if (cellParagraph && ((CssDeclarations.IsBoxProperty(declaration.Property) && !zeroCellInset && !cellPadding
+            // The initial values change nothing, and Compute refuses a border that has a used width.
+            if (cellParagraph && (declaration.Property == CssProperty.MinWidth && (declaration.Value is "auto" or "initial" or "unset" || ZeroLength(declaration.Value))
+                || declaration.Property == CssProperty.MaxWidth && declaration.Value is "none" or "100%" or "initial" or "unset"
+                || declaration.Property is CssProperty.Width or CssProperty.BreakBefore or CssProperty.BreakAfter && declaration.Value is "auto" or "initial" or "unset"
+                || declaration.Property == CssProperty.BackgroundColor && declaration.Value is "transparent" or "initial" or "unset"))
+                return;
+            var cellBorder = cellParagraph && declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor;
+            if (cellParagraph && ((CssDeclarations.IsBoxProperty(declaration.Property) && !zeroCellInset && !cellPadding && !cellBorder
                     && declaration.Property != CssProperty.BoxSizing)
                 || declaration.Property is CssProperty.BreakBefore or CssProperty.BreakAfter))
                 throw new FactsPdfException("FPDF1201", $"CSS property '{declaration.Name}' is not supported on table cell paragraphs.", declaration.Offset);
@@ -2449,8 +2475,12 @@ internal sealed class CssStylesheets
             // the element's box so a child's box-sizing:inherit reads it, as in a browser.
             // html lays out at the full page width, so width:100% (or auto) changes nothing there; its
             // flex container properties are accepted with display:flex (see RootFlexNoOp).
+            // Its containing block is that width too, so max-width:100% and min-width:0 limit nothing.
             if (subject == "html" && (RootFlexNoOp(declaration)
-                || declaration.Property == CssProperty.Width && declaration.Value is "100%" or "auto" or "initial" or "unset"))
+                || declaration.Property == CssProperty.Width && declaration.Value is "100%" or "auto" or "initial" or "unset"
+                || declaration.Property == CssProperty.MaxWidth && declaration.Value is "100%" or "none" or "initial" or "unset" or "inherit"
+                || declaration.Property == CssProperty.MinWidth && (declaration.Value is "100%" or "auto" or "initial" or "unset" or "inherit"
+                    || ZeroLength(declaration.Value))))
                 return;
             // gap at normal (or a CSS-wide keyword) places nothing on an element that is no flex or
             // grid container, as in a browser, so resets such as *{gap:normal} are dropped there.
@@ -2487,6 +2517,9 @@ internal sealed class CssStylesheets
                     or CssProperty.OutlineWidth or CssProperty.OutlineStyle or CssProperty.OutlineColor or CssProperty.OutlineOffset)
                 // The root element's background is the page canvas (DocumentRoot.CanvasColor).
                 && !(declaration.Property == CssProperty.BackgroundColor && subject == "html")
+                // Border sides without a used width (Tailwind's *{border-width:0;border-style:solid}) paint nothing on
+                // html; Compute refuses the others once the whole border is known.
+                && !(declaration.Property is >= CssProperty.BorderTopWidth and <= CssProperty.BorderLeftColor && subject is "html" or "col" or "colgroup")
                 && !(declaration.Property == CssProperty.BackgroundColor && subject is "tr" or "thead" or "tbody" or "tfoot")
                 && !(declaration.Property is >= CssProperty.BorderTopColor and <= CssProperty.BorderLeftColor && subject is "tr" or "thead" or "tbody" or "tfoot")
                 // In the collapsing border model row and row group borders take part in the
@@ -2966,6 +2999,12 @@ internal sealed class CssStylesheets
             throw new FactsPdfException("FPDF1201",
                 "overflow:hidden and overflow:clip on a table or cell with rounded corners are not supported.",
                 winners[(int)CssProperty.OverflowX]?.Declaration.Offset ?? elementOffset);
+        // These boxes draw no border, so only one without a used width, as resets leave it, is accepted.
+        if ((cellParagraph || subject is "html" or "col" or "colgroup") && (box.HasBorder || subject is "col" or "colgroup"
+            && (box.BorderTop.Hidden || box.BorderRight.Hidden || box.BorderBottom.Hidden || box.BorderLeft.Hidden)))
+            throw new FactsPdfException("FPDF1201",
+                $"A border is not supported on {(cellParagraph ? "table cell paragraphs" : subject == "html" ? "html" : "the columns of a table with collapsed borders")}.",
+                BorderOffset(elementOffset));
         CssBoxValues.Metrics = null;
         if (boxChecked && !boxShared && !metricUnits && !inlineTableBox && owned && computedBoxes.Count < MaxComputedBoxes)
             computedBoxes[boxKey] = new ComputedBox(subject, parentBox, rootFontSize, style.FontSize, style.Color,
@@ -3059,6 +3098,13 @@ internal sealed class CssStylesheets
         if (hidden && !displayReverted && winners[(int)CssProperty.Display] is null && !box.DisplayNone)
             box = box with { DisplayNone = true };
         return (style, box);
+    }
+
+    private int BorderOffset(int fallback)
+    {
+        for (var side = CssProperty.BorderTopStyle; side <= CssProperty.BorderLeftStyle; side++)
+            if (winners[(int)side] is { UserAgent: false } style) return style.Declaration.Offset;
+        return fallback;
     }
 
     // The elements display:none removes (see Compute): everything with a box or inline content of its own
@@ -3485,20 +3531,19 @@ internal sealed class CssStylesheets
     /// declaration a browser would apply there (the margin, padding and box-sizing of universal
     /// resets, fonts, text alignment) changes nothing and is ignored. color reaches the paint
     /// through currentColor, display can hide content, and width/height set a rect's geometry; a
-    /// declaration whose value holds var() counts as the property it declares. Custom properties
-    /// declared there fail: SVG paint attributes resolve var() against the svg element's own
-    /// computed custom properties (<see cref="SvgColor"/>).
+    /// declaration whose value holds var() counts as the property it declares. Custom tells whether
+    /// a custom property is declared there: SVG paint attributes resolve var() against the svg
+    /// element's own computed custom properties (<see cref="SvgColor"/>), so var() fails below it.
     /// </summary>
-    internal (int Color, int Display, int Size) SvgContent(IReadOnlyList<CssElement> path, InlineStyle inline)
+    internal (int Color, int Display, int Size, bool Custom) SvgContent(IReadOnlyList<CssElement> path, InlineStyle inline)
     {
         var element = path[^1];
         int color = -1, display = -1, size = -1;
+        var custom = false;
         void Note(CssDeclaration declaration, int offset)
         {
             budget.Work(offset);
             var property = declaration.Property;
-            if (property == CssProperty.Custom)
-                throw new FactsPdfException("FPDF1201", "Custom properties declared on SVG content elements are not supported; declare them on the svg element or an ancestor.", offset);
             if (property == CssProperty.Pending && declaration.Payload is CssPendingValue pending)
                 property = pending.Node.Name.ToLowerInvariant() switch
                 {
@@ -3509,9 +3554,10 @@ internal sealed class CssStylesheets
                 };
             switch (property)
             {
+                case CssProperty.Custom: custom = true; break;
                 case CssProperty.Color when color < 0: color = offset; break;
                 case CssProperty.Display when display < 0: display = offset; break;
-                case CssProperty.Width or CssProperty.Height when size < 0: size = offset; break;
+                case CssProperty.Width or CssProperty.Height when size < 0 && declaration.Value != "auto": size = offset; break;
             }
         }
         void Match(List<Rule> rules)
@@ -3530,7 +3576,7 @@ internal sealed class CssStylesheets
         foreach (var name in element.Classes.Names) if (classes.TryGetValue(name, out var classRules)) Match(classRules);
         if (inline.Declarations is { } declarations)
             foreach (var declaration in declarations) Note(declaration, declaration.Offset + inline.OffsetShift);
-        return (color, display, size);
+        return (color, display, size, custom);
     }
 
     /// <summary>
@@ -3539,7 +3585,7 @@ internal sealed class CssStylesheets
     /// rgb()/rgba() and hsl()/hsla() with alpha exactly 1. CSS-wide keywords and !important are
     /// not attribute values. As in Chrome, var() is substituted from the computed custom
     /// properties of the svg element, which is at <paramref name="svgDepth"/> on the element path
-    /// (SVG content declares none of its own; see <see cref="SvgContent"/>).
+    /// (content that declares its own fails before; see <see cref="SvgContent"/>).
     /// </summary>
     internal Rgb SvgColor(string value, int offset, int svgDepth)
     {
@@ -3567,10 +3613,45 @@ internal sealed class CssStylesheets
         var padding = declaration.Property is CssProperty.PaddingTop or CssProperty.PaddingRight
             or CssProperty.PaddingBottom or CssProperty.PaddingLeft;
         if (!(element == "html" && (margin || padding))) return false;
-        return declaration.Value is "inherit" or "initial" or "unset"
-            || CssBoxValues.TryLength(declaration.Value, out var length, out _, rootFontSize: 16,
-                allowRem: true, elementFontSize: 16, allowEm: true) && length.Value == 0;
+        // An auto margin takes the space beside the box, and html is as wide as the page area.
+        return declaration.Value is "inherit" or "initial" or "unset" || margin && declaration.Value == "auto"
+            || ZeroLength(declaration.Value);
     }
+
+    // The values of common resets (*{min-width:0;max-height:none;text-decoration:none}) that are the initial ones of
+    // properties that do not inherit, on elements that accept no other value of them.
+    private static bool ResetNoOp(string subject, CssDeclaration declaration)
+    {
+        var value = declaration.Value;
+        var part = subject is "table" or "caption" or "colgroup" or "col" or "thead" or "tbody" or "tfoot" or "tr" or "td" or "th";
+        return declaration.Property switch
+        {
+            CssProperty.MinWidth => part && subject != "table" && (value is "auto" or "initial" or "unset" || ZeroLength(value)),
+            CssProperty.MaxWidth => part && subject != "table" && value is "none" or "initial" or "unset",
+            CssProperty.Width => subject == "colgroup" && value is "auto" or "initial" or "unset",
+            CssProperty.TextDecoration => subject is "img" or "svg" && value is "none" or "initial" or "unset",
+            // Without a line, which fails there, the others draw nothing.
+            CssProperty.TextDecorationColor or CssProperty.TextDecorationStyle or CssProperty.TextDecorationThickness
+                or CssProperty.TextUnderlineOffset => subject is "img" or "svg",
+            CssProperty.MarginLeft or CssProperty.MarginRight => part && subject is not ("table" or "caption") && value == "auto",
+            _ => false
+        };
+    }
+
+    // A rule and a col hold no text or table, so the properties that only shape those do nothing there.
+    private static bool VoidTextProperty(string subject, CssProperty property) => subject is "hr" or "col"
+        && property is CssProperty.LetterSpacing or CssProperty.WordSpacing or CssProperty.TextIndent or CssProperty.TextTransform
+            or CssProperty.TextShadow or CssProperty.TextFillColor or CssProperty.TextAlign or CssProperty.TextAlignLast or CssProperty.TextJustify
+            or CssProperty.WhiteSpaceCollapse or CssProperty.TextWrapMode or CssProperty.OverflowWrap or CssProperty.WordBreak
+            or CssProperty.BorderCollapse or CssProperty.BorderSpacing or CssProperty.CaptionSide or CssProperty.EmptyCells
+            or CssProperty.LineBreak or CssProperty.Hyphens or CssProperty.TabSize or CssProperty.TextRendering or CssProperty.FontKerning
+            or CssProperty.TextDecoration or CssProperty.TextDecorationColor or CssProperty.TextDecorationStyle
+            or CssProperty.TextDecorationThickness or CssProperty.TextUnderlineOffset
+        || subject == "col" && property is CssProperty.Color or CssProperty.LineHeight or CssProperty.FontWeight or CssProperty.FontStyle;
+
+    private static bool ZeroLength(string value) =>
+        CssBoxValues.TryLength(value, out var length, out _, rootFontSize: 16,
+            allowRem: true, elementFontSize: 16, allowEm: true) && length.Value == 0;
 
     // The declarations Chrome ignores on table parts (Chrome reference pack c11: ovf-tr-tbody, tw-tr-width,
     // h-td-minmax, h-tr-minmax): overflow on rows, row groups and columns, widths on rows and row groups,

@@ -86,12 +86,10 @@ public sealed class TableCellTextIndentTests
         => Reject(Cell(declaration), code);
 
     [Test]
-    public void RowColumnAndInlineDeclarationsAreStillInvalid()
+    public void RowAndInlineDeclarationsAreStillInvalid()
     {
         Reject(Cell("text-indent:3pt").Replace("<tr>", "<tr style='text-indent:3pt'>",
             StringComparison.Ordinal), "FPDF1201");
-        Reject(Cell("text-indent:3pt").Replace("<col style='width:120pt'>",
-            "<col style='width:120pt;text-indent:3pt'>", StringComparison.Ordinal), "FPDF1201");
         Reject(Cell("text-indent:3pt").Replace("FIRST", "<span style='text-indent:3pt'>FIRST</span>",
             StringComparison.Ordinal), "FPDF1201");
     }

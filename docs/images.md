@@ -142,7 +142,7 @@ a percentage height, a `clipPath` with more than one shape or
 itself, unknown attributes, and malformed path data (a browser renders the
 valid prefix; FactsPDF fails rather than drop part of a logo). CSS that would change svg content fails
 `FPDF1201`: `color` on content where `currentColor` paints, `display`,
-`width`/`height` on a `rect`, custom properties declared on content, and
+`width`/`height` on a `rect`, `var()` in a paint on or inside content that declares custom properties, and
 SVG-only properties such as `fill` in a stylesheet. Declarations that cannot
 change svg content (universal margin, padding, box-sizing or font resets) are
 ignored there. An svg with `display:block` inside a paragraph, inline element

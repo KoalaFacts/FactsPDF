@@ -32,6 +32,7 @@ public sealed class TablePartMarginTests
     [TestCase("td{margin:0px 0pt 0em 0%}")]
     [TestCase("th{margin-inline:0;margin-block:0rem}")]
     [TestCase("td{margin:initial}th{margin:unset}tr{margin:0!important}")]
+    [TestCase("tr,td{margin:0 auto}")]
     [TestCase("li{margin:0}")]
     [TestCase("li{margin:0px 0pt;margin-block:0}")]
     [TestCase("li{margin:initial}")]
@@ -43,7 +44,6 @@ public sealed class TablePartMarginTests
     [TestCase("li{margin:auto}", "auto", "FPDF1202")]
     [TestCase("td{margin:4px}", "4px", "FPDF1201")]
     [TestCase("th{margin-left:1em}", "1em", "FPDF1201")]
-    [TestCase("tr{margin:0 auto}", "auto", "FPDF1201")]
     [TestCase("td{margin:inherit}", "inherit", "FPDF1201")]
     public void NonZeroMarginsStillFailWithoutOutput(string css, string at, string code)
     {

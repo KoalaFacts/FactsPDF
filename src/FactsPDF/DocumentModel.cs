@@ -759,6 +759,10 @@ internal sealed record BoxStyle
     // A visible axis computes to auto beside a scrolling or hidden one, and a clip axis to hidden, so only
     // clip beside visible leaves the other axis alone (CSS Overflow 3, section 3).
     public bool ClipsX => OverflowX != OverflowKind.Visible || OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto;
+    // Hidden, scroll and auto (not clip) make a scroll container: it starts a block formatting context, which keeps its
+    // floats and its children's margins inside, and it has a zero automatic minimum size as a flex or grid item.
+    public bool IsScrollContainer => OverflowX is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
+        || OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto;
     // An axis that computes to auto draws a scrollbar when its content overflows, which is not supported.
     public bool AutoX => OverflowX == OverflowKind.Auto || OverflowX == OverflowKind.Visible && OverflowY is OverflowKind.Hidden or OverflowKind.Auto;
     public bool AutoY => OverflowY == OverflowKind.Auto || OverflowY == OverflowKind.Visible && OverflowX is OverflowKind.Hidden or OverflowKind.Auto;
@@ -864,7 +868,8 @@ internal sealed record BoxStyle
     public bool IsGridContainer => Flex.Display == BoxDisplay.Grid;
     // A flex or grid container: its children (inline ones and text runs too) are items.
     public bool HasItems => Flex.Display != BoxDisplay.Block;
-    public bool HasLayoutPaint => BackgroundColor.HasValue || HasBackgroundImage ||
+    public bool HasLayoutPaint => BackgroundColor.HasValue || HasBackgroundImage || HasBorder;
+    public bool HasBorder =>
         BorderTop.EffectiveWidth > 0 || BorderRight.EffectiveWidth > 0 ||
         BorderBottom.EffectiveWidth > 0 || BorderLeft.EffectiveWidth > 0;
     // A box shadow is ink like an outline: it never anchors layout.
