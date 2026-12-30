@@ -73,6 +73,42 @@ public sealed class FloatTests
         => Assert.That(Assert.Throws<FactsPdfException>(() => Runs("<div style='overflow:hidden'><div class='l' style='width:20%'>A</div>" + table + "</div>"))!.Code,
             Is.EqualTo("FPDF1201"));
 
+    // Compared with Chrome on 16 pages: boxes that hold only floats have no height, so their floats follow
+    // one another as in one box.
+    [TestCase("<div style='overflow:hidden'>{0}</div><p>C</p>")]
+    [TestCase("<div class='l' style='width:150pt'>{0}</div><p style='clear:both;padding-top:1px'>C</p>")]
+    public void BoxesOfFloatsAloneShareOneRunOfFloats(string template)
+    {
+        const string a = "<div class='l' style='width:40%'>A<br>A2</div><div class='l' style='width:60%'>B</div>";
+        const string b = "<div class='l' style='width:40%'>E</div><div class='l' style='width:60%'>F</div>";
+        string Page(string content) => string.Format(System.Globalization.CultureInfo.InvariantCulture, template, content);
+        Assert.That(Places(Page("<div>" + a + "</div><div style='width:100%'>" + b + "</div>")), Is.EqualTo(Places(Page("<div style='overflow:hidden'>" + a + b + "</div>"))));
+        // E does not fit beside B and stands below it, beside A, which is the taller one; F stands below both.
+        var runs = Runs(Page("<div>" + a + "</div><div>" + b + "</div>"));
+        Assert.That(Below(runs, "A", "E"), Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(runs, "E").X, Is.EqualTo(Run(runs, "B").X).Within(1e-9));
+        Assert.That(Below(runs, "A", "F"), Is.EqualTo(40).Within(1e-9));
+    }
+
+    [Test]
+    public void SizedFromItsContentTheRunIsAsWideAsItsWidestBox()
+    {
+        const string boxes = "<div><div class='l'>AAAA</div><div class='l'>BB</div></div><div><div class='l'>E</div><div class='l'>F</div></div>";
+        var runs = Runs("<div class='l'>" + boxes + "</div><div class='l'>Z</div><p style='clear:both;padding-top:1px'>C</p>");
+        // The outer float is as wide as AAAA and BB side by side, so E starts a second row and Z stands right of BB.
+        Assert.That(Run(runs, "E").X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(Below(runs, "AAAA", "E"), Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(runs, "Z").X, Is.EqualTo(Run(runs, "BB").X + Run(runs, "BB").Width).Within(1e-6));
+    }
+
+    [TestCase("<div style='overflow:hidden'><div>{0}</div><div style='margin-left:20px'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><div>{0}</div><div style='width:50%'>{0}</div></div>")]
+    [TestCase("<div style='overflow:hidden'><div>{0}</div><div>{0}</div><p>after</p></div>")]
+    [TestCase("<div style='overflow:hidden'><div>{0}</div><div>text{0}</div></div>")]
+    public void BoxesOfFloatsThatDifferOrHaveContentAfterThemAreRefused(string template)
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Runs(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)))!.Code,
+            Is.EqualTo("FPDF1201"));
+
     [Test]
     public void FloatsStandSideBySideAndWhatClearsThemStandsBelow()
     {
