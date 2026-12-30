@@ -597,7 +597,7 @@ describe the state at their own dates.
 
 A candidate change replaces strings in place for the `html.a`, `html.base`, `attr.12`
 (`href`/`target`/`rel`), `html.table`, `html.td`, `html.th`, `html.tfoot` and `pdf.tables` rows:
-a table may stand directly in a table cell (at most three levels), a table may be only a
+a table may stand directly in a table cell (at most eight levels), a table may be only a
 `tfoot`, a `thead` and a `tfoot`, or have its `tfoot` before the `tbody`, and in non-strict mode
 an `a href` that is not an absolute HTTPS or mailto URL draws its text as a link with no
 annotation and a warning. No status or count moves (full 45, partial 270, none 95; 418 records,

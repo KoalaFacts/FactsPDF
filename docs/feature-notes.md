@@ -1651,7 +1651,7 @@ consist of a `tfoot` alone, of a `thead` and a `tfoot` without `tbody`, and a `t
 `tbody` is laid out after it; and in non-strict mode an `href` that is not an absolute HTTPS or
 mailto URL draws its text as a link without any annotation and reports `FPDF1103` as a warning
 (strict mode keeps the failure). Explicit failures remain where Chrome cannot be matched: tables
-nested more than three levels (`FPDF1003`), a table anywhere but directly in a `td`/`th`
+nested more than eight levels (`FPDF1003`), a table anywhere but directly in a `td`/`th`
 (`FPDF1101`), an inner table wider than the outer cell can give (`FPDF1302`; Chrome overflows), a
 row whose nested table must split across pages (`FPDF1302`), a second `tfoot`, a second `tbody`,
 a `thead` after the `tbody` or alone (`FPDF1101`). Not matched silently: Chrome splits an outer row

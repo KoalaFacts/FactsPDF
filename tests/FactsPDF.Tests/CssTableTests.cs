@@ -150,10 +150,16 @@ public sealed class CssTableTests
         Assert.That(Code(Nest(HtmlDocumentReader.MaxTableNesting + 1)), Is.EqualTo("FPDF1003"));
         Assert.That(Code(Nest(40)), Is.EqualTo("FPDF1003"));
         // A table element counts with the display:table boxes around and inside it.
-        Assert.That(Code("<div class='t'><div class='c'><div class='t'><div class='c'><table><tr><td><div><table><tr><td>x</td></tr></table></div></td></tr></table></div></div></div></div>"),
-            Is.EqualTo("FPDF1003"));
-        Assert.That(Code("<table><tr><td><div><table><tr><td><div><div class='t'><div class='c'><div class='t'><div class='c'>x</div></div></div></div></div></td></tr></table></div></td></tr></table>"),
-            Is.EqualTo("FPDF1003"));
+        static string Mixed(int boxes, int tables) => string.Concat(Enumerable.Repeat("<div class='t' style='height:40px'><div class='c'>", boxes))
+            + string.Concat(Enumerable.Repeat("<table><tr><td>", tables)) + "x" + string.Concat(Enumerable.Repeat("</td></tr></table>", tables))
+            + string.Concat(Enumerable.Repeat("</div></div>", boxes));
+        Assert.That(Pdf(Mixed(4, HtmlDocumentReader.MaxTableNesting - 4)), Is.Not.Empty);
+        Assert.That(Code(Mixed(4, HtmlDocumentReader.MaxTableNesting - 3)), Is.EqualTo("FPDF1003"));
+        static string Outside(int tables, string inner) => string.Concat(Enumerable.Repeat("<table><tr><td><div>", tables)) + inner
+            + string.Concat(Enumerable.Repeat("</div></td></tr></table>", tables));
+        const string two = "<div class='t'><div class='c'><div class='t'><div class='c'>x</div></div></div></div>";
+        Assert.That(Pdf(Outside(HtmlDocumentReader.MaxTableNesting - 2, two)), Is.Not.Empty);
+        Assert.That(Code(Outside(HtmlDocumentReader.MaxTableNesting - 1, two)), Is.EqualTo("FPDF1003"));
     }
 
     [Test]
