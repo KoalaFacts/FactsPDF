@@ -502,6 +502,8 @@ internal sealed class LayoutPage
     public List<PlacedImage> Images { get; } = [];
     /// <summary>The right-most border-box edge of the blocks laid out on the page, painted or not (print shrink).</summary>
     internal double LayoutRight { get; set; } = double.NegativeInfinity;
+    /// <summary>What a separately laid out part leaves to the page it lands on.</summary>
+    internal Holds? Holds { get; set; }
     /// <summary>Set on the view of a transformed box, whose coordinates are not the page's.</summary>
     internal bool IsTransformed { get; set; }
     // Created by the first box with opacity below 1 or a transform, so a page without one allocates no list.
@@ -1001,6 +1003,10 @@ internal sealed record ContainingBlock(string Name, TextStyle Style, BoxStyle Bo
     : BlockNode(Name, Style, BoxStyle, SourceOffset)
 {
     internal List<AbsoluteBox>? Absolutes { get; set; }
+
+    /// <summary>The block's own place in Chrome's paint order, when Chrome paints it in a layer of its own and the
+    /// document has absolutely positioned boxes to compare it with (AbsoluteBoxes.Layers).</summary>
+    internal List<(StackPlace Stack, int Offset)>? Layers { get; set; }
 }
 
 internal record BlockNode(string Name, TextStyle Style, BoxStyle BoxStyle, int SourceOffset) : BlockChildList

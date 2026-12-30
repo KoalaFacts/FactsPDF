@@ -54,13 +54,17 @@ internal static class FieldsetLegend
         }, legend.SourceOffset);
         foreach (var child in legend.Children) first.Add(child);
 
-        var body = new BlockNode("div", fieldset.Style, box with
+        // The body has the borders and the padding, so what refers to the fieldset's padding box refers to it.
+        var bodyBox = box with
         {
             MarginTop = default, MarginBottom = default, MarginLeft = default, MarginRight = default,
             MarginLeftAuto = false, MarginRightAuto = false,
             BreakBefore = false, BreakAfter = false, AvoidBreakBefore = false, AvoidBreakAfter = false, PageName = null,
             Clear = BoxClear.None, Flex = FlexStyle.Initial,
-        }, fieldset.SourceOffset);
+        };
+        var body = fieldset is ContainingBlock host
+            ? new ContainingBlock("div", fieldset.Style, bodyBox, fieldset.SourceOffset) { Absolutes = host.Absolutes, Layers = host.Layers }
+            : new BlockNode("div", fieldset.Style, bodyBox, fieldset.SourceOffset);
         for (var i = start; i < children.Count; i++)
             if (i != at) body.Add(children[i]);
         children.RemoveRange(start, children.Count - start);

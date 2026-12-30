@@ -2673,7 +2673,11 @@ fragment in `src/FactsPDF/AbsoluteLayout.cs` once its containing block is closed
 `z-index` order. What cannot be painted in Chrome's order or place fails; the
 [contract](css-stylesheets.md#absolute-and-fixed-positioning) lists those cases.
 
-Evidence: `AbsolutePositionTests.cs`; 46 authored cases rasterised beside Chrome 159.
+Flex and grid items, floats and absolutely positioned boxes are laid out on their own, so a box whose containing block
+is in one of them is held with that block's rectangle and clips (`Holds`) and laid out once the part lands on the page.
+Badges on cards, stamps in header rows and timeline dots print this way.
+
+Evidence: `AbsolutePositionTests.cs`; 85 authored cases rasterised beside Chrome 159.
 
 ## Right-to-left paragraphs, blocks and tables
 

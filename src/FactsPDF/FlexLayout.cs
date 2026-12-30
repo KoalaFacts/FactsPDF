@@ -22,6 +22,9 @@ internal sealed record MeasuredFlex(double Height, List<PlacedText> Runs, List<P
     /// 8.5), on the unit that holds its first line; NaN on any other unit and on grid rows.
     /// </summary>
     internal double FirstBaseline { get; init; } = double.NaN;
+
+    /// <summary>What waits for the unit to land on the page.</summary>
+    internal Holds? Holds { get; init; }
 }
 
 /// <summary>
@@ -87,7 +90,7 @@ internal static partial class FlexLayout
     /// <summary>Whether a measured unit holds nothing at all; the page cursor skips it.</summary>
     internal static bool IsEmpty(MeasuredFlex measured) =>
         measured.Height == 0 && measured.Runs.Count == 0 && measured.PaintBoxes.Count == 0 &&
-        measured.Images.Count == 0 && measured.Discs.Count == 0;
+        measured.Images.Count == 0 && measured.Discs.Count == 0 && measured.Holds is null;
 
     /// <summary>
     /// Lays out a flex container's items and returns its placement units in page order, with the
@@ -813,6 +816,7 @@ internal static partial class FlexLayout
         var content = DocumentOrder(items);
         var extents = new Extent[items.Count];
         List<EffectRegion>?[]? inner = null;
+        Holds? holds = null;
         for (var i = 0; i < content.Count; i++)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -852,12 +856,14 @@ internal static partial class FlexLayout
                     extent = extent with { ClipStart = clipBase, ClipEnd = clipBase + page.Clips.Count };
                 }
                 if (InnerRegions(page, extent) is { } own) (inner ??= new List<EffectRegion>?[items.Count])[itemIndex] = own;
+                if (page.Holds is { } held) (holds ??= new()).Add(held, dx, top);
             }
             extents[itemIndex] = extent with { RunEnd = runs.Count, DiscEnd = discs.Count, ImageEnd = images.Count };
         }
         var unit = new MeasuredFlex(height, runs, boxes, images, discs, keepWhole ?? whole, Charged: charged, Clips: clips)
         {
-            FirstBaseline = baseline is null ? double.NaN : baseline.LineTop + baseline.CrossOffset + baseline.Baseline
+            FirstBaseline = baseline is null ? double.NaN : baseline.LineTop + baseline.CrossOffset + baseline.Baseline,
+            Holds = holds
         };
         return PaintLayers(items, extents, unit, inner, cancellation) is { } regions ? unit with { Regions = regions } : unit;
     }
@@ -1218,7 +1224,9 @@ internal static partial class FlexLayout
                 MinHeight = definiteHeight ? null : Content(box.MinHeight),
                 MaxHeight = definiteHeight ? null : Content(box.MaxHeight),
             };
-            node = new BlockNode(original.Name, original.Style, sized, original.SourceOffset);
+            node = original is ContainingBlock host
+                ? new ContainingBlock(original.Name, original.Style, sized, original.SourceOffset) { Absolutes = host.Absolutes, Layers = host.Layers }
+                : new BlockNode(original.Name, original.Style, sized, original.SourceOffset);
             foreach (var child in original.Children) node.Add(child);
             fragment.Children.Add(node);
         }

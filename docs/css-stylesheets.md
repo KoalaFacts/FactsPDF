@@ -1973,12 +1973,15 @@ place it as Chrome does:
   `Strict = false`, as on every block.
 - Boxes are painted over the flow by `z-index` and then in document order. `overflow` on the containing block or
   outside it clips them; on a box between the two it does not. The box's own `opacity` and `transform` apply to it.
+- The containing block may be, or lie in, a flex or grid item, a float or another absolutely positioned box: the box is
+  placed where that part lands on the page, and `overflow` boxes inside the part clip it too.
 - The PDF of a document with such boxes is untagged.
 
 Text beyond the page area is kept, where Chrome cuts it off. Failing with `FPDF1201`, `FPDF1202` or `FPDF1302`: a box
-without `top` and `bottom`; a negative `z-index`; a box on or inside inline text, inside a table, a flex or grid item, a
-float or another absolutely positioned box; a containing block that is empty or spans pages; a translucent box between
-the two; right-to-left content; a box past the right or bottom edge of the page area, where Chrome would shrink the page
+without `top` and `bottom`; a negative `z-index`; a box on or inside inline text, a table, an inline-block or columns; a
+containing block that is empty or spans pages, or lies in a row of items or floats split between pages; a translucent
+box between the two; a box inside a translucent or transformed absolutely positioned one, or inside one that holds a
+later positioned, translucent or transformed element; right-to-left content; a box past the right or bottom edge of the page area, where Chrome would shrink the page
 or add one; and a box that a later positioned, translucent or transformed element covers. Pinned by
 `AbsolutePositionTests`.
 
