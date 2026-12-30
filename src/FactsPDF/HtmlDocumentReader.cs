@@ -2076,6 +2076,11 @@ internal static class HtmlDocumentReader
                     if (HtmlPresentationalHints.Border(value, token.Offset) is { } borderHints)
                         (extraHints ??= []).AddRange(borderHints);
                 }
+                else if (name == "img" && attribute == "align")
+                {
+                    if (HtmlPresentationalHints.ImageAlign(value, token.Offset) is { } imageHints)
+                        (extraHints ??= []).AddRange(imageHints);
+                }
                 else if (name == "body" && attribute is "bgcolor" or "text")
                 {
                     var property = attribute == "bgcolor" ? CssProperty.BackgroundColor : CssProperty.Color;
@@ -2589,6 +2594,7 @@ internal static class HtmlDocumentReader
                 var drawing = image.Svg is null ? null
                     : (svgImages ??= new(options, cancellation)).Draw(image, resourceName, ref boxStyle, path.Exists(open => open.Name is "td" or "th"), token.Offset);
                 if (drawing is not null) drawing.IsImage = true;
+                if (boxStyle.Float != BoxFloat.None) throw new FactsPdfException("FPDF1201", CssStylesheets.FloatHosts, token.Offset);
                 AddReplaced(new ImageNode(image, style, boxStyle, token.Offset, token.Attributes.GetValueOrDefault("alt"), drawing),
                     name, token.Offset);
                 path.RemoveAt(path.Count - 1); continue;

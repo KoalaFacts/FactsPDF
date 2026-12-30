@@ -226,9 +226,16 @@ a paragraph, `span`, link or list item between words, or fill a table cell.
   (the parent font's ascent and descent), `top` and `bottom` (the line box,
   which grows only if the image is taller than it), and lengths (`pt`, `px`,
   `em`, `rem` and the other report units; negative lowers) and percentages of
-  the line-height, which raise the bottom above the baseline. `sub`, `super`
+  the line-height, which raise the bottom above the baseline, and
+  `-webkit-baseline-middle` (the box's midpoint on the baseline). `sub`, `super`
   and `calc()` fail `FPDF1202`; other elements still accept only `baseline`
   (`FPDF1201`), and table cells only `top`, `middle` and `bottom` (`FPDF1202`).
+- **The `align` attribute** on `img` is the style hint Chrome makes of it, below
+  author CSS: `top`, `texttop`, `absmiddle` and `abscenter` (`middle`),
+  `absbottom` (`bottom`), `middle` and `center` (`-webkit-baseline-middle`);
+  `bottom` and unknown words change nothing. `left` and `right` float the image
+  and align it to the top; a floated image is not laid out (`FPDF1201`), so they
+  are accepted where author CSS says `float: none`, as email templates do.
 - **Wrapping.** There is a soft wrap opportunity before and after every image,
   even next to a word (CSS Text); an image never splits. Collapsed spaces around
   it stay, one on each side. `text-align` and `text-indent` place it like text.

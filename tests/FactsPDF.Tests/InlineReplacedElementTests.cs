@@ -172,6 +172,8 @@ public sealed class InlineReplacedElementTests
     [TestCase("text-top", 10.8, 36 + 10.8 - 9.6)]
     [TestCase("text-bottom", 12.6, 36)]
     [TestCase("top", 10.8, 36)]
+    // The svg's middle stands on the baseline: 7.5pt of it above, less than the text's 10.8pt.
+    [TestCase("-webkit-baseline-middle", 10.8, 36 + 10.8 - 7.5)]
     [TestCase("bottom", 11.4, 36)]
     [TestCase("3pt", 18, 36)]
     [TestCase("0.25em", 18, 36)]
@@ -184,6 +186,37 @@ public sealed class InlineReplacedElementTests
         Assert.That(page.Runs.Single().Baseline, Is.EqualTo(PageHeight - 36 - ascent).Within(1e-9));
         Assert.That(page.Images.Single().Top, Is.EqualTo(top).Within(1e-9));
     }
+
+    // The align attribute on img, as Chrome maps it (compared on 17 pages): a place on the line, or a float.
+    [TestCase("top", "vertical-align:top")]
+    [TestCase("TOP", "vertical-align:top")]
+    [TestCase("texttop", "vertical-align:text-top")]
+    [TestCase("absmiddle", "vertical-align:middle")]
+    [TestCase("abscenter", "vertical-align:middle")]
+    [TestCase("absbottom", "vertical-align:bottom")]
+    [TestCase("middle", "vertical-align:-webkit-baseline-middle")]
+    [TestCase("center", "vertical-align:-webkit-baseline-middle")]
+    [TestCase("bottom", "")]
+    [TestCase("baseline", "")]
+    [TestCase("nonsense", "")]
+    public void TheAlignAttributeOfAnImageIsAStyleHint(string align, string style)
+        => Assert.That(Text($"<p>X<img src='gray' align='{align}'> y</p>"), Is.EqualTo(Text($"<p>X<img src='gray' style='{style}'> y</p>")));
+
+    [Test]
+    public void AuthorStyleWinsOverTheAlignAttribute()
+    {
+        // left and right ask for a float and the top of the line; float:none takes the float back.
+        Assert.That(Text("<p>X<img src='gray' align='left' style='float:none'> y</p>"), Is.EqualTo(Text("<p>X<img src='gray' style='vertical-align:top'> y</p>")));
+        Assert.That(Text("<style>img{float:none;vertical-align:baseline}</style><p>X<img src='gray' align='right'> y</p>"),
+            Is.EqualTo(Text("<p>X<img src='gray'> y</p>")));
+        Assert.That(Text("<p>X<img src='gray' align='middle' style='vertical-align:top'> y</p>"), Is.EqualTo(Text("<p>X<img src='gray' style='vertical-align:top'> y</p>")));
+    }
+
+    [TestCase("<p>X<img src='gray' align='left'> y</p>")]
+    [TestCase("<p>X<img src='gray' align='right'> y</p>")]
+    [TestCase("<p>X<img src='gray' style='float:left'> y</p>")]
+    [TestCase("<style>img{float:right}</style><div><img src='gray'></div>")]
+    public void AFloatedImageIsStillRefused(string html) => Reject(html, "FPDF1201");
 
     [Test]
     public void LaterVerticalAlignBaselineWinsTheCascade()
