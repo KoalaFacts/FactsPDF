@@ -10,13 +10,15 @@ namespace FactsPDF;
 internal static class CssTable
 {
     /// <summary>The table of <paramref name="host"/>, whose children have all been read.</summary>
-    internal static TableNode Build(BlockNode host, CancellationToken cancellation)
+    // tableBox: the table's box where it is not the host's (a floated host's, without the float and the margins,
+    // which the float around the table takes).
+    internal static TableNode Build(BlockNode host, CancellationToken cancellation, BoxStyle? tableBox = null)
     {
-        var box = host.BoxStyle;
+        var box = tableBox ?? host.BoxStyle;
         if (box.Float != BoxFloat.None || box.RelativePosition || box.AbsolutePosition || box.Flex.IsMultiColumn
             || box.ClipsX || box.ClipsY || box.MinHeight is not null || box.MaxHeight is not null || box.Height is { IsPercent: true })
             throw new FactsPdfException("FPDF1201",
-                "A display:table box supports a width, a height, margins, padding, borders and a background; not a float, position, overflow, columns, min-height, max-height or a percentage height.",
+                "A display:table box supports a width, a height, margins, padding, borders, a background and, without a width, float; not position, overflow, columns, min-height, max-height or a percentage height.",
                 host.SourceOffset);
         var node = new TableNode(host.Style, box with { Flex = box.Flex with { TablePart = TablePart.None } }, host.SourceOffset);
         var spaced = !host.Style.CollapseBorders && (TableSpacing.Horizontal(host.Style) > 0 || TableSpacing.Vertical(host.Style) > 0);

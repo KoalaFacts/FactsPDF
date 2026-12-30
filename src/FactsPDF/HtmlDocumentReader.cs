@@ -674,6 +674,8 @@ internal static class HtmlDocumentReader
         static BlockNode? JoinFloats(BlockNode first, BlockNode second)
         {
             if (FloatShell(first) is not { } row || FloatShell(second) is not { } later || first.Style.Direction != second.Style.Direction) return null;
+            foreach (var floated in later.Children)
+                if (floated is BlockNode { BoxStyle.Clear: not BoxClear.None }) return null;
             var joinedRow = new BlockNode("div", row.Style,
                 row.BoxStyle with { FloatRunStarts = [.. row.BoxStyle.FloatRunStarts ?? [], row.Children.Count] }, row.SourceOffset);
             foreach (var floated in row.Children) joinedRow.Add(floated);
@@ -751,7 +753,11 @@ internal static class HtmlDocumentReader
                 bool left = first.BoxStyle.Float == BoxFloat.Left, right = !left;
                 for (; end < children.Count && Floated(children[end]); end++)
                 {
-                    if (((BlockNode)children[end]).BoxStyle.Float == BoxFloat.Left) left = true;
+                    // clear on a float moves it below the earlier floats of that side, which the row does not lay out.
+                    var later = ((BlockNode)children[end]).BoxStyle;
+                    if (later.Clear == BoxClear.Both || later.Clear == BoxClear.Left && left || later.Clear == BoxClear.Right && right)
+                        throw new FactsPdfException("FPDF1201", "clear on a float that follows other floats is not supported.", ((BlockNode)children[end]).SourceOffset);
+                    if (later.Float == BoxFloat.Left) left = true;
                     else right = true;
                 }
                 if (end == children.Count)
@@ -954,15 +960,36 @@ internal static class HtmlDocumentReader
                     // The innermost table closes first, so a nesting past the limit is refused before any is built.
                     if (part.BoxStyle.Flex.TablePart == TablePart.Table)
                         CheckTableDepth(CssTableDepth(stack) + (table is null ? 0 : 1 + (outerTables?.Count ?? 0)), part.SourceOffset);
-                    if (part.BoxStyle.Flex.TablePart == TablePart.Table) children[^1] = CssTable.Build(part, cancellation);
+                    // A floated table is a float as wide as its content with the table in it. A width would be the
+                    // table's, and the float's from it, which is not laid out.
+                    BlockNode? floated = null;
+                    if (part.BoxStyle is { Flex.TablePart: TablePart.Table, Float: not BoxFloat.None } floatBox)
+                    {
+                        if (inCell || floatBox.Width is not null || floatBox.MinWidth is not null || floatBox.MaxWidth is not null)
+                            throw new FactsPdfException("FPDF1201",
+                                "A floated display:table box is supported without a width and not directly in a table cell.", part.SourceOffset);
+                        floated = new BlockNode("div", part.Style, BoxStyle.Initial with
+                        {
+                            Float = floatBox.Float, Clear = floatBox.Clear,
+                            MarginTop = floatBox.MarginTop, MarginBottom = floatBox.MarginBottom, MarginLeft = floatBox.MarginLeft, MarginRight = floatBox.MarginRight,
+                        }, part.SourceOffset);
+                        floated.Add(CssTable.Build(part, cancellation, floatBox with
+                        {
+                            Float = BoxFloat.None, Clear = BoxClear.None, MarginTop = default, MarginBottom = default, MarginLeft = default, MarginRight = default,
+                            MarginLeftAuto = false, MarginRightAuto = false,
+                        }));
+                        children[^1] = floated;
+                    }
+                    else if (part.BoxStyle.Flex.TablePart == TablePart.Table) children[^1] = CssTable.Build(part, cancellation);
                     else if (parentPart != TablePart.Table && !(parentPart == TablePart.Row && part.BoxStyle.Flex.TablePart == TablePart.Cell))
                         throw new FactsPdfException("FPDF1201",
                             "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported.", part.SourceOffset);
                     if (part.BoxStyle.Flex.TablePart == TablePart.Table)
                     {
                         // Directly in a td or th the table is the cell's block content, in an anonymous block.
-                        BlockNode? cellBlock = null;
-                        if (inCell)
+                        var cellBlock = floated;
+                        if (floated is not null) { }
+                        else if (inCell)
                         {
                             cellBlock = new BlockNode("div", part.Style, BoxStyle.Initial, part.SourceOffset);
                             cellBlock.Add(children[^1]);

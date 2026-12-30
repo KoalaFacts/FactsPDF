@@ -73,12 +73,13 @@ says otherwise.
 - The table box takes a width, a height, margins (negative side margins widen it, as Bootstrap 3's `.row` does),
   padding, borders, a background, `border-spacing`, `border-collapse` and `table-layout`.
 - Not supported (`FPDF1201` unless noted): a row or cell outside a `display: table` box (a browser wraps it in
-  anonymous table boxes), these values on any other element (`FPDF1202`), a float, offsets, `overflow` or columns on
+  anonymous table boxes), these values on any other element (`FPDF1202`), a float with a width or on a row or cell, offsets, `overflow` or columns on
   the three boxes, width limits on a cell, such a table as an inline box, text beside cells
   in a row with more than one cell, and a `position: absolute` box inside (`FPDF1202`).
 - These tables count toward the nesting limit of three with the table elements around and inside them
   (`FPDF1003`).
 - Directly in a `td` or `th` such a table is the cell's block content, as inside a `div` there.
+- With `float` and no width the table box is a float as wide as its content; the float takes its margins.
 
 ## Table width constraints
 
