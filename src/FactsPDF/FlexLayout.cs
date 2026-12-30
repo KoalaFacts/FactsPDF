@@ -1521,6 +1521,7 @@ internal static partial class FlexLayout
                         "A multi-line column flex container with a height cannot be sized from its content.", node.SourceOffset);
                 var wrap = flex.Wrap != FlexWrapMode.NoWrap;
                 var gap = flex.ColumnGap?.Resolve(0) ?? 0;
+                var widest = 0d;
                 for (var i = 0; i < node.Children.Count; i++)
                 {
                     var (childMin, childMax) = Of(node.Children[i], options, resolved, cancellation, cache);
@@ -1533,9 +1534,14 @@ internal static partial class FlexLayout
                         continue;
                     }
                     min = wrap ? Math.Max(min, childMin) : min + childMin + spacing;
+                    if (node.BoxStyle.FloatRunStarts is { } starts && Array.IndexOf(starts, i) >= 0)
+                    {
+                        widest = Math.Max(widest, max);
+                        max = 0;
+                    }
                     max += childMax + spacing;
                 }
-                return (min, max);
+                return (min, Math.Max(widest, max));
             }
             foreach (var child in node.Children)
             {

@@ -781,7 +781,7 @@ internal sealed record BoxStyle
         PaintEffects Effects, BoxOffsets Offsets, bool RowGroupFooter = false, string? Quotes = null, string? MarkerString = null,
         SizeKeywords Sizing = default, OverflowClipMargin ClipMargin = default, bool AvoidBefore = false, bool AvoidAfter = false,
         bool ColumnBreak = false, LinearGradient? Gradient = null, BackgroundImage? Image = null, ControlMark Mark = ControlMark.None, bool QuirkyTop = false,
-        bool QuirkContainer = false, BoxFloat Float = BoxFloat.None, BoxClear Clear = BoxClear.None, FloatRole Floats = FloatRole.None)
+        bool QuirkContainer = false, BoxFloat Float = BoxFloat.None, BoxClear Clear = BoxClear.None, FloatRole Floats = FloatRole.None, int[]? FloatRunStarts = null)
     {
         internal static readonly Rare Default = new(BackgroundClip.BorderBox, ObjectPlacement.Initial, false, CounterOps.None,
             PaintEffects.None, BoxOffsets.Initial);
@@ -825,6 +825,10 @@ internal sealed record BoxStyle
     public BoxClear Clear { get => (rare ?? Rare.Default).Clear; set { if (value != Clear) rare = (rare ?? Rare.Default) with { Clear = value }; } }
     // What the reader made of this box for float layout: the anonymous row that holds a run of
     // floats, or the empty table box of a clearfix, which only keeps margins apart.
+    // On a row of floats gathered from several boxes without height (HtmlDocumentReader.FloatShell): the index
+    // of the first float of each box after the first. Sized from its content the row is as wide as the widest
+    // of those boxes, not as all the floats side by side.
+    public int[]? FloatRunStarts { get => rare?.FloatRunStarts; set => rare = (rare ?? Rare.Default) with { FloatRunStarts = value }; }
     public FloatRole Floats { get => (rare ?? Rare.Default).Floats; set { if (value != Floats) rare = (rare ?? Rare.Default) with { Floats = value }; } }
     // table-layout:fixed on a table: columns come from the table width, the col widths and the first row.
     public bool FixedTableLayout { get => (rare ?? Rare.Default).FixedTable; set => rare = (rare ?? Rare.Default) with { FixedTable = value }; }

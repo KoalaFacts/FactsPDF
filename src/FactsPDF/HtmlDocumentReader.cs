@@ -660,6 +660,30 @@ internal static class HtmlDocumentReader
         // Replaces every run of floated boxes among the children from start on with one anonymous row
         // (FloatRole.Row), which FlexLayout lays out as floats. Nothing may flow beside a float: the
         // box after a run clears it, or the run ends its parent and the parent contains its floats.
+        // The row of floats that is all a box holds, when the box is as wide as the one around it.
+        static BlockNode? FloatShell(BlockNode node)
+        {
+            var box = node.BoxStyle;
+            return node.Children is [BlockNode { BoxStyle.Floats: FloatRole.Row } row] && box.Width is null or { IsPercent: true, Value: 100, Fixed: 0 } && box.MinWidth is null && box.MaxWidth is null
+                && box.MarginLeft.Value == 0 && box.MarginRight.Value == 0 && !box.MarginLeftAuto && !box.MarginRightAuto
+                && box.PaddingLeft.Value == 0 && box.PaddingRight.Value == 0
+                && box.BorderLeft.EffectiveWidth == 0 && box.BorderRight.EffectiveWidth == 0 && box.Clear == BoxClear.None ? row : null;
+        }
+        // Two boxes that hold nothing but floats, as one box with one row of both runs; null when they are not such
+        // boxes or differ in direction.
+        static BlockNode? JoinFloats(BlockNode first, BlockNode second)
+        {
+            if (FloatShell(first) is not { } row || FloatShell(second) is not { } later || first.Style.Direction != second.Style.Direction) return null;
+            foreach (var floated in later.Children)
+                if (floated is BlockNode { BoxStyle.Clear: not BoxClear.None }) return null;
+            var joinedRow = new BlockNode("div", row.Style,
+                row.BoxStyle with { FloatRunStarts = [.. row.BoxStyle.FloatRunStarts ?? [], row.Children.Count] }, row.SourceOffset);
+            foreach (var floated in row.Children) joinedRow.Add(floated);
+            foreach (var floated in later.Children) joinedRow.Add(floated);
+            var joined = new BlockNode(first.Name, first.Style, first.BoxStyle, first.SourceOffset);
+            joined.Add(joinedRow);
+            return joined;
+        }
         // Boxes whose last floats reach below them (GatherFloats.Leak), with where those floats start, and the
         // ones that became the block content of a table cell, which must stay the cell's last content.
         Dictionary<BlockNode, int>? leaking = null;
@@ -705,6 +729,15 @@ internal static class HtmlDocumentReader
                 for (var i = start; i < children.Count; i++)
                 {
                     if (children[i] is not BlockNode leaky || !leaking.Remove(leaky, out var offset)) continue;
+                    // Boxes that hold nothing but floats have no height, so the floats of the next such box
+                    // are placed after those of this one as if all stood in one box.
+                    while (i + 1 < children.Count && children[i + 1] is BlockNode next && leaking.ContainsKey(next)
+                        && JoinFloats(leaky, next) is { } joined)
+                    {
+                        leaking.Remove(next);
+                        children.RemoveAt(i + 1);
+                        children[i] = leaky = joined;
+                    }
                     if (i != children.Count - 1) throw new FactsPdfException("FPDF1201", notContained, offset);
                     if (!Contains(parent)) Leak(parent!.Value, offset);
                 }
@@ -719,7 +752,11 @@ internal static class HtmlDocumentReader
                 bool left = first.BoxStyle.Float == BoxFloat.Left, right = !left;
                 for (; end < children.Count && Floated(children[end]); end++)
                 {
-                    if (((BlockNode)children[end]).BoxStyle.Float == BoxFloat.Left) left = true;
+                    // clear on a float moves it below the earlier floats of that side, which the row does not lay out.
+                    var later = ((BlockNode)children[end]).BoxStyle;
+                    if (later.Clear == BoxClear.Both || later.Clear == BoxClear.Left && left || later.Clear == BoxClear.Right && right)
+                        throw new FactsPdfException("FPDF1201", "clear on a float that follows other floats is not supported.", ((BlockNode)children[end]).SourceOffset);
+                    if (later.Float == BoxFloat.Left) left = true;
                     else right = true;
                 }
                 if (end == children.Count)
@@ -744,7 +781,11 @@ internal static class HtmlDocumentReader
                                 && shell.Height is null && shell.MinHeight is null && !shell.HasItems),
                         BlockNode { BoxStyle: var next } node => (next.Clear, next.MarginTop.Value == 0
                             && (ShellClear(node) is not null || next.PaddingTop.Value != 0 || next.BorderTop.EffectiveWidth > 0 || next.HasItems)),
-                        TableNode nextTable => (nextTable.LayoutBox.Clear, nextTable.LayoutBox.MarginTop.Value == 0),
+                        // A table as wide as the box around it fits beside no float, so it stands below them all
+                        // as with clear:both (CSS 2 section 9.5: a table's border box must not overlap a float).
+                        TableNode nextTable => (nextTable.LayoutBox is { Width: { IsPercent: true, Value: >= 100, Fixed: 0 }, MarginLeftAuto: false, MarginRightAuto: false } wide
+                                && wide.MarginLeft.Value >= 0 && wide.MarginRight.Value >= 0 ? BoxClear.Both : nextTable.LayoutBox.Clear,
+                            nextTable.LayoutBox.MarginTop.Value == 0),
                         _ => (BoxClear.None, false)
                     };
                     if (!Covers(clear))
@@ -918,15 +959,36 @@ internal static class HtmlDocumentReader
                     // The innermost table closes first, so a nesting past the limit is refused before any is built.
                     if (part.BoxStyle.Flex.TablePart == TablePart.Table)
                         CheckTableDepth(CssTableDepth(stack) + (table is null ? 0 : 1 + (outerTables?.Count ?? 0)), part.SourceOffset);
-                    if (part.BoxStyle.Flex.TablePart == TablePart.Table) children[^1] = CssTable.Build(part, cancellation);
+                    // A floated table is a float as wide as its content with the table in it. A width would be the
+                    // table's, and the float's from it, which is not laid out.
+                    BlockNode? floated = null;
+                    if (part.BoxStyle is { Flex.TablePart: TablePart.Table, Float: not BoxFloat.None } floatBox)
+                    {
+                        if (inCell || floatBox.Width is not null || floatBox.MinWidth is not null || floatBox.MaxWidth is not null)
+                            throw new FactsPdfException("FPDF1201",
+                                "A floated display:table box is supported without a width and not directly in a table cell.", part.SourceOffset);
+                        floated = new BlockNode("div", part.Style, BoxStyle.Initial with
+                        {
+                            Float = floatBox.Float, Clear = floatBox.Clear,
+                            MarginTop = floatBox.MarginTop, MarginBottom = floatBox.MarginBottom, MarginLeft = floatBox.MarginLeft, MarginRight = floatBox.MarginRight,
+                        }, part.SourceOffset);
+                        floated.Add(CssTable.Build(part, cancellation, floatBox with
+                        {
+                            Float = BoxFloat.None, Clear = BoxClear.None, MarginTop = default, MarginBottom = default, MarginLeft = default, MarginRight = default,
+                            MarginLeftAuto = false, MarginRightAuto = false,
+                        }));
+                        children[^1] = floated;
+                    }
+                    else if (part.BoxStyle.Flex.TablePart == TablePart.Table) children[^1] = CssTable.Build(part, cancellation);
                     else if (parentPart != TablePart.Table && !(parentPart == TablePart.Row && part.BoxStyle.Flex.TablePart == TablePart.Cell))
                         throw new FactsPdfException("FPDF1201",
                             "A display:table-row or display:table-cell box outside a display:table box (which a browser wraps in anonymous table boxes) is not supported.", part.SourceOffset);
                     if (part.BoxStyle.Flex.TablePart == TablePart.Table)
                     {
                         // Directly in a td or th the table is the cell's block content, in an anonymous block.
-                        BlockNode? cellBlock = null;
-                        if (inCell)
+                        var cellBlock = floated;
+                        if (floated is not null) { }
+                        else if (inCell)
                         {
                             cellBlock = new BlockNode("div", part.Style, BoxStyle.Initial, part.SourceOffset);
                             cellBlock.Add(children[^1]);
@@ -944,10 +1006,22 @@ internal static class HtmlDocumentReader
                     if (!ReferenceEquals(children[^1], closing.Box))
                         throw new InvalidOperationException("Cell list is not the current child.");
                     children.RemoveAt(children.Count - 1);
-                    listCell.Contents.Add(new TableCellBlock(closing.Box));
-                    // A cell contains its floats, as long as nothing in it follows the box they reach below.
-                    if (leaking is not null && leaking.Remove(closing.Box, out var leakOffset))
-                        (cellLeaks ??= []).Add((listCell, closing.Box, leakOffset));
+                    // A cell contains its floats, as long as nothing in it follows the box they reach below
+                    // but more boxes of floats alone, whose floats then join those of the first.
+                    var leaks = leaking is not null && leaking.Remove(closing.Box, out var leakOffset) ? leakOffset : -1;
+                    if (leaks >= 0 && cellLeaks is [.., var (leakCell, earlier, earlierOffset)] && ReferenceEquals(leakCell, listCell)
+                        && listCell.Contents[^1] is TableCellBlock { Node: var lastBlock } && ReferenceEquals(lastBlock, earlier)
+                        && JoinFloats(earlier, closing.Box) is { } joined)
+                    {
+                        listCell.Contents.RemoveLast();
+                        listCell.Contents.Add(new TableCellBlock(joined));
+                        cellLeaks[^1] = (listCell, joined, earlierOffset);
+                    }
+                    else
+                    {
+                        listCell.Contents.Add(new TableCellBlock(closing.Box));
+                        if (leaks >= 0) (cellLeaks ??= []).Add((listCell, closing.Box, leaks));
+                    }
                 }
             }
             if (closing.Box is not null && table?.Cell is not null) cellBlocks--;

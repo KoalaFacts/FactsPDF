@@ -1881,14 +1881,18 @@ clearfix and floated `.col-*` boxes) and how hand-written templates put two bloc
   their side or `both`): an empty box, the blank box of a clearfix, a table, or a box whose top no
   margin reaches (no top margin of its own, and padding, a border or no content). An empty box
   with a clearfix of its own (`<div class="clearfix"></div>`) counts too: its `::after` table
-  clears, so the box ends below the floats. Or the run ends
+  clears, so the box ends below the floats. A table (or `display: table` box) with a width of
+  `100%` and no top margin stands below the floats without `clear`, as it fits beside none. Or the run ends
   its parent and the parent is as tall as its floats: a box with `overflow` other than `visible`
   or `clip`, a float, an inline-block, a flex or grid item, a table cell, or `body`.
 - Floats that end a box which does not contain them reach below it, down to the end of the box
   around it that does. That looks the same as containing them while the box shows nothing of its
   own height (no background, border, vertical padding or margin, height or minimum height) and
   nothing follows it before that end, and is accepted then, through any number of such boxes.
-  Anything else fails `FPDF1201`.
+  Several such boxes in a row that hold nothing but floats, and are as wide as the box around them,
+  have no height, so their floats are placed one after another as the floats of one box are (a
+  later one can stand beside a taller earlier one); sized from its content, the row is as wide as
+  the widest of those boxes. Anything else fails `FPDF1201`.
 - A clearfix is read as what it is: `display: table` on `::before` and `::after` with blank
   `content` (`""` or spaces) makes a box without height that no margin collapses through, so the
   margins of the first and last child stay inside the parent, as in Chrome. With `clear` the
@@ -1897,7 +1901,8 @@ clearfix and floated `.col-*` boxes) and how hand-written templates put two bloc
 - A row of floats that all start at one height is split between pages like a flex line. Floats
   that wrap beside a taller float are kept together.
 - `float` does nothing on a flex or grid item, as in CSS.
-- `clear` without floats before it changes nothing.
+- `clear` without floats before it changes nothing. `clear` on a float that follows other floats of
+  that side in the same run would move it below them and fails `FPDF1201`.
 
 These fail `FPDF1201`, since each would be laid out differently from Chrome: text or a box that
 does not clear flowing beside a float; a float after text of the same box (it would stand on that

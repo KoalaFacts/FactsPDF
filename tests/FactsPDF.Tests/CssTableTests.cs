@@ -122,7 +122,8 @@ public sealed class CssTableTests
     [TestCase("<div class='t'><div class='c'>a</div>text<div class='c'>b</div></div>", "FPDF1201")]
     [TestCase("<span class='c'>a</span>", "FPDF1202")]
     [TestCase("<p class='t'>a</p>", "FPDF1202")]
-    [TestCase("<div class='t' style='float:left'><div class='c'>a</div></div>", "FPDF1201")]
+    [TestCase("<div class='t' style='float:left;width:50%'><div class='c'>a</div></div>", "FPDF1201")]
+    [TestCase("<table><tr><td><div class='t' style='float:left'><div class='c'>a</div></div></td></tr></table>", "FPDF1201")]
     [TestCase("<div class='t'><div class='c' style='max-width:50px'>a</div></div>", "FPDF1201")]
     [TestCase("<div class='t'><div class='c' style='position:relative;top:5px'>a</div></div>", "FPDF1201")]
     [TestCase("<div style='position:relative'><div class='t'><div class='c'><div style='position:absolute;top:0'>a</div></div></div></div>", "FPDF1202")]
@@ -133,6 +134,12 @@ public sealed class CssTableTests
     public void DirectlyInATableCellItIsTheCellsBlockContent()
         => Assert.That(Geometry("<table style='width:100%'><tr><td><div class='t b'><div class='c p'>a</div></div>after</td><td>x</td></tr></table>"),
             Is.EqualTo(Geometry("<table style='width:100%'><tr><td><div><div class='t b'><div class='c p'>a</div></div></div>after</td><td>x</td></tr></table>")));
+
+    // Compared with Chrome on 7 pages: a floated table is a float as wide as its content with the table in it.
+    [Test]
+    public void AFloatedTableIsAFloatAroundTheTable()
+        => Assert.That(Geometry("<div style='overflow:hidden'><div class='t b' style='float:left;margin:4px 10px;padding:5px'>table</div><div style='float:right'>right</div></div><p>after</p>"),
+            Is.EqualTo(Geometry("<div style='overflow:hidden'><div style='float:left;margin:4px 10px'><div class='t b' style='padding:5px'>table</div></div><div style='float:right'>right</div></div><p>after</p>")));
 
     [Test]
     public void TablesOfBothKindsNestToTheSameDepth()
