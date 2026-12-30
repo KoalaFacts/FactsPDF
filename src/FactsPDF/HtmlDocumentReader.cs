@@ -745,7 +745,11 @@ internal static class HtmlDocumentReader
                                 && shell.Height is null && shell.MinHeight is null && !shell.HasItems),
                         BlockNode { BoxStyle: var next } node => (next.Clear, next.MarginTop.Value == 0
                             && (ShellClear(node) is not null || next.PaddingTop.Value != 0 || next.BorderTop.EffectiveWidth > 0 || next.HasItems)),
-                        TableNode nextTable => (nextTable.LayoutBox.Clear, nextTable.LayoutBox.MarginTop.Value == 0),
+                        // A table as wide as the box around it fits beside no float, so it stands below them all
+                        // as with clear:both (CSS 2 section 9.5: a table's border box must not overlap a float).
+                        TableNode nextTable => (nextTable.LayoutBox is { Width: { IsPercent: true, Value: >= 100, Fixed: 0 }, MarginLeftAuto: false, MarginRightAuto: false } wide
+                                && wide.MarginLeft.Value >= 0 && wide.MarginRight.Value >= 0 ? BoxClear.Both : nextTable.LayoutBox.Clear,
+                            nextTable.LayoutBox.MarginTop.Value == 0),
                         _ => (BoxClear.None, false)
                     };
                     if (!Covers(clear))
