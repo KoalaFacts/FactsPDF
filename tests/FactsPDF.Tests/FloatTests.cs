@@ -109,6 +109,18 @@ public sealed class FloatTests
         => Assert.That(Assert.Throws<FactsPdfException>(() => Runs(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)))!.Code,
             Is.EqualTo("FPDF1201"));
 
+    // Chrome moves such a float below the earlier ones; the row of floats does not, and it was drawn beside them.
+    [TestCase("<div class='l' style='width:40%'>A</div><div class='l' style='clear:left'>B</div>")]
+    [TestCase("<div class='l' style='width:40%'>A</div><div class='r' style='clear:both'>B</div>")]
+    [TestCase("<div><div class='l' style='width:40%'>A</div></div><div><div class='l' style='clear:left'>B</div></div>")]
+    public void ClearOnAFloatAfterOtherFloatsIsRefused(string floats)
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Runs("<div style='overflow:hidden'>" + floats + "</div>"))!.Code, Is.EqualTo("FPDF1201"));
+
+    [Test]
+    public void ClearOnAFloatWithNoFloatOfThatSideBeforeItChangesNothing()
+        => Assert.That(Places("<div style='overflow:hidden'><div class='l' style='width:40%;clear:left'>A</div><div class='l' style='clear:right'>B</div></div>"),
+            Is.EqualTo(Places("<div style='overflow:hidden'><div class='l' style='width:40%'>A</div><div class='l'>B</div></div>")));
+
     [Test]
     public void FloatsStandSideBySideAndWhatClearsThemStandsBelow()
     {

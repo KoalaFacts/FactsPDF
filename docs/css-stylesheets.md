@@ -1900,7 +1900,8 @@ clearfix and floated `.col-*` boxes) and how hand-written templates put two bloc
 - A row of floats that all start at one height is split between pages like a flex line. Floats
   that wrap beside a taller float are kept together.
 - `float` does nothing on a flex or grid item, as in CSS.
-- `clear` without floats before it changes nothing.
+- `clear` without floats before it changes nothing. `clear` on a float that follows other floats of
+  that side in the same run would move it below them and fails `FPDF1201`.
 
 These fail `FPDF1201`, since each would be laid out differently from Chrome: text or a box that
 does not clear flowing beside a float; a float after text of the same box (it would stand on that
