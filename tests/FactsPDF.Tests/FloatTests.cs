@@ -56,6 +56,23 @@ public sealed class FloatTests
         => Assert.That(Assert.Throws<FactsPdfException>(() => Runs(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)))!.Code,
             Is.EqualTo("FPDF1201"));
 
+    // Compared with Chrome on 8 pages: a table as wide as its container fits beside no float.
+    [TestCase("<div style='display:table;width:100%'>T</div>", "<div style='display:table;width:100%;clear:both'>T</div>")]
+    [TestCase("<table style='width:100%'><tr><td>T</td></tr></table>", "<table style='width:100%;clear:both'><tr><td>T</td></tr></table>")]
+    public void ATableAsWideAsItsContainerStandsBelowTheFloats(string table, string cleared)
+    {
+        const string floats = "<div style='overflow:hidden'><div class='l' style='width:20%'>A<br>A2</div><div class='r' style='width:30%'>B</div>";
+        Assert.That(Places(floats + table + "</div><p>C</p>"), Is.EqualTo(Places(floats + cleared + "</div><p>C</p>")));
+        Assert.That(Below(Runs(floats + table + "</div>"), "A", "T"), Is.GreaterThanOrEqualTo(40));
+    }
+
+    [TestCase("<div style='display:table;width:50%'>T</div>")]
+    [TestCase("<div style='display:table'>T</div>")]
+    [TestCase("<div style='display:table;width:100%;margin-top:10px'>T</div>")]
+    public void ANarrowerTableBesideFloatsIsRefused(string table)
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Runs("<div style='overflow:hidden'><div class='l' style='width:20%'>A</div>" + table + "</div>"))!.Code,
+            Is.EqualTo("FPDF1201"));
+
     [Test]
     public void FloatsStandSideBySideAndWhatClearsThemStandsBelow()
     {

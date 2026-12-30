@@ -1880,7 +1880,8 @@ clearfix and floated `.col-*` boxes) and how hand-written templates put two bloc
   their side or `both`): an empty box, the blank box of a clearfix, a table, or a box whose top no
   margin reaches (no top margin of its own, and padding, a border or no content). An empty box
   with a clearfix of its own (`<div class="clearfix"></div>`) counts too: its `::after` table
-  clears, so the box ends below the floats. Or the run ends
+  clears, so the box ends below the floats. A table (or `display: table` box) with a width of
+  `100%` and no top margin stands below the floats without `clear`, as it fits beside none. Or the run ends
   its parent and the parent is as tall as its floats: a box with `overflow` other than `visible`
   or `clip`, a float, an inline-block, a flex or grid item, a table cell, or `body`.
 - Floats that end a box which does not contain them reach below it, down to the end of the box
