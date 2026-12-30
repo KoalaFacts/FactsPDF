@@ -2929,8 +2929,9 @@ internal static class HtmlDocumentReader
 
     /// <summary>The most tables that may nest, each in a cell of the one around it. Templates made with email
     /// builders nest six deep. Converting takes time in proportion to the size of the input at any depth up to
-    /// twelve (measured on chains and trees of tables with fixed, percentage and automatic widths), so the limit
-    /// bounds the recursion, not the time.</summary>
+    /// twelve (measured on chains and trees of tables with fixed, percentage and automatic widths, heights,
+    /// footers and row spans), because a cell's content is laid out once for each width
+    /// (TableCellBlocks.Measure); the limit bounds the recursion, not the time.</summary>
     internal const int MaxTableNesting = 8;
 
     // A table may start directly in a td or th, or inside the block content of one (a panel, list item or

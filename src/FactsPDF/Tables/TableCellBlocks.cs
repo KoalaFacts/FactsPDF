@@ -28,7 +28,30 @@ internal static class TableCellBlocks
     /// <param name="Height">The cell content's height, trailing margins of the last block included.</param>
     internal sealed record Measured(LayoutPage Page, double PageHeight, double Height);
 
+    // A table is measured up to three times at one width (for its natural row heights, for a repeated footer
+    // and to place its rows), and each time measures its cells. A cell that holds a table would measure that
+    // one three times in turn, and so on for each level of nesting, so a cell keeps its last result: the
+    // output depends only on the cell, the width and the page height, and is only read by the table.
+    // The font cache is one object for a whole layout, so it tells one layout of a tree from the next.
+    private sealed record Kept(double ContentWidth, double PageHeight, bool Quirks, object Layout, Measured Result);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TableCell, Kept> Last = new();
+
+    /// <summary>How many cell fragments this thread has laid out, for the tests that bound the work.</summary>
+    [ThreadStatic] internal static int FragmentsLaidOut;
+
     internal static Measured Measure(TableCell cell, double contentWidth, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
+    {
+        if (Last.TryGetValue(cell, out var kept) && kept.ContentWidth == contentWidth && kept.PageHeight == options.ContentHeight
+            && kept.Quirks == options.QuirksMode && ReferenceEquals(kept.Layout, resolved))
+            return kept.Result;
+        FragmentsLaidOut++;
+        var result = MeasureFresh(cell, contentWidth, options, resolved, cancellation);
+        Last.AddOrUpdate(cell, new(contentWidth, options.ContentHeight, options.QuirksMode, resolved, result));
+        return result;
+    }
+
+    private static Measured MeasureFresh(TableCell cell, double contentWidth, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved, CancellationToken cancellation)
     {
         // The wrapper is the fragment's formatting-context root, so the cell's blocks collapse their
