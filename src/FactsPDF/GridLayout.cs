@@ -816,7 +816,7 @@ internal static partial class FlexLayout
             cell.MinWidth = min;
             cell.MaxWidth = max;
             // A scroll container's automatic minimum is zero.
-            var minimum = cell.Box.Width is null && IsScrollContainer(cell.Box) ? 0 : min;
+            var minimum = cell.Box.Width is null && cell.Box.IsScrollContainer ? 0 : min;
             columnItems.Add(new(cell.Column, cell.ColumnSpan, minimum, min, max));
         }
         var columnSize = SizeTracks(plan.Columns, plan.CollapsedColumns, columnGap, width, width,
@@ -1036,7 +1036,7 @@ internal static partial class FlexLayout
         {
             var (min, max) = Intrinsic.Of(cell.Child, options, resolved, cancellation);
             if (double.IsNaN(max)) return (double.NaN, double.NaN);
-            var minimum = cell.Box.Width is null && IsScrollContainer(cell.Box) ? 0 : min;
+            var minimum = cell.Box.Width is null && cell.Box.IsScrollContainer ? 0 : min;
             items.Add(new(cell.Column, cell.ColumnSpan, minimum, min, max));
         }
         var visible = Math.Max(0, plan.CollapsedColumns.Count(c => !c) - 1) * gap;

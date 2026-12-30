@@ -22,7 +22,7 @@ internal static class SvgReader
     // fill-opacity and stroke-opacity inherit; Opacity is the element's own opacity (not inherited)
     // until its attributes are read, when it becomes a group around the element's subtree.
     private readonly record struct State(Paint Fill, SvgFillRule FillRule, Paint Stroke, double StrokeWidth,
-        byte LineCap, byte LineJoin, double MiterLimit, Rgb Color, bool CssColor, bool Visible,
+        byte LineCap, byte LineJoin, double MiterLimit, Rgb Color, bool CssColor, bool CssCustom, bool Visible,
         SvgFillRule ClipRule, bool Render, SvgMatrix Transform, SvgClipReference? Clips,
         double FillOpacity = 1, double StrokeOpacity = 1, double Opacity = 1, SvgOpacityGroup? Group = null, SvgFilterUse? Filter = null);
 
@@ -67,7 +67,7 @@ internal static class SvgReader
         var align = SvgAspectAlign.XMidYMid;
         var slice = false;
         var state = new State(new(PaintKind.Color, new(0, 0, 0)), SvgFillRule.NonZero, new(PaintKind.None, default), 1,
-            0, 0, 4, color, false, true, SvgFillRule.NonZero, true, SvgMatrix.Identity, null);
+            0, 0, 4, color, false, false, true, SvgFillRule.NonZero, true, SvgMatrix.Identity, null);
         foreach (var (name, value) in attributes)
         {
             switch (name)
@@ -176,7 +176,7 @@ internal static class SvgReader
                 throw new FactsPdfException("FPDF1201", "CSS display on SVG content elements is not supported.", css.Display);
             if (css.Size >= 0 && name == "rect")
                 throw new FactsPdfException("FPDF1201", "CSS width and height on SVG rect elements are not supported; use the attributes.", css.Size);
-            var element = Element(top.State, token, name, inClip, document, sheets);
+            var element = Element(css.Custom ? top.State with { CssCustom = true } : top.State, token, name, inClip, document, sheets);
             if (css.Color >= 0) element = element with { CssColor = true };
             List<SvgClip>? clipShapes = null;
             if (name == "clippath")
@@ -380,9 +380,9 @@ internal static class SvgReader
         switch (attribute)
         {
             case "fill":
-                return state with { Fill = PaintValue(value, keyword, offset, document, sheets) };
+                return state with { Fill = PaintValue(state, value, keyword, offset, document, sheets) };
             case "stroke":
-                return state with { Stroke = PaintValue(value, keyword, offset, document, sheets) };
+                return state with { Stroke = PaintValue(state, value, keyword, offset, document, sheets) };
             case "fill-rule":
                 return state with { FillRule = Rule(keyword, attribute, offset) };
             case "clip-rule":
@@ -428,7 +428,7 @@ internal static class SvgReader
                 return state;
             case "color":
                 return keyword == "currentcolor" ? state
-                    : state with { Color = document.Color(value, offset, sheets), CssColor = false };
+                    : state with { Color = ColorValue(state, value, offset, document, sheets), CssColor = false };
             case "visibility":
                 return state with
                 {
@@ -448,13 +448,22 @@ internal static class SvgReader
         }
     }
 
-    private static Paint PaintValue(string value, string keyword, int offset, SvgDocument document, CssStylesheets sheets)
+    // var() takes the custom properties of the svg element, so it fails where content declares its own.
+    private static Rgb ColorValue(State state, string value, int offset, SvgDocument document, CssStylesheets sheets)
+    {
+        if (state.CssCustom && SvgDocument.Variable(value))
+            throw new FactsPdfException("FPDF1201",
+                "Custom properties declared on SVG content elements are not supported where a paint uses var(); declare them on the svg element or an ancestor.", offset);
+        return document.Color(value, offset, sheets);
+    }
+
+    private static Paint PaintValue(State state, string value, string keyword, int offset, SvgDocument document, CssStylesheets sheets)
     {
         if (keyword is "none" or "transparent") return new(PaintKind.None, default);
         if (keyword == "currentcolor") return new(PaintKind.CurrentColor, default);
         if (keyword.StartsWith("url(", StringComparison.Ordinal))
             throw new FactsPdfException("FPDF1103", "SVG paint servers (url() gradients and patterns) are not supported.", offset);
-        return new(PaintKind.Color, document.Color(value, offset, sheets));
+        return new(PaintKind.Color, ColorValue(state, value, offset, document, sheets));
     }
 
     private static SvgFillRule Rule(string keyword, string attribute, int offset) => keyword switch
@@ -813,10 +822,14 @@ internal sealed class SvgDocument(int maxCommands, CancellationToken cancellatio
     // attributes takes its custom properties from.
     internal int SvgDepth { get; set; }
 
+    // An escape can spell var, so it counts as one.
+    internal static bool Variable(string value) =>
+        value.Contains("var(", StringComparison.OrdinalIgnoreCase) || value.Contains('\\');
+
     internal Rgb Color(string value, int offset, CssStylesheets sheets)
     {
         // A var() value depends on the svg's custom properties, so only literal colours are cached.
-        var literal = !value.Contains("var(", StringComparison.OrdinalIgnoreCase);
+        var literal = !Variable(value);
         if (literal && colors.TryGetValue(value, out var color)) return color;
         color = sheets.SvgColor(value, offset, SvgDepth);
         if (literal) colors.Add(value, color);

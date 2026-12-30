@@ -400,6 +400,8 @@ internal static class TextLayout
             var leading = 0d;
             var keptStrut = 0d;
             var continuedPanel = false;
+            // The margins inside a formatting-context root that moves whole do not adjoin the break.
+            var insideRoot = false;
             for (var i = 0; i < opened.Count; i++)
             {
                 var scope = opened[i];
@@ -425,7 +427,7 @@ internal static class TextLayout
                 // unpainted scopes outside any continuing painted ancestor.
                 // An unconsumed first fragment retains its outside top margin
                 // when moving to a fresh page; a continued fragment never does.
-                var firstMargin = (forced || leading > 0) && !scope.HasOccupiedDescendant ? scope.MarginTop : 0;
+                var firstMargin = (forced || leading > 0 || insideRoot) && !scope.HasOccupiedDescendant ? scope.MarginTop : 0;
                 keptStrut = Math.Max(keptStrut, firstMargin);
                 // An empty padded descendant may occupy deferred space without
                 // consuming this ancestor's own first-fragment top. Only a
@@ -454,6 +456,7 @@ internal static class TextLayout
                 {
                     leading += keptStrut + firstPadding;
                     keptStrut = 0;
+                    insideRoot |= scope.ClosesEdges;
                 }
             }
             if (apply)
@@ -461,7 +464,7 @@ internal static class TextLayout
                 pendingTopPadding = leading;
                 pendingClosedPadding = 0;
                 strut = plainStrut = keptStrut;
-                breakTop = !forced;
+                breakTop = !forced && !insideRoot;
             }
             return leading + keptStrut;
         }
@@ -1123,9 +1126,9 @@ internal static class TextLayout
                 if (begin.IsParagraph)
                     for (var i = 0; i < opened.Count; i++)
                         opened[i] = opened[i] with { HasParagraphDescendant = true };
-                // A formatting-context root (a flex or grid container, or the root of a flex item's own
+                // A formatting-context root (a flex or grid container, a box with overflow:hidden or auto, or the root of a flex item's own
                 // layout) keeps its children's margins inside, and so does padding or a border.
-                var closesEdges = begin.Style.HasItems || end is not null && opened.Count == 0;
+                var closesEdges = begin.Style.HasItems || begin.Style.IsScrollContainer && !begin.IsParagraph || end is not null && opened.Count == 0;
                 // A flex or grid item is laid out on its own and copied into its row, which would lose
                 // the record of where its relatively positioned boxes paint.
                 // One that neither moves nor has a negative z-index stays where it is, and is checked
@@ -1160,6 +1163,7 @@ internal static class TextLayout
                     pendingTopPadding += strut;
                     strut = 0;
                 }
+                if (closesEdges) breakTop = false;
                 pendingTopPadding += begin.PaddingTop;
                 if (begin.Style.QuirkContainer)
                 {
@@ -1414,6 +1418,7 @@ internal static class TextLayout
                 {
                     NewPage(image.Node.SourceOffset);
                     MoveUnconsumedBlocksToNewPage();
+                    AddMargin(image.MarginTop);
                     imageGap = Gap();
                 }
                 if (y + imageGap + image.OuterHeight > bottom + 0.000001)

@@ -234,5 +234,6 @@ budgets in `tests/FactsPDF.Tests/AllocationBudgetTests.cs` only go down.
 | R5gm | Padding, borders, margins, backgrounds and `display:inline-block` on inline `::before`/`::after` boxes; white space collapses across inline box edges | Badges, bullets, separators and label columns of report templates are generated content | done | `GeneratedContentTests.cs`; about 45 authored cases rasterised beside Chrome 159 |
 | R5gn | `font-size:0`: text is laid out with no size and paints nothing | Email templates close the gaps between inline blocks and shrink spacer cells with it | done | `FontSizeRangeTests.cs`; about 40 authored cases rasterised beside Chrome 159 |
 | R5go | Padding, borders, margins, backgrounds, `vertical-align` and font sizes of inline elements in right-to-left text | Arabic, Persian and Hebrew invoices style labels and amounts with a `span` | done | `RightToLeftLayoutTests.cs`; 46 authored cases rasterised beside Chrome 159 |
+| R5gp | Resets on `*` that change nothing are accepted on every element, and `overflow:hidden` keeps the margins of its children inside | Tailwind and other base style sheets set borders, sizes and custom properties on every element | done | `UniversalResetTests.cs`; 27 resets and 36 margin and page break cases rasterised beside Chrome 159 |
 
 Each PR body carries its dated run log.

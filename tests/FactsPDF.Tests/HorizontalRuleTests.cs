@@ -135,7 +135,6 @@ public sealed class HorizontalRuleTests
     [TestCase("<hr style='margin-top:-5%'>", "FPDF1202")]
     [TestCase("<hr style='margin-top:-2pt'>", "FPDF1202")]
     [TestCase("<hr style='border-radius:8pt'>", "FPDF1201")]
-    [TestCase("<hr style='text-align:center'>", "FPDF1201")]
     [TestCase("<hr style='width:100rex'>", "FPDF1202")]
     [TestCase("<style>hr{margin-top:-2pt;margin-top:0}</style><hr>", "FPDF1202")]
     public void UnsupportedValuesAndNestingPreserveTarget(string html, string code)

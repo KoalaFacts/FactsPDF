@@ -456,7 +456,7 @@ public sealed class InlineSvgTests
     [TestCase("<style>*{color:red}</style><svg><path d='M0 0h1v1z' fill='currentColor'/></svg>")]
     [TestCase("<style>path{display:none}</style><svg><path d='M0 0h1v1z'/></svg>")]
     [TestCase("<style>rect{width:5px}</style><svg><rect width='1' height='1'/></svg>")]
-    [TestCase("<style>g{--brand:red}</style><svg><g></g></svg>")]
+    [TestCase("<style>g{--brand:red}</style><svg><g><path d='M0 0h1v1z' fill='var(--brand)'/></g></svg>")]
     [TestCase("<svg><path d='M0 0h1v1z' style='fill:red'/></svg>")]
     public void CssThatWouldChangeSvgContentFailsFpdf1201(string html) => Reject(html, "FPDF1201");
 

@@ -248,8 +248,6 @@ public sealed class TextDecorationPaintTests
     public void UnsupportedDecorationValuesFailEvenInUnmatchedRulesWithoutTouchingDestination(string css, string code)
         => Reject("<style>.absent{" + css + "}</style><p>Safe output</p>", code);
 
-    [TestCase("text-decoration-style:dotted")]
-    [TestCase("text-decoration-color:red")]
     [TestCase("text-decoration-line:overline")]
     [TestCase("text-decoration:underline dashed red")]
     public void DecorationStylesOnStandaloneImagesAreNotSilentlyAccepted(string declaration)

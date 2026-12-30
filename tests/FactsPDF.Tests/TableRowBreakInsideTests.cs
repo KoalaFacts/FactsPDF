@@ -222,7 +222,7 @@ public sealed class TableRowBreakInsideTests
     }
 
     [TestCase("tbody{break-inside:avoid}", "FPDF1201", "avoid}")]
-    [TestCase("tfoot{break-inside:auto}", "FPDF1201", "auto}")]
+    [TestCase("tfoot{break-inside:avoid}", "FPDF1201", "avoid}")]
     [TestCase("thead{break-inside:always}", "FPDF1202", "always")]
     public void OtherTablePartsAndValuesStillFail(string css, string code, string at)
     {

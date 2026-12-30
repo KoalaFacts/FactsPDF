@@ -171,7 +171,7 @@ public sealed class DecorationThicknessReportTests
 
     [Test]
     public void StandaloneImageCannotClaimTextPaintWidth()
-        => Reject("<img src='brand' style='text-decoration-thickness:2pt'>", "FPDF1201");
+        => Reject("<img src='brand' style='text-decoration:underline;text-decoration-thickness:2pt'>", "FPDF1201");
 
     private static string Example(string name)
     {

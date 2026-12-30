@@ -93,9 +93,8 @@ public sealed class TableRichTests
     [TestCase("<p><img src='logo' style='display:block'></p>")]
     public void ParentRulesRejectWithoutOrdinaryParagraphRepair(string content)
         => TableStructureTests.Fails(Rich(content), "FPDF1101", TableImageTests.Options());
-    [TestCase("width:auto")][TestCase("padding:5%")][TestCase("border:inherit")]
-    [TestCase("background-color:unset")][TestCase("break-before:auto")][TestCase("break-after:initial")]
-    [TestCase("break-after:inherit")][TestCase("break-after:unset")]
+    [TestCase("width:50pt")][TestCase("padding:5%")][TestCase("border:1pt solid red")]
+    [TestCase("background-color:red")][TestCase("break-before:page")][TestCase("break-after:inherit")]
     public void InapplicableParagraphPropertiesFailBeforeWinner(string declaration)
         => TableStructureTests.Fails("<style>td p{" + declaration + "}td p{color:red!important}</style>" + TableLayoutTests.Table("<p style='color:blue'>A</p>"), "FPDF1201");
     [Test]

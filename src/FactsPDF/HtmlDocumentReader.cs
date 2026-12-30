@@ -707,8 +707,7 @@ internal static class HtmlDocumentReader
             // Chrome's html and a box that starts a block formatting context are as tall as their floats.
             bool Contains(Frame? frame) => frame is not { } holder || holder.Name == "body" && !holder.BoxStyle.HasLayoutPaint
                 || holder.BoxStyle.Float != BoxFloat.None || holder.Outer is not null
-                || holder.BoxStyle.OverflowX is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
-                || holder.BoxStyle.OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
+                || holder.BoxStyle.IsScrollContainer
                 || holder.BoxStyle.Flex.TablePart != TablePart.None
                 || stack.Count > 1 && stack[^2].Box is { BoxStyle.HasItems: true };
             // The floats reach below a box that does not contain them, down to the end of the block formatting

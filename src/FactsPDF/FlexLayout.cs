@@ -136,11 +136,6 @@ internal static partial class FlexLayout
     private static double MinimumHeight(BoxStyle box, double verticalEdges) =>
         box.MinHeight is { } min ? Math.Max(0, min.Value - (box.BorderBoxSizing ? verticalEdges : 0)) : 0;
 
-    // A scroll container (overflow hidden, scroll or auto, not clip) has a zero automatic minimum size.
-    private static bool IsScrollContainer(BoxStyle box) =>
-        box.OverflowX is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto
-        || box.OverflowY is OverflowKind.Hidden or OverflowKind.Scroll or OverflowKind.Auto;
-
     // Breaks items (in order-modified document order) into flex lines: an item starts a new line
     // when its outer hypothetical main size and the gap no longer fit; a line always takes at
     // least one item. A single-line container has one line.
@@ -658,7 +653,7 @@ internal static partial class FlexLayout
             : item.ContentHeight;
         item.Max = HeightOf(box.MaxHeight) ?? double.PositiveInfinity;
         if (HeightOf(box.MinHeight) is { } minHeight) item.Min = minHeight;
-        else if (IsScrollContainer(box)) item.Min = 0;
+        else if (box.IsScrollContainer) item.Min = 0;
         else
         {
             // The automatic minimum size: the content height, or the specified height when smaller.
@@ -1017,7 +1012,7 @@ internal static partial class FlexLayout
             : Content().Max;
         item.Max = box.MaxWidth is { } max ? ContentOf(max) : double.PositiveInfinity;
         if (box.MinWidth is { } min) item.Min = ContentOf(min);
-        else if (item.Child is not ImageNode && IsScrollContainer(box)) item.Min = 0;
+        else if (item.Child is not ImageNode && box.IsScrollContainer) item.Min = 0;
         else
         {
             // The automatic minimum size: the content size suggestion (min-content), or the

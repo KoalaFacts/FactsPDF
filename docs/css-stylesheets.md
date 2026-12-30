@@ -1031,7 +1031,8 @@ and minimum-height panel sections below where they disagree.
   validated and change nothing. `overflow` other than `visible` on a `td` or `th` clips the cell's content to its
   padding box on every fragment of the cell; a cell never scrolls, so `auto` and `scroll` print like `hidden`, as in
   Chrome, and `overflow-clip-margin` on a clipping cell fails `FPDF1201`. Percentage cell and row heights fail `FPDF1202`; heights on tables and
-  row groups and min/max widths on cells, columns and captions still fail `FPDF1201`.
+  row groups and min/max widths on cells, columns and captions still fail `FPDF1201`, except their initial values
+  (see [resets for every element](#resets-for-every-element)).
 - **Rounded clips and `overflow-clip-margin`.** A box with `border-radius` that clips both axes clips to
   its inner rounded edge (each corner radius less the adjacent border widths, elliptical when they differ);
   one clipping axis clips to straight edges, as in Chrome. `overflow-clip-margin` takes `content-box`,
@@ -3608,6 +3609,20 @@ An `img` or `svg` with `display:block` is placed like a block of its own width; 
 
 In non-strict mode a math function that has the wrong type only after `var()` substitution (`margin-top:calc(-1 * var(--gutter))` with `--gutter:0`, a number where a length is needed) unsets the declaration and is reported as a warning, as a browser treats a value that is invalid at computed-value time.
 
+## Resets for every element
+
+Style sheets often reset a property on `*` (Tailwind's `border-width:0; border-style:solid`, `min-width:0`,
+`text-decoration:none`). Where the value changes nothing it is accepted on elements that take no other value of the property:
+
+- a border without a used width on `html`, on a paragraph in a table cell and on a column. Any other border fails `FPDF1201`
+  there, but a column's border is ignored in a table with separated borders, as in Chrome;
+- the initial `min-width`, `max-width`, `min-height`, `max-height` and `break-inside`, on table parts too, `max-width:100%`
+  on `html`, and `margin:0 auto` on `html`, rows, cells and columns;
+- `text-indent:0` where no indent is inherited;
+- `text-decoration:none` and `text-transform:none` on images, and every property that only shapes text on `hr` and `col`.
+
+`max-width:100%` on cells and captions still fails `FPDF1201`.
+
 ## Current-source block margin collapsing and list and table margins
 
 Vertical margins on block boxes are laid out the way Chrome prints them. This
@@ -3618,10 +3633,12 @@ section 8.3.1):
 
 - adjacent siblings: a table or list margin meets the paragraph or panel
   margin beside it, so two tables with 20pt margins sit 20pt apart, not 40pt;
-- a parent and its first child, when no padding or border separates them, and
+- a parent and its first child, when no padding or border separates them (and the parent's `overflow` is `visible` or
+  `clip`: `hidden` and `auto` keep its children's margins inside), and
   a parent and its last child, when none separates them and the parent's height
   is `auto` (no `height`, no `min-height`);
-- an empty block, whose own top and bottom margins collapse through it.
+- an empty block, whose own top and bottom margins collapse through it. They do not collapse through one with
+  `overflow:hidden` or `auto`, nor through an `hr`, which is `overflow:hidden` unless the author says otherwise.
 
 Padding and borders keep margins apart: a parent with `padding-top:5pt` keeps
 its own 20pt margin and its child's 10pt margin (20 + 5 + 10pt), and a parent
