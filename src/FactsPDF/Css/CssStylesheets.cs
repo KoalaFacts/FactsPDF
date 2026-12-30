@@ -64,6 +64,7 @@ internal sealed class CssStylesheets
     // Text styles computed from nothing but user-agent declarations on a shared parent style, by parent,
     // element and root font size: siblings of one element name share one style, as they share the box.
     private const int MaxUserAgentTextStyles = 64;
+    internal const string FloatHosts = "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements.";
     private readonly Dictionary<UserAgentTextKey, TextStyle> userAgentTextStyles = [];
     // Compared by the parent style's identity, not by its value: hashing a whole style per element would cost more than it saves.
     // Matched is the set of the element name's user-agent rules that matched (a bit per rule, in sheet order):
@@ -1981,9 +1982,12 @@ internal sealed class CssStylesheets
             // A float is laid out where the reader can gather it into a row of floats: a report panel,
             // paragraph or heading. Anywhere else the box would silently stay in the flow.
             if (declaration.Property == CssProperty.Float && declaration.Value is "left" or "right" or "inline-start" or "inline-end" or "inherit"
+                // On an img the align attribute asks for a float that author CSS may take back (float:none),
+                // so there the reader refuses the float that wins (HtmlDocumentReader, at the img).
+                && !(subject == "img" && pseudo == CssPseudoElement.None)
                 && (pseudo != CssPseudoElement.None || !(ReportPanel(subject) || HtmlDocumentReader.ParagraphTag(subject)) || subject is "dt" or "dd"))
                 throw new FactsPdfException("FPDF1201",
-                    "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements.", declaration.Offset);
+                    FloatHosts, declaration.Offset);
             if (declaration.Property is CssProperty.ObjectFit or CssProperty.ObjectPosition or CssProperty.TableLayout or CssProperty.Resize or CssProperty.Appearance
                 or CssProperty.Float or CssProperty.Clear
                 or CssProperty.CounterReset or CssProperty.CounterIncrement or CssProperty.CounterSet or CssProperty.Quotes)

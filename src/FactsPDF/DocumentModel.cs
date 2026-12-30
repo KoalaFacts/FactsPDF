@@ -17,7 +17,7 @@ internal static class TextDecorationCommands
         System.Numerics.BitOperations.PopCount((uint)decoration);
 }
 internal enum TextDecorationPattern { Solid, Dashed, Dotted }
-internal enum InlineAlignKind : byte { Baseline, Middle, Top, Bottom, TextTop, TextBottom, Shift, Sub, Super }
+internal enum InlineAlignKind : byte { Baseline, Middle, Top, Bottom, TextTop, TextBottom, Shift, Sub, Super, BaselineMiddle }
 // An atomic inline's vertical-align. Shift raises the box's bottom above the baseline by an
 // absolute length in points (negative lowers it), or by a percentage of the line-height.
 internal readonly record struct InlineVerticalAlign(InlineAlignKind Kind, double Shift = 0, bool IsPercent = false)
@@ -32,12 +32,14 @@ internal readonly record struct InlineVerticalAlign(InlineAlignKind Kind, double
             "top" => new(InlineAlignKind.Top),
             "bottom" => new(InlineAlignKind.Bottom),
             "text-top" => new(InlineAlignKind.TextTop),
+            // The middle of the box on the baseline: what align="middle" and align="center" on img ask for.
+            "-webkit-baseline-middle" => new(InlineAlignKind.BaselineMiddle),
             "text-bottom" => new(InlineAlignKind.TextBottom),
             "sub" => new(InlineAlignKind.Sub),
             "super" => new(InlineAlignKind.Super),
             _ => default,
         };
-        if (value is "baseline" or "middle" or "top" or "bottom" or "text-top" or "text-bottom" or "sub" or "super") return true;
+        if (value is "baseline" or "middle" or "top" or "bottom" or "text-top" or "text-bottom" or "sub" or "super" or "-webkit-baseline-middle") return true;
         var negative = value.StartsWith('-');
         var magnitude = negative || value.StartsWith('+') ? value[1..] : value;
         if (magnitude.Length == 0 || magnitude[0] is '-' or '+'
