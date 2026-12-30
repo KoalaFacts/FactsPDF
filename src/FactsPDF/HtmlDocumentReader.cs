@@ -2928,8 +2928,11 @@ internal static class HtmlDocumentReader
         return int.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The most tables that may nest: a table, one in its cell, and one in that table's cell.</summary>
-    internal const int MaxTableNesting = 3;
+    /// <summary>The most tables that may nest, each in a cell of the one around it. Templates made with email
+    /// builders nest six deep. Converting takes time in proportion to the size of the input at any depth up to
+    /// twelve (measured on chains and trees of tables with fixed, percentage and automatic widths), so the limit
+    /// bounds the recursion, not the time.</summary>
+    internal const int MaxTableNesting = 8;
 
     // A table may start directly in a td or th, or inside the block content of one (a panel, list item or
     // other block in the cell), where it is laid out like a table in any block; anywhere else (a caption, a
@@ -2942,13 +2945,12 @@ internal static class HtmlDocumentReader
         CheckTableDepth(outerCount + 2, offset);
     }
 
-    // Each level lays its cells' content out again to size its columns, so the cost grows with the depth; table
-    // elements and display:table boxes count alike.
+    // Table elements and display:table boxes count alike.
     private static void CheckTableDepth(int depth, int offset)
     {
         if (depth > MaxTableNesting)
             throw new FactsPdfException("FPDF1003",
-                $"Tables nest at most {MaxTableNesting} levels deep (a table, one in its cell and one in that table's cell).", offset);
+                $"Tables nest at most {MaxTableNesting} levels deep (each in a cell of the one around it).", offset);
     }
 
     // The open display:table boxes, the closing one included.

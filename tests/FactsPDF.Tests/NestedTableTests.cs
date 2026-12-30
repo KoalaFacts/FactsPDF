@@ -120,10 +120,33 @@ public sealed class NestedTableTests
     }
 
     [Test]
-    public void AFourthLevelFailsWithTheNestingLimitCode()
+    public void ALevelPastTheLimitFailsWithTheNestingLimitCode()
     {
-        var error = Fails(Around("a<table><tr><td>b<table><tr><td>c<table><tr><td>d</td></tr></table></td></tr></table></td></tr></table>", "width:200pt"), "FPDF1003");
-        Assert.That(error.Message, Does.Contain("3 levels"));
+        // Around adds the outermost table.
+        static string Nest(int inner) => string.Concat(Enumerable.Repeat("a<table><tr><td>", inner)) + "d" + string.Concat(Enumerable.Repeat("</td></tr></table>", inner));
+        Assert.That(Layout(Around(Nest(HtmlDocumentReader.MaxTableNesting - 1), "width:200pt")), Is.Not.Empty);
+        var error = Fails(Around(Nest(HtmlDocumentReader.MaxTableNesting), "width:200pt"), "FPDF1003");
+        Assert.That(error.Message, Does.Contain("8 levels"));
+    }
+
+    // Compared with Chrome at four to eight levels: a deeper table is laid out like any other.
+    [Test]
+    public void EachLevelIsLaidOutInsideTheCellAroundIt()
+    {
+        static string Nest(int depth) => depth == 0 ? "L0"
+            : "<table><tr><td style='padding-left:2pt'>" + Nest(depth - 1) + "</td><td style='padding-left:3pt'>S" + depth + "</td></tr></table>";
+        var pages = Layout(Nest(6));
+        var leaf = Find(pages, "L0", out _);
+        // Six cells around the leaf move it right by their padding; all the text stands on one line.
+        Assert.That(leaf.X, Is.EqualTo(20 + 6 * 2).Within(1e-6));
+        var previous = leaf;
+        for (var level = 1; level <= 6; level++)
+        {
+            var side = Find(pages, "S" + level, out _);
+            Assert.That(side.Baseline, Is.EqualTo(leaf.Baseline).Within(1e-6));
+            Assert.That(side.X, Is.EqualTo(previous.X + previous.Width + 3).Within(1e-6));
+            previous = side;
+        }
     }
 
     // The same markup renders identically whatever the mode: nothing about a nested table is dropped.
