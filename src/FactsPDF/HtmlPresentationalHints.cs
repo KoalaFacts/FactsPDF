@@ -131,7 +131,26 @@ internal static class HtmlPresentationalHints
             ? CssDeclaration.Create(CssProperty.TextAlign, "text-align", keyword, false, 0, offset) : null;
     }
 
-    /// <summary>The align attribute of a rule and center on a table map to auto margins.</summary>
+    /// <summary>The align attribute on img, as Chrome maps it: left and right float the image and align it to
+    /// the top; the other values place it on its line. Null when the value changes nothing (bottom, which is
+    /// the baseline, or a word Chrome does not know).</summary>
+    internal static CssDeclaration[]? ImageAlign(string value, int offset)
+    {
+        static CssDeclaration Vertical(string keyword, int offset) => CssDeclaration.Create(CssProperty.VerticalAlign, "vertical-align", keyword, false, 0, offset);
+        var keyword = value.ToLowerInvariant();
+        return keyword switch
+        {
+            "left" or "right" => [CssDeclaration.Create(CssProperty.Float, "float", keyword, false, 0, offset), Vertical("top", offset)],
+            "top" => [Vertical("top", offset)],
+            "absmiddle" or "abscenter" => [Vertical("middle", offset)],
+            "middle" or "center" => [Vertical("-webkit-baseline-middle", offset)],
+            "absbottom" => [Vertical("bottom", offset)],
+            "texttop" => [Vertical("text-top", offset)],
+            _ => null,
+        };
+    }
+
+
     internal static CssDeclaration[] AlignMargins(string value, int offset)
     {
         bool left = value.Equals("left", StringComparison.OrdinalIgnoreCase), right = value.Equals("right", StringComparison.OrdinalIgnoreCase);

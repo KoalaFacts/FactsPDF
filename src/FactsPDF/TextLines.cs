@@ -1686,6 +1686,11 @@ internal static class TextLines
                     var (ascent, descent) = Metrics(box.Style, box.SourceOffset);
                     return XHeight(box.ParentStyle, box.SourceOffset) / 2 - (ascent - descent) / 2;
                 }
+                case InlineAlignKind.BaselineMiddle:
+                {
+                    var (ascent, descent) = Metrics(box.Style, box.SourceOffset);
+                    return -(ascent - descent) / 2;
+                }
                 default: return 0;
             }
         }
@@ -1735,6 +1740,7 @@ internal static class TextLines
                         ? align.Shift / 100 * LineHeight(glyph.Style, FontRoles.Chain(options, FontRoles.Role(glyph.Style), glyph.SourceOffset))
                         : align.Shift),
                     InlineAlignKind.Middle => (height + XHeight(glyph.Style, glyph.SourceOffset)) / 2,
+                    InlineAlignKind.BaselineMiddle => height / 2,
                     InlineAlignKind.TextTop => FontBox(glyph.Style, glyph.SourceOffset).Ascent,
                     InlineAlignKind.TextBottom => height - FontBox(glyph.Style, glyph.SourceOffset).Descent,
                     // sub and super lower or raise the box's baseline as they shift inline text (Blink's
