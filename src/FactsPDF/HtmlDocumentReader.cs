@@ -660,6 +660,28 @@ internal static class HtmlDocumentReader
         // Replaces every run of floated boxes among the children from start on with one anonymous row
         // (FloatRole.Row), which FlexLayout lays out as floats. Nothing may flow beside a float: the
         // box after a run clears it, or the run ends its parent and the parent contains its floats.
+        // The row of floats that is all a box holds, when the box is as wide as the one around it.
+        static BlockNode? FloatShell(BlockNode node)
+        {
+            var box = node.BoxStyle;
+            return node.Children is [BlockNode { BoxStyle.Floats: FloatRole.Row } row] && box.Width is null or { IsPercent: true, Value: 100, Fixed: 0 } && box.MinWidth is null && box.MaxWidth is null
+                && box.MarginLeft.Value == 0 && box.MarginRight.Value == 0 && !box.MarginLeftAuto && !box.MarginRightAuto
+                && box.PaddingLeft.Value == 0 && box.PaddingRight.Value == 0
+                && box.BorderLeft.EffectiveWidth == 0 && box.BorderRight.EffectiveWidth == 0 && box.Clear == BoxClear.None ? row : null;
+        }
+        // Two boxes that hold nothing but floats, as one box with one row of both runs; null when they are not such
+        // boxes or differ in direction.
+        static BlockNode? JoinFloats(BlockNode first, BlockNode second)
+        {
+            if (FloatShell(first) is not { } row || FloatShell(second) is not { } later || first.Style.Direction != second.Style.Direction) return null;
+            var joinedRow = new BlockNode("div", row.Style,
+                row.BoxStyle with { FloatRunStarts = [.. row.BoxStyle.FloatRunStarts ?? [], row.Children.Count] }, row.SourceOffset);
+            foreach (var floated in row.Children) joinedRow.Add(floated);
+            foreach (var floated in later.Children) joinedRow.Add(floated);
+            var joined = new BlockNode(first.Name, first.Style, first.BoxStyle, first.SourceOffset);
+            joined.Add(joinedRow);
+            return joined;
+        }
         // Boxes whose last floats reach below them (GatherFloats.Leak), with where those floats start, and the
         // ones that became the block content of a table cell, which must stay the cell's last content.
         Dictionary<BlockNode, int>? leaking = null;
@@ -706,6 +728,15 @@ internal static class HtmlDocumentReader
                 for (var i = start; i < children.Count; i++)
                 {
                     if (children[i] is not BlockNode leaky || !leaking.Remove(leaky, out var offset)) continue;
+                    // Boxes that hold nothing but floats have no height, so the floats of the next such box
+                    // are placed after those of this one as if all stood in one box.
+                    while (i + 1 < children.Count && children[i + 1] is BlockNode next && leaking.ContainsKey(next)
+                        && JoinFloats(leaky, next) is { } joined)
+                    {
+                        leaking.Remove(next);
+                        children.RemoveAt(i + 1);
+                        children[i] = leaky = joined;
+                    }
                     if (i != children.Count - 1) throw new FactsPdfException("FPDF1201", notContained, offset);
                     if (!Contains(parent)) Leak(parent!.Value, offset);
                 }
@@ -949,10 +980,22 @@ internal static class HtmlDocumentReader
                     if (!ReferenceEquals(children[^1], closing.Box))
                         throw new InvalidOperationException("Cell list is not the current child.");
                     children.RemoveAt(children.Count - 1);
-                    listCell.Contents.Add(new TableCellBlock(closing.Box));
-                    // A cell contains its floats, as long as nothing in it follows the box they reach below.
-                    if (leaking is not null && leaking.Remove(closing.Box, out var leakOffset))
-                        (cellLeaks ??= []).Add((listCell, closing.Box, leakOffset));
+                    // A cell contains its floats, as long as nothing in it follows the box they reach below
+                    // but more boxes of floats alone, whose floats then join those of the first.
+                    var leaks = leaking is not null && leaking.Remove(closing.Box, out var leakOffset) ? leakOffset : -1;
+                    if (leaks >= 0 && cellLeaks is [.., var (leakCell, earlier, earlierOffset)] && ReferenceEquals(leakCell, listCell)
+                        && listCell.Contents[^1] is TableCellBlock { Node: var lastBlock } && ReferenceEquals(lastBlock, earlier)
+                        && JoinFloats(earlier, closing.Box) is { } joined)
+                    {
+                        listCell.Contents.RemoveLast();
+                        listCell.Contents.Add(new TableCellBlock(joined));
+                        cellLeaks[^1] = (listCell, joined, earlierOffset);
+                    }
+                    else
+                    {
+                        listCell.Contents.Add(new TableCellBlock(closing.Box));
+                        if (leaks >= 0) (cellLeaks ??= []).Add((listCell, closing.Box, leaks));
+                    }
                 }
             }
             if (closing.Box is not null && table?.Cell is not null) cellBlocks--;
