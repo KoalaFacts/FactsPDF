@@ -129,6 +129,27 @@ public sealed class NestedTableTests
         Assert.That(error.Message, Does.Contain("8 levels"));
     }
 
+    // A table with a height or a footer is measured more than once; without the kept result each level would
+    // lay the one inside it out again every time, 2 to the power of the depth in all.
+    [TestCase("<table style='height:5pt'><thead><tr><td>h</td></tr></thead><tfoot><tr><td>f</td></tr></tfoot><tbody><tr><td>", "</td></tr></tbody></table>")]
+    [TestCase("<table style='height:5pt'><tr><td>", "</td></tr></table>")]
+    [TestCase("<table><tfoot><tr><td>f</td></tr></tfoot><tbody><tr><td>", "</td></tr></tbody></table>")]
+    [TestCase("<table style='height:5pt'><tfoot><tr><td>f</td><td>g</td></tr></tfoot><tr><td rowspan='2'>", "</td><td>a</td></tr><tr><td>b</td></tr></table>")]
+    public void EachNestedCellIsLaidOutOnceHoweverOftenItsTableIsMeasured(string open, string close)
+    {
+        int Fragments(int depth)
+        {
+            var html = string.Concat(Enumerable.Repeat(open, depth)) + "x" + string.Concat(Enumerable.Repeat(close, depth));
+            var before = TableCellBlocks.FragmentsLaidOut;
+            Assert.That(Layout(html), Is.Not.Empty);
+            return TableCellBlocks.FragmentsLaidOut - before;
+        }
+        var shallow = Fragments(3);
+        var deep = Fragments(HtmlDocumentReader.MaxTableNesting);
+        // One fragment for each cell that holds a table, at each width it is measured at.
+        Assert.That(deep, Is.LessThanOrEqualTo(shallow + 3 * (HtmlDocumentReader.MaxTableNesting - 3)));
+    }
+
     // Compared with Chrome at four to eight levels: a deeper table is laid out like any other.
     [Test]
     public void EachLevelIsLaidOutInsideTheCellAroundIt()
