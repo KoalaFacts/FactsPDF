@@ -489,6 +489,7 @@ internal static class HtmlDocumentReader
         var floats = false;
         // Elements painted in layers of their own (see AbsoluteBoxes.Layers).
         Dictionary<int, List<(StackPlace Stack, int Offset)>>? layers = null;
+        List<(ContainingBlock Node, (StackPlace Stack, int Offset) Layer)>? blockLayers = null;
         // The last anonymous flat cell paragraph flushed into a cell, which a removed block box after it
         // resumes (text around a display:none block joins as if the block were absent).
         TableCellText? lastCellText = null;
@@ -830,23 +831,40 @@ internal static class HtmlDocumentReader
             }
             return true;
         }
-        // An element Chrome paints in a layer of its own. own is its block's source offset, or -1 when it has none.
-        void RecordLayer(BoxStyle box, int own, int offset)
+        // Whether what is placed in the frame finds its place on the page once it is laid out: the frame and those around it
+        // are blocks in the page's flow, flex or grid items, floats or absolutely positioned boxes.
+        bool Placeable(int index)
+        {
+            for (var i = 1; i <= index; i++)
+            {
+                var frame = stack[i];
+                if (frame.Box is null && frame.Name is not ("html" or "body") || frame.Outer is not null && !frame.BoxStyle.AbsolutePosition
+                    || i < index && frame.BoxStyle.Flex.IsMultiColumn || frame.BoxStyle.Flex.TablePart != TablePart.None) return false;
+            }
+            return table is null;
+        }
+        // An element Chrome paints in a layer of its own. own is its block, if it has one.
+        void RecordLayer(BoxStyle box, ContainingBlock? own, int offset)
         {
             for (var i = stack.Count - 1; i > 0; i--)
             {
                 if (!stack[i].BoxStyle.AbsolutePosition || stack[i].Outer is null && !stack[i].Detached) continue;
+                if (result.Absolutes?.All.FindLast(absolute => absolute.SourceOffset == stack[i].SourceOffset) is not { } holder) return;
                 // Painted inside that box, unless its z-index reaches past one that has none.
-                if (box.ZIndex is not (null or 0) && result.Absolutes!.All.FindLast(absolute => absolute.SourceOffset == stack[i].SourceOffset) is { } holder
-                    && stack[i].BoxStyle.ZIndex is null) holder.HoldsLevels = true;
+                if (box.ZIndex is not (null or 0) && stack[i].BoxStyle.ZIndex is null) holder.HoldsLevels = true;
+                var place = PlaceInStack(box, offset);
+                if (holder.LastLayer is not { } last || place.CompareTo(last) > 0) holder.LastLayer = place;
+                return;
+            }
+            if (own is not null && Placeable(stack.Count - 1) && !stack[^1].BoxStyle.Flex.IsMultiColumn)
+            {
+                (blockLayers ??= []).Add((own, (PlaceInStack(box, offset), offset)));
                 return;
             }
             var block = -1;
             for (var i = 1; i < stack.Count && (stack[i].Box is null && stack[i].Name is "html" or "body" || InPageFlow(i)); i++)
                 if (stack[i].Box is not null) block = i;
-            var key = own >= 0 && (stack.Count == 1 || block == stack.Count - 1 && stack[^1].Box is { BoxStyle: { HasItems: false, Flex.IsMultiColumn: false } }
-                    || block < 0 && stack[^1].Name is "html" or "body") ? own
-                : block >= 0 ? stack[block].SourceOffset : -1;
+            var key = block >= 0 ? stack[block].SourceOffset : -1;
             layers ??= [];
             if (!layers.TryGetValue(key, out var held)) layers.Add(key, held = []);
             held.Add((PlaceInStack(box, offset), offset));
@@ -865,8 +883,15 @@ internal static class HtmlDocumentReader
             else if (table is not null && !(box.FixedPosition && host == 0)) refused = "inside a table";
             else if (AnyFrame(stack, f => f.BoxStyle.Flex.TablePart != TablePart.None) && !(box.FixedPosition && host == 0)) refused = "inside a display:table box";
             else if (host == 0 && sheets.IgnoredRelative && !box.FixedPosition) refused = "beside position:relative on html or in a table";
-            else if (host > 0 && !InPageFlow(host)) refused = "whose containing block is an inline element, or is or lies in a flex or grid item, a float, an inline-block, columns or another absolutely positioned box,";
+            else if (host > 0 && (stack[host].Box is null || !Placeable(host))) refused = "whose containing block is an inline element, or is or lies in an inline-block or columns,";
+            else if (TranslucentHolder(host)) refused = "inside a translucent or transformed absolutely positioned box";
             else if (style.RightToLeft || (host > 0 ? stack[host].Style : stack[^1].Style).RightToLeft) refused = "in right-to-left content";
+            bool TranslucentHolder(int last)
+            {
+                for (var i = 1; i <= last; i++)
+                    if (stack[i].BoxStyle is { AbsolutePosition: true, Effects.CreatesStackingContext: true }) return true;
+                return false;
+            }
             for (var i = host + 1; i < stack.Count && refused is null; i++)
                 if (stack[i].BoxStyle.Effects.CreatesStackingContext) refused = "inside a translucent box that is not its containing block";
                 else if (stack[i].Inline is not null || stack[i].Box is null && InlineTag(stack[i].Name)) refused = "inside an inline element";
@@ -879,7 +904,7 @@ internal static class HtmlDocumentReader
                 var frame = stack[i];
                 if (frame.Box is null && frame.Name is "html" or "body") continue;
                 if (frame.Box is null || ListTag(frame.Name) || frame.Name == "li" || frame.BoxStyle.HasItems || frame.BoxStyle.Flex.IsMultiColumn
-                    || frame.BoxStyle.Float != BoxFloat.None || i > host && frame.BoxStyle.AbsolutePosition
+                    || i > host && (frame.BoxStyle.Float != BoxFloat.None || frame.BoxStyle.AbsolutePosition)
                     || i > host && frame.BoxStyle.RelativePosition || TextDirection.BlockShare(frame.Style) is not null) between = null;
                 else if (i > host) between.Add(frame.BoxStyle);
             }
@@ -2676,7 +2701,7 @@ internal static class HtmlDocumentReader
             if (boxed)
             {
                 var boxName = name is "form" or "details" or "summary" or "fieldset" || paragraphColumns ? "div" : name;
-                box = boxStyle.RelativePosition || boxStyle.AbsolutePosition || boxStyle.Effects.HasTransform
+                box = boxStyle.RelativePosition || boxStyle.AbsolutePosition || boxStyle.Effects.CreatesStackingContext || boxStyle.ZIndex is not null
                     ? new ContainingBlock(boxName, style, paintedBodyBox, token.Offset)
                     {
                         ListStart = listStart, ListValue = listValue, ListReversed = listReversed
@@ -2698,7 +2723,7 @@ internal static class HtmlDocumentReader
             if (!frameSuppressed && !outOfFlow && !sheets.InHiddenSubtree && !InHiddenSubtree() && !InClosedDetails(firstSummary)
                 && (boxStyle.RelativePosition || boxStyle.Effects.CreatesStackingContext
                     || boxStyle.ZIndex is not null && stack[^1].Box is { BoxStyle.HasItems: true }))
-                RecordLayer(boxStyle, boxed && !atomic ? token.Offset : -1, token.Offset);
+                RecordLayer(boxStyle, atomic ? null : box as ContainingBlock, token.Offset);
             OuterParagraph? outer = null;
             if (atomic || outOfFlow && box is not null)
             {
@@ -2796,6 +2821,15 @@ internal static class HtmlDocumentReader
         if (result.Absolutes is { } absolutes)
         {
             absolutes.Layers = layers;
+            foreach (var (node, layer) in blockLayers ?? []) node.Layers = [layer];
+            Dictionary<int, StackPlace>? lasts = null;
+            foreach (var absolute in absolutes.All)
+                if (absolute.LastLayer is { } last) (lasts ??= []).Add(absolute.SourceOffset, last);
+            if (lasts is not null)
+                foreach (var absolute in absolutes.All)
+                    if (absolute.LiesBelow(lasts))
+                        throw new FactsPdfException("FPDF1201",
+                            "An absolutely positioned box inside another one, which holds a later positioned, translucent or transformed element, is not supported.", absolute.SourceOffset);
             absolutes.Rank();
         }
         if (options.Tagged)

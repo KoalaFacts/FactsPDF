@@ -14,7 +14,7 @@ internal static class TextLayout
         bool TopPending = false, double CommittedStrut = 0, bool ClosesEdges = false,
         TextVisibility Visibility = TextVisibility.Visible, double BottomEdges = 0,
         int RunStart = 0, int DiscStart = 0, int ImageStart = 0, int BoxStart = 0,
-        RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0,
+        RelativeShift? Relative = null, int ClipStart = 0, int RegionStart = 0, int LayerStart = 0,
         double? MaximumOuterHeight = null, string PageName = "auto")
     {
         // The border-box height a max-height box is capped at (never below its minimum), or null.
@@ -33,6 +33,7 @@ internal static class TextLayout
         public string PageName = "auto";
         public int FirstPage, BreakCount, Commands, ContentEpoch, PaintOrder, Regions, Fragments, Layers;
         public int[] Counts = [];
+        public Holds?[]? Holds; // of each page, when one has any
         // Avoided breaks between boxes (break-before/break-after:avoid): Serial orders captures, so a
         // restore cancels every probe taken after it; a boundary probe keeps the unit before the boundary
         // (Group), the active probes and armed boundaries at its capture, and the journal position.
@@ -476,7 +477,7 @@ internal static class TextLayout
         {
             // A container without items has no line; its box keeps any minimum height.
             if (measured.Height == 0 && measured.Runs.Count == 0 && measured.PaintBoxes.Count == 0 &&
-                measured.Images.Count == 0 && measured.Discs.Count == 0)
+                measured.Images.Count == 0 && measured.Discs.Count == 0 && measured.Holds is null)
                 return;
             if (breakNext)
             {
@@ -589,6 +590,16 @@ internal static class TextLayout
                     clips.Add(FlexLayout.ShiftClip(clip, 0, y, clampTop: false,
                         runBase, discBase, imageBase, clipBase));
             }
+            if (measured.Holds is { } holds)
+            {
+                if (end is not null) (page.Holds ??= new()).Add(holds, 0, y);
+                else
+                {
+                    foreach (var layer in holds.Layers)
+                        (layers ??= []).Add(new(layer.Layers, -1, pages.Count - 1, Area: new(layer.Left, layer.Top + y, layer.Right, layer.Bottom + y)));
+                    foreach (var hold in holds.Boxes) PlaceHold(hold, pages.Count - 1, 0, y, InsideClip(), []);
+                }
+            }
             y += measured.Height;
             pendingTopPadding = pendingClosedPadding = strut = 0;
             contentEpoch++;
@@ -612,13 +623,33 @@ internal static class TextLayout
                 if (double.IsNaN(end.LastLineBaseline) || belowTop > end.LastLineBaseline) end.LastLineBaseline = belowTop;
             }
         }
+        bool InsideClip()
+        {
+            for (var i = 0; i < opened.Count; i++) if (opened[i].ClipX && opened[i].ClipY) return true;
+            return false;
+        }
+        // Lays out and places a box that waited for its containing block to land on the page, at dx and dy from
+        // where it was held. around: the clips around the part it was held in.
+        void PlaceHold(AbsoluteHold hold, int pageIndex, double dx, double dy, bool clips, ClipRegion[] around)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            var box = FlexLayout.MeasureAbsolute(hold.Box, hold.Width, hold.Height, hold.ContentLeft, hold.ContentWidth, o, resolved, budget, cancellation);
+            ClipRegion[] inside = hold.Clips is { } own ? [.. Array.ConvertAll(own, clip => clip with { X = clip.X + dx, Top = clip.Top + dy }), .. around] : around;
+            PlaceAbsolute(hold.Box, box, pageIndex, hold.X + dx, hold.Top + dy, clips, inside);
+        }
         // Places a laid-out absolutely positioned box on a page, its containing block's padding box at x and top, as a
         // region painted above the in-flow content. clips: whether an open or closing box cuts off what overflows it.
-        void PlaceAbsolute(AbsoluteBox absolute, PlacedAbsolute box, int pageIndex, double x, double areaTop, bool clips)
+        // around: the clips of the boxes already closed around it, innermost first.
+        void PlaceAbsolute(AbsoluteBox absolute, PlacedAbsolute box, int pageIndex, double x, double areaTop, bool clips, ClipRegion[] around)
         {
             var page = pages[pageIndex];
             var (unit, top) = (box.Unit, areaTop + box.Top);
-            if (unit.Runs.Count + unit.PaintBoxes.Count + unit.Images.Count + unit.Discs.Count == 0) return;
+            clips |= Array.Exists(around, clip => clip.ClipX && clip.ClipY);
+            if (unit.Runs.Count + unit.PaintBoxes.Count + unit.Images.Count + unit.Discs.Count == 0)
+            {
+                PlaceInner();
+                return;
+            }
             if (!clips && !box.Effects.HasTransform)
             {
                 var ink = Ink.Empty;
@@ -661,6 +692,23 @@ internal static class TextLayout
                     BoxStart = region.BoxStart + boxBase, BoxEnd = region.BoxEnd + boxBase,
                     ClipStart = region.ClipStart + clipBase, ClipCount = region.ClipCount + clipBase,
                 });
+            foreach (var clip in around)
+            {
+                var clipId = page.Clips.Count + 1;
+                for (var c = clipBase; c < page.Clips.Count; c++)
+                    if (page.Clips[c].Parent == 0) page.Clips[c].Parent = clipId;
+                page.WritableClips.Add(new(clip.X, clip.Top, clip.Width, clip.Height, clip.ClipX, clip.ClipY,
+                    runBase, page.Runs.Count, discBase, page.Discs.Count, imageBase, page.Images.Count, clip.Radii, clip.Outline));
+                for (var b = boxBase; b < page.PaintBoxes.Count; b++)
+                    if (page.PaintBoxes[b].Clip == 0) page.PaintBoxes[b] = page.PaintBoxes[b] with { Clip = clipId };
+            }
+            PlaceInner();
+
+            // The boxes whose containing block is, or lies in, this one.
+            void PlaceInner()
+            {
+                foreach (var hold in unit.Holds?.Boxes ?? []) PlaceHold(hold, pageIndex, x, top, clips, around);
+            }
         }
         // The absolutely positioned boxes of a closing block, which its finished padding box places.
         void PlaceAbsolutes(OpenBlock scope, List<AbsoluteBox> boxes, double paddingBottom, double minimumExtra, bool emptyMargins)
@@ -677,19 +725,18 @@ internal static class TextLayout
             var style = scope.Style;
             var (left, right) = (style.BorderLeft.EffectiveWidth, style.BorderRight.EffectiveWidth);
             var top = scope.StartY + style.BorderTop.EffectiveWidth;
-            var end = Math.Max(scope.StartY + scope.Top, y + pendingTopPadding + pendingClosedPadding) + paddingBottom + minimumExtra;
-            if (scope.FixedOuterHeight is { } fixedHeight) end = Math.Max(end, scope.StartY + fixedHeight);
+            var finish = Math.Max(scope.StartY + scope.Top, y + pendingTopPadding + pendingClosedPadding) + paddingBottom + minimumExtra;
+            if (scope.FixedOuterHeight is { } fixedHeight) finish = Math.Max(finish, scope.StartY + fixedHeight);
             var width = Math.Max(0, scope.Width - left - right);
-            var height = Math.Max(0, end - style.BorderBottom.EffectiveWidth - top);
+            var height = Math.Max(0, finish - style.BorderBottom.EffectiveWidth - top);
             var percent = style.PaddingLeft.IsPercent || style.PaddingRight.IsPercent;
-            var clips = scope.ClipX && scope.ClipY;
-            for (var i = 0; i < opened.Count; i++) clips |= opened[i].ClipX && opened[i].ClipY;
+            var clips = scope.ClipX && scope.ClipY || InsideClip();
             foreach (var absolute in boxes)
             {
-                cancellation.ThrowIfCancellationRequested();
-                var box = FlexLayout.MeasureAbsolute(absolute, width, height, percent ? double.NaN : style.PaddingLeft.Value,
-                    percent ? width : Math.Max(0, width - style.PaddingLeft.Value - style.PaddingRight.Value), o, resolved, budget, cancellation);
-                PlaceAbsolute(absolute, box, pages.Count - 1, scope.X + left, top, clips);
+                var hold = new AbsoluteHold(absolute, scope.X + left, top, width, height, percent ? double.NaN : style.PaddingLeft.Value,
+                    percent ? width : Math.Max(0, width - style.PaddingLeft.Value - style.PaddingRight.Value));
+                if (end is not null) (pages[^1].Holds ??= new()).Boxes.Add(hold);
+                else PlaceHold(hold, pages.Count - 1, 0, 0, clips, []);
             }
         }
         // Those placed in the page area, once every page is laid out: on the first page, or on each one if fixed.
@@ -708,7 +755,7 @@ internal static class TextLayout
                     var unit = box.Unit;
                     if (p > 0) ChargeDisplayCommands(Math.Max(unit.Charged, 1 + unit.Runs.Count + unit.PaintBoxes.Count + unit.Images.Count
                         + unit.Discs.Count + (unit.Clips?.Count ?? 0) + (unit.Regions?.Count ?? 0)), absolute.SourceOffset);
-                    PlaceAbsolute(absolute, box, p, o.MarginLeft, o.MarginTop, clips: false);
+                    PlaceAbsolute(absolute, box, p, o.MarginLeft, o.MarginTop, clips: false, []);
                 }
             }
         }
@@ -764,11 +811,14 @@ internal static class TextLayout
                 var x = scope.X + borderLeft; var width = Math.Max(0, scope.Width - borderLeft - borderRight);
                 var runStart = first ? scope.RunStart : 0; var discStart = first ? scope.DiscStart : 0;
                 var imageStart = first ? scope.ImageStart : 0; var boxStart = first ? scope.BoxStart : 0;
-                if (page.Runs.Count == runStart && page.Discs.Count == discStart && page.Images.Count == imageStart
-                    && page.PaintBoxes.Count == boxStart) continue;
+                var empty = page.Runs.Count == runStart && page.Discs.Count == discStart && page.Images.Count == imageStart
+                    && page.PaintBoxes.Count == boxStart;
+                if (empty && page.Holds is null) continue;
                 var (clipX, clipTop, clipWidth, clipEnd, radii) = ClipShape(scope, x, top, width, end, first, last);
                 var region = new ClipRegion(clipX, clipTop, clipWidth, Math.Max(0, clipEnd - clipTop), scope.ClipX, scope.ClipY,
                     runStart, page.Runs.Count, discStart, page.Discs.Count, imageStart, page.Images.Count, radii);
+                page.Holds?.Clip(region, scope.SourceOffset);
+                if (empty) continue;
                 var id = page.Clips.Count + 1;
                 var clipStart = first ? scope.ClipStart : 0;
                 for (var c = clipStart; c < page.Clips.Count; c++)
@@ -943,8 +993,9 @@ internal static class TextLayout
                 throw new FactsPdfException("FPDF1201",
                     "clip-path on a box spanning pages is not supported; keep the clipped box on one page.", scope.SourceOffset);
             var page = pages[finalPage];
-            if (page.Runs.Count == scope.RunStart && page.Discs.Count == scope.DiscStart
-                && page.Images.Count == scope.ImageStart && page.PaintBoxes.Count == scope.BoxStart) return;
+            var empty = page.Runs.Count == scope.RunStart && page.Discs.Count == scope.DiscStart
+                && page.Images.Count == scope.ImageStart && page.PaintBoxes.Count == scope.BoxStart;
+            if (empty && page.Holds is null) return;
             var minimumEnd = scope.StartY + scope.Top;
             var finish = Math.Max(minimumEnd, y + pendingTopPadding + pendingClosedPadding) + paddingBottom + minimumExtra;
             if (scope.FixedOuterHeight is { } fixedHeight) finish = Math.Max(finish, scope.StartY + fixedHeight);
@@ -953,6 +1004,8 @@ internal static class TextLayout
             var region = new ClipRegion(scope.X, scope.StartY, scope.Width, height, true, true,
                 scope.RunStart, page.Runs.Count, scope.DiscStart, page.Discs.Count,
                 scope.ImageStart, page.Images.Count, default, outline);
+            page.Holds?.Clip(region, scope.SourceOffset);
+            if (empty) return;
             var id = page.Clips.Count + 1;
             for (var c = scope.ClipStart; c < page.Clips.Count; c++)
                 if (page.Clips[c].Parent == 0) page.Clips[c].Parent = id;
@@ -985,6 +1038,9 @@ internal static class TextLayout
                     page.PaintBoxes[i] = page.PaintBoxes[i] with { X = page.PaintBoxes[i].X + dx, Top = page.PaintBoxes[i].Top + dy };
                 for (var i = scope.ClipStart; i < page.Clips.Count; i++)
                     page.WritableClips[i] = page.Clips[i] with { X = page.Clips[i].X + dx, Top = page.Clips[i].Top + dy };
+                for (var i = scope.LayerStart; i < (layers?.Count ?? 0); i++)
+                    if (layers![i].Area is { } area)
+                        layers[i] = layers[i] with { Area = new(area.Left + dx, area.Top + dy, area.Right + dx, area.Bottom + dy) };
             }
             regions ??= [];
             fragments ??= [];
@@ -1152,7 +1208,7 @@ internal static class TextLayout
                     Visibility: begin.Visibility, BottomEdges: begin.BottomEdges,
                     RunStart: pages[^1].Runs.Count, DiscStart: pages[^1].Discs.Count,
                     ImageStart: pages[^1].Images.Count, BoxStart: pages[^1].PaintBoxes.Count,
-                    Relative: begin.Relative, ClipStart: pages[^1].Clips.Count, RegionStart: regions?.Count ?? 0,
+                    Relative: begin.Relative, ClipStart: pages[^1].Clips.Count, RegionStart: regions?.Count ?? 0, LayerStart: layers?.Count ?? 0,
                     MaximumOuterHeight: begin.MaximumOuterHeight, PageName: pageName));
                 if (closesTop)
                 {
@@ -1357,13 +1413,30 @@ internal static class TextLayout
                 if (scope.Relative is { } relative) PlaceRelative(scope, relative);
                 if (scope.Style.Effects.CreatesStackingContext)
                     AddEffectRegions(scope, closing.PaddingBottom, minimumExtra);
-                if (absolutes?.Layers is { } layered && layered.TryGetValue(scope.SourceOffset, out var held))
+                if (closing.Block?.Layers is { } own && end is not null)
+                    for (var p = scope.StartPage; p < pages.Count; p++)
+                    {
+                        var (page, first, ink) = (pages[p], p == scope.StartPage, Ink.Empty);
+                        for (var i = first ? scope.RunStart : 0; i < page.Runs.Count; i++) ink = ink.Union(RunInk(page.Runs[i], o.PageHeight));
+                        for (var i = first ? scope.DiscStart : 0; i < page.Discs.Count; i++) ink = ink.Union(DiscInk(page.Discs[i], o.PageHeight));
+                        for (var i = first ? scope.ImageStart : 0; i < page.Images.Count; i++) ink = ink.Union(ImageInk(page.Images[i]));
+                        for (var i = first ? scope.BoxStart : 0; i < page.PaintBoxes.Count; i++) ink = ink.Union(BoxInk(page.PaintBoxes[i]));
+                        if (!ink.IsEmpty) (page.Holds ??= new()).Layers.Add(new(own, ink.Left, ink.Top, ink.Right, ink.Bottom));
+                    }
+                if (absolutes is not null)
+                {
+                    if (closing.Block?.Layers is { } blockLayers) RecordLayers(blockLayers);
+                    if (absolutes.Layers is { } layered && layered.TryGetValue(scope.SourceOffset, out var held)) RecordLayers(held);
+                }
+                void RecordLayers(List<(StackPlace Stack, int Offset)> painted)
+                {
                     for (var p = scope.StartPage; p < pages.Count; p++)
                     {
                         var first = p == scope.StartPage;
-                        (layers ??= []).Add(new(held, scope.SourceOffset, p, first ? scope.RunStart : 0, pages[p].Runs.Count, first ? scope.DiscStart : 0, pages[p].Discs.Count,
+                        (layers ??= []).Add(new(painted, scope.SourceOffset, p, first ? scope.RunStart : 0, pages[p].Runs.Count, first ? scope.DiscStart : 0, pages[p].Discs.Count,
                             first ? scope.ImageStart : 0, pages[p].Images.Count, first ? scope.BoxStart : 0, pages[p].PaintBoxes.Count));
                     }
+                }
                 if (scope.ContentEpoch == contentEpoch && !scope.TopConsumed)
                 {
                     // No laid-out text or retained first fragment consumed
@@ -2200,13 +2273,22 @@ internal static class TextLayout
                 Y = y, Strut = strut, PlainStrut = plainStrut, PendingTop = pendingTopPadding, PendingClosed = pendingClosedPadding,
                 BreakNext = breakNext, BreakTop = breakTop, QuirkStart = quirkStart, FollowsKeptHeading = followsKeptHeading,
                 ClosedBoxOccupied = closedBoxOccupied, ViolatedOrphansWidows = violatedOrphansWidows, ContentEpoch = contentEpoch, PaintOrder = paintOrder,
-                Regions = regions?.Count ?? 0, Fragments = fragments?.Count ?? 0, Layers = layers?.Count ?? 0
+                Regions = regions?.Count ?? 0, Fragments = fragments?.Count ?? 0, Layers = layers?.Count ?? 0,
+                Holds = CopyHolds()
             };
+        }
+        Holds?[]? CopyHolds()
+        {
+            Holds?[]? copies = null;
+            for (var i = 0; i < pages.Count; i++)
+                if (pages[i].Holds is { } holds) (copies ??= new Holds?[pages.Count])[i] = holds.Copy();
+            return copies;
         }
         void Restore(AvoidProbe probe)
         {
             var count = probe.FirstPage + probe.Counts.Length / 5;
             pages.RemoveRange(count, pages.Count - count);
+            for (var i = 0; i < count; i++) pages[i].Holds = probe.Holds?[i]?.Copy();
             for (var i = probe.FirstPage; i < count; i++)
             {
                 var k = (i - probe.FirstPage) * 5;
@@ -2600,7 +2682,8 @@ internal static class TextLayout
 
     // What the elements of a block that Chrome paints in layers of their own put on one page.
     private readonly record struct LayerFragment(List<(StackPlace Stack, int Offset)> Layers, int Block, int Page,
-        int RunStart, int RunEnd, int DiscStart, int DiscEnd, int ImageStart, int ImageEnd, int BoxStart, int BoxEnd);
+        int RunStart = 0, int RunEnd = 0, int DiscStart = 0, int DiscEnd = 0, int ImageStart = 0, int ImageEnd = 0, int BoxStart = 0, int BoxEnd = 0,
+        Ink? Area = null);
 
     // Whether an item of the page (kind: 0 box, 1 marker, 2 image, 3 run) belongs to an absolutely positioned box.
     private static bool InAbsolute(LayoutPage page, int kind, int index)
@@ -2665,7 +2748,8 @@ internal static class TextLayout
                     foreach (var layer in fragment.Layers)
                     {
                         if (absolute.IsInside(layer.Offset) || layer.Stack.CompareTo(absolute.Stack) < 0) continue;
-                        if (ink is null)
+                        if (ink is null && fragment.Area is { } area) ink = [area];
+                        else if (ink is null)
                             Collect(ink = [], fragment.RunStart, fragment.RunEnd, fragment.DiscStart, fragment.DiscEnd, fragment.ImageStart, fragment.ImageEnd,
                                 fragment.BoxStart, fragment.BoxEnd, layer.Offset == fragment.Block ? -1 : fragment.Block, true);
                         if (Meet(own, ink)) throw new FactsPdfException("FPDF1201", message, absolute.SourceOffset);

@@ -157,12 +157,77 @@ public sealed class AbsolutePositionTests
         else Assert.DoesNotThrow(() => Layout(body));
     }
 
+    private const string Badge = "<div class=a style='top:5pt;left:7pt;width:20pt;height:10pt'></div>";
+
+    [TestCase("<div style='display:flex'><div class=p style='flex:none'>A" + Badge + "</div></div>", 33, 31)]
+    [TestCase("<div style='display:flex'><div style='flex:none;width:30pt'>A</div><div class=p style='flex:none'>A" + Badge + "</div></div>", 63, 31)]
+    [TestCase("<div style='display:grid;grid-template-columns:30pt 132pt'><div>A</div><div class=p>A" + Badge + "</div></div>", 63, 31)]
+    [TestCase("<div style='display:flex'><div style='padding:8pt'><div class=p>A" + Badge + "</div></div></div>", 41, 39, TestName = "the panel lies in an item")]
+    [TestCase("<div style='display:flex'><div style='display:flex;padding:3pt'><div class=p style='flex:none'>A" + Badge + "</div></div></div>", 36, 34, TestName = "a row in a row")]
+    [TestCase("<div style='overflow:hidden'><div class=p style='float:left'>A" + Badge + "</div></div>", 33, 31, TestName = "a float")]
+    public void ABoxInAnItemOrAFloatIsPlacedWhereThePanelLands(string body, double x, double top)
+    {
+        var box = Box(Layout(body).Single());
+        Assert.That((box.X, box.Top, box.Width, box.Height), Is.EqualTo((x, top, 20d, 10d)).Within(0.01));
+    }
+
+    [Test]
+    public void ABoxDoesNotChangeTheRowItIsIn()
+    {
+        static string Row(string badge) => $"<div style='display:flex;align-items:last baseline'><div style='position:relative'>A{badge}</div><div>B<br>C</div></div><p>D</p>";
+        var plain = Layout(Row("")).Single();
+        var badged = Layout(Row("<div class=a style='top:0;left:40pt;font-size:40pt'>X</div>")).Single();
+        Assert.That(badged.Runs.Where(run => run.Text != "X").Select(run => (run.Text, run.X, run.Baseline)),
+            Is.EqualTo(plain.Runs.Select(run => (run.Text, run.X, run.Baseline))));
+    }
+
+    [Test]
+    public void ABoxInABoxIsPlacedInItAndPaintedAboveIt()
+    {
+        var page = Layout("<div class=p><div class=a style='top:10pt;left:10pt;width:60pt;height:40pt'><div class=a style='right:0;bottom:0;width:5pt;height:5pt'></div></div></div>").Single();
+        var regions = page.Effects.Where(effect => effect.Absolute is not null).OrderBy(effect => effect.Order).ToArray();
+        Assert.That(regions.Select(region => page.PaintBoxes[region.BoxEnd - 1]).Select(box => (box.X, box.Top)), Is.EqualTo(new[] { (36d, 36d), (91d, 71d) }).Within(0.01));
+    }
+
+    [Test]
+    public void TheClipsAroundABoxInAnItemMoveWithTheItem()
+    {
+        const string box = "<div class=a style='top:0;left:0;width:300pt;height:9pt'></div>";
+        var page = Layout($"<div style='display:flex'><div style='flex:none;width:30pt'>A</div><div class=p style='flex:none;overflow:hidden'>{box}</div></div>").Single();
+        var clip = page.Clips[Box(page).Clip - 1];
+        Assert.That((clip.X, clip.Top, clip.Width, clip.Height), Is.EqualTo((56d, 26d, 120d, 80d)).Within(0.01));
+        Refused($"<div style='display:flex'><div style='overflow:hidden'><div style='position:relative'>A</div>{box}</div></div>", "right or bottom edge", "FPDF1302");
+    }
+
+    [Test]
+    public void ARowThatMovesToTheNextPageTakesItsBoxesAlongOnce()
+    {
+        var pages = Layout($"<div style='height:200pt'>A</div><div style='break-inside:avoid'><p>B</p><div style='display:flex'><div class=p>C{Badge}</div></div></div>");
+        Assert.That(pages.Select(page => page.Effects.Count(effect => effect.Absolute is not null)), Is.EqualTo(new[] { 0, 1 }));
+    }
+
+    // Chrome paints the later card above the box of an earlier one unless a z-index lifts the box.
+    [TestCase("left:50pt", true)]
+    [TestCase("left:50pt;z-index:1", false)]
+    [TestCase("left:0", false)]
+    public void ALaterItemInALayerOfItsOwnMustNotCoverIt(string style, bool refused)
+    {
+        const string card = "position:relative;flex:none;width:60pt;background:#eee";
+        var body = $"<div style='display:flex'><div style='{card}'>A<div class=a style='top:0;width:40pt;height:9pt;{style}'></div></div><div style='{card}'>B</div></div>";
+        if (refused) Refused(body, "covers", "FPDF1201");
+        else Assert.DoesNotThrow(() => Layout(body));
+    }
+
     [TestCase("<div class=a>A</div>", "without top or bottom")]
     [TestCase("<div class=a style='top:0;z-index:-1'>A</div>", "negative z-index")]
     [TestCase("<p>A <span class=a style='top:0'>B</span></p>", "not on span")]
     [TestCase("<table><tr><td><div class=a style='top:0'>B</div></table>", "position:absolute")]
     [TestCase("<p>A <span style='position:relative'>B</span></p><span style='position:relative'><div class=a style='top:0'>B</div></span>", "", "FPDF1201")]
-    [TestCase("<div style='display:flex'><div class=p><div class=a style='top:0'>B</div></div></div>", "flex or grid item")]
+    [TestCase("<div style='columns:2'><div class=p><div class=a style='top:0'>B</div></div></div>", "columns")]
+    [TestCase("<div class=p><div class=a style='top:0;opacity:.5'><div class=a style='top:0'>B</div></div></div>", "translucent")]
+    [TestCase("<div style='height:220pt'></div><div style='display:flex'><div style='position:relative'>A<br>B<br>C<br>D<br>E<br>F<div class=a style='top:0;left:0'>B</div></div></div>", "pages")]
+    [TestCase("<div style='display:flex'><div class=p><div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div></div></div>", "right or bottom edge", "FPDF1302")]
+    [TestCase("<div class=p><div class=a style='top:0;left:0'><div class=a style='top:0;left:0'>B</div><div style='position:relative'>C</div></div></div>", "inside another one", "FPDF1201")]
     [TestCase("<div class=p><div style='opacity:.5'><div class=a style='top:0'>B</div></div></div>", "translucent")]
     [TestCase("<div class=a style='top:0;left:190pt;width:20pt;height:9pt'></div>", "right or bottom edge", "FPDF1302")]
     [TestCase("<div class=a style='top:255pt;left:0;width:20pt;height:9pt'></div>", "right or bottom edge", "FPDF1302")]

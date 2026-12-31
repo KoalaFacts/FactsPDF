@@ -81,6 +81,7 @@ internal static partial class FlexLayout
             var commands = 0;
             var extents = new Extent[items.Count];
             List<EffectRegion>?[]? inner = null;
+            Holds? holds = null;
             for (var i = 0; i < items.Count; i++)
             {
                 var item = items[i];
@@ -173,10 +174,18 @@ internal static partial class FlexLayout
                     extent = extent with { ClipStart = clipBase, ClipEnd = clipBase + page.Clips.Count };
                 }
                 if (InnerRegions(page, extent) is { } own) (inner ??= new List<EffectRegion>?[items.Count])[index] = own;
+                if (page.Holds is { } held)
+                {
+                    if (held.Boxes.Count > 0)
+                        throw new FactsPdfException("FPDF1202",
+                            "An absolutely positioned box in a flex or grid item or a float that is split between pages is not supported; keep the row on one page (break-inside:avoid).",
+                            held.Boxes[0].Box.SourceOffset);
+                    (holds ??= new()).Add(held, dx, -shift);
+                }
                 extents[index] = extent with { RunEnd = runs.Count, DiscEnd = discs.Count, ImageEnd = images.Count };
             }
             budget.Charge(commands, items[0].SourceOffset, options);
-            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips);
+            var slice = new MeasuredFlex(heights[s], runs, boxes, images, discs, KeepWhole: false, Clips: clips) { Holds = holds };
             slices.Add(PaintLayers(items, extents, slice, inner, cancellation) is { } regions ? slice with { Regions = regions } : slice);
         }
         return slices;

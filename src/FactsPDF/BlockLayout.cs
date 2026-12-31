@@ -31,7 +31,10 @@ internal sealed record RelativeShift(double Dx, double Dy, bool NegativeZ)
 internal sealed record EndBlock(double PaddingBottom, double MarginBottom = 0) : BlockLayoutStep
 {
     /// <summary>The absolutely positioned boxes whose containing block closes here.</summary>
-    internal List<AbsoluteBox>? Absolutes { get; init; }
+    internal List<AbsoluteBox>? Absolutes => Block?.Absolutes;
+
+    /// <summary>The closing block, when positioned boxes can refer to it.</summary>
+    internal ContainingBlock? Block { get; init; }
 }
 internal sealed record LayoutParagraph(Paragraph Paragraph, double ContentX, double ContentWidth,
     ListMarker? Marker = null, double MarkerRightX = 0, bool Ellipsis = false) : BlockLayoutStep;
@@ -74,7 +77,7 @@ internal static class BlockLayout
         double ContentWidth, double Bottom, bool IsRoot,
         double MarkerRightX = 0, int KeepUntil = 0, double MarginBottom = 0, bool IsDocumentBody = false,
         double? ParagraphMarginBasis = null, bool Ellipsis = false, double? DefiniteHeight = null, bool RightToLeft = false, double? BlockShare = null,
-        List<AbsoluteBox>? Absolutes = null);
+        ContainingBlock? Block = null);
 
     // fragment: the root is a self-contained fragment (a flex item, a table cell's block content), whose
     // containing block height is not known here. resolved: the font cache intrinsic widths are measured with.
@@ -101,7 +104,7 @@ internal static class BlockLayout
             var frame = frames.Pop();
             if (frame.Index == frame.Children.Count)
             {
-                if (!frame.IsRoot) yield return new EndBlock(frame.Bottom, frame.MarginBottom) { Absolutes = frame.Absolutes };
+                if (!frame.IsRoot) yield return new EndBlock(frame.Bottom, frame.MarginBottom) { Block = frame.Block };
                 continue;
             }
             if (frame.Index >= frame.KeepUntil && frame.Children[frame.Index] is BlockNode candidate &&
@@ -368,7 +371,7 @@ internal static class BlockLayout
                         : style.HasItems ? node.Children : lists?.Children(node) ?? node.Children;
                     frames.Push(new(children, 0, x + style.BorderLeft.EffectiveWidth + box.PaddingLeft, box.Inner, box.Bottom, false,
                         markerRight,
-                         MarginBottom: marginBottom, Absolutes: (node as ContainingBlock)?.Absolutes, IsDocumentBody: node.Name == "body" && frame.IsRoot,
+                         MarginBottom: marginBottom, Block: node as ContainingBlock, IsDocumentBody: node.Name == "body" && frame.IsRoot,
                         ParagraphMarginBasis: node.Name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6"
                             ? containing : null,
                         Ellipsis: style.TextOverflowEllipsis && style.ClipsX,

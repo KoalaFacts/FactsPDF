@@ -26,7 +26,18 @@ internal sealed class AbsoluteBox(BlockChild child, BoxStyle[]? between, bool fi
     /// <summary>Whether a box inside this one has a z-index that this one, without a z-index, does not contain.</summary>
     internal bool HoldsLevels { get; set; }
 
+    /// <summary>The last place in Chrome's paint order of the elements painted in layers of their own inside this box,
+    /// which are painted with it here.</summary>
+    internal StackPlace? LastLayer { get; set; }
+
     internal bool IsInside(int elementOffset) => Array.IndexOf(ancestors, elementOffset) >= 0;
+    /// <summary>Whether an element painted with a box around this one belongs above this one.</summary>
+    internal bool LiesBelow(Dictionary<int, StackPlace> lastLayers)
+    {
+        foreach (var around in ancestors)
+            if (lastLayers.TryGetValue(around, out var last) && last.CompareTo(Stack) > 0) return true;
+        return false;
+    }
     /// <summary>Its place among all such boxes of the document in Chrome's paint order.</summary>
     internal int Rank { get; set; }
 }
@@ -52,6 +63,50 @@ internal readonly record struct StackPlace((int Z, int Offset)[] Contexts) : ICo
 /// </summary>
 internal readonly record struct PlacedAbsolute(MeasuredFlex Unit, double Top, PaintEffects Effects, double Left, double BorderTop, double Width, double Height);
 
+/// <summary>
+/// An absolutely positioned box whose containing block lies in a part of the page that is laid out on its own (a flex or
+/// grid item, a float, another such box). It waits for that part to land on the page, where it is painted above the
+/// in-flow content. X, Top, Width and Height are the containing block's padding box, ContentLeft (from its left edge)
+/// and ContentWidth its content box, Clips the overflow clips around the box inside the part, innermost first.
+/// </summary>
+internal sealed record AbsoluteHold(AbsoluteBox Box, double X, double Top, double Width, double Height,
+    double ContentLeft, double ContentWidth, ClipRegion[]? Clips = null);
+
+/// <summary>The rectangle that elements Chrome paints in layers of their own cover (see AbsoluteBoxes.Layers).</summary>
+internal readonly record struct LayerHold(List<(StackPlace Stack, int Offset)> Layers, double Left, double Top, double Right, double Bottom);
+
+/// <summary>What a separately laid out part leaves to the page it lands on, in the part's coordinates.</summary>
+internal sealed class Holds
+{
+    internal readonly List<AbsoluteHold> Boxes = [];
+    internal readonly List<LayerHold> Layers = [];
+
+    internal Holds Copy()
+    {
+        var copy = new Holds();
+        copy.Add(this, 0, 0);
+        return copy;
+    }
+
+    internal void Add(Holds part, double dx, double dy)
+    {
+        foreach (var hold in part.Boxes)
+            Boxes.Add(hold with { X = hold.X + dx, Top = hold.Top + dy, Clips = Moved(hold.Clips, dx, dy) });
+        foreach (var layer in part.Layers)
+            Layers.Add(layer with { Left = layer.Left + dx, Right = layer.Right + dx, Top = layer.Top + dy, Bottom = layer.Bottom + dy });
+    }
+
+    /// <summary>Puts a clip around the boxes placed so far inside the element at the given offset.</summary>
+    internal void Clip(ClipRegion clip, int sourceOffset)
+    {
+        for (var i = 0; i < Boxes.Count; i++)
+            if (Boxes[i].Box.IsInside(sourceOffset)) Boxes[i] = Boxes[i] with { Clips = [.. Boxes[i].Clips ?? [], clip] };
+    }
+
+    private static ClipRegion[]? Moved(ClipRegion[]? clips, double dx, double dy) =>
+        clips is null || dx == 0 && dy == 0 ? clips : Array.ConvertAll(clips, clip => clip with { X = clip.X + dx, Top = clip.Top + dy });
+}
+
 /// <summary>The absolutely positioned boxes of a document.</summary>
 internal sealed class AbsoluteBoxes
 {
@@ -70,8 +125,9 @@ internal sealed class AbsoluteBoxes
 
     /// <summary>
     /// The other elements Chrome paints in layers of their own (relatively positioned, translucent or transformed
-    /// ones, and flex or grid items with a z-index), by the source offset of the block of the page's flow that holds
-    /// them. An absolutely positioned box painted below one of them must not overlap it.
+    /// ones, and flex or grid items with a z-index) that have no block of their own to record them
+    /// (<see cref="ContainingBlock.Layers"/>), by the source offset of the block of the page's flow that holds them.
+    /// An absolutely positioned box painted below one of them must not overlap it.
     /// </summary>
     internal Dictionary<int, List<(StackPlace Stack, int Offset)>>? Layers { get; set; }
 }
