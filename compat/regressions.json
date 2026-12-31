@@ -374,51 +374,6 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #526 (Read the prefixed flexbox spellings, display:table images and tables directly in cells), prints a page that differs from Chrome's since."
   },
-  "wpt/css/css-grid/abspos/grid-positioned-descendant-auto-fill-tracks-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-grid/abspos/grid-positioned-descendant-auto-fill-tracks-002.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-grid/abspos/positioned-grid-items-004.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-grid/abspos/positioned-grid-items-009.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-grid/abspos/positioned-grid-items-017.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-grid/grid-definition/grid-auto-fit-collapsed-out-of-flow-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-grid/grid-definition/grid-auto-fit-collapsed-out-of-flow-002.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-grid/grid-definition/grid-auto-fit-collapsed-out-of-flow-003.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-grid/grid-definition/grid-template-columns-fit-content-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #536 (Place absolutely positioned boxes inside items, floats and each other), prints a page that differs from Chrome's since."
-  },
   "wpt/css/css-grid/layout-algorithm/grid-percent-rows-filled-shrinkwrap-001.html": {
     "from": "refused",
     "to": "differs",
@@ -713,5 +668,10 @@
     "from": "refused",
     "to": "differs",
     "reason": "The case sets outline:auto on a box whose inline content overflows it, and Chrome draws that outline around the overflowing content. The content is a div with display:inline, which is now laid out as an inline box; the same case with a span in its place was accepted before and differs in the same way."
+  },
+  "wpt/css/CSS2/tables/border-collapse-empty-row.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The rows without cells print as in Chrome. The four display:inline-table tables are stacked instead of standing side by side, as before this change on the test's own reference page, which has no such rows."
   }
 }

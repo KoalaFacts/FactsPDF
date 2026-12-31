@@ -7981,12 +7981,12 @@
     "wpt/css/css-break/grid/grid-item-oof-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-break/grid/grid-item-oof-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-break/grid/grid-item-oof-004.html": {
       "outcome": "refused",
@@ -8001,12 +8001,12 @@
     "wpt/css/css-break/grid/grid-item-oof-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-break/grid/grid-item-oof-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-break/grid/grid-item-oof-008.html": {
       "outcome": "refused",
@@ -8031,17 +8031,17 @@
     "wpt/css/css-break/grid/grid-item-oof-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-break/grid/grid-item-oof-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-break/grid/grid-item-oof-014.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:absolute whose containing block is an inline element, or is or lies in an inline-block or columns is not supported."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-break/grid/grid-item-overflow-001.html": {
       "outcome": "refused",

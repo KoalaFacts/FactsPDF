@@ -2790,7 +2790,7 @@
     "wpt/css/css-grid/abspos/descendant-static-position-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/descendant-static-position-002.html": {
       "outcome": "refused",
@@ -2800,7 +2800,7 @@
     "wpt/css/css-grid/abspos/descendant-static-position-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/descendant-static-position-004.html": {
       "outcome": "refused",
@@ -2849,8 +2849,8 @@
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-002.html": {
       "outcome": "refused",
@@ -2910,7 +2910,7 @@
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/grid-abspos-staticpos-align-self-last-baseline-002.html": {
       "outcome": "refused",
@@ -3155,7 +3155,7 @@
     "wpt/css/css-grid/abspos/grid-paint-positioned-children-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/grid-positioned-children-writing-modes-001.html": {
       "outcome": "refused",
@@ -3163,10 +3163,14 @@
       "message": "Percentage heights on flex and grid items are not supported; use a length."
     },
     "wpt/css/css-grid/abspos/grid-positioned-descendant-auto-fill-tracks-001.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/grid-positioned-descendant-auto-fill-tracks-002.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/grid-positioned-items-background-001.html": {
       "outcome": "refused",
@@ -3287,12 +3291,12 @@
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-008.html": {
       "outcome": "refused",
@@ -3302,12 +3306,12 @@
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-009.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-010.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-011.html": {
       "outcome": "refused",
@@ -3322,22 +3326,22 @@
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-014.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-015.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendant-containing-block-016.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-descendants-017.html": {
       "outcome": "refused",
@@ -3347,43 +3351,47 @@
     "wpt/css/css-grid/abspos/positioned-grid-items-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-003.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-004.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-006.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-007.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-008.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-009.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-010.html": {
       "outcome": "refused",
@@ -3393,35 +3401,37 @@
     "wpt/css/css-grid/abspos/positioned-grid-items-011.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-012.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-013.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-014.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-015.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-016.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without left or right stays where the flow would put it, which is supported only for a block box in block flow; set left or right."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-017.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-018.html": {
       "outcome": "refused",
@@ -3464,7 +3474,7 @@
     "wpt/css/css-grid/abspos/positioned-grid-items-negative-indices-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "An absolutely positioned box without top or bottom stays where the flow would put it, which is not supported; set top or bottom."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-negative-indices-002.html": {
       "outcome": "refused",
@@ -3478,8 +3488,8 @@
     },
     "wpt/css/css-grid/abspos/positioned-grid-items-sizing-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "A flex, grid or multi-column container in right-to-left content is not supported."
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/alignment/grid-align-baseline-explicit-placement.html": {
       "outcome": "same"
@@ -4284,13 +4294,19 @@
       "outcome": "same"
     },
     "wpt/css/css-grid/grid-definition/grid-auto-fit-collapsed-out-of-flow-001.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/grid-definition/grid-auto-fit-collapsed-out-of-flow-002.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/grid-definition/grid-auto-fit-collapsed-out-of-flow-003.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/grid-definition/grid-auto-fit-collapsed-rows-001.html": {
       "outcome": "same"
@@ -4377,7 +4393,9 @@
       "outcome": "same"
     },
     "wpt/css/css-grid/grid-definition/grid-template-columns-fit-content-001.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/grid-definition/grid-template-rows-fit-content-001.html": {
       "outcome": "refused",
@@ -4581,7 +4599,7 @@
     "wpt/css/css-grid/grid-items/grid-intrinsic-maximums.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "min-width:max-content is supported on block boxes (paragraphs, headings, panels, lists, list items, body, rules) that are not flex or grid items."
+      "message": "position:absolute with a grid-row or grid-column, which places it in a grid area of the grid that is its containing block is not supported."
     },
     "wpt/css/css-grid/grid-items/grid-item-aspect-ratio-percent-width-001.html": {
       "outcome": "refused",

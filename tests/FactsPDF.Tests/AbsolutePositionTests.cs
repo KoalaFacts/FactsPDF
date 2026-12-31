@@ -167,6 +167,21 @@ public sealed class AbsolutePositionTests
         else Assert.DoesNotThrow(() => Layout(body));
     }
 
+    // Chrome places such a box in the grid area its lines name, not in the padding box of the grid.
+    [TestCase("grid-column:2")]
+    [TestCase("grid-row:1 / 2")]
+    [TestCase("grid-area:1 / 1 / 2 / 2")]
+    public void APositionedBoxPlacedInAGridAreaIsRefused(string placement)
+    {
+        const string grid = "<div style='display:grid;grid-template-columns:30pt 60pt;position:relative'><div>A{0}</div></div>";
+        var item = $"<div class=a style='top:0;left:0;{placement}'>B</div>";
+        Refused(grid.Replace("{0}", item, StringComparison.Ordinal), "grid area");
+        Refused(grid.Replace("<div>A{0}</div>", "<div>A</div>" + item, StringComparison.Ordinal), "grid area");
+        // In a box that is not a grid, and with a panel between it and the grid, the lines mean nothing.
+        Assert.DoesNotThrow(() => Layout($"<div class=p>{item}</div>"));
+        Assert.DoesNotThrow(() => Layout(grid.Replace("<div>A{0}</div>", $"<div class=p>A{item}</div>", StringComparison.Ordinal)));
+    }
+
     private const string Badge = "<div class=a style='top:5pt;left:7pt;width:20pt;height:10pt'></div>";
 
     [TestCase("<div style='display:flex'><div class=p style='flex:none'>A" + Badge + "</div></div>", 33, 31)]

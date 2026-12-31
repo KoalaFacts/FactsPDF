@@ -2003,7 +2003,8 @@ place it as Chrome does:
 
 - The containing block is the padding box of the nearest ancestor with `position:relative` or `absolute`, or a
   transform. Without one it is the page area of the first page, cut down to whole CSS pixels; a `fixed` box is printed
-  on every page.
+  on every page. Where that ancestor is a grid and the box has a `grid-row`, `grid-column` or `grid-area`, Chrome
+  uses the grid area instead, which fails with `FPDF1202`.
 - `top` or `bottom` is required. Offsets and percentages, `inset`, `width`, `height` and their limits, opposite offsets
   that stretch the box, auto margins that share the free space, and shrink-to-fit widths follow CSS 2.1 sections 10.3.7
   and 10.6.4. Without `left` and `right` the box starts where the flow would put it. Vertical auto margins need
