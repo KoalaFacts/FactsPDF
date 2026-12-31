@@ -37,7 +37,12 @@ internal sealed record EndBlock(double PaddingBottom, double MarginBottom = 0) :
     internal ContainingBlock? Block { get; init; }
 }
 internal sealed record LayoutParagraph(Paragraph Paragraph, double ContentX, double ContentWidth,
-    ListMarker? Marker = null, double MarkerRightX = 0, bool Ellipsis = false) : BlockLayoutStep;
+    ListMarker? Marker = null, double MarkerRightX = 0, bool Ellipsis = false) : BlockLayoutStep
+{
+    /// <summary>The bottom padding and border of the boxes that end with this paragraph: Chrome keeps them on
+    /// the page of the paragraph's last line, so the line moves to the next page when they do not fit.</summary>
+    internal double ClosingEdges { get; init; }
+}
 internal sealed record LayoutImage(ImageNode Node, double X, double ContentX, double ContentTop,
     double Width, double Height, double OuterWidth, double OuterHeight, double MarginTop = 0, double MarginBottom = 0) : BlockLayoutStep;
 internal sealed record LayoutHeadingGroup(IReadOnlyList<BlockChild> Children, int Start, int End,
@@ -73,6 +78,18 @@ internal sealed record LayoutColumns(BlockNode Container, double X, double Conte
 /// </summary>
 internal static class BlockLayout
 {
+    // The frames on top of the stack that have no child left end right after the content being laid out.
+    private static double ClosingEdges(Stack<Frame> frames)
+    {
+        var edges = 0d;
+        foreach (var frame in frames)
+        {
+            if (frame.IsRoot || frame.Index != frame.Children.Count || frame.DefiniteHeight is not null) break;
+            edges += frame.Bottom;
+        }
+        return edges;
+    }
+
     private readonly record struct Frame(IReadOnlyList<BlockChild> Children, int Index, double X,
         double ContentWidth, double Bottom, bool IsRoot,
         double MarkerRightX = 0, int KeepUntil = 0, double MarginBottom = 0, bool IsDocumentBody = false,
@@ -171,7 +188,7 @@ internal static class BlockLayout
                     yield return new LayoutParagraph(
                         ResolveParagraphMargins(paragraph, frame.ParagraphMarginBasis ?? frame.ContentWidth, options),
                         frame.X, frame.ContentWidth,
-                        lists?.Marker(paragraph), frame.MarkerRightX, frame.Ellipsis);
+                        lists?.Marker(paragraph), frame.MarkerRightX, frame.Ellipsis) { ClosingEdges = ClosingEdges(frames) };
                     break;
                 case BlockNode { BoxStyle.Floats: FloatRole.Barrier } barrier:
                     yield return new LayoutBarrier(barrier.SourceOffset);
