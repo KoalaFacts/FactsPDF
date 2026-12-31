@@ -20,9 +20,11 @@
 // A repository is put in the development or the holdout half by a hash of its name, so the split does not
 // depend on what converts. Tune the engine on the development half only.
 import { createHash } from 'node:crypto';
-import { lookup } from 'node:dns/promises';
+import { lookup, type LookupAddress } from 'node:dns';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { isIP } from 'node:net';
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+import { BlockList, isIP, type LookupFunction } from 'node:net';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 
@@ -78,26 +80,55 @@ function localFile(docDir: string, repoDir: string, reference: string): string |
   const real = realpathSync(file);
   return real.startsWith(realpathSync(repoDir) + sep) ? real : null;
 }
+// Compared as numbers, and closed by default: an IPv6 address counts as public only inside global unicast, so
+// the IPv4-mapped, translated and tunnelled forms of an inside address do not pass.
+const inside4 = new BlockList();
+for (const [net, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12],
+  ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 3]] as const)
+  inside4.addSubnet(net, bits, 'ipv4');
+const global6 = new BlockList();
+global6.addSubnet('2000::', 3, 'ipv6');
+const inside6 = new BlockList();
+for (const [net, bits] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16]] as const) inside6.addSubnet(net, bits, 'ipv6');
 function publicAddress(address: string): boolean {
-  if (isIP(address) === 4) {
-    const [a, b] = address.split('.').map(Number);
-    return !(a === 0 || a === 10 || a === 127 || a >= 224 || a === 169 && b === 254 || a === 172 && b >= 16 && b <= 31
-      || a === 192 && b === 168 || a === 100 && b >= 64 && b <= 127);
-  }
-  const lower = address.toLowerCase();
-  if (lower.startsWith('::ffff:')) return publicAddress(lower.slice(7));
-  return !(lower === '::' || lower === '::1' || /^f[cd]/.test(lower) || /^fe[89ab]/.test(lower) || lower.startsWith('ff'));
+  const family = isIP(address);
+  if (family === 4) return !inside4.check(address, 'ipv4');
+  return family === 6 && global6.check(address, 'ipv6') && !inside6.check(address, 'ipv6');
 }
-async function publicUrl(url: string): Promise<URL | null> {
+function publicUrl(url: string): URL | null {
   if (/[\s<>"'\\]/.test(url)) return null;
   let parsed: URL;
   try { parsed = new URL(url); } catch { return null; }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:' || parsed.username || parsed.password) return null;
+  // No name is looked up for an address written out, so it is checked here.
   const host = parsed.hostname.replace(/^\[|\]$/g, '');
-  try {
-    const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
-    return addresses.length > 0 && addresses.every((entry) => publicAddress(entry.address)) ? parsed : null;
-  } catch { return null; }
+  return isIP(host) && !publicAddress(host) ? null : parsed;
+}
+// The check is made where the connection is: the socket gets only addresses that passed, so a name that
+// resolves differently a moment later changes nothing.
+const guardedLookup: LookupFunction = (hostname, options, callback) => {
+  lookup(hostname, { ...options, all: true }, (error, found) => {
+    const addresses = found as LookupAddress[] | undefined;
+    if (error || !addresses || addresses.length === 0 || !addresses.every((entry) => publicAddress(entry.address)))
+      return callback(error ?? new Error('not a public address'), '', 0);
+    if (options.all) (callback as (error: null, addresses: LookupAddress[]) => void)(null, addresses);
+    else callback(null, addresses[0].address, addresses[0].family);
+  });
+};
+function request(url: URL): Promise<{ status: number; location: string | null; body: Buffer }> {
+  return new Promise((done, fail) => {
+    const call = (url.protocol === 'https:' ? httpsRequest : httpRequest)(url,
+      { lookup: guardedLookup, headers: { 'user-agent': 'corpus-fetch' }, timeout: 20000 }, (response) => {
+        const chunks: Buffer[] = [];
+        let size = 0;
+        response.on('data', (chunk: Buffer) => { size += chunk.length; if (size > 8_000_000) call.destroy(new Error('too large')); else chunks.push(chunk); });
+        response.on('end', () => done({ status: response.statusCode ?? 0, location: response.headers.location ?? null, body: Buffer.concat(chunks) }));
+        response.on('error', fail);
+      });
+    call.on('timeout', () => call.destroy(new Error('timeout')));
+    call.on('error', fail);
+    call.end();
+  });
 }
 async function fetchCached(url: string): Promise<Buffer | null> {
   const full = url.startsWith('//') ? 'https:' + url : url;
@@ -110,20 +141,16 @@ async function fetchCached(url: string): Promise<Buffer | null> {
   try {
     // Every hop is checked: a redirect must not lead to an address inside the network either.
     let next = full;
-    let response: Response | null = null;
-    for (let hop = 0; hop < 5; hop++) {
-      const checked = await publicUrl(next);
+    let bytes: Buffer | null = null;
+    for (let hop = 0; hop < 5 && bytes === null; hop++) {
+      const checked = publicUrl(next);
       if (!checked) throw new Error('not a public http(s) address');
-      response = await fetch(checked, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'corpus-fetch' }, redirect: 'manual' });
-      const location = response.status >= 300 && response.status < 400 ? response.headers.get('location') : null;
-      if (!location) break;
-      next = new URL(location, checked).href;
-      response = null;
+      const response = await request(checked);
+      if (response.status >= 300 && response.status < 400 && response.location) next = new URL(response.location, checked).href;
+      else if (response.status >= 200 && response.status < 300) bytes = response.body;
+      else throw new Error(String(response.status));
     }
-    if (!response) throw new Error('too many redirects');
-    if (!response.ok) throw new Error(String(response.status));
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.length > 8_000_000) throw new Error('too large');
+    if (!bytes) throw new Error('too many redirects');
     writeFileSync(file, bytes);
     return bytes;
   } catch (error) {
