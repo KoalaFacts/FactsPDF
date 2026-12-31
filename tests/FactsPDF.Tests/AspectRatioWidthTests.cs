@@ -44,6 +44,14 @@ public sealed class AspectRatioWidthTests
         Assert.That(After("aspect-ratio:2/1"), Is.GreaterThan(After("width:100px") + 70));
     }
 
+    [Test]
+    public void ARowItemWithAFlexBasisTakesItsWidthFromThat()
+    {
+        var box = Green("<section style='display:flex;background:none'><div style='height:100px;aspect-ratio:1/2;flex-basis:0'><div style='width:100px;background:none'></div></div></section>");
+        Assert.That((box.Width, box.Height), Is.EqualTo((75d, 75d)));
+    }
+
+    [TestCase("<section style='display:flex;flex-direction:column'><div style='height:100px;aspect-ratio:2/1;flex-basis:50px'>x</div></section>")]
     [TestCase("<section style='display:flex'><div style='height:100px;aspect-ratio:2/1'>x</div></section>")]
     [TestCase("<section style='display:grid'><div style='height:100px;aspect-ratio:2/1'>x</div></section>")]
     public void OnAFlexOrGridItemItIsRefused(string html)

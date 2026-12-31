@@ -107,7 +107,10 @@ internal static partial class FlexLayout
         {
             cancellation.ThrowIfCancellationRequested();
             var item = CreateItem(container.Children[i], line.ContentWidth, cancellation);
-            if (container.BoxStyle.Floats != FloatRole.Row) RefuseRatioWidth(item);
+            // A row item with a flex-basis has its width from that, whatever the ratio says.
+            if (container.BoxStyle.Floats != FloatRole.Row
+                && (flex.Direction is FlexFlowDirection.Column or FlexFlowDirection.ColumnReverse || item.Box.Flex.Basis is null))
+                RefuseRatioWidth(item);
             item.DomIndex = i;
             item.BesidePositioned = container.HoldsPositionedInline;
             items.Add(item);
