@@ -17,6 +17,8 @@ internal readonly struct PdfPageClip
     private const int LastBackdropOrder = int.MinValue + 1;
 
     private readonly double left, top, right, bottom, pageHeight;
+    // Where paint starts to need the clip: never at an edge of the area that the paper itself cuts.
+    private readonly double lastX, lastY;
 
     private PdfPageClip(PdfOptions options)
     {
@@ -25,6 +27,8 @@ internal readonly struct PdfPageClip
         right = options.MarginLeft + options.ContentWidth - (options.RightToLeft ? 0 : options.AreaRounding.Width);
         bottom = top + options.ContentHeight - options.AreaRounding.Height;
         pageHeight = options.PageHeight;
+        lastX = right > options.PageWidth - Tolerance ? double.PositiveInfinity : right + Tolerance;
+        lastY = bottom > pageHeight - Tolerance ? double.PositiveInfinity : bottom + Tolerance;
     }
 
     /// <summary>The clip the boxes need, or null when they all paint inside the area.</summary>
@@ -77,5 +81,5 @@ internal readonly struct PdfPageClip
     }
 
     private bool IsSpilledBy(double x, double y, double width, double height) => width >= 0 && height >= 0
-        && (x < left - Tolerance || y < top - Tolerance || x + width > right + Tolerance || y + height > bottom + Tolerance);
+        && (x < left - Tolerance || y < top - Tolerance || x + width > lastX || y + height > lastY);
 }

@@ -135,6 +135,18 @@ public sealed class RightToLeftLayoutTests
         Assert.That(page.PaintBoxes.Select(box => (box.X - Left, box.Width)), Is.EqualTo(new[] { (150d, 50d), (0d, 150d) }));
     }
 
+    // A4 is 793.70px wide, and without margins Chrome lays it out 794px wide: 210mm (793.69px) in right-to-left
+    // content stands at the right of that, 0.3px in, which can carry a left edge over to the next whole pixel.
+    [Test]
+    public void APageAreaWithoutMarginsReachesPastThePaper()
+    {
+        var html = "<!doctype html><html><style>@page{size:210mm 297mm;margin:0}html,body{width:210mm}body{margin:0;direction:rtl}"
+            + "div{width:189.4px;height:20px;background:#00f}</style><body><div></div></body></html>";
+        var pdf = System.Text.Encoding.Latin1.GetString(TableLayoutTests.Pdf(html, new() { Tagged = false }));
+        Assert.That(pdf, Does.Contain($"{605 * 0.75:0.##} ".Replace(',', '.')));
+        Assert.That(pdf, Does.Not.Contain("re W n"));
+    }
+
     // Chrome measures the page area of a right-to-left root from its right edge: 500pt less two 20pt margins is
     // 613.33px, laid out 614px wide and ending at a whole pixel from the right edge of the paper.
     [TestCase("<html dir=rtl><body>", 500 - 27 * 0.75)]

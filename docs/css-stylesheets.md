@@ -607,7 +607,8 @@ rules, and count toward the CSS declaration budget.
 sizes. Unset margin sides start from the writer's margin (36pt by default).
 On each axis with authored CSS margins, the page area starts at the nearest
 whole CSS pixel and its span rounds up to the next whole CSS pixel, after each
-margin is rounded down to 1/64 pixel, as in Chromium. The trailing edge stays within the physical PDF page. The body wraps
+margin is rounded down to 1/64 pixel, as in Chromium. With margins near zero the area
+reaches past the PDF page by less than a pixel: A4 without margins is 794 by 1123 pixels. The body wraps
 and paginates in that area. Media queries and viewport-unit resolution use the
 authored dimensions. When the writer supplies all margins, the page area uses
 those point values.
