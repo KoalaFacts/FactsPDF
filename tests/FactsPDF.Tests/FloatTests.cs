@@ -267,4 +267,24 @@ public sealed class FloatTests
         Assert.That(Below(flex, "A", "B"), Is.EqualTo(30).Within(1e-9));
         Assert.That(Below(floated, "A", "B"), Is.EqualTo(30).Within(1e-9));
     }
+
+    private static string PagePlaces(string body) => string.Join(" / ",
+        TextLayout.Layout(HtmlDocumentReader.ReadTree(Css + body, Page, default), Page, default)
+            .Select(page => string.Join('|', page.Runs.Select(run => FormattableString.Invariant($"{run.Text}@{run.X:F0}")))));
+
+    // Compared with Chrome on 11 pages: floats that do not fit the rest of the page together are placed one by
+    // one. One that fits stays, one that does not moves to the next page (and none starts above an earlier one),
+    // and on each page the floats that are there go to their side afresh. The page area is 260pt wide and holds
+    // 18 lines; the floats start on line 18, or on line 17 where the height says 320pt.
+    [TestCase("<div class='l' style='width:50%'>A</div><div class='l' style='width:50%'>B<br>B2</div>", 340, "A@20 / B@20|B2@20|after@20")]
+    [TestCase("<div class='r' style='width:50%'>A</div><div class='r' style='width:50%'>B<br>B2</div>", 340, "A@150 / B@150|B2@150|after@20")]
+    [TestCase("<div class='l' style='width:50%'>A</div><div class='r' style='width:50%'>B<br>B2</div>", 340, "A@20 / B@150|B2@150|after@20")]
+    [TestCase("<div class='l' style='width:50%'>A<br>A2</div><div class='l' style='width:50%'>B</div>", 340, " / A@20|A2@20|B@150|after@20")]
+    [TestCase("<div class='l' style='width:30%'>A</div><div class='l' style='width:30%'>B<br>B2</div><div class='l' style='width:30%'>C</div>", 340,
+        "A@20 / B@20|B2@20|C@98|after@20")]
+    [TestCase("<div class='l' style='width:50%'>A</div><div class='l' style='width:50%'>B<br>B2<br>B3<br>B4</div>", 320, "A@20|B@150|B2@150 / B3@20|B4@20|after@20")]
+    public void FloatsThatDoNotFitThePageTogetherArePlacedOneByOne(string floats, int above, string expected)
+    {
+        Assert.That(PagePlaces($"<div style='height:{above}pt'></div>" + floats + "<p style='clear:both'>after</p>"), Is.EqualTo(expected));
+    }
 }

@@ -32,7 +32,7 @@ internal static partial class FlexLayout
             if (band.Count == 0) return;
             var height = bandBottom - bandTop;
             foreach (var item in band) item.LineTop -= bandTop;
-            if (level) units.Add(Splittable(Assemble(band, height, options, budget, cancellation), band, options, resolved, budget, cancellation));
+            if (level) units.Add(SplittableFloats(Assemble(band, height, options, budget, cancellation), band, line.X, width, options, resolved, budget, cancellation));
             else
             {
                 if (height > usableHeight + Epsilon)

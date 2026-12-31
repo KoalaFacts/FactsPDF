@@ -30,9 +30,48 @@ internal static partial class FlexLayout
         };
     }
 
-    private static List<MeasuredFlex> SplitRow(List<Item> items, int charged, double first, double fresh, PdfOptions options,
+    // A row of floats that does not fit the rest of the page, as Chrome prints it: every float is placed on its
+    // own, so one that fits stays and one that does not moves to the next page (never above an earlier float),
+    // and on each page the floats that are there go to their side afresh, whatever stood beside them before.
+    // The unit moved whole before this was done; it still does where the split is not supported.
+    private static MeasuredFlex SplittableFloats(MeasuredFlex unit, List<Item> items, double rowX, double rowWidth, PdfOptions options,
         Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
         LayoutBudget budget, CancellationToken cancellation)
+    {
+        var whole = unit.KeepWhole && unit.Height <= options.ContentHeight + Epsilon;
+        var charged = unit.Charged;
+        return unit with
+        {
+            KeepWhole = false,
+            Split = (first, fresh) =>
+            {
+                var before = budget.DisplayCommands;
+                try
+                {
+                    return SplitRow(items, charged, first, fresh, options, resolved, budget, cancellation, (rowX, rowWidth));
+                }
+                catch (FactsPdfException) when (whole)
+                {
+                    budget.DisplayCommands = before;
+                    return [new MeasuredFlex(0, [], [], [], [], KeepWhole: false), unit];
+                }
+            }
+        };
+    }
+
+    private static bool Used(LayoutPage page) =>
+        page.Runs.Count > 0 || page.PaintBoxes.Count > 0 || page.Images.Count > 0 || page.Discs.Count > 0;
+
+    private static int FirstUsed(List<LayoutPage> pages)
+    {
+        for (var i = 0; i < pages.Count; i++)
+            if (Used(pages[i])) return i;
+        return 0;
+    }
+
+    private static List<MeasuredFlex> SplitRow(List<Item> items, int charged, double first, double fresh, PdfOptions options,
+        Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)> resolved,
+        LayoutBudget budget, CancellationToken cancellation, (double X, double Width)? floats = null)
     {
         foreach (var item in items)
         {
@@ -56,13 +95,36 @@ internal static partial class FlexLayout
             laid[i] = LayoutItemPages(items[i], options, resolved, fresh, offset, cancellation);
             count = Math.Max(count, laid[i].Pages.Count);
         }
+        // The slice of the row an item's first page stands on: a float never starts above an earlier one.
+        var skip = new int[items.Count];
+        if (floats is not null)
+        {
+            var start = 0;
+            count = 1;
+            for (var i = 0; i < items.Count; i++)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                var own = FirstUsed(laid[i].Pages);
+                if (own < start)
+                {
+                    laid[i] = LayoutItemPages(items[i], options, resolved, fresh, 0, cancellation);
+                    skip[i] = start;
+                    own = start + FirstUsed(laid[i].Pages);
+                }
+                start = own;
+                count = Math.Max(count, laid[i].Pages.Count + skip[i]);
+            }
+        }
         // Every slice but the last fills its page; the last ends with the items that reach it.
         var heights = new double[count];
         for (var s = 0; s < count - 1; s++) heights[s] = s == 0 ? first : fresh;
         var last = 0d;
         for (var i = 0; i < items.Count; i++)
-            if (laid[i].Pages.Count == count) last = Math.Max(last, laid[i].End - (count == 1 ? offset : 0));
+            if (laid[i].Pages.Count + skip[i] == count) last = Math.Max(last, laid[i].End - (count == 1 ? offset : 0));
         heights[count - 1] = Math.Max(0, last);
+        // Nothing stays on the first page: it takes no room there.
+        if (floats is not null && count > 1 && !Enumerable.Range(0, items.Count).Any(i => skip[i] == 0 && Used(laid[i].Pages[0])))
+            heights[0] = 0;
 
         var slices = new List<MeasuredFlex>(count);
         var roots = new PaintedBox?[items.Count];
@@ -82,14 +144,29 @@ internal static partial class FlexLayout
             var extents = new Extent[items.Count];
             List<EffectRegion>?[]? inner = null;
             Holds? holds = null;
+            var xs = new double[items.Count];
+            double leftEdge = 0, rightEdge = floats?.Width ?? 0;
+            for (var i = 0; i < items.Count; i++)
+            {
+                xs[i] = items[i].X;
+                if (floats is not { } row || s < skip[i] || s - skip[i] >= laid[i].Pages.Count || !Used(laid[i].Pages[s - skip[i]])) continue;
+                var outer = items[i].Outer;
+                if (items[i].Box.Float == BoxFloat.Right) xs[i] = row.X + (rightEdge -= outer);
+                else
+                {
+                    xs[i] = row.X + leftEdge;
+                    leftEdge += outer;
+                }
+            }
             for (var i = 0; i < items.Count; i++)
             {
                 var item = items[i];
                 extents[i] = new(0, 0, 0, 0, 0, 0, boxes.Count, boxes.Count, 0, 0);
+                if (s < skip[i]) continue;
                 var pages = laid[i].Pages;
                 var stretched = item.Align == FlexAlign.Stretch && CanStretch(item);
                 var bottom = heights[s] - (final ? item.MarginBottom : 0);
-                if (s >= pages.Count)
+                if (s - skip[i] >= pages.Count)
                 {
                     // The item ended on an earlier page: its stretched box continues to the row's end.
                     if (stretched && roots[i] is { } root)
@@ -104,7 +181,7 @@ internal static partial class FlexLayout
                     }
                     continue;
                 }
-                var page = pages[s];
+                var page = pages[s - skip[i]];
                 var clipBase = 0;
                 if (page.Clips.Count > 0)
                 {
@@ -112,12 +189,12 @@ internal static partial class FlexLayout
                     clipCount += page.Clips.Count;
                     (clipBases ??= [])[i] = clipBase;
                 }
-                var ends = s == pages.Count - 1;
+                var ends = s - skip[i] == pages.Count - 1;
                 foreach (var box in page.PaintBoxes.OrderBy(box => box.Order))
                 {
                     var placed = box with
                     {
-                        X = box.X + item.X, Top = box.Top - shift,
+                        X = box.X + xs[i], Top = box.Top - shift,
                         Clip = box.Clip > 0 ? box.Clip + clipBase : 0
                     };
                     if (placed.Top < 0)
@@ -143,9 +220,9 @@ internal static partial class FlexLayout
             {
                 var index = items.IndexOf(item);
                 var pages = laid[index].Pages;
-                if (s >= pages.Count) continue;
-                var page = pages[s];
-                var dx = item.X;
+                if (s < skip[index] || s - skip[index] >= pages.Count) continue;
+                var page = pages[s - skip[index]];
+                var dx = xs[index];
                 var runBase = runs.Count;
                 var discBase = discs.Count;
                 var imageBase = images.Count;

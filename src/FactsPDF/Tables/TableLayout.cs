@@ -368,6 +368,7 @@ internal static class TableLayout
             else if (grid is not null && authored != width)
                 for (var i = 0; i < tracks.Length; i++) tracks[i] *= width / authored;
         }
+        table.Used = (width, (double[])tracks.Clone());
 
         var runs = new List<PlacedText>();
         var boxes = new List<PaintedBox>();
