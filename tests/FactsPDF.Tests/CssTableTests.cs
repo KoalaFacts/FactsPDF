@@ -141,6 +141,33 @@ public sealed class CssTableTests
         => Assert.That(Geometry("<div style='overflow:hidden'><div class='t b' style='float:left;margin:4px 10px;padding:5px'>table</div><div style='float:right'>right</div></div><p>after</p>"),
             Is.EqualTo(Geometry("<div style='overflow:hidden'><div style='float:left;margin:4px 10px'><div class='t b' style='padding:5px'>table</div></div><div style='float:right'>right</div></div><p>after</p>")));
 
+    // Compared with Chrome on 4 pages. A table that follows floats without clearing them counts beside them when the
+    // box around both is sized from its content, though it stands below them once the box is that wide.
+    [Test]
+    public void ATableAfterFloatsWidensTheBoxAroundBothByItsOwnWidth()
+    {
+        const string floats = "<div style='float:left;width:100px'>one</div><div style='float:left;width:60px'>two</div>";
+        static string Inner(string style) => $"<div class='t' style='width:100%;{style}background:#cde'><div class='c'><div style='width:80px'>in</div></div></div>";
+        double Width(string html) => Layout(html).PaintBoxes.Max(box => box.Width);
+        Assert.That(Width($"<div class='t b'>{floats}{Inner("")}</div>"), Is.EqualTo(1.5 + 180).Within(0.01));
+        Assert.That(Width($"<div class='t b'>{floats}{Inner("clear:both;")}</div>"), Is.EqualTo(1.5 + 120).Within(0.01));
+        Assert.That(Width($"<div class='b' style='float:left'>{floats}{Inner("")}</div>"), Is.EqualTo(1.5 + 180).Within(0.01));
+    }
+
+    // Compared with Chrome on 3 pages. At 13px the line box is a whole number of pixels and the estimate of the text's
+    // ink a fraction more, which is no overlap of the next line of floats.
+    [Test]
+    public void LinesOfFloatsInACellMayMeetByLessThanHalfAPixel()
+    {
+        static string Rows(string size) => $"<div class='t' style='font-size:{size};line-height:normal;width:300px'>"
+            + string.Concat(Enumerable.Range(0, 3).Select(i => $"<div style='width:100%'><div style='float:left;width:40%;background:#cde'>name {i}</div><div style='float:left;width:60%;background:#fe9'>{i}000</div></div>"))
+            + "</div>";
+        Assert.That(Pdf(Rows("13px")), Is.Not.Empty);
+        Assert.That(Pdf(Rows("17px")), Is.Not.Empty);
+        // Text that really reaches the next line of floats is still refused.
+        Assert.That(Code(Rows("13px").Replace("line-height:normal", "line-height:9px")), Is.EqualTo("FPDF1201"));
+    }
+
     [Test]
     public void TablesOfBothKindsNestToTheSameDepth()
     {

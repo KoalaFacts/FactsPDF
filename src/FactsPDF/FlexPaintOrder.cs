@@ -108,7 +108,10 @@ internal static partial class FlexLayout
                 foreach (var box in next.PaintBoxes)
                 {
                     var area = Area(next, box);
-                    area = area with { Top = area.Top + below, Bottom = area.Bottom + below };
+                    // The ink of text is an estimate from the font size, which a line box rounded to whole pixels
+                    // can fall short of by a fraction of a pixel. Less than half a pixel onto the next unit is no
+                    // overlap: it changes no pixel that the next unit's paint does not cover in Chrome too.
+                    area = area with { Top = area.Top + below + 0.375, Bottom = area.Bottom + below };
                     if (!bounds.Meets(area)) continue;
                     cancellation.ThrowIfCancellationRequested();
                     foreach (var rect in content) if (rect.Meets(area)) return true;
