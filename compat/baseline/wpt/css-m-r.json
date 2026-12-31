@@ -3494,9 +3494,7 @@
       "message": "line-clamp supports only none: the report renderer does not implement other values."
     },
     "wpt/css/css-overflow/line-clamp/block-ellipsis-034.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "line-clamp supports only none: the report renderer does not implement other values."
+      "outcome": "same"
     },
     "wpt/css/css-overflow/line-clamp/block-ellipsis-035.html": {
       "outcome": "refused",
