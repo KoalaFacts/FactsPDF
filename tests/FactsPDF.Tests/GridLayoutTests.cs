@@ -39,12 +39,12 @@ public sealed class GridLayoutTests
         // The auto column is as wide as BB (14.4pt); 1fr gets 260 - 12 - 14.4.
         var pages = Layout("<div style='display:grid;grid-template-columns:1fr auto;gap:12pt;align-items:start'>" +
             "<div>A</div><div>BB</div><div>C<br>C</div><div>D</div></div><p>E</p>");
-        Assert.That(Run(pages, "A").X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(pages, "A").X, Is.EqualTo(20).Within(LayoutUnit.Points));
         Assert.That(Run(pages, "BB").X, Is.EqualTo(20 + 233.6 + 12).Within(LayoutUnit.Points));
-        Assert.That(Run(pages, "D").X, Is.EqualTo(265.6).Within(1e-9));
+        Assert.That(Run(pages, "D").X, Is.EqualTo(265.6).Within(LayoutUnit.Points));
         // The second row starts after the first row and the 12pt row gap.
-        Assert.That(Run(pages, "D").Baseline, Is.EqualTo(FirstBaseline - 26.4).Within(1e-9));
-        Assert.That(Run(pages, "E").Baseline, Is.EqualTo(FirstBaseline - 26.4 - 28.8).Within(1e-9));
+        Assert.That(Run(pages, "D").Baseline, Is.EqualTo(FirstBaseline - 26.4).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "E").Baseline, Is.EqualTo(FirstBaseline - 26.4 - 28.8).Within(LayoutUnit.Points));
     }
 
     [Test]

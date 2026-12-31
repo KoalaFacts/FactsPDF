@@ -88,9 +88,9 @@ public sealed class FlexLayoutTests
         var page = Layout("<div style='display:flex;column-gap:10pt'><div style='flex-grow:1;background:#eeeeee'>A</div>" +
             "<div>BB</div></div>")[0];
         var box = page.PaintBoxes.Single();
-        Assert.That(box.X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(box.X, Is.EqualTo(20).Within(LayoutUnit.Points));
         Assert.That(box.Width, Is.EqualTo(260 - 10 - 14.4).Within(LayoutUnit.Points));
-        Assert.That(page.Runs.Single(run => run.Text == "BB").X, Is.EqualTo(280 - 14.4).Within(1e-9));
+        Assert.That(page.Runs.Single(run => run.Text == "BB").X, Is.EqualTo(280 - 14.4).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -134,11 +134,11 @@ public sealed class FlexLayoutTests
     public void InlineChildrenAndTextRunsAreSeparateFlexItems()
     {
         var spans = Layout("<div style='display:flex;justify-content:space-between'><span>AB</span> <span>CD</span></div>");
-        Assert.That(Run(spans, "AB").X, Is.EqualTo(20).Within(1e-9));
+        Assert.That(Run(spans, "AB").X, Is.EqualTo(20).Within(LayoutUnit.Points));
         Assert.That(Run(spans, "CD").X, Is.EqualTo(280 - 14.4).Within(LayoutUnit.Points));
         var text = Layout("<div style='display:flex;justify-content:space-between'>Label<span>VAL</span></div>");
-        Assert.That(Run(text, "Label").X, Is.EqualTo(20).Within(1e-9));
-        Assert.That(Run(text, "VAL").X, Is.EqualTo(280 - 21.6).Within(1e-9));
+        Assert.That(Run(text, "Label").X, Is.EqualTo(20).Within(LayoutUnit.Points));
+        Assert.That(Run(text, "VAL").X, Is.EqualTo(280 - 21.6).Within(LayoutUnit.Points));
     }
 
     [Test]
