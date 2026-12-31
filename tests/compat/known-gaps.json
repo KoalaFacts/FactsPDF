@@ -390,11 +390,6 @@
     "code": "FPDF1302",
     "reason": "Table outer width exceeds containing content width or is zero."
   },
-  "css.padding/td-pct-padding": {
-    "outcome": "refused",
-    "code": "FPDF1302",
-    "reason": "Percentage cell padding is not supported in automatic table layout; give every column an explicit col width."
-  },
   "css.position/position-abs": {
     "outcome": "refused",
     "code": "FPDF1202",

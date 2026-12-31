@@ -59,6 +59,8 @@ internal sealed class TableMarkup(TableNode node)
     // hidden and visible cells would shift later columns and is rejected rather than approximated.
     private int hiddenCells;
     private bool removedHiddenRows;
+    // The first row without cells, or -1.
+    private int emptyRow = -1;
     internal void MarkFoster() => rowFostered = true;
     private TextStyle? rowStyle;
     private BoxStyle? rowBox;
@@ -233,6 +235,12 @@ internal sealed class TableMarkup(TableNode node)
                     if (countingColumns && phase != Phase.BetweenGroups) { /* following visible rows set columns */ }
                     break;
                 }
+                if (row!.Cells.Count == 0 && !rowCovered && !rowFostered)
+                {
+                    EndEmptyRow(row, offset);
+                    row = null;
+                    break;
+                }
                 if (hiddenCells > 0 && row!.Cells.Count > 0)
                     throw new FactsPdfException("FPDF1201",
                         "A table row mixing display:none and visible cells is not supported: hiding a cell would shift the columns after it.", offset);
@@ -280,20 +288,61 @@ internal sealed class TableMarkup(TableNode node)
             case "table":
                 if (phase != Phase.BetweenGroups || headerRows + bodyRows + footerRows == 0 && !removedHiddenRows)
                     throw Invalid("table requires an optional caption, an optional colgroup, then thead, tbody and tfoot row groups holding at least one row.", offset);
+                if (emptyRow >= 0 && Node.Columns.Count > 0 && Node.Rows.TrueForAll(static candidate => candidate.Cells.Count == 0))
+                    throw Invalid("A table with columns must have a cell.", emptyRow);
                 if (headerRows + bodyRows + footerRows == 0 || Node.Columns.Count == 0)
                 {
+                    if (emptyRow >= 0 && (Node.BoxStyle.Height is not null || Node.BoxStyle.MinHeight is not null
+                        || Bordered(Node.BoxStyle) || Node.BoxStyle.PaddingTop.Value > 0 || Node.BoxStyle.PaddingBottom.Value > 0))
+                        throw Invalid("A table without cells is not supported with a height, padding or borders.", emptyRow);
                     EmptyTable = true;
                     break;
                 }
                 // A table of header rows alone has nothing to repeat them over: they are its rows.
                 if (bodyRows + footerRows == 0)
                     for (var i = 0; i < Node.Rows.Count; i++) Node.Rows[i] = Node.Rows[i] with { IsHeader = false };
+                if (emptyRow >= 0 && Node.Style.CollapseBorders && HasBorders())
+                    throw Invalid("A table row without cells is not supported in a border-collapse:collapse table with borders.", emptyRow);
                 OrderGroups();
                 if (Node.Style.RightToLeft) Mirror();
                 if (Node.Style.CollapseBorders) TableBorderCollapse.Apply(Node);
                 break;
         }
     }
+
+    // A row without cells is as high as its height, else nothing: with separated borders it still takes the
+    // border-spacing after it, and otherwise it leaves no trace, so it is dropped (measured in Chrome 158
+    // on 72 tables). It paints nothing, not even its background, and sets no column count.
+    private void EndEmptyRow(TableRow empty, int offset)
+    {
+        if (emptyRow < 0) emptyRow = empty.SourceOffset;
+        var separated = !Node.Style.CollapseBorders;
+        if (!separated && Bordered(empty.Box))
+            throw Invalid("A table row without cells is not supported in a border-collapse:collapse table with borders.", offset);
+        if (empty.Box.Height is null && (!separated || TableSpacing.Vertical(Node) == 0))
+        {
+            if (empty.IsHeader) headerRows--; else if (empty.IsFooter) footerRows--; else bodyRows--;
+            Node.Rows.RemoveAt(Node.Rows.Count - 1);
+            removedHiddenRows = true;
+            HiddenRows?.Add(empty.SourceOffset);
+        }
+        else if (!separated || empty.IsHeader || empty.IsFooter)
+            throw Invalid("A table row without cells is not supported in a thead or tfoot with border-spacing, nor with a height in a border-collapse:collapse table.", offset);
+    }
+
+    private bool HasBorders()
+    {
+        if (Bordered(Node.BoxStyle)) return true;
+        foreach (var row in Node.Rows)
+        {
+            if (Bordered(row.Box) || row.GroupBox is { } group && Bordered(group)) return true;
+            foreach (var cell in row.Cells) if (Bordered(cell.BoxStyle)) return true;
+        }
+        return false;
+    }
+
+    private static bool Bordered(BoxStyle box) => box.BorderTop.EffectiveWidth > 0 || box.BorderRight.EffectiveWidth > 0
+        || box.BorderBottom.EffectiveWidth > 0 || box.BorderLeft.EffectiveWidth > 0;
 
     // The columns of a right-to-left table run from the right: from here on the grid is the mirrored one, and
     // everything after it (column widths, spacing, borders, spans) works from the left as in any table. The cells

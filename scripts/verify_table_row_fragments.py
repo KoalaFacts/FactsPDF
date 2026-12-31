@@ -241,8 +241,8 @@ def create(directory):
             number += count
         add('S5-'+pressure, html, expected, 2)
 
-    # S6: colspan outer width100, content88.5; 50% source pixels 44.25pt square.
-    html = table('<td colspan="2" style="padding:5%;border:1pt solid #24445a">'
+    # S6: colspan outer width100, padding 2.5% of the 200pt table, content88.5; 50% source pixels 44.25pt square.
+    html = table('<td colspan="2" style="padding:2.5%;border:1pt solid #24445a">'
                  + lines('S', 8) + '<img src="sample" style="width:50%">END</td><td>Z</td>', (40,60,100))
     expected = [head(10, 19, p) for p in range(3)]
     expected += [text(f'S{i}',15.75,36.75+12*(i-1),0,'span') for i in range(1,6)]

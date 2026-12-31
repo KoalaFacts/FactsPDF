@@ -1948,7 +1948,8 @@ synthetic fixtures with the same font (`TableAutoLayoutTests.cs`,
 `scripts/table-auto-layout-oracle.ts`). `col` widths in a partly sized
 `colgroup` and `td`/`th` `width` in print lengths or percentages join in as in
 Chrome: fixed widths constrain their column, percentages take their share.
-Percentage cell padding or image sizes in such tables fail `FPDF1302`;
+Percentage cell padding takes no part in sizing the columns: it is a share of the
+finished table. Percentage image sizes in such tables fail `FPDF1302`;
 `table-layout` still fails `FPDF1201`; fixed-column tables are unchanged. See
 [automatic column widths](tables.md#automatic-column-widths).
 

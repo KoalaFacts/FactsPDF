@@ -267,7 +267,6 @@ public sealed class TableAutoLayoutTests
     }
 
     [TestCase("<tbody><tr><td colspan=2 style='width:20pt'>A</td></tr><tr><td>A</td><td>B</td></tr></tbody>", "spanning cell cannot have its own width")]
-    [TestCase("<tbody><tr><td style='padding:5%'>A</td></tr></tbody>", "Percentage cell padding")]
     [TestCase("<tbody><tr><td style='text-indent:10%'>A</td></tr></tbody>", "Percentage text-indent")]
     public void UnsupportedAutomaticLayoutFailsWithAClearMessage(string content, string message)
     {
@@ -278,7 +277,6 @@ public sealed class TableAutoLayoutTests
 
     [TestCase("<tbody><tr><td>A</td></tr><tr><td>A</td><td>B</td></tr></tbody>")]
     [TestCase("<thead><tr><th>A</th></tr></thead><tbody><tr><td>A</td><td>B</td></tr></tbody>")]
-    [TestCase("<tbody><tr></tr></tbody>")]
     [TestCase("<tbody><tr><td colspan=1001>A</td></tr></tbody>")]
     public void FirstRowSetsTheColumnCountForEveryRow(string content)
         => TableStructureTests.Fails($"<table>{content}</table>", content.Contains("colspan", StringComparison.Ordinal) ? "FPDF1103" : "FPDF1101");

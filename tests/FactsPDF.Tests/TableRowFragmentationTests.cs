@@ -260,9 +260,9 @@ public sealed class TableRowFragmentationTests
         var pages = Layout(html, options);
         Assert.That(pages, Has.Count.EqualTo(2));
         Assert.That(pages.Select(p => p.PaintBoxes.Single().Width), Is.All.EqualTo(100));
-        Assert.That(pages.SelectMany(p => p.Runs).Where(r => r.Text.StartsWith('A')).Select(r => r.X), Is.All.EqualTo(15.75));
-        Assert.That(pages.SelectMany(p => p.Images).Single().Width, Is.EqualTo(44.25));
-        Assert.That(pages.SelectMany(p => p.Images).Single().X, Is.EqualTo(15.75));
+        Assert.That(pages.SelectMany(p => p.Runs).Where(r => r.Text.StartsWith('A')).Select(r => r.X), Is.All.EqualTo(20.75));
+        Assert.That(pages.SelectMany(p => p.Images).Single().Width, Is.EqualTo(39.25));
+        Assert.That(pages.SelectMany(p => p.Images).Single().X, Is.EqualTo(20.75));
     }
 
     [Test]
