@@ -68,7 +68,7 @@ public sealed class TableRowRecoveryTests
     [TestCase("", "", 1.5, 1.5, 13, TestName = "None")]
     public void ARowWithoutCellsAtTheEdgeOfCollapsedBordersLeavesOnlyTheTablesBorder(string before, string after, double above, double below, double rows)
     {
-        var page = Page($"<style>td{{border:3pt solid}}table{{border-collapse:collapse}}</style><p style='margin:0'>A</p><table>{before}<tr><td>A</td></tr><tr></tr><tr><td>B</td></tr>{after}</table><p style='margin:0'>B</p>");
+        var page = Page($"<style>td{{border:3pt solid}}table{{border-collapse:collapse}}</style><p style='margin:0;font-size:10pt;line-height:10pt'>A</p><table>{before}<tr><td>A</td></tr><tr></tr><tr><td>B</td></tr>{after}</table><p style='margin:0;font-size:10pt;line-height:10pt'>B</p>");
         var texts = Texts(page);
         Assert.That(texts[2].Down - texts[1].Down, Is.EqualTo(rows).Within(0.001));
         Assert.That(texts[1].Down - texts[0].Down, Is.EqualTo(above + texts[3].Down - texts[2].Down - below).Within(0.001));
