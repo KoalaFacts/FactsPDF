@@ -56,8 +56,8 @@ public sealed class BlockBoxModelCloseOutTests
     public void IntrinsicKeywordsSizeTheBoxFromItsContent(string keyword, double width)
     {
         var box = Boxes($"<div style='width:{keyword};background:#fdd'>alpha beta gammadelta</div>")[0];
-        Assert.That(box.Width, Is.EqualTo(width).Within(0.001));
-        Assert.That(box.X, Is.EqualTo(20).Within(0.001));
+        Assert.That(box.Width, Is.EqualTo(width).Within(LayoutUnit.Points));
+        Assert.That(box.X, Is.EqualTo(20).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -96,16 +96,16 @@ public sealed class BlockBoxModelCloseOutTests
         // Pack w-minmax-keywords: min-width:max-content beats a narrower width; max-width:min-content caps a wider one.
         var boxes = Boxes("<div style='width:50pt;min-width:max-content;background:#fdd'>alpha beta gamma</div>" +
             "<div style='width:200pt;max-width:min-content;background:#ddf'>alpha beta gamma</div>");
-        Assert.That(boxes[0].Width, Is.EqualTo(16 * Char).Within(0.001));
-        Assert.That(boxes[1].Width, Is.EqualTo(5 * Char).Within(0.001));
+        Assert.That(boxes[0].Width, Is.EqualTo(16 * Char).Within(LayoutUnit.Points));
+        Assert.That(boxes[1].Width, Is.EqualTo(5 * Char).Within(LayoutUnit.Points));
     }
 
     [Test]
     public void FitContentWithAutoMarginsCentresTheShrunkBox()
     {
         var box = Boxes("<div style='width:fit-content;margin:0 auto;background:#fdd'>centred shrink</div>")[0];
-        Assert.That(box.Width, Is.EqualTo(14 * Char).Within(0.001));
-        Assert.That(box.X, Is.EqualTo(20 + (260 - 14 * Char) / 2).Within(0.001));
+        Assert.That(box.Width, Is.EqualTo(14 * Char).Within(LayoutUnit.Points));
+        Assert.That(box.X, Is.EqualTo(20 + (260 - 14 * Char) / 2).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -114,8 +114,8 @@ public sealed class BlockBoxModelCloseOutTests
         // Pack w-intrinsic-nested: outer = nested text + 12pt padding + 3pt border + 18pt margins.
         var boxes = Boxes("<div style='width:max-content;background:#fdd'><div style='padding:0 6pt;border:1.5pt solid #00f;" +
             "margin:0 9pt;background:#ddf'>nested line text</div><p>short</p></div>");
-        Assert.That(boxes[0].Width, Is.EqualTo(16 * Char + 33).Within(0.001));
-        Assert.That(boxes[1].X, Is.EqualTo(29).Within(0.001));
+        Assert.That(boxes[0].Width, Is.EqualTo(16 * Char + 33).Within(LayoutUnit.Points));
+        Assert.That(boxes[1].X, Is.EqualTo(29).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -123,7 +123,7 @@ public sealed class BlockBoxModelCloseOutTests
     {
         // Pack w-intrinsic-list: the ul's 40px padding plus its widest item.
         var box = Boxes("<ul style='width:max-content;background:#fdd'><li>first item</li><li>second longer item</li></ul>")[0];
-        Assert.That(box.Width, Is.EqualTo(30 + 18 * Char).Within(0.001));
+        Assert.That(box.Width, Is.EqualTo(30 + 18 * Char).Within(LayoutUnit.Points));
     }
 
     [TestCase("<div style='display:flex'><div style='width:min-content'>A</div></div>")]

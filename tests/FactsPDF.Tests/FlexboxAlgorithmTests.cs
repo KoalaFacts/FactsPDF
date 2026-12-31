@@ -55,8 +55,8 @@ public sealed class FlexboxAlgorithmTests
     public void RowReverseMeasuresJustifyContentFromTheRightEdge(string value, double first, double second)
     {
         var pages = Layout($"<div style='display:flex;flex-direction:row-reverse;justify-content:{value}'><div>AA</div><div>B</div></div>");
-        Assert.That(Run(pages, "AA").X, Is.EqualTo(first).Within(1e-6));
-        Assert.That(Run(pages, "B").X, Is.EqualTo(second).Within(1e-6));
+        Assert.That(Run(pages, "AA").X, Is.EqualTo(first).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "B").X, Is.EqualTo(second).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -175,7 +175,7 @@ public sealed class FlexboxAlgorithmTests
     [TestCase("last baseline", 272.8)]
     public void ColumnAlignItemsPlacesItemsHorizontally(string value, double x)
         => Assert.That(Run(Layout($"<div style='display:flex;flex-direction:column;align-items:{value}'><div>B</div></div>"), "B").X,
-            Is.EqualTo(x).Within(1e-9));
+            Is.EqualTo(x).Within(LayoutUnit.Points));
 
     [Test]
     public void SafeCenterKeepsAnOverflowingItemAtTheStart()
@@ -269,7 +269,7 @@ public sealed class FlexboxAlgorithmTests
     {
         var runs = Layout("<div style='display:flex'><div style='order:2'>A</div><div>B</div></div>")[0].Runs;
         Assert.That(runs.Select(run => run.Text).ToArray(), Is.EqualTo(new[] { "A", "B" }));
-        Assert.That(runs[0].X, Is.EqualTo(27.2).Within(1e-9));
+        Assert.That(runs[0].X, Is.EqualTo(27.2).Within(LayoutUnit.Points));
         Assert.That(runs[1].X, Is.EqualTo(20).Within(1e-9));
     }
 

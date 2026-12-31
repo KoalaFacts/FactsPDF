@@ -3432,7 +3432,7 @@
       "message": "Only one background layer is supported."
     },
     "wpt/css/css-overflow/line-clamp/block-ellipsis-034.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/css-overflow/line-clamp/block-ellipsis-035.html": {
       "outcome": "same"

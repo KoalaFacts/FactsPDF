@@ -31745,7 +31745,7 @@
       "outcome": "same"
     },
     "css.column-gap/flex-container__length-percentage__2in": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "css.column-gap/flex-container__length-percentage__2lh": {
       "outcome": "same"

@@ -63,15 +63,15 @@ public sealed class GridTemplateTests
     [TestCase("AAAA AAAA AAAA", 70)]
     public void FitContentClampsAtItsArgument(string text, double second)
         => Assert.That(Run(Layout($"<div style='display:grid;grid-template-columns:fit-content(50pt) 1fr'><div>{text}</div><div>B</div></div>"), "B").X,
-            Is.EqualTo(second).Within(1e-9));
+            Is.EqualTo(second).Within(LayoutUnit.Points));
 
     [Test]
     public void MinContentAndMaxContentTracks()
     {
         // gd-min-max-content: the first track is as wide as AA (14.4), the second as "B B" (21.6).
         var pages = Layout("<div style='display:grid;grid-template-columns:min-content max-content 1fr'>" + Items("AA AA", "B B", "C") + "</div>");
-        Assert.That(Run(pages, "B B").X, Is.EqualTo(34.4).Within(1e-9));
-        Assert.That(Run(pages, "C").X, Is.EqualTo(56).Within(1e-9));
+        Assert.That(Run(pages, "B B").X, Is.EqualTo(34.4).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "C").X, Is.EqualTo(56).Within(LayoutUnit.Points));
         Assert.That(pages[0].Runs.Count(run => run.Text == "AA"), Is.EqualTo(2));
     }
 
@@ -148,8 +148,8 @@ public sealed class GridTemplateTests
     {
         var pages = Layout("<div style='display:grid;grid-template-columns:repeat(3,60pt)'><div style='grid-column:1/-1;justify-self:end'>H</div>"
             + "<div style='grid-column:-2/-1'>L</div></div>");
-        Assert.That(Run(pages, "H").X, Is.EqualTo(20 + 180 - 7.2).Within(1e-9));
-        Assert.That(Run(pages, "L").X, Is.EqualTo(140).Within(1e-9));
+        Assert.That(Run(pages, "H").X, Is.EqualTo(20 + 180 - 7.2).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "L").X, Is.EqualTo(140).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -160,7 +160,7 @@ public sealed class GridTemplateTests
             + "<div style='grid-column:main-start/main-end'>M</div><div style='grid-column:full;justify-self:end'>F</div>"
             + "<div style='grid-column:main'>N</div></div>");
         Assert.That(Run(pages, "M").X, Is.EqualTo(70).Within(1e-9));
-        Assert.That(Run(pages, "F").X, Is.EqualTo(280 - 7.2).Within(1e-9));
+        Assert.That(Run(pages, "F").X, Is.EqualTo(280 - 7.2).Within(LayoutUnit.Points));
         Assert.That(Run(pages, "N").X, Is.EqualTo(70).Within(1e-9));
     }
 

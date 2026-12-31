@@ -26485,7 +26485,7 @@
     "wpt/css/CSS2/tables/fixed-table-layout-001.xht": {
       "outcome": "refused",
       "code": "FPDF1302",
-      "message": "Automatic table columns need at least 75.36pt, but only 75pt is available."
+      "message": "Automatic table columns need at least 75.363pt, but only 75pt is available."
     },
     "wpt/css/CSS2/tables/fixed-table-layout-002.xht": {
       "outcome": "same"
@@ -27992,7 +27992,7 @@
     "wpt/css/CSS2/tables/table-margin-002.xht": {
       "outcome": "refused",
       "code": "FPDF1302",
-      "message": "Automatic table columns need at least 46.96pt, but only 0pt is available."
+      "message": "Automatic table columns need at least 46.969pt, but only 0pt is available."
     },
     "wpt/css/CSS2/tables/table-margin-003.xht": {
       "outcome": "refused",

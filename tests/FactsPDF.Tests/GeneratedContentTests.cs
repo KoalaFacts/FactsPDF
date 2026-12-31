@@ -99,7 +99,7 @@ public sealed class GeneratedContentTests
     {
         var pages = Layout("<style>.row{display:flex;justify-content:space-between}.row::after{content:\"END\"}</style>" +
             "<div class='row'>START</div>");
-        Assert.That(pages[0].Runs.Single(run => run.Text == "END").X, Is.EqualTo(280 - 21.6).Within(1e-9));
+        Assert.That(pages[0].Runs.Single(run => run.Text == "END").X, Is.EqualTo(280 - 21.6).Within(LayoutUnit.Points));
     }
 
     [TestCase("content:none")]

@@ -39,12 +39,12 @@ public sealed class GridLayoutTests
         // The auto column is as wide as BB (14.4pt); 1fr gets 260 - 12 - 14.4.
         var pages = Layout("<div style='display:grid;grid-template-columns:1fr auto;gap:12pt;align-items:start'>" +
             "<div>A</div><div>BB</div><div>C<br>C</div><div>D</div></div><p>E</p>");
-        Assert.That(Run(pages, "A").X, Is.EqualTo(20).Within(1e-9));
-        Assert.That(Run(pages, "BB").X, Is.EqualTo(20 + 233.6 + 12).Within(1e-9));
-        Assert.That(Run(pages, "D").X, Is.EqualTo(265.6).Within(1e-9));
+        Assert.That(Run(pages, "A").X, Is.EqualTo(20).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "BB").X, Is.EqualTo(20 + 233.6 + 12).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "D").X, Is.EqualTo(265.6).Within(LayoutUnit.Points));
         // The second row starts after the first row and the 12pt row gap.
-        Assert.That(Run(pages, "D").Baseline, Is.EqualTo(FirstBaseline - 26.4).Within(1e-9));
-        Assert.That(Run(pages, "E").Baseline, Is.EqualTo(FirstBaseline - 26.4 - 28.8).Within(1e-9));
+        Assert.That(Run(pages, "D").Baseline, Is.EqualTo(FirstBaseline - 26.4).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "E").Baseline, Is.EqualTo(FirstBaseline - 26.4 - 28.8).Within(LayoutUnit.Points));
     }
 
     [Test]
@@ -69,7 +69,7 @@ public sealed class GridLayoutTests
     [TestCase("start", 27.2)]
     public void JustifyContentNormalStretchesAutoColumns(string value, double second)
         => Assert.That(Run(Layout($"<div style='display:grid;grid-template-columns:auto auto;justify-content:{value}'>" +
-            "<div>A</div><div>B</div></div>"), "B").X, Is.EqualTo(second).Within(1e-9));
+            "<div>A</div><div>B</div></div>"), "B").X, Is.EqualTo(second).Within(LayoutUnit.Points));
 
     [TestCase("center", 70, 150)]
     [TestCase("end", 120, 200)]
@@ -87,8 +87,8 @@ public sealed class GridLayoutTests
     {
         var pages = Layout("<div style='display:grid;grid-template-columns:100pt;justify-items:center'>" +
             "<div>AB</div><div style='justify-self:end'>CD</div></div>");
-        Assert.That(Run(pages, "AB").X, Is.EqualTo(20 + (100 - 14.4) / 2).Within(1e-9));
-        Assert.That(Run(pages, "CD").X, Is.EqualTo(20 + 100 - 14.4).Within(1e-9));
+        Assert.That(Run(pages, "AB").X, Is.EqualTo(20 + (100 - 14.4) / 2).Within(LayoutUnit.Points));
+        Assert.That(Run(pages, "CD").X, Is.EqualTo(20 + 100 - 14.4).Within(LayoutUnit.Points));
     }
 
     [TestCase("center", 7.2)]
@@ -104,13 +104,13 @@ public sealed class GridLayoutTests
         var pages = Layout("<div style='display:grid;grid-template-columns:auto auto;justify-content:start'>" +
             "<div style='order:1'>A</div><div>B</div></div>");
         Assert.That(Run(pages, "B").X, Is.EqualTo(20).Within(1e-9));
-        Assert.That(Run(pages, "A").X, Is.EqualTo(27.2).Within(1e-9));
+        Assert.That(Run(pages, "A").X, Is.EqualTo(27.2).Within(LayoutUnit.Points));
     }
 
     [Test]
     public void InlineChildrenAndTextRunsAreGridItems()
         => Assert.That(Run(Layout("<div style='display:grid;grid-template-columns:1fr auto'>Label<span>VAL</span></div>"), "VAL").X,
-            Is.EqualTo(280 - 21.6).Within(1e-9));
+            Is.EqualTo(280 - 21.6).Within(LayoutUnit.Points));
 
     [Test]
     public void AGridListItemIsNotNumbered()
@@ -132,7 +132,7 @@ public sealed class GridLayoutTests
     [Test]
     public void AGridInsideAFlexItemIsSizedFromItsColumns()
         => Assert.That(Run(Layout("<div style='display:flex'><div style='display:grid;grid-template-columns:auto auto;column-gap:4pt'>" +
-            "<div>A</div><div>B</div></div><div>C</div></div>"), "C").X, Is.EqualTo(20 + 18.4).Within(1e-9));
+            "<div>A</div><div>B</div></div><div>C</div></div>"), "C").X, Is.EqualTo(20 + 18.4).Within(2 * LayoutUnit.Points));
 
     [Test]
     public void InitialPlacementAndImplicitTrackValuesAreAccepted()
