@@ -83,1311 +83,7 @@ internal static class CssSyntaxAdapter
             var mark = output.Count;
             try
             {
-                // A custom property (--name, case-sensitive) holds any value; only its var() syntax and
-                // CSS-wide keyword are checked here. The cascade resolves it for each element.
-                if (CssVariables.IsCustomPropertyName(node.Name))
-                {
-                    CssVariables.ValidateReferences(node.Values);
-                    var keyword = CssVariables.Keyword(node.Values);
-                    var values = node.Values as CssSyntaxComponent[] ?? [.. node.Values];
-                    budget.UsesVariables = true;
-                    output.Add(CssDeclaration.Create(CssProperty.Custom, node.Name, CssVariables.Text(values), node.Important,
-                        budget.Declaration(node.Span.Start), node.Span.Start, new CssCustomValue(values, keyword)));
-                    budget.CustomProperty(node.Name, node.Span.Start);
-                    continue;
-                }
-                var originalName = node.Name.ToLowerInvariant();
-                // Legacy print stylesheets use page-break-before/after:always.
-                // Normalize only these known aliases into the existing cascade
-                // slots; page/auto retain the same actual layout semantics.
-                var legacyPageBreak = originalName is "page-break-before" or "page-break-after";
-                var name = CanonicalName(originalName);
-                // The -webkit-box-* properties place the children of a display:-webkit-box box only, which is
-                // never laid out here (that display value fails unless a later one replaces it).
-                if (name is "-webkit-box-align" or "-webkit-box-direction" or "-webkit-box-flex" or "-webkit-box-flex-group"
-                    or "-webkit-box-lines" or "-webkit-box-ordinal-group" or "-webkit-box-orient" or "-webkit-box-pack")
-                    continue;
-                // all: a CSS-wide keyword for every property FactsPDF models, at the position of the
-                // declaration in the cascade (everything else is at its initial value already, and
-                // direction and unicode-bidi are not reset by all).
-                if (name == "all")
-                {
-                    CompileAll(node, budget, fixedOrder, output);
-                    continue;
-                }
-                if (name == "tab-size" && !CssVariables.ContainsVar(node.Values) && !CssMath.Contains(node.Values)
-                    && !(node.Values.Count == 1 && node.Values[0] is CssTokenComponent { Token: var tabToken }
-                    && (tabToken.Kind is CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Dimension
-                        || tabToken.Kind == CssSyntaxTokenKind.Ident && Wide(tabToken.Value.ToLowerInvariant()))))
-                    throw new FactsPdfException("FPDF1202", "tab-size supports only a non-negative number or length.", node.Span.Start);
-                // Fail unsupported properties first even when the value contains
-                // functions or multiple tokens.
-                var initialOnly = InitialOnlyValue(name);
-                var property = initialOnly is null && !IsInteractionOnly(name) && name != "font" ? Property(name, node.Span.Start) : default;
-                // A supported property whose value holds var() can be checked only after substitution,
-                // for each element it applies to (CSS Custom Properties: valid at parse time when the
-                // var() syntax is). It keeps one cascade order for every declaration it expands into.
-                if (name == "color-scheme" && CssVariables.ContainsVar(node.Values))
-                    throw new FactsPdfException("FPDF1202", "var() in color-scheme is not supported: the scheme decides the canvas before any element is computed.", node.Span.Start);
-                // A var() value is noted as if it were a colour or none: what it resolves to is known only per element.
-                if (name is "appearance" or "accent-color" && CssVariables.ContainsVar(node.Values))
-                    NoteFormLook(name, node, budget, hostSelectors, hostElement);
-                if (CssVariables.ContainsVar(node.Values))
-                {
-                    CssVariables.ValidateReferences(node.Values);
-                    if (name is "counter-reset" or "counter-increment" or "counter-set") budget.UsesCounters = true;
-                    budget.UsesVariables = true;
-                    output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
-                        budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
-                    continue;
-                }
-                // env(name, fallback): desktop print has no safe-area or viewport-segment environment
-                // values, so Chrome uses the fallback. Substitute it before length/colour validation.
-                if (HasEnv(node.Values)) node = SubstituteEnv(node);
-                // font-variant: the supported subset maps onto font-variant-caps; common-ligatures is
-                // the shaping default and normal resets caps. Other font-variant features fail explicitly.
-                if (name == "font-variant")
-                {
-                    var words = new List<string>();
-                    var badVariant = false;
-                    foreach (var component in node.Values)
-                    {
-                        if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
-                        if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } variant })
-                            words.Add(variant.Value.ToLowerInvariant());
-                        else { badVariant = true; break; }
-                    }
-                    string? caps = null;
-                    var valid = !badVariant && words.Count > 0;
-                    foreach (var word in words)
-                    {
-                        if (word is "small-caps" or "all-small-caps" or "petite-caps" or "all-petite-caps" or "unicase" or "titling-caps")
-                        {
-                            if (caps is not null) { valid = false; break; }
-                            caps = word;
-                        }
-                        else if (word == "common-ligatures") continue;
-                        else if (word is "normal" or "inherit" or "initial" or "unset" or "revert" or "revert-layer")
-                        {
-                            if (words.Count != 1) { valid = false; break; }
-                            caps = word;
-                        }
-                        else { valid = false; break; }
-                    }
-                    if (!valid) throw new FactsPdfException("FPDF1202",
-                        "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.", node.Span.Start);
-                    if (caps == "revert-layer") budget.UsesRevertLayer = true;
-                    output.Add(CssDeclaration.Create(CssProperty.FontVariantCaps, name, caps ?? "normal", node.Important,
-                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    continue;
-                }
-                // Properties the report renderer does not implement, declared at the one value it
-                // already lays out (position: static, float: none, opacity: 1, ...): the declaration
-                // changes nothing, so it is validated and dropped. Every other value, including any
-                // function such as rotate() or url(), fails with a message naming the one value.
-                if (initialOnly is not null)
-                {
-                    ValidateInitialOnly(name, initialOnly, node);
-                    continue;
-                }
-                // Interaction-only properties (cursor, pointer-events, user-select, resize) change
-                // how a screen reacts to a pointer, never what is painted, and print-color-adjust
-                // only lets a printer drop colours, which this renderer never does; text-rendering and
-                // the font-smoothing switches only steer a screen rasteriser; so every keyword
-                // value is validated and dropped and any other value fails with FPDF1202.
-                if (IsInteractionOnly(name))
-                {
-                    ValidateInteractionOnly(name, node);
-                    if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
-                    if (name is "appearance" or "accent-color") NoteFormLook(name, node, budget, hostSelectors, hostElement);
-                    // Chrome does not know the -moz- spelling, which only Firefox read.
-                    if (name == "appearance" && !node.Name.StartsWith("-moz-", StringComparison.OrdinalIgnoreCase)
-                        && FirstIdent(node)?.ToLowerInvariant() is { } appearance and not "base"
-                        && ReachesControl(accent: false, hostSelectors, hostElement))
-                    {
-                        if (appearance == "revert-layer") budget.UsesRevertLayer = true;
-                        output.Add(CssDeclaration.Create(CssProperty.Appearance, name, appearance, node.Important,
-                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    }
-                    // resize shows only as a textarea's grip, so it cascades where it can reach one.
-                    if (name == "resize" && FirstIdent(node) is { } resize && (hostElement is not null
-                            ? hostElement.Equals("textarea", StringComparison.OrdinalIgnoreCase)
-                            : hostSelectors is not null && Array.Exists(hostSelectors, selector => selector.Rightmost.Type is null or "*"
-                                || selector.Rightmost.Type.Equals("textarea", StringComparison.OrdinalIgnoreCase))))
-                    {
-                        if (resize == "revert-layer") budget.UsesRevertLayer = true;
-                        output.Add(CssDeclaration.Create(CssProperty.Resize, name, resize, node.Important,
-                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    }
-                    // quotes picks the marks q elements and open-quote/close-quote content insert: it cascades.
-                    if (name == "quotes")
-                    {
-                        var quotes = QuotesValue(node);
-                        if (quotes == "revert-layer") budget.UsesRevertLayer = true;
-                        output.Add(CssDeclaration.Create(CssProperty.Quotes, name, quotes, node.Important,
-                            fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    }
-                    // An animation shows its time-zero keyframe state, so its longhands cascade (CssAnimations).
-                    if (CssAnimations.IsCarried(name))
-                        foreach (var (target, longhand, value) in CssAnimations.Expand(node, name))
-                        {
-                            if (value == "revert-layer") budget.UsesRevertLayer = true;
-                            output.Add(CssDeclaration.Create(target, longhand, value, node.Important,
-                                budget.Declaration(node.Span.Start), node.Span.Start));
-                        }
-                    continue;
-                }
-                // A math function (calc(), min(), max(), clamp()) or a viewport length resolves against the
-                // element's font sizes and the page area, so the declaration is compiled per element once
-                // those are known, like a var() declaration. The expression is checked now.
-                if (CssMath.Contains(node.Values, name))
-                {
-                    // A viewport length is the same number of points for the size and the line height, so
-                    // the shorthand resolves it like any longhand; a math function would need the parent's
-                    // font for the size and the element's own for the line height.
-                    if (name == "font" && node.Values.Any(CssMath.IsMathFunction))
-                        throw new FactsPdfException("FPDF1202",
-                            "Math functions are not supported inside the font shorthand; write font-size and line-height separately.", node.Span.Start);
-                    CssMath.ValidatePreview(node.Values, name);
-                    if (name is "counter-reset" or "counter-increment" or "counter-set") budget.UsesCounters = true;
-                    budget.UsesVariables = true;
-                    output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
-                        budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
-                    continue;
-                }
-                if (name == "font-variant-caps")
-                {
-                    string? keyword = null;
-                    foreach (var component in node.Values)
-                        if (component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace })
-                        {
-                            if (keyword is not null || component is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word })
-                                throw new FactsPdfException("FPDF1202",
-                                    "font-variant-caps supports normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps or a CSS-wide keyword.",
-                                    component.Span.Start);
-                            keyword = word.Value.ToLowerInvariant();
-                        }
-                    if (keyword is null || keyword is not ("normal" or "small-caps" or "all-small-caps" or "petite-caps" or "all-petite-caps" or "unicase" or "titling-caps")
-                        && !(keyword is not null && Wide(keyword)))
-                        throw new FactsPdfException("FPDF1202",
-                            "font-variant-caps supports normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps or a CSS-wide keyword.",
-                            node.Span.Start);
-                    if (keyword == "revert-layer") budget.UsesRevertLayer = true;
-                    output.Add(CssDeclaration.Create(property, name, keyword!, node.Important,
-                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    continue;
-                }
-                if (name == "text-shadow")
-                {
-                    var shadowValue = CssEffects.CompileTextShadow(node);
-                    if (shadowValue == "revert-layer") budget.UsesRevertLayer = true;
-                    output.Add(CssDeclaration.Create(property, name, shadowValue, node.Important,
-                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    continue;
-                }
-                // clip-path basic shapes and geometry boxes; the parsed source is resolved per element once
-                // its font sizes are known and against the border box at layout time.
-                if (name == "clip-path")
-                {
-                    var (clipValue, clipSource) = CssClipPath.Compile(node);
-                    if (clipValue == "revert-layer") budget.UsesRevertLayer = true;
-                    var clipOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
-                    output.Add(clipSource is null
-                        ? CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start)
-                        : CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start, clipSource));
-                    continue;
-                }
-                // background-image, and background with an image or several values; the other background
-                // properties only say how a gradient is placed (CssBackgrounds).
-                if (name is "background-image" or "background-size" or "background-position" or "background-repeat"
-                    || name == "background" && CssBackgrounds.IsLayer(node))
-                {
-                    ValidateBackgroundLayer(node, name);
-                    var layerOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
-                    foreach (var part in CssBackgrounds.Compile(name, node))
-                    {
-                        if (part.Value == "revert-layer") budget.UsesRevertLayer = true;
-                        output.Add(part.Image is null
-                            ? CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset)
-                            : CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset, part.Image));
-                    }
-                    continue;
-                }
-                // Paint effects (CssEffects): opacity, transform, transform-origin and box-shadow, kept as
-                // normalised text and computed per element once its font sizes and colour are known.
-                if (name is "opacity" or "transform" or "transform-origin" or "box-shadow" or "translate" or "scale")
-                {
-                    string effectValue;
-                    if (name == "opacity") effectValue = CssEffects.CompileOpacity(node);
-                    else if (name == "transform") effectValue = CssEffects.CompileTransform(node);
-                    else if (name is "translate" or "scale") effectValue = CssEffects.CompileIndividual(name, node);
-                    else if (name == "box-shadow") effectValue = CssEffects.CompileShadows(CanonicalValues(node));
-                    else
-                    {
-                        var originKeyword = FirstIdent(node)?.ToLowerInvariant();
-                        if (originKeyword is not null && Wide(originKeyword) && NonWhitespaceCount(node) == 1) effectValue = originKeyword;
-                        else if (TransformOrigin(node)) effectValue = string.Join(' ', OriginTerms(node));
-                        else throw new FactsPdfException("FPDF1202",
-                            "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length.",
-                            FirstComponentOffset(node));
-                    }
-                    if (effectValue == "revert-layer") budget.UsesRevertLayer = true;
-                    output.Add(CssDeclaration.Create(property, name, effectValue, node.Important,
-                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    continue;
-                }
-                // font: expands into the longhands it covers, each compiled by the code of that longhand.
-                if (name == "font")
-                {
-                    CompileFont(node, budget, hostSelectors, hostElement, fixedOrder, output);
-                    continue;
-                }
-                // content: none, normal or one or more strings, the text of a ::before or ::after box.
-                // The strings are kept decoded and joined, after a leading quote that tells them from
-                // the keywords. counter(), counters(), attr() and the quote keywords are encoded items
-                // (CounterContent); url() fails.
-                if (name == "content")
-                {
-                    CompileContent(node, budget, output);
-                    continue;
-                }
-                // The grid properties (CssGridValues): validated, shorthands lowered to their longhands,
-                // and kept as normalised text resolved when the winner is computed.
-                if (CssGridValues.IsGridName(name))
-                {
-                    var gridAt = node.Span.Start;
-                    var gridOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(gridAt);
-                    foreach (var (longhand, gridValue) in CssGridValues.Compile(name, CssVariables.Text(node.Values, int.MaxValue), gridAt))
-                    {
-                        if (gridValue == "revert-layer") budget.UsesRevertLayer = true;
-                        output.Add(CssDeclaration.Create(Property(longhand, gridAt), longhand, gridValue, node.Important, gridOrder, gridAt));
-                    }
-                    continue;
-                }
-                // counter-reset, counter-increment and counter-set: a list of counter names with optional
-                // integers, kept as normalised "name value" pairs and applied by the reader in document order.
-                if (name is "counter-reset" or "counter-increment" or "counter-set")
-                {
-                    budget.UsesCounters = true;
-                    output.Add(CssDeclaration.Create(property, name, CounterList(node, name == "counter-increment" ? 1 : 0),
-                        node.Important, fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    continue;
-                }
-                // background-clip: the clip of the first background layer paints the colour (one layer,
-                // since the image is none); a later list item names a layer that does not exist.
-                if (name == "background-clip")
-                {
-                    ValidateBackgroundLayer(node, name);
-                    output.Add(CssDeclaration.Create(CssProperty.BackgroundClip, name, BackgroundClipKeyword(node), node.Important,
-                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    continue;
-                }
-                // The font matching properties (CSS Fonts 4): font-family keeps its list in the
-                // canonical form FontFamilyNames reads; font-style, font-stretch and font-weight keep
-                // one normalised value. Each is resolved against the conversion's fonts per element.
-                // font-synthesis (CSS Fonts 4) says whether Chrome may fake a bold or italic face:
-                // the shorthand lowers to its weight and style longhands (auto or none each).
-                if (name is "font-synthesis" or "font-synthesis-weight" or "font-synthesis-style")
-                {
-                    var (weightValue, styleValue, synthesisOffset) = SynthesisValues(name, node);
-                    var synthesisOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(synthesisOffset);
-                    if (weightValue == "revert-layer" || styleValue == "revert-layer") budget.UsesRevertLayer = true;
-                    if (weightValue is not null)
-                        output.Add(CssDeclaration.Create(CssProperty.FontSynthesisWeight, "font-synthesis-weight", weightValue, node.Important, synthesisOrder, synthesisOffset));
-                    if (styleValue is not null)
-                        output.Add(CssDeclaration.Create(CssProperty.FontSynthesisStyle, "font-synthesis-style", styleValue, node.Important, synthesisOrder, synthesisOffset));
-                    continue;
-                }
-                if (name is "font-family" or "font-style" or "font-stretch" or "font-weight")
-                {
-                    var (fontValue, fontOffset) = FontMatchingValue(name, node);
-                    if (fontValue == "revert-layer") budget.UsesRevertLayer = true;
-                    output.Add(CssDeclaration.Create(property, name, fontValue, node.Important,
-                        fixedOrder != 0 ? fixedOrder : budget.Declaration(fontOffset), fontOffset));
-                    continue;
-                }
-                // A string list-style-type (also in the list-style shorthand, with an optional inside or outside)
-                // is the marker's whole text, compiled as a leading quote and the decoded string.
-                if (name is "list-style-type" or "list-style" && StringListStyle(node, name, budget) is { } listString)
-                {
-                    var stringOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
-                    output.Add(CssDeclaration.Create(CssProperty.ListStyleType, "list-style-type", "\"" + listString.Text,
-                        node.Important, stringOrder, node.Span.Start));
-                    if (name == "list-style")
-                        output.Add(CssDeclaration.Create(CssProperty.ListStylePosition, "list-style-position", listString.Position,
-                            node.Important, stringOrder, node.Span.Start));
-                    continue;
-                }
-                // aspect-ratio: auto or a positive width / height ratio (optionally prefixed
-                // with auto), kept normalised for the box cascade. The slash is not a box term.
-                if (name == "aspect-ratio")
-                {
-                    var ratioTokens = new List<CssSyntaxToken>();
-                    foreach (var component in node.Values)
-                    {
-                        if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
-                        if (component is not CssTokenComponent part)
-                            throw new FactsPdfException("FPDF1202", "aspect-ratio supports auto, a positive ratio w / h, or auto w / h.", component.Span.Start);
-                        ratioTokens.Add(part.Token);
-                    }
-                    string? ratioValue = null;
-                    if (ratioTokens.Count == 1 && ratioTokens[0].Kind == CssSyntaxTokenKind.Ident)
-                    {
-                        var word = ratioTokens[0].Value.ToLowerInvariant();
-                        if (Wide(word) || word == "auto") ratioValue = word;
-                    }
-                    else
-                    {
-                        var start = 0;
-                        var prefix = "";
-                        if (ratioTokens.Count > 0 && ratioTokens[0].Kind == CssSyntaxTokenKind.Ident
-                            && ratioTokens[0].Value.Equals("auto", StringComparison.OrdinalIgnoreCase))
-                        { start = 1; prefix = "auto "; }
-                        if (ratioTokens.Count - start == 3 && ratioTokens[start].Kind == CssSyntaxTokenKind.Number
-                            && ratioTokens[start + 1] is { Kind: CssSyntaxTokenKind.Delim, Value: "/" }
-                            && ratioTokens[start + 2].Kind == CssSyntaxTokenKind.Number
-                            && double.TryParse(ratioTokens[start].Value, System.Globalization.NumberStyles.Float,
-                                System.Globalization.CultureInfo.InvariantCulture, out var ratioW)
-                            && double.TryParse(ratioTokens[start + 2].Value, System.Globalization.NumberStyles.Float,
-                                System.Globalization.CultureInfo.InvariantCulture, out var ratioH)
-                            && double.IsFinite(ratioW) && double.IsFinite(ratioH) && ratioW > 0 && ratioH > 0)
-                            ratioValue = $"{prefix}{ratioTokens[start].Value} / {ratioTokens[start + 2].Value}";
-                    }
-                    if (ratioValue is null)
-                        throw new FactsPdfException("FPDF1202", "aspect-ratio supports auto, a positive ratio w / h, or auto w / h.", node.Span.Start);
-                    if (ratioValue == "revert-layer") budget.UsesRevertLayer = true;
-                    output.Add(CssDeclaration.Create(property, name, ratioValue, node.Important,
-                        fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
-                    continue;
-                }
-                // text-emphasis-style, text-emphasis-color and their shorthand: inherited marks above each
-                // typographic character (Chrome's fixed 0.5em marks). String values keep only their first scalar.
-                if (name is "text-emphasis-style" or "text-emphasis-color" or "text-emphasis")
-                {
-                    static bool EmphasisWide(string word) => word is "inherit" or "initial" or "unset" or "revert" or "revert-layer";
-                    static string EmphasisFirstRune(string value, int offset)
-                    {
-                        var e = value.EnumerateRunes();
-                        if (!e.MoveNext()) throw new FactsPdfException("FPDF1202", "text-emphasis-style strings must not be empty.", offset);
-                        return e.Current.ToString();
-                    }
-                    static string EmphasisShape(string shape, bool filled) => shape switch
-                    {
-                        "dot" => filled ? "\u2022" : "\u25e6",
-                        "circle" => filled ? "\u25cf" : "\u25cb",
-                        "double-circle" => filled ? "\u25c9" : "\u25ce",
-                        "triangle" => filled ? "\u25b2" : "\u25b3",
-                        "sesame" => filled ? "\ufe45" : "\ufe46",
-                        _ => throw new InvalidOperationException()
-                    };
-                    static bool TryEmphasisColor(CssTokenComponent component, out string colour)
-                    {
-                        colour = "";
-                        var token = component.Token;
-                        if (token.Kind == CssSyntaxTokenKind.Ident)
-                        {
-                            var word = token.Value.ToLowerInvariant();
-                            if (word == "currentcolor") { colour = word; return true; }
-                            try { _ = InlineCss.Color(word, token.Span.Start); colour = word; return true; }
-                            catch (FactsPdfException) { return false; }
-                        }
-                        if (token.Kind == CssSyntaxTokenKind.Hash)
-                        {
-                            var hex = "#" + token.Value.ToLowerInvariant();
-                            try { _ = InlineCss.Color(hex, token.Span.Start); colour = hex; return true; }
-                            catch (FactsPdfException) { return false; }
-                        }
-                        return false;
-                    }
-                    static string ParseEmphasisStyle(CssTokenComponent[] tokens, int declarationOffset)
-                    {
-                        if (tokens.Length == 1 && tokens[0].Token.Kind == CssSyntaxTokenKind.Ident
-                            && tokens[0].Token.Value.ToLowerInvariant() is var wide && EmphasisWide(wide)) return wide;
-                        if (tokens.Length == 1 && tokens[0].Token.Kind == CssSyntaxTokenKind.String)
-                            return EmphasisFirstRune(tokens[0].Token.Value, tokens[0].Token.Span.Start);
-                        var filledFlag = false; var openFlag = false; string? shape = null;
-                        foreach (var component in tokens)
-                        {
-                            if (component.Token.Kind != CssSyntaxTokenKind.Ident)
-                                throw new FactsPdfException("FPDF1202",
-                                    "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.", component.Token.Span.Start);
-                            var word = component.Token.Value.ToLowerInvariant();
-                            if (word == "none")
-                            {
-                                if (tokens.Length != 1) throw new FactsPdfException("FPDF1202", "text-emphasis-style:none must stand alone.", component.Token.Span.Start);
-                                return "none";
-                            }
-                            if (word is "filled" or "open")
-                            {
-                                if (filledFlag || openFlag) throw new FactsPdfException("FPDF1202", "Duplicate text-emphasis-style fill keyword.", component.Token.Span.Start);
-                                if (word == "filled") filledFlag = true; else openFlag = true;
-                                continue;
-                            }
-                            if (word is "dot" or "circle" or "double-circle" or "triangle" or "sesame")
-                            {
-                                if (shape is not null) throw new FactsPdfException("FPDF1202", "Duplicate text-emphasis-style shape.", component.Token.Span.Start);
-                                shape = word; continue;
-                            }
-                            throw new FactsPdfException("FPDF1202",
-                                "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.", component.Token.Span.Start);
-                        }
-                        if (tokens.Length == 0 || shape is null && !filledFlag && !openFlag)
-                            throw new FactsPdfException("FPDF1202", "text-emphasis-style needs a style keyword or string.", declarationOffset);
-                        return EmphasisShape(shape ?? "dot", !openFlag);
-                    }
-                    var emphasisTokens = NonWhitespaceTokens(CanonicalValues(node).Values);
-                    if (emphasisTokens.Length == 0)
-                        throw new FactsPdfException("FPDF1202", "Empty text-emphasis declaration.", node.Span.Start);
-                    var emphasisOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
-                    void EmitEmphasis(CssProperty ep, string ev, int at)
-                    {
-                        if (ev == "revert-layer") budget.UsesRevertLayer = true;
-                        output.Add(CssDeclaration.Create(ep, name, ev, node.Important, emphasisOrder, at));
-                    }
-                    if (name == "text-emphasis-color")
-                    {
-                        if (emphasisTokens.Length == 1 && emphasisTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
-                            && EmphasisWide(emphasisTokens[0].Token.Value.ToLowerInvariant()))
-                            EmitEmphasis(CssProperty.TextEmphasisColor, emphasisTokens[0].Token.Value.ToLowerInvariant(), emphasisTokens[0].Token.Span.Start);
-                        else if (emphasisTokens.Length == 1 && TryEmphasisColor(emphasisTokens[0], out var onlyColour))
-                            EmitEmphasis(CssProperty.TextEmphasisColor, onlyColour, emphasisTokens[0].Token.Span.Start);
-                        else
-                            throw new FactsPdfException("FPDF1202",
-                                "text-emphasis-color takes one colour, currentcolor or a CSS-wide keyword.", node.Span.Start);
-                        continue;
-                    }
-                    if (name == "text-emphasis-style")
-                    {
-                        EmitEmphasis(CssProperty.TextEmphasisStyle, ParseEmphasisStyle(emphasisTokens, node.Span.Start), emphasisTokens[0].Token.Span.Start);
-                        continue;
-                    }
-                    if (emphasisTokens.Length == 1 && emphasisTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
-                        && EmphasisWide(emphasisTokens[0].Token.Value.ToLowerInvariant()))
-                    {
-                        var wide = emphasisTokens[0].Token.Value.ToLowerInvariant();
-                        EmitEmphasis(CssProperty.TextEmphasisStyle, wide, emphasisTokens[0].Token.Span.Start);
-                        EmitEmphasis(CssProperty.TextEmphasisColor, wide, emphasisTokens[0].Token.Span.Start);
-                        continue;
-                    }
-                    string? shorthandColour = null; var emphasisStyleTokens = new List<CssTokenComponent>();
-                    foreach (var component in emphasisTokens)
-                    {
-                        if (shorthandColour is null && TryEmphasisColor(component, out var partColour)) { shorthandColour = partColour; continue; }
-                        emphasisStyleTokens.Add(component);
-                    }
-                    var shorthandStyle = emphasisStyleTokens.Count == 0 ? "none" : ParseEmphasisStyle([.. emphasisStyleTokens], node.Span.Start);
-                    EmitEmphasis(CssProperty.TextEmphasisStyle, shorthandStyle, emphasisTokens[0].Token.Span.Start);
-                    EmitEmphasis(CssProperty.TextEmphasisColor, shorthandColour ?? "currentcolor", emphasisTokens[0].Token.Span.Start);
-                    continue;
-                }
-                // RGB and HSL functions are lowered to their equivalent hex colour
-                // (#rrggbb, or #rrggbbaa when translucent), so the cascade, box paint
-                // and PDF serializers share one colour path.
-                var canonical = CanonicalValues(node);
-                // border-radius is lowered to its four corners before the cascade, each stored as one radius
-                // or as a horizontal and a vertical one, so every longhand competes with its shorthand corner.
-                if (name is "border-radius" or "border-top-left-radius" or "border-top-right-radius"
-                    or "border-bottom-right-radius" or "border-bottom-left-radius")
-                {
-                    var corners = name == "border-radius" ? CornerValues(canonical) : [CornerValue(canonical)];
-                    if (corners[0] == "revert-layer") budget.UsesRevertLayer = true;
-                    for (var i = 0; i < corners.Length; i++)
-                    {
-                        var (cornerProperty, cornerName) = corners.Length == 1 ? (property, name) : CornerProperties[i];
-                        var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
-                        var logical = originalName.StartsWith("border-start", StringComparison.Ordinal) || originalName.StartsWith("border-end", StringComparison.Ordinal);
-                        output.Add(logical
-                            ? CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important, order, FirstComponentOffset(node), CssDeclaration.LeftToRight.Mark)
-                            : CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important, order, FirstComponentOffset(node)));
-                    }
-                    continue;
-                }
-                var terms = Terms(canonical);
-                var valueTokens = NonWhitespaceTokens(canonical.Values);
-                if (terms.Count == 0)
-                    throw new FactsPdfException("FPDF1202", "Empty CSS declaration.", node.Span.Start);
-
-                if (name is "-webkit-text-stroke" or "-webkit-text-stroke-width" or "-webkit-text-stroke-color")
-                {
-                    static string StrokeTerm(CssTokenComponent component)
-                    {
-                        var strokeToken = component.Token;
-                        return strokeToken.Kind switch
-                        {
-                            CssSyntaxTokenKind.Number => strokeToken.Value,
-                            CssSyntaxTokenKind.Dimension => (strokeToken.Value + strokeToken.Unit).ToLowerInvariant(),
-                            CssSyntaxTokenKind.Ident => strokeToken.Value.ToLowerInvariant(),
-                            CssSyntaxTokenKind.Hash => "#" + strokeToken.Value.ToLowerInvariant(),
-                            _ => throw new FactsPdfException("FPDF1202", "-webkit-text-stroke supports a line width and a colour.", strokeToken.Span.Start)
-                        };
-                    }
-                    string? width = null, strokeColor = null;
-                    var strokeOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
-                    if (valueTokens.Length == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
-                        && Wide(valueTokens[0].Token.Value.ToLowerInvariant()))
-                    {
-                        var wide = valueTokens[0].Token.Value.ToLowerInvariant();
-                        if (wide == "revert-layer") budget.UsesRevertLayer = true;
-                        if (name != "-webkit-text-stroke-color")
-                            output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeWidth, name, wide, node.Important, strokeOrder, node.Span.Start));
-                        if (name != "-webkit-text-stroke-width")
-                            output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeColor, name, wide, node.Important, strokeOrder, node.Span.Start));
-                        continue;
-                    }
-                    foreach (var component in valueTokens)
-                    {
-                        var strokeToken = component.Token;
-                        var term = StrokeTerm(component);
-                        if (name != "-webkit-text-stroke-color" && width is null
-                            && strokeToken.Kind == CssSyntaxTokenKind.Ident && term is "thin" or "medium" or "thick")
-                        {
-                            width = term;
-                            continue;
-                        }
-                        if (name != "-webkit-text-stroke-color" && width is null
-                            && strokeToken.Kind is CssSyntaxTokenKind.Dimension or CssSyntaxTokenKind.Number
-                            && CssBoxValues.TryLength(term, out var parsedWidth, out _, 12, allowRem: true, elementFontSize: 12, allowEm: true)
-                            && !parsedWidth.IsPercent && parsedWidth.Value >= 0)
-                        {
-                            width = term; continue;
-                        }
-                        if (name != "-webkit-text-stroke-width" && strokeColor is null)
-                        {
-                            if (term == "currentcolor") { strokeColor = term; continue; }
-                            try { _ = InlineCss.Color(term, strokeToken.Span.Start); strokeColor = term; continue; }
-                            catch (FactsPdfException) { }
-                        }
-                        throw new FactsPdfException("FPDF1202",
-                            "-webkit-text-stroke supports one non-negative line width and/or one colour.", strokeToken.Span.Start);
-                    }
-                    if (width is null && strokeColor is null)
-                        throw new FactsPdfException("FPDF1202", "-webkit-text-stroke needs a line width or a colour.", node.Span.Start);
-                    if (name != "-webkit-text-stroke-color")
-                    {
-                        var strokeWidthValue = width ?? "0";
-                        output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeWidth, name, strokeWidthValue, node.Important, strokeOrder, node.Span.Start));
-                    }
-                    if (name != "-webkit-text-stroke-width")
-                        output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeColor, name, strokeColor ?? "currentcolor", node.Important, strokeOrder, node.Span.Start));
-                    continue;
-                }
-                void Emit(CssProperty target, string value, int offset = -1, string? targetName = null)
-                {
-                    var sourceOffset = offset < 0 ? node.Span.Start : offset;
-                    var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(sourceOffset);
-                    if (value == "revert-layer") budget.UsesRevertLayer = true;
-                    // An inline-start or inline-end side is lowered to left or right, which holds in left-to-right text only.
-                    output.Add(name.Contains("inline", StringComparison.Ordinal) && !name.StartsWith("contain", StringComparison.Ordinal)
-                            && (terms.Count > 1 || name.Contains("inline-start", StringComparison.Ordinal) || name.Contains("inline-end", StringComparison.Ordinal))
-                            || target is CssProperty.Float or CssProperty.Clear && value is "inline-start" or "inline-end"
-                        ? CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset, CssDeclaration.LeftToRight.Mark)
-                        : CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
-                }
-                // The inherited table properties. border-spacing takes one or two non-negative lengths,
-                // kept normalised and resolved per element (em and rem need its font sizes); caption-side
-                // takes top or bottom (Chrome's two values) and empty-cells show or hide.
-                if (name == "direction")
-                {
-                    if (terms.Count != 1 || terms[0] is not ("ltr" or "rtl") && !Wide(terms[0]))
-                        throw new FactsPdfException("FPDF1202", "direction supports ltr and rtl.", node.Span.Start);
-                    Emit(property, terms[0], node.Span.Start);
-                    continue;
-                }
-                if (name is "border-spacing" or "caption-side" or "empty-cells")
-                {
-                    if (valueTokens.Length == 1 && Wide(terms[0]))
-                    {
-                        Emit(property, terms[0], node.Span.Start);
-                        continue;
-                    }
-                    if (name == "border-spacing")
-                    {
-                        if (terms.Count > 2)
-                            throw new FactsPdfException("FPDF1202", "border-spacing takes one or two non-negative lengths.", node.Span.Start);
-                        for (var i = 0; i < terms.Count; i++)
-                        {
-                            if (Wide(terms[i]))
-                                throw new FactsPdfException("FPDF1202", "A CSS-wide keyword must be the only value of border-spacing.", valueTokens[i].Token.Span.Start);
-                            TableSpacing.ValidateTerm(terms[i], valueTokens[i].Token.Span.Start);
-                        }
-                        Emit(property, string.Join(' ', terms), node.Span.Start);
-                        continue;
-                    }
-                    var keyword = terms.Count == 1 ? terms[0] : "";
-                    if (name == "caption-side" ? keyword is not ("top" or "bottom") : keyword is not ("show" or "hide"))
-                        throw new FactsPdfException("FPDF1202", name == "caption-side"
-                            ? "caption-side supports top and bottom (the values Chrome lays out)."
-                            : "empty-cells supports show and hide.", node.Span.Start);
-                    Emit(property, keyword, node.Span.Start);
-                    continue;
-                }
-                // object-position: one to four position terms, kept normalised and parsed when the
-                // winner is computed (em and rem need the element's font size).
-                if (name == "object-position" && !(valueTokens.Length == 1 && Wide(terms[0])))
-                {
-                    var joined = string.Join(' ', terms);
-                    _ = CssObjectValues.Position(joined, node.Span.Start, 16, 16);
-                    Emit(property, joined, node.Span.Start);
-                    continue;
-                }
-                // Logical border component declarations use the existing *physical*
-                // per-side width/style/colour cascade slots. The pair forms accept
-                // one or two values (start/end); individual sides exactly one.
-                // Only horizontal LTR normal-flow print layouts are supported.
-                if (name is "border-inline-width" or "border-inline-style" or "border-inline-color"
-                    or "border-block-width" or "border-block-style" or "border-block-color"
-                    or "border-inline-start-width" or "border-inline-start-style" or "border-inline-start-color"
-                    or "border-inline-end-width" or "border-inline-end-style" or "border-inline-end-color"
-                    or "border-block-start-width" or "border-block-start-style" or "border-block-start-color"
-                    or "border-block-end-width" or "border-block-end-style" or "border-block-end-color")
-                {
-                    var component = name[(name.LastIndexOf('-') + 1)..];
-                    var logicalAxis = name[..^(component.Length + 1)];
-                    string[] physicalSides = logicalAxis switch
-                    {
-                        "border-inline" => ["border-left", "border-right"],
-                        "border-block" => ["border-top", "border-bottom"],
-                        "border-inline-start" => ["border-left"],
-                        "border-inline-end" => ["border-right"],
-                        "border-block-start" => ["border-top"],
-                        "border-block-end" => ["border-bottom"],
-                        _ => throw new InvalidOperationException("Unrecognized logical border component.")
-                    };
-                    if (terms.Count > physicalSides.Length)
-                        throw new FactsPdfException("FPDF1202",
-                            "Logical border component expects one or two values for a pair, one for a side.",
-                            node.Span.Start);
-                    var parts = terms.ToArray();
-                    for (var i = 0; i < parts.Length; i++)
-                    {
-                        var source = valueTokens[i].Token;
-                        if (source.Kind == CssSyntaxTokenKind.Number &&
-                            CssBoxValues.IsExactlyUnitlessZero(parts[i]))
-                            parts[i] = "0";
-                        if (Wide(parts[i]) && parts.Length != 1)
-                            throw new FactsPdfException("FPDF1202",
-                                "A CSS-wide logical border component must be the only value.", source.Span.Start);
-                        if (!Wide(parts[i]))
-                            ValidateComponent(physicalSides[i] + "-" + component, parts[i], source.Span.Start);
-                    }
-                    for (var i = 0; i < physicalSides.Length; i++)
-                    {
-                        var sourceIndex = Math.Min(i, parts.Length - 1);
-                        var sourceOffset = valueTokens[sourceIndex].Token.Span.Start;
-                        var physical = physicalSides[i] + "-" + component;
-                        Emit(Property(physical, sourceOffset), parts[sourceIndex], sourceOffset, physical);
-                    }
-                    continue;
-                }
-                // Eight LTR logical *longhands* name the same physical sides as
-                // the existing two-sided logical shorthands. Lowering before
-                // cascade preserves physical/logical declaration ordering and
-                // !important, including individual inherit/initial/unset sides.
-                // No RTL or vertical writing is accepted by this renderer.
-                if (name is "margin-inline-start" or "margin-inline-end"
-                    or "margin-block-start" or "margin-block-end"
-                    or "padding-inline-start" or "padding-inline-end"
-                    or "padding-block-start" or "padding-block-end")
-                {
-                    if (terms.Count != 1)
-                        throw new FactsPdfException("FPDF1202",
-                            "Logical side longhands require exactly one value.", node.Span.Start);
-                    var physical = name switch
-                    {
-                        "margin-inline-start" => "margin-left",
-                        "margin-inline-end" => "margin-right",
-                        "margin-block-start" => "margin-top",
-                        "margin-block-end" => "margin-bottom",
-                        "padding-inline-start" => "padding-left",
-                        "padding-inline-end" => "padding-right",
-                        "padding-block-start" => "padding-top",
-                        _ => "padding-bottom"
-                    };
-                    var sourceToken = valueTokens[0].Token;
-                    var value = terms[0];
-                    if (sourceToken.Kind == CssSyntaxTokenKind.Number)
-                    {
-                        if (!CssBoxValues.IsExactlyUnitlessZero(value))
-                            throw new FactsPdfException("FPDF1202",
-                                "Logical box lengths require a supported unit or exact numeric zero.",
-                                sourceToken.Span.Start);
-                        value = "0";
-                    }
-                    if (!Wide(value)) ValidateComponent(physical, value, sourceToken.Span.Start);
-                    Emit(Property(physical, sourceToken.Span.Start), value,
-                        sourceToken.Span.Start, physical);
-                    continue;
-                }
-                if (name == "margin")
-                {
-                    if (terms.Count > 4)
-                        throw new FactsPdfException("FPDF1202", "Margin shorthand takes one to four values.", node.Span.Start);
-                    var parts = terms.ToArray();
-                    for (var i = 0; i < parts.Length; i++)
-                    {
-                        // Normalize numeric zero with its original source location.
-                        if (valueTokens[i].Token.Kind == CssSyntaxTokenKind.Number
-                            && CssBoxValues.IsExactlyUnitlessZero(parts[i]))
-                            parts[i] = "0";
-                    }
-                    if (parts.Length == 1 && Wide(parts[0]))
-                    {
-                        Emit(CssProperty.MarginTop, parts[0], valueTokens[0].Token.Span.Start, "margin-top");
-                        Emit(CssProperty.MarginRight, parts[0], valueTokens[0].Token.Span.Start, "margin-right");
-                        Emit(CssProperty.MarginBottom, parts[0], valueTokens[0].Token.Span.Start, "margin-bottom");
-                        Emit(CssProperty.MarginLeft, parts[0], valueTokens[0].Token.Span.Start, "margin-left");
-                        continue;
-                    }
-                    var sides = ExpandFour(parts);
-                    for (var side = 0; side < 4; side++)
-                    {
-                        var source = parts.Length switch
-                        {
-                            1 => 0, 2 => side % 2,
-                            3 => side == 3 ? 1 : side, _ => side
-                        };
-                        var offset = valueTokens[source].Token.Span.Start;
-                        if (Wide(sides[side]))
-                            throw new FactsPdfException("FPDF1202",
-                                "A CSS-wide margin keyword must be the only value.", offset);
-                        if (side % 2 == 0)
-                            ValidateComponent("margin-top", sides[side], offset);
-                        else if (sides[side] != "auto")
-                            _ = CssBoxValues.Length(sides[side], offset, allowRem: true, allowEm: true, allowNegative: true);
-                    }
-                    Emit(CssProperty.MarginTop, sides[0], valueTokens[0].Token.Span.Start, "margin-top");
-                    var rightSource = parts.Length == 1 ? 0 : 1;
-                    Emit(CssProperty.MarginRight, sides[1], valueTokens[rightSource].Token.Span.Start, "margin-right");
-                    var bottomSource = parts.Length switch { 1 => 0, 2 => 0, _ => 2 };
-                    Emit(CssProperty.MarginBottom, sides[2], valueTokens[bottomSource].Token.Span.Start, "margin-bottom");
-                    var leftSource = parts.Length == 4 ? 3 : rightSource;
-                    Emit(CssProperty.MarginLeft, sides[3], valueTokens[leftSource].Token.Span.Start, "margin-left");
-                    continue;
-                }
-
-                // Logical spacing is intentionally limited to horizontal LTR
-                // documents in normal flow. Expand into physical longhands here
-                // so the *same* per-side cascade, box geometry, page fragmentation
-                // and explicit failure behavior are used by the renderer.
-                if (name is "margin-inline" or "margin-block" or "padding-inline" or "padding-block")
-                {
-                    if (terms.Count > 2)
-                        throw new FactsPdfException("FPDF1202",
-                            "Logical spacing shorthand takes one or two values.", node.Span.Start);
-                    string[] longhands = name switch
-                    {
-                        "margin-inline" => ["margin-left", "margin-right"],
-                        "margin-block" => ["margin-top", "margin-bottom"],
-                        "padding-inline" => ["padding-left", "padding-right"],
-                        _ => ["padding-top", "padding-bottom"]
-                    };
-                    var parts = terms.ToArray();
-                    for (var i = 0; i < parts.Length; i++)
-                    {
-                        // Like the existing physical margin shorthand, retain
-                        // the source offset but normalize exactly zero-valued
-                        // unitless Number tokens before checking the physical side.
-                        if (valueTokens[i].Token.Kind == CssSyntaxTokenKind.Number
-                            && CssBoxValues.IsExactlyUnitlessZero(parts[i]))
-                            parts[i] = "0";
-                    }
-                    var first = parts[0];
-                    var second = parts.Length == 1 ? first : parts[1];
-                    var firstOffset = valueTokens[0].Token.Span.Start;
-                    var secondOffset = valueTokens[terms.Count - 1].Token.Span.Start;
-                    if (terms.Count == 1 && Wide(first))
-                    {
-                        Emit(Property(longhands[0], firstOffset), first, firstOffset, longhands[0]);
-                        Emit(Property(longhands[1], firstOffset), first, firstOffset, longhands[1]);
-                        continue;
-                    }
-                    if (Wide(first) || Wide(second))
-                        throw new FactsPdfException("FPDF1202",
-                            "A CSS-wide logical spacing keyword must be the only value.",
-                            Wide(first) ? firstOffset : secondOffset);
-                    ValidateComponent(longhands[0], first, firstOffset);
-                    ValidateComponent(longhands[1], second, secondOffset);
-                    Emit(Property(longhands[0], firstOffset), first, firstOffset, longhands[0]);
-                    Emit(Property(longhands[1], secondOffset), second, secondOffset, longhands[1]);
-                    continue;
-                }
-                if (name is "padding" or "border-width" or "border-style" or "border-color")
-                {
-                    if (terms.Count > 4) throw new FactsPdfException("FPDF1202", "Box shorthand takes one to four values.", node.Span.Start);
-                    if (!(terms.Count == 1 && Wide(terms[0])))
-                        for (var i = 0; i < terms.Count; i++)
-                            ValidateComponent(name, terms[i], valueTokens[i].Token.Span.Start);
-                    var properties = name switch
-                    {
-                        "padding" => PaddingSides,
-                        "border-width" => BorderWidthSides,
-                        "border-style" => BorderStyleSides,
-                        _ => BorderColorSides
-                    };
-                    for (var i = 0; i < 4; i++)
-                    {
-                        // Expand in TRBL order but charge a generated longhand
-                        // against the CSS token from which that side originated.
-                        var sourceIndex = SideSource(terms.Count, i);
-                        Emit(properties[i], terms[sourceIndex], valueTokens[sourceIndex].Token.Span.Start);
-                    }
-                    continue;
-                }
-                // Expand the outline shorthand into three separately cascading
-                // components. Omitted terms reset to initial values, not the
-                // previously winning outline longhand.
-                if (name == "outline")
-                {
-                    if (terms.Count > 3)
-                        throw new FactsPdfException("FPDF1202",
-                            "Outline accepts up to three width/style/colour terms.", node.Span.Start);
-                    var at = valueTokens[0].Token.Span.Start;
-                    if (terms.Count == 1 && Wide(terms[0]))
-                    {
-                        Emit(CssProperty.OutlineWidth, terms[0], at, "outline-width");
-                        Emit(CssProperty.OutlineStyle, terms[0], at, "outline-style");
-                        Emit(CssProperty.OutlineColor, terms[0], at, "outline-color");
-                        continue;
-                    }
-                    var width = "medium"; var style = "none"; var color = "currentcolor";
-                    var widthAt = at; var styleAt = at; var colorAt = at;
-                    var seenWidth = false; var seenStyle = false; var seenColor = false;
-                    for (var i = 0; i < terms.Count; i++)
-                    {
-                        var word = terms[i];
-                        var tokenAt = valueTokens[i].Token.Span.Start;
-                        if (Wide(word))
-                            throw new FactsPdfException("FPDF1202",
-                                "CSS-wide outline value must stand alone.", tokenAt);
-                        if (CssPaintValues.TryBorderWidth(word, out _))
-                        {
-                            if (seenWidth) throw new FactsPdfException("FPDF1202", "Duplicate outline width.", tokenAt);
-                            _ = CssPaintValues.OutlineWidth(word, tokenAt);
-                            width = word; widthAt = tokenAt; seenWidth = true;
-                        }
-                        else if (CssPaintValues.IsOutlineStyle(word))
-                        {
-                            if (seenStyle) throw new FactsPdfException("FPDF1202", "Duplicate outline style.", tokenAt);
-                            style = word; styleAt = tokenAt; seenStyle = true;
-                        }
-                        else if (word == "auto" || CssPaintValues.IsEdgeStyle(word))
-                            _ = CssPaintValues.OutlineStyle(word, tokenAt);
-                        else
-                        {
-                            if (seenColor) throw new FactsPdfException("FPDF1202", "Duplicate outline colour.", tokenAt);
-                            _ = CssPaintValues.BorderColor(word, tokenAt);
-                            color = word; colorAt = tokenAt; seenColor = true;
-                        }
-                    }
-                    Emit(CssProperty.OutlineWidth, width, widthAt, "outline-width");
-                    Emit(CssProperty.OutlineStyle, style, styleAt, "outline-style");
-                    Emit(CssProperty.OutlineColor, color, colorAt, "outline-color");
-                    continue;
-                }
-                // Only horizontal LTR logical borders are mapped to physical PDF edges.
-                // This is a shorthand family, not directional writing-mode support.
-                // Lower each affected edge to the three existing independent
-                // width/style/colour cascade slots before PDF layout and paint.
-                if (name is "border" or "border-top" or "border-right" or "border-bottom" or "border-left"
-                    or "border-inline" or "border-block" or "border-inline-start" or "border-inline-end"
-                    or "border-block-start" or "border-block-end")
-                {
-                    if (terms.Count > 3) throw new FactsPdfException("FPDF1202", "Border shorthand takes up to three terms.", node.Span.Start);
-                    var words = terms;
-                    string width = "medium", style = "none", color = "currentcolor";
-                    var initialOffset = valueTokens[0].Token.Span.Start;
-                    var widthOffset = initialOffset;
-                    var styleOffset = initialOffset;
-                    var colorOffset = initialOffset;
-                    if (words.Count == 1 && Wide(words[0]))
-                        width = style = color = words[0];
-                    else
-                    {
-                        bool hasWidth = false, hasStyle = false, hasColor = false;
-                        for (var i = 0; i < words.Count; i++)
-                        {
-                            var word = words[i];
-                            var offset = valueTokens[i].Token.Span.Start;
-                            if (Wide(word)) throw new FactsPdfException("FPDF1202", "CSS-wide keyword must be the only shorthand value.", offset);
-                            if (CssPaintValues.TryBorderWidth(word, out _, allowRelative: true))
-                            {
-                                if (hasWidth) throw new FactsPdfException("FPDF1202", "Duplicate border width.", offset);
-                                width = word; hasWidth = true; widthOffset = offset;
-                            }
-                            else if (CssPaintValues.IsEdgeStyle(word))
-                            {
-                                if (hasStyle) throw new FactsPdfException("FPDF1202", "Duplicate border style.", offset);
-                                style = word; hasStyle = true; styleOffset = offset;
-                            }
-                            else
-                            {
-                                _ = CssPaintValues.EdgeColor(word, offset);
-                                if (hasColor) throw new FactsPdfException("FPDF1202", "Duplicate border color.", offset);
-                                color = word; hasColor = true; colorOffset = offset;
-                            }
-                        }
-                    }
-                    var edges = name switch
-                    {
-                        "border-left" or "border-inline-start" => LeftEdge,
-                        "border-right" or "border-inline-end" => RightEdge,
-                        "border-top" or "border-block-start" => TopEdge,
-                        "border-bottom" or "border-block-end" => BottomEdge,
-                        "border-inline" => InlineEdges,
-                        "border-block" => BlockEdges,
-                        _ => AllEdges
-                    };
-                    foreach (var edge in edges)
-                    {
-                        Emit((CssProperty)((int)CssProperty.BorderTopWidth + edge), width, widthOffset);
-                        Emit((CssProperty)((int)CssProperty.BorderTopStyle + edge), style, styleOffset);
-                        Emit((CssProperty)((int)CssProperty.BorderTopColor + edge), color, colorOffset);
-                    }
-                    continue;
-                }
-                // A bounded text-decoration-line set can paint any nonempty subset
-                // of underline/overline/line-through, or standalone none. Parse and
-                // validate even unmatched selectors before entering the cascade.
-                if (name == "text-decoration-line")
-                {
-                    if (terms.Count > 4 || valueTokens.Length != terms.Count ||
-                        valueTokens.Any(t => t.Token.Kind != CssSyntaxTokenKind.Ident))
-                        throw new FactsPdfException("FPDF1202",
-                            "text-decoration-line accepts up to four distinct line keywords.", node.Span.Start);
-                    var at = valueTokens[0].Token.Span.Start;
-                    var lines = string.Join(" ", terms);
-                    if (!(terms.Count == 1 && Wide(terms[0])))
-                        _ = InlineCss.ParseDecorationLines(lines, at);
-                    Emit(CssProperty.TextDecoration, lines, at, "text-decoration-line");
-                    continue;
-                }
-                // Bounded text-decoration shorthand: a nonempty line set and
-                // optional colour, bounded thickness and solid/dashed/dotted stroke. Lower all
-                // four longhands through the normal CSS winner/cascade pipeline,
-                // so a later !important longhand can override one component and a
-                // new shorthand resets omitted components rather than ignoring them.
-                if (name == "text-decoration")
-                {
-                    if (terms.Count > 7)
-                        throw new FactsPdfException("FPDF1202",
-                            "Text decoration accepts up to four lines, one stroke, thickness and colour.", node.Span.Start);
-                    if (terms.Count == 1 && Wide(terms[0]))
-                    {
-                        var wideOffset = valueTokens[0].Token.Span.Start;
-                        Emit(CssProperty.TextDecoration, terms[0], wideOffset, "text-decoration-line");
-                        Emit(CssProperty.TextDecorationStyle, terms[0], wideOffset, "text-decoration-style");
-                        Emit(CssProperty.TextDecorationColor, terms[0], wideOffset, "text-decoration-color");
-                        Emit(CssProperty.TextDecorationThickness, terms[0], wideOffset, "text-decoration-thickness");
-                        continue;
-                    }
-                    var lines = new List<string>(4);
-                    var stroke = "solid";
-                    var ink = "currentcolor";
-                    var thickness = "auto";
-                    var strokeSeen = false;
-                    var inkSeen = false;
-                    var thicknessSeen = false;
-                    var lineOffset = node.Span.Start;
-                    var strokeOffset = node.Span.Start;
-                    var inkOffset = node.Span.Start;
-                    var thicknessOffset = node.Span.Start;
-                    for (var i = 0; i < terms.Count; i++)
-                    {
-                        var word = terms[i];
-                        var at = valueTokens[i].Token.Span.Start;
-                        if (Wide(word))
-                            throw new FactsPdfException("FPDF1202",
-                                "CSS-wide decoration values must stand alone.", at);
-                        if (word is "none" or "underline" or "line-through" or "overline")
-                        {
-                            if (lines.Contains(word))
-                                throw new FactsPdfException("FPDF1202",
-                                    "Duplicate text decoration line.", at);
-                            if (lines.Count == 0) lineOffset = at;
-                            lines.Add(word);
-                        }
-                        else if (word is "solid" or "dashed" or "dotted")
-                        {
-                            if (strokeSeen)
-                                throw new FactsPdfException("FPDF1202", "Duplicate decoration stroke.", at);
-                            stroke = word; strokeSeen = true; strokeOffset = at;
-                        }
-                        else if (word == "auto" || valueTokens[i].Token.Kind is CssSyntaxTokenKind.Dimension
-                            or CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Percentage)
-                        {
-                            if (thicknessSeen)
-                                throw new FactsPdfException("FPDF1202", "Duplicate decoration thickness.", at);
-                            ValidateComponent("text-decoration-thickness", word, at);
-                            thickness = word; thicknessSeen = true; thicknessOffset = at;
-                        }
-                        else
-                        {
-                            if (inkSeen)
-                                throw new FactsPdfException("FPDF1202", "Duplicate decoration colour.", at);
-                            if (word != "currentcolor") _ = InlineCss.Color(word, at);
-                            ink = word; inkSeen = true; inkOffset = at;
-                        }
-                    }
-                    if (lines.Count == 0 || lines.Contains("none") && terms.Count > 1)
-                        throw new FactsPdfException("FPDF1202",
-                            "Text decoration shorthand requires visible lines or standalone none.", node.Span.Start);
-                    var orderedLines = lines.Contains("none") ? "none" : string.Join(" ",
-                        DecorationLineOrder.Where(lines.Contains));
-                    _ = InlineCss.ParseDecorationLines(orderedLines, lineOffset);
-                    Emit(CssProperty.TextDecoration, orderedLines, lineOffset, "text-decoration-line");
-                    Emit(CssProperty.TextDecorationStyle, stroke, strokeOffset, "text-decoration-style");
-                    Emit(CssProperty.TextDecorationColor, ink, inkOffset, "text-decoration-color");
-                    Emit(CssProperty.TextDecorationThickness, thickness, thicknessOffset, "text-decoration-thickness");
-                    continue;
-                }
-                // white-space is the shorthand of white-space-collapse and text-wrap-mode (CSS Text 4);
-                // text-wrap is the one of text-wrap-mode and text-wrap-style (balance, pretty and stable
-                // are layout algorithms this renderer does not run, so only wrap and nowrap pass).
-                if (name is "white-space" or "text-wrap" && terms.Count == 1)
-                {
-                    var keyword = terms[0];
-                    var at = valueTokens[0].Token.Span.Start;
-                    string collapse, wrap;
-                    if (Wide(keyword)) (collapse, wrap) = (keyword, keyword);
-                    else if (name == "text-wrap")
-                    {
-                        if (keyword is not ("wrap" or "nowrap"))
-                            throw new FactsPdfException("FPDF1202", "text-wrap supports wrap and nowrap.", at);
-                        (collapse, wrap) = ("", keyword);
-                    }
-                    else
-                        (collapse, wrap) = keyword switch
-                        {
-                            "normal" => ("collapse", "wrap"), "nowrap" => ("collapse", "nowrap"), "pre" => ("preserve", "nowrap"),
-                            "pre-wrap" => ("preserve", "wrap"), "pre-line" => ("preserve-breaks", "wrap"),
-                            "break-spaces" => ("break-spaces", "wrap"),
-                            _ => throw new FactsPdfException("FPDF1202",
-                                "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.", at)
-                        };
-                    if (collapse.Length > 0) Emit(CssProperty.WhiteSpaceCollapse, collapse, at, "white-space-collapse");
-                    Emit(CssProperty.TextWrapMode, wrap, at, "text-wrap-mode");
-                    continue;
-                }
-                // Multi-column properties (CssMultiColumnValues): columns and column-rule lower to their longhands.
-                if (CssMultiColumnValues.IsColumnName(name))
-                {
-                    foreach (var (target, longhand, columnValue) in CssMultiColumnValues.Compile(name, terms, node.Span.Start))
-                        Emit(target, columnValue, node.Span.Start, longhand);
-                    continue;
-                }
-                if (name is "flex" or "flex-flow" or "gap")
-                {
-                    foreach (var longhand in CompileFlexShorthand(name, terms, valueTokens))
-                        Emit(longhand.Target, longhand.Value, longhand.Offset, longhand.Name);
-                    continue;
-                }
-                if (name is "place-content" or "place-items" or "place-self")
-                {
-                    foreach (var longhand in CompilePlaceShorthand(name, terms, valueTokens))
-                        Emit(longhand.Target, longhand.Value, longhand.Offset, longhand.Name);
-                    continue;
-                }
-                // Two-keyword alignment values (first baseline, last baseline, safe center, unsafe end)
-                // are kept as one space-joined value and parsed by CssFlexValues.
-                if (name is "align-items" or "align-self" or "justify-content" or "align-content" && terms.Count == 2
-                    && valueTokens.Length == 2 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
-                    && valueTokens[1].Token.Kind == CssSyntaxTokenKind.Ident)
-                {
-                    var joined = terms[0] + " " + terms[1];
-                    var at = valueTokens[0].Token.Span.Start;
-                    CssFlexValues.Validate(name, joined, at);
-                    Emit(property, joined, at);
-                    continue;
-                }
-                // List shorthands reset BOTH inherited marker type and position.
-                // Support only marker type (a keyword or a string) plus optional inside/outside; never
-                // silently accept a URL or list-style image.
-                if (name == "list-style")
-                {
-                    if (terms.Count is < 1 or > 2 || valueTokens.Length != terms.Count ||
-                        valueTokens.Any(t => t.Token.Kind != CssSyntaxTokenKind.Ident))
-                        throw new FactsPdfException("FPDF1202",
-                            "list-style accepts one marker type and optional inside/outside; list-style-image is not supported.", node.Span.Start);
-                    if (terms.Count == 1 && Wide(terms[0]))
-                    {
-                        Emit(CssProperty.ListStyleType, terms[0], valueTokens[0].Token.Span.Start, "list-style-type");
-                        Emit(CssProperty.ListStylePosition, terms[0], valueTokens[0].Token.Span.Start, "list-style-position");
-                        continue;
-                    }
-                    var kind = "disc";
-                    var position = "outside";
-                    var kindSeen = false;
-                    var positionSeen = false;
-                    for (var i = 0; i < terms.Count; i++)
-                    {
-                        var word = terms[i];
-                        var at = valueTokens[i].Token.Span.Start;
-                        if (Wide(word))
-                            throw new FactsPdfException("FPDF1202",
-                                "CSS-wide list-style keywords must stand alone.", at);
-                        if (word is "inside" or "outside")
-                        {
-                            if (positionSeen) throw new FactsPdfException("FPDF1202", "Duplicate list marker position.", at);
-                            position = word; positionSeen = true;
-                        }
-                        else
-                        {
-                            if (kindSeen) throw new FactsPdfException("FPDF1202", "Duplicate list marker type.", at);
-                            _ = ListMarkerTypes.Parse(word, at);
-                            kind = word; kindSeen = true;
-                        }
-                    }
-                    Emit(CssProperty.ListStyleType, kind, node.Span.Start, "list-style-type");
-                    Emit(CssProperty.ListStylePosition, position, node.Span.Start, "list-style-position");
-                    continue;
-                }
-                // position (CSS Positioned Layout 3): sticky pins a box to a scrolling page and fails here.
-                if (name == "position")
-                {
-                    var keyword = terms.Count == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident ? terms[0] : null;
-                    if (keyword is "sticky")
-                        throw new FactsPdfException("FPDF1202",
-                            "position:sticky is not supported; position supports static, relative, absolute and fixed.", valueTokens[0].Token.Span.Start);
-                    if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative" or "absolute" or "fixed"))
-                        throw new FactsPdfException("FPDF1202", "position supports static, relative, absolute and fixed.", valueTokens[0].Token.Span.Start);
-                    Emit(CssProperty.Position, keyword, valueTokens[0].Token.Span.Start);
-                    continue;
-                }
-                // z-index: auto or a CSS <integer> (3.0, 3e0 and 3px are not integers).
-                if (name == "z-index")
-                {
-                    var zToken = valueTokens[0].Token;
-                    if (terms.Count != 1 || !(zToken.Kind == CssSyntaxTokenKind.Ident && (Wide(terms[0]) || terms[0] == "auto")
-                            || zToken is { Kind: CssSyntaxTokenKind.Number, IsInteger: true }))
-                        throw new FactsPdfException("FPDF1202", "z-index takes auto or an integer.", node.Span.Start);
-                    if (zToken.Kind == CssSyntaxTokenKind.Number) _ = CssDeclarations.ZIndex(terms[0], zToken.Span.Start);
-                    Emit(CssProperty.ZIndex, terms[0], zToken.Span.Start);
-                    continue;
-                }
-                // The box offsets and their shorthands: auto, a length or a percentage per side. inset
-                // takes one to four sides like margin; inset-block and inset-inline one or two (start, end).
-                if (name is "top" or "right" or "bottom" or "left" or "inset" or "inset-block" or "inset-inline"
-                    or "inset-block-start" or "inset-block-end" or "inset-inline-start" or "inset-inline-end")
-                {
-                    var maximum = name == "inset" ? 4 : name is "inset-block" or "inset-inline" ? 2 : 1;
-                    if (terms.Count > maximum)
-                        throw new FactsPdfException("FPDF1202", name + " takes at most " + maximum + (maximum == 1 ? " offset." : " offsets."), node.Span.Start);
-                    for (var i = 0; i < terms.Count; i++)
-                    {
-                        if (Wide(terms[i]))
-                        {
-                            if (terms.Count > 1)
-                                throw new FactsPdfException("FPDF1202", "A CSS-wide keyword must be the whole offset value.", valueTokens[i].Token.Span.Start);
-                            continue;
-                        }
-                        if (valueTokens[i].Token.Kind == CssSyntaxTokenKind.Ident && terms[i] != "auto")
-                            throw new FactsPdfException("FPDF1202", "Box offsets (top, right, bottom, left, inset) take auto, a length or a percentage.", valueTokens[i].Token.Span.Start);
-                        _ = CssDeclarations.Offset(terms[i], valueTokens[i].Token.Span.Start, 16, 16);
-                    }
-                    int At(int index) => valueTokens[Math.Min(index, terms.Count - 1)].Token.Span.Start;
-                    string Side(int index) => terms[Math.Min(index, terms.Count - 1)];
-                    switch (name)
-                    {
-                        case "inset":
-                        {
-                            // top, right (= top), bottom (= top), left (= right), as for margin.
-                            var right = terms.Count > 1 ? 1 : 0;
-                            var bottom = terms.Count > 2 ? 2 : 0;
-                            var left = terms.Count > 3 ? 3 : right;
-                            Emit(CssProperty.InsetTop, Side(0), At(0), "top");
-                            Emit(CssProperty.InsetRight, Side(right), At(right), "right");
-                            Emit(CssProperty.InsetBottom, Side(bottom), At(bottom), "bottom");
-                            Emit(CssProperty.InsetLeft, Side(left), At(left), "left");
-                            break;
-                        }
-                        case "inset-block":
-                            Emit(CssProperty.InsetTop, Side(0), At(0), "top");
-                            Emit(CssProperty.InsetBottom, Side(1), At(1), "bottom");
-                            break;
-                        case "inset-inline":
-                            Emit(CssProperty.InsetLeft, Side(0), At(0), "left");
-                            Emit(CssProperty.InsetRight, Side(1), At(1), "right");
-                            break;
-                        default:
-                            var physical = name switch
-                            {
-                                "top" or "inset-block-start" => "top", "bottom" or "inset-block-end" => "bottom",
-                                "left" or "inset-inline-start" => "left", _ => "right"
-                            };
-                            Emit(Property(physical, node.Span.Start), terms[0], At(0), physical);
-                            break;
-                    }
-                    continue;
-                }
-                // overflow is the shorthand of overflow-x and overflow-y: one value for both, or x then y.
-                if (name == "overflow" && terms.Count is 1 or 2)
-                {
-                    foreach (var keyword in terms)
-                        if (!(Wide(keyword) || keyword is "visible" or "hidden" or "clip" or "scroll" or "auto") || terms.Count == 2 && Wide(keyword))
-                            throw new FactsPdfException("FPDF1202", "overflow supports visible, hidden, clip, scroll and auto.", node.Span.Start);
-                    Emit(CssProperty.OverflowX, terms[0], valueTokens[0].Token.Span.Start, "overflow-x");
-                    Emit(CssProperty.OverflowY, terms[^1], valueTokens[^1].Token.Span.Start, "overflow-y");
-                    continue;
-                }
-                // overflow-clip-margin takes a visual box keyword and a length, in either order.
-                if (name == "overflow-clip-margin" && terms.Count is 1 or 2)
-                {
-                    var joined = terms.Count == 1 ? terms[0] : terms[0] + " " + terms[1];
-                    if (!(terms.Count == 1 && Wide(terms[0])))
-                        _ = CssBoxValues.ClipMargin(joined, node.Span.Start);
-                    Emit(CssProperty.OverflowClipMargin, joined, valueTokens[0].Token.Span.Start, "overflow-clip-margin");
-                    continue;
-                }
-                if (terms.Count != 1)
-                    throw new FactsPdfException("FPDF1202", "Expected one supported CSS value.", node.Span.Start);
-                var token = terms[0];
-                var tokenOffset = valueTokens[0].Token.Span.Start;
-                if (legacyPageBreak && token == "always") token = "page";
-                if (valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident) token = BreakValue(name, token);
-                // The background shorthand's "none" resets the image layer and leaves
-                // the initial colour, transparent: exactly the existing no-fill paint.
-                // background-color has no "none" value and still rejects it.
-                if (name == "background" && token == "none" &&
-                    valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident) token = "transparent";
-                if (property == CssProperty.Display)
-                {
-                    // What a prefixer writes before the standard value: -webkit-flex and -webkit-inline-flex are
-                    // Chrome's names for flex and inline-flex, and -webkit-box (the 2009 box model) only counts
-                    // when no later display declaration of the block replaces it. The -ms- and -moz- values are
-                    // unknown to Chrome and fail or are dropped as any invalid value is.
-                    if (token is "-webkit-box" or "-webkit-inline-box" && LaterDisplay(nodes, n)) continue;
-                    if (token == "-webkit-flex") token = "flex";
-                    else if (token == "-webkit-inline-flex") token = "inline-flex";
-                    // The report renderer supports suppression, not CSS display
-                    // formatting contexts. CSS-wide initial/unset compute to
-                    // inline and are deliberately rejected rather than faked.
-                    // A table-part keyword passes only where every host the declarations
-                    // can reach is the table part whose rendering it names; the cascade
-                    // then drops it (CssStylesheets.TablePartDisplayError).
-                    var displayError = valueTokens[0].Token.Kind != CssSyntaxTokenKind.Ident
-                        ? "Report display supports only block, flex, grid and none."
-                        : token is "none" or "block" or "flex" or "grid" or "revert" or "revert-layer" ? null
-                        : token is "inline-block" or "inline-flex" or "inline-grid"
-                            ? CssStylesheets.InlineLevelDisplayError(token, hostSelectors, hostElement)
-                        : CssStylesheets.TablePartDisplayError(token, hostSelectors, hostElement);
-                    if (displayError is not null)
-                        throw new FactsPdfException("FPDF1202", displayError, tokenOffset);
-                    Emit(property, token, tokenOffset);
-                    continue;
-                }
-                if ((property is CssProperty.ListStyleType or CssProperty.ListStylePosition) && valueTokens[0].Token.Kind != CssSyntaxTokenKind.Ident)
-                    throw new FactsPdfException("FPDF1202", "list-style-type requires a supported identifier.", tokenOffset);
-                // orphans/widows take a CSS <integer>: 3.0, 3e0 and 3px are numbers or dimensions.
-                if (property is CssProperty.Orphans or CssProperty.Widows && !Wide(token)
-                    && valueTokens[0].Token is not { Kind: CssSyntaxTokenKind.Number, IsInteger: true })
-                    throw new FactsPdfException("FPDF1202", "orphans and widows require a positive integer.", tokenOffset);
-                if (!Wide(token)) ValidateComponent(name, token, tokenOffset);
-                Emit(property, token, tokenOffset);
-                // The background shorthand resets the clip, the image and its placement to their initial values.
-                if (name == "background")
-                    foreach (var (reset, longhand) in CssBackgrounds.Resets)
-                        output.Add(CssDeclaration.Create(reset, longhand, token == "revert-layer" || token == "revert" || token == "inherit" ? token : "initial",
-                            node.Important, output[^1].Order, tokenOffset));
+                Compile(nodes, n, ref node, budget, hostSelectors, hostElement, fixedOrder, output);
             }
             catch (FactsPdfException error) when (warnings is not null && error.Code is "FPDF1201" or "FPDF1202"
                 && CssChromeSupport.Unread(node.Name, node.Values))
@@ -1418,6 +114,1320 @@ internal static class CssSyntaxAdapter
         output.Clear(); // drop the references before the list waits in its slot
         if (output.Capacity <= MaxPooledDeclarations) pooledDeclarations = output;
         return compiled;
+    }
+
+    // One declaration, apart from the loop on purpose: for a long stylesheet the runtime optimizes a method that is
+    // still looping while the conversion waits, which took seconds with these branches inside the loop. current is the
+    // declaration at index n, and what env() makes of it.
+    private static void Compile(IReadOnlyList<CssDeclarationNode> nodes, int n, ref CssDeclarationNode current, CssBudget budget,
+        CssSelector[]? hostSelectors, string? hostElement, int fixedOrder, List<CssDeclaration> output)
+    {
+        var node = current;
+        // A custom property (--name, case-sensitive) holds any value; only its var() syntax and
+        // CSS-wide keyword are checked here. The cascade resolves it for each element.
+        if (CssVariables.IsCustomPropertyName(node.Name))
+        {
+            CssVariables.ValidateReferences(node.Values);
+            var keyword = CssVariables.Keyword(node.Values);
+            var values = node.Values as CssSyntaxComponent[] ?? [.. node.Values];
+            budget.UsesVariables = true;
+            output.Add(CssDeclaration.Create(CssProperty.Custom, node.Name, CssVariables.Text(values), node.Important,
+                budget.Declaration(node.Span.Start), node.Span.Start, new CssCustomValue(values, keyword)));
+            budget.CustomProperty(node.Name, node.Span.Start);
+            return;
+        }
+        var originalName = node.Name.ToLowerInvariant();
+        // Legacy print stylesheets use page-break-before/after:always.
+        // Normalize only these known aliases into the existing cascade
+        // slots; page/auto retain the same actual layout semantics.
+        var legacyPageBreak = originalName is "page-break-before" or "page-break-after";
+        var name = CanonicalName(originalName);
+        // The -webkit-box-* properties place the children of a display:-webkit-box box only, which is
+        // never laid out here (that display value fails unless a later one replaces it).
+        if (name is "-webkit-box-align" or "-webkit-box-direction" or "-webkit-box-flex" or "-webkit-box-flex-group"
+            or "-webkit-box-lines" or "-webkit-box-ordinal-group" or "-webkit-box-orient" or "-webkit-box-pack")
+            return;
+        // all: a CSS-wide keyword for every property FactsPDF models, at the position of the
+        // declaration in the cascade (everything else is at its initial value already, and
+        // direction and unicode-bidi are not reset by all).
+        if (name == "all")
+        {
+            CompileAll(node, budget, fixedOrder, output);
+            return;
+        }
+        if (name == "tab-size" && !CssVariables.ContainsVar(node.Values) && !CssMath.Contains(node.Values)
+            && !(node.Values.Count == 1 && node.Values[0] is CssTokenComponent { Token: var tabToken }
+            && (tabToken.Kind is CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Dimension
+                || tabToken.Kind == CssSyntaxTokenKind.Ident && Wide(tabToken.Value.ToLowerInvariant()))))
+            throw new FactsPdfException("FPDF1202", "tab-size supports only a non-negative number or length.", node.Span.Start);
+        // Fail unsupported properties first even when the value contains
+        // functions or multiple tokens.
+        var initialOnly = InitialOnlyValue(name);
+        var property = initialOnly is null && !IsInteractionOnly(name) && name != "font" ? Property(name, node.Span.Start) : default;
+        // A supported property whose value holds var() can be checked only after substitution,
+        // for each element it applies to (CSS Custom Properties: valid at parse time when the
+        // var() syntax is). It keeps one cascade order for every declaration it expands into.
+        if (name == "color-scheme" && CssVariables.ContainsVar(node.Values))
+            throw new FactsPdfException("FPDF1202", "var() in color-scheme is not supported: the scheme decides the canvas before any element is computed.", node.Span.Start);
+        // A var() value is noted as if it were a colour or none: what it resolves to is known only per element.
+        if (name is "appearance" or "accent-color" && CssVariables.ContainsVar(node.Values))
+            NoteFormLook(name, node, budget, hostSelectors, hostElement);
+        if (CssVariables.ContainsVar(node.Values))
+        {
+            CssVariables.ValidateReferences(node.Values);
+            if (name is "counter-reset" or "counter-increment" or "counter-set") budget.UsesCounters = true;
+            budget.UsesVariables = true;
+            output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
+                budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
+            return;
+        }
+        // env(name, fallback): desktop print has no safe-area or viewport-segment environment
+        // values, so Chrome uses the fallback. Substitute it before length/colour validation.
+        if (HasEnv(node.Values)) current = node = SubstituteEnv(node);
+        // font-variant: the supported subset maps onto font-variant-caps; common-ligatures is
+        // the shaping default and normal resets caps. Other font-variant features fail explicitly.
+        if (name == "font-variant")
+        {
+            var words = new List<string>();
+            var badVariant = false;
+            foreach (var component in node.Values)
+            {
+                if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+                if (component is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } variant })
+                    words.Add(variant.Value.ToLowerInvariant());
+                else { badVariant = true; break; }
+            }
+            string? caps = null;
+            var valid = !badVariant && words.Count > 0;
+            foreach (var word in words)
+            {
+                if (word is "small-caps" or "all-small-caps" or "petite-caps" or "all-petite-caps" or "unicase" or "titling-caps")
+                {
+                    if (caps is not null) { valid = false; break; }
+                    caps = word;
+                }
+                else if (word == "common-ligatures") continue;
+                else if (word is "normal" or "inherit" or "initial" or "unset" or "revert" or "revert-layer")
+                {
+                    if (words.Count != 1) { valid = false; break; }
+                    caps = word;
+                }
+                else { valid = false; break; }
+            }
+            if (!valid) throw new FactsPdfException("FPDF1202",
+                "font-variant supports normal, inherit, initial, unset, revert, revert-layer, common-ligatures and the font-variant-caps keywords.", node.Span.Start);
+            if (caps == "revert-layer") budget.UsesRevertLayer = true;
+            output.Add(CssDeclaration.Create(CssProperty.FontVariantCaps, name, caps ?? "normal", node.Important,
+                fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            return;
+        }
+        // Properties the report renderer does not implement, declared at the one value it
+        // already lays out (position: static, float: none, opacity: 1, ...): the declaration
+        // changes nothing, so it is validated and dropped. Every other value, including any
+        // function such as rotate() or url(), fails with a message naming the one value.
+        if (initialOnly is not null)
+        {
+            ValidateInitialOnly(name, initialOnly, node);
+            return;
+        }
+        // Interaction-only properties (cursor, pointer-events, user-select, resize) change
+        // how a screen reacts to a pointer, never what is painted, and print-color-adjust
+        // only lets a printer drop colours, which this renderer never does; text-rendering and
+        // the font-smoothing switches only steer a screen rasteriser; so every keyword
+        // value is validated and dropped and any other value fails with FPDF1202.
+        if (IsInteractionOnly(name))
+        {
+            ValidateInteractionOnly(name, node);
+            if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
+            if (name is "appearance" or "accent-color") NoteFormLook(name, node, budget, hostSelectors, hostElement);
+            // Chrome does not know the -moz- spelling, which only Firefox read.
+            if (name == "appearance" && !node.Name.StartsWith("-moz-", StringComparison.OrdinalIgnoreCase)
+                && FirstIdent(node)?.ToLowerInvariant() is { } appearance and not "base"
+                && ReachesControl(accent: false, hostSelectors, hostElement))
+            {
+                if (appearance == "revert-layer") budget.UsesRevertLayer = true;
+                output.Add(CssDeclaration.Create(CssProperty.Appearance, name, appearance, node.Important,
+                    fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            }
+            // resize shows only as a textarea's grip, so it cascades where it can reach one.
+            if (name == "resize" && FirstIdent(node) is { } resize && (hostElement is not null
+                    ? hostElement.Equals("textarea", StringComparison.OrdinalIgnoreCase)
+                    : hostSelectors is not null && Array.Exists(hostSelectors, selector => selector.Rightmost.Type is null or "*"
+                        || selector.Rightmost.Type.Equals("textarea", StringComparison.OrdinalIgnoreCase))))
+            {
+                if (resize == "revert-layer") budget.UsesRevertLayer = true;
+                output.Add(CssDeclaration.Create(CssProperty.Resize, name, resize, node.Important,
+                    fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            }
+            // quotes picks the marks q elements and open-quote/close-quote content insert: it cascades.
+            if (name == "quotes")
+            {
+                var quotes = QuotesValue(node);
+                if (quotes == "revert-layer") budget.UsesRevertLayer = true;
+                output.Add(CssDeclaration.Create(CssProperty.Quotes, name, quotes, node.Important,
+                    fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            }
+            // An animation shows its time-zero keyframe state, so its longhands cascade (CssAnimations).
+            if (CssAnimations.IsCarried(name))
+                foreach (var (target, longhand, value) in CssAnimations.Expand(node, name))
+                {
+                    if (value == "revert-layer") budget.UsesRevertLayer = true;
+                    output.Add(CssDeclaration.Create(target, longhand, value, node.Important,
+                        budget.Declaration(node.Span.Start), node.Span.Start));
+                }
+            return;
+        }
+        // A math function (calc(), min(), max(), clamp()) or a viewport length resolves against the
+        // element's font sizes and the page area, so the declaration is compiled per element once
+        // those are known, like a var() declaration. The expression is checked now.
+        if (CssMath.Contains(node.Values, name))
+        {
+            // A viewport length is the same number of points for the size and the line height, so
+            // the shorthand resolves it like any longhand; a math function would need the parent's
+            // font for the size and the element's own for the line height.
+            if (name == "font" && node.Values.Any(CssMath.IsMathFunction))
+                throw new FactsPdfException("FPDF1202",
+                    "Math functions are not supported inside the font shorthand; write font-size and line-height separately.", node.Span.Start);
+            CssMath.ValidatePreview(node.Values, name);
+            if (name is "counter-reset" or "counter-increment" or "counter-set") budget.UsesCounters = true;
+            budget.UsesVariables = true;
+            output.Add(CssDeclaration.Create(CssProperty.Pending, name, CssVariables.Text(node.Values), node.Important,
+                budget.Declaration(node.Span.Start), node.Span.Start, new CssPendingValue(node, hostSelectors, hostElement is not null)));
+            return;
+        }
+        if (name == "font-variant-caps")
+        {
+            string? keyword = null;
+            foreach (var component in node.Values)
+                if (component is not CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace })
+                {
+                    if (keyword is not null || component is not CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident } word })
+                        throw new FactsPdfException("FPDF1202",
+                            "font-variant-caps supports normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps or a CSS-wide keyword.",
+                            component.Span.Start);
+                    keyword = word.Value.ToLowerInvariant();
+                }
+            if (keyword is null || keyword is not ("normal" or "small-caps" or "all-small-caps" or "petite-caps" or "all-petite-caps" or "unicase" or "titling-caps")
+                && !(keyword is not null && Wide(keyword)))
+                throw new FactsPdfException("FPDF1202",
+                    "font-variant-caps supports normal, small-caps, all-small-caps, petite-caps, all-petite-caps, unicase, titling-caps or a CSS-wide keyword.",
+                    node.Span.Start);
+            if (keyword == "revert-layer") budget.UsesRevertLayer = true;
+            output.Add(CssDeclaration.Create(property, name, keyword!, node.Important,
+                fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            return;
+        }
+        if (name == "text-shadow")
+        {
+            var shadowValue = CssEffects.CompileTextShadow(node);
+            if (shadowValue == "revert-layer") budget.UsesRevertLayer = true;
+            output.Add(CssDeclaration.Create(property, name, shadowValue, node.Important,
+                fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            return;
+        }
+        // clip-path basic shapes and geometry boxes; the parsed source is resolved per element once
+        // its font sizes are known and against the border box at layout time.
+        if (name == "clip-path")
+        {
+            var (clipValue, clipSource) = CssClipPath.Compile(node);
+            if (clipValue == "revert-layer") budget.UsesRevertLayer = true;
+            var clipOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+            output.Add(clipSource is null
+                ? CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start)
+                : CssDeclaration.Create(property, name, clipValue, node.Important, clipOrder, node.Span.Start, clipSource));
+            return;
+        }
+        // background-image, and background with an image or several values; the other background
+        // properties only say how a gradient is placed (CssBackgrounds).
+        if (name is "background-image" or "background-size" or "background-position" or "background-repeat"
+            || name == "background" && CssBackgrounds.IsLayer(node))
+        {
+            ValidateBackgroundLayer(node, name);
+            var layerOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+            foreach (var part in CssBackgrounds.Compile(name, node))
+            {
+                if (part.Value == "revert-layer") budget.UsesRevertLayer = true;
+                output.Add(part.Image is null
+                    ? CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset)
+                    : CssDeclaration.Create(part.Property, part.Name, part.Value, node.Important, layerOrder, part.Offset, part.Image));
+            }
+            return;
+        }
+        // Paint effects (CssEffects): opacity, transform, transform-origin and box-shadow, kept as
+        // normalised text and computed per element once its font sizes and colour are known.
+        if (name is "opacity" or "transform" or "transform-origin" or "box-shadow" or "translate" or "scale")
+        {
+            string effectValue;
+            if (name == "opacity") effectValue = CssEffects.CompileOpacity(node);
+            else if (name == "transform") effectValue = CssEffects.CompileTransform(node);
+            else if (name is "translate" or "scale") effectValue = CssEffects.CompileIndividual(name, node);
+            else if (name == "box-shadow") effectValue = CssEffects.CompileShadows(CanonicalValues(node));
+            else
+            {
+                var originKeyword = FirstIdent(node)?.ToLowerInvariant();
+                if (originKeyword is not null && Wide(originKeyword) && NonWhitespaceCount(node) == 1) effectValue = originKeyword;
+                else if (TransformOrigin(node)) effectValue = string.Join(' ', OriginTerms(node));
+                else throw new FactsPdfException("FPDF1202",
+                    "transform-origin supports only one or two positions (left, center, right, top, bottom, a length or a percentage) and an optional length.",
+                    FirstComponentOffset(node));
+            }
+            if (effectValue == "revert-layer") budget.UsesRevertLayer = true;
+            output.Add(CssDeclaration.Create(property, name, effectValue, node.Important,
+                fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            return;
+        }
+        // font: expands into the longhands it covers, each compiled by the code of that longhand.
+        if (name == "font")
+        {
+            CompileFont(node, budget, hostSelectors, hostElement, fixedOrder, output);
+            return;
+        }
+        // content: none, normal or one or more strings, the text of a ::before or ::after box.
+        // The strings are kept decoded and joined, after a leading quote that tells them from
+        // the keywords. counter(), counters(), attr() and the quote keywords are encoded items
+        // (CounterContent); url() fails.
+        if (name == "content")
+        {
+            CompileContent(node, budget, output);
+            return;
+        }
+        // The grid properties (CssGridValues): validated, shorthands lowered to their longhands,
+        // and kept as normalised text resolved when the winner is computed.
+        if (CssGridValues.IsGridName(name))
+        {
+            var gridAt = node.Span.Start;
+            var gridOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(gridAt);
+            foreach (var (longhand, gridValue) in CssGridValues.Compile(name, CssVariables.Text(node.Values, int.MaxValue), gridAt))
+            {
+                if (gridValue == "revert-layer") budget.UsesRevertLayer = true;
+                output.Add(CssDeclaration.Create(Property(longhand, gridAt), longhand, gridValue, node.Important, gridOrder, gridAt));
+            }
+            return;
+        }
+        // counter-reset, counter-increment and counter-set: a list of counter names with optional
+        // integers, kept as normalised "name value" pairs and applied by the reader in document order.
+        if (name is "counter-reset" or "counter-increment" or "counter-set")
+        {
+            budget.UsesCounters = true;
+            output.Add(CssDeclaration.Create(property, name, CounterList(node, name == "counter-increment" ? 1 : 0),
+                node.Important, fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            return;
+        }
+        // background-clip: the clip of the first background layer paints the colour (one layer,
+        // since the image is none); a later list item names a layer that does not exist.
+        if (name == "background-clip")
+        {
+            ValidateBackgroundLayer(node, name);
+            output.Add(CssDeclaration.Create(CssProperty.BackgroundClip, name, BackgroundClipKeyword(node), node.Important,
+                fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            return;
+        }
+        // The font matching properties (CSS Fonts 4): font-family keeps its list in the
+        // canonical form FontFamilyNames reads; font-style, font-stretch and font-weight keep
+        // one normalised value. Each is resolved against the conversion's fonts per element.
+        // font-synthesis (CSS Fonts 4) says whether Chrome may fake a bold or italic face:
+        // the shorthand lowers to its weight and style longhands (auto or none each).
+        if (name is "font-synthesis" or "font-synthesis-weight" or "font-synthesis-style")
+        {
+            var (weightValue, styleValue, synthesisOffset) = SynthesisValues(name, node);
+            var synthesisOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(synthesisOffset);
+            if (weightValue == "revert-layer" || styleValue == "revert-layer") budget.UsesRevertLayer = true;
+            if (weightValue is not null)
+                output.Add(CssDeclaration.Create(CssProperty.FontSynthesisWeight, "font-synthesis-weight", weightValue, node.Important, synthesisOrder, synthesisOffset));
+            if (styleValue is not null)
+                output.Add(CssDeclaration.Create(CssProperty.FontSynthesisStyle, "font-synthesis-style", styleValue, node.Important, synthesisOrder, synthesisOffset));
+            return;
+        }
+        if (name is "font-family" or "font-style" or "font-stretch" or "font-weight")
+        {
+            var (fontValue, fontOffset) = FontMatchingValue(name, node);
+            if (fontValue == "revert-layer") budget.UsesRevertLayer = true;
+            output.Add(CssDeclaration.Create(property, name, fontValue, node.Important,
+                fixedOrder != 0 ? fixedOrder : budget.Declaration(fontOffset), fontOffset));
+            return;
+        }
+        // A string list-style-type (also in the list-style shorthand, with an optional inside or outside)
+        // is the marker's whole text, compiled as a leading quote and the decoded string.
+        if (name is "list-style-type" or "list-style" && StringListStyle(node, name, budget) is { } listString)
+        {
+            var stringOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+            output.Add(CssDeclaration.Create(CssProperty.ListStyleType, "list-style-type", "\"" + listString.Text,
+                node.Important, stringOrder, node.Span.Start));
+            if (name == "list-style")
+                output.Add(CssDeclaration.Create(CssProperty.ListStylePosition, "list-style-position", listString.Position,
+                    node.Important, stringOrder, node.Span.Start));
+            return;
+        }
+        // aspect-ratio: auto or a positive width / height ratio (optionally prefixed
+        // with auto), kept normalised for the box cascade. The slash is not a box term.
+        if (name == "aspect-ratio")
+        {
+            var ratioTokens = new List<CssSyntaxToken>();
+            foreach (var component in node.Values)
+            {
+                if (component is CssTokenComponent { Token.Kind: CssSyntaxTokenKind.Whitespace }) continue;
+                if (component is not CssTokenComponent part)
+                    throw new FactsPdfException("FPDF1202", "aspect-ratio supports auto, a positive ratio w / h, or auto w / h.", component.Span.Start);
+                ratioTokens.Add(part.Token);
+            }
+            string? ratioValue = null;
+            if (ratioTokens.Count == 1 && ratioTokens[0].Kind == CssSyntaxTokenKind.Ident)
+            {
+                var word = ratioTokens[0].Value.ToLowerInvariant();
+                if (Wide(word) || word == "auto") ratioValue = word;
+            }
+            else
+            {
+                var start = 0;
+                var prefix = "";
+                if (ratioTokens.Count > 0 && ratioTokens[0].Kind == CssSyntaxTokenKind.Ident
+                    && ratioTokens[0].Value.Equals("auto", StringComparison.OrdinalIgnoreCase))
+                { start = 1; prefix = "auto "; }
+                if (ratioTokens.Count - start == 3 && ratioTokens[start].Kind == CssSyntaxTokenKind.Number
+                    && ratioTokens[start + 1] is { Kind: CssSyntaxTokenKind.Delim, Value: "/" }
+                    && ratioTokens[start + 2].Kind == CssSyntaxTokenKind.Number
+                    && double.TryParse(ratioTokens[start].Value, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var ratioW)
+                    && double.TryParse(ratioTokens[start + 2].Value, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out var ratioH)
+                    && double.IsFinite(ratioW) && double.IsFinite(ratioH) && ratioW > 0 && ratioH > 0)
+                    ratioValue = $"{prefix}{ratioTokens[start].Value} / {ratioTokens[start + 2].Value}";
+            }
+            if (ratioValue is null)
+                throw new FactsPdfException("FPDF1202", "aspect-ratio supports auto, a positive ratio w / h, or auto w / h.", node.Span.Start);
+            if (ratioValue == "revert-layer") budget.UsesRevertLayer = true;
+            output.Add(CssDeclaration.Create(property, name, ratioValue, node.Important,
+                fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start), node.Span.Start));
+            return;
+        }
+        // text-emphasis-style, text-emphasis-color and their shorthand: inherited marks above each
+        // typographic character (Chrome's fixed 0.5em marks). String values keep only their first scalar.
+        if (name is "text-emphasis-style" or "text-emphasis-color" or "text-emphasis")
+        {
+            static bool EmphasisWide(string word) => word is "inherit" or "initial" or "unset" or "revert" or "revert-layer";
+            static string EmphasisFirstRune(string value, int offset)
+            {
+                var e = value.EnumerateRunes();
+                if (!e.MoveNext()) throw new FactsPdfException("FPDF1202", "text-emphasis-style strings must not be empty.", offset);
+                return e.Current.ToString();
+            }
+            static string EmphasisShape(string shape, bool filled) => shape switch
+            {
+                "dot" => filled ? "\u2022" : "\u25e6",
+                "circle" => filled ? "\u25cf" : "\u25cb",
+                "double-circle" => filled ? "\u25c9" : "\u25ce",
+                "triangle" => filled ? "\u25b2" : "\u25b3",
+                "sesame" => filled ? "\ufe45" : "\ufe46",
+                _ => throw new InvalidOperationException()
+            };
+            static bool TryEmphasisColor(CssTokenComponent component, out string colour)
+            {
+                colour = "";
+                var token = component.Token;
+                if (token.Kind == CssSyntaxTokenKind.Ident)
+                {
+                    var word = token.Value.ToLowerInvariant();
+                    if (word == "currentcolor") { colour = word; return true; }
+                    try { _ = InlineCss.Color(word, token.Span.Start); colour = word; return true; }
+                    catch (FactsPdfException) { return false; }
+                }
+                if (token.Kind == CssSyntaxTokenKind.Hash)
+                {
+                    var hex = "#" + token.Value.ToLowerInvariant();
+                    try { _ = InlineCss.Color(hex, token.Span.Start); colour = hex; return true; }
+                    catch (FactsPdfException) { return false; }
+                }
+                return false;
+            }
+            static string ParseEmphasisStyle(CssTokenComponent[] tokens, int declarationOffset)
+            {
+                if (tokens.Length == 1 && tokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                    && tokens[0].Token.Value.ToLowerInvariant() is var wide && EmphasisWide(wide)) return wide;
+                if (tokens.Length == 1 && tokens[0].Token.Kind == CssSyntaxTokenKind.String)
+                    return EmphasisFirstRune(tokens[0].Token.Value, tokens[0].Token.Span.Start);
+                var filledFlag = false; var openFlag = false; string? shape = null;
+                foreach (var component in tokens)
+                {
+                    if (component.Token.Kind != CssSyntaxTokenKind.Ident)
+                        throw new FactsPdfException("FPDF1202",
+                            "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.", component.Token.Span.Start);
+                    var word = component.Token.Value.ToLowerInvariant();
+                    if (word == "none")
+                    {
+                        if (tokens.Length != 1) throw new FactsPdfException("FPDF1202", "text-emphasis-style:none must stand alone.", component.Token.Span.Start);
+                        return "none";
+                    }
+                    if (word is "filled" or "open")
+                    {
+                        if (filledFlag || openFlag) throw new FactsPdfException("FPDF1202", "Duplicate text-emphasis-style fill keyword.", component.Token.Span.Start);
+                        if (word == "filled") filledFlag = true; else openFlag = true;
+                        continue;
+                    }
+                    if (word is "dot" or "circle" or "double-circle" or "triangle" or "sesame")
+                    {
+                        if (shape is not null) throw new FactsPdfException("FPDF1202", "Duplicate text-emphasis-style shape.", component.Token.Span.Start);
+                        shape = word; continue;
+                    }
+                    throw new FactsPdfException("FPDF1202",
+                        "text-emphasis-style takes none, filled/open with dot, circle, double-circle, triangle or sesame, or one string.", component.Token.Span.Start);
+                }
+                if (tokens.Length == 0 || shape is null && !filledFlag && !openFlag)
+                    throw new FactsPdfException("FPDF1202", "text-emphasis-style needs a style keyword or string.", declarationOffset);
+                return EmphasisShape(shape ?? "dot", !openFlag);
+            }
+            var emphasisTokens = NonWhitespaceTokens(CanonicalValues(node).Values);
+            if (emphasisTokens.Length == 0)
+                throw new FactsPdfException("FPDF1202", "Empty text-emphasis declaration.", node.Span.Start);
+            var emphasisOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+            void EmitEmphasis(CssProperty ep, string ev, int at)
+            {
+                if (ev == "revert-layer") budget.UsesRevertLayer = true;
+                output.Add(CssDeclaration.Create(ep, name, ev, node.Important, emphasisOrder, at));
+            }
+            if (name == "text-emphasis-color")
+            {
+                if (emphasisTokens.Length == 1 && emphasisTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                    && EmphasisWide(emphasisTokens[0].Token.Value.ToLowerInvariant()))
+                    EmitEmphasis(CssProperty.TextEmphasisColor, emphasisTokens[0].Token.Value.ToLowerInvariant(), emphasisTokens[0].Token.Span.Start);
+                else if (emphasisTokens.Length == 1 && TryEmphasisColor(emphasisTokens[0], out var onlyColour))
+                    EmitEmphasis(CssProperty.TextEmphasisColor, onlyColour, emphasisTokens[0].Token.Span.Start);
+                else
+                    throw new FactsPdfException("FPDF1202",
+                        "text-emphasis-color takes one colour, currentcolor or a CSS-wide keyword.", node.Span.Start);
+                return;
+            }
+            if (name == "text-emphasis-style")
+            {
+                EmitEmphasis(CssProperty.TextEmphasisStyle, ParseEmphasisStyle(emphasisTokens, node.Span.Start), emphasisTokens[0].Token.Span.Start);
+                return;
+            }
+            if (emphasisTokens.Length == 1 && emphasisTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                && EmphasisWide(emphasisTokens[0].Token.Value.ToLowerInvariant()))
+            {
+                var wide = emphasisTokens[0].Token.Value.ToLowerInvariant();
+                EmitEmphasis(CssProperty.TextEmphasisStyle, wide, emphasisTokens[0].Token.Span.Start);
+                EmitEmphasis(CssProperty.TextEmphasisColor, wide, emphasisTokens[0].Token.Span.Start);
+                return;
+            }
+            string? shorthandColour = null; var emphasisStyleTokens = new List<CssTokenComponent>();
+            foreach (var component in emphasisTokens)
+            {
+                if (shorthandColour is null && TryEmphasisColor(component, out var partColour)) { shorthandColour = partColour; continue; }
+                emphasisStyleTokens.Add(component);
+            }
+            var shorthandStyle = emphasisStyleTokens.Count == 0 ? "none" : ParseEmphasisStyle([.. emphasisStyleTokens], node.Span.Start);
+            EmitEmphasis(CssProperty.TextEmphasisStyle, shorthandStyle, emphasisTokens[0].Token.Span.Start);
+            EmitEmphasis(CssProperty.TextEmphasisColor, shorthandColour ?? "currentcolor", emphasisTokens[0].Token.Span.Start);
+            return;
+        }
+        // RGB and HSL functions are lowered to their equivalent hex colour
+        // (#rrggbb, or #rrggbbaa when translucent), so the cascade, box paint
+        // and PDF serializers share one colour path.
+        var canonical = CanonicalValues(node);
+        // border-radius is lowered to its four corners before the cascade, each stored as one radius
+        // or as a horizontal and a vertical one, so every longhand competes with its shorthand corner.
+        if (name is "border-radius" or "border-top-left-radius" or "border-top-right-radius"
+            or "border-bottom-right-radius" or "border-bottom-left-radius")
+        {
+            var corners = name == "border-radius" ? CornerValues(canonical) : [CornerValue(canonical)];
+            if (corners[0] == "revert-layer") budget.UsesRevertLayer = true;
+            for (var i = 0; i < corners.Length; i++)
+            {
+                var (cornerProperty, cornerName) = corners.Length == 1 ? (property, name) : CornerProperties[i];
+                var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+                var logical = originalName.StartsWith("border-start", StringComparison.Ordinal) || originalName.StartsWith("border-end", StringComparison.Ordinal);
+                output.Add(logical
+                    ? CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important, order, FirstComponentOffset(node), CssDeclaration.LeftToRight.Mark)
+                    : CssDeclaration.Create(cornerProperty, cornerName, corners[i], node.Important, order, FirstComponentOffset(node)));
+            }
+            return;
+        }
+        var terms = Terms(canonical);
+        var valueTokens = NonWhitespaceTokens(canonical.Values);
+        if (terms.Count == 0)
+            throw new FactsPdfException("FPDF1202", "Empty CSS declaration.", node.Span.Start);
+
+        if (name is "-webkit-text-stroke" or "-webkit-text-stroke-width" or "-webkit-text-stroke-color")
+        {
+            static string StrokeTerm(CssTokenComponent component)
+            {
+                var strokeToken = component.Token;
+                return strokeToken.Kind switch
+                {
+                    CssSyntaxTokenKind.Number => strokeToken.Value,
+                    CssSyntaxTokenKind.Dimension => (strokeToken.Value + strokeToken.Unit).ToLowerInvariant(),
+                    CssSyntaxTokenKind.Ident => strokeToken.Value.ToLowerInvariant(),
+                    CssSyntaxTokenKind.Hash => "#" + strokeToken.Value.ToLowerInvariant(),
+                    _ => throw new FactsPdfException("FPDF1202", "-webkit-text-stroke supports a line width and a colour.", strokeToken.Span.Start)
+                };
+            }
+            string? width = null, strokeColor = null;
+            var strokeOrder = fixedOrder != 0 ? fixedOrder : budget.Declaration(node.Span.Start);
+            if (valueTokens.Length == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+                && Wide(valueTokens[0].Token.Value.ToLowerInvariant()))
+            {
+                var wide = valueTokens[0].Token.Value.ToLowerInvariant();
+                if (wide == "revert-layer") budget.UsesRevertLayer = true;
+                if (name != "-webkit-text-stroke-color")
+                    output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeWidth, name, wide, node.Important, strokeOrder, node.Span.Start));
+                if (name != "-webkit-text-stroke-width")
+                    output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeColor, name, wide, node.Important, strokeOrder, node.Span.Start));
+                return;
+            }
+            foreach (var component in valueTokens)
+            {
+                var strokeToken = component.Token;
+                var term = StrokeTerm(component);
+                if (name != "-webkit-text-stroke-color" && width is null
+                    && strokeToken.Kind == CssSyntaxTokenKind.Ident && term is "thin" or "medium" or "thick")
+                {
+                    width = term;
+                    continue;
+                }
+                if (name != "-webkit-text-stroke-color" && width is null
+                    && strokeToken.Kind is CssSyntaxTokenKind.Dimension or CssSyntaxTokenKind.Number
+                    && CssBoxValues.TryLength(term, out var parsedWidth, out _, 12, allowRem: true, elementFontSize: 12, allowEm: true)
+                    && !parsedWidth.IsPercent && parsedWidth.Value >= 0)
+                {
+                    width = term; continue;
+                }
+                if (name != "-webkit-text-stroke-width" && strokeColor is null)
+                {
+                    if (term == "currentcolor") { strokeColor = term; continue; }
+                    try { _ = InlineCss.Color(term, strokeToken.Span.Start); strokeColor = term; continue; }
+                    catch (FactsPdfException) { }
+                }
+                throw new FactsPdfException("FPDF1202",
+                    "-webkit-text-stroke supports one non-negative line width and/or one colour.", strokeToken.Span.Start);
+            }
+            if (width is null && strokeColor is null)
+                throw new FactsPdfException("FPDF1202", "-webkit-text-stroke needs a line width or a colour.", node.Span.Start);
+            if (name != "-webkit-text-stroke-color")
+            {
+                var strokeWidthValue = width ?? "0";
+                output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeWidth, name, strokeWidthValue, node.Important, strokeOrder, node.Span.Start));
+            }
+            if (name != "-webkit-text-stroke-width")
+                output.Add(CssDeclaration.Create(CssProperty.WebkitTextStrokeColor, name, strokeColor ?? "currentcolor", node.Important, strokeOrder, node.Span.Start));
+            return;
+        }
+        void Emit(CssProperty target, string value, int offset = -1, string? targetName = null)
+        {
+            var sourceOffset = offset < 0 ? node.Span.Start : offset;
+            var order = fixedOrder != 0 ? fixedOrder : budget.Declaration(sourceOffset);
+            if (value == "revert-layer") budget.UsesRevertLayer = true;
+            // An inline-start or inline-end side is lowered to left or right, which holds in left-to-right text only.
+            output.Add(name.Contains("inline", StringComparison.Ordinal) && !name.StartsWith("contain", StringComparison.Ordinal)
+                    && (terms.Count > 1 || name.Contains("inline-start", StringComparison.Ordinal) || name.Contains("inline-end", StringComparison.Ordinal))
+                    || target is CssProperty.Float or CssProperty.Clear && value is "inline-start" or "inline-end"
+                ? CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset, CssDeclaration.LeftToRight.Mark)
+                : CssDeclaration.Create(target, targetName ?? name, value, node.Important, order, sourceOffset));
+        }
+        // The inherited table properties. border-spacing takes one or two non-negative lengths,
+        // kept normalised and resolved per element (em and rem need its font sizes); caption-side
+        // takes top or bottom (Chrome's two values) and empty-cells show or hide.
+        if (name == "direction")
+        {
+            if (terms.Count != 1 || terms[0] is not ("ltr" or "rtl") && !Wide(terms[0]))
+                throw new FactsPdfException("FPDF1202", "direction supports ltr and rtl.", node.Span.Start);
+            Emit(property, terms[0], node.Span.Start);
+            return;
+        }
+        if (name is "border-spacing" or "caption-side" or "empty-cells")
+        {
+            if (valueTokens.Length == 1 && Wide(terms[0]))
+            {
+                Emit(property, terms[0], node.Span.Start);
+                return;
+            }
+            if (name == "border-spacing")
+            {
+                if (terms.Count > 2)
+                    throw new FactsPdfException("FPDF1202", "border-spacing takes one or two non-negative lengths.", node.Span.Start);
+                for (var i = 0; i < terms.Count; i++)
+                {
+                    if (Wide(terms[i]))
+                        throw new FactsPdfException("FPDF1202", "A CSS-wide keyword must be the only value of border-spacing.", valueTokens[i].Token.Span.Start);
+                    TableSpacing.ValidateTerm(terms[i], valueTokens[i].Token.Span.Start);
+                }
+                Emit(property, string.Join(' ', terms), node.Span.Start);
+                return;
+            }
+            var keyword = terms.Count == 1 ? terms[0] : "";
+            if (name == "caption-side" ? keyword is not ("top" or "bottom") : keyword is not ("show" or "hide"))
+                throw new FactsPdfException("FPDF1202", name == "caption-side"
+                    ? "caption-side supports top and bottom (the values Chrome lays out)."
+                    : "empty-cells supports show and hide.", node.Span.Start);
+            Emit(property, keyword, node.Span.Start);
+            return;
+        }
+        // object-position: one to four position terms, kept normalised and parsed when the
+        // winner is computed (em and rem need the element's font size).
+        if (name == "object-position" && !(valueTokens.Length == 1 && Wide(terms[0])))
+        {
+            var joined = string.Join(' ', terms);
+            _ = CssObjectValues.Position(joined, node.Span.Start, 16, 16);
+            Emit(property, joined, node.Span.Start);
+            return;
+        }
+        // Logical border component declarations use the existing *physical*
+        // per-side width/style/colour cascade slots. The pair forms accept
+        // one or two values (start/end); individual sides exactly one.
+        // Only horizontal LTR normal-flow print layouts are supported.
+        if (name is "border-inline-width" or "border-inline-style" or "border-inline-color"
+            or "border-block-width" or "border-block-style" or "border-block-color"
+            or "border-inline-start-width" or "border-inline-start-style" or "border-inline-start-color"
+            or "border-inline-end-width" or "border-inline-end-style" or "border-inline-end-color"
+            or "border-block-start-width" or "border-block-start-style" or "border-block-start-color"
+            or "border-block-end-width" or "border-block-end-style" or "border-block-end-color")
+        {
+            var component = name[(name.LastIndexOf('-') + 1)..];
+            var logicalAxis = name[..^(component.Length + 1)];
+            string[] physicalSides = logicalAxis switch
+            {
+                "border-inline" => ["border-left", "border-right"],
+                "border-block" => ["border-top", "border-bottom"],
+                "border-inline-start" => ["border-left"],
+                "border-inline-end" => ["border-right"],
+                "border-block-start" => ["border-top"],
+                "border-block-end" => ["border-bottom"],
+                _ => throw new InvalidOperationException("Unrecognized logical border component.")
+            };
+            if (terms.Count > physicalSides.Length)
+                throw new FactsPdfException("FPDF1202",
+                    "Logical border component expects one or two values for a pair, one for a side.",
+                    node.Span.Start);
+            var parts = terms.ToArray();
+            for (var i = 0; i < parts.Length; i++)
+            {
+                var source = valueTokens[i].Token;
+                if (source.Kind == CssSyntaxTokenKind.Number &&
+                    CssBoxValues.IsExactlyUnitlessZero(parts[i]))
+                    parts[i] = "0";
+                if (Wide(parts[i]) && parts.Length != 1)
+                    throw new FactsPdfException("FPDF1202",
+                        "A CSS-wide logical border component must be the only value.", source.Span.Start);
+                if (!Wide(parts[i]))
+                    ValidateComponent(physicalSides[i] + "-" + component, parts[i], source.Span.Start);
+            }
+            for (var i = 0; i < physicalSides.Length; i++)
+            {
+                var sourceIndex = Math.Min(i, parts.Length - 1);
+                var sourceOffset = valueTokens[sourceIndex].Token.Span.Start;
+                var physical = physicalSides[i] + "-" + component;
+                Emit(Property(physical, sourceOffset), parts[sourceIndex], sourceOffset, physical);
+            }
+            return;
+        }
+        // Eight LTR logical *longhands* name the same physical sides as
+        // the existing two-sided logical shorthands. Lowering before
+        // cascade preserves physical/logical declaration ordering and
+        // !important, including individual inherit/initial/unset sides.
+        // No RTL or vertical writing is accepted by this renderer.
+        if (name is "margin-inline-start" or "margin-inline-end"
+            or "margin-block-start" or "margin-block-end"
+            or "padding-inline-start" or "padding-inline-end"
+            or "padding-block-start" or "padding-block-end")
+        {
+            if (terms.Count != 1)
+                throw new FactsPdfException("FPDF1202",
+                    "Logical side longhands require exactly one value.", node.Span.Start);
+            var physical = name switch
+            {
+                "margin-inline-start" => "margin-left",
+                "margin-inline-end" => "margin-right",
+                "margin-block-start" => "margin-top",
+                "margin-block-end" => "margin-bottom",
+                "padding-inline-start" => "padding-left",
+                "padding-inline-end" => "padding-right",
+                "padding-block-start" => "padding-top",
+                _ => "padding-bottom"
+            };
+            var sourceToken = valueTokens[0].Token;
+            var value = terms[0];
+            if (sourceToken.Kind == CssSyntaxTokenKind.Number)
+            {
+                if (!CssBoxValues.IsExactlyUnitlessZero(value))
+                    throw new FactsPdfException("FPDF1202",
+                        "Logical box lengths require a supported unit or exact numeric zero.",
+                        sourceToken.Span.Start);
+                value = "0";
+            }
+            if (!Wide(value)) ValidateComponent(physical, value, sourceToken.Span.Start);
+            Emit(Property(physical, sourceToken.Span.Start), value,
+                sourceToken.Span.Start, physical);
+            return;
+        }
+        if (name == "margin")
+        {
+            if (terms.Count > 4)
+                throw new FactsPdfException("FPDF1202", "Margin shorthand takes one to four values.", node.Span.Start);
+            var parts = terms.ToArray();
+            for (var i = 0; i < parts.Length; i++)
+            {
+                // Normalize numeric zero with its original source location.
+                if (valueTokens[i].Token.Kind == CssSyntaxTokenKind.Number
+                    && CssBoxValues.IsExactlyUnitlessZero(parts[i]))
+                    parts[i] = "0";
+            }
+            if (parts.Length == 1 && Wide(parts[0]))
+            {
+                Emit(CssProperty.MarginTop, parts[0], valueTokens[0].Token.Span.Start, "margin-top");
+                Emit(CssProperty.MarginRight, parts[0], valueTokens[0].Token.Span.Start, "margin-right");
+                Emit(CssProperty.MarginBottom, parts[0], valueTokens[0].Token.Span.Start, "margin-bottom");
+                Emit(CssProperty.MarginLeft, parts[0], valueTokens[0].Token.Span.Start, "margin-left");
+                return;
+            }
+            var sides = ExpandFour(parts);
+            for (var side = 0; side < 4; side++)
+            {
+                var source = parts.Length switch
+                {
+                    1 => 0, 2 => side % 2,
+                    3 => side == 3 ? 1 : side, _ => side
+                };
+                var offset = valueTokens[source].Token.Span.Start;
+                if (Wide(sides[side]))
+                    throw new FactsPdfException("FPDF1202",
+                        "A CSS-wide margin keyword must be the only value.", offset);
+                if (side % 2 == 0)
+                    ValidateComponent("margin-top", sides[side], offset);
+                else if (sides[side] != "auto")
+                    _ = CssBoxValues.Length(sides[side], offset, allowRem: true, allowEm: true, allowNegative: true);
+            }
+            Emit(CssProperty.MarginTop, sides[0], valueTokens[0].Token.Span.Start, "margin-top");
+            var rightSource = parts.Length == 1 ? 0 : 1;
+            Emit(CssProperty.MarginRight, sides[1], valueTokens[rightSource].Token.Span.Start, "margin-right");
+            var bottomSource = parts.Length switch { 1 => 0, 2 => 0, _ => 2 };
+            Emit(CssProperty.MarginBottom, sides[2], valueTokens[bottomSource].Token.Span.Start, "margin-bottom");
+            var leftSource = parts.Length == 4 ? 3 : rightSource;
+            Emit(CssProperty.MarginLeft, sides[3], valueTokens[leftSource].Token.Span.Start, "margin-left");
+            return;
+        }
+
+        // Logical spacing is intentionally limited to horizontal LTR
+        // documents in normal flow. Expand into physical longhands here
+        // so the *same* per-side cascade, box geometry, page fragmentation
+        // and explicit failure behavior are used by the renderer.
+        if (name is "margin-inline" or "margin-block" or "padding-inline" or "padding-block")
+        {
+            if (terms.Count > 2)
+                throw new FactsPdfException("FPDF1202",
+                    "Logical spacing shorthand takes one or two values.", node.Span.Start);
+            string[] longhands = name switch
+            {
+                "margin-inline" => ["margin-left", "margin-right"],
+                "margin-block" => ["margin-top", "margin-bottom"],
+                "padding-inline" => ["padding-left", "padding-right"],
+                _ => ["padding-top", "padding-bottom"]
+            };
+            var parts = terms.ToArray();
+            for (var i = 0; i < parts.Length; i++)
+            {
+                // Like the existing physical margin shorthand, retain
+                // the source offset but normalize exactly zero-valued
+                // unitless Number tokens before checking the physical side.
+                if (valueTokens[i].Token.Kind == CssSyntaxTokenKind.Number
+                    && CssBoxValues.IsExactlyUnitlessZero(parts[i]))
+                    parts[i] = "0";
+            }
+            var first = parts[0];
+            var second = parts.Length == 1 ? first : parts[1];
+            var firstOffset = valueTokens[0].Token.Span.Start;
+            var secondOffset = valueTokens[terms.Count - 1].Token.Span.Start;
+            if (terms.Count == 1 && Wide(first))
+            {
+                Emit(Property(longhands[0], firstOffset), first, firstOffset, longhands[0]);
+                Emit(Property(longhands[1], firstOffset), first, firstOffset, longhands[1]);
+                return;
+            }
+            if (Wide(first) || Wide(second))
+                throw new FactsPdfException("FPDF1202",
+                    "A CSS-wide logical spacing keyword must be the only value.",
+                    Wide(first) ? firstOffset : secondOffset);
+            ValidateComponent(longhands[0], first, firstOffset);
+            ValidateComponent(longhands[1], second, secondOffset);
+            Emit(Property(longhands[0], firstOffset), first, firstOffset, longhands[0]);
+            Emit(Property(longhands[1], secondOffset), second, secondOffset, longhands[1]);
+            return;
+        }
+        if (name is "padding" or "border-width" or "border-style" or "border-color")
+        {
+            if (terms.Count > 4) throw new FactsPdfException("FPDF1202", "Box shorthand takes one to four values.", node.Span.Start);
+            if (!(terms.Count == 1 && Wide(terms[0])))
+                for (var i = 0; i < terms.Count; i++)
+                    ValidateComponent(name, terms[i], valueTokens[i].Token.Span.Start);
+            var properties = name switch
+            {
+                "padding" => PaddingSides,
+                "border-width" => BorderWidthSides,
+                "border-style" => BorderStyleSides,
+                _ => BorderColorSides
+            };
+            for (var i = 0; i < 4; i++)
+            {
+                // Expand in TRBL order but charge a generated longhand
+                // against the CSS token from which that side originated.
+                var sourceIndex = SideSource(terms.Count, i);
+                Emit(properties[i], terms[sourceIndex], valueTokens[sourceIndex].Token.Span.Start);
+            }
+            return;
+        }
+        // Expand the outline shorthand into three separately cascading
+        // components. Omitted terms reset to initial values, not the
+        // previously winning outline longhand.
+        if (name == "outline")
+        {
+            if (terms.Count > 3)
+                throw new FactsPdfException("FPDF1202",
+                    "Outline accepts up to three width/style/colour terms.", node.Span.Start);
+            var at = valueTokens[0].Token.Span.Start;
+            if (terms.Count == 1 && Wide(terms[0]))
+            {
+                Emit(CssProperty.OutlineWidth, terms[0], at, "outline-width");
+                Emit(CssProperty.OutlineStyle, terms[0], at, "outline-style");
+                Emit(CssProperty.OutlineColor, terms[0], at, "outline-color");
+                return;
+            }
+            var width = "medium"; var style = "none"; var color = "currentcolor";
+            var widthAt = at; var styleAt = at; var colorAt = at;
+            var seenWidth = false; var seenStyle = false; var seenColor = false;
+            for (var i = 0; i < terms.Count; i++)
+            {
+                var word = terms[i];
+                var tokenAt = valueTokens[i].Token.Span.Start;
+                if (Wide(word))
+                    throw new FactsPdfException("FPDF1202",
+                        "CSS-wide outline value must stand alone.", tokenAt);
+                if (CssPaintValues.TryBorderWidth(word, out _))
+                {
+                    if (seenWidth) throw new FactsPdfException("FPDF1202", "Duplicate outline width.", tokenAt);
+                    _ = CssPaintValues.OutlineWidth(word, tokenAt);
+                    width = word; widthAt = tokenAt; seenWidth = true;
+                }
+                else if (CssPaintValues.IsOutlineStyle(word))
+                {
+                    if (seenStyle) throw new FactsPdfException("FPDF1202", "Duplicate outline style.", tokenAt);
+                    style = word; styleAt = tokenAt; seenStyle = true;
+                }
+                else if (word == "auto" || CssPaintValues.IsEdgeStyle(word))
+                    _ = CssPaintValues.OutlineStyle(word, tokenAt);
+                else
+                {
+                    if (seenColor) throw new FactsPdfException("FPDF1202", "Duplicate outline colour.", tokenAt);
+                    _ = CssPaintValues.BorderColor(word, tokenAt);
+                    color = word; colorAt = tokenAt; seenColor = true;
+                }
+            }
+            Emit(CssProperty.OutlineWidth, width, widthAt, "outline-width");
+            Emit(CssProperty.OutlineStyle, style, styleAt, "outline-style");
+            Emit(CssProperty.OutlineColor, color, colorAt, "outline-color");
+            return;
+        }
+        // Only horizontal LTR logical borders are mapped to physical PDF edges.
+        // This is a shorthand family, not directional writing-mode support.
+        // Lower each affected edge to the three existing independent
+        // width/style/colour cascade slots before PDF layout and paint.
+        if (name is "border" or "border-top" or "border-right" or "border-bottom" or "border-left"
+            or "border-inline" or "border-block" or "border-inline-start" or "border-inline-end"
+            or "border-block-start" or "border-block-end")
+        {
+            if (terms.Count > 3) throw new FactsPdfException("FPDF1202", "Border shorthand takes up to three terms.", node.Span.Start);
+            var words = terms;
+            string width = "medium", style = "none", color = "currentcolor";
+            var initialOffset = valueTokens[0].Token.Span.Start;
+            var widthOffset = initialOffset;
+            var styleOffset = initialOffset;
+            var colorOffset = initialOffset;
+            if (words.Count == 1 && Wide(words[0]))
+                width = style = color = words[0];
+            else
+            {
+                bool hasWidth = false, hasStyle = false, hasColor = false;
+                for (var i = 0; i < words.Count; i++)
+                {
+                    var word = words[i];
+                    var offset = valueTokens[i].Token.Span.Start;
+                    if (Wide(word)) throw new FactsPdfException("FPDF1202", "CSS-wide keyword must be the only shorthand value.", offset);
+                    if (CssPaintValues.TryBorderWidth(word, out _, allowRelative: true))
+                    {
+                        if (hasWidth) throw new FactsPdfException("FPDF1202", "Duplicate border width.", offset);
+                        width = word; hasWidth = true; widthOffset = offset;
+                    }
+                    else if (CssPaintValues.IsEdgeStyle(word))
+                    {
+                        if (hasStyle) throw new FactsPdfException("FPDF1202", "Duplicate border style.", offset);
+                        style = word; hasStyle = true; styleOffset = offset;
+                    }
+                    else
+                    {
+                        _ = CssPaintValues.EdgeColor(word, offset);
+                        if (hasColor) throw new FactsPdfException("FPDF1202", "Duplicate border color.", offset);
+                        color = word; hasColor = true; colorOffset = offset;
+                    }
+                }
+            }
+            var edges = name switch
+            {
+                "border-left" or "border-inline-start" => LeftEdge,
+                "border-right" or "border-inline-end" => RightEdge,
+                "border-top" or "border-block-start" => TopEdge,
+                "border-bottom" or "border-block-end" => BottomEdge,
+                "border-inline" => InlineEdges,
+                "border-block" => BlockEdges,
+                _ => AllEdges
+            };
+            foreach (var edge in edges)
+            {
+                Emit((CssProperty)((int)CssProperty.BorderTopWidth + edge), width, widthOffset);
+                Emit((CssProperty)((int)CssProperty.BorderTopStyle + edge), style, styleOffset);
+                Emit((CssProperty)((int)CssProperty.BorderTopColor + edge), color, colorOffset);
+            }
+            return;
+        }
+        // A bounded text-decoration-line set can paint any nonempty subset
+        // of underline/overline/line-through, or standalone none. Parse and
+        // validate even unmatched selectors before entering the cascade.
+        if (name == "text-decoration-line")
+        {
+            if (terms.Count > 4 || valueTokens.Length != terms.Count ||
+                valueTokens.Any(t => t.Token.Kind != CssSyntaxTokenKind.Ident))
+                throw new FactsPdfException("FPDF1202",
+                    "text-decoration-line accepts up to four distinct line keywords.", node.Span.Start);
+            var at = valueTokens[0].Token.Span.Start;
+            var lines = string.Join(" ", terms);
+            if (!(terms.Count == 1 && Wide(terms[0])))
+                _ = InlineCss.ParseDecorationLines(lines, at);
+            Emit(CssProperty.TextDecoration, lines, at, "text-decoration-line");
+            return;
+        }
+        // Bounded text-decoration shorthand: a nonempty line set and
+        // optional colour, bounded thickness and solid/dashed/dotted stroke. Lower all
+        // four longhands through the normal CSS winner/cascade pipeline,
+        // so a later !important longhand can override one component and a
+        // new shorthand resets omitted components rather than ignoring them.
+        if (name == "text-decoration")
+        {
+            if (terms.Count > 7)
+                throw new FactsPdfException("FPDF1202",
+                    "Text decoration accepts up to four lines, one stroke, thickness and colour.", node.Span.Start);
+            if (terms.Count == 1 && Wide(terms[0]))
+            {
+                var wideOffset = valueTokens[0].Token.Span.Start;
+                Emit(CssProperty.TextDecoration, terms[0], wideOffset, "text-decoration-line");
+                Emit(CssProperty.TextDecorationStyle, terms[0], wideOffset, "text-decoration-style");
+                Emit(CssProperty.TextDecorationColor, terms[0], wideOffset, "text-decoration-color");
+                Emit(CssProperty.TextDecorationThickness, terms[0], wideOffset, "text-decoration-thickness");
+                return;
+            }
+            var lines = new List<string>(4);
+            var stroke = "solid";
+            var ink = "currentcolor";
+            var thickness = "auto";
+            var strokeSeen = false;
+            var inkSeen = false;
+            var thicknessSeen = false;
+            var lineOffset = node.Span.Start;
+            var strokeOffset = node.Span.Start;
+            var inkOffset = node.Span.Start;
+            var thicknessOffset = node.Span.Start;
+            for (var i = 0; i < terms.Count; i++)
+            {
+                var word = terms[i];
+                var at = valueTokens[i].Token.Span.Start;
+                if (Wide(word))
+                    throw new FactsPdfException("FPDF1202",
+                        "CSS-wide decoration values must stand alone.", at);
+                if (word is "none" or "underline" or "line-through" or "overline")
+                {
+                    if (lines.Contains(word))
+                        throw new FactsPdfException("FPDF1202",
+                            "Duplicate text decoration line.", at);
+                    if (lines.Count == 0) lineOffset = at;
+                    lines.Add(word);
+                }
+                else if (word is "solid" or "dashed" or "dotted")
+                {
+                    if (strokeSeen)
+                        throw new FactsPdfException("FPDF1202", "Duplicate decoration stroke.", at);
+                    stroke = word; strokeSeen = true; strokeOffset = at;
+                }
+                else if (word == "auto" || valueTokens[i].Token.Kind is CssSyntaxTokenKind.Dimension
+                    or CssSyntaxTokenKind.Number or CssSyntaxTokenKind.Percentage)
+                {
+                    if (thicknessSeen)
+                        throw new FactsPdfException("FPDF1202", "Duplicate decoration thickness.", at);
+                    ValidateComponent("text-decoration-thickness", word, at);
+                    thickness = word; thicknessSeen = true; thicknessOffset = at;
+                }
+                else
+                {
+                    if (inkSeen)
+                        throw new FactsPdfException("FPDF1202", "Duplicate decoration colour.", at);
+                    if (word != "currentcolor") _ = InlineCss.Color(word, at);
+                    ink = word; inkSeen = true; inkOffset = at;
+                }
+            }
+            if (lines.Count == 0 || lines.Contains("none") && terms.Count > 1)
+                throw new FactsPdfException("FPDF1202",
+                    "Text decoration shorthand requires visible lines or standalone none.", node.Span.Start);
+            var orderedLines = lines.Contains("none") ? "none" : string.Join(" ",
+                DecorationLineOrder.Where(lines.Contains));
+            _ = InlineCss.ParseDecorationLines(orderedLines, lineOffset);
+            Emit(CssProperty.TextDecoration, orderedLines, lineOffset, "text-decoration-line");
+            Emit(CssProperty.TextDecorationStyle, stroke, strokeOffset, "text-decoration-style");
+            Emit(CssProperty.TextDecorationColor, ink, inkOffset, "text-decoration-color");
+            Emit(CssProperty.TextDecorationThickness, thickness, thicknessOffset, "text-decoration-thickness");
+            return;
+        }
+        // white-space is the shorthand of white-space-collapse and text-wrap-mode (CSS Text 4);
+        // text-wrap is the one of text-wrap-mode and text-wrap-style (balance, pretty and stable
+        // are layout algorithms this renderer does not run, so only wrap and nowrap pass).
+        if (name is "white-space" or "text-wrap" && terms.Count == 1)
+        {
+            var keyword = terms[0];
+            var at = valueTokens[0].Token.Span.Start;
+            string collapse, wrap;
+            if (Wide(keyword)) (collapse, wrap) = (keyword, keyword);
+            else if (name == "text-wrap")
+            {
+                if (keyword is not ("wrap" or "nowrap"))
+                    throw new FactsPdfException("FPDF1202", "text-wrap supports wrap and nowrap.", at);
+                (collapse, wrap) = ("", keyword);
+            }
+            else
+                (collapse, wrap) = keyword switch
+                {
+                    "normal" => ("collapse", "wrap"), "nowrap" => ("collapse", "nowrap"), "pre" => ("preserve", "nowrap"),
+                    "pre-wrap" => ("preserve", "wrap"), "pre-line" => ("preserve-breaks", "wrap"),
+                    "break-spaces" => ("break-spaces", "wrap"),
+                    _ => throw new FactsPdfException("FPDF1202",
+                        "white-space supports normal, nowrap, pre, pre-wrap, pre-line and break-spaces.", at)
+                };
+            if (collapse.Length > 0) Emit(CssProperty.WhiteSpaceCollapse, collapse, at, "white-space-collapse");
+            Emit(CssProperty.TextWrapMode, wrap, at, "text-wrap-mode");
+            return;
+        }
+        // Multi-column properties (CssMultiColumnValues): columns and column-rule lower to their longhands.
+        if (CssMultiColumnValues.IsColumnName(name))
+        {
+            foreach (var (target, longhand, columnValue) in CssMultiColumnValues.Compile(name, terms, node.Span.Start))
+                Emit(target, columnValue, node.Span.Start, longhand);
+            return;
+        }
+        if (name is "flex" or "flex-flow" or "gap")
+        {
+            foreach (var longhand in CompileFlexShorthand(name, terms, valueTokens))
+                Emit(longhand.Target, longhand.Value, longhand.Offset, longhand.Name);
+            return;
+        }
+        if (name is "place-content" or "place-items" or "place-self")
+        {
+            foreach (var longhand in CompilePlaceShorthand(name, terms, valueTokens))
+                Emit(longhand.Target, longhand.Value, longhand.Offset, longhand.Name);
+            return;
+        }
+        // Two-keyword alignment values (first baseline, last baseline, safe center, unsafe end)
+        // are kept as one space-joined value and parsed by CssFlexValues.
+        if (name is "align-items" or "align-self" or "justify-content" or "align-content" && terms.Count == 2
+            && valueTokens.Length == 2 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident
+            && valueTokens[1].Token.Kind == CssSyntaxTokenKind.Ident)
+        {
+            var joined = terms[0] + " " + terms[1];
+            var at = valueTokens[0].Token.Span.Start;
+            CssFlexValues.Validate(name, joined, at);
+            Emit(property, joined, at);
+            return;
+        }
+        // List shorthands reset BOTH inherited marker type and position.
+        // Support only marker type (a keyword or a string) plus optional inside/outside; never
+        // silently accept a URL or list-style image.
+        if (name == "list-style")
+        {
+            if (terms.Count is < 1 or > 2 || valueTokens.Length != terms.Count ||
+                valueTokens.Any(t => t.Token.Kind != CssSyntaxTokenKind.Ident))
+                throw new FactsPdfException("FPDF1202",
+                    "list-style accepts one marker type and optional inside/outside; list-style-image is not supported.", node.Span.Start);
+            if (terms.Count == 1 && Wide(terms[0]))
+            {
+                Emit(CssProperty.ListStyleType, terms[0], valueTokens[0].Token.Span.Start, "list-style-type");
+                Emit(CssProperty.ListStylePosition, terms[0], valueTokens[0].Token.Span.Start, "list-style-position");
+                return;
+            }
+            var kind = "disc";
+            var position = "outside";
+            var kindSeen = false;
+            var positionSeen = false;
+            for (var i = 0; i < terms.Count; i++)
+            {
+                var word = terms[i];
+                var at = valueTokens[i].Token.Span.Start;
+                if (Wide(word))
+                    throw new FactsPdfException("FPDF1202",
+                        "CSS-wide list-style keywords must stand alone.", at);
+                if (word is "inside" or "outside")
+                {
+                    if (positionSeen) throw new FactsPdfException("FPDF1202", "Duplicate list marker position.", at);
+                    position = word; positionSeen = true;
+                }
+                else
+                {
+                    if (kindSeen) throw new FactsPdfException("FPDF1202", "Duplicate list marker type.", at);
+                    _ = ListMarkerTypes.Parse(word, at);
+                    kind = word; kindSeen = true;
+                }
+            }
+            Emit(CssProperty.ListStyleType, kind, node.Span.Start, "list-style-type");
+            Emit(CssProperty.ListStylePosition, position, node.Span.Start, "list-style-position");
+            return;
+        }
+        // position (CSS Positioned Layout 3): sticky pins a box to a scrolling page and fails here.
+        if (name == "position")
+        {
+            var keyword = terms.Count == 1 && valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident ? terms[0] : null;
+            if (keyword is "sticky")
+                throw new FactsPdfException("FPDF1202",
+                    "position:sticky is not supported; position supports static, relative, absolute and fixed.", valueTokens[0].Token.Span.Start);
+            if (keyword is null || !(Wide(keyword) || keyword is "static" or "relative" or "absolute" or "fixed"))
+                throw new FactsPdfException("FPDF1202", "position supports static, relative, absolute and fixed.", valueTokens[0].Token.Span.Start);
+            Emit(CssProperty.Position, keyword, valueTokens[0].Token.Span.Start);
+            return;
+        }
+        // z-index: auto or a CSS <integer> (3.0, 3e0 and 3px are not integers).
+        if (name == "z-index")
+        {
+            var zToken = valueTokens[0].Token;
+            if (terms.Count != 1 || !(zToken.Kind == CssSyntaxTokenKind.Ident && (Wide(terms[0]) || terms[0] == "auto")
+                    || zToken is { Kind: CssSyntaxTokenKind.Number, IsInteger: true }))
+                throw new FactsPdfException("FPDF1202", "z-index takes auto or an integer.", node.Span.Start);
+            if (zToken.Kind == CssSyntaxTokenKind.Number) _ = CssDeclarations.ZIndex(terms[0], zToken.Span.Start);
+            Emit(CssProperty.ZIndex, terms[0], zToken.Span.Start);
+            return;
+        }
+        // The box offsets and their shorthands: auto, a length or a percentage per side. inset
+        // takes one to four sides like margin; inset-block and inset-inline one or two (start, end).
+        if (name is "top" or "right" or "bottom" or "left" or "inset" or "inset-block" or "inset-inline"
+            or "inset-block-start" or "inset-block-end" or "inset-inline-start" or "inset-inline-end")
+        {
+            var maximum = name == "inset" ? 4 : name is "inset-block" or "inset-inline" ? 2 : 1;
+            if (terms.Count > maximum)
+                throw new FactsPdfException("FPDF1202", name + " takes at most " + maximum + (maximum == 1 ? " offset." : " offsets."), node.Span.Start);
+            for (var i = 0; i < terms.Count; i++)
+            {
+                if (Wide(terms[i]))
+                {
+                    if (terms.Count > 1)
+                        throw new FactsPdfException("FPDF1202", "A CSS-wide keyword must be the whole offset value.", valueTokens[i].Token.Span.Start);
+                    continue;
+                }
+                if (valueTokens[i].Token.Kind == CssSyntaxTokenKind.Ident && terms[i] != "auto")
+                    throw new FactsPdfException("FPDF1202", "Box offsets (top, right, bottom, left, inset) take auto, a length or a percentage.", valueTokens[i].Token.Span.Start);
+                _ = CssDeclarations.Offset(terms[i], valueTokens[i].Token.Span.Start, 16, 16);
+            }
+            int At(int index) => valueTokens[Math.Min(index, terms.Count - 1)].Token.Span.Start;
+            string Side(int index) => terms[Math.Min(index, terms.Count - 1)];
+            switch (name)
+            {
+                case "inset":
+                {
+                    // top, right (= top), bottom (= top), left (= right), as for margin.
+                    var right = terms.Count > 1 ? 1 : 0;
+                    var bottom = terms.Count > 2 ? 2 : 0;
+                    var left = terms.Count > 3 ? 3 : right;
+                    Emit(CssProperty.InsetTop, Side(0), At(0), "top");
+                    Emit(CssProperty.InsetRight, Side(right), At(right), "right");
+                    Emit(CssProperty.InsetBottom, Side(bottom), At(bottom), "bottom");
+                    Emit(CssProperty.InsetLeft, Side(left), At(left), "left");
+                    break;
+                }
+                case "inset-block":
+                    Emit(CssProperty.InsetTop, Side(0), At(0), "top");
+                    Emit(CssProperty.InsetBottom, Side(1), At(1), "bottom");
+                    break;
+                case "inset-inline":
+                    Emit(CssProperty.InsetLeft, Side(0), At(0), "left");
+                    Emit(CssProperty.InsetRight, Side(1), At(1), "right");
+                    break;
+                default:
+                    var physical = name switch
+                    {
+                        "top" or "inset-block-start" => "top", "bottom" or "inset-block-end" => "bottom",
+                        "left" or "inset-inline-start" => "left", _ => "right"
+                    };
+                    Emit(Property(physical, node.Span.Start), terms[0], At(0), physical);
+                    break;
+            }
+            return;
+        }
+        // overflow is the shorthand of overflow-x and overflow-y: one value for both, or x then y.
+        if (name == "overflow" && terms.Count is 1 or 2)
+        {
+            foreach (var keyword in terms)
+                if (!(Wide(keyword) || keyword is "visible" or "hidden" or "clip" or "scroll" or "auto") || terms.Count == 2 && Wide(keyword))
+                    throw new FactsPdfException("FPDF1202", "overflow supports visible, hidden, clip, scroll and auto.", node.Span.Start);
+            Emit(CssProperty.OverflowX, terms[0], valueTokens[0].Token.Span.Start, "overflow-x");
+            Emit(CssProperty.OverflowY, terms[^1], valueTokens[^1].Token.Span.Start, "overflow-y");
+            return;
+        }
+        // overflow-clip-margin takes a visual box keyword and a length, in either order.
+        if (name == "overflow-clip-margin" && terms.Count is 1 or 2)
+        {
+            var joined = terms.Count == 1 ? terms[0] : terms[0] + " " + terms[1];
+            if (!(terms.Count == 1 && Wide(terms[0])))
+                _ = CssBoxValues.ClipMargin(joined, node.Span.Start);
+            Emit(CssProperty.OverflowClipMargin, joined, valueTokens[0].Token.Span.Start, "overflow-clip-margin");
+            return;
+        }
+        if (terms.Count != 1)
+            throw new FactsPdfException("FPDF1202", "Expected one supported CSS value.", node.Span.Start);
+        var token = terms[0];
+        var tokenOffset = valueTokens[0].Token.Span.Start;
+        if (legacyPageBreak && token == "always") token = "page";
+        if (valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident) token = BreakValue(name, token);
+        // The background shorthand's "none" resets the image layer and leaves
+        // the initial colour, transparent: exactly the existing no-fill paint.
+        // background-color has no "none" value and still rejects it.
+        if (name == "background" && token == "none" &&
+            valueTokens[0].Token.Kind == CssSyntaxTokenKind.Ident) token = "transparent";
+        if (property == CssProperty.Display)
+        {
+            // What a prefixer writes before the standard value: -webkit-flex and -webkit-inline-flex are
+            // Chrome's names for flex and inline-flex, and -webkit-box (the 2009 box model) only counts
+            // when no later display declaration of the block replaces it. The -ms- and -moz- values are
+            // unknown to Chrome and fail or are dropped as any invalid value is.
+            if (token is "-webkit-box" or "-webkit-inline-box" && LaterDisplay(nodes, n)) return;
+            if (token == "-webkit-flex") token = "flex";
+            else if (token == "-webkit-inline-flex") token = "inline-flex";
+            // The report renderer supports suppression, not CSS display
+            // formatting contexts. CSS-wide initial/unset compute to
+            // inline and are deliberately rejected rather than faked.
+            // A table-part keyword passes only where every host the declarations
+            // can reach is the table part whose rendering it names; the cascade
+            // then drops it (CssStylesheets.TablePartDisplayError).
+            var displayError = valueTokens[0].Token.Kind != CssSyntaxTokenKind.Ident
+                ? "Report display supports only block, flex, grid and none."
+                : token is "none" or "block" or "flex" or "grid" or "revert" or "revert-layer" ? null
+                : token is "inline-block" or "inline-flex" or "inline-grid"
+                    ? CssStylesheets.InlineLevelDisplayError(token, hostSelectors, hostElement)
+                : CssStylesheets.TablePartDisplayError(token, hostSelectors, hostElement);
+            if (displayError is not null)
+                throw new FactsPdfException("FPDF1202", displayError, tokenOffset);
+            Emit(property, token, tokenOffset);
+            return;
+        }
+        if ((property is CssProperty.ListStyleType or CssProperty.ListStylePosition) && valueTokens[0].Token.Kind != CssSyntaxTokenKind.Ident)
+            throw new FactsPdfException("FPDF1202", "list-style-type requires a supported identifier.", tokenOffset);
+        // orphans/widows take a CSS <integer>: 3.0, 3e0 and 3px are numbers or dimensions.
+        if (property is CssProperty.Orphans or CssProperty.Widows && !Wide(token)
+            && valueTokens[0].Token is not { Kind: CssSyntaxTokenKind.Number, IsInteger: true })
+            throw new FactsPdfException("FPDF1202", "orphans and widows require a positive integer.", tokenOffset);
+        if (!Wide(token)) ValidateComponent(name, token, tokenOffset);
+        Emit(property, token, tokenOffset);
+        // The background shorthand resets the clip, the image and its placement to their initial values.
+        if (name == "background")
+            foreach (var (reset, longhand) in CssBackgrounds.Resets)
+                output.Add(CssDeclaration.Create(reset, longhand, token == "revert-layer" || token == "revert" || token == "inherit" ? token : "initial",
+                    node.Important, output[^1].Order, tokenOffset));
     }
 
     // The font shorthand (CSS Fonts 4) sets font-style, font-variant, font-weight, font-stretch, font-size,
