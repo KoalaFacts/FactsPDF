@@ -235,7 +235,7 @@ internal sealed class TableMarkup(TableNode node)
                     if (countingColumns && phase != Phase.BetweenGroups) { /* following visible rows set columns */ }
                     break;
                 }
-                if (row!.Cells.Count == 0 && !rowCovered && !rowFostered)
+                if (row!.Cells.Count == 0 && !rowFostered)
                 {
                     EndEmptyRow(row, offset);
                     row = null;
@@ -263,7 +263,6 @@ internal sealed class TableMarkup(TableNode node)
                 }
                 if (coveredColumns > Node.Columns.Count)
                     throw Invalid("Every table row must cover the table's column count.", offset);
-                var hadCells = row!.Cells.Count > 0 || rowCovered;
                 // A short row is padded with anonymous empty cells, as Chrome's table model fills the
                 // missing cells through the table's column count (colspan already counted).
                 while (coveredColumns < Node.Columns.Count)
@@ -274,8 +273,6 @@ internal sealed class TableMarkup(TableNode node)
                     coveredColumns++;
                     SkipSpannedColumns();
                 }
-                if (!hadCells && !rowFostered)
-                    throw Invalid("Every table row must cover the table's column count.", offset);
                 row = null; rowFostered = false; break;
             case "td": case "th":
                 if (!Node.Style.CollapseBorders && TableSpacing.HideEmptyCells(Cell!.Style) && IsEmpty(Cell))
@@ -301,8 +298,6 @@ internal sealed class TableMarkup(TableNode node)
                 // A table of header rows alone has nothing to repeat them over: they are its rows.
                 if (bodyRows + footerRows == 0)
                     for (var i = 0; i < Node.Rows.Count; i++) Node.Rows[i] = Node.Rows[i] with { IsHeader = false };
-                if (emptyRow >= 0 && Node.Style.CollapseBorders && HasBorders())
-                    throw Invalid("A table row without cells is not supported in a border-collapse:collapse table with borders.", emptyRow);
                 OrderGroups();
                 if (Node.Style.RightToLeft) Mirror();
                 if (Node.Style.CollapseBorders) TableBorderCollapse.Apply(Node);
@@ -310,35 +305,17 @@ internal sealed class TableMarkup(TableNode node)
         }
     }
 
-    // A row without cells is as high as its height, else nothing: with separated borders it still takes the
-    // border-spacing after it, and otherwise it leaves no trace, so it is dropped (measured in Chrome 158
-    // on 72 tables). It paints nothing, not even its background, and sets no column count.
+    // A row without cells keeps its place: it is as high as its height, else nothing, with the border-spacing
+    // after it, or in a table of collapsed borders with its grid lines, which then take only the borders of the
+    // rows beside it (measured in Chrome 158 on 144 tables). It paints nothing, not even its background, and
+    // sets no column count.
     private void EndEmptyRow(TableRow empty, int offset)
     {
         if (emptyRow < 0) emptyRow = empty.SourceOffset;
-        var separated = !Node.Style.CollapseBorders;
-        if (!separated && Bordered(empty.Box))
-            throw Invalid("A table row without cells is not supported in a border-collapse:collapse table with borders.", offset);
-        if (empty.Box.Height is null && (!separated || TableSpacing.Vertical(Node) == 0))
-        {
-            if (empty.IsHeader) headerRows--; else if (empty.IsFooter) footerRows--; else bodyRows--;
-            Node.Rows.RemoveAt(Node.Rows.Count - 1);
-            removedHiddenRows = true;
-            HiddenRows?.Add(empty.SourceOffset);
-        }
-        else if (!separated || empty.IsHeader || empty.IsFooter)
-            throw Invalid("A table row without cells is not supported in a thead or tfoot with border-spacing, nor with a height in a border-collapse:collapse table.", offset);
-    }
-
-    private bool HasBorders()
-    {
-        if (Bordered(Node.BoxStyle)) return true;
-        foreach (var row in Node.Rows)
-        {
-            if (Bordered(row.Box) || row.GroupBox is { } group && Bordered(group)) return true;
-            foreach (var cell in row.Cells) if (Bordered(cell.BoxStyle)) return true;
-        }
-        return false;
+        if ((empty.IsHeader || empty.IsFooter) && (empty.Box.Height is not null || !Node.Style.CollapseBorders && TableSpacing.Vertical(Node) > 0))
+            throw Invalid("A table row without cells is not supported in a thead or tfoot with border-spacing or a height.", offset);
+        if (Node.Style.CollapseBorders && Bordered(empty.Box))
+            throw Invalid("Borders on a table row without cells are not supported in a border-collapse:collapse table.", offset);
     }
 
     private static bool Bordered(BoxStyle box) => box.BorderTop.EffectiveWidth > 0 || box.BorderRight.EffectiveWidth > 0
