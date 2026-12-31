@@ -61,7 +61,7 @@ public sealed class ImageStructureTests
             Is.EqualTo("ItemAfter"));
     }
 
-    [TestCase("<p>Before<img src='chart' style='display:block'></p>", "FPDF1101")]
+    [TestCase("<h2>Before<img src='chart' style='display:block'></h2>", "FPDF1101")]
     [TestCase("<ul><li><div><img src='chart' style='display:block'></div></li></ul>", "FPDF1101")]
     [TestCase("<img src='chart' style='display:flex'>", "FPDF1201")]
     [TestCase("<img>", "FPDF1103")]
