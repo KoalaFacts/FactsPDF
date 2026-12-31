@@ -18,6 +18,7 @@ from verify_page_margins import expected_baseline, font_metrics, inspect as insp
 from verify_operations_report import compact
 
 H = 841.89
+PAGE_AREA = (36, 36, 595.28-72, H-72)
 HEADER = 'FactsPDF | Quality review'
 FOOTER = 'Internal copy'
 INK = (24/255, 51/255, 72/255)
@@ -321,7 +322,7 @@ def painted(page, reader):
     for values, op in ContentStream(page.get_contents(),reader).operations:
         # Tagged PDF marked content (BMC, BDC, EMC) does not change what is painted.
         if op in (b'BMC',b'BDC',b'EMC'): continue
-        assert op in (b'q',b'Q',b'rg',b'cm',b're',b'm',b'c',b'f',b'n',b'Do',b'BT',b'ET',b'Tf',b'Tm',b'Tj',b'TJ'), 'unexpected painting operator '+repr(op)
+        assert op in (b'q',b'Q',b'rg',b'cm',b're',b'm',b'c',b'f',b'W',b'n',b'Do',b'BT',b'ET',b'Tf',b'Tm',b'Tj',b'TJ'), 'unexpected painting operator '+repr(op)
         if op == b'q': stack.append((color,matrix.copy()))
         elif op == b'Q': color,matrix=stack.pop()
         elif op == b'rg': color=tuple(map(float,values))
@@ -338,6 +339,10 @@ def painted(page, reader):
             if len(path) == 1 and path[0][0] == b're': rectangles.append((*path[0][1],color))
             else: discs.append((path,color))
             path=[]
+        elif op == b'W':
+            # Boxes painted from whole pixels can end a fraction of one past the page area, where Chrome cuts them.
+            assert not seen_text and matrix == [1,0,0,1,0,0], 'clip among text'
+            assert len(path) == 1 and path[0][0] == b're' and max(abs(a-b) for a,b in zip(path[0][1],PAGE_AREA))<.002, 'clip other than the page area'
         elif op == b'n': path=[]
         elif op == b'Do':
             assert not seen_text, 'painting after text'

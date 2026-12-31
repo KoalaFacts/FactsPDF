@@ -48,3 +48,7 @@ Sole feature PR: [#15](https://github.com/KoalaFacts/FactsPDF/pull/15).
 ## Baseline advanced past the user-agent stylesheet
 
 The user-agent stylesheet (an 8px `body` margin, 1em `p` margins) intentionally changes the bytes of unstyled input, and the M8 commit cannot author the earlier layout back (it accepts no `body` margin). The same-harness comparison therefore pins the last commit before the stylesheet, `2df75f60bb1d94fc91a0a15df2cdbe656f7417ce`, which already has the `Pdf.Write()` SDK, so the pre-SDK adapter was removed and one `BenchmarkEngine.cs` serves both revisions. The three workloads now author `body{margin:0}` and 8pt paragraph margins; both engines produce identical PDF hashes for them (checked locally on the managed build).
+
+## Baseline advanced past whole-pixel boxes
+
+PR 502 paints every box from whole CSS pixels, and what then passes the page area is cut there (PR 494), both as Chrome does. That changes the bytes of the `nested` and `fragmented` workloads on purpose; `plain` is unchanged. Checked against Chrome 159 with the same page size and margins: the twelve nested boxes start at 0, 2, 5, 7, 9, 12 … CSS pixels in both (the earlier engine drew them at fractions of a pixel), and the box edges of `fragmented` are at the same positions, 36 to 559.5pt across. The comparison now pins `813ea9b44afb48527e67785622efff77cc85a8f4`, the first commit after those changes that was checked this way.
