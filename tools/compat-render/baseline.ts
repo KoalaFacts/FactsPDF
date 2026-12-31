@@ -179,10 +179,12 @@ export function collectShardOutcomes(
   return { environment, outcomes, counts, problems };
 }
 
+/** Every case whose verdict is not the committed one, the ones that got worse first. */
 export function checkBaselineMatch(
   actual: ReadonlyMap<string, Verdict>,
   baseline: ReadonlyMap<string, Verdict>,
 ): string[] {
+  const worse: string[] = [];
   const problems: string[] = [];
   for (const [name, verdict] of actual) {
     const expected = baseline.get(name);
@@ -193,7 +195,8 @@ export function checkBaselineMatch(
     if (!sameVerdictShape(verdict, expected)) {
       const actualDesc = verdict.code ? `${verdict.outcome} (${verdict.code})` : verdict.outcome;
       const baseDesc = expected.code ? `${expected.outcome} (${expected.code})` : expected.outcome;
-      problems.push(`${name}: engine produced ${actualDesc}, baseline has ${baseDesc}`);
+      const list = outcomeRank(verdict) < outcomeRank(expected) ? worse : problems;
+      list.push(`${name}: engine produced ${actualDesc}, baseline has ${baseDesc}`);
     }
   }
   for (const name of baseline.keys()) {
@@ -201,7 +204,7 @@ export function checkBaselineMatch(
       problems.push(`${name}: present in baseline but missing from actual outcomes`);
     }
   }
-  return problems;
+  return [...worse, ...problems];
 }
 
 export function checkRegressions(
@@ -239,6 +242,22 @@ export function checkRegressions(
     }
   }
   return problems;
+}
+
+/**
+ * The approvals this change adds. One the base already has was spent when it merged: it neither
+ * approves a new regression nor counts as unused.
+ */
+export function newApprovals(
+  regressions: Readonly<Record<string, ApprovedRegression>>,
+  base: Readonly<Record<string, ApprovedRegression>>,
+): Record<string, ApprovedRegression> {
+  return Object.fromEntries(
+    Object.entries(regressions).filter(([name, entry]) => {
+      const spent = base[name];
+      return !spent || spent.from !== entry.from || spent.to !== entry.to || spent.reason !== entry.reason;
+    }),
+  );
 }
 
 export function filterRegressionsForSuite(
@@ -352,6 +371,7 @@ if (import.meta.main) {
       baseline: { type: 'string' },
       base: { type: 'string' },
       regressions: { type: 'string' },
+      'base-regressions': { type: 'string' },
       write: { type: 'string' },
       suite: { type: 'string' },
       wpt: { type: 'string' },
@@ -361,7 +381,7 @@ if (import.meta.main) {
 
   if (positionals.length !== 1) {
     throw new Error(
-      'Usage: node baseline.ts <out-dir> [--suite grammar|wpt] [--wpt <dir>] [--baseline <dir>] [--base <dir>] [--regressions <file>] [--write <dir>] [--only-present]',
+      'Usage: node baseline.ts <out-dir> [--suite grammar|wpt] [--wpt <dir>] [--baseline <dir>] [--base <dir>] [--regressions <file>] [--base-regressions <file>] [--write <dir>] [--only-present]',
     );
   }
 
@@ -395,6 +415,7 @@ if (import.meta.main) {
   );
 
   const problems = [...collected.problems];
+  let mismatches: string[] = [];
   const manifestPath = join(outDir, 'manifest.json');
   const supportPath = join(outDir, 'support.json');
   const manifest = existsSync(manifestPath)
@@ -407,7 +428,7 @@ if (import.meta.main) {
     if (collected.environment && !sameEnvironment(baseData.environment, collected.environment)) {
       problems.push('Committed baseline environment does not match current run environment.');
     }
-    problems.push(...checkBaselineMatch(collected.outcomes, baseData.outcomes));
+    mismatches = checkBaselineMatch(collected.outcomes, baseData.outcomes);
   }
 
   if (values.base) {
@@ -417,18 +438,29 @@ if (import.meta.main) {
       regFile && existsSync(regFile)
         ? (JSON.parse(readFileSync(regFile, 'utf8')) as Record<string, ApprovedRegression>)
         : {};
-    const regMap = filterRegressionsForSuite(rawRegMap, suite);
+    const spentRegMap = values['base-regressions']
+      ? (JSON.parse(readFileSync(resolve(values['base-regressions']), 'utf8')) as Record<string, ApprovedRegression>)
+      : {};
+    const regMap = filterRegressionsForSuite(newApprovals(rawRegMap, spentRegMap), suite);
     problems.push(...checkRegressions(collected.outcomes, mergeBase.outcomes, regMap));
   }
 
-  if (values.write && problems.length === 0 && collected.environment) {
+  if (values.write && problems.length === 0 && mismatches.length === 0 && collected.environment) {
     const written = writeShardedBaseline(resolve(values.write), collected.environment, collected.outcomes, manifest, support);
     console.log(`Wrote sharded baseline (${written.length} files) to ${resolve(values.write)}`);
   }
 
+  // Regressions and broken runs come first and in full: they need a fix or an approval. A stale
+  // baseline only needs syncing, and its long list must not hide them.
   if (problems.length > 0) {
-    for (const p of problems.slice(0, 100)) console.error(p);
-    if (problems.length > 100) console.error(`...and ${problems.length - 100} more problems.`);
-    process.exitCode = 1;
+    console.error(`${problems.length} problem(s) to fix, or to approve in compat/regressions.json:`);
+    for (const p of problems) console.error(p);
   }
+  if (mismatches.length > 0) {
+    console.error(`${mismatches.length} case(s) differ from the committed baseline, worse ones first:`);
+    for (const p of mismatches.slice(0, 100)) console.error(p);
+    if (mismatches.length > 100) console.error(`...and ${mismatches.length - 100} more.`);
+    console.error('To commit this run\'s baseline: node tools/compat-render/sync-baseline.ts (needs gh, from the pull request branch).');
+  }
+  if (problems.length > 0 || mismatches.length > 0) process.exitCode = 1;
 }

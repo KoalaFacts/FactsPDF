@@ -109,6 +109,16 @@ public sealed class AbsolutePositionTests
         Assert.That((region.Transform!.Value.E, region.Transform.Value.F), Is.EqualTo((-10d, 5d)));
     }
 
+    // The reader never sees the position of these boxes: printing them in the flow would be silently wrong.
+    [TestCase("<ul><li style='position:{0}'>A</li></ul>")]
+    [TestCase("<table><tr><td style='position:{0}'>A</td></tr></table>")]
+    public void AListItemOrCellOutOfTheFlowIsRefused(string body)
+        => Assert.Multiple(() =>
+        {
+            foreach (var position in new[] { "absolute", "fixed" })
+                Assert.That(Assert.Throws<FactsPdfException>(() => Layout(body.Replace("{0}", position, StringComparison.Ordinal)))!.Code, Is.EqualTo("FPDF1202"), position);
+        });
+
     [Test]
     public void HiddenContentIsNeverPlaced([Values] bool strict, [Values(
         "<div style='display:none'>{0}</div>",

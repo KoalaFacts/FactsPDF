@@ -9,7 +9,7 @@
     "script.arabic/sample": {
       "outcome": "refused",
       "code": "FPDF1305",
-      "message": "U+0627 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+      "message": "U+0628 needs OpenType multiple substitution (lookup type 2) from font NotoSansArabic-Regular, which FactsPDF does not implement; Chrome applies it. Supply a font without it, or set font-kerning:none where it is a kerning lookup."
     },
     "script.armenian/sample": {
       "outcome": "refused",
@@ -51,7 +51,7 @@
     "script.hebrew/sample": {
       "outcome": "refused",
       "code": "FPDF1305",
-      "message": "U+05E2 needs text processing outside this simple horizontal Unicode subset (shaping/bidi/sequence support is not implemented)."
+      "message": "U+05D1 needs OpenType glyph placement (lookup type 2) from font NotoSansHebrewThin-Regular, which FactsPDF does not implement; Chrome applies it. Supply a font without it, or set font-kerning:none where it is a kerning lookup."
     },
     "script.hiragana/sample": {
       "outcome": "same"

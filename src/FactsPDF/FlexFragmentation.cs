@@ -105,6 +105,8 @@ internal static partial class FlexLayout
             {
                 cancellation.ThrowIfCancellationRequested();
                 var own = FirstUsed(laid[i].Pages);
+                // A bottom margin that does not fit the page takes its float to the next one.
+                if (start == 0 && own == 0 && offset > 0 && laid[i].Pages.Count == 1 && laid[i].End > fresh + Epsilon) start = 1;
                 if (own < start)
                 {
                     laid[i] = LayoutItemPages(items[i], options, resolved, fresh, 0, cancellation);
