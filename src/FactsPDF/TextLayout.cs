@@ -381,6 +381,8 @@ internal static class TextLayout
         // The space an open block's content would start after: padding, borders, committed margins and
         // the collapsible margin.
         double Gap() => pendingTopPadding + pendingClosedPadding + strut;
+        // Where the floats end that reach below the boxes they end, and the page count then.
+        (double Y, int Page)? floatFloor = null;
 
         // Whether a margin added now would adjoin an unforced page break, where browsers truncate it.
         bool AdjoinsBreak() => breakTop && pendingTopPadding == 0 && pendingClosedPadding == 0;
@@ -1560,6 +1562,19 @@ internal static class TextLayout
                     opened[i] = opened[i] with { HasOccupiedDescendant = true };
                 return;
             }
+            if (step is FloatFloor)
+            {
+                // Floats that reach below the boxes they end (CSS 2 section 10.6.3): the box around those ends
+                // below the floats. On a later page the boxes have passed them.
+                if (floatFloor is { } floor && floor.Page == pages.Count && floor.Y > y + Gap())
+                {
+                    y = floor.Y;
+                    pendingTopPadding = pendingClosedPadding = strut = plainStrut = 0;
+                    breakTop = quirkStart = false;
+                }
+                floatFloor = null;
+                return;
+            }
             if (step is LayoutFlexLine flex)
             {
                 // Flex lines (or column items) are placed unit by unit; the gap between two units
@@ -1567,12 +1582,27 @@ internal static class TextLayout
                 var units = FlexLayout.Measure(flex, o, resolved, budget, cancellation, out var unitGap);
                 FlexLayout.OrderUnits(units, unitGap, flex.Container.SourceOffset, cancellation);
                 var lead = 0d;
+                // Floats that reach below the boxes they end take no room in them: the boxes end as if the floats
+                // were not there, and FloatFloor tells where the floats end.
+                var flow = (Y: y, Strut: strut, Plain: plainStrut, Top: pendingTopPadding, Closed: pendingClosedPadding, BreakTop: breakTop, Quirk: quirkStart,
+                    Epoch: contentEpoch, Page: pages.Count, Opened: flex.Below ? opened.ToArray() : null);
                 for (var i = 0; i < units.Count; i++)
                 {
                     if (i > 0) lead += unitGap;
                     if (FlexLayout.IsEmpty(units[i])) continue;
                     PlaceItemRow(units[i], flex.Container.SourceOffset, lead);
                     lead = 0;
+                }
+                if (flow.Opened is { } before)
+                {
+                    if (flow.Page != pages.Count)
+                        throw new FactsPdfException("FPDF1302",
+                            "Floats that reach below the box they end do not fit the rest of the page.", flex.Container.SourceOffset);
+                    floatFloor = (y, pages.Count);
+                    (y, strut, plainStrut, pendingTopPadding, pendingClosedPadding, breakTop, quirkStart, contentEpoch) =
+                        (flow.Y, flow.Strut, flow.Plain, flow.Top, flow.Closed, flow.BreakTop, flow.Quirk, flow.Epoch);
+                    for (var i = 0; i < before.Length && i < opened.Count; i++)
+                        opened[i] = opened[i] with { HasOccupiedDescendant = before[i].HasOccupiedDescendant };
                 }
                 return;
             }
