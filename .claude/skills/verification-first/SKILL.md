@@ -21,7 +21,7 @@ Open `.claude/skills/verify-<repo>/SKILL.md` and find the feature-map rows the c
 Add a "Verification evidence" section to the PR body. For each done criterion: the exact command or steps, the relevant output (trimmed, not paraphrased), counts or measurements, and paths of artefacts (logs, screenshots) kept in the session. List what was not verified and why. No evidence means not done.
 
 ## 4. Merge, and when to ask for a review
-Merge once the targeted checks for the change pass. Do not wait for hosted CI: look at it later and fix what broke.
+Merge once the targeted checks for the change and the Linux and Windows CI of the pull request pass, as `AGENTS.md` ("Merging") says. macOS may be looked at after the merge.
 
 Ask a fresh agent for an independent review only when the change is risky: it changes the public API, resource limits or the handling of untrusted input, packaging or a release workflow, or the output of many existing documents. Give it the brief, the diff, the verify skill and repo access, and post its PASS or FAIL with its evidence as a PR comment. After a FAIL, it checks the fix.
 
