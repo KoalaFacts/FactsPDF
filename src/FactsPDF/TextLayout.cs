@@ -2151,11 +2151,16 @@ internal static class TextLayout
                 : pendingTopPadding + pendingClosedPadding + Math.Max(strut, marginBefore);
             // A paragraph that cannot leave its orphans here moves whole, as when its first line
             // does not fit, unless the break before it would separate a kept heading.
+            // The padding and border of the boxes that end with the paragraph stay with its last line, as in Chrome:
+            // the line needs their room as well, unless even a fresh page could not give it.
+            var closingEdges = item.ClosingEdges > 0 && heights[^1] + item.ClosingEdges <= bottom - o.MarginTop ? item.ClosingEdges : 0;
+            heights[^1] += closingEdges;
+            var firstNeeds = lines.Current.Height + (heights.Count == 1 ? closingEdges : 0);
             var breaksOrphans = !followsKeptHeading
-                && y + gap + lines.Current.Height <= bottom
+                && y + gap + firstNeeds <= bottom
                 && LineBreakControl.Fitting(heights, 0, y + gap, bottom) is var fitting
                 && fitting < heights.Count && fitting < control.Orphans;
-            if ((y + gap + lines.Current.Height > bottom || breaksOrphans) && CurrentPageOccupied())
+            if ((y + gap + firstNeeds > bottom || breaksOrphans) && CurrentPageOccupied())
             {
                 // Existing padded/painted scopes sometimes have deferred paint
                 // even when no runs or boxes have been emitted yet. Preserve

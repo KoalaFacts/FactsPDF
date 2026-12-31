@@ -30,6 +30,7 @@ The CSS fragmentation default is **slice**, not clone. A spanning block is a con
 - First page: paint its background, its top border and its two side borders, from the block top through the page's bottom content margin.
 - Intermediate page(s): background and side borders from top to bottom of the usable page; no top/bottom border or repeated top/bottom padding.
 - Final page: background, both side borders, and bottom border; do not repeat the top border or top padding.
+- The bottom padding and border of the boxes that end with a line stay on the page of that line, as in Chrome: a last line that fits the rest of the page moves to the next page when those edges do not fit with it. Edges taller than a whole page are not handled this way yet: the line stays, where Chrome moves it and continues the padding over the following pages. A bottom margin is cut off at the page end instead and moves nothing.
 - A one-page box remains exactly the M7 box (both horizontal edges). Top and bottom margins of paragraph boxes remain **outside their own** painted rectangles.
 - Nested painted blocks retain their X/width, source order and parent-before-child compositing on every page. A painted ancestor may also span pages because of an otherwise unpainted but padded child.
 
