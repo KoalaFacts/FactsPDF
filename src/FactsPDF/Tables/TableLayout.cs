@@ -142,43 +142,24 @@ internal static class TableLayout
             return MeasureRows(item, options, resolved, charge, ensure, freshSpace, sizes, cancellation, footerRows, footerReserve);
         }
         // A table made taller than its rows need, by its own height or by a flex or grid container that
-        // stretches it, gives the extra height to its body rows (not the header, footer or caption): to
-        // the rows without a height of their own, or to every row when each has one, in proportion to
-        // their heights. So the table is measured once to find the heights and again with each row's
-        // share added before its cells are aligned in it. The table's own height is the least height
-        // of its border box, which the captions lie outside.
+        // stretches it, gives the extra height to its body rows (TableHeightShares). So the table is
+        // measured once to find the heights and again with each row's share added before its cells are
+        // aligned in it. The table's own height is the least height of its border box, which the
+        // captions lie outside.
         var natural = MeasureRows(item, options, resolved, static (_, _) => { }, static (_, _) => { }, freshSpace, sizes, cancellation);
         var stretch = Math.Max(item.Node.StretchHeight ?? 0,
             ownHeight is { } own ? own + natural.CaptionHeight + natural.CaptionBelowHeight : 0);
         var extra = stretch - natural.Height;
         if (extra > 0.000001)
         {
-            var growing = 0d;
-            var free = false;
-            for (var i = 0; i < natural.Rows.Count; i++)
-                if (Grows(i) && natural.Rows[i].Height > 0 && !TableRowSpans.HasSpecifiedHeight(item.Node.Rows[i])) free = true;
-            for (var i = 0; i < natural.Rows.Count; i++)
-                if (Takes(i)) growing += natural.Rows[i].Height;
-            // Rows that are all empty have no heights to go by: they share the extra height equally, those
-            // without a height of their own first.
-            var empty = 0;
-            if (growing <= 0)
-                for (var i = 0; i < natural.Rows.Count; i++)
-                    if (Takes(i)) empty++;
-            if (growing > 0 || empty > 0)
+            var shares = TableHeightShares.Of(item.Node.Rows, natural, extra);
+            var heights = new double[shares.Length];
+            for (var i = 0; i < shares.Length; i++)
             {
-                var shares = new double[natural.Rows.Count];
-                var heights = new double[shares.Length];
-                for (var i = 0; i < shares.Length; i++)
-                {
-                    var share = !Takes(i) ? 0 : growing > 0 ? extra * natural.Rows[i].Height / growing : extra / empty;
-                    shares[i] = (sizes?.Extra[i] ?? 0) + share;
-                    heights[i] = natural.Rows[i].Height - natural.Rows[i].Lead + share;
-                }
-                sizes = new(shares, heights);
+                heights[i] = natural.Rows[i].Height - natural.Rows[i].Lead + shares[i];
+                shares[i] += sizes?.Extra[i] ?? 0;
             }
-            bool Grows(int row) => !natural.Rows[row].IsHeader && !item.Node.Rows[row].IsFooter;
-            bool Takes(int row) => Grows(row) && (!free || !TableRowSpans.HasSpecifiedHeight(item.Node.Rows[row]));
+            sizes = new(shares, heights);
         }
         return MeasureRows(item, options, resolved, charge, ensure, freshSpace, sizes, cancellation);
     }
