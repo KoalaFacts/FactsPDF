@@ -67,6 +67,11 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 const sha = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
+// Removes every match, again until none is left: taking one out can join the pieces of another.
+function withoutAll(text: string, pattern: RegExp): string {
+  for (let before = ''; before !== text;) { before = text; text = text.replace(pattern, ''); }
+  return text;
+}
 const isRemote = (url: string) => /^(https?:)?\/\//i.test(url);
 
 // The templates are downloaded, so what they name is not trusted: a local reference is read only from inside
@@ -193,8 +198,12 @@ for (const path of walk(src).sort()) {
   const docDir = realpathSync(dirname(path));
   const repoDir = join(src, repo);
 
-  html = html.replace(/<script\b[\s\S]*?<\/script\s*>/gi, () => { notes.push('script removed'); return ''; });
-  html = html.replace(/<script\b[^>]*\/>/gi, '');
+  // Until none is left: taking one out can join the pieces of another. A start tag left over has no end.
+  for (let before = ''; before !== html;) {
+    before = html;
+    html = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, () => { notes.push('script removed'); return ''; })
+      .replace(/<script\b[^>]*>/gi, '');
+  }
 
   // Stylesheets: inline local and remote ones; drop web-font services (fonts are mapped to DejaVu on both sides).
   const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]);
@@ -332,7 +341,7 @@ const ttf = FONT_DIR;
     mono: { local: 'DejaVu Sans Mono', files: FACES.mono, names: ['', ' Bold', ' Oblique', ' Bold Oblique'] },
   };
   for (const c of cases) {
-    const html = frozen(c).replace(/<[^>]+style\s*=\s*"[^"]*"/g, '');
+    const html = withoutAll(frozen(c), /<[^>]+style\s*=\s*"[^"]*"/g);
     const have = new Set(c.families.map((f) => f.toLowerCase()));
     const aliased = c.cliArgs.filter((a) => /=.*\.ttf$/.test(a)).length / 4;
     let room = 5 - aliased;
