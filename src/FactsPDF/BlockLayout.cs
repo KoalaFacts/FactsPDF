@@ -322,6 +322,15 @@ internal static class BlockLayout
                     if (!double.IsFinite(fixedOuterHeight ?? 0) || fixedOuterHeight > 14_400)
                         throw new FactsPdfException("FPDF1302",
                             "Computed fixed panel height exceeds supported bounds.", node.SourceOffset);
+                    // A height on body or html does not hold the content back: what overflows the box is printed
+                    // on the pages that follow, and nothing comes after the box that its height could place. Without
+                    // a border, a bottom padding or a clip the box is then one with that height as its minimum.
+                    if (fixedOuterHeight is { } rootHeight && node.Name is "body" or "html" && !style.ClipsY && box.Bottom == 0
+                        && style.BorderTop.EffectiveWidth == 0 && style.BorderLeft.EffectiveWidth == 0 && style.BorderRight.EffectiveWidth == 0)
+                    {
+                        minimumOuterHeight = Math.Max(minimumOuterHeight, rootHeight);
+                        fixedOuterHeight = null;
+                    }
                     double? maximumOuterHeight = fixedContent is null ? maximumContent + decoration : null;
                     if (maximumOuterHeight > 14_400) maximumOuterHeight = null;
                     // Empty blocks (including hr) have no content fragment

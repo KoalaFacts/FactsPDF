@@ -182,4 +182,22 @@ public sealed class ReportPanelFixedHeightTests
         Reject("<table style='max-height:90pt'><tr><td>A</td></tr></table>", "FPDF1201");
         Reject("<table><tbody style='height:90pt'><tr><td>A</td></tr></tbody></table>", "FPDF1201");
     }
+
+    // Compared with Chrome on 10 pages: a height on body or html does not hold back content that fills more pages,
+    // and the same content without the height is laid out the same way.
+    [Test]
+    public void AHeightOnBodyOrHtmlLetsItsContentFillMorePages()
+    {
+        var lines = string.Concat(Enumerable.Range(0, 60).Select(i => $"<p style='margin:0'>line {i}</p>"));
+        static string Geometry(List<LayoutPage> pages) => string.Join('|', pages.Select(page =>
+            string.Join(',', page.Runs.Select(run => FormattableString.Invariant($"{run.Text}@{run.X:F2},{run.Baseline:F2}")))));
+        var plain = Layout("<style>html,body{margin:0}</style>" + lines);
+        Assert.That(plain, Has.Count.GreaterThan(1));
+        Assert.That(Geometry(Layout("<style>html,body{margin:0;height:400pt}</style>" + lines)), Is.EqualTo(Geometry(plain)));
+        Assert.That(Geometry(Layout("<style>html{margin:0}body{margin:0;height:100pt}</style>" + lines)), Is.EqualTo(Geometry(plain)));
+        // Content shorter than the height still makes one page.
+        Assert.That(Layout("<style>html,body{margin:0;height:400pt}</style><p>short</p>"), Has.Count.EqualTo(1));
+        // Any other box with a height still fails when its content runs onto another page.
+        Reject("<div style='height:400pt'>" + lines + "</div>", "FPDF1302");
+    }
 }
