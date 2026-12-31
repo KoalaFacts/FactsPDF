@@ -122,6 +122,9 @@ internal static class HtmlDocumentReader
     internal static bool PanelDisplayHost(string name) => name is "div" or "section" or "article" or "header" or "footer"
         or "main" or "nav" or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address";
 
+    // The blocks an author display:inline makes an inline box, read as a span.
+    internal static bool InlinedBlockHost(string name) => PanelDisplayHost(name) || name is "dt" or "dd";
+
     // The elements that, written directly in a td or th, make the cell's content a block tree laid out as
     // one block fragment (TableCellBlocks): lists and every flow block except p, which stays flat cell text.
     // Shared with HtmlElementPositions and DocumentStructure, which imply end tags as the reader does.
@@ -1834,12 +1837,14 @@ internal static class HtmlDocumentReader
             // The element as selectors see it, when the display was read ahead: built once for both reads.
             CssElement? preRead = null;
             var blockified = false;
+            // A report panel, dt or dd whose author display is inline, read as a span.
+            var inlined = false;
             // A span that is a child of a flex or grid container is blockified: it is laid out as the
             // block item it becomes, with its width, padding, borders and margins.
             var spanItem = name == "span" && token.Kind == HtmlTokenKind.Start && suppressed == 0
                 && (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
             if (token.Kind == HtmlTokenKind.Start && !token.SelfClosing && (IsCustomElement(name) || spanItem
-                || (InlineDisplayHost(name) || PanelDisplayHost(name))
+                || (InlineDisplayHost(name) || InlinedBlockHost(name))
                     && (sheets.HasDisplayRules || CssStylesheets.CouldShowElement((token as StyledHtmlToken)?.InlineDeclarations ?? default))))
             {
                 preRead = CssElement.From(token, t);
@@ -1854,6 +1859,11 @@ internal static class HtmlDocumentReader
                 }
                 var itemParent = (table is null || cellBlocks > 0) && stack[^1].Box is { BoxStyle.HasItems: true };
                 if (spanItem && authorDisplay is null or "inline") name = "div";
+                else if (authorDisplay == "inline" && InlinedBlockHost(name) && !itemParent)
+                {
+                    name = "span";
+                    displayRead = inlined = true;
+                }
                 else if (authorDisplay is "block" or "flex" or "grid" && !PanelDisplayHost(name))
                 {
                     name = "div";
@@ -2328,8 +2338,8 @@ internal static class HtmlDocumentReader
                     ParagraphTag(name), BoxTag(name) || HiddenTag(name) || FormControls.Tag(name),
                     token.Offset, (token as StyledHtmlToken)?.InlineDeclarations ?? default, allowStyling: name != "br",
                     hidden: hidden || HiddenTag(name), listTypeHint: listTypeHint, widthHint: widthHint, heightHint: heightHint,
-                    pseudoName: SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : name == "hr" && noshade ? "hr-noshade" : null,
-                    inlineLevel: atomic || blockified, spacingHint: spacingHint, extraHints: extraHints);
+                    pseudoName: inlined ? "span" : SubjectAlias(name) ?? (name != source && Container(name) ? name : null), uaName: firstSummary ? "summary" : name == "iframe" ? borderless ? "iframe-borderless" : "iframe" : name == "fieldset" ? name : name == "hr" && noshade ? "hr-noshade" : null,
+                    inlineLevel: atomic || blockified, spacingHint: spacingHint, extraHints: extraHints, inlined: inlined);
             // A table is placed by -webkit-left, -webkit-center or -webkit-right and starts its own cells afresh.
             var alignReset = name == "table" && TextDirection.BlockShare(style) is not null;
             if (alignReset) style = style with { Alignment = style.RightToLeft ? TextAlignment.Right : TextAlignment.Left, Direction = (byte)(style.Direction & ~TextDirection.AlignMask) };
@@ -2356,7 +2366,7 @@ internal static class HtmlDocumentReader
                     name != "table" && table is { CellBorderHint: true } ? table.BorderColourSources : null);
             // The display read ahead must be the one the cascade computes, unless display:none on an
             // ancestor removes the element, where no box is made of either.
-            if (displayRead && !sheets.InHiddenSubtree && !(atomic || blockified
+            if (displayRead && !sheets.InHiddenSubtree && !(inlined ? sheets.LastDisplay == "inline" : atomic || blockified
                     ? sheets.LastDisplay is "inline-block" or "inline-flex" or "inline-grid"
                     : sheets.LastDisplay is "block" or "flex" or "grid"))
                 throw new FactsPdfException("FPDF1201",

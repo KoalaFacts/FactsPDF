@@ -1606,6 +1606,8 @@ internal sealed class CssStylesheets
                 foreach (var declaration in declarations)
                     if (declaration.Property == CssProperty.Pending && declaration.Name.Equals("display", StringComparison.OrdinalIgnoreCase)
                         || declaration.Property == CssProperty.Display && declaration.Value is "inline-block" or "inline-flex" or "inline-grid"
+                        || declaration.Property == CssProperty.Display && declaration.Value == "inline"
+                            && (selector.Rightmost.Type is not { } inlineType || HtmlDocumentReader.InlinedBlockHost(inlineType.ToLowerInvariant()))
                         || declaration.Property == CssProperty.Display && declaration.Value is "block" or "flex" or "grid"
                             && (selector.Rightmost.Type is not { } type || HtmlDocumentReader.InlineDisplayHost(type.ToLowerInvariant())))
                         HasDisplayRules = true;
@@ -1837,7 +1839,7 @@ internal sealed class CssStylesheets
     internal (TextStyle Text, BoxStyle Box) Compute(TextStyle defaults, bool defaultsOwned, TextStyle parent, TextStyle initial,
         double rootFontSize, BoxStyle parentBox, IReadOnlyList<CssElement> path,
         bool paragraph, bool block, int elementOffset, InlineStyle inlineDeclarations, bool allowStyling = true, bool hidden = false,
-        ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null,
+        ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null, bool inlined = false,
         string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true,
         bool inlineLevel = false, CssDeclaration? spacingHint = null, IReadOnlyList<CssDeclaration>? extraHints = null)
     {
@@ -1851,7 +1853,9 @@ internal sealed class CssStylesheets
         // validated as that element; uaName is the one that keeps its own user-agent defaults
         // (a fieldset's border, a summary's marker, an iframe's inset border).
         var subject = pseudoName ?? element.Name;
-        var uaSubject = uaName ?? subject;
+        // A block read as an inline box keeps the user-agent rules of its own name, so it shares computed
+        // styles only with others of that name.
+        var uaSubject = uaName ?? (inlined ? element.Name + " inline" : subject);
         // An inline element that lays out as an inline box; a child of a flex or grid container is a blockified item instead.
         var inlineBox = (HtmlDocumentReader.InlineTag(subject) || subject == "font") && !parentBox.HasItems;
         customDeclarations.Clear(); pendingDeclarations.Clear();
@@ -2050,7 +2054,13 @@ internal sealed class CssStylesheets
                 && declaration.Value is "table" or "table-row" or "table-cell" && !(declaration.Value == "table" && element.Name == "table")
                 && TablePartDisplayError(declaration.Value, element.Name) is { } partError)
                 throw new FactsPdfException("FPDF1202", partError, declaration.Offset);
-            if (!panelTable && TablePartDisplay(declaration) && subject is not ("img" or "svg")
+            // The reader read the element as the inline box that display:inline makes of it, or it is one anyway.
+            var inlineDisplay = pseudo == CssPseudoElement.None && declaration.Property == CssProperty.Display && declaration.Value == "inline"
+                && subject is not ("img" or "svg");
+            if (inlineDisplay && !inlined && !HtmlDocumentReader.InlineDisplayHost(element.Name))
+                throw new FactsPdfException("FPDF1202",
+                    "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers.", declaration.Offset);
+            if (!inlineDisplay && !panelTable && TablePartDisplay(declaration) && subject is not ("img" or "svg")
                 && !(subject == "table" && declaration.Value == "inline-table")
                 && !FooterDisplay(subject, declaration)) return;
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
@@ -2163,7 +2173,7 @@ internal sealed class CssStylesheets
             }
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
-            else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) &&
+            else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) && !inlineDisplay &&
                 !(subject == "table" && declaration.Value == "inline-table")
                 && !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
@@ -2774,7 +2784,7 @@ internal sealed class CssStylesheets
             if (winners[index] is { } text && !WritesBox(subject, text.Declaration.Property)
                 && text.Declaration.Property != CssProperty.Content && !text.UserAgent)
                 userAgentTextOnly = false;
-        var userAgentTextKey = new UserAgentTextKey(defaults, subject, rootFontSize, userAgentMatched);
+        var userAgentTextKey = new UserAgentTextKey(defaults, uaSubject, rootFontSize, userAgentMatched);
         if (userAgentTextOnly && userAgentTextStyles.TryGetValue(userAgentTextKey, out var sharedText))
         {
             style = sharedText;
@@ -3760,6 +3770,24 @@ internal sealed class CssStylesheets
         foreach (var selector in selectors)
             if (selector.PseudoElement is not (CssPseudoElement.Before or CssPseudoElement.After)
                 && selector.Rightmost.Type is { } type && !Host(type)) return error;
+        return null;
+    }
+
+    // display:inline changes nothing on an inline element and makes an inline box of a report panel, a dt
+    // or a dd (HtmlDocumentReader.InlinedBlockHost). Null where every host the declaration can reach is
+    // one of those; a rule that reaches elements only through classes, ids or attributes is checked per
+    // element by the cascade.
+    internal static string? InlineDisplayError(CssSelector[]? selectors, string? element)
+    {
+        static bool Host(string type)
+        {
+            var host = type.ToLowerInvariant();
+            return HtmlDocumentReader.InlineDisplayHost(host) || HtmlDocumentReader.InlinedBlockHost(host);
+        }
+        if (element is not null) return Host(element) ? null : UnsupportedDisplay;
+        if (selectors is not { Length: > 0 }) return UnsupportedDisplay;
+        foreach (var selector in selectors)
+            if (selector.PseudoElement != CssPseudoElement.None || selector.Rightmost.Type is { } type && !Host(type)) return UnsupportedDisplay;
         return null;
     }
 

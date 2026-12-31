@@ -123,7 +123,32 @@ public sealed class ReportDisplayTests
     [TestCase("display:unset", "FPDF1202")]
     [TestCase("display:None block", "FPDF1202")]
     public void UnsupportedDisplayValuesFailWithoutReplacingPdf(string css, string code)
-        => Reject("<section style='" + css + "'><p>NO</p></section>", code);
+        => Reject("<ul style='" + css + "'><li>NO</li></ul>", code);
+
+    // Compared with Chrome on 22 pages: display:inline makes an inline box of a report panel, a dt or a dd,
+    // which is laid out as a span of the same style is.
+    [TestCase("<div>x <div class='i'>one</div> y <section class='i'>two</section> z</div>", "<div>x <span>one</span> y <span>two</span> z</div>")]
+    [TestCase("<dl><dt class='i'>Number</dt> <dd class='i' style='margin:0'>12345</dd></dl>", "<dl><span>Number</span> <span>12345</span></dl>")]
+    [TestCase("<dl><dt class='i'>Number</dt> <dd class='i'>12345</dd></dl>", "<dl><span>Number</span> <span style='margin-left:40px'>12345</span></dl>")]
+    [TestCase("<div><div class='i' style='padding:0 10px;background:#eee'>one</div><div class='i'>two</div></div>", "<div><span style='padding:0 10px;background:#eee'>one</span><span>two</span></div>")]
+    [TestCase("<div><blockquote class='i'>one</blockquote> <header class='i'>two</header></div>", "<div><span style='margin:0 40px'>one</span> <span>two</span></div>")]
+    public void DisplayInlineMakesAnInlineBoxOfABlock(string html, string spans)
+        => Assert.That(Places("<style>.i{display:inline}</style>" + html), Is.EqualTo(Places(spans)));
+
+    private static string Places(string html)
+    {
+        var options = new PdfOptions { PageWidth = 300, PageHeight = 400, Margin = 20, Tagged = false };
+        return string.Join('|', TextLayout.Layout(HtmlDocumentReader.ReadTree(html, options, default), options, default)
+            .SelectMany(page => page.Runs.Select(run => FormattableString.Invariant($"{run.Text}@{run.X:F2},{run.Baseline:F2}"))
+                .Concat(page.PaintBoxes.Select(box => FormattableString.Invariant($"box@{box.X:F2},{box.Top:F2},{box.Width:F2},{box.Height:F2}")))));
+    }
+
+    [TestCase("<div style='display:flex'><div style='display:inline'>A</div></div>")]
+    [TestCase("<p style='display:inline'>A</p>")]
+    [TestCase("<ul><li style='display:inline'>A</li></ul>")]
+    [TestCase("<style>:root{--d:inline}</style><div style='display:var(--d)'>A</div>")]
+    public void DisplayInlineElsewhereStillFails(string html)
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Render(html))!.Code, Is.EqualTo("FPDF1202").Or.EqualTo("FPDF1201"));
 
     [Test]
     public void UnmatchedDisplayRuleStillRejectsUnsupportedValues()
