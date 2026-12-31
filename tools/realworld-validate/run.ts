@@ -59,6 +59,9 @@ const calibrationPath = resolve(root, 'artifacts/real-validation/calibration.jso
 const calibration = existsSync(calibrationPath) ? JSON.parse(readFileSync(calibrationPath, 'utf8')) : null;
 const compatPackage = JSON.parse(readFileSync(resolve(root, 'tools/compat-render/package.json'), 'utf8'));
 
+// A CSS pixel is one and a half raster pixels, so image edges fall on half pixels. pdf.js rounds them to whole ones,
+// and the last digits of two equal PDFs then decide the side. Both pages move off the half pixel by the same bit.
+const RASTER_OFFSET = 0.01;
 const RASTER_BATCH = 8;
 const FAILED_DOCUMENT_SAMPLE = 6;
 
@@ -255,8 +258,8 @@ async function runCase(spec: CaseSpec): Promise<DocumentResult> {
       mkdirSync(resolve(caseOut, 'chrome-pages'), { recursive: true });
       for (let start = 0; start < pages.length; start += RASTER_BATCH) {
         const batch = pages.slice(start, start + RASTER_BATCH);
-        const factsRasters = await chromium.raster(Buffer.from(factsPdfBytes), batch);
-        const chromeRasters = await chromium.raster(Buffer.from(chromePdfBytes), batch);
+        const factsRasters = await chromium.raster(Buffer.from(factsPdfBytes), batch, RASTER_OFFSET);
+        const chromeRasters = await chromium.raster(Buffer.from(chromePdfBytes), batch, RASTER_OFFSET);
         batch.forEach((page, index) => {
           const file = `page-${String(page).padStart(3, '0')}.png`;
           factsPngs.push(`factspdf-pages/${file}`);

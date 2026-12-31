@@ -242,7 +242,8 @@ export class Chromium {
     return embeddedFonts(pdf).filter((name) => !this.fonts!.names.has(name) && !supplied.includes(name));
   }
 
-  async raster(pdf: Buffer, pageNumbers?: readonly number[]): Promise<Raster[]> {
+  /** `offset` moves the page by that many raster pixels to the right and down. */
+  async raster(pdf: Buffer, pageNumbers?: readonly number[], offset = 0): Promise<Raster[]> {
     if (this.closed) throw new Error('Chromium is closed.');
     if (pdf.length > MAX_PDF_BYTES) {
       throw new Error(`PDF exceeds ${MAX_PDF_BYTES} bytes (${pdf.length}).`);
@@ -281,7 +282,7 @@ export class Chromium {
         let totalBytes = 0;
         for (const number of selected) {
           const page = await reader.evaluate(
-            async ({ pageNumber, dpi, maxPagePixels }) => {
+            async ({ pageNumber, dpi, maxPagePixels, offset }) => {
               const state = globalThis as Record<string, any>;
               const pdfDocument = state.__activePdf.pdfDocument;
               const pdfPage = await pdfDocument.getPage(pageNumber);
@@ -295,7 +296,7 @@ export class Chromium {
                 const canvas = document.createElement('canvas');
                 canvas.width = width;
                 canvas.height = height;
-                await pdfPage.render({ canvas, viewport }).promise;
+                await pdfPage.render({ canvas, viewport, transform: offset === 0 ? undefined : [1, 0, 0, 1, offset, offset] }).promise;
                 const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
                 let binary = '';
                 for (let at = 0; at < pixels.length; at += 32768) {
@@ -306,7 +307,7 @@ export class Chromium {
                 pdfPage.cleanup();
               }
             },
-            { pageNumber: number, dpi: DPI, maxPagePixels: MAX_PAGE_PIXELS },
+            { pageNumber: number, dpi: DPI, maxPagePixels: MAX_PAGE_PIXELS, offset },
           );
 
           const data = Buffer.from(page.base64, 'base64');

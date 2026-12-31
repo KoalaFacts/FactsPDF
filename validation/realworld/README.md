@@ -30,13 +30,13 @@ The committed corpus is a seed regression corpus. The target population is busin
 7. Every line starts, ends and sits within 1pt of its place in Chrome.
 8. The same text is italic, judged by font name and slant. Slanting barely moves ink, so the page comparison cannot see it.
 9. Declared ordered content (invoice numbers, amounts) is present in order.
-10. Every page looks the same. Pages are drawn at 144 dpi and compared for solid areas that differ, for ink that only one page has, for places with more or less ink than in Chrome, and for unbroken rules that are dotted or dashed on the other page. This catches wrong lines, borders, backgrounds and images, which the text checks cannot see.
+10. Every page looks the same. Pages are drawn at 144 dpi and compared for solid areas that differ, for ink that only one page has, for places with more or less ink than in Chrome, and for unbroken rules that are dotted or dashed on the other page. Both pages are drawn 0.01 pixels to the right and down, because the PDF reader rounds image edges to whole pixels and an edge exactly between two would fall to either side. This catches wrong lines, borders, backgrounds and images, which the text checks cannot see.
 
 A document that already failed another check gets only a sample of six pages compared, as evidence.
 
 ### What the page comparison misses
 
-- Moves of up to 1pt and glyph antialiasing, on purpose.
+- Moves of up to 1pt and glyph antialiasing, on purpose. A whole page that sits one CSS pixel (0.75pt) off passes.
 - The faint line a PDF reader draws where two filled areas meet inside a pixel. Its place depends on sub-pixel position, and Chrome's own PDFs show it too. A real divider of 0.5pt or less that is just as faint (at most a quarter of the way from the fill to white) looks the same and is missed too.
 - Small marks: a dot smaller than about 3 by 3 pixels, corner radii of up to 4pt on small boxes, the shape of a list bullet, and the dots of a rule shorter than 16pt or struck through text.
 - Small differences in strength: a rule about a quarter thicker or paler, more when it runs through dense text, a fill that differs by up to 4 of 255 colour levels, and thin strokes such as hyphens up to a tenth of their contrast paler, which is how two PDF writers draw the same dash.
