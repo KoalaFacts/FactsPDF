@@ -272,6 +272,16 @@ public sealed class FloatTests
         TextLayout.Layout(HtmlDocumentReader.ReadTree(Css + body, Page, default), Page, default)
             .Select(page => string.Join('|', page.Runs.Select(run => FormattableString.Invariant($"{run.Text}@{run.X:F0}")))));
 
+    [Test]
+    public void AFloatWhoseBottomMarginDoesNotFitThePageMovesToTheNext()
+    {
+        // As Chrome prints css-break/float-with-large-margin-bottom-cross-page-002-print.html.
+        Assert.That(PagePlaces("<div style='height:320pt'></div><div class='l' style='margin-bottom:60pt'>A</div>"), Is.EqualTo(" / A@20"));
+        Assert.That(PagePlaces("<div style='height:320pt'></div><div class='l' style='margin-bottom:10pt'>A</div>"), Is.EqualTo("A@20"));
+        Assert.That(PagePlaces("<div style='height:320pt'></div><div class='l' style='width:50%'>A</div><div class='l' style='width:50%;margin-bottom:60pt'>B</div>"),
+            Is.EqualTo("A@20 / B@20"));
+    }
+
     // Compared with Chrome on 11 pages: floats that do not fit the rest of the page together are placed one by
     // one. One that fits stays, one that does not moves to the next page (and none starts above an earlier one),
     // and on each page the floats that are there go to their side afresh. The page area is 260pt wide and holds

@@ -18431,7 +18431,7 @@
       "message": "float is supported on report panels (div, section, ...), paragraphs and headings, not on inline elements, images, form controls, tables and their parts, lists, list items, body, html or pseudo-elements."
     },
     "wpt/css/CSS2/pagination/float-page-break-inside-avoid-2-print.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/css/CSS2/pagination/float-page-break-inside-avoid-3-print.html": {
       "outcome": "same"

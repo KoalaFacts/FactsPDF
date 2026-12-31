@@ -149,11 +149,6 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
   },
-  "wpt/css/CSS2/pagination/float-page-break-inside-avoid-2-print.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #497 (Lay out floated blocks side by side where nothing flows beside them), prints a page that differs from Chrome's since."
-  },
   "wpt/css/CSS2/positioning/absolute-non-replaced-height-013.html": {
     "from": "refused",
     "to": "differs",
