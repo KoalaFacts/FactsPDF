@@ -296,16 +296,14 @@ internal sealed class TableMarkup(TableNode node)
     }
 
     // The columns of a right-to-left table run from the right: from here on the grid is the mirrored one, and
-    // everything after it (column widths, spacing, borders, spans) works from the left as in any table.
+    // everything after it (column widths, spacing, borders, spans) works from the left as in any table. The cells
+    // keep their source order, in which the page writes them: copied text and assistive technology follow it.
     private void Mirror()
     {
         Node.Columns.Reverse();
         foreach (var row in Node.Rows)
-        {
-            row.Cells.Reverse();
             for (var i = 0; i < row.Cells.Count; i++)
                 row.Cells[i] = row.Cells[i] with { Column = (short)(Node.Columns.Count - row.Cells[i].Column - row.Cells[i].ColumnSpan) };
-        }
     }
 
     // The header rows come first and the footer rows last, as in a browser (CSS 2.1 section 17.2), whatever

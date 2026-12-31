@@ -102,8 +102,37 @@ public sealed class RightToLeftLayoutTests
         var pdf = System.Text.Encoding.Latin1.GetString(TableLayoutTests.Pdf(
             Sheet + "<table dir=rtl><tr><td>a<td>b</table>", Options with { Tagged = true }));
         var cells = System.Text.RegularExpressions.Regex.Matches(pdf, @"/S\s*/TD\b.*?/K\s*\[?\s*(\d+)", System.Text.RegularExpressions.RegexOptions.Singleline);
-        // The first cell in the source is painted last, at the right.
-        Assert.That(cells.Select(cell => cell.Groups[1].Value), Is.EqualTo(new[] { "1", "0" }));
+        Assert.That(cells.Select(cell => cell.Groups[1].Value), Is.EqualTo(new[] { "0", "1" }));
+    }
+
+    // Chrome writes the cells in source order wherever they stand, so copied text reads as the source does.
+    [TestCase("<tr><td>a<td>b<td>c", "abc", "cba")]
+    [TestCase("<tr><td colspan=2>a<td>b<tr><td>c<td colspan=2>d", "abcd", "badc")]
+    [TestCase("<tr><td rowspan=2>a<td>b<td>c<tr><td>d<td>e", "abcde", "cbaed")]
+    [TestCase("<tr><td>a<td rowspan=2>b<td>c<tr><td>d<td>e", "abcde", "cbaed")]
+    public void AMirroredRowIsWrittenInSourceOrder(string rows, string written, string fromTheLeft)
+    {
+        // The test font has only these letters, so c, d and e are words.
+        string[] words = ["a", "b", "aa", "bb", "ab"];
+        var html = string.Concat(rows.Select((letter, i) => i > 0 && rows[i - 1] == '>' && letter != '<' ? words[letter - 'a'] : letter.ToString()));
+        var firstRow = rows.Split("<tr>")[1].Split("<td").Length - 1;
+        foreach (var style in new[] { "", "border-collapse:collapse;border:1px solid", "table-layout:fixed;width:200pt" })
+        {
+            var cells = Page($"<table dir=rtl style='{style}'>{html}</table>").Runs
+                .Select(run => (Letter: (char)('a' + Array.IndexOf(words, run.Text)), run.X)).ToList();
+            Assert.That(string.Concat(cells.Select(cell => cell.Letter)), Is.EqualTo(written));
+            Assert.That(string.Concat(cells.OrderBy(cell => cell.Letter - 'a' >= firstRow).ThenBy(cell => cell.X).Select(cell => cell.Letter)),
+                Is.EqualTo(fromTheLeft));
+        }
+    }
+
+    // A width in the first row belongs to the column its cell stands in, which is counted from the right.
+    [Test]
+    public void AFixedMirroredTableTakesItsWidthsFromTheFirstRow()
+    {
+        var page = Page("<table dir=rtl style='table-layout:fixed;width:200pt;border-spacing:0'>"
+            + "<tr><td style='width:50pt;padding:0;background:#a00'>a<td style='padding:0;background:#0a0'>b</table>");
+        Assert.That(page.PaintBoxes.Select(box => (box.X - Left, box.Width)), Is.EqualTo(new[] { (150d, 50d), (0d, 150d) }));
     }
 
     // Chrome measures the page area of a right-to-left root from its right edge: 500pt less two 20pt margins is

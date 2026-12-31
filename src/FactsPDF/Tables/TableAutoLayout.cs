@@ -388,9 +388,9 @@ internal static class TableAutoLayout
         }
         if (table.Rows.Count > 0)
         {
-            var column = 0;
             foreach (var cell in table.Rows[0].Cells)
             {
+                int column = cell.Column;
                 var span = cell.ColumnSpan;
                 if (cell.BoxStyle.Width is { } cellWidth && column + span <= count)
                 {
@@ -407,7 +407,6 @@ internal static class TableAutoLayout
                         else { absolute[j] = total / span; kind[j] = 1; }
                     }
                 }
-                column += span;
             }
         }
         var percentSum = 0d;
