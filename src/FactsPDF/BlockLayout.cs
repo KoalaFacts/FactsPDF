@@ -115,7 +115,10 @@ internal static class BlockLayout
                 if (valid) yield return new LayoutHeadingGroup(frame.Children, frame.Index, end, frame.ContentWidth);
             }
             frames.Push(frame with { Index = frame.Index + 1 });
-            switch (frame.Children[frame.Index])
+            var child = frame.Children[frame.Index];
+            // A table that could not stay whole on a page is laid out as the boxes that stand for it (TableAsBlocks).
+            if (child is TableNode { AsBlocks: { } asBlocks }) child = asBlocks;
+            switch (child)
             {
                 case TableNode table:
                 {

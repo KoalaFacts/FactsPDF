@@ -197,7 +197,7 @@ public sealed class NestedTableTests
     public void ARowTooTallForThePageStillFailsWithTheCellBlockMessage()
     {
         var rows = string.Concat(Enumerable.Range(0, 30).Select(i => $"<tr><td>R{i}</td></tr>"));
-        var error = Fails(Around("<table>" + rows + "</table>"), "FPDF1302");
+        var error = Fails(Around("<table>" + rows + "</table>", "width:100pt;border:1pt solid"), "FPDF1302");
         Assert.That(error.Message, Does.Contain("nested table"));
     }
 
@@ -207,7 +207,7 @@ public sealed class NestedTableTests
     public void ARowThatDoesNotFitMovesWholeToTheNextPage()
     {
         const string inner = "<table><tr><td>in1</td></tr><tr><td>in2</td></tr><tr><td>in3</td></tr></table>";
-        var pages = Layout("<div style='height:320pt'></div><table style='width:100pt'><tr><td>" + inner + "</td></tr></table>");
+        var pages = Layout("<div style='height:320pt'></div><table style='width:100pt;border:1pt solid'><tr><td>" + inner + "</td></tr></table>");
         Find(pages, "in1", out var first);
         Find(pages, "in3", out var last);
         Assert.That(first, Is.EqualTo(1));
@@ -230,5 +230,50 @@ public sealed class NestedTableTests
             Find(pages, "v" + i, out var right);
             Assert.That(right, Is.EqualTo(left));
         }
+    }
+
+    private static string Lines(int count, string name) =>
+        string.Concat(Enumerable.Range(0, count).Select(i => $"<p>{name}{i}</p>"));
+
+    private static string Places(List<LayoutPage> pages) => string.Join('|', pages.Select(page =>
+        string.Join(',', page.Runs.Select(run => FormattableString.Invariant($"{run.Text}@{run.X:F2},{run.Baseline:F2}")))));
+
+    // Compared with Chrome on 13 pages: a wrapper table is split between pages like the boxes it stands for.
+    [TestCase("<table style='width:100%'><tr><td><div style='padding:5pt'>{0}</div></td></tr></table>",
+        "<div><div><div style='padding:5pt'>{0}</div></div></div>")]
+    [TestCase("<table style='width:200pt;margin:0 auto'><tr><td style='padding:3pt 6pt'><div>{0}</div></td></tr></table>",
+        "<div style='width:200pt;margin:0 auto'><div style='padding:3pt 6pt'><div>{0}</div></div></div>")]
+    [TestCase("<table style='width:100%'><tr><td><div style='padding:1pt'>{0}</div><table style='width:100%'><tr><td><div style='padding:1pt'>{0}</div></td></tr></table></td></tr></table>",
+        "<div><div><div style='padding:1pt'>{0}</div><div><div><div style='padding:1pt'>{0}</div></div></div></div></div>")]
+    public void AWrapperTableTallerThanAPageIsSplitLikeItsBoxes(string table, string boxes)
+    {
+        var lines = Lines(30, "line");
+        var pages = Layout(table.Replace("{0}", lines));
+        Assert.That(pages, Has.Count.GreaterThan(1));
+        Assert.That(Places(pages), Is.EqualTo(Places(Layout(boxes.Replace("{0}", lines)))));
+    }
+
+    [Test]
+    public void ARowWithBlockContentIsSplitWhereThePageEnds()
+    {
+        var table = "<table style='width:100%'><tr><td><div style='padding:2pt'>" + Lines(8, "in") + "</div></td></tr></table>";
+        var pages = Layout(Lines(12, "before") + table);
+        // The table starts on the first page and ends on the second.
+        Find(pages, "in0", out var first);
+        Find(pages, "in7", out var last);
+        Assert.That((first, last), Is.EqualTo((0, 1)));
+        Assert.That(Places(pages), Is.EqualTo(Places(Layout(Lines(12, "before") + "<div><div><div style='padding:2pt'>" + Lines(8, "in") + "</div></div></div>"))));
+    }
+
+    [TestCase("<table><tr><td><div>{0}</div></td></tr></table>", TestName = "no width")]
+    [TestCase("<table style='width:100%;border:1pt solid'><tr><td><div>{0}</div></td></tr></table>", TestName = "a border")]
+    [TestCase("<table style='width:100%;border-spacing:2px'><tr><td><div>{0}</div></td></tr></table>", TestName = "border-spacing")]
+    [TestCase("<table style='width:100%'><tr><td><div style='margin-top:5pt'>{0}</div></td></tr></table>", TestName = "a margin at the cell edge")]
+    [TestCase("<table style='width:100%'><tr><td><div>{0}</div></td><td><div>x</div></td></tr></table>", TestName = "two columns")]
+    [TestCase("<table style='width:100%'><thead><tr><td><div>h</div></td></tr></thead><tr><td><div>{0}</div></td></tr></table>", TestName = "a header row")]
+    public void ATableThatBoxesWouldNotReproduceStillFails(string table)
+    {
+        var error = Assert.Throws<FactsPdfException>(() => Layout(table.Replace("{0}", Lines(30, "line"))));
+        Assert.That(error!.Code, Is.EqualTo("FPDF1302"));
     }
 }

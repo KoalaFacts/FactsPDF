@@ -108,9 +108,9 @@ internal static class TableCellBlocks
         }
         catch (FactsPdfException error) when (error.Code == "FPDF1303")
         {
-            throw new FactsPdfException("FPDF1302",
+            throw TableAsBlocks.Liftable(new FactsPdfException("FPDF1302",
                 "A table cell with block content (a list, panel, heading, rule or nested table) is taller than the usable page height; such cells are not split across pages.",
-                cell.SourceOffset);
+                cell.SourceOffset));
         }
         if (pages[0].Effects.Exists(region => region.HoldsItems))
             throw new FactsPdfException("FPDF1201",

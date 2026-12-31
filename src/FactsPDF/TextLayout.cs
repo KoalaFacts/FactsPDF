@@ -76,10 +76,24 @@ internal static class TextLayout
         {
             // A second layout (a page printed scaled down) records the targets of in-document links again.
             document.LinkTargets?.ClearPositions();
-            var resolved = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
-            var pages = LayoutCore(BlockLayout.Steps(document, o, cancellation,
-                ListLayout.Prepare(document, o, cancellation), resolved), o, cancellation, resolved,
-                targets: document.LinkTargets, avoidBreaks: document.HasBreakAvoid, absolutes: document.Absolutes);
+            List<LayoutPage> pages;
+            for (var pass = 0; ; pass++)
+            {
+                var resolved = new Dictionary<(FontRole Role, int Scalar), (PdfFont? Font, double Width)>();
+                try
+                {
+                    pages = LayoutCore(BlockLayout.Steps(document, o, cancellation,
+                        ListLayout.Prepare(document, o, cancellation), resolved), o, cancellation, resolved,
+                        targets: document.LinkTargets, avoidBreaks: document.HasBreakAvoid, absolutes: document.Absolutes);
+                    break;
+                }
+                // A table was marked to be laid out as blocks (TableAsBlocks): each pass marks one more, so this ends.
+                catch (TableRelayout)
+                {
+                    if (pass >= 4096) throw new FactsPdfException("FPDF1302", "Too many tables are split between pages.");
+                    document.LinkTargets?.ClearPositions();
+                }
+            }
             foreach (var page in pages) CheckItemsLast(page, o, cancellation);
             if (document.Structure is { } structure)
                 foreach (var page in pages) page.Structure = structure;
@@ -212,6 +226,13 @@ internal static class TextLayout
         var avoidBreaks = fragment.HasBreakAvoid || HasAvoidBreak(fragment.Children);
         return LayoutCore(BlockLayout.Steps(fragment, o, cancellation, ListLayout.Prepare(fragment, o, cancellation), resolved, fragment: true),
             o, cancellation, resolved, budget, end, avoidBreaks: avoidBreaks, pageOffset: pageOffset);
+    }
+
+    private static bool HoldsBlocks(TableNode table, int rowOffset)
+    {
+        foreach (var row in table.Rows)
+            if (row.SourceOffset == rowOffset) return TableCellBlocks.Has(row);
+        return false;
     }
 
     private static bool HasAvoidBreak(BlockChildList children)
@@ -1579,8 +1600,18 @@ internal static class TextLayout
             if (step is LayoutTable table)
             {
                 var freshSpace = new TableFreshSpace(bottom - o.MarginTop, MoveUnconsumedBlocksToNewPage(apply: false));
-                var measured = TableLayout.Measure(table, o, resolved,
-                    chargeDisplayCommands, ensureDisplayCommands, cancellation, freshSpace);
+                MeasuredTable measured;
+                try
+                {
+                    measured = TableLayout.Measure(table, o, resolved,
+                        chargeDisplayCommands, ensureDisplayCommands, cancellation, freshSpace);
+                }
+                catch (FactsPdfException error)
+                {
+                    // Throws for a new layout when the table can be laid out as blocks instead.
+                    TableAsBlocks.Request(error, table.Node, o);
+                    throw;
+                }
                 // Auto horizontal margins take the room the table's used width leaves in its containing block.
                 if (table.AutoLeftShare > 0 && table.AvailableWidth - measured.Width is > 0.000001 and var free)
                     table = table with { X = table.X + free * table.AutoLeftShare };
@@ -1632,6 +1663,12 @@ internal static class TextLayout
                         cancellation.ThrowIfCancellationRequested();
                         var fit = TablePagination.FitRows(measured, cursor, rowSpans, affected, bottom - y - tableGap,
                             freshSpace, first, !first || !CurrentPageOccupied(), cancellation);
+                        // Chrome splits a row with block content where this page ends; a row is only moved whole here.
+                        // So a break before such a row has the table laid out as blocks, when it is one they reproduce.
+                        var nextRow = fit.Progress ? fit.Fragment.EndRow : rowIndex;
+                        if ((!fit.Progress && CurrentPageOccupied() || fit.Progress && nextRow < bodyEnd && fit.Plan?.Next.Continuation is null)
+                            && HoldsBlocks(table.Node, measured.Rows[nextRow].SourceOffset))
+                            TableAsBlocks.Request(table.Node, o);
                         if (!fit.Progress && CurrentPageOccupied())
                         {
                             NewPage(table.Node.SourceOffset);
