@@ -1877,6 +1877,9 @@ internal static class HtmlDocumentReader
                         throw new FactsPdfException("FPDF1101", "Structural list/table elements cannot contain direct text.", token.Offset);
                     continue;
                 }
+                // Chrome makes no box for white space written directly in a display:table or table-row box, so
+                // it does not separate the inline elements around it, whatever white-space says.
+                if (stack[^1].BoxStyle.Flex.TablePart is TablePart.Table or TablePart.Row && raw.Length > 0 && HtmlTokens.AllSpace(raw)) continue;
                 Add(decoded, stack[^1].Style);
                 continue;
             }

@@ -67,7 +67,8 @@ box that are not rows share one anonymous row, and what is not a cell goes into 
 `display: table` box with ordinary content is one cell: a box as wide as its content (or its `width`) that contains its
 floats. The rules of the user-agent sheet for `table`, `td` and `th` do not apply: there is no cell padding and no
 border spacing unless the author sets them, and `width` is that of the content box unless `box-sizing: border-box`
-says otherwise.
+says otherwise. White space written directly in a `display: table` or `table-row` box makes no box, as in Chrome: in
+`<div style="display:table"><span>a</span> <span>b</span></div>` the two words touch.
 
 - A cell takes a width, a height, padding, borders, a background and `vertical-align: top`, `middle` or `bottom`.
   Cells that share a row are aligned on their baselines by default, which is not implemented: each needs one of the
