@@ -1013,7 +1013,9 @@ and minimum-height panel sections below where they disagree.
   height, or a percentage of a definite one, constrained by min-height and max-height); otherwise it
   computes to `auto`, `0` or `none`, as in Chrome (`min-height` alone never makes a height definite). The
   root's containing block is the page area, so `html,body{height:100%}` makes `height:50%` half the page
-  content height. `calc()` mixing a percentage and a length resolves the same way. Percentages on flex
+  content height. A `height` on `body` or `html` (the `height: 297mm` of an A4 template) does not hold
+  back content that fills more pages: without a border, a bottom padding or a clip it is laid out as a
+  minimum height. `calc()` mixing a percentage and a length resolves the same way. Percentages on flex
   and grid containers and items, inside a flex item or table cell without a definite ancestor height,
   on images and on tables, table cells and rows fail (`FPDF1201`/`FPDF1202`).
 - **max-height everywhere and `min-height:auto`.** `max-height` caps every block box (panels, paragraphs,
