@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { comparableText, assertManifest, assertReviewLedger, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, withReferenceStyle, type PdfPageInspection } from './model.ts';
+import { comparableText, assertManifest, assertReviewLedger, isSubsequence, largestLineOffset, normalizeText, pdfContentSha256, preservesSourceTokens, sha256, sourceVisibleText, withDefaultPaper, withReferenceStyle, type PdfPageInspection } from './model.ts';
 import { fillRect, isVisibleDefect, makeRaster, pageDefects } from './visual.ts';
 
 test('visible source text excludes head/style/script/comments and decodes entities', () => {
@@ -99,6 +99,13 @@ test('the reference style never moves the doctype, which would switch Chrome to 
   assert.equal(withReferenceStyle('<!doctype html><HEAD></HEAD><p>A', '<style/>'), '<!doctype html><HEAD><style/></HEAD><p>A');
   assert.equal(withReferenceStyle('<!-- made by X -->\n<!DOCTYPE html>\n<p>A', '<style/>'), '<!-- made by X -->\n<!DOCTYPE html><style/>\n<p>A');
   assert.equal(withReferenceStyle('<p>A', '<style/>'), '<style/><p>A');
+});
+
+test('the default paper comes after the doctype and before every style of the document', () => {
+  const paper = '<style>@page { size: 210mm 297mm; margin: 36pt; }</style>';
+  assert.equal(withDefaultPaper('<!doctype html><header>A</header>'), `<!doctype html>${paper}<header>A</header>`);
+  assert.equal(withDefaultPaper('<!doctype html><html><head><style>@page { size: letter; }</style>'), `<!doctype html>${paper}<html><head><style>@page { size: letter; }</style>`);
+  assert.equal(withDefaultPaper('<p>A'), `${paper}<p>A`);
 });
 
 test('paper options that the Chrome reference would not get are rejected', () => {
