@@ -747,6 +747,9 @@ internal sealed record BoxStyle
     // Fixed block height; a percentage of an indefinite containing block height is auto.
     public CssLength? Height { get; set; }
     // aspect-ratio width / height ratio; both zero is auto. It is not inherited.
+    // A will-change on the element names a property that makes its box the containing block of the positioned
+    // boxes inside it. It is not inherited.
+    public bool ContainsHint { get; set; }
     public double AspectRatioWidth { get; set; }
     public double AspectRatioHeight { get; set; }
     // CSS page: the named page this block starts and ends; null is auto.

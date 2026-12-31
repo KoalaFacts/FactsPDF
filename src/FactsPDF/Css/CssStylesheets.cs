@@ -7,7 +7,12 @@ namespace FactsPDF;
 /// 0) is used as it is; a replayed one shares an earlier compile's declarations, seen at
 /// <see cref="FirstOrder"/> + index and at each declaration's offset plus <see cref="OffsetShift"/>.
 /// </summary>
-internal readonly record struct InlineStyle(CssDeclaration[]? Declarations, int OffsetShift, int FirstOrder);
+internal readonly record struct InlineStyle(CssDeclaration[]? Declarations, int OffsetShift, int FirstOrder)
+{
+    // The attribute holds a will-change that makes the element's box a containing block (CssBudget). Such a
+    // text is always a fresh compile, which a negative FirstOrder says without another field on every token.
+    internal bool ContainsHint => FirstOrder < 0;
+}
 
 /// <summary>Per-conversion compiled rules. No static mutable cache, network access or public DOM dependency.</summary>
 internal sealed class CssStylesheets
@@ -447,8 +452,11 @@ internal sealed class CssStylesheets
             return new InlineStyle(declarations, shift, firstOrder);
         }
         var warned = budget.Warnings?.Total ?? 0;
+        var hints = budget.WillChangeInline;
         var nodes = ParseSource(css, valueOffset, declarationsOnly: true, originOffsets).Declarations;
         var output = CssSyntaxAdapter.CompileKnownDeclarations(nodes, budget, hostElement: element);
+        // The hint is dropped from the declarations, so a text that holds one is not shared either.
+        if (budget.WillChangeInline != hints) return new InlineStyle(output, 0, -1);
         // A text that produced non-strict warnings is compiled again for every element, so each
         // element's dropped declarations are reported at its own offsets.
         if (originOffsets is null && compiledStyles.Count < MaxCompiledStyles && css.Length <= MaxCompiledStyleLength
@@ -2644,7 +2652,7 @@ internal sealed class CssStylesheets
         }
         if (authorRules && pseudo == CssPseudoElement.None && inlineDeclarations.Declarations is { } inline)
         {
-            if (inlineDeclarations.FirstOrder == 0) foreach (var d in inline) Offer(d, true, default, LayerOrder(null, d.Important));
+            if (inlineDeclarations.FirstOrder <= 0) foreach (var d in inline) Offer(d, true, default, LayerOrder(null, d.Important));
             else
                 for (var i = 0; i < inline.Length; i++)
                 {
@@ -3144,6 +3152,10 @@ internal sealed class CssStylesheets
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
         if (hidden && !displayReverted && winners[(int)CssProperty.Display] is null && !box.DisplayNone)
             box = box with { DisplayNone = true };
+        // A will-change that makes the box a containing block is not kept in the cascade: any such declaration
+        // on the element counts, whatever a later one says. On a fresh copy, like hidden above.
+        if (pseudo == CssPseudoElement.None && (inlineDeclarations.ContainsHint || HintedContainingBlock(path)) != box.ContainsHint)
+            box = box with { ContainsHint = !box.ContainsHint };
         return (style, box);
     }
 
@@ -3391,8 +3403,17 @@ internal sealed class CssStylesheets
     /// absolutely positioned descendant would still refer to.</summary>
     internal bool IgnoredRelative { get; private set; }
 
-    /// <summary>Whether a will-change read so far makes a box the containing block of positioned boxes.</summary>
+    /// <summary>Whether a will-change read where its element is not known makes a box a containing block.</summary>
     internal bool WillChangeContains => budget.WillChangeContains;
+
+    private bool HintedContainingBlock(IReadOnlyList<CssElement> path)
+    {
+        if (budget.WillChangeHosts is not { } hosts) return false;
+        foreach (var selectors in hosts)
+            foreach (var selector in selectors)
+                if (selector.PseudoElement == CssPseudoElement.None && selector.Matches(path, budget, Positions)) return true;
+        return false;
+    }
 
     /// <summary>Whether margin-top or margin-bottom of the element last computed is auto, which a box in the flow reads as zero.</summary>
     internal bool LastMarginAuto(CssProperty margin) => winners[(int)margin]?.Declaration.Value == "auto";

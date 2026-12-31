@@ -238,7 +238,12 @@ internal static class CssSyntaxAdapter
         if (IsInteractionOnly(name))
         {
             ValidateInteractionOnly(name, node);
-            if (name == "will-change" && WillChangeContains(node)) budget.WillChangeContains = true;
+            if (name == "will-change" && WillChangeContains(node))
+            {
+                if (hostSelectors is { Length: > 0 }) (budget.WillChangeHosts ??= []).Add(hostSelectors);
+                else if (hostElement is not null) budget.WillChangeInline++;
+                else budget.WillChangeContains = true;
+            }
             if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
             if (name is "appearance" or "accent-color") NoteFormLook(name, node, budget, hostSelectors, hostElement);
             // Chrome does not know the -moz- spelling, which only Firefox read.
