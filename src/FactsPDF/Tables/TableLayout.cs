@@ -1011,7 +1011,7 @@ internal static class TableLayout
             column < grid.Columns ? grid.Horizontal(line, column).Width : 0);
 
     // Every horizontal segment, centred on its grid line and reaching over half the widest vertical
-    // border at each end, as Chrome paints collapsed borders.
+    // border at each end that is no wider than itself, as Chrome paints collapsed borders.
     private static List<PaintedBox>[] CollapsedLines(TableBorderGrid grid, List<MeasuredTableRow> rows,
         double[] tracks, double left, int sourceOffset)
     {
@@ -1028,8 +1028,13 @@ internal static class TableLayout
                 var edge = grid.Horizontal(line, c);
                 if (edge.Paints)
                 {
-                    var start = x - VerticalJoin(grid, line, c) / 2;
-                    var end = next + VerticalJoin(grid, line, c + 1) / 2;
+                    // A wider vertical border covers the joint row by row, and between two rows' segments
+                    // what lies under it would show as a hairline: the segment stops at that border.
+                    var before = VerticalJoin(grid, line, c);
+                    var after = VerticalJoin(grid, line, c + 1);
+                    var start = before > edge.Width ? x + before / 2 : x - before / 2;
+                    var end = after > edge.Width ? next - after / 2 : next + after / 2;
+                    if (end <= start) { x = next; continue; }
                     segments.Add(new PaintedBox(start, y - edge.Width / 2, end - start, edge.Width,
                         new BoxStyle { BorderTop = Stroke(edge) }, edge.Color, 0, SourceOffset: sourceOffset));
                 }

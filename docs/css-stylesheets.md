@@ -387,6 +387,12 @@ declared by a style rule or attribute directly, not through `var()`, `all` or ca
 paragraph, heading, list, list item or table part, and on the child of a flex or grid container
 (which Chrome makes a block again), it fails with `FPDF1202`.
 
+An empty `display:block` `::before` or `::after` box (`content:""`) in an inline element splits the
+element as in Chrome: it ends the line before it when that line has content and takes no height. It is
+accepted outside tables without margins, padding, borders, background, height, float or position of
+its own, in an element without padding, margins, borders or background and without `text-indent`;
+with content or any of those it fails with `FPDF1201`.
+
 ### Inline-block, inline-flex and inline-grid
 
 `display:inline-block`, `inline-flex` and `inline-grid` on an inline element (`span`, `a`, `b`,

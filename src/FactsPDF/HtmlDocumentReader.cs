@@ -55,6 +55,11 @@ internal static class HtmlDocumentReader
     // A ::before or ::after box whose style is computed but whose content is not yet known: its counters
     // are read when the box is placed (::before after its element opens, ::after when it closes), after
     // the counters its element and children changed. Result caches the realised box.
+    // An empty block ::before or ::after box in an inline element: it has no height and only ends the line
+    // before it (CSS 2 section 9.2.1.1 splits the inline box around it).
+    private sealed class GeneratedBreak;
+    private static readonly GeneratedBreak LineSplit = new();
+
     private sealed class PendingPseudo(bool block, string content, TextStyle style, BoxStyle box, int offset, HtmlAttributes attributes,
         TextStyle parent, bool atomic = false)
     {
@@ -1130,6 +1135,11 @@ internal static class HtmlDocumentReader
         void AddGenerated(object? generated)
         {
             if (generated is GeneratedAtom atom && suppressed == 0) AddInlineBlock(atom.Node, atom.Node.SourceOffset);
+            // The split ends a line that has content; where there is none it adds nothing.
+            else if (generated is GeneratedBreak)
+            {
+                if (suppressed == 0 && current is { Runs: [.., { IsBreak: false }] }) Add("", stack[^1].Style, true);
+            }
             else if (generated is GeneratedText text)
             {
                 if (text.Inline is not null) AddInlineBoxEdge(text.Inline, true);
@@ -1215,6 +1225,19 @@ internal static class HtmlDocumentReader
                 || name is "html" or "q" || ListTag(name))
                 throw new FactsPdfException("FPDF1201",
                     "::before and ::after content is supported only on report blocks, list items, paragraphs, inline text and table cells.", offset);
+            if (block && display == "block" && content == "\"" && InlineTag(name) && table is null)
+            {
+                var (_, empty) = sheets.Compute(ElementDefaults(style, sharedDefaults), false, style, root, rootFontSize, box, path,
+                    paragraph: false, block: true, offset, default, pseudo: pseudo, pseudoName: "div");
+                if (empty.MarginTop.Value != 0 || empty.MarginBottom.Value != 0 || empty.PaddingTop.Value != 0 || empty.PaddingBottom.Value != 0
+                    || empty.Height is not null || empty.MinHeight is not null || empty.HasPaint || empty.Float != BoxFloat.None || empty.Clear != BoxClear.None
+                    || empty.HasItems || empty.RelativePosition || empty.AbsolutePosition
+                    || box.HasPaint || box.PaddingLeft.Value != 0 || box.PaddingRight.Value != 0 || box.MarginLeft.Value != 0 || box.MarginRight.Value != 0
+                    || style.FirstLineIndent is { Value: not 0 } or { Fixed: not 0 })
+                    throw new FactsPdfException("FPDF1201",
+                        "An empty block ::before or ::after box in an inline element is supported without margins, padding, borders, background, height, float or position, in an element without padding, margins, borders or background, and without text-indent.", offset);
+                return LineSplit;
+            }
             if (block && (!Container(name) || table is not null))
                 throw new FactsPdfException("FPDF1201",
                     "A block ::before or ::after box is supported only in report panels, list items and body outside tables.", offset);
@@ -1312,6 +1335,7 @@ internal static class HtmlDocumentReader
         // inline text or block box. Done once; ::after is realised when its element closes.
         object? Realize(object? pending)
         {
+            if (pending is GeneratedBreak) return pending;
             if (pending is not PendingPseudo pseudo) return null;
             if (pseudo.Done) return pseudo.Result;
             pseudo.Done = true;
