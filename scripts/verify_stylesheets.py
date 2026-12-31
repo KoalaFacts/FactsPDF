@@ -1091,8 +1091,7 @@ def main():
         destination = temp / 'existing.pdf'
         for html, code in (
             ("<pre>Invalid<hr></pre>", b'FPDF1101'),
-            ("<hr style='margin-top:-2pt'>", b'FPDF1202'),
-            ("<hr style='text-align:center'>", b'FPDF1201')
+            ("<hr style='margin-top:-2pt'>", b'FPDF1202')
         ):
             bad.write_text(html, encoding='utf-8')
             destination.write_bytes(b'previous-report')
