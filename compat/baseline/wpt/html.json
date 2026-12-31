@@ -317,17 +317,17 @@
       "outcome": "differs"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-direction.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-layout.html": {
       "outcome": "same",
       "inert": true
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-direction.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-group-direction.html": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-row-group-height.html": {
       "outcome": "refused",
@@ -347,7 +347,7 @@
     "wpt/html/rendering/non-replaced-elements/tables/table-row-pagination-002-print.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "message": "A box that clears floats is supported with no top margin of its own and none collapsing through its top (an empty box, or one with top padding or a top border)."
     },
     "wpt/html/rendering/non-replaced-elements/tables/table-rules-none-rendering.html": {
       "outcome": "refused",
@@ -543,7 +543,7 @@
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-painting-order.html": {
       "outcome": "refused",
       "code": "FPDF1201",
-      "message": "Content beside a float is not supported: what follows a run of floats must clear them (clear, or a clearfix on their parent)."
+      "message": "Floats that end a box which does not contain them are not supported: clear them (a clearfix, or an empty box with clear) or let the box contain them (overflow other than visible, a float, an inline-block or a flex item)."
     },
     "wpt/html/rendering/non-replaced-elements/the-fieldset-and-legend-elements/legend-position-relative-2.html": {
       "outcome": "refused",
@@ -792,12 +792,12 @@
     "wpt/html/rendering/the-details-element/details-summary-display-inline-001.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers."
     },
     "wpt/html/rendering/the-details-element/details-summary-display-inline-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers."
     },
     "wpt/html/rendering/the-details-element/summary-display-flex.html": {
       "outcome": "refused",
@@ -892,7 +892,7 @@
     "wpt/html/rendering/widgets/button-layout/propagate-text-decoration.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "message": "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers."
     },
     "wpt/html/rendering/widgets/button-layout/scrollable-button-centering.html": {
       "outcome": "refused",

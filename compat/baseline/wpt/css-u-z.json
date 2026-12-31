@@ -1295,17 +1295,13 @@
       "outcome": "differs"
     },
     "wpt/css/css-ui/outline-025.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-026.html": {
       "outcome": "differs"
     },
     "wpt/css/css-ui/outline-027.html": {
-      "outcome": "refused",
-      "code": "FPDF1202",
-      "message": "Report display supports only block, flex, grid and none."
+      "outcome": "differs"
     },
     "wpt/css/css-ui/outline-028.html": {
       "outcome": "refused",
@@ -3256,59 +3252,87 @@
       "message": "content supports only none, normal, strings, counter(), counters(), attr() and open-quote, close-quote, no-open-quote and no-close-quote; url() and other values are not supported."
     },
     "wpt/css/css-will-change/will-change-abspos-cb-001.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-abspos-cb-002.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-abspos-cb-003.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:absolute inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-001.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-002.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed inside an inline element is not supported."
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-004.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixedpos-cb-005.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed inside an inline element is not supported."
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-contain-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-filter-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-height-1.html": {
       "outcome": "same"
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-offset-path-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-perspective-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-position-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-transform-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-transform-style-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-translate-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-fixpos-cb-webkit-perspective-1.html": {
-      "outcome": "differs"
+      "outcome": "refused",
+      "code": "FPDF1202",
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-stacking-context-backdrop-filter-1.html": {
       "outcome": "refused",
@@ -3423,7 +3447,7 @@
     "wpt/css/css-will-change/will-change-transform-inline.html": {
       "outcome": "refused",
       "code": "FPDF1202",
-      "message": "position:fixed inside an inline element is not supported."
+      "message": "position:fixed inside a box with a will-change that names transform, filter, contain, position or a property like them, which makes that box its containing block is not supported."
     },
     "wpt/css/css-will-change/will-change-transform-zero-size-child-overflow-visible.html": {
       "outcome": "same",
@@ -7140,8 +7164,8 @@
     },
     "wpt/css/css-writing-modes/orthogonal-cell-001.html": {
       "outcome": "refused",
-      "code": "FPDF1201",
-      "message": "Height limits apply to block boxes outside tables, rules, direct images and (height only) tables, table cells and rows."
+      "code": "FPDF1202",
+      "message": "writing-mode supports only horizontal-tb: the report renderer does not implement other values."
     },
     "wpt/css/css-writing-modes/orthogonal-cell-rowspan-001.html": {
       "outcome": "refused",
