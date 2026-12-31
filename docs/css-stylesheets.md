@@ -411,7 +411,7 @@ baseline to the bottom margin edge), relative positioning on or inside it, and o
 descendants inside it (`FPDF1201`); percentage heights and vertical margins (`FPDF1201`); percentage widths, padding or
 margins where the line is measured for its content size, as in automatic table layout (`FPDF1302`);
 a box taller than the page (`FPDF1302`); a list inside a box in a table cell, and a box in a table
-caption or a page margin box (`FPDF1201`); `inline-flex` and `inline-grid` inside tables
+caption or a page margin box (`FPDF1201`); `inline-flex` and `inline-grid` on table parts
 (`FPDF1201`); these values on paragraphs, headings, lists, list items and table parts, or reached
 through `var()` (`FPDF1202`). The display is read before the element's content, so a value that
 only `all` or cascade layers would give fails `FPDF1201`.
@@ -3759,7 +3759,7 @@ prints it:
   work budget, fail `FPDF1302`.
 - **Not supported:** `subgrid`, `masonry`, auto repetitions of flexible or
   intrinsic tracks and line numbers beyond ±10000 (`FPDF1202`);
-  grid on `html`, paragraphs or inside tables (`FPDF1201`); vertical `auto` margins on items (`FPDF1202`, as everywhere).
+  grid on `html`, paragraphs or table parts (`FPDF1201`; a container inside a table cell is laid out); vertical `auto` margins on items (`FPDF1202`, as everywhere).
   See [`GridLayoutTests`](../tests/FactsPDF.Tests/GridLayoutTests.cs) and
   [`GridTemplateTests`](../tests/FactsPDF.Tests/GridTemplateTests.cs).
 
@@ -3977,8 +3977,8 @@ colour, font properties and `background-color` (other box properties fail `FPDF1
   `body` is the single item and its max-content width fills the page, which
   makes it exactly the block layout; a narrower body fails `FPDF1201`.
 - **Not supported:** `display:flex` on
-  `p`/`pre`/headings, lists or inside tables, except on the items of a list in
-  a table cell (`FPDF1201`); images and tables as items of a column container,
+  `p`/`pre`/headings, lists or table parts (`FPDF1201`; a container inside a
+  table cell is laid out); images and tables as items of a column container,
   stretched items in a multi-line column container, `max-height` on a
   multi-line column container with an automatic height, `last baseline` in a
   `wrap-reverse` container, and content sizing of a multi-line column

@@ -1643,6 +1643,29 @@ internal sealed class CssStylesheets
 
     // A list (or an item of one) inside a table cell: block content the cell lays out as a fragment,
     // unlike the flat text of a cell paragraph. The nearest cell or list outward decides.
+    // Inside a table cell (the block content of a cell is laid out as a block tree), not on a table part itself.
+    private static bool InCell(IReadOnlyList<CssElement> path)
+    {
+        for (var i = path.Count - 2; i >= 0; i--)
+        {
+            if (path[i].Name is "td" or "th") return true;
+            if (path[i].Name is "table" or "tr" or "thead" or "tbody" or "tfoot" or "caption") return false;
+        }
+        return false;
+    }
+
+    // Inside a block of a table cell, whose content the reader then lays out as a block tree: a paragraph
+    // there has a box of its own and is not flat cell text.
+    private static bool InCellBlock(IReadOnlyList<CssElement> path)
+    {
+        for (var i = path.Count - 2; i >= 0; i--)
+        {
+            if (path[i].Name is "td" or "th") return false;
+            if (path[i].Name == "li" || HtmlDocumentReader.CellBlockTag(path[i].Name)) return true;
+        }
+        return false;
+    }
+
     private static bool InCellList(IReadOnlyList<CssElement> path)
     {
         var list = false;
@@ -1855,7 +1878,7 @@ internal sealed class CssStylesheets
         // An inline element that lays out as an inline box; a child of a flex or grid container is a blockified item instead.
         var inlineBox = (HtmlDocumentReader.InlineTag(subject) || subject == "font") && !parentBox.HasItems;
         customDeclarations.Clear(); pendingDeclarations.Clear();
-        var cellParagraph = subject == "p" && AnyElement(path, e => e.Name is "td" or "th") && !InCellList(path);
+        var cellParagraph = subject == "p" && AnyElement(path, e => e.Name is "td" or "th") && !InCellList(path) && !InCellBlock(path);
         // Cell boxes inherit real first-line indent into anonymous text and flat paragraphs.
         var cellTextIndentHost = subject is "td" or "th" or "caption";
         // These inherited text-flow controls can be authored on document or
@@ -2137,7 +2160,7 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1202",
                         "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), declared by a style rule or attribute without var(); not on paragraphs, headings, lists, list items, table parts or this element.", declaration.Offset);
                 if (declaration.Value != "inline-block"
-                    && AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot") && !InCellList(path))
+                    && AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot") && !InCell(path))
                     throw new FactsPdfException("FPDF1201",
                         "display:inline-flex and inline-grid are not supported inside tables, except on items of a list in a table cell.", declaration.Offset);
             }
@@ -2149,7 +2172,7 @@ internal sealed class CssStylesheets
                         or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
                         or "dl" or "dt" or "dd" or "li" or "body" or "html")
                     || AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
-                        && !InCellList(path))
+                        && !InCell(path))
                     throw new FactsPdfException("FPDF1201",
                         "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
             }
@@ -2198,7 +2221,9 @@ internal sealed class CssStylesheets
                     && subject is not ("form" or "details" or "summary" or "fieldset")
                     && (!AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
                         // An atomic inline box is laid out on its own, in a table cell too.
-                        || inlineLevel && !percent);
+                        || inlineLevel && !percent
+                        // So is a box in the block tree of a cell, whose height is not definite.
+                        || !percent && InCell(path) && (InCellBlock(path) || HtmlDocumentReader.CellBlockTag(subject)));
                 var cellHeight = declaration.Property == CssProperty.Height && subject is "td" or "th" or "tr" or "table";
                 if (cellHeight && percent)
                     throw new FactsPdfException("FPDF1202",
