@@ -303,7 +303,7 @@ internal sealed class PdfImageWriter
         var bytes = mask ? image.Alpha : image.Data;
         var space = mask || image.Components == 1 ? "/DeviceGray"
             : image.Profile is { } own ? FormattableString.Invariant($"[/ICCBased {id - index + firstProfile + ProfileIndex(own)} 0 R]") : "/DeviceRGB";
-        if (!image.IsPng)
+        if (!image.IsExpanded)
             WriteText(FormattableString.Invariant($"{id} 0 obj\n<< /Type /XObject /Subtype /Image /Width {image.PixelWidth} /Height {image.PixelHeight} /BitsPerComponent 8 /ColorSpace {space} /Filter /DCTDecode /DecodeParms << /ColorTransform {(image.Components == 1 ? 0 : 1)} >> /Length {image.ByteLength} >>\nstream\n"));
         else
         {

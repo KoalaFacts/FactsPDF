@@ -1,9 +1,10 @@
 # Explicit image resources
 
 `PdfImage.FromFile`, `FromBytes` and `FromStream` recognize the supplied bytes. It supports bounded baseline
-JPEG and static non-interlaced PNG, including PNG transparency. The same API,
-CLI resource binding and shared layout apply to both formats. The engine never
-interprets `src` as a file path or URL; a `data:image/png` or `data:image/jpeg`
+and progressive JPEG, static non-interlaced PNG, including PNG transparency, and
+the first frame of a [GIF](#gif-files). The same API,
+CLI resource binding and shared layout apply to every format. The engine never
+interprets `src` as a file path or URL; a `data:image/png`, `data:image/jpeg` or `data:image/gif`
 base64 URL is decoded inline ([data URLs](#data-urls)).
 
 ```csharp
@@ -24,9 +25,9 @@ Repeat `--image name=path` for up to 16 resources; `--max-image-resources` and `
 
 ## Data URLs
 
-`<img src="data:image/png;base64,...">` and `<img src="data:image/jpeg;base64,...">`
-render exactly like the same bytes bound with `WithImage`. The media type is
-matched case-insensitively and must be `image/png` or `image/jpeg` with the
+`<img src="data:image/png;base64,...">`, `<img src="data:image/jpeg;base64,...">`
+and `<img src="data:image/gif;base64,...">` render exactly like the same bytes bound with `WithImage`. The media type is
+matched case-insensitively and must be `image/png`, `image/jpeg` or `image/gif` with the
 `;base64` marker and no other parameter; ASCII white space inside the base64 is
 skipped. Each distinct URL is decoded once per conversion through the same
 bounded loader (format detected from the bytes, as for bound images) and
@@ -49,7 +50,7 @@ for `src`. FactsPDF decides only what needs no device pixel ratio or viewport:
 | --- | --- |
 | `srcset` with one candidate, no descriptor or `1x` | Drawn exactly like that `src`; `sizes` is accepted and changes nothing, as for density candidates in Chrome |
 | `source` without `srcset` (or with only white space), `source src` | Skipped, as Chrome skips it |
-| `source type` | `image/png`, `image/jpeg` (and `image/jpg`, `image/pjpeg`, `image/x-png`), case-insensitive, select the source; any other type would be the one Chrome selects (WebP, AVIF, GIF, SVG ...) or need Chrome's MIME list, and fails `FPDF1103` |
+| `source type` | `image/png`, `image/jpeg` (and `image/jpg`, `image/pjpeg`, `image/x-png`) and `image/gif`, case-insensitive, select the source; any other type would be the one Chrome selects (WebP, AVIF ...) or need Chrome's MIME list, and fails `FPDF1103` |
 | Several candidates, `2x`, `100w`, a trailing comma | `FPDF1103`: Chrome picks by the device pixel ratio and the viewport |
 | `source media`, `width` or `height` on the selected source | `FPDF1103`: Chrome evaluates `media` for the screen it loaded the page on and again for print, and a selected source's dimensions replace the `img`'s |
 | `img usemap` | Accepted and ignored: Chrome paints the image unchanged and writes no link annotation for the map's areas |
@@ -476,8 +477,24 @@ text, is ignored after framing/type/CRC validation; compressed metadata is not
 inflated. This does not implement color management or automatic Exif rotation.
 
 16-bit samples, Adam7 interlacing and APNG remain unsupported and fail
-explicitly. SVG files are drawn as vectors (see [SVG files](#svg-files)). PNG and JPEG share standalone and direct-cell-item placement. The
+explicitly. SVG files are drawn as vectors (see [SVG files](#svg-files)). PNG, JPEG and GIF share standalone and direct-cell-item placement. The
 engine does not fetch images from the network or bundle fonts.
+
+### GIF files
+
+A GIF prints as Chrome prints it: the first frame of an animation, with the
+transparent colour and whatever the frame leaves open of the logical screen
+transparent. A frame larger than the screen makes the image larger. The
+background colour and the pixel aspect ratio are ignored, a local colour table
+replaces the global one, colours outside the table are black, and both
+interlaced and sequential rows are read. Nothing after the first frame is read,
+so a missing trailer or damage in a later frame does not matter. The samples are
+expanded to RGB and count against `MaxDimension`, `MaxPixels` and
+`MaxDecodedBytes` as those of a PNG do (`FPDF1603`).
+
+A first frame whose data ends early or holds an invalid code, and a file without
+a frame, fail `FPDF1601`; Chrome draws the rows such a frame still holds. NUnit:
+`GifResourceTests.cs`.
 
 ### Generate the brand-report sample
 

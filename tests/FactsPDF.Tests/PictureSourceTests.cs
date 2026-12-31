@@ -33,6 +33,7 @@ public sealed class PictureSourceTests
 
     [TestCase("<source srcset='photo' type='image/png'>")]
     [TestCase("<source srcset='photo' type=' IMAGE/JPEG '>")]
+    [TestCase("<source srcset='photo' type='image/gif'>")]
     [TestCase("<source srcset='photo 1x' sizes='50vw'>")]
     [TestCase("<source srcset='  photo  '>")]
     [TestCase("<source src='logo'><source srcset=''><source srcset='photo'><source srcset='logo'>")]

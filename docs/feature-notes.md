@@ -522,7 +522,7 @@ gradients, several layers and gradients that do not fill their box still fail. S
 
 ### Background images
 
-`background: url(logo.png) no-repeat right top / 120px` paints a supplied PNG or JPEG image, or a `data:`
+`background: url(logo.png) no-repeat right top / 120px` paints a supplied PNG, JPEG or GIF image, or a `data:`
 URL, with every `background-size`, `background-position` and `background-repeat` value placed as Chrome
 places it. SVG backgrounds and boxes that continue on another page still fail. See
 [the contract](css-stylesheets.md#background-images) (`BackgroundImageTests.cs`).
@@ -1735,9 +1735,15 @@ A separate, strictly one-page fixed-`height` panel subset is documented above.
 
 ## Images
 
+### GIF images
+
+A GIF, bound like any other image or written as a `data:` URL, prints as Chrome prints it: the first frame
+of an animation, with its transparent colour kept. A file whose first frame is damaged fails `FPDF1601`.
+See [the contract](images.md#gif-files) (`GifResourceTests.cs`).
+
 ### Images written inline as data: URLs
 
-`<img src="data:image/png;base64,…">` and `data:image/jpeg;base64,…` now render like the same image bound with `WithImage`: each distinct URL is decoded once through the bounded image loader and counts against `MaxImageResources` and `MaxTotalImageBytes` together with the bound images. Other media types, parameters, percent-encoded bodies and unpadded base64 fail `FPDF1103` ([data URLs](images.md#data-urls), `LinkTargetAndDataImageTests.cs`).
+`<img src="data:image/png;base64,…">`, `data:image/jpeg;base64,…` and `data:image/gif;base64,…` now render like the same image bound with `WithImage`: each distinct URL is decoded once through the bounded image loader and counts against `MaxImageResources` and `MaxTotalImageBytes` together with the bound images. Other media types, parameters, percent-encoded bodies and unpadded base64 fail `FPDF1103` ([data URLs](images.md#data-urls), `LinkTargetAndDataImageTests.cs`).
 
 ### Inline images and svgs on the line, as in Chrome
 
