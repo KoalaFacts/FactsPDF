@@ -238,6 +238,17 @@ internal static class CssSyntaxAdapter
         if (IsInteractionOnly(name))
         {
             ValidateInteractionOnly(name, node);
+            if (name == "will-change" && WillChangeContains(node))
+            {
+                // Once for a rule, however many such declarations it holds.
+                if (hostSelectors is { Length: > 0 })
+                {
+                    if (budget.WillChangeHosts is not [.., var last] || !ReferenceEquals(last, hostSelectors))
+                        (budget.WillChangeHosts ??= []).Add(hostSelectors);
+                }
+                else if (hostElement is not null) budget.WillChangeInline++;
+                else budget.WillChangeContains = true;
+            }
             if (name == "color-scheme") NoteColorScheme(node, budget, hostSelectors, hostElement);
             if (name is "appearance" or "accent-color") NoteFormLook(name, node, budget, hostSelectors, hostElement);
             // Chrome does not know the -moz- spelling, which only Firefox read.
@@ -1409,6 +1420,7 @@ internal static class CssSyntaxAdapter
                 : token is "none" or "block" or "flex" or "grid" or "revert" or "revert-layer" ? null
                 : token is "inline-block" or "inline-flex" or "inline-grid"
                     ? CssStylesheets.InlineLevelDisplayError(token, hostSelectors, hostElement)
+                : token == "inline" && CssStylesheets.InlineDisplayError(hostSelectors, hostElement) is null ? null
                 : CssStylesheets.TablePartDisplayError(token, hostSelectors, hostElement);
             if (displayError is not null)
                 throw new FactsPdfException("FPDF1202", displayError, tokenOffset);
@@ -2434,6 +2446,20 @@ internal static class CssSyntaxAdapter
             }
         }
         return entries > 0 && inEntry;
+    }
+
+    // The hint alone makes the box what the property would: the containing block of the absolutely positioned
+    // boxes inside it (position) and of the fixed ones too (the others).
+    private static bool WillChangeContains(CssDeclarationNode node)
+    {
+        foreach (var value in node.Values)
+            if (value is CssTokenComponent { Token: { Kind: CssSyntaxTokenKind.Ident, Value: var term } }
+                && TrimWebkit(term.ToLowerInvariant()) is "transform" or "translate" or "rotate" or "scale" or "perspective" or "filter"
+                    or "backdrop-filter" or "contain" or "offset-path" or "transform-style" or "position")
+                return true;
+        return false;
+
+        static string TrimWebkit(string term) => term.StartsWith("-webkit-", StringComparison.Ordinal) ? term[8..] : term;
     }
 
     private static bool WillChangeList(CssDeclarationNode node)

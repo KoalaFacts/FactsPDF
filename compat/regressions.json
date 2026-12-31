@@ -134,11 +134,6 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #527 (Lay out inline boxes in right-to-left text, as Chrome does), prints a page that differs from Chrome's since."
   },
-  "wpt/css/CSS2/normal-flow/height-applies-to-013.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
   "wpt/css/CSS2/normal-flow/width-inherit-001.xht": {
     "from": "refused",
     "to": "differs",
@@ -234,50 +229,10 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #511 (Lay out right-to-left paragraphs, blocks and tables as Chrome does), prints a page that differs from Chrome's since."
   },
-  "wpt/css/CSS2/tables/row-visibility-001.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/CSS2/tables/table-anonymous-objects-000.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
   "wpt/css/CSS2/text/text-decoration-propagation-004.xht": {
     "from": "refused",
     "to": "differs",
     "reason": "Open mismatch: refused before #528 (Accept floats that reach below a box that shows nothing and has nothing after it), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/CSS2/ui/outline-applies-to-004.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/CSS2/ui/outline-color-applies-to-004.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/CSS2/ui/outline-style-applies-to-004.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/CSS2/ui/outline-width-applies-to-004.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/CSS2/visufx/visibility-applies-to-004.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/CSS2/visufx/visibility-applies-to-007.xht": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
   },
   "wpt/css/CSS2/visuren/emptyspan-4.html": {
     "from": "refused",
@@ -354,26 +309,6 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
   },
-  "wpt/css/css-break/table/specified-block-size-002.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-break/table/table-border-007.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-break/table/table-caption-and-cells-fixed-width.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #513 (Give a table its height as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-break/table/table-caption-and-cells.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #513 (Give a table its height as Chrome does), prints a page that differs from Chrome's since."
-  },
   "wpt/css/css-flexbox/align-baseline.html": {
     "from": "refused",
     "to": "differs",
@@ -433,16 +368,6 @@
     "from": "refused",
     "to": "differs",
     "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-flexbox/table-as-item-inflexible-in-row-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-flexbox/table-as-item-specified-width.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
   },
   "wpt/css/css-flexbox/whitespace-in-flexitem-001.html": {
     "from": "refused",
@@ -549,11 +474,6 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #509 (Drop declarations Chrome does not read in non-strict mode), prints a page that differs from Chrome's since."
   },
-  "wpt/css/css-overflow/line-clamp/block-ellipsis-034.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #509 (Drop declarations Chrome does not read in non-strict mode), prints a page that differs from Chrome's since."
-  },
   "wpt/css/css-overflow/line-clamp/line-clamp-form-textarea-002.tentative.html": {
     "from": "refused",
     "to": "differs",
@@ -584,26 +504,6 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #524 (Lay out inline ::before and ::after boxes with their padding, borders, margins and backgrounds), prints a page that differs from Chrome's since."
   },
-  "wpt/css/css-sizing/aspect-ratio/abspos-006.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-sizing/aspect-ratio/abspos-009.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-sizing/aspect-ratio/abspos-019.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-sizing/aspect-ratio/intrinsic-size-003.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #528 (Accept floats that reach below a box that shows nothing and has nothing after it), prints a page that differs from Chrome's since."
-  },
   "wpt/css/css-sizing/calc-margins-fieldset-legend.html": {
     "from": "refused",
     "to": "differs",
@@ -628,11 +528,6 @@
     "from": "refused",
     "to": "differs",
     "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-tables/table-height-distribution-with-border-spacing.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #513 (Give a table its height as Chrome does), prints a page that differs from Chrome's since."
   },
   "wpt/css/css-tables/table-intrinsic-size-001.html": {
     "from": "refused",
@@ -734,11 +629,6 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
   },
-  "wpt/css/css-transforms/transform3d-backface-visibility-003.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #520 (Lay out display:table, table-row and table-cell panels as tables, as Chrome does), prints a page that differs from Chrome's since."
-  },
   "wpt/css/css-ui/outline-offset-inset-005.html": {
     "from": "refused",
     "to": "differs",
@@ -748,76 +638,6 @@
     "from": "refused",
     "to": "differs",
     "reason": "Open mismatch: refused before #508 (Read the border attribute of a table as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-abspos-cb-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-abspos-cb-002.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-abspos-cb-003.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixedpos-cb-001.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixedpos-cb-004.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-contain-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-filter-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-offset-path-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-perspective-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-position-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-transform-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-transform-style-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-translate-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
-  },
-  "wpt/css/css-will-change/will-change-fixpos-cb-webkit-perspective-1.html": {
-    "from": "refused",
-    "to": "differs",
-    "reason": "Open mismatch: refused before #515 (Place position:absolute and position:fixed boxes as Chrome does), prints a page that differs from Chrome's since."
   },
   "wpt/css/selectors/dir-pseudo-in-has.html": {
     "from": "refused",
@@ -834,19 +654,64 @@
     "to": "differs",
     "reason": "Open mismatch: refused before #508 (Read the border attribute of a table as Chrome does), prints a page that differs from Chrome's since."
   },
-  "wpt/html/rendering/non-replaced-elements/tables/table-direction.html": {
+  "wpt/css/css-flexbox/flexbox-justify-content-vert-001a.xhtml": {
     "from": "refused",
     "to": "differs",
-    "reason": "Open mismatch: refused before #511 (Lay out right-to-left paragraphs, blocks and tables as Chrome does), prints a page that differs from Chrome's since."
+    "reason": "The case holds self-closing div elements, which only the XML reading Chrome gets closes; read as HTML they nest, and floats then end boxes that do not contain them, which is now laid out. Read as HTML by both, the page is the same as Chrome's."
   },
-  "wpt/html/rendering/non-replaced-elements/tables/table-row-direction.html": {
+  "wpt/css/css-flexbox/flexbox-justify-content-vert-001b.xhtml": {
     "from": "refused",
     "to": "differs",
-    "reason": "Open mismatch: refused before #511 (Lay out right-to-left paragraphs, blocks and tables as Chrome does), prints a page that differs from Chrome's since."
+    "reason": "The case holds self-closing div elements, which only the XML reading Chrome gets closes; read as HTML they nest, and floats then end boxes that do not contain them, which is now laid out. Read as HTML by both, the page is the same as Chrome's."
   },
-  "wpt/html/rendering/non-replaced-elements/tables/table-row-group-direction.html": {
+  "wpt/css/css-flexbox/flexbox-justify-content-vert-005.xhtml": {
     "from": "refused",
     "to": "differs",
-    "reason": "Open mismatch: refused before #511 (Lay out right-to-left paragraphs, blocks and tables as Chrome does), prints a page that differs from Chrome's since."
+    "reason": "The case holds self-closing div elements, which only the XML reading Chrome gets closes; read as HTML they nest, and floats then end boxes that do not contain them, which is now laid out. Read as HTML by both, the boxes stand where Chrome's do."
+  },
+  "wpt/css/css-flexbox/flexbox-justify-content-vert-006.xhtml": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case holds self-closing div elements, which only the XML reading Chrome gets closes; read as HTML they nest, and floats then end boxes that do not contain them, which is now laid out. Read as HTML by both, the boxes stand where Chrome's do."
+  },
+  "wpt/css/CSS2/generated-content/content-175.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "display:inline on a div is now laid out as a span. An inline box that ends with a white-space:pre ::after of spaces and a line feed is drawn differently from Chrome when it is a span too (an open mismatch); the case was refused only for display:inline."
+  },
+  "wpt/css/CSS2/generated-content/quotes-035.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case holds self-closing div elements, which only the XML reading Chrome gets closes. Read as HTML by both, the page is the same as Chrome's; the case was refused only for display:inline."
+  },
+  "wpt/css/CSS2/generated-content/quotes-035a.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case holds self-closing div elements, which only the XML reading Chrome gets closes. Read as HTML by both, the page is the same as Chrome's; the case was refused only for display:inline."
+  },
+  "wpt/css/CSS2/text/white-space-normal-003.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "display:inline on a span changes nothing and is now accepted. Without the declaration the page is drawn the same and differs from Chrome the same way (collapsing of white space in a table cell, an open mismatch)."
+  },
+  "wpt/css/CSS2/text/white-space-normal-004.xht": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "display:inline on a span changes nothing and is now accepted. Without the declaration the page is drawn the same and differs from Chrome the same way (collapsing of white space in a table cell, an open mismatch)."
+  },
+  "wpt/css/css-tables/collapsed-border-paint-phase-002.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "A box with a height in a cell is now laid out. The case tests that a collapsed border is painted over content that overflows its cell; content painted over the border is an open mismatch that the same case shows without the height (the box filled with lines instead)."
+  },
+  "wpt/css/css-ui/outline-025.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case sets outline:auto on a box whose inline content overflows it, and Chrome draws that outline around the overflowing content. The content is a div with display:inline, which is now laid out as an inline box; the same case with a span in its place was accepted before and differs in the same way."
+  },
+  "wpt/css/css-ui/outline-027.html": {
+    "from": "refused",
+    "to": "differs",
+    "reason": "The case sets outline:auto on a box whose inline content overflows it, and Chrome draws that outline around the overflowing content. The content is a div with display:inline, which is now laid out as an inline box; the same case with a span in its place was accepted before and differs in the same way."
   }
 }

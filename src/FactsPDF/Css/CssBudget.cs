@@ -25,6 +25,14 @@ internal sealed class CssBudget(PdfOptions options, CancellationToken token)
     internal bool UsesCounters { get; set; }
     /// <summary>Whether any compiled declaration is revert-layer, which the cascade resolves against the other declarations offered.</summary>
     internal bool UsesRevertLayer { get; set; }
+
+    // will-change declarations that name a property which makes its box the containing block of the positioned
+    // boxes inside it (transform, filter, contain, position and their like), as Chrome does for the hint alone:
+    // the selectors of the style rules that hold one, how many style attributes held one, and whether one was
+    // read where neither is known, which then counts for every box.
+    internal List<CssSelector[]>? WillChangeHosts { get; set; }
+    internal int WillChangeInline { get; set; }
+    internal bool WillChangeContains { get; set; }
     /// <summary>Custom counter styles declared by @counter-style, mapped to their single symbol and suffix.</summary>
     internal Dictionary<string, string>? CounterStyles { get; set; }
     /// <summary>Registered custom properties (@property) mapped to their initial-value token sequence.</summary>

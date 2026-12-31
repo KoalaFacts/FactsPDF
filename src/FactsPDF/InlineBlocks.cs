@@ -76,6 +76,7 @@ internal static class InlineBlocks
         double min, max;
         if (box.Width is { } width)
             min = max = Clamp(box, Math.Max(0, width.Value - (box.BorderBoxSizing ? edges : 0)), edges, double.NaN);
+        else if (BlockLayout.RatioWidth(box, edges) is { } ratioWidth) min = max = Clamp(box, ratioWidth, edges, double.NaN);
         else
         {
             var content = FlexLayout.ContentSizes(node, options, resolved, cancellation);
@@ -128,6 +129,7 @@ internal static class InlineBlocks
         var marginBottom = Checked(box.MarginBottom.Value, offset);
         double content;
         if (box.Width is { } width) content = Math.Max(0, Of(width) - (box.BorderBoxSizing ? edges : 0));
+        else if (BlockLayout.RatioWidth(box, edges) is { } fromHeight) content = fromHeight;
         else
         {
             var (min, max) = FlexLayout.ContentSizes(original, options, resolved, cancellation);

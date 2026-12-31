@@ -327,7 +327,7 @@ public sealed class InlineReplacedElementTests
     [TestCase("<p><img src='gray' style='vertical-align:foo'></p>", "FPDF1202")]
     [TestCase("<p><img src='gray' style='vertical-align:env(x)'></p>", "FPDF1202")]
     [TestCase("<table><colgroup><col style='width:100pt'></colgroup><tbody><tr><td style='vertical-align:text-top'>A</td></tr></tbody></table>", "FPDF1202")]
-    [TestCase("<style>.pic{display:inline}</style><p>A</p>", "FPDF1202")]
+    [TestCase("<style>p.pic{display:inline}</style><p>A</p>", "FPDF1202")]
     public void UnsupportedInlineReplacedInputsFailExplicitly(string html, string code) => Reject(html, code);
 
     // SVG transparency ----------------------------------------------------------------------------

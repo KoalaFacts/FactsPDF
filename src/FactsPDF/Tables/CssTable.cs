@@ -30,6 +30,7 @@ internal static class CssTable
             if (child is BlockNode { BoxStyle.Flex.TablePart: TablePart.Row } row)
             {
                 LooseRow();
+                Shown(row, host.Style);
                 rows.Add(Row(row.Style, RowBox(row), row.SourceOffset, row.Children, spaced, cancellation));
             }
             else if (!Blank(child, spaced, cancellation)) (loose ??= []).Add(child);
@@ -81,6 +82,7 @@ internal static class CssTable
             if (item is BlockNode { BoxStyle.Flex.TablePart: TablePart.Cell } cell)
             {
                 LooseCell();
+                Shown(cell, style);
                 baseline |= !cell.BoxStyle.VerticalAlignSet;
                 cells.Add(new(cell.Style, CellBox(cell), cell.SourceOffset, cell.Children));
             }
@@ -129,6 +131,18 @@ internal static class CssTable
     private static bool Blank(BlockChild child, bool spaced, CancellationToken cancellation)
         => child is Paragraph { IsAnonymous: true } paragraph && !TextLines.HasTextContent(paragraph, cancellation)
             || !spaced && child is BlockNode { BoxStyle.Floats: FloatRole.Barrier, Children.Count: 0 };
+
+    // A row or cell with a visibility of its own would still paint its backgrounds and borders here, and a
+    // collapsed row must leave the table layout; an outline on a row is drawn around its cells. Neither is
+    // implemented, as on the parts of a table element.
+    private static void Shown(BlockNode part, TextStyle parent)
+    {
+        if (part.Style.Visibility != parent.Visibility)
+            throw new FactsPdfException("FPDF1201",
+                "visibility is not supported on display:table-row and display:table-cell boxes; hide the whole table or its content instead.", part.SourceOffset);
+        if (part.BoxStyle.Flex.TablePart == TablePart.Row && part.BoxStyle.Outline.EffectiveWidth > 0)
+            throw new FactsPdfException("FPDF1201", "An outline is not supported on a table row.", part.SourceOffset);
+    }
 
     private static BoxStyle RowBox(BlockNode row)
     {

@@ -7,7 +7,12 @@ namespace FactsPDF;
 /// 0) is used as it is; a replayed one shares an earlier compile's declarations, seen at
 /// <see cref="FirstOrder"/> + index and at each declaration's offset plus <see cref="OffsetShift"/>.
 /// </summary>
-internal readonly record struct InlineStyle(CssDeclaration[]? Declarations, int OffsetShift, int FirstOrder);
+internal readonly record struct InlineStyle(CssDeclaration[]? Declarations, int OffsetShift, int FirstOrder)
+{
+    // The attribute holds a will-change that makes the element's box a containing block (CssBudget). Such a
+    // text is always a fresh compile, which a negative FirstOrder says without another field on every token.
+    internal bool ContainsHint => FirstOrder < 0;
+}
 
 /// <summary>Per-conversion compiled rules. No static mutable cache, network access or public DOM dependency.</summary>
 internal sealed class CssStylesheets
@@ -447,8 +452,11 @@ internal sealed class CssStylesheets
             return new InlineStyle(declarations, shift, firstOrder);
         }
         var warned = budget.Warnings?.Total ?? 0;
+        var hints = budget.WillChangeInline;
         var nodes = ParseSource(css, valueOffset, declarationsOnly: true, originOffsets).Declarations;
         var output = CssSyntaxAdapter.CompileKnownDeclarations(nodes, budget, hostElement: element);
+        // The hint is dropped from the declarations, so a text that holds one is not shared either.
+        if (budget.WillChangeInline != hints) return new InlineStyle(output, 0, -1);
         // A text that produced non-strict warnings is compiled again for every element, so each
         // element's dropped declarations are reported at its own offsets.
         if (originOffsets is null && compiledStyles.Count < MaxCompiledStyles && css.Length <= MaxCompiledStyleLength
@@ -1606,6 +1614,8 @@ internal sealed class CssStylesheets
                 foreach (var declaration in declarations)
                     if (declaration.Property == CssProperty.Pending && declaration.Name.Equals("display", StringComparison.OrdinalIgnoreCase)
                         || declaration.Property == CssProperty.Display && declaration.Value is "inline-block" or "inline-flex" or "inline-grid"
+                        || declaration.Property == CssProperty.Display && declaration.Value == "inline"
+                            && (selector.Rightmost.Type is not { } inlineType || HtmlDocumentReader.InlinedBlockHost(inlineType.ToLowerInvariant()))
                         || declaration.Property == CssProperty.Display && declaration.Value is "block" or "flex" or "grid"
                             && (selector.Rightmost.Type is not { } type || HtmlDocumentReader.InlineDisplayHost(type.ToLowerInvariant())))
                         HasDisplayRules = true;
@@ -1643,6 +1653,29 @@ internal sealed class CssStylesheets
 
     // A list (or an item of one) inside a table cell: block content the cell lays out as a fragment,
     // unlike the flat text of a cell paragraph. The nearest cell or list outward decides.
+    // Inside a table cell (the block content of a cell is laid out as a block tree), not on a table part itself.
+    private static bool InCell(IReadOnlyList<CssElement> path)
+    {
+        for (var i = path.Count - 2; i >= 0; i--)
+        {
+            if (path[i].Name is "td" or "th") return true;
+            if (path[i].Name is "table" or "tr" or "thead" or "tbody" or "tfoot" or "caption") return false;
+        }
+        return false;
+    }
+
+    // Inside a block of a table cell, whose content the reader then lays out as a block tree: a paragraph
+    // there has a box of its own and is not flat cell text.
+    private static bool InCellBlock(IReadOnlyList<CssElement> path)
+    {
+        for (var i = path.Count - 2; i >= 0; i--)
+        {
+            if (path[i].Name is "td" or "th") return false;
+            if (path[i].Name == "li" || HtmlDocumentReader.CellBlockTag(path[i].Name)) return true;
+        }
+        return false;
+    }
+
     private static bool InCellList(IReadOnlyList<CssElement> path)
     {
         var list = false;
@@ -1837,7 +1870,7 @@ internal sealed class CssStylesheets
     internal (TextStyle Text, BoxStyle Box) Compute(TextStyle defaults, bool defaultsOwned, TextStyle parent, TextStyle initial,
         double rootFontSize, BoxStyle parentBox, IReadOnlyList<CssElement> path,
         bool paragraph, bool block, int elementOffset, InlineStyle inlineDeclarations, bool allowStyling = true, bool hidden = false,
-        ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null,
+        ListMarkerKind? listTypeHint = null, CssPseudoElement pseudo = CssPseudoElement.None, string? pseudoName = null, bool inlined = false,
         string? uaName = null, CssDeclaration? widthHint = null, CssDeclaration? heightHint = null, bool authorRules = true,
         bool inlineLevel = false, CssDeclaration? spacingHint = null, IReadOnlyList<CssDeclaration>? extraHints = null)
     {
@@ -1851,11 +1884,13 @@ internal sealed class CssStylesheets
         // validated as that element; uaName is the one that keeps its own user-agent defaults
         // (a fieldset's border, a summary's marker, an iframe's inset border).
         var subject = pseudoName ?? element.Name;
-        var uaSubject = uaName ?? subject;
+        // A block read as an inline box keeps the user-agent rules of its own name, so it shares computed
+        // styles only with others of that name.
+        var uaSubject = uaName ?? (inlined ? element.Name + " inline" : subject);
         // An inline element that lays out as an inline box; a child of a flex or grid container is a blockified item instead.
         var inlineBox = (HtmlDocumentReader.InlineTag(subject) || subject == "font") && !parentBox.HasItems;
         customDeclarations.Clear(); pendingDeclarations.Clear();
-        var cellParagraph = subject == "p" && AnyElement(path, e => e.Name is "td" or "th") && !InCellList(path);
+        var cellParagraph = subject == "p" && AnyElement(path, e => e.Name is "td" or "th") && !InCellList(path) && !InCellBlock(path);
         // Cell boxes inherit real first-line indent into anonymous text and flat paragraphs.
         var cellTextIndentHost = subject is "td" or "th" or "caption";
         // These inherited text-flow controls can be authored on document or
@@ -2051,7 +2086,17 @@ internal sealed class CssStylesheets
                 && declaration.Value is "table" or "table-row" or "table-cell" && !(declaration.Value == "table" && element.Name == "table")
                 && TablePartDisplayError(declaration.Value, element.Name) is { } partError)
                 throw new FactsPdfException("FPDF1202", partError, declaration.Offset);
-            if (!panelTable && TablePartDisplay(declaration) && subject is not ("img" or "svg")
+            // The reader read the element as the inline box that display:inline makes of it, or it is one anyway.
+            var inlineDisplay = pseudo == CssPseudoElement.None && declaration.Property == CssProperty.Display && declaration.Value == "inline"
+                && subject is not ("img" or "svg");
+            // A form control stays an atomic box, but display:inline lets its line's decorations into it; where
+            // the line has none it changes nothing.
+            var inlineControl = pseudo == CssPseudoElement.None && declaration.Property == CssProperty.Display && declaration.Value == "inline"
+                && FormControls.Tag(element.Name) && parent.Decoration != TextDecoration.None;
+            if (inlineControl || inlineDisplay && !inlined && !HtmlDocumentReader.InlineDisplayHost(element.Name))
+                throw new FactsPdfException("FPDF1202",
+                    "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers.", declaration.Offset);
+            if (!inlineDisplay && !panelTable && TablePartDisplay(declaration) && subject is not ("img" or "svg")
                 && !(subject == "table" && declaration.Value == "inline-table")
                 && !FooterDisplay(subject, declaration)) return;
             // baseline is the initial value. Outside cells inline text (and a br) already sits on
@@ -2137,7 +2182,7 @@ internal sealed class CssStylesheets
                     throw new FactsPdfException("FPDF1202",
                         "display:inline-block, inline-flex and inline-grid are supported on inline elements (span, a, b, ...), custom elements and report panels (div, section, ...), declared by a style rule or attribute without var(); not on paragraphs, headings, lists, list items, table parts or this element.", declaration.Offset);
                 if (declaration.Value != "inline-block"
-                    && AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot") && !InCellList(path))
+                    && AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot") && !InCell(path))
                     throw new FactsPdfException("FPDF1201",
                         "display:inline-flex and inline-grid are not supported inside tables, except on items of a list in a table cell.", declaration.Offset);
             }
@@ -2149,7 +2194,7 @@ internal sealed class CssStylesheets
                         or "aside" or "hgroup" or "search" or "blockquote" or "figure" or "figcaption" or "address"
                         or "dl" or "dt" or "dd" or "li" or "body" or "html")
                     || AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
-                        && !InCellList(path))
+                        && !InCell(path))
                     throw new FactsPdfException("FPDF1201",
                         "display:flex and display:grid are supported only on report panels, list items and body (flex also on html) outside tables, except on items of a list in a table cell.", declaration.Offset);
             }
@@ -2164,7 +2209,7 @@ internal sealed class CssStylesheets
             }
             // display:block on an element that is a block anyway (a paragraph, heading, pre, report panel
             // or rule) changes nothing, wherever it stands.
-            else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) &&
+            else if (declaration.Property == CssProperty.Display && !FooterDisplay(subject, declaration) && !inlineDisplay &&
                 !(subject == "table" && declaration.Value == "inline-table")
                 && !(HtmlDocumentReader.ParagraphTag(subject) || ReportPanel(subject) || subject == "hr"))
                 throw new FactsPdfException("FPDF1201",
@@ -2198,7 +2243,9 @@ internal sealed class CssStylesheets
                     && subject is not ("form" or "details" or "summary" or "fieldset")
                     && (!AnyElement(path, e => e.Name is "table" or "tr" or "td" or "th" or "thead" or "tbody" or "tfoot")
                         // An atomic inline box is laid out on its own, in a table cell too.
-                        || inlineLevel && !percent);
+                        || inlineLevel && !percent
+                        // So is a box in the block tree of a cell, whose height is not definite.
+                        || !percent && InCell(path) && (InCellBlock(path) || HtmlDocumentReader.CellBlockTag(subject)));
                 var cellHeight = declaration.Property == CssProperty.Height && subject is "td" or "th" or "tr" or "table";
                 if (cellHeight && percent)
                     throw new FactsPdfException("FPDF1202",
@@ -2539,6 +2586,10 @@ internal sealed class CssStylesheets
                 && subject is "tr" or "td" or "th" or "thead" or "tbody" or "tfoot" or "col" or "colgroup" or "caption")
                 throw new FactsPdfException("FPDF1201",
                     $"visibility:{declaration.Value} is not supported on table parts; hide the whole table or its content instead.", declaration.Offset);
+            // An outline on a row or row group is drawn around its cells, which is not implemented.
+            if (declaration.Property == CssProperty.OutlineStyle && declaration.Value is not ("none" or "hidden" or "initial" or "unset" or "revert" or "revert-layer")
+                && subject is "tr" or "thead" or "tbody" or "tfoot")
+                throw new FactsPdfException("FPDF1201", "An outline is not supported on a table row.", declaration.Offset);
             var candidate = new Winner(declaration, isInline, specificity, layer); var old = winners[(int)declaration.Property];
             if (budget.UsesRevertLayer || (trackSpacing && declaration.Property == CssProperty.BorderSpacing)) offered.Add(candidate);
             var beats = !old.HasValue || candidate.Beats(old.Value);
@@ -2602,7 +2653,7 @@ internal sealed class CssStylesheets
         }
         if (authorRules && pseudo == CssPseudoElement.None && inlineDeclarations.Declarations is { } inline)
         {
-            if (inlineDeclarations.FirstOrder == 0) foreach (var d in inline) Offer(d, true, default, LayerOrder(null, d.Important));
+            if (inlineDeclarations.FirstOrder <= 0) foreach (var d in inline) Offer(d, true, default, LayerOrder(null, d.Important));
             else
                 for (var i = 0; i < inline.Length; i++)
                 {
@@ -2775,7 +2826,7 @@ internal sealed class CssStylesheets
             if (winners[index] is { } text && !WritesBox(subject, text.Declaration.Property)
                 && text.Declaration.Property != CssProperty.Content && !text.UserAgent)
                 userAgentTextOnly = false;
-        var userAgentTextKey = new UserAgentTextKey(defaults, subject, rootFontSize, userAgentMatched);
+        var userAgentTextKey = new UserAgentTextKey(defaults, uaSubject, rootFontSize, userAgentMatched);
         if (userAgentTextOnly && userAgentTextStyles.TryGetValue(userAgentTextKey, out var sharedText))
         {
             style = sharedText;
@@ -3102,6 +3153,10 @@ internal sealed class CssStylesheets
         // is filled and on a fresh copy, so a cached or shared box never carries it to another element.
         if (hidden && !displayReverted && winners[(int)CssProperty.Display] is null && !box.DisplayNone)
             box = box with { DisplayNone = true };
+        // A will-change that makes the box a containing block is not kept in the cascade: any such declaration
+        // on the element counts, whatever a later one says. On a fresh copy, like hidden above.
+        if (pseudo == CssPseudoElement.None && (inlineDeclarations.ContainsHint || HintedContainingBlock(path)) != box.ContainsHint)
+            box = box with { ContainsHint = !box.ContainsHint };
         return (style, box);
     }
 
@@ -3348,6 +3403,23 @@ internal sealed class CssStylesheets
     /// <summary>Whether position:relative was accepted on an element whose box is laid out as static, which an
     /// absolutely positioned descendant would still refer to.</summary>
     internal bool IgnoredRelative { get; private set; }
+
+    /// <summary>Whether a will-change read where its element is not known makes a box a containing block.</summary>
+    internal bool WillChangeContains => budget.WillChangeContains;
+
+    private bool HintedContainingBlock(IReadOnlyList<CssElement> path)
+    {
+        if (budget.WillChangeHosts is not { } hosts) return false;
+        foreach (var selectors in hosts)
+            foreach (var selector in selectors)
+            {
+                if (selector.PseudoElement != CssPseudoElement.None) continue;
+                // Charged like every other match, so the limits and cancellation hold here too.
+                budget.Work(selector.Offset);
+                if (selector.Matches(path, budget, Positions)) return true;
+            }
+        return false;
+    }
 
     /// <summary>Whether margin-top or margin-bottom of the element last computed is auto, which a box in the flow reads as zero.</summary>
     internal bool LastMarginAuto(CssProperty margin) => winners[(int)margin]?.Declaration.Value == "auto";
@@ -3761,6 +3833,24 @@ internal sealed class CssStylesheets
         foreach (var selector in selectors)
             if (selector.PseudoElement is not (CssPseudoElement.Before or CssPseudoElement.After)
                 && selector.Rightmost.Type is { } type && !Host(type)) return error;
+        return null;
+    }
+
+    // display:inline changes nothing on an inline element and makes an inline box of a report panel, a dt
+    // or a dd (HtmlDocumentReader.InlinedBlockHost). Null where every host the declaration can reach is
+    // one of those; a rule that reaches elements only through classes, ids or attributes is checked per
+    // element by the cascade.
+    internal static string? InlineDisplayError(CssSelector[]? selectors, string? element)
+    {
+        static bool Host(string type)
+        {
+            var host = type.ToLowerInvariant();
+            return !FormControls.Tag(host) && (HtmlDocumentReader.InlineDisplayHost(host) || HtmlDocumentReader.InlinedBlockHost(host));
+        }
+        if (element is not null) return Host(element) ? null : UnsupportedDisplay;
+        if (selectors is not { Length: > 0 }) return UnsupportedDisplay;
+        foreach (var selector in selectors)
+            if (selector.PseudoElement != CssPseudoElement.None || selector.Rightmost.Type is { } type && !Host(type)) return UnsupportedDisplay;
         return null;
     }
 
