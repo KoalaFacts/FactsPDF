@@ -159,13 +159,19 @@ internal static class TableLayout
                 if (Grows(i) && natural.Rows[i].Height > 0 && !TableRowSpans.HasSpecifiedHeight(item.Node.Rows[i])) free = true;
             for (var i = 0; i < natural.Rows.Count; i++)
                 if (Takes(i)) growing += natural.Rows[i].Height;
-            if (growing > 0)
+            // Rows that are all empty have no heights to go by: they share the extra height equally, those
+            // without a height of their own first.
+            var empty = 0;
+            if (growing <= 0)
+                for (var i = 0; i < natural.Rows.Count; i++)
+                    if (Takes(i)) empty++;
+            if (growing > 0 || empty > 0)
             {
                 var shares = new double[natural.Rows.Count];
                 var heights = new double[shares.Length];
                 for (var i = 0; i < shares.Length; i++)
                 {
-                    var share = Takes(i) ? extra * natural.Rows[i].Height / growing : 0;
+                    var share = !Takes(i) ? 0 : growing > 0 ? extra * natural.Rows[i].Height / growing : extra / empty;
                     shares[i] = (sizes?.Extra[i] ?? 0) + share;
                     heights[i] = natural.Rows[i].Height - natural.Rows[i].Lead + share;
                 }

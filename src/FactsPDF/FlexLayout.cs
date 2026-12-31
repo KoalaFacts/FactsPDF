@@ -107,6 +107,7 @@ internal static partial class FlexLayout
         {
             cancellation.ThrowIfCancellationRequested();
             var item = CreateItem(container.Children[i], line.ContentWidth, cancellation);
+            if (container.BoxStyle.Floats != FloatRole.Row) RefuseRatioWidth(item);
             item.DomIndex = i;
             item.BesidePositioned = container.HoldsPositionedInline;
             items.Add(item);
@@ -964,6 +965,15 @@ internal static partial class FlexLayout
             default:
                 throw new InvalidOperationException("Unexpected flex item.");
         }
+    }
+
+    // A flex or grid item whose width would come from its height through aspect-ratio: the ratio then also
+    // decides the item's content sizes and what stretching does, which is not laid out.
+    private static void RefuseRatioWidth(Item item)
+    {
+        if (item.Child is BlockNode && BlockLayout.RatioWidth(item.Box, 0) is not null)
+            throw new FactsPdfException("FPDF1201",
+                "aspect-ratio on a flex or grid item with a height and no width is not supported: give the item its width.", item.SourceOffset);
     }
 
     private static bool ParagraphTag(string name) => name is "p" or "pre" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6";

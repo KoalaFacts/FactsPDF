@@ -612,7 +612,7 @@ internal static class BlockLayout
         var inner = keywords.Width != SizeKeyword.None ? KeywordContent(keywords.Width)
             : style.Width.HasValue
             ? Resolve(style.Width.Value) - (style.BorderBoxSizing ? edges : 0)
-            : width - edges;
+            : RatioWidth(style, edges) ?? width - edges;
         if (style.MinWidth.HasValue || style.MaxWidth.HasValue
             || keywords.MinWidth != SizeKeyword.None || keywords.MaxWidth != SizeKeyword.None)
         {
@@ -634,6 +634,18 @@ internal static class BlockLayout
         // A box wider than its containing block overflows it; a negative content width computes to zero.
         inner = Math.Max(0, inner);
         return new(left, top + bTop, bottom + bBottom, inner, inner + left + right + bLeft + bRight);
+    }
+
+    // aspect-ratio on a box with an automatic width and a height that is a length: the width comes from the
+    // height, on the box that box-sizing names (CSS Sizing 4 section 5.1). Null when the ratio does not decide
+    // the width.
+    internal static double? RatioWidth(BoxStyle style, double horizontalEdges)
+    {
+        if (style.AspectRatioWidth <= 0 || style.AspectRatioHeight <= 0 || style.Width.HasValue
+            || style.SizeKeywords.Width != SizeKeyword.None || style.Height is not { IsPercent: false } height)
+            return null;
+        var width = height.Value * style.AspectRatioWidth / style.AspectRatioHeight;
+        return Math.Max(0, style.BorderBoxSizing ? width - horizontalEdges : width);
     }
 
     /// <summary>Whether width, min-width or max-width is min-content, max-content or fit-content.</summary>

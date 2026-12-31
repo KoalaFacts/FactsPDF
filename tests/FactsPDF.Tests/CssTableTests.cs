@@ -120,6 +120,11 @@ public sealed class CssTableTests
     [TestCase("<div class='t'><div style='display:table-cell'>a</div><div style='display:table-cell'>b</div></div>", "FPDF1201")]
     [TestCase("<div><div class='c'>a cell without a table</div></div>", "FPDF1201")]
     [TestCase("<div class='t'><div class='c'>a</div>text<div class='c'>b</div></div>", "FPDF1201")]
+    // A row or cell hidden on its own, and an outline around a row.
+    [TestCase("<div class='t'><div class='r' style='visibility:hidden'><div class='c'>a</div></div></div>", "FPDF1201")]
+    [TestCase("<div class='t'><div class='r'><div class='c' style='visibility:hidden'>a</div></div></div>", "FPDF1201")]
+    [TestCase("<div class='t'><div class='r' style='outline:2px solid'><div class='c'>a</div></div></div>", "FPDF1201")]
+    [TestCase("<table><tr style='outline:2px solid'><td>a</td></tr></table>", "FPDF1201")]
     [TestCase("<span class='c'>a</span>", "FPDF1202")]
     [TestCase("<p class='t'>a</p>", "FPDF1202")]
     [TestCase("<div class='t' style='float:left;width:50%'><div class='c'>a</div></div>", "FPDF1201")]
@@ -129,6 +134,24 @@ public sealed class CssTableTests
     [TestCase("<div style='position:relative'><div class='t'><div class='c'><div style='position:absolute;top:0'>a</div></div></div></div>", "FPDF1202")]
     public void WhatIsNotLaidOutLikeChromeIsRefused(string html, string code)
         => Assert.That(Code(html), Is.EqualTo(code));
+
+    // Compared with Chrome: rows without content have no heights to share the table's height by, so they
+    // share it equally, and a table without rows is still a box of its height.
+    [TestCase("<div class='t' style='width:100px;height:100px;background:#080'></div><p>after</p>", 75)]
+    [TestCase("<div class='t' style='width:100px;height:100px'><div class='r'><div class='c' style='background:#080'></div></div></div><p>after</p>", 75)]
+    [TestCase("<table style='width:100px;height:100px'><tr><td style='background:#080'></td></tr></table><p>after</p>", 75)]
+    [TestCase("<table style='width:100px;height:100px'><tr><td style='background:#080'></td></tr><tr><td></td></tr></table><p>after</p>", 37.5)]
+    public void EmptyRowsShareTheHeightOfTheTable(string html, double height)
+    {
+        var page = Layout(html);
+        Assert.That(page.PaintBoxes.Single(box => box.Height > 0).Height, Is.EqualTo(height).Within(0.01));
+        Assert.That(Run(page, "after").Baseline, Is.EqualTo(Run(Layout("<div style='height:100px'></div><p>after</p>"), "after").Baseline).Within(0.01));
+    }
+
+    [Test]
+    public void AHiddenTableHidesItsRowsAndCells()
+        => Assert.That(Layout("<div class='t' style='visibility:hidden'><div class='r'><div class='c'>a</div></div></div><p>after</p>").Runs.Select(run => run.Text),
+            Is.EqualTo(new[] { "after" }));
 
     [Test]
     public void DirectlyInATableCellItIsTheCellsBlockContent()
