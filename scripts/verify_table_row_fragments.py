@@ -277,7 +277,7 @@ def create(directory):
                 'L6</td>','L6<p style="margin-top:0;margin-bottom:3pt"></p></td>')
             # Three points move from table padding into the final cell's terminal margin.
             extra['rectangles']=None; extra['commands']=None
-            extra['witnesses']=[mark(60,73.5,BORDER,1,'terminal empty paragraph bottom'),
+            extra['witnesses']=[mark(60,73.125,BORDER,1,'terminal empty paragraph bottom'),
                                 mark(60,74.5,TABLE,1),mark(60,90.5,WHITE,1)]
         else:
             extra['html']=extra['html'].replace('</tbody>','<tr><td style="border:none;background-color:transparent"></td></tr></tbody>')
