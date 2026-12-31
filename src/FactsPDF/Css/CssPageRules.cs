@@ -555,9 +555,9 @@ internal sealed class CssPageRules
         if (origin >= paper) return (start, end, 0);
         var span = paper / PointsPerPixel - LayoutUnits(start) - LayoutUnits(end);
         var areaPixels = Math.Max(1, Math.Ceiling(span - Tolerance));
-        // An area that would reach past the paper ends at its edge, which can take up the rounding.
-        var trailing = Math.Max(0, paper - origin - areaPixels * PointsPerPixel);
-        return (origin, trailing, Math.Max(0, paper - origin - trailing - span * PointsPerPixel));
+        // With margins near zero the area reaches past the paper by less than a pixel, and the margin left is negative.
+        var trailing = paper - origin - areaPixels * PointsPerPixel;
+        return (origin, trailing, Math.Max(0, (areaPixels - span) * PointsPerPixel));
 
         static double LayoutUnits(double margin) => Math.Floor(margin / PointsPerPixel * 64 + Tolerance) / 64;
     }
