@@ -2058,7 +2058,10 @@ internal sealed class CssStylesheets
             // The reader read the element as the inline box that display:inline makes of it, or it is one anyway.
             var inlineDisplay = pseudo == CssPseudoElement.None && declaration.Property == CssProperty.Display && declaration.Value == "inline"
                 && subject is not ("img" or "svg");
-            if (inlineDisplay && !inlined && !HtmlDocumentReader.InlineDisplayHost(element.Name))
+            // A form control stays an atomic box, but display:inline lets its line's decorations into it.
+            var inlineControl = pseudo == CssPseudoElement.None && declaration.Property == CssProperty.Display && declaration.Value == "inline"
+                && FormControls.Tag(element.Name);
+            if (inlineControl || inlineDisplay && !inlined && !HtmlDocumentReader.InlineDisplayHost(element.Name))
                 throw new FactsPdfException("FPDF1202",
                     "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers.", declaration.Offset);
             if (!inlineDisplay && !panelTable && TablePartDisplay(declaration) && subject is not ("img" or "svg")
@@ -3783,7 +3786,7 @@ internal sealed class CssStylesheets
         static bool Host(string type)
         {
             var host = type.ToLowerInvariant();
-            return HtmlDocumentReader.InlineDisplayHost(host) || HtmlDocumentReader.InlinedBlockHost(host);
+            return !FormControls.Tag(host) && (HtmlDocumentReader.InlineDisplayHost(host) || HtmlDocumentReader.InlinedBlockHost(host));
         }
         if (element is not null) return Host(element) ? null : UnsupportedDisplay;
         if (selectors is not { Length: > 0 }) return UnsupportedDisplay;

@@ -147,6 +147,7 @@ public sealed class ReportDisplayTests
     [TestCase("<p style='display:inline'>A</p>")]
     [TestCase("<ul><li style='display:inline'>A</li></ul>")]
     [TestCase("<style>:root{--d:inline}</style><div style='display:var(--d)'>A</div>")]
+    [TestCase("<div style='display:inline;outline:1px solid'>A</div>")]
     public void DisplayInlineElsewhereStillFails(string html)
         => Assert.That(Assert.Throws<FactsPdfException>(() => Render(html))!.Code, Is.EqualTo("FPDF1202").Or.EqualTo("FPDF1201"));
 

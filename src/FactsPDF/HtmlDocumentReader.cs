@@ -2395,6 +2395,9 @@ internal static class HtmlDocumentReader
                     : sheets.LastDisplay is "block" or "flex" or "grid"))
                 throw new FactsPdfException("FPDF1201",
                     $"The display of this {source} element depends on var(), all or cascade layers, which decide between an inline and a block box only after it is read; declare display directly.", token.Offset);
+            // An outline is not painted around the line boxes of an inline box.
+            if (inlined && boxStyle.Outline.EffectiveWidth > 0)
+                throw new FactsPdfException("FPDF1201", "An outline is not supported on a block with display:inline.", token.Offset);
             if (!(style.FontSize is >= 0 and <= InlineCss.MaxFontSize)) throw new FactsPdfException("FPDF1202", "Computed font size is outside the supported range.", token.Offset);
             if (name is not ("head" or "title")) ApplyCounters(name, boxStyle, listStart, listValue, listReversed, token.Offset);
             if (name == "slot")

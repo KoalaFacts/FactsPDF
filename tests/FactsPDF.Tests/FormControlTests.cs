@@ -215,4 +215,14 @@ public sealed class FormControlTests
         Assert.That(failure.Code, Is.EqualTo("FPDF1102"));
         Assert.That(failure.Message, Does.Contain(message));
     }
+
+    // A control stays an atomic box, but display:inline lets the decorations of its line into it.
+    [TestCase("<style>.x{display:inline}</style><button class='x'>A</button>")]
+    [TestCase("<style>u > *{display:inline}</style><u><input type='button' value='A'></u>")]
+    [TestCase("<select style='display:inline'><option>A</option></select>")]
+    public void DisplayInlineOnAControlIsRefused(string html)
+    {
+        var options = new PdfOptions { Tagged = false, PageWidth = 300, PageHeight = 200, Margin = 12, Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
+        Assert.That(Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, new MemoryStream(), options))!.Code, Is.EqualTo("FPDF1202"));
+    }
 }
