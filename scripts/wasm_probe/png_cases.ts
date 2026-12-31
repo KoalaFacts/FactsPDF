@@ -32,7 +32,7 @@ export async function inspectPngImages({ page, output, executable, dll }) {
     await direct(executable, [...(dll ? [dll] : []), source, cliPath, '--overwrite', '--subset-fonts',
       '--image', `sample=${imagePath}`], { timeout: 90000 });
     assert.deepEqual(bytes, await readFile(cliPath), 'PNG WASM and CLI output differ');
-    const python = 'import json,sys; from pathlib import Path; from scripts.verify_png import inspect; ' +
+    const python = 'import json,sys; from pathlib import Path; sys.path.insert(0,"scripts"); from verify_png import inspect; ' +
       'print(json.dumps(inspect(Path(sys.argv[1]),json.loads(sys.argv[2]),qpdf="qpdf")))';
     const inspected = JSON.parse((await direct('/usr/bin/python3',
       ['-c', python, browserPath, JSON.stringify(item)], { timeout: 30000 })).stdout);

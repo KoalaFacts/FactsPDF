@@ -56,6 +56,17 @@ public sealed class FloatTests
         => Assert.That(Assert.Throws<FactsPdfException>(() => Runs(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)))!.Code,
             Is.EqualTo("FPDF1201"));
 
+    // float is not inherited, so inherit takes the parent's own float, which is mostly none.
+    [TestCase("<p>A <span style='float:inherit'>B</span></p>")]
+    [TestCase("<ul><li style='float:inherit'>A</li></ul>")]
+    [TestCase("<table><tr><td style='float:inherit'>A</td></tr></table>")]
+    public void InheritingNoFloatChangesNothing(string body)
+        => Assert.That(Places(body), Is.EqualTo(Places(body.Replace(" style='float:inherit'", "", StringComparison.Ordinal))));
+
+    [Test]
+    public void InheritingAFloatWhereNoneIsLaidOutIsRefused()
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Runs("<p class='l'>A <span style='float:inherit'>B</span></p>"))!.Code, Is.EqualTo("FPDF1201"));
+
     // Compared with Chrome on 8 pages: a table as wide as its container fits beside no float.
     [TestCase("<div style='display:table;width:100%'>T</div>", "<div style='display:table;width:100%;clear:both'>T</div>")]
     [TestCase("<table style='width:100%'><tr><td>T</td></tr></table>", "<table style='width:100%;clear:both'><tr><td>T</td></tr></table>")]
@@ -260,6 +271,16 @@ public sealed class FloatTests
     private static string PagePlaces(string body) => string.Join(" / ",
         TextLayout.Layout(HtmlDocumentReader.ReadTree(Css + body, Page, default), Page, default)
             .Select(page => string.Join('|', page.Runs.Select(run => FormattableString.Invariant($"{run.Text}@{run.X:F0}")))));
+
+    [Test]
+    public void AFloatWhoseBottomMarginDoesNotFitThePageMovesToTheNext()
+    {
+        // As Chrome prints css-break/float-with-large-margin-bottom-cross-page-002-print.html.
+        Assert.That(PagePlaces("<div style='height:320pt'></div><div class='l' style='margin-bottom:60pt'>A</div>"), Is.EqualTo(" / A@20"));
+        Assert.That(PagePlaces("<div style='height:320pt'></div><div class='l' style='margin-bottom:10pt'>A</div>"), Is.EqualTo("A@20"));
+        Assert.That(PagePlaces("<div style='height:320pt'></div><div class='l' style='width:50%'>A</div><div class='l' style='width:50%;margin-bottom:60pt'>B</div>"),
+            Is.EqualTo("A@20 / B@20"));
+    }
 
     // Compared with Chrome on 11 pages: floats that do not fit the rest of the page together are placed one by
     // one. One that fits stays, one that does not moves to the next page (and none starts above an earlier one),

@@ -47,6 +47,7 @@ jobs:
           dotnet test FactsPDF.slnx -c Release -f net10.0
           npm test --prefix scripts/wasm_probe
       - name: Publish actual non-AOT browser WASM host and CLI
+        id: publish
         run: |
           mkdir -p artifacts/wasm-evidence
           dotnet --info > artifacts/wasm-evidence/dotnet-info.txt
@@ -64,49 +65,64 @@ jobs:
           dotnet publish src/FactsPDF.Cli/FactsPDF.Cli.csproj -c Release -r linux-x64 -p:PublishAot=true -o artifacts/style-native
           dotnet msbuild probes/browser-wasm/FactsPDF.WasmProbe.csproj -p:Configuration=Release -getProperty:NETCoreSdkVersion,RuntimeFrameworkVersion,TargetFramework,RuntimeIdentifier,RunAOTCompilation,WasmBuildNative,WasmEnableThreads,PublishTrimmed,WasmEnableSIMD > artifacts/wasm-evidence/build-properties.json
       - name: Inspect real style glyphs and direct API / CLI / Native AOT parity
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_font_styles.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/font-styles --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/font-styles/bin/Release/net10.0/FactsPDF.FontStyles.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect bounded lists through direct API CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_lists.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/lists --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/lists/bin/Release/net10.0/FactsPDF.Lists.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect JPEG images through API CLI Node and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_images.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/images --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/images/bin/Release/net10.0/FactsPDF.Images.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect PNG color and transparency through CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_png.py --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --native-cli artifacts/style-native/FactsPDF.Cli --qpdf qpdf --output artifacts/wasm-evidence/png
       - name: Inspect multipage image list and font combinations
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_image_composition.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/composition --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect fixed-column tables through API CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_tables.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/tables --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/tables/bin/Release/net10.0/FactsPDF.Tables.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect E2 whole-row pagination through API CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_table_pagination.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/table-pagination --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/tables/bin/Release/net10.0/FactsPDF.Tables.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect branded image cells and repeated image headers through CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_table_images.py --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --native-cli artifacts/style-native/FactsPDF.Cli --qpdf qpdf --output artifacts/wasm-evidence/table-images
       - name: Inspect rich spanning table cells through CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_table_rich_cells.py --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --native-cli artifacts/style-native/FactsPDF.Cli --qpdf qpdf --output artifacts/wasm-evidence/table-rich --example examples/business-table-rich-cells.html
       - name: Inspect continued body rows through public API CLI and actual Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_table_row_fragments.py --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/table-row-fragments/bin/Release/net10.0/FactsPDF.TableRowFragments.dll --native-cli artifacts/style-native/FactsPDF.Cli --qpdf qpdf --output artifacts/wasm-evidence/table-row-fragments --example examples/business-table-long-description.html
       - name: Inspect F1 heading keeps through API CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_heading_keep.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/heading-pagination --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/font-styles/bin/Release/net10.0/FactsPDF.FontStyles.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect F2 page numbers through API CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_page_numbers.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/page-numbers --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/page-numbers/bin/Release/net10.0/FactsPDF.PageNumbers.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect F3 static headers and footers through API CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 scripts/verify_page_margins.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/page-margins --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/page-margins/bin/Release/net10.0/FactsPDF.PageMargins.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Inspect F4 combined bilingual reports through API CLI and Native AOT
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         run: |
           /usr/bin/python3 -m unittest discover -s scripts -p 'test_combined_report.py' -v
           /usr/bin/python3 scripts/verify_combined_report.py --manifest artifacts/wasm-evidence/font-manifest.json --output artifacts/wasm-evidence/combined-report --dotnet "$(command -v dotnet)" --cli-dll src/FactsPDF.Cli/bin/Release/net10.0/FactsPDF.Cli.dll --api-dll probes/combined-report/bin/Release/net10.0/FactsPDF.CombinedReport.dll --native-cli artifacts/style-native/FactsPDF.Cli
       - name: Generate PDFs inside a protected browser and compare with CLI
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         env:
           FACTSPDF_WASM_ROOT: ${{ github.workspace }}/artifacts/wasm/wwwroot
           FACTSPDF_WASM_BUILD_INFO: ${{ github.workspace }}/artifacts/wasm-evidence/build-properties.json

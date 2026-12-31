@@ -92,7 +92,7 @@
       "outcome": "same"
     },
     "selector.invalid/match": {
-      "outcome": "differs"
+      "outcome": "same"
     },
     "selector.is/match": {
       "outcome": "same"

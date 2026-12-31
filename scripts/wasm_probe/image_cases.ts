@@ -42,7 +42,7 @@ export async function inspectImages({ page, context, origin, files, output, exec
       ...(item.fonts ? ['--subset-fonts', ...fontPaths.flatMap(path => ['--font', path])] : [])];
     await direct(executable, args, { timeout: 90000 });
     assert.deepEqual(bytes, await readFile(cliPath), 'Image WASM and CLI bytes differ');
-    const python = 'import json,sys; from pathlib import Path; from scripts.verify_images import inspect; print(json.dumps(inspect(Path(sys.argv[1]),json.loads(sys.argv[2]),Path(sys.argv[3]))))';
+    const python = 'import json,sys; from pathlib import Path; sys.path.insert(0,"scripts"); from verify_images import inspect; print(json.dumps(inspect(Path(sys.argv[1]),json.loads(sys.argv[2]),Path(sys.argv[3]))))';
     const inspected = JSON.parse((await direct('/usr/bin/python3', ['-c', python, browserPath, JSON.stringify(item), root], { timeout: 30000 })).stdout);
     let viewerInteraction;
     if (item.id === 'D1-report') {

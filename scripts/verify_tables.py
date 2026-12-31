@@ -9,6 +9,7 @@ from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ContentStream, FloatObject
 from verify_font_styles import run, tool, sha, compact, inspect_fonts, ROLES
+from whole_pixels import edges, snapped_box
 
 
 def rectangles(page, reader):
@@ -43,8 +44,10 @@ def inspect_fixture(pdf, expected):
         x = 36
         for width in expected['column_outer_widths']:
             # Authored one-point borders snap to 1px (0.75pt); no collapsing or redistribution.
-            expected_rects += [[x, 841.89-top-b, width, b], [x, 841.89-top-height, width, b],
-                               [x, 841.89-top-height+b, b, height-2*b], [x+width-b, 841.89-top-height+b, b, height-2*b]]
+            # The cell's edges round to whole pixels and its borders run inside them.
+            left, upper, across, down = snapped_box(x, top, width, height)
+            expected_rects += [[left, 841.89-upper-b, across, b], [left, 841.89-upper-down, across, b],
+                               [left, 841.89-upper-down+b, b, down-2*b], [left+across-b, 841.89-upper-down+b, b, down-2*b]]
             x += width
         top += height
     actual = rectangles(page, reader)
@@ -117,7 +120,7 @@ def inspect_geometry(pdf, case):
     for index, page in enumerate(reader.pages, 1):
         for entry in rectangles(page, reader):
             x, y, width, height = entry['rect']
-            if width in case['tracks'] and height >= 13.5:
+            if any(abs(width-track) < .751 for track in case['tracks']) and height >= 13.5:
                 cells.append(dict(page=index, x=x, top=float(page.mediabox.height)-y-height,
                                   width=width, height=height, color=entry['color']))
         for word in pages[index-1]:
@@ -133,21 +136,22 @@ def inspect_geometry(pdf, case):
         assert len({round(cell['height'], 3) for cell in group}) == 1, 'cells must fill their row'
         x = case['tableX']
         for col, cell in enumerate(group):
-            assert abs(cell['x']-x) < .01 and abs(cell['top']-top) < .01, 'cell track origin'
-            assert cell['width'] == case['tracks'][col], 'cell track width'
+            left, width = edges(x, case['tracks'][col])
+            assert abs(cell['x']-left) < .01 and abs(cell['top']-top) < .01, 'cell track origin'
+            assert abs(cell['width']-width) < .001, 'cell track width'
             cell_words = [w for w in pages[cell['page']-1] if cell['x'] <= (w['xMin']+w['xMax'])/2 < cell['x']+cell['width']
                           and cell['top'] <= (w['yMin']+w['yMax'])/2 < cell['top']+cell['height']]
             assert compact(''.join(w['text'] for w in cell_words)) == compact(row[col]), 'cell exact text'
             if row_index == 0:
                 # Header th text is centred by default; padding and border are symmetric.
                 left, right = min(w['xMin'] for w in cell_words), max(w['xMax'] for w in cell_words)
-                assert abs((left+right)/2-(x+cell['width']/2)) < .05, 'header text centred'
+                assert abs((left+right)/2-(x+case['tracks'][col]/2)) < .05, 'header text centred'
             else:
                 assert abs(cell_words[0]['xMin']-(x+6.75)) < .02, 'cell text origin'
             for word in cell_words:
-                assert x+6.73 <= word['xMin'] < word['xMax'] <= x+cell['width']-6.73, 'cell content width'
+                assert x+6.73 <= word['xMin'] < word['xMax'] <= x+case['tracks'][col]-6.73, 'cell content width'
                 assert top+.73 <= word['yMin'] < word['yMax'] <= top+cell['height']-.73, 'cell content height'
-            x += cell['width']
+            x += case['tracks'][col]
         top += group[0]['height']
     if case['name'] == 'tables-page-movement':
         assert all(any(w['text'] == f'LEAD-{i:02d}' for w in pages[0]) for i in range(1,25)), 'leading list page'

@@ -8,6 +8,7 @@ import subprocess
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ContentStream, FloatObject
+from whole_pixels import snapped_box
 
 if __package__:
     from .png_fixtures import create as create_png
@@ -115,8 +116,9 @@ def inspect(path, case, image, *, qpdf=None, raster=True):
         expected_images = [x for x in case['images'] if x['page'] == page_index]
         assert len(placements) == len(expected_images), 'missing, duplicated or misplaced image draw'
         for actual, expected in zip(placements, expected_images):
-            assert all(abs(a - expected[k]) < .001 for a, k in zip(actual, ('x', 'top', 'width', 'height'))), (
-                f'image geometry {actual} differs from authored {expected}')
+            box = snapped_box(*(expected[k] for k in ('x', 'top', 'width', 'height')))
+            assert all(abs(a - b) < .001 for a, b in zip(actual, box)), (
+                f'image geometry {actual} differs from {box}, authored {expected}')
         for expected in (x for x in case['text'] if x['page'] == page_index):
             found = [(x, y) for text, x, y in texts if text == expected['value']]
             assert len(found) == 1, f'missing/duplicated cell text {expected["value"]}'
@@ -134,13 +136,14 @@ def inspect(path, case, image, *, qpdf=None, raster=True):
                         f'wrong rendered color at {(x, top)}: {actual} != {expected}')
 
                 for expected in expected_images:
+                    x, top, width, height = snapped_box(*(expected[k] for k in ('x', 'top', 'width', 'height')))
                     for sy in range(17):
                         for sx in range(33):
                             at = (sy * 33 + sx) * 4
                             alpha = rgba[at + 3]
                             blended = tuple((c * alpha + bg * (255 - alpha) + 127) // 255
                                             for c, bg in zip(rgba[at:at + 3], expected['background']))
-                            pixel(expected['x'] + (sx + .5) * 2, expected['top'] + (sy + .5) * 2, blended)
+                            pixel(x + (sx + .5) * width / 33, top + (sy + .5) * height / 17, blended)
                             checked += 1
                     # Padding/background and border (0.75pt outside 2pt padding) must remain above the cell background.
                     pixel(expected['x'] - 1, expected['top'] + 10, expected['background'])
