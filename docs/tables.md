@@ -74,7 +74,7 @@ says otherwise.
   padding, borders, a background, `border-spacing`, `border-collapse` and `table-layout`.
 - Not supported (`FPDF1201` unless noted): a row or cell outside a `display: table` box (a browser wraps it in
   anonymous table boxes), these values on any other element (`FPDF1202`), a float with a width or on a row or cell, offsets, `overflow` or columns on
-  the three boxes, width limits on a cell, such a table as an inline box, text beside cells
+  the three boxes, such a table as an inline box, text beside cells
   in a row with more than one cell, and a `position: absolute` box inside (`FPDF1202`).
 - These tables count toward the nesting limit of eight with the table elements around and inside them
   (`FPDF1003`).
@@ -82,6 +82,8 @@ says otherwise.
 - With `float` and no width the table box is a float as wide as its content; the float takes its margins.
 
 ## Table width constraints
+
+`min-width` and `max-width` on a cell (`td`, `th` or a `display: table-cell` box) bound what the cell asks of its column in automatic layout, as in Chrome: the least width its content needs and the width it would like are both capped by `max-width` and then raised by `min-width`, and so is the cell's `width`; `min-width` wins. Padding and borders count outside the limits unless `box-sizing: border-box`. A `max-width` does not make the column a fixed one: a wider table is still shared in proportion to what the columns ask for. Percentages, a spanning cell, `table-layout: fixed`, a percentage `width` on the same cell and a `max-width` below the cell's widest word (which would overflow) fail `FPDF1302`; on `col`, rows and row groups the limits fail `FPDF1201`.
 
 `min-width` and `max-width` on a `table` limit its used width as Chrome does: the width the table would have (its `width`, or with `width:auto` its max-content width capped at the container) is limited by `max-width` and then raised by `min-width`, so `min-width` wins over `max-width` and over `width`. The columns' content minimums still floor it (a `max-width` below them leaves the table as narrow as its content allows). Like `width`, the limits describe the content box (the border box with `box-sizing:border-box`, and always including the outer half borders of a collapsed table), and percentages use the container's width. The extra width is shared as in [automatic layout](#automatic-column-widths). A table whose columns all have explicit widths grows past their sum by sharing the extra in proportion to the widths (the explicit columns become constrained columns); a `max-width` below the sum of those widths shrinks them toward their content minimums, as Chrome does, and a `min-width` wider than the container fails `FPDF1302` like any wide table. `min-width` and `max-width` on cells, rows, row groups and columns still fail `FPDF1201`. Chrome agrees within 0.02pt on the `g1`–`g7` fixtures of `tests/fixtures/tables-auto/`. Pinned by `TableMinMaxWidthTests`.
 

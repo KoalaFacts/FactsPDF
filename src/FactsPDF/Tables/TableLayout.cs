@@ -271,6 +271,11 @@ internal static class TableLayout
         // table-layout:fixed with a table width other than auto sizes the columns from the first row alone.
         var fixedLayout = table.BoxStyle.FixedTableLayout && table.BoxStyle.Width is not null && specifiedWidth is not null;
         var automatic = !fixedLayout && (!table.Columns.TrueForAll(column => column.Width is not null) || HasCellWidth(table));
+        if (fixedLayout)
+            foreach (var row in table.Rows)
+                foreach (var cell in row.Cells)
+                    if (cell.BoxStyle.MinWidth is not null || cell.BoxStyle.MaxWidth is not null)
+                        throw Geometry("min-width and max-width on a table cell are not supported in table-layout:fixed.", cell.SourceOffset);
         // A table whose columns all have explicit widths is as wide as their sum (or its width);
         // a min-width or max-width that changes that width hands it to automatic layout, where the
         // fixed columns are constrained columns that share the growth in proportion to their widths.
@@ -1075,7 +1080,7 @@ internal static class TableLayout
     {
         foreach (var row in table.Rows)
             foreach (var cell in row.Cells)
-                if (cell.BoxStyle.Width is not null) return true;
+                if (cell.BoxStyle.Width is not null || cell.BoxStyle.MinWidth is not null || cell.BoxStyle.MaxWidth is not null) return true;
         return false;
     }
 
