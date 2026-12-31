@@ -72,6 +72,14 @@ function withoutAll(text: string, pattern: RegExp): string {
   for (let before = ''; before !== text;) { before = text; text = text.replace(pattern, ''); }
   return text;
 }
+// Until none is left: taking one out can join the pieces of another. A start tag left over has no end.
+function withoutScripts(html: string, removed: () => void): string {
+  for (let before = ''; before !== html;) {
+    before = html;
+    html = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, () => { removed(); return ''; }).replace(/<script\b[^>]*>/gi, '');
+  }
+  return html;
+}
 const isRemote = (url: string) => /^(https?:)?\/\//i.test(url);
 
 // The templates are downloaded, so what they name is not trusted: a local reference is read only from inside
@@ -198,12 +206,7 @@ for (const path of walk(src).sort()) {
   const docDir = realpathSync(dirname(path));
   const repoDir = join(src, repo);
 
-  // Until none is left: taking one out can join the pieces of another. A start tag left over has no end.
-  for (let before = ''; before !== html;) {
-    before = html;
-    html = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, () => { notes.push('script removed'); return ''; })
-      .replace(/<script\b[^>]*>/gi, '');
-  }
+  html = withoutScripts(html, () => notes.push('script removed'));
 
   // Stylesheets: inline local and remote ones; drop web-font services (fonts are mapped to DejaVu on both sides).
   const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]);
@@ -318,6 +321,9 @@ for (const path of walk(src).sort()) {
     });
   });
 
+  // Once more on what is written: the steps above take tags out and put stylesheets in, either of which
+  // could leave a script where there was none.
+  html = withoutScripts(html, () => notes.push('script removed'));
   writeFileSync(join(out, 'source.html'), html);
   const category = CATEGORY.find(([pattern]) => pattern.test(rel))?.[1] ?? 'invoice';
   const split = parseInt(sha(repo).slice(0, 2), 16) % 2 === 0 ? 'holdout' : 'dev';
