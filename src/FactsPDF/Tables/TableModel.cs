@@ -40,6 +40,9 @@ internal sealed record TableRow(bool IsHeader, int SourceOffset, bool AvoidBreak
     // break-before/break-after:page on the tr: a forced break between rows.
     internal bool BreakBefore { get; init; }
     internal bool BreakAfter { get; init; }
+    // break-before/break-after:avoid on the tr or on one of its cells, whose breaks are the row's.
+    internal bool AvoidBefore { get; set; }
+    internal bool AvoidAfter { get; set; }
     internal List<TableCell> Cells { get; } = [];
     // The row's and its row group's own box and text colour; only collapsed borders read them.
     internal BoxStyle Box { get; init; } = BoxStyle.Initial;

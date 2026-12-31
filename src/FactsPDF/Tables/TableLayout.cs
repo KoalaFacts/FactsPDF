@@ -78,6 +78,9 @@ internal sealed record MeasuredTableRow(double Top, double Height, bool IsHeader
     // A forced page break before or after the row (break-before/break-after:page on its tr).
     internal bool BreakBefore { get; init; }
     internal bool BreakAfter { get; init; }
+    // break-before/break-after:avoid on the row or on one of its cells.
+    internal bool AvoidBefore { get; init; }
+    internal bool AvoidAfter { get; init; }
 
     internal int BoxStart { get; private set; }
     internal int BoxCount { get; private set; }
@@ -810,7 +813,9 @@ internal static class TableLayout
             {
                 Lead = lead,
                 BreakBefore = !row.IsHeader && !repeatedFooter && row.BreakBefore,
-                BreakAfter = !row.IsHeader && !repeatedFooter && row.BreakAfter
+                BreakAfter = !row.IsHeader && !repeatedFooter && row.BreakAfter,
+                AvoidBefore = !row.IsHeader && !repeatedFooter && row.AvoidBefore,
+                AvoidAfter = !row.IsHeader && !repeatedFooter && row.AvoidAfter
             });
             rowBoxes.Add(null);
             rowImageBoxes.Add(imageBoxes.Count == 0 ? [] : imageBoxes.ToArray());
