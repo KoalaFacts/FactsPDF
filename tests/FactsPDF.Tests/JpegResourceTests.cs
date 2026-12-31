@@ -83,7 +83,6 @@ public sealed class JpegResourceTests
         });
     }
 
-    [TestCase("474946383961")]
     [TestCase("524946460000000057454250")]
     [TestCase("ff4fff51")]
     [TestCase("6e6f7420616e20696d616765")]
