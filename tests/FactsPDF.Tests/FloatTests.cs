@@ -56,6 +56,17 @@ public sealed class FloatTests
         => Assert.That(Assert.Throws<FactsPdfException>(() => Runs(string.Format(System.Globalization.CultureInfo.InvariantCulture, template, Pair)))!.Code,
             Is.EqualTo("FPDF1201"));
 
+    // float is not inherited, so inherit takes the parent's own float, which is mostly none.
+    [TestCase("<p>A <span style='float:inherit'>B</span></p>")]
+    [TestCase("<ul><li style='float:inherit'>A</li></ul>")]
+    [TestCase("<table><tr><td style='float:inherit'>A</td></tr></table>")]
+    public void InheritingNoFloatChangesNothing(string body)
+        => Assert.That(Places(body), Is.EqualTo(Places(body.Replace(" style='float:inherit'", "", StringComparison.Ordinal))));
+
+    [Test]
+    public void InheritingAFloatWhereNoneIsLaidOutIsRefused()
+        => Assert.That(Assert.Throws<FactsPdfException>(() => Runs("<p class='l'>A <span style='float:inherit'>B</span></p>"))!.Code, Is.EqualTo("FPDF1201"));
+
     // Compared with Chrome on 8 pages: a table as wide as its container fits beside no float.
     [TestCase("<div style='display:table;width:100%'>T</div>", "<div style='display:table;width:100%;clear:both'>T</div>")]
     [TestCase("<table style='width:100%'><tr><td>T</td></tr></table>", "<table style='width:100%;clear:both'><tr><td>T</td></tr></table>")]

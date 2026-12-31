@@ -55,7 +55,8 @@ at-rules, selectors, functions, HTML elements, attributes, and Unicode writing s
   baselines under `compat/baseline/` (split by area and CSS property range, with `manifest.json`
   and `support.json`), and enforces the monotonic regression gate (`same > refused > differs >
   timeout > crash`; zero `crash`, zero `timeout`, and at most 0.1% `no judge`) against the merge
-  base using `compat/regressions.json` for explicit non-fatal approvals.
+  base using `compat/regressions.json` for explicit non-fatal approvals. An approval the base already
+  has is spent: it approves nothing and is not reported as unused.
 - `.github/workflows/compat-render-grammar.yml` runs all 16 shards in the pinned container (`fonts_hash`
   per-shard cache in `.compat-store`); `compat/baseline/` comes only from that reference container.
 

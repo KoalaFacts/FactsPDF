@@ -56,6 +56,11 @@ Before merging, run the steps that cover what the change touches, with the test
 classes of its feature-map rows, and parity for any change under `src/`. Hosted CI
 runs the rest. Run every step for a risky change and before a release.
 
+**Wait for the pull request's Linux and Windows CI to pass before merging.** macOS jobs may be checked after the
+merge when their queue is long. A red check is only acceptable when `main` fails the same way or the job never got a
+runner: rerun the second kind (`gh run rerun <run> --failed`), name both in the pull request, and fix the first kind
+instead of leaving it for the next pull request.
+
 1. Build every csproj except `examples/first-use` in Release with warnings as errors:
    `for p in $(git ls-files '*.csproj' | grep -v examples/first-use); do dotnet build "$p" -c Release -warnaserror; done`.
 2. `dotnet test tests/FactsPDF.Tests -c Release` (includes the CLI tests).
@@ -73,10 +78,11 @@ runs the rest. Run every step for a risky change and before a release.
      `mcr.microsoft.com/playwright:v1.64.0-noble`:
      `node tools/compat-render/run.ts --host artifacts/compat-host/FactsPDF.CompatHost --store artifacts/cir/store --out artifacts/cir/shard-1 --shard 1/1 && node tools/compat-render/merge.ts artifacts/cir/shard-1`.
    - The grammar and WPT baselines may only come from the CI container. Push, wait for the two baseline workflows of
-     the PR, download their `compat-grammar-baseline` and `compat-wpt-baseline` artifacts
-     (`gh run download <run> -n <name>`), copy the files over `compat/baseline/` and `compat/baseline/wpt/`, and push again.
-   - A case that goes from refused to differs needs an entry in `compat/regressions.json` with the reason. The file holds
-     the approvals of one PR only: reset it to `{}` when the entries left by the previous PR are reported as unused.
+     the PR, run `node tools/compat-render/sync-baseline.ts`, and push the files it copies. If `main` moved a baseline
+     in the meantime, merge `main` and do it again: the gate compares every case exactly.
+   - The gate and the sync script list first the cases that got worse. Fix them; a case that has to get worse needs an
+     entry in `compat/regressions.json` with the reason, after comparing its page with Chrome's. An entry that
+     `main` already has is spent and approves nothing: replace the old entries with the PR's own.
 
 ## Traps
 - Most examples exit 3 under default options (missing CJK font or image). In parity that is
@@ -86,7 +92,7 @@ runs the rest. Run every step for a risky change and before a release.
 - By-type allocation profiles: an `EventListener` on `GCAllocationTick` receives no events inside the NUnit test host in this environment (the runtime source is enabled, nothing arrives). Run it in a throwaway console app (outside the repo) that references `src/FactsPDF/FactsPDF.csproj` and converts through the public `Pdf.Write()` API, with `AllocationAmount64` summed per `TypeName` over about 100 warm conversions.
 - `dotnet test --no-build` after editing code runs the old build.
 - The `.ttc` fonts on the system are rejected; only a static `.ttf` counts as a supplied font.
-- Hosted CI may stay queued for long periods; the local gate is the evidence until it runs.
+- Hosted CI may stay queued for long periods. The local gate is no substitute for it: wait before merging.
 - WPT `.xht` and `.xhtml` cases reach Chromium as XML. The harness gives the engine the HTML reading of the same file
   (`xhtmlAsHtml`); a difference on such a case can still come from other XML-only syntax, not from layout.
 - A real-document mini sample that names a font such as Helvetica is not comparing like with like: only the corpus

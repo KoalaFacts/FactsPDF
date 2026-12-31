@@ -246,14 +246,14 @@
       ]
     },
     {
-      "id": "D1-html-height-refusal",
+      "id": "D1-html-height",
       "html": "<style>body{margin:0}</style><table><tr><td height=\"100\"><img src=\"chart\"></td></tr></table>",
       "resources": {
         "chart": "rgb-420.jpg"
       },
       "expect": {
-        "code": "FPDF1103",
-        "output_unchanged": true
+        "page_count": 1,
+        "image_xobject_count": 1
       },
       "applies_to": [
         "managed-api",
