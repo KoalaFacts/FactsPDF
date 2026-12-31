@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { slantDifference } from './model.ts';
-import { inspectPdf } from './pdf.ts';
+import { inspectPdf, makeLines } from './pdf.ts';
 
 /** One line of text drawn in two fonts: `Total` upright and `due` in the given font and text matrix. */
 function pdf(secondFont: string, slant = 0): Uint8Array {
@@ -33,4 +33,17 @@ test('lost italics are found by font name and by slanted text matrix', async () 
   assert.equal(slantDifference(upright.pageData, upright.pageData), null);
   assert.equal(slantDifference(upright.pageData, italic.pageData)?.page, 1);
   assert.equal(slantDifference(skewed.pageData, italic.pageData), null);
+});
+
+test('a line of two columns has the same baseline however many items its text is cut into', () => {
+  const item = (str: string, x: number, y: number, width: number) => ({ str, x, y, width, fontSize: 10, slanted: false });
+  // A label two points above a sentence on the same visual line: once as two items, once with the sentence in ten.
+  const whole = makeLines([item('6000', 10, 102, 20), item('abcdefghij', 100, 100, 100)]);
+  const cut = makeLines([item('6000', 10, 102, 20), ...[...'abcdefghij'].map((letter, index) => item(letter, 100 + 10 * index, 100, 10))]);
+  assert.equal(whole.length, 1);
+  assert.equal(cut.length, 1);
+  assert.ok(Math.abs(whole[0].baseline - cut[0].baseline) < 0.001);
+  // A line that really stands elsewhere still has another baseline.
+  const moved = makeLines([item('6000', 10, 103.5, 20), item('abcdefghij', 100, 101.5, 100)]);
+  assert.ok(Math.abs(moved[0].baseline - whole[0].baseline) > 1.4);
 });
