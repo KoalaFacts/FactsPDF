@@ -3391,6 +3391,9 @@ internal sealed class CssStylesheets
     /// absolutely positioned descendant would still refer to.</summary>
     internal bool IgnoredRelative { get; private set; }
 
+    /// <summary>Whether a will-change read so far makes a box the containing block of positioned boxes.</summary>
+    internal bool WillChangeContains => budget.WillChangeContains;
+
     /// <summary>Whether margin-top or margin-bottom of the element last computed is auto, which a box in the flow reads as zero.</summary>
     internal bool LastMarginAuto(CssProperty margin) => winners[(int)margin]?.Declaration.Value == "auto";
 

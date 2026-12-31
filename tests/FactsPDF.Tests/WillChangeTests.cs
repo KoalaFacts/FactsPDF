@@ -39,6 +39,26 @@ public sealed class WillChangeTests
         Assert.That(Pdf(Report(declarations)), Is.EqualTo(Pdf(Report(""))));
     }
 
+    // Chrome makes the box of such a hint the containing block of the positioned boxes inside it, and the hint
+    // is not kept on the box here: a positioned box read after one is refused, and the hint alone still passes.
+    [TestCase("will-change:transform", "position:absolute;top:0;left:0")]
+    [TestCase("will-change:opacity, filter", "position:fixed;top:0;left:0")]
+    [TestCase("will-change:-webkit-transform", "position:absolute;top:0;left:0")]
+    [TestCase("will-change:position", "position:absolute;top:0;left:0")]
+    public void APositionedBoxAfterAHintThatMakesAContainingBlockIsRefused(string hint, string positioned)
+    {
+        var error = Assert.Throws<FactsPdfException>(() => Pdf($"<div style='margin-top:50px;{hint}'><div style='{positioned}'>a</div></div>"))!;
+        Assert.That(error.Code, Is.EqualTo("FPDF1202"));
+        Assert.That(error.Message, Does.Contain("will-change"));
+    }
+
+    [TestCase("will-change:opacity")]
+    [TestCase("will-change:scroll-position, contents")]
+    [TestCase("will-change:top, left")]
+    public void APositionedBoxAfterAnyOtherHintIsPlacedAsWithoutIt(string hint)
+        => Assert.That(Pdf($"<div style='margin-top:50px;{hint}'><div style='position:absolute;top:0;left:0'>a</div></div>"),
+            Is.EqualTo(Pdf("<div style='margin-top:50px'><div style='position:absolute;top:0;left:0'>a</div></div>")));
+
     [TestCase("will-change:none")]
     [TestCase("will-change:auto, transform")]
     [TestCase("will-change:transform, auto")]
