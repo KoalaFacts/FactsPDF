@@ -240,7 +240,12 @@ internal static class CssSyntaxAdapter
             ValidateInteractionOnly(name, node);
             if (name == "will-change" && WillChangeContains(node))
             {
-                if (hostSelectors is { Length: > 0 }) (budget.WillChangeHosts ??= []).Add(hostSelectors);
+                // Once for a rule, however many such declarations it holds.
+                if (hostSelectors is { Length: > 0 })
+                {
+                    if (budget.WillChangeHosts is not [.., var last] || !ReferenceEquals(last, hostSelectors))
+                        (budget.WillChangeHosts ??= []).Add(hostSelectors);
+                }
                 else if (hostElement is not null) budget.WillChangeInline++;
                 else budget.WillChangeContains = true;
             }

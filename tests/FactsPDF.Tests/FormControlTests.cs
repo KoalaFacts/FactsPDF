@@ -217,12 +217,25 @@ public sealed class FormControlTests
     }
 
     // A control stays an atomic box, but display:inline lets the decorations of its line into it.
-    [TestCase("<style>.x{display:inline}</style><button class='x'>A</button>")]
+    [TestCase("<style>.x{display:inline}</style><u><button class='x'>A</button></u>")]
     [TestCase("<style>u > *{display:inline}</style><u><input type='button' value='A'></u>")]
-    [TestCase("<select style='display:inline'><option>A</option></select>")]
-    public void DisplayInlineOnAControlIsRefused(string html)
+    [TestCase("<p style='text-decoration:line-through'><select style='display:inline'><option>A</option></select></p>")]
+    public void DisplayInlineOnAControlInADecoratedLineIsRefused(string html)
     {
         var options = new PdfOptions { Tagged = false, PageWidth = 300, PageHeight = 200, Margin = 12, Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
         Assert.That(Assert.Throws<FactsPdfException>(() => PdfConverter.Convert(html, new MemoryStream(), options))!.Code, Is.EqualTo("FPDF1202"));
+    }
+
+    [TestCase("<button STYLE>A</button>")]
+    public void DisplayInlineOnAControlInAPlainLineChangesNothing(string html)
+    {
+        var options = new PdfOptions { Tagged = false, PageWidth = 300, PageHeight = 200, Margin = 12, Fonts = [PdfFont.FromBytes(FontFixture.Create())] };
+        byte[] Pdf(string style)
+        {
+            using var output = new MemoryStream();
+            PdfConverter.Convert(html.Replace(" STYLE", style, StringComparison.Ordinal), output, options);
+            return output.ToArray();
+        }
+        Assert.That(Pdf(" style='display:inline'"), Is.EqualTo(Pdf("")));
     }
 }

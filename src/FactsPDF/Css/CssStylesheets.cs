@@ -2089,9 +2089,10 @@ internal sealed class CssStylesheets
             // The reader read the element as the inline box that display:inline makes of it, or it is one anyway.
             var inlineDisplay = pseudo == CssPseudoElement.None && declaration.Property == CssProperty.Display && declaration.Value == "inline"
                 && subject is not ("img" or "svg");
-            // A form control stays an atomic box, but display:inline lets its line's decorations into it.
+            // A form control stays an atomic box, but display:inline lets its line's decorations into it; where
+            // the line has none it changes nothing.
             var inlineControl = pseudo == CssPseudoElement.None && declaration.Property == CssProperty.Display && declaration.Value == "inline"
-                && FormControls.Tag(element.Name);
+                && FormControls.Tag(element.Name) && parent.Decoration != TextDecoration.None;
             if (inlineControl || inlineDisplay && !inlined && !HtmlDocumentReader.InlineDisplayHost(element.Name))
                 throw new FactsPdfException("FPDF1202",
                     "display:inline is supported on inline elements and, declared by a style rule or attribute without var(), all or cascade layers, on report panels (div, section, ...), dt and dd outside flex and grid containers.", declaration.Offset);
@@ -3411,7 +3412,12 @@ internal sealed class CssStylesheets
         if (budget.WillChangeHosts is not { } hosts) return false;
         foreach (var selectors in hosts)
             foreach (var selector in selectors)
-                if (selector.PseudoElement == CssPseudoElement.None && selector.Matches(path, budget, Positions)) return true;
+            {
+                if (selector.PseudoElement != CssPseudoElement.None) continue;
+                // Charged like every other match, so the limits and cancellation hold here too.
+                budget.Work(selector.Offset);
+                if (selector.Matches(path, budget, Positions)) return true;
+            }
         return false;
     }
 
