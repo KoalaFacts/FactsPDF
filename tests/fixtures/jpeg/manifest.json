@@ -242,7 +242,7 @@
       "expected_load": "FPDF1603",
       "reason": "Pixel limit must win before entropy traversal",
       "byte_length": 6409,
-      "sha256": "c701a9e78893dee8888c85e261b5fdde27b6a0279221c4b73b7a2bfa7cfe66a2"
+      "sha256": "eafe0080c900647d943403e29262c9d288b7f0d3fb1c89871a0f5fec6c96bb9a"
     },
     {
       "file": "duplicate-component.jpg",

@@ -421,7 +421,7 @@
     },
     {
       "file": "rgb-420.jpg",
-      "limit": "MaxPixels",
+      "limit": "MaxJpegPixels",
       "boundary": 51200,
       "at_boundary": "accept",
       "boundary_minus_one": "FPDF1603",
@@ -432,7 +432,7 @@
     },
     {
       "file": "rgb-420.jpg",
-      "limit": "MaxDecodedBytes",
+      "limit": "MaxJpegDecodedBytes",
       "boundary": 153600,
       "at_boundary": "accept",
       "boundary_minus_one": "FPDF1603",

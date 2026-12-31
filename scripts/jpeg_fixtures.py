@@ -149,7 +149,7 @@ def generate():
     add("zero-width", replace(rgb, frame + 3, b"\x00\x00"), "FPDF1601", "Zero frame width")
     add("over-dimension", replace(rgb, frame + 3, (8193).to_bytes(2, "big")), "FPDF1603",
         "Dimension limit must win before entropy traversal")
-    add("over-pixels", replace(rgb, frame + 1, (4096).to_bytes(2, "big") + (4097).to_bytes(2, "big")),
+    add("over-pixels", replace(rgb, frame + 1, (6145).to_bytes(2, "big") + (8192).to_bytes(2, "big")),
         "FPDF1603", "Pixel limit must win before entropy traversal")
     add("duplicate-component", replace(rgb, frame + 9, rgb[frame + 6:frame + 7]),
         "FPDF1601", "Duplicate component IDs")
@@ -215,7 +215,7 @@ def check():
             _, _, frame, _ = first(data, 0xC0)
             height = int.from_bytes(data[frame + 1:frame + 3], "big")
             width = int.from_bytes(data[frame + 3:frame + 5], "big")
-            assert (width, height) == ((8193, 160) if row["file"] == "over-dimension.jpg" else (4097, 4096))
+            assert (width, height) == ((8193, 160) if row["file"] == "over-dimension.jpg" else (8192, 6145))
             observed["independent_decode"] = "not-attempted-over-limit-header"
         else:
             try:
