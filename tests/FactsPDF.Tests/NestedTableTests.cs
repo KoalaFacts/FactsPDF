@@ -269,11 +269,31 @@ public sealed class NestedTableTests
     [TestCase("<table style='width:100%;border:1pt solid'><tr><td><div>{0}</div></td></tr></table>", TestName = "a border")]
     [TestCase("<table style='width:100%;border-spacing:2px'><tr><td><div>{0}</div></td></tr></table>", TestName = "border-spacing")]
     [TestCase("<table style='width:100%'><tr><td><div style='margin-top:5pt'>{0}</div></td></tr></table>", TestName = "a margin at the cell edge")]
-    [TestCase("<table style='width:100%'><tr><td><div>{0}</div></td><td><div>x</div></td></tr></table>", TestName = "two columns")]
+    [TestCase("<table style='width:100%'><tr><td><div>{0}</div></td><td><div>x</div></td></tr><tr><td><div>y</div></td><td><div>z</div></td></tr></table>", TestName = "two columns in two rows")]
+    [TestCase("<table style='width:100%'><tr><td><div>{0}</div></td><td style='vertical-align:middle'><div>x</div></td></tr></table>", TestName = "a cell that is not aligned to the top")]
+    [TestCase("<table style='width:100%'><tr><td colspan='2'><div>{0}</div></td><td><div>x</div></td></tr></table>", TestName = "a cell over two columns")]
     [TestCase("<table style='width:100%'><thead><tr><td><div>h</div></td></tr></thead><tr><td><div>{0}</div></td></tr></table>", TestName = "a header row")]
     public void ATableThatBoxesWouldNotReproduceStillFails(string table)
     {
         var error = Assert.Throws<FactsPdfException>(() => Layout(table.Replace("{0}", Lines(30, "line"))));
         Assert.That(error!.Code, Is.EqualTo("FPDF1302"));
+    }
+
+    // Compared with Chrome on a public invoice template (three pages): one row of top-aligned cells with block
+    // content prints like a flex row of stretched items at the columns' widths, each cell split on its own.
+    [Test]
+    public void ARowOfBlockCellsTallerThanAPageIsSplitLikeAFlexRow()
+    {
+        var lines = Lines(30, "line");
+        var side = Lines(3, "side");
+        var pages = Layout("<table style='width:100%'><tr><td style='width:40%;background:red'><div>" + side + "</div></td>" +
+            "<td style='width:60%;padding:2pt'><div>" + lines + "</div></td></tr></table><p>after</p>");
+        var flex = Layout("<div style='display:flex'><div style='width:40%;flex:none;background:red'><div>" + side + "</div></div>" +
+            "<div style='width:60%;flex:none;box-sizing:border-box;padding:2pt'><div>" + lines + "</div></div></div><p>after</p>");
+        Assert.That(pages, Has.Count.GreaterThan(1));
+        Assert.That(Places(pages), Is.EqualTo(Places(flex)));
+        // The short cell's background reaches the end of the row on every page.
+        Assert.That(pages.Select(page => page.PaintBoxes.Count), Is.EqualTo(flex.Select(page => page.PaintBoxes.Count)));
+        Assert.That(pages[^1].PaintBoxes, Is.Not.Empty);
     }
 }

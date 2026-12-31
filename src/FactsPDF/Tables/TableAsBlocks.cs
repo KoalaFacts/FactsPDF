@@ -43,6 +43,7 @@ internal static class TableAsBlocks
     private static BlockNode? Build(TableNode table)
     {
         var box = table.BoxStyle;
+        if (table.Columns.Count > 1) return BuildRow(table);
         if (table.Caption is not null || table.HasRowSpans || table.Columns.Count != 1 || table.Rows.Count == 0
             || table.FixedOuterWidth is not null || table.StretchHeight is not null
             || box.Width is null || !Plain(box) || box.Floats != FloatRole.None || box.Flex != FlexStyle.Initial
@@ -69,6 +70,52 @@ internal static class TableAsBlocks
             }
             if (!KeepsMargin(inner, first: true) || !KeepsMargin(inner, first: false)) return null;
             root.Add(inner);
+        }
+        return root;
+    }
+
+    // One row of top-aligned cells side by side is a flex row of stretched items at the columns' widths: Chrome
+    // prints both alike, each cell's content split between pages on its own and every cell as tall as the row's
+    // slice on a page. A flex item keeps the margins of its content inside, as a cell does.
+    private static BlockNode? BuildRow(TableNode table)
+    {
+        var box = table.BoxStyle;
+        if (table.Used is not { } used || used.Tracks.Length != table.Columns.Count
+            || table.Caption is not null || table.HasRowSpans || table.Rows.Count != 1
+            || table.FixedOuterWidth is not null || table.StretchHeight is not null
+            || !Plain(box) || box.Floats != FloatRole.None
+            || !Zero(box.PaddingTop) || !Zero(box.PaddingBottom) || !Zero(box.PaddingLeft) || !Zero(box.PaddingRight)
+            || TableSpacing.Horizontal(table) != 0 || TableSpacing.Vertical(table) != 0)
+            return null;
+        var row = table.Rows[0];
+        if (row.IsHeader || row.IsFooter || row.Cells.Count != table.Columns.Count || row.BreakBefore || row.BreakAfter
+            || row.AvoidBreakInside || !Plain(row.Box) || row.Box.HasLayoutPaint || !Plain(row.GroupBox) || row.GroupBox.HasLayoutPaint)
+            return null;
+        var root = new BlockNode("div", table.Style, box with
+        {
+            Width = new CssLength(used.Width), MinWidth = null, MaxWidth = null, BorderBoxSizing = false,
+            Flex = new FlexStyle { Display = BoxDisplay.Flex }
+        }, table.SourceOffset);
+        for (var i = 0; i < row.Cells.Count; i++)
+        {
+            var cell = row.Cells[i];
+            if (cell.ColumnSpan != 1 || cell.BoxStyle.VerticalAlign != CellVerticalAlign.Top
+                || !Plain(cell.BoxStyle) || cell.BoxStyle.MinHeight is not null) return null;
+            var item = new BlockNode("div", cell.Style, cell.BoxStyle with
+            {
+                Width = new CssLength(used.Tracks[i]), MinWidth = null, MaxWidth = null, BorderBoxSizing = true,
+                Flex = new FlexStyle { Shrink = 0 }
+            }, cell.SourceOffset);
+            foreach (var content in cell.Contents)
+            {
+                switch (content)
+                {
+                    case TableCellBlock block: item.Add(block.Node); break;
+                    case TableCellText { Padding: null } text: item.Add(text.Paragraph); break;
+                    default: return null;
+                }
+            }
+            root.Add(item);
         }
         return root;
     }
