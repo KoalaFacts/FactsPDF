@@ -9,14 +9,14 @@ import re
 import statistics
 from pathlib import Path
 
-BASELINE_SHA = '2df75f60bb1d94fc91a0a15df2cdbe656f7417ce'
+BASELINE_SHA = '813ea9b44afb48527e67785622efff77cc85a8f4'
 EXPECTED_PAGES = {'plain': 1, 'nested': 1, 'fragmented': 6}
 
 
 # The user-agent stylesheet gives body an 8px margin and p a 1em margin, and C10 snaps border widths to whole
-# CSS pixels. The baseline is the last commit before the UA stylesheet (the pre-stylesheet engine, merged from
-# M8 onwards), so the inputs author that layout (no body margin, 8pt paragraph margins, whole-px borders) and
-# the byte comparison stays about the engine rather than the new browser defaults or subpixel border snapping.
+# CSS pixels. The inputs author an earlier layout (no body margin, 8pt paragraph margins, whole-px borders), so
+# the byte comparison stays about the engine rather than the browser defaults. A deliberate change to how these
+# boxes paint advances the baseline, with its comparison to Chrome recorded in docs/m9-layout-resource-ledger.md.
 AUTHORED_DEFAULTS = '<style>body{margin:0}p{margin-top:8pt;margin-bottom:8pt}</style>'
 
 
