@@ -2702,7 +2702,8 @@ does. Before, both failed. The code is in `src/FactsPDF/Text/TextDirection.cs`, 
   left-to-right content apply.
 - **`::before` and `::after`** boxes with `display:block`, such as a clearfix, stand like any other block.
 - **Tables** put their first column at the right, with spans, separate and collapsed borders, captions and column
-  widths; the table's own direction orders its columns, the one around it places it. The tag tree keeps the source order.
+  widths; the table's own direction orders its columns, the one around it places it. The cells of a row
+  are written in source order, as Chrome writes them, so copied text and the tag tree read as the source does.
 - **Page area:** with a right-to-left `html`, Chrome rounds the right page margin to whole pixels and lets the area
   grow to the left, up to 1.3px from where a left-to-right page starts.
 - **`:dir()`** matches by the nearest `dir` attribute.

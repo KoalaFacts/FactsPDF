@@ -496,6 +496,8 @@ internal static class TableLayout
                 cancellation.ThrowIfCancellationRequested();
                 // Columns that a cell of an earlier row spans into.
                 while (track < cell.Column) x += tracks[track++] + spacingX;
+                // The cells of a right-to-left table go to the left.
+                while (track > cell.Column) x -= tracks[--track] + spacingX;
                 var spanEnd = rowNumber + cell.RowSpan;
                 var cellRunStart = runs.Count;
                 var cellImageStart = images.Count;
